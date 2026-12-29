@@ -23,51 +23,71 @@
 
 
 
+// OFFSET: 0x00779841
+// FUNCTION: fn_22867
 static int math_abs (lua_State *L) {
   lua_pushnumber(L, fabs(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779869
+// FUNCTION: fn_22868
 static int math_sin (lua_State *L) {
   lua_pushnumber(L, sin(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779891
+// FUNCTION: fn_22869
 static int math_sinh (lua_State *L) {
   lua_pushnumber(L, sinh(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x007798B9
+// FUNCTION: fn_22870
 static int math_cos (lua_State *L) {
   lua_pushnumber(L, cos(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x007798E1
+// FUNCTION: fn_22871
 static int math_cosh (lua_State *L) {
   lua_pushnumber(L, cosh(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779909
+// FUNCTION: fn_22872
 static int math_tan (lua_State *L) {
   lua_pushnumber(L, tan(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779931
+// FUNCTION: fn_22873
 static int math_tanh (lua_State *L) {
   lua_pushnumber(L, tanh(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779959
+// FUNCTION: fn_22874
 static int math_asin (lua_State *L) {
   lua_pushnumber(L, asin(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779981
+// FUNCTION: fn_22875
 static int math_acos (lua_State *L) {
   lua_pushnumber(L, acos(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x007799A9
+// FUNCTION: fn_22876
 static int math_atan (lua_State *L) {
   lua_pushnumber(L, atan(luaL_checknumber(L, 1)));
   return 1;
