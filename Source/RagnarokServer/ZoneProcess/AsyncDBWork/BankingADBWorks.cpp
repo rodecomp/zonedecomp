@@ -1,10 +1,10 @@
 // The bank's database works (ASB7, see the header).
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "BankingADBWorks.h"
 
-#include "../../shared/NCriticalErrorLog.h"
-#include "../../shared/NODBCSession.h"
+#include "NCriticalErrorLog.h"
+#include "NODBCSession.h"
 #include <time.h>
 
 namespace
@@ -32,7 +32,7 @@ BANK_BALANCE GetBalance(unsigned long in_AID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\CBankingCheckADBWork.cpp", 0x3c, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbankingcheckadbwork.cpp", 0x3c, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return BANK_BALANCE(BALANCE_ERROR, 0);
@@ -47,7 +47,7 @@ BANK_BALANCE GetBalance(unsigned long in_AID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\CBankingCheckADBWork.cpp", 0x4d, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbankingcheckadbwork.cpp", 0x4d, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return BANK_BALANCE(BALANCE_ERROR, 0);
@@ -67,6 +67,8 @@ CBankingCheckADBWork::CBankingCheckADBWork()
 {
 }
 
+// OFFSET: 0x006C4249
+// FUNCTION: fn_17764
 CBankingCheckADBWork::~CBankingCheckADBWork()
 {
 }
@@ -101,6 +103,8 @@ CBankingDepositADBWork::CBankingDepositADBWork()
 {
 }
 
+// OFFSET: 0x006C4503
+// FUNCTION: fn_17770
 CBankingDepositADBWork::~CBankingDepositADBWork()
 {
 }
@@ -192,6 +196,8 @@ CBankingWithdrawADBWork::CBankingWithdrawADBWork()
 {
 }
 
+// OFFSET: 0x006C489A
+// FUNCTION: fn_17775
 CBankingWithdrawADBWork::~CBankingWithdrawADBWork()
 {
 }
