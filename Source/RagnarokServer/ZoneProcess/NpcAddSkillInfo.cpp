@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <new>
 #include <windows.h>
 
 extern CPathData g_pathData;
@@ -156,21 +157,29 @@ int CNPCAddSkillInfo::LoadEntry(char* const monster, char* const state, char* co
 	if (list == NULL)
 		return 0;
 
-	NPCSKILLINFO* info = new NPCSKILLINFO;
+	NPCSKILLINFO* info = new (std::nothrow) NPCSKILLINFO;
+	if (info == NULL)
+		return 0;
 	info->state = stateKeyword;
 	info->SKID = SKID;
 	info->level = level;
 	info->rate = rate;
 	info->castTime = castTime;
 	info->delay = delay;
-	char* words[6] = { word1, word2, word3, word4, word5, word6 };
-	if (!SetSkillInfo(info, words))
+	char* words[6];
+	words[0] = word1;
+	words[1] = word2;
+	words[2] = word3;
+	words[3] = word4;
+	words[4] = word5;
+	words[5] = word6;
+	if (SetSkillInfo(info, words))
 	{
-		delete info;
-		return 0;
+		list->emplace_back(info);
+		return 1;
 	}
-	list->push_back(info);
-	return 1;
+	delete info;
+	return 0;
 }
 
 // OFFSET: 0x00450865
@@ -300,12 +309,15 @@ void CNPCAddSkillInfo::InitKeyword()
 	m_mapKeyword["BODY_ALL"] = 11;
 }
 
-unsigned long CNPCAddSkillInfo::GetKeyWord(const char* word)
+// OFFSET: 0x0044FC31
+// FUNCTION: fn_02556
+unsigned long CNPCAddSkillInfo::GetKeyWord(const char* word) const
 {
-	std::map<std::string, unsigned long>::iterator iter;
+	unsigned long result = -1;
+	std::map<std::string, unsigned long>::const_iterator iter;
 	if ((iter = m_mapKeyword.find(word)) != m_mapKeyword.end())
-		return iter->second;
-	return -1;
+		result = iter->second;
+	return result;
 }
 
 // OFFSET: 0x0044FC81

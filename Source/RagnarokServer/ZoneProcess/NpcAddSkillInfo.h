@@ -46,7 +46,7 @@ private:
 		char* const word5, char* const word6);
 	int SetSkillInfo(NPCSKILLINFO* info, char** const words);
 	void InitKeyword();
-	unsigned long GetKeyWord(const char* word);
+	unsigned long GetKeyWord(const char* word) const;
 	std::vector<NPCSKILLINFO*>* InsertNewSkill(int job, int state);
 	void Free();
 	bool LoadNPCChat();
