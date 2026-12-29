@@ -1217,9 +1217,9 @@ void CNPC::MAXPAIN(int in_SKLevel)
 void CNPC::MAXPAIN_ATK(int in_Damage)
 {  CNPC* const npc = this;
 	std::vector<CActor*> actorList;  // never filled, as in ASB6
+	NEIGHBORHOOD_SECTION sections = { 0 };
 	int xPos = npc->m_pathInfo.m_moveInfo.xPos;
 	int yPos = npc->m_pathInfo.m_moveInfo.yPos;
-	NEIGHBORHOOD_SECTION sections = { 0 };
 	npc->GetMapRes()->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, 14, &sections);
 	npc->NotifyGroundSkillUsing(SKID_NPC_MAXPAIN_ATK, 1, (short)xPos, (short)yPos, timeGetTime());
 	for (int i = 0; i < 4; ++i)
