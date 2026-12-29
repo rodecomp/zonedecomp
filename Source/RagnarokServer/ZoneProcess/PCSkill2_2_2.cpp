@@ -69,15 +69,19 @@ namespace
 }
 
 
+// OFFSET: 0x007075CC
+// FUNCTION: fn_19511
 void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsigned short in_ImitSKID)
 {
+	int level = in_Level;
 	union SKILLDATA  // SK_RG_PLAGIARISM::DATA and SK_SC_REPRODUCE::DATA in the base build
 	{
 		int value;
 		struct
 		{
-			int SKID : 16;
-			int level : 8;
+			short SKID;
+			char level;
+			char reserved;
 		};
 	};
 	switch (in_SKID)
@@ -116,14 +120,16 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 	case SKID_WM_SEVERE_RAINSTORM_MELEE:
 		in_SKID = SKID_WM_SEVERE_RAINSTORM;
 		break;
+	case SKID_LG_OVERBRAND_BRANDISH:
+	case SKID_LG_OVERBRAND_PLUSATK:
+		in_SKID = SKID_LG_OVERBRAND;
+		break;
 	}
 
-	if (in_SKID == SKID_LG_OVERBRAND_BRANDISH || in_SKID == SKID_LG_OVERBRAND_PLUSATK)
-		in_SKID = SKID_LG_OVERBRAND;
 	if ((in_SKID >= 0x163 && in_SKID <= 0x197) || (in_SKID >= 0x1db && in_SKID <= 0x1eb) || (in_SKID >= 0x9e && in_SKID <= 0xd1)
 		|| (in_SKID >= 0x152 && in_SKID <= 0x162) || (in_SKID >= 0x1f40 && in_SKID <= 0x1f6d) || (in_SKID >= 0x2008 && in_SKID <= 0x2032)
 		|| (in_SKID >= 0x20d0 && in_SKID <= 0x210a) || (in_SKID >= 0x28d && in_SKID <= 0x2a8) || (in_SKID >= 0x2cc && in_SKID <= 0x308)
-		|| (in_SKID >= 0x139a && in_SKID <= 0x13c1))
+		|| (in_SKID > 0x1399 && in_SKID < 0x13c2))
 		return;
 	if (!IsPossibleImitationSK(in_SKID))
 		return;
@@ -148,20 +154,21 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 				return;
 		}
 		PC_SKILL_INFO* own = GetSkill(in_SKID, 0);
-		if (own != NULL && (own->type == 0 && in_Level <= own->level || own->type == 1 && in_Level <= own->disposableLevel))
+		if (own != NULL && (own->type == 0 && level <= own->level || own->type == 1 && level <= own->disposableLevel))
 			return;
 		SKILLDATA oldData;
 		oldData.value = plagiarism->Data;
-		PC_SKILL_INFO* oldSkill = GetSkill(static_cast<unsigned short>(oldData.value), 0);
+		PC_SKILL_INFO* oldSkill = GetSkill(static_cast<unsigned short>(oldData.SKID), 0);
 		if (oldSkill != NULL && oldSkill->type == 4)
 		{
-			DeleteSkill(static_cast<unsigned short>(oldData.value), 0);
+			DeleteSkill(static_cast<unsigned short>(oldData.SKID), 0);
 			NotifySkillInfoDelete(oldData.SKID);
-			plagiarism->Data = 0;
+			oldData.value = 0;
+			plagiarism->Data = oldData.value;
 			plagiarism->bDBupdateWhenLogout = true;
 		}
-		if (in_Level > plagiarism->level)
-			in_Level = plagiarism->level;
+		if (level > plagiarism->level)
+			level = plagiarism->level;
 	}
 	else if (in_ImitSKID == SKID_SC_REPRODUCE)
 	{
@@ -176,29 +183,31 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 		}
 		SKILLDATA oldData;
 		oldData.value = reproduce->Data;
-		PC_SKILL_INFO* oldSkill = GetSkill(static_cast<unsigned short>(oldData.value), 0);
+		PC_SKILL_INFO* oldSkill = GetSkill(static_cast<unsigned short>(oldData.SKID), 0);
 		if (oldSkill != NULL && oldSkill->type == 4)
 		{
-			DeleteSkill(static_cast<unsigned short>(oldData.value), 0);
-			NotifySkillInfoDelete(oldData.SKID);
-			reproduce->Data = 0;
+			DeleteSkill(static_cast<unsigned short>(oldData.SKID), 0);
+			const int oldSKID = oldData.SKID;
+			NotifySkillInfoDelete(oldSKID);
+			oldData.value = 0;
+			reproduce->Data = oldData.value;
 			reproduce->bDBupdateWhenLogout = true;
-			m_pc->m_fvarindminhistory_UseSkill_SPcost_Percent.Reset(oldData.SKID, SKID_SC_REPRODUCE);
+			m_pc->m_fvarindminhistory_UseSkill_SPcost_Percent.Reset(oldSKID, SKID_SC_REPRODUCE);
 		}
-		if ((in_Level & 0xff00) != 0xff00)
-			in_Level = __max(1, m_pc->GetEffective(EFST_REPRODUCE, 0));
+		if ((level & 0xff00) != 0xff00)
+			level = __max(1, m_pc->GetEffective(EFST_REPRODUCE, 0));
 		else
-			in_Level &= 0xff;
-		in_Level = __min(info->GetMaxLevel(), in_Level);
+			level &= 0xff;
+		level = __min(info->GetMaxLevel(), level);
 	}
 
 	PC_SKILL_INFO pcInfo;
-	pcInfo.imitationLevel = in_Level;
+	pcInfo.imitationLevel = level;
 	pcInfo.type = 4;
 
 	SKILLINFO skillInfo;
 	skillInfo.SKID = in_SKID;
-	skillInfo.level = static_cast<short>(in_Level);
+	skillInfo.level = static_cast<short>(level);
 	memcpy_s(skillInfo.skillName, sizeof(skillInfo.skillName), info->GetName(), sizeof(skillInfo.skillName));
 
 	PC_SKILL_INFO* known = GetSkill(in_SKID, 0);
@@ -206,12 +215,12 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 	{
 		if (known->type == 0)
 		{
-			if (known->level >= in_Level)
+			if (known->level >= level)
 				return;
 		}
 		else if (known->type == 1)
 		{
-			if (known->disposableLevel >= in_Level)
+			if (known->disposableLevel >= level)
 				return;
 		}
 		pcInfo.level = known->level;
@@ -225,9 +234,19 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 	skillInfo.upgradable = false;
 	skillInfo.type = info->GetType();
 	skillInfo.attackRange = static_cast<short>(info->GetAttackRange(skillInfo.level));
-	if (in_SKID == SKID_AC_SHOWER || in_SKID == SKID_AC_DOUBLE || in_SKID == SKID_HT_POWER || in_SKID == SKID_HT_BLITZBEAT || in_SKID == SKID_AC_CHARGEARROW
-		|| in_SKID == SKID_BA_MUSICALSTRIKE || in_SKID == SKID_DC_THROWARROW || in_SKID == SKID_CG_ARROWVULCAN)
+	switch (in_SKID)
+	{
+	case SKID_AC_DOUBLE:
+	case SKID_AC_SHOWER:
+	case SKID_HT_BLITZBEAT:
+	case SKID_AC_CHARGEARROW:
+	case SKID_BA_MUSICALSTRIKE:
+	case SKID_DC_THROWARROW:
+	case SKID_CG_ARROWVULCAN:
+	case SKID_HT_POWER:
 		skillInfo.attackRange += static_cast<short>(m_pc->m_characterInfo.plusAttRange);
+		break;
+	}
 
 	if (!AddSkill(in_SKID, &pcInfo, &skillInfo, false))
 		return;
@@ -239,9 +258,13 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 			return;
 		SKILLDATA oldData;
 		oldData.value = plagiarism->Data;
-		if (oldData.SKID == in_SKID && oldData.level == in_Level)
+		if (oldData.SKID == in_SKID && oldData.level == level)
 			return;
-		plagiarism->Data = ((in_Level & 0xff) << 16) | in_SKID;
+		SKILLDATA newData;
+		newData.SKID = in_SKID;
+		newData.level = static_cast<char>(level);
+		newData.reserved = 0;
+		plagiarism->Data = newData.value;
 		plagiarism->bDBupdateWhenLogout = false;
 		Skill3rd::Update(m_pc, static_cast<CSkill3rdUpdateADBWork::enumAferAction>(0), SKID_RG_PLAGIARISM, plagiarism);
 	}
@@ -252,9 +275,13 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 			return;
 		SKILLDATA oldData;
 		oldData.value = reproduce->Data;
-		if (oldData.SKID != in_SKID || oldData.level != in_Level)
+		if (oldData.SKID != in_SKID || oldData.level != level)
 		{
-			reproduce->Data = ((in_Level & 0xff) << 16) | in_SKID;
+			SKILLDATA newData;
+			newData.SKID = in_SKID;
+			newData.level = static_cast<char>(level);
+			newData.reserved = 0;
+			reproduce->Data = newData.value;
 			reproduce->bDBupdateWhenLogout = false;
 			Skill3rd::Update(m_pc, static_cast<CSkill3rdUpdateADBWork::enumAferAction>(0), SKID_SC_REPRODUCE, reproduce);
 			m_pc->m_fvarindminhistory_UseSkill_SPcost_Percent.Reset(oldData.SKID, SKID_SC_REPRODUCE);
