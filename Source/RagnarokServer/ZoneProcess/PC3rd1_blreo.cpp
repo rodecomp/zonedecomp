@@ -3,7 +3,7 @@
 // The cpSK_ pointers the base build keeps as named globals (SkillTypeInfo3rd1_Archbishop and _Warlock read two of
 // them) are globals here, set once by a guarded static the way the base sets them; the Duple Light attack ones are
 // function-local statics in the base too.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "SkillID.h"
@@ -26,6 +26,13 @@
 #include "Skills/SK_WL_SUMMON_ATK_GROUND.h"
 
 // what a summoned ball's status keeps: its kind, the skill's level and the SP it costs
+struct SUMMONED_BALL_VALUE
+{
+	unsigned int kind : 2;
+	unsigned int level : 4;
+	unsigned int lifeSupportSP : 4;
+	unsigned int unused : 22;
+};
 
 // OFFSET: 0x004BAB6F
 // FUNCTION: fn_04585
@@ -136,6 +143,8 @@ CActor::SKILL_RETURN CPC::WL_RECOGNIZEDSPELL(CCharacter* in_cpTarget, const MSG_
 }
 
 
+// OFFSET: 0x004BB0A1
+// FUNCTION: fn_04592
 CActor::SKILL_RETURN CPC::WL_SUMMONFB(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_WL_SUMMONFB* cpSK_WL_SUMMONFB = (SK_WL_SUMMONFB*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_SUMMONFB);
@@ -148,13 +157,18 @@ CActor::SKILL_RETURN CPC::WL_SUMMONFB(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	}
 
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	int lifeSupportSP = cpSK_WL_SUMMONFB->GetLifeSupportSPCost(in_Data.skLevel);
-	int val1 = (((lifeSupportSP & 0xF) << 4) | (in_Data.skLevel & 0xF)) << 2 | 0;
-	this->SetEffective(efst, cpSK_WL_SUMMONFB->GetLifeTM(in_Data.skLevel), val1, 0, 0, 0);
+	SUMMONED_BALL_VALUE ball;
+	ball.kind = 0;
+	ball.lifeSupportSP = cpSK_WL_SUMMONFB->GetLifeSupportSPCost(in_Data.skLevel);
+	ball.level = in_Data.skLevel;
+	ball.unused = 0;
+	this->SetEffective(efst, cpSK_WL_SUMMONFB->GetLifeTM(in_Data.skLevel), *(int*)&ball, 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 
 
+// OFFSET: 0x004BAF98
+// FUNCTION: fn_04591
 CActor::SKILL_RETURN CPC::WL_SUMMONBL(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_WL_SUMMONBL* cpSK_WL_SUMMONBL = (SK_WL_SUMMONBL*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_SUMMONBL);
@@ -167,13 +181,18 @@ CActor::SKILL_RETURN CPC::WL_SUMMONBL(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	}
 
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	int lifeSupportSP = cpSK_WL_SUMMONBL->GetLifeSupportSPCost(in_Data.skLevel);
-	int val1 = (((lifeSupportSP & 0xF) << 4) | (in_Data.skLevel & 0xF)) << 2 | 1;
-	this->SetEffective(efst, cpSK_WL_SUMMONBL->GetLifeTM(in_Data.skLevel), val1, 0, 0, 0);
+	SUMMONED_BALL_VALUE ball;
+	ball.kind = 1;
+	ball.lifeSupportSP = cpSK_WL_SUMMONBL->GetLifeSupportSPCost(in_Data.skLevel);
+	ball.level = in_Data.skLevel;
+	ball.unused = 0;
+	this->SetEffective(efst, cpSK_WL_SUMMONBL->GetLifeTM(in_Data.skLevel), *(int*)&ball, 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 
 
+// OFFSET: 0x004BB2B0
+// FUNCTION: fn_04594
 CActor::SKILL_RETURN CPC::WL_SUMMONWB(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_WL_SUMMONWB* cpSK_WL_SUMMONWB = (SK_WL_SUMMONWB*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_SUMMONWB);
@@ -186,13 +205,18 @@ CActor::SKILL_RETURN CPC::WL_SUMMONWB(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	}
 
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	int lifeSupportSP = cpSK_WL_SUMMONWB->GetLifeSupportSPCost(in_Data.skLevel);
-	int val1 = (((lifeSupportSP & 0xF) << 4) | (in_Data.skLevel & 0xF)) << 2 | 2;
-	this->SetEffective(efst, cpSK_WL_SUMMONWB->GetLifeTM(in_Data.skLevel), val1, 0, 0, 0);
+	SUMMONED_BALL_VALUE ball;
+	ball.kind = 2;
+	ball.lifeSupportSP = cpSK_WL_SUMMONWB->GetLifeSupportSPCost(in_Data.skLevel);
+	ball.level = in_Data.skLevel;
+	ball.unused = 0;
+	this->SetEffective(efst, cpSK_WL_SUMMONWB->GetLifeTM(in_Data.skLevel), *(int*)&ball, 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 
 
+// OFFSET: 0x004BB1A7
+// FUNCTION: fn_04593
 CActor::SKILL_RETURN CPC::WL_SUMMONSTONE(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_WL_SUMMONSTONE* cpSK_WL_SUMMONSTONE = (SK_WL_SUMMONSTONE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_SUMMONSTONE);
@@ -205,9 +229,12 @@ CActor::SKILL_RETURN CPC::WL_SUMMONSTONE(CCharacter* in_cpTarget, const MSG_TYPE
 	}
 
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	int lifeSupportSP = cpSK_WL_SUMMONSTONE->GetLifeSupportSPCost(in_Data.skLevel);
-	int val1 = (((lifeSupportSP & 0xF) << 4) | (in_Data.skLevel & 0xF)) << 2 | 3;
-	this->SetEffective(efst, cpSK_WL_SUMMONSTONE->GetLifeTM(in_Data.skLevel), val1, 0, 0, 0);
+	SUMMONED_BALL_VALUE ball;
+	ball.kind = 3;
+	ball.lifeSupportSP = cpSK_WL_SUMMONSTONE->GetLifeSupportSPCost(in_Data.skLevel);
+	ball.level = in_Data.skLevel;
+	ball.unused = 0;
+	this->SetEffective(efst, cpSK_WL_SUMMONSTONE->GetLifeTM(in_Data.skLevel), *(int*)&ball, 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 
@@ -278,6 +305,8 @@ CActor::SKILL_RETURN CPC::WL_SUMMON_ATK_WATER(CCharacter* in_cpTarget, const MSG
 }
 
 
+// OFFSET: 0x004BB4F0
+// FUNCTION: fn_04596
 CActor::SKILL_RETURN CPC::WL_SUMMON_ATK_GROUND(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data,
 	SKILLATTACK_MSG& in_Msg)
 {
@@ -287,13 +316,11 @@ CActor::SKILL_RETURN CPC::WL_SUMMON_ATK_GROUND(CCharacter* in_cpTarget, const MS
 	msg.SKID = in_Msg.SKID;
 	msg.targetAID = in_Msg.targetAID;
 	msg.m_HitCount = 1;
+	msg.actionType = ACTION_SKILL;
 	msg.m_SKLevel = in_Msg.skLevel;
 	msg.skLevel = in_Msg.skLevel;
 	msg.m_Cell1 = in_Msg.m_Cell1;
 	msg.m_Cell2 = in_Msg.m_Cell2;
-	msg.actionType = ACTION_SKILL;
-	int clevel = m_characterInfo.clevel;
-	int atk = (m_characterInfo.joblevel + clevel) * ((in_Msg.skLevel + 1) / 2);
-	int percent = (int)(atk * (clevel / 100.0));
+	int percent = (int)((m_characterInfo.joblevel + m_characterInfo.clevel) * ((in_Msg.skLevel + 1) / 2) * (m_characterInfo.clevel / 100.0));
 	return this->SkillAttack(&msg, percent, 100, true) ? SKILL_RETURN_SUCCESS : SKILL_RETURN_FAIL;
 }
