@@ -89,6 +89,39 @@ bool CPCFriendClass::IsWarpNPCAround(int in_xPos, int in_yPos, int in_Range, CMa
 	return false;
 }
 
+// OFFSET: 0x0047B491
+// FUNCTION: fn_03629
+bool CPCFriendClass::CheckNPCAround(int in_xPos, int in_yPos, CMapRes* in_cpMapRes, int in_Range)
+{
+	NEIGHBORHOOD_SECTION result = {};
+	in_cpMapRes->m_sectionMgr.GetNeighborhoodSections(in_xPos, in_yPos, in_Range, &result);
+
+	for (int i = 0; i < 4; ++i)
+	{
+		std::vector<CCharacter*>* section = result.section[i];
+		if (section == NULL)
+			continue;
+
+		for (std::vector<CCharacter*>::iterator iter = section->begin(); iter != section->end(); ++iter)
+		{
+			CCharacter* ch = *iter;
+			if (ch == NULL)
+				continue;
+
+			if (ch->GetType() != NPC_EVT_TYPE && ch->GetType() != NPC_TYPE)
+				continue;
+
+			int x = 0;
+			int y = 0;
+			ch->GetParameterValue(VAR_CURXPOS, x);
+			ch->GetParameterValue(VAR_CURYPOS, y);
+			if (abs(in_xPos - x) <= in_Range && abs(in_yPos - y) <= in_Range && !static_cast<CNPC*>(ch)->m_isDynamic)
+				return true;
+		}
+	}
+
+	return false;
+}
 
 // OFFSET: 0x0047B563
 // FUNCTION: fn_03630
