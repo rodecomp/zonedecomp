@@ -105,7 +105,9 @@ CAsm :: CAsm()
 	m_fp = NULL;
 }
 
-CAsm :: ~CAsm() 
+// OFFSET: 0x00751BF2
+// FUNCTION: fn_21731
+CAsm :: ~CAsm() try
 {
 	Release();
-}
+} catch (...) {}
