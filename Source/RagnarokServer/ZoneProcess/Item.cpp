@@ -140,6 +140,8 @@ void CItem::CheckStateChange()
 		m_pickableType = 0;
 }
 
+// OFFSET: 0x00569611
+// FUNCTION: fn_07502
 int CItem::OnProcess()
 {
 	CheckStateChange();
@@ -356,6 +358,8 @@ void CItem::CheckCommandQueue()
 // FUNCTION: fn_01358
 void CItem::InitThePCCacheInfo(int id) { m_neighborCache.InitThePCCacheInfo(id); }
 
+// OFFSET: 0x00568FD5
+// FUNCTION: fn_07490
 void CItem::AddPickupablePC(unsigned long AID, unsigned long time)
 {
 	PICKUPABLE_PCLIST entry;
