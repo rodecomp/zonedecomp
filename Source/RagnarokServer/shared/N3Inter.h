@@ -9,5 +9,7 @@ public:
 
 public:
 	N3Inter() {}
+	// OFFSET: 0x00402507
+	// FUNCTION: fn_00120
 	virtual ~N3Inter() {}
 };

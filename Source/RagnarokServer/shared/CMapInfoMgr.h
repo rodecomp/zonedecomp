@@ -2,9 +2,8 @@
 // player may enter; a singleton, with the instant maps added and removed at run time. Decompiled (no lobby copy);
 // names and layout from the base build's PDB.
 #pragma once
-#include "../ZoneProcess/AegisBuilds.h"
+#include "AegisChanges.h"
 #include "stdafx.h"
-#include "../ZoneProcess/AegisBuilds.h"
 #include <string>
 #include <map>
 #include <vector>
@@ -20,6 +19,8 @@ public:
 
 public:
 	CMapInfo() : MapID(0), type(0), bPlayerEnter(true), ZSID(0) {}
+	// OFFSET: 0x0040FF1B
+	// FUNCTION: fn_00595
 	virtual ~CMapInfo() {}
 };
 

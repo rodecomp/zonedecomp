@@ -33,6 +33,8 @@ public:
 	// FUNCTION: fn_00419
 	CRecycleObject() : m_Name("") {}
 	virtual void Init() = 0;
+	// OFFSET: 0x00409172
+	// FUNCTION: fn_00422
 	virtual ~CRecycleObject() {}
 
 	void SetName(const std::string& in_Name) { m_Name = in_Name; }
@@ -62,6 +64,8 @@ class CRecycleObjectMgrInter
 {
 public:
 	virtual void Release(CLogDBWork* in_pObject) = 0;
+	// OFFSET: 0x00402500
+	// FUNCTION: fn_00119
 	virtual ~CRecycleObjectMgrInter() {}
 };
 
@@ -109,6 +113,8 @@ class CRecycleObjectMemoryPoolInter  // name ours
 public:
 	virtual CLogDBWork* Alloc() = 0;
 	virtual void Release(CLogDBWork* in_pObject) = 0;
+	// OFFSET: 0x0040581C
+	// FUNCTION: fn_00276
 	virtual ~CRecycleObjectMemoryPoolInter() {}
 };
 
@@ -262,6 +268,50 @@ public:
 	}
 };
 
+// OFFSET: 0x004050A2
+// FUNCTION: fn_00258
+// OFFSET: 0x00405584
+// FUNCTION: fn_00268
+// OFFSET: 0x00405507
+// FUNCTION: fn_00267
+// OFFSET: 0x00404F2B
+// FUNCTION: fn_00255
+// OFFSET: 0x0040511F
+// FUNCTION: fn_00259
+// OFFSET: 0x00405390
+// FUNCTION: fn_00264
+// OFFSET: 0x00405601
+// FUNCTION: fn_00269
+// OFFSET: 0x00404C3D
+// FUNCTION: fn_00249
+// OFFSET: 0x00405219
+// FUNCTION: fn_00261
+// OFFSET: 0x00404CBA
+// FUNCTION: fn_00250
+// OFFSET: 0x0040519C
+// FUNCTION: fn_00260
+// OFFSET: 0x00404BC0
+// FUNCTION: fn_00248
+// OFFSET: 0x00405025
+// FUNCTION: fn_00257
+// OFFSET: 0x00404EAE
+// FUNCTION: fn_00254
+// OFFSET: 0x00404DB4
+// FUNCTION: fn_00252
+// OFFSET: 0x00405296
+// FUNCTION: fn_00262
+// OFFSET: 0x00404D37
+// FUNCTION: fn_00251
+// OFFSET: 0x0040548A
+// FUNCTION: fn_00266
+// OFFSET: 0x0040540D
+// FUNCTION: fn_00265
+// OFFSET: 0x00405313
+// FUNCTION: fn_00263
+// OFFSET: 0x00404FA8
+// FUNCTION: fn_00256
+// OFFSET: 0x00404E31
+// FUNCTION: fn_00253
 template <typename T> CRecycleObjectMemoryPool<T>::~CRecycleObjectMemoryPool()
 {
 	this->Destroy();
@@ -397,6 +447,8 @@ public:
 	// OFFSET: 0x00401FAF
 	// FUNCTION: fn_00101
 	CAdvancedDBLogRecycleObjectMgr() {}
+	// OFFSET: 0x004024BE
+	// FUNCTION: fn_00118
 	virtual ~CAdvancedDBLogRecycleObjectMgr() {}
 	bool Init();  // a pool for every log class
 };
