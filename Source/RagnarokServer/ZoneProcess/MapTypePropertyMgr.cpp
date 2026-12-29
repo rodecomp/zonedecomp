@@ -69,6 +69,8 @@ bool CMapTypePropertyMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006A0451
+// FUNCTION: fn_16950
 void CMapTypePropertyMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -107,18 +109,17 @@ int CMapTypePropertyMgr::GetSKID(std::string in_Name)
 	return g_skillTypeInfoMgr.GetSKID(in_Name.c_str());
 }
 
+// FOLDED: fn_16957
 std::string CMapTypePropertyMgr::GetTokenInfoStr(N2FTAToken& in_Token, N2FTAFile& in_File)
 {
 	char buffer[0x800 + 1] = { 0 };
-	int line = in_Token.GetSourceFileLine();
-	int col = in_Token.GetSourceFileCol();
 	_snprintf(buffer, 0x800, "file:%s(line:%d Col:%d)\n\n\n%3d:%s\n%3d:%s\n%3d:%s\n%3d:%s\n%3d:%s\n",
-		in_Token.GetSourceFileName().c_str(), line, col,
-		line - 2, in_File.GetLineStr(line - 2).c_str(),
-		line - 1, in_File.GetLineStr(line - 1).c_str(),
-		line, in_File.GetLineStr(line).c_str(),
-		line + 1, in_File.GetLineStr(line + 1).c_str(),
-		line + 2, in_File.GetLineStr(line + 2).c_str());
+		in_Token.GetSourceFileName().c_str(), in_Token.GetSourceFileLine(), in_Token.GetSourceFileCol(),
+		in_Token.GetSourceFileLine() - 2, in_File.GetLineStr(in_Token.GetSourceFileLine() - 2).c_str(),
+		in_Token.GetSourceFileLine() - 1, in_File.GetLineStr(in_Token.GetSourceFileLine() - 1).c_str(),
+		in_Token.GetSourceFileLine(), in_File.GetLineStr(in_Token.GetSourceFileLine()).c_str(),
+		in_Token.GetSourceFileLine() + 1, in_File.GetLineStr(in_Token.GetSourceFileLine() + 1).c_str(),
+		in_Token.GetSourceFileLine() + 2, in_File.GetLineStr(in_Token.GetSourceFileLine() + 2).c_str());
 	return buffer;
 }
 
