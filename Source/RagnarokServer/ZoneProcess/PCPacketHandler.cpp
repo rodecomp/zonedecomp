@@ -5718,27 +5718,31 @@ bool GM_BossInfo(CPC* in_pc, const char* in_pCmd)
 	return true;
 }
 
+// OFFSET: 0x005115B2
+// FUNCTION: fn_05877
 bool GM_TryCaptureMonster(CPC* in_pc, const char* in_pCmd)
 {
 	if (in_pCmd != strstr(in_pCmd, "cap_"))
 		return false;
 	if (in_pc->GetMapRes() != 0 && g_zoneScript.CheckAccount((in_pc)->GetAccountName(), (in_pc)->GetAccountID(), 4) != 0)
 	{
-		unsigned long jobID = g_monParameter.GetJobID(std::string(in_pCmd + strlen("cap_")));
+		const char* const monsterName = in_pCmd + strlen("cap_");
+		const unsigned long jobID = g_monParameter.GetJobID(monsterName);
 		MONPARAMETER* mon = g_monParameter.GetMonParameter(jobID);
 		if (mon != 0)
 		{
 			PET_PROPERTY pet = { 0 };
 			PET_INFO* info = g_petDefaultValue.GetDefaultValue(jobID);
-			if (info != 0 && !in_pc->IsExistItem(info->nTrap, 1, true))
-				g_itpMgr.GetITP(info->nTrap);  // (sic) what it finds is not used
+			if (info == NULL)
+				return true;
+			if (in_pc->IsExistItem(info->nTrap, 1, true) == false)
+				g_itpMgr.GetITP(info->nTrap);
 			else
-			if (info != 0)
 			{
 				in_pc->m_pcClientUpdater.StopMove();
 				memcpy_s(pet.name, sizeof(pet.name), mon->name, sizeof(pet.name));
-				pet.modified = 0;
 				pet.spriteType = jobID;
+				pet.modified = 0;
 				pet.level = mon->LV;
 				pet.fullness = 25;
 				pet.relationship = 250;
@@ -5805,6 +5809,87 @@ bool GM_Aspd(CPC* in_pc, const char* in_pCmd)
 
 // ---- OnItemCreate
 #include "PCPacketHandlerGMCommandsAsb7.inl"
+
+namespace
+{
+// OFFSET: 0x005238AF
+// FUNCTION: fn_06179
+bool GM_SecuritySolution(CPC* in_pc, const char* in_pCmd)
+{
+	if (strncmp(in_pCmd, "securitysolution", 16) != 0)
+		return false;
+	if (g_zoneScript.CheckAccount(in_pc->GetAccountName(), in_pc->GetAccountID(), 22) == false)
+		return true;
+	const char* cmd = strchr(in_pCmd, ',');
+	if (cmd == NULL)
+		return true;
+	if (strncmp(cmd, ",csauth", 7) == 0)
+	{
+		cmd = strchr(++cmd, ',');
+		if (cmd == NULL)
+			return true;
+		if (strncmp(cmd, ",get", 4) == 0)
+		{
+			PACKET_ZI_CSAUTH packet = { 0 };
+			packet.PacketType = 0x2eef;
+			packet.AID = in_pc->GetAccountID();
+			packet.type = 0;
+			C2InterServerClient::GetObj()->Send(sizeof(packet), (const char*)&packet);
+			return true;
+		}
+		else if (strncmp(cmd, ",set", 4) == 0)
+		{
+			cmd = strchr(++cmd, ',');
+			if (cmd == NULL)
+				return true;
+			if (strncmp(cmd, ",on", 3) == 0)
+			{
+				PACKET_ZI_CSAUTH packet = { 0 };
+				packet.PacketType = 0x2eef;
+				packet.AID = in_pc->GetAccountID();
+				packet.type = 1;
+				C2InterServerClient::GetObj()->Send(sizeof(packet), (const char*)&packet);
+				return true;
+			}
+			else if (strncmp(cmd, ",off", 4) == 0)
+			{
+				PACKET_ZI_CSAUTH packet = { 0 };
+				packet.PacketType = 0x2eef;
+				packet.AID = in_pc->GetAccountID();
+				packet.type = 2;
+				C2InterServerClient::GetObj()->Send(sizeof(packet), (const char*)&packet);
+				return true;
+			}
+		}
+	}
+	return true;
+}
+
+// OFFSET: 0x00522E47
+// FUNCTION: fn_06172
+bool GM_PackageItemTest(CPC* in_pc, const char* in_pCmd)
+{
+	if (strncmp(in_pCmd, "packageitemtest", 15) != 0)
+		return false;
+	if (g_zoneScript.CheckAccount(in_pc->GetAccountName(), in_pc->GetAccountID(), 4) == false)
+		return true;
+	int ITID = 0;
+	int count = 0;
+	int isToDB = 0;
+	_snscanf(in_pCmd, strlen(in_pCmd), "packageitemtest %d %d %d", &ITID, &count, &isToDB);
+	CVarLenPacketPtr<PACKET_ZC_WHISPER_SERVER, 100> packet;
+	packet->PacketType = HEADER_ZC_WHISPER;
+	strcpy(packet->Sender, "SERVER");
+	packet.add((unsigned char*)in_pCmd, strlen(in_pCmd) + 1);
+	packet->PacketLength = packet.size();
+	in_pc->Send((unsigned short)packet->PacketLength, packet);
+	if (g_summonItemTable.IsExistKey(ITID))
+		in_pc->TestUnpackSummonItem(ITID, count, isToDB > 0);
+	else
+		in_pc->TestUnpackPackage(ITID, count, isToDB > 0);
+	return true;
+}
+}
 
 
 // ---- OnAdminMapMove (draft: 1)

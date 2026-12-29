@@ -86,54 +86,8 @@ struct PACKET_ZI_CSAUTH  // name ours
 };
 #pragma pack(pop)
 
-// 0x5238af: "securitysolution,csauth,get", "...,set,on" and "...,set,off" go to the inter server as packet 0x2eef
-bool GM_SecuritySolution(CPC* in_pc, const char* in_pCmd)
-{
-	if (strncmp(in_pCmd, "securitysolution", 16) != 0)
-		return false;
-	if (g_zoneScript.CheckAccount(in_pc->GetAccountName(), in_pc->GetAccountID(), 22) == false)
-		return true;
-	const char* cmd = strchr(in_pCmd, ',');
-	if (cmd == NULL)
-		return true;
-	if (strncmp(cmd, ",csauth", 7) == 0)
-	{
-		cmd = strchr(++cmd, ',');
-		if (cmd == NULL)
-			return true;
-		if (strncmp(cmd, ",get", 4) == 0)
-		{
-			PACKET_ZI_CSAUTH packet = { 0 };
-			packet.PacketType = 0x2eef;
-			packet.AID = in_pc->GetAccountID();
-			packet.type = 0;
-			C2InterServerClient::GetObj()->Send(sizeof(packet), (const char*)&packet);
-		}
-		else if (strncmp(cmd, ",set", 4) == 0)
-		{
-			cmd = strchr(++cmd, ',');
-			if (cmd == NULL)
-				return true;
-			if (strncmp(cmd, ",on", 3) == 0)
-			{
-				PACKET_ZI_CSAUTH packet = { 0 };
-				packet.PacketType = 0x2eef;
-				packet.AID = in_pc->GetAccountID();
-				packet.type = 1;
-				C2InterServerClient::GetObj()->Send(sizeof(packet), (const char*)&packet);
-			}
-			else if (strncmp(cmd, ",off", 4) == 0)
-			{
-				PACKET_ZI_CSAUTH packet = { 0 };
-				packet.PacketType = 0x2eef;
-				packet.AID = in_pc->GetAccountID();
-				packet.type = 2;
-				C2InterServerClient::GetObj()->Send(sizeof(packet), (const char*)&packet);
-			}
-		}
-	}
-	return true;
-}
+bool GM_SecuritySolution(CPC* in_pc, const char* in_pCmd);
+bool GM_PackageItemTest(CPC* in_pc, const char* in_pCmd);
 
 // 0x524d49: "refinitem NAME LEVEL" puts an item into the body; the exe doesn't tell the client
 bool GM_RefineItem(CPC* in_pc, const char* in_pCmd)
@@ -213,31 +167,6 @@ bool GM_SetItemOption(CPC* in_pc, const char* in_pCmd)
 	}
 	item->SetRandomOption(option);
 	in_pc->m_pcitemInventoryMgr.NotifyAckAddItemToBody(PICKUP_SUCCEED, item);
-	return true;
-}
-
-// 0x522e47: "packageitemtest ID COUNT [1]" opens a package or a summon item's box COUNT times; 1: the result to the
-// log database
-bool GM_PackageItemTest(CPC* in_pc, const char* in_pCmd)
-{
-	if (strncmp(in_pCmd, "packageitemtest", 15) != 0)
-		return false;
-	if (g_zoneScript.CheckAccount(in_pc->GetAccountName(), in_pc->GetAccountID(), 4) == false)
-		return true;
-	int ITID = 0;
-	int count = 0;
-	int isToDB = 0;
-	_snscanf_s(in_pCmd, strlen(in_pCmd), "packageitemtest %d %d %d", &ITID, &count, &isToDB);
-	CVarLenPacketPtr<PACKET_ZC_WHISPER_SERVER, 100> packet;
-	packet->PacketType = HEADER_ZC_WHISPER;
-	strcpy(packet->Sender, "SERVER");
-	packet.add((unsigned char*)in_pCmd, strlen(in_pCmd) + 1);
-	packet->PacketLength = packet.size();
-	in_pc->Send((unsigned short)packet->PacketLength, packet);
-	if (g_summonItemTable.IsExistKey(ITID))
-		in_pc->TestUnpackSummonItem(ITID, count, isToDB > 0);
-	else
-		in_pc->TestUnpackPackage(ITID, count, isToDB > 0);
 	return true;
 }
 
