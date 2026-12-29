@@ -216,15 +216,16 @@ CReassemblyPacketAuth::CReassemblyPacketAuth()
 {
 }
 
+// OFFSET: 0x0070F073
+// FUNCTION: fn_19677
 bool CReassemblyPacketAuth::Start(CPC* in_pPC)
 {
 	m_AnswerPacketID = 0;
 	m_SentPacketID = 0;
 	m_SendCount = 0;
 	m_LastTime = 0;
-	std::tr1::shared_ptr<ActorScheduler::CTask> task(new(std::nothrow) CTask_ReassemblyPacket_AUTH(
-		timeGetTime() + CReassemblyPacketMgr::GetObj()->GetPeriod()));
-	in_pPC->InsertSchedule(task);
+	in_pPC->InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new(std::nothrow) CTask_ReassemblyPacket_AUTH(
+		timeGetTime() + CReassemblyPacketMgr::GetObj()->GetPeriod())));
 	return true;
 }
 
