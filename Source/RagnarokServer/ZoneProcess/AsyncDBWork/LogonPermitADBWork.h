@@ -328,7 +328,16 @@ public:
 		char FemaleName[24];
 		SYSTEMTIME WeddingTime;
 
-		CoupleInfo() { Init(); }
+		// OFFSET: 0x006D8342
+		// FUNCTION: fn_18350
+		CoupleInfo()
+		{
+			MaleGID = 0;
+			FemaleGID = 0;
+			SecureZeroMemory(MaleName, sizeof(MaleName));
+			SecureZeroMemory(FemaleName, sizeof(FemaleName));
+			SecureZeroMemory(&WeddingTime, sizeof(WeddingTime));
+		}
 		// OFFSET: 0x006D95C9
 		// FUNCTION: fn_18384
 		void Init()
@@ -352,7 +361,19 @@ public:
 		char babyName[24];
 		SYSTEMTIME Time;
 
-		FamilyInfo() { Init(); }
+		// OFFSET: 0x006D8379
+		// FUNCTION: fn_18351
+		FamilyInfo()
+		{
+			index = 0;
+			father_GID = 0;
+			mother_GID = 0;
+			baby_GID = 0;
+			SecureZeroMemory(FatherName, sizeof(FatherName));
+			SecureZeroMemory(motherName, sizeof(motherName));
+			SecureZeroMemory(babyName, sizeof(babyName));
+			SecureZeroMemory(&Time, sizeof(Time));
+		}
 		// OFFSET: 0x006D95FE
 		// FUNCTION: fn_18385
 		void Init()

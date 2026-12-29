@@ -13,6 +13,8 @@ class CCheckAttendanceMgr  // 0x18 bytes
 public:
 	enum { MAX_COUNT = 20 };  // name ours
 
+	static CCheckAttendanceMgr* GetObj() { return m_cpSelf; }
+
 	class lcReward  // 0xc bytes
 	{
 	public:
@@ -26,7 +28,6 @@ public:
 
 	static bool CreateInstance();  // 0x6e65bc
 	static void DestroyInstance();  // 0x6e663b
-	static CCheckAttendanceMgr* GetObj() { return m_cpSelf; }
 
 	static int GetToday();  // ours: the local date as year * 10000 + month * 100 + day, written out in each caller
 
