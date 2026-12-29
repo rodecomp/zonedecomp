@@ -60,13 +60,15 @@ CActor::SKILL_RETURN GD_CHARGESHOUT_FLAG(CPC* pc, const MSG_TYPE_SKILLDATA& in_D
 	packet.yPos = (short)pc->GetParameterValue64(VAR_CURYPOS);
 	packet.spriteType = GUILD_FLAG_JOB;
 	packet.RegenMinTime = 1;
-	packet.RegenMaxTime = 1;
-	packet.npcType = (unsigned char)type;
 	packet.xSize = 1;
 	packet.ySize = 1;
 	packet.force = true;
-	strncpy_s(packet.mapName, 16, pc->m_mapRes->GetName(), _TRUNCATE);
-	strncpy_s(packet.NPCName, 24, pc->GetGuildName() != NULL ? pc->GetGuildName() : "unknown", _TRUNCATE);
+	packet.direction = 0;
+	packet.npcType = (unsigned char)type;
+	packet.RegenMaxTime = 1;
+	packet.RegenType = 0;
+	strncpy_s(packet.mapName, 16, pc->GetMapName(), _TRUNCATE);
+	strncpy_s(packet.NPCName, 24, pc->GetGuildName() == NULL ? "unknown" : pc->GetGuildName(), _TRUNCATE);
 	CNPC* npc = CCharacterMgr::GetObj()->AddNPC(&packet, GUILD_FLAG_JOB, 0);
 	if (npc == NULL)
 		return CActor::SKILL_RETURN_FAIL;
@@ -102,14 +104,16 @@ CActor::SKILL_RETURN GD_EMERGENCY_MOVE(CPC* pc, const MSG_TYPE_SKILLDATA& in_Dat
 	// GLOBAL: gl_03871
 	static SK_GD_EMERGENCY_MOVE* cpSK_GD_EMERGENCY_MOVE = (SK_GD_EMERGENCY_MOVE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GD_EMERGENCY_MOVE);
 	GD_EMERGENCY_MOVE_Operation operation(pc);
-	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(pc->m_mapRes, (int)pc->GetParameterValue64(VAR_CURXPOS),
+	CMapRes* const mapRes = pc->m_mapRes;
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(mapRes, (int)pc->GetParameterValue64(VAR_CURXPOS),
 		(int)pc->GetParameterValue64(VAR_CURYPOS), cpSK_GD_EMERGENCY_MOVE->GetRange(in_Data.skLevel)), operation);
 	const int lifeTM = cpSK_GD_EMERGENCY_MOVE->GetLifeTM(in_Data.skLevel);
 	const int speed = cpSK_GD_EMERGENCY_MOVE->GetSpeed(in_Data.skLevel);
 	for (std::vector<CCharacter*>::const_iterator it = operation.m_List.begin(); it != operation.m_List.end(); ++it)
 	{
-		(*it)->SetEffective(EFST_MOVHASTE_POTION, lifeTM, speed, 0, 0, 0);
-		(*it)->OnShowEffect(0x207);
+		CCharacter* const character = *it;
+		character->SetEffective(EFST_MOVHASTE_POTION, lifeTM, speed, 0, 0, 0);
+		character->OnShowEffect(0x207);
 	}
 	pc->NotifyUseSkill(SKID_GD_EMERGENCY_MOVE, pc->GetAccountID(), pc->GetAccountID(), in_Data.skLevel, true);
 	pc->BeginSkillPostDelay(SKID_GD_EMERGENCY_MOVE, in_Data.skLevel);
