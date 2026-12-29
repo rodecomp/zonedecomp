@@ -411,6 +411,12 @@ void CPCItemInventory::GetAllItemWithDBFormat(CItemDBFmtBuffer& io_ItemDBFmtBuff
 	}
 }
 
+// INLINED
+static inline CARItemPtr EmptyItemPtr()
+{
+	return CARItemPtr(NULL);
+}
+
 // OFFSET: 0x005327EB
 // FUNCTION: fn_06447
 CARItemPtr CPCItemInventory::GetFirstItem()
@@ -423,7 +429,7 @@ CARItemPtr CPCItemInventory::GetFirstItem()
 		m_itemData.erase(iter);
 		return item;
 	}
-	return NULL;
+	return EmptyItemPtr();
 }
 
 // OFFSET: 0x005325EB
