@@ -25,6 +25,8 @@
 
 
 
+// OFFSET: 0x00778064
+// FUNCTION: fn_22825
 static int str_len (lua_State *L) {
   size_t l;
   luaL_checklstring(L, 1, &l);

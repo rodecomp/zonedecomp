@@ -185,6 +185,8 @@ void CActor::ResetEffectOfTargets()
 	}
 }
 
+// OFFSET: 0x0056DA63
+// FUNCTION: fn_07614
 void CActor::ResetEffectOfTargetsByMapMove()
 {
 	for (std::map<unsigned long, std::set<unsigned long> >::iterator iter = m_effectTargets.begin(); iter != m_effectTargets.end();

@@ -18,7 +18,9 @@ CMVPInfo::~CMVPInfo()
 	this->Reset();
 }
 
-void CMVPInfo::Init(const char* Script, const char* Info)
+// OFFSET: 0x0044DC1F
+// FUNCTION: fn_02474
+void CMVPInfo::Init()
 {
 	this->LoadInfoFromDB();
 }

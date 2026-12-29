@@ -14,18 +14,21 @@ CSaveCharacterInfoADBWork::~CSaveCharacterInfoADBWork()
 {
 }
 
+// OFFSET: 0x006DF7AA
+// FUNCTION: fn_18501
 bool CSaveCharacterInfoADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 {
+	bool result = true;
 	m_Result = RESULT_ERROR_UNKNOWN;
 	switch (this->SaveCharacterInfo(in_ODBCCtrl, m_GID, m_characterName, m_data))
 	{
 	case RETURN_SUCCESS:
-		return true;
+		break;
 	case RETURN_ERROR_ODBC:
-		m_Result = RESULT_ERROR_SAVE_CHARACTERINFO;
-		return false;
+		result = false;
 	default:
 		m_Result = RESULT_ERROR_SAVE_CHARACTERINFO;
-		return true;
+		break;
 	}
+	return result;
 }

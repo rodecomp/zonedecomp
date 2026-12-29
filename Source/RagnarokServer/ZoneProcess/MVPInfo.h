@@ -23,7 +23,7 @@ public:
 	void Reset();
 	void LoadInfoFromDB();
 	MVPINFO* GetInfo(unsigned long job);
-	void Init(const char* Script, const char* Info);
+	void Init();
 
 private:
 	void AddInfo(unsigned long job, MVPINFO* info);
