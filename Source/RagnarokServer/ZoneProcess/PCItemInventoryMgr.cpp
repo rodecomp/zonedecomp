@@ -2849,7 +2849,8 @@ int CPCItemInventoryMgr::GetCountItemOfMyGID(unsigned long ITID)
 		return item != NULL ? item->GetCount() : 0;
 	}
 	int count = 0;
-	for (std::vector<CARItemPtr>::iterator it = m_bodyItem.GetDataBeginIterator(); it != m_bodyItem.GetDataEndIterator(); ++it)
+	std::vector<CARItemPtr>::iterator end = m_bodyItem.GetDataEndIterator();
+	for (std::vector<CARItemPtr>::iterator it = m_bodyItem.GetDataBeginIterator(); it != end; ++it)
 	{
 		IVItItem* item = *it;
 		if (ITID == item->GetID() && (item->m_slotInfo.info[0] == 0xfe || item->m_slotInfo.info[0] == 0xff) && item->GetMakerGID() == GID)
@@ -6094,6 +6095,8 @@ namespace
 			  m_Type(in_Type), m_WaitID(in_WaitID)
 		{
 		}
+		// OFFSET: 0x004F1B6B
+		// FUNCTION: fn_05512
 		virtual bool operator()(CActor* in_cpActor)
 		{
 			if (in_cpActor->GetType() != PC_TYPE)
@@ -6127,8 +6130,6 @@ namespace
 						m_Pos += Size;
 					_freea(Buffer);
 				}
-				m_Time = timeGetTime() + 100;
-				return false;
 			}
 			else if (m_Step == 1)
 			{
@@ -6156,8 +6157,6 @@ namespace
 						m_Pos += Size;
 					_freea(Buffer);
 				}
-				m_Time = timeGetTime() + 100;
-				return false;
 			}
 			else if (m_Step == 2)
 			{
@@ -6176,13 +6175,18 @@ namespace
 				cpPC->ResetEffective(EFST_NOACTION_WAIT, m_WaitID);
 				return true;
 			}
-			P7_PACKET_ITEMLIST_END Packet;
-			Packet.PacketType = 0xb0b;
-			Packet.type = (unsigned char)m_Type;
-			Packet.flag = 1;
-			cpPC->Send(sizeof(Packet), (char*)&Packet);
-			cpPC->ResetEffective(EFST_NOACTION_WAIT, m_WaitID);
-			return true;
+			else
+			{
+				P7_PACKET_ITEMLIST_END Packet;
+				Packet.PacketType = 0xb0b;
+				Packet.type = (unsigned char)m_Type;
+				Packet.flag = 1;
+				cpPC->Send(sizeof(Packet), (char*)&Packet);
+				cpPC->ResetEffective(EFST_NOACTION_WAIT, m_WaitID);
+				return true;
+			}
+			m_Time = timeGetTime() + 100;
+			return false;
 		}
 	};
 }

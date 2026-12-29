@@ -39,6 +39,7 @@ class CSwapEquipAnswer
 {
 public:
 	CSwapEquipAnswer(CPC* const in_pPC, const bool in_isNotify) : m_pPC(in_pPC), m_isNotify(in_isNotify) {}
+
 	~CSwapEquipAnswer()
 	{
 		if (m_isNotify)
@@ -100,17 +101,18 @@ void CPCItemInventoryMgr::SendSwapEquipList()
 {
 	CListPacket<SWAP_LIST_PACKET> packet;
 	packet.GetHeader()->PacketType = 0xa9b;
-	if (m_swapEquip.empty())
-		return;
-	for (SWAPLIST::iterator it = m_swapEquip.begin(); it != m_swapEquip.end(); ++it)
+	if (!m_swapEquip.empty())
 	{
-		SWAP_LIST_ITEM item = { 0 };
-		item.index = it->second;
-		item.location = it->first;
-		packet.Add((const char*)&item, sizeof(item));
+		for (SWAPLIST::iterator it = m_swapEquip.begin(); it != m_swapEquip.end(); ++it)
+		{
+			SWAP_LIST_ITEM item = { 0 };
+			item.index = it->second;
+			item.location = it->first;
+			packet.Add((const char*)&item, sizeof(item));
+		}
+		packet.GetHeader()->PacketLength = (short)packet.size();
+		m_owner->Send(packet.GetHeader()->PacketLength, (const char*)packet.GetHeader());
 	}
-	packet.GetHeader()->PacketLength = (short)packet.size();
-	m_owner->Send(packet.GetHeader()->PacketLength, (const char*)packet.GetHeader());
 }
 
 // OFFSET: 0x004F62E4

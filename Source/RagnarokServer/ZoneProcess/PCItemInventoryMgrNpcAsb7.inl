@@ -211,7 +211,8 @@ int CPCItemInventoryMgr::GetCountItemOfMyGID(unsigned long in_ITID, unsigned lon
 		return item != NULL ? item->GetCount() : 0;
 	}
 	int count = 0;
-	for (std::vector<CARItemPtr>::iterator it = m_bodyItem.GetDataBeginIterator(); it != m_bodyItem.GetDataEndIterator(); ++it)
+	std::vector<CARItemPtr>::iterator end = m_bodyItem.GetDataEndIterator();
+	for (std::vector<CARItemPtr>::iterator it = m_bodyItem.GetDataBeginIterator(); it != end; ++it)
 	{
 		IVItItem* item = *it;
 		if (in_ITID == item->GetID() && (item->m_slotInfo.info[0] == 0xfe || item->m_slotInfo.info[0] == 0xff) && item->GetMakerGID() == in_GID)

@@ -292,9 +292,9 @@ bool CTimeEventNotifyMgr::InsertEvent(unsigned int in_Time, const TimeEvent in_E
 {
 	if (IsUniqueEvent(in_Event.EventID) == true)
 	{
-		for (const TIMEEVENTLIST::value_type& entry : m_EventList)
+		for (TIMEEVENTLIST::const_iterator iter = m_EventList.begin(); iter != m_EventList.end(); ++iter)
 		{
-			const TimeEvent event = entry.second;
+			const TimeEvent event = iter->second;
 			if (event == in_Event)
 				return false;
 		}
