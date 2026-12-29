@@ -3,11 +3,11 @@
 // and members without one of their own are ours. The packet structures are in PCPacketHandlerRodexAsb7.inc,
 // CRodexMgr.cpp and here.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
-#include "../AsyncDBWork/RodexADBWorks.h"
-#include "../../shared/N3RecycleObject.h"
-#include "../CStoreAssistant.h"
+#include "AsyncDBWork/RodexADBWorks.h"
+#include "N3RecycleObject.h"
+#include "CStoreAssistant.h"
 #include <memory>
 #include <string>
 #include <vector>

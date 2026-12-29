@@ -1,24 +1,24 @@
 // CRodexMgr (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CRodexMgr.h"
-#include "../CImitationInventory.h"
+#include "CImitationInventory.h"
 
-#include "../AmpLogonPermit.h"
-#include "../AsyncDBWork/NAsyncWork.h"
-#include "../CharacterMgr.h"
-#include "../CInstantVar.h"
-#include "../CRecycleARItemMgr.h"
-#include "../CStoreAssistant.h"
-#include "../CVarLenPacketPtr.h"
-#include "../ITP.h"
-#include "../ITPMgr.h"
-#include "../IVItItem.h"
-#include "../ItemLog.h"
-#include "../MapRes.h"
-#include "../Player/Inventory/CItemDBFmtBuffer.h"
-#include "../UIDGenerator.h"
+#include "AmpLogonPermit.h"
+#include "AsyncDBWork/NAsyncWork.h"
+#include "CharacterMgr.h"
+#include "CInstantVar.h"
+#include "CRecycleARItemMgr.h"
+#include "CStoreAssistant.h"
+#include "CVarLenPacketPtr.h"
+#include "ITP.h"
+#include "ITPMgr.h"
+#include "IVItItem.h"
+#include "ItemLog.h"
+#include "MapRes.h"
+#include "Player/Inventory/CItemDBFmtBuffer.h"
+#include "UIDGenerator.h"
 #include "ZoneEnums.h"
-#include "../../shared/NCriticalErrorLog.h"
+#include "NCriticalErrorLog.h"
 #include <memory>
 #include <stdio.h>
 #include <string>
@@ -145,6 +145,8 @@ CMailPacketPtr<T, RESERVE>::CMailPacketPtr() : m_Vector(sizeof(T))
 }
 
 // the number as the client's item links have it
+// OFFSET: 0x004318A4
+// FUNCTION: fn_01575
 std::string GetBase62(int in_Value)  // 0x4318a4
 {
 	const char digits[] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -165,9 +167,15 @@ std::string GetBase62(int in_Value)  // 0x4318a4
 	return result;
 }
 
+// OFFSET: 0x004325E5
+// FUNCTION: fn_01597
 void SendReceiverPacket(CPC* in_pPC, const unsigned long in_GID, const short in_Job, const short in_Level, const char* in_Name)  // 0x4325e5
 {
-	PACKET_ZC_RODEX_RECEIVER packet = { 0xa51, (int)in_GID, in_Job, in_Level };
+	PACKET_ZC_RODEX_RECEIVER packet = { 0 };
+	packet.PacketType = 0xa51;
+	packet.GID = in_GID;
+	packet.job = in_Job;
+	packet.level = in_Level;
 	const int length = strlen(in_Name) + 1;
 	strcpy_s(packet.name, length > (int)sizeof(packet.name) ? (int)sizeof(packet.name) : length, in_Name);
 	in_pPC->Send(sizeof(packet), (const char*)&packet);
@@ -182,6 +190,8 @@ public:
 	// FUNCTION: fn_01541
 	CTask_GetAllRodex(const std::vector<CGetAllRoDex::MAIL>& in_List)  // 0x43027f
 		: CTask(SCHEDULER_MAILLIST, timeGetTime()), m_List(in_List), m_Sent(0), m_Count(m_List.size()) {}
+	// OFFSET: 0x004304C2
+	// FUNCTION: fn_01548
 	virtual ~CTask_GetAllRodex() {}
 	virtual bool operator()(CActor* in_cpActor);
 
@@ -244,7 +254,7 @@ public:
 	CAmpRoDexPermit(CPC* in_pPC) : CAsyncMonopolyProcess(MONOPOLY_RODEX), m_pPC(in_pPC) {}  // 0x4105a9
 	virtual ~CAmpRoDexPermit();
 	// FOLDED: fn_00607
-	virtual bool operator()() { return (int)m_pPC->GetState() < 4; }  // 0x410556
+	virtual bool operator()() { return m_pPC->GetErrorCount() < 4; }
 
 private:
 	CPC* m_pPC;
@@ -258,6 +268,8 @@ namespace RODEX_SYSTEM
 {
 CRoDexMgr* CRoDexMgr::m_cpSelf = NULL;
 
+// OFFSET: 0x00430476
+// FUNCTION: fn_01546
 CRoDexMgr::~CRoDexMgr()
 {
 }
@@ -398,17 +410,22 @@ void CRoDexMgr::GetAccountItem(CPC* in_pPC, const __int64 in_MailID)
 void CRoDexMgr::OnAccountItemRead(CPC* in_pPC, const __int64 in_MailID, const int in_ITID, const unsigned short in_Count)
 {
 	std::vector<CImitationInventory::lcItem> items;
-	for (unsigned int i = 0; i < in_Count; ++i)
+	for (unsigned int i = 1; i <= in_Count; ++i)
 	{
-		CImitationInventory::lcItem entry = { in_ITID, 1, 0, 0, 0 };
+		CImitationInventory::lcItem entry;
+		entry.UniqueID = 0;
+		entry.HireExpireDate = 0;
+		entry.MakerGID = 0;
+		entry.ITID = in_ITID;
+		entry.Count = 1;
 		CITP* const itp = g_itpMgr.GetITP(in_ITID);
 		if (g_itpMgr.GetInventoryItemType(in_ITID) == INVENTORYITEMTYPE_EQUIPITEM
 			|| itp != NULL && itp->GetType() == TYPE_CASH_POINT_ITEM)
 			entry.UniqueID = CUIDGenerator::GetObj()->Get();
 		items.push_back(entry);
 	}
-	if (CImitationInventory(in_pPC->m_pcitemInventoryMgr, in_pPC->GetBodyMaxItemWeight(),
-		in_pPC->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, items).GetResult() != CImitationInventory::RESULT_OK)
+	const int maxItemCount = in_pPC->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100;
+	if (CImitationInventory(in_pPC->m_pcitemInventoryMgr, in_pPC->GetBodyMaxItemWeight(), maxItemCount, items).GetResult() != CImitationInventory::RESULT_OK)
 	{
 		PACKET_ZC_RODEX_RESULT packet = { 0x9f4, in_MailID, MAIL_ACCOUNT, 2 };
 		in_pPC->Send(sizeof(packet), (const char*)&packet);
@@ -725,6 +742,8 @@ void CRoDexMgr::SendDeleted(const unsigned long in_AID, const unsigned char in_T
 	pc->Send(sizeof(packet), (const char*)&packet);
 }
 
+// OFFSET: 0x00431B98
+// FUNCTION: fn_01580
 void CRoDexMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -1232,8 +1251,8 @@ void RODEX_SYSTEM::CRoDexMgr::SendAssistantSales(int in_AssistantAID, int in_GID
 	if (mail != NULL)
 	{
 		mail->Init(in_AssistantAID, in_GID, in_MapID, "<NR><MSG>2937</MSG>");
-		__int64 total = 0;
 		__int64 totalTax = 0;
+		__int64 total = 0;
 		for (std::vector<STORE_ASSISTANT_ITEM>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 		{
 			CARItemPtr item = iter->first;
