@@ -691,52 +691,51 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadHomunData(NODBCCtrl& in_ODBCCt
 	}
 	int skipped = 0;
 	int relation = 0;
-	SQLINTEGER cbCol = 0;
 	SQLINTEGER cbNts = SQL_NTS;
 	HOMUN_DBINFO& d = m_HomunData.m_Data;
-	Handler.BindCol(1, SQL_C_SLONG, &skipped, 0, &cbCol);
+	Handler.BindCol(1, SQL_C_SLONG, &skipped, 0, &cbInt);
 	Handler.BindCol(2, SQL_C_CHAR, d.name, 24, &cbNts);
-	Handler.BindCol(3, SQL_C_SLONG, &d.modified, 0, &cbCol);
-	Handler.BindCol(4, SQL_C_SSHORT, &d.clevel, 0, &cbCol);
-	Handler.BindCol(5, SQL_C_SSHORT, &d.job, 0, &cbCol);
-	Handler.BindCol(6, SQL_C_SLONG, &d.exp, 0, &cbCol);
-	Handler.BindCol(7, SQL_C_SSHORT, &d.SKPoint, 0, &cbCol);
-	Handler.BindCol(8, SQL_C_SLONG, &d.hp, 0, &cbCol);
-	Handler.BindCol(9, SQL_C_SLONG, &d.maxhp, 0, &cbCol);
-	Handler.BindCol(10, SQL_C_SSHORT, &d.sp, 0, &cbCol);
-	Handler.BindCol(11, SQL_C_SSHORT, &d.maxsp, 0, &cbCol);
-	Handler.BindCol(12, SQL_C_SSHORT, &d.accessory, 0, &cbCol);
-	Handler.BindCol(13, SQL_C_UTINYINT, &d.Str, 0, &cbCol);
-	Handler.BindCol(14, SQL_C_UTINYINT, &d.Agi, 0, &cbCol);
-	Handler.BindCol(15, SQL_C_UTINYINT, &d.Vit, 0, &cbCol);
-	Handler.BindCol(16, SQL_C_UTINYINT, &d.Int, 0, &cbCol);
-	Handler.BindCol(17, SQL_C_UTINYINT, &d.Dex, 0, &cbCol);
-	Handler.BindCol(18, SQL_C_UTINYINT, &d.Luk, 0, &cbCol);
-	Handler.BindCol(19, SQL_C_SLONG, &d.bodystate, 0, &cbCol);
-	Handler.BindCol(20, SQL_C_SLONG, &d.healthstate, 0, &cbCol);
-	Handler.BindCol(21, SQL_C_SLONG, &d.effectstate, 0, &cbCol);
-	Handler.BindCol(22, SQL_C_SSHORT, &d.property, 0, &cbCol);
-	Handler.BindCol(23, SQL_C_SLONG, &d.fullness, 0, &cbCol);
-	Handler.BindCol(24, SQL_C_SLONG, &relation, 0, &cbCol);
-	SQLRETURN fetch = Handler.Fetch();
-	if (fetch < 0)
-		return RETURN_ERROR;
-	if (fetch > 1)
+	Handler.BindCol(3, SQL_C_SLONG, &d.modified, 0, &cbInt);
+	Handler.BindCol(4, SQL_C_SSHORT, &d.clevel, 0, &cbInt);
+	Handler.BindCol(5, SQL_C_SSHORT, &d.job, 0, &cbInt);
+	Handler.BindCol(6, SQL_C_SLONG, &d.exp, 0, &cbInt);
+	Handler.BindCol(7, SQL_C_SSHORT, &d.SKPoint, 0, &cbInt);
+	Handler.BindCol(8, SQL_C_SLONG, &d.hp, 0, &cbInt);
+	Handler.BindCol(9, SQL_C_SLONG, &d.maxhp, 0, &cbInt);
+	Handler.BindCol(10, SQL_C_SSHORT, &d.sp, 0, &cbInt);
+	Handler.BindCol(11, SQL_C_SSHORT, &d.maxsp, 0, &cbInt);
+	Handler.BindCol(12, SQL_C_SSHORT, &d.accessory, 0, &cbInt);
+	Handler.BindCol(13, SQL_C_UTINYINT, &d.Str, 0, &cbInt);
+	Handler.BindCol(14, SQL_C_UTINYINT, &d.Agi, 0, &cbInt);
+	Handler.BindCol(15, SQL_C_UTINYINT, &d.Vit, 0, &cbInt);
+	Handler.BindCol(16, SQL_C_UTINYINT, &d.Int, 0, &cbInt);
+	Handler.BindCol(17, SQL_C_UTINYINT, &d.Dex, 0, &cbInt);
+	Handler.BindCol(18, SQL_C_UTINYINT, &d.Luk, 0, &cbInt);
+	Handler.BindCol(19, SQL_C_SLONG, &d.bodystate, 0, &cbInt);
+	Handler.BindCol(20, SQL_C_SLONG, &d.healthstate, 0, &cbInt);
+	Handler.BindCol(21, SQL_C_SLONG, &d.effectstate, 0, &cbInt);
+	Handler.BindCol(22, SQL_C_SSHORT, &d.property, 0, &cbInt);
+	Handler.BindCol(23, SQL_C_SLONG, &d.fullness, 0, &cbInt);
+	Handler.BindCol(24, SQL_C_SLONG, &relation, 0, &cbInt);
+	switch (Handler.Fetch())
 	{
-		if (fetch != SQL_NO_DATA)
-			return RETURN_ERROR;
+	case SQL_NO_DATA:
 		m_HomunData.m_bExist = false;
 		return RETURN_SUCCESS;
+	case SQL_SUCCESS:
+	case SQL_SUCCESS_WITH_INFO:
+		m_HomunData.m_bExist = true;
+		if (d.Str > 200) d.Str = 200;
+		if (d.Agi > 200) d.Agi = 200;
+		if (d.Vit > 200) d.Vit = 200;
+		if (d.Int > 200) d.Int = 200;
+		if (d.Dex > 200) d.Dex = 200;
+		if (d.Luk > 200) d.Luk = 200;
+		d.relation = (float)((float)relation / AEGIS_F7(100.0));
+		return RETURN_SUCCESS;
+	default:
+		return RETURN_ERROR;
 	}
-	m_HomunData.m_bExist = true;
-	if (d.Str > 200) d.Str = 200;
-	if (d.Agi > 200) d.Agi = 200;
-	if (d.Vit > 200) d.Vit = 200;
-	if (d.Int > 200) d.Int = 200;
-	if (d.Dex > 200) d.Dex = 200;
-	if (d.Luk > 200) d.Luk = 200;
-	d.relation = (float)((float)relation / AEGIS_F7(100.0));
-	return RETURN_SUCCESS;
 }
 
 // OFFSET: 0x006DB1E3
@@ -831,11 +830,11 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadMercenaryData_Owner(NODBCCtrl&
 	SQLBindCol(Handler, 7, SQL_C_SLONG, reinterpret_cast<SQLINTEGER*>(&m_MercenaryData.m_Owner.m_sword.faith), 4, &cbInt);
 	switch (Handler.Fetch())
 	{
+	case SQL_NO_DATA:
+		return RETURN_ERROR;
 	case SQL_SUCCESS:
 	case SQL_SUCCESS_WITH_INFO:
 		return RETURN_SUCCESS;
-	case SQL_NO_DATA:
-		return RETURN_ERROR;
 	default:
 		Handler.OutputErrorString(LP_FILE, 3523, NULL);
 		return RETURN_ERROR_ODBC;
@@ -867,11 +866,11 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadMercenaryData_Info(NODBCCtrl& 
 	Handler.BindCol(9, SQL_C_SLONG, reinterpret_cast<SQLINTEGER*>(&m_MercenaryData.m_Info.sp), 4, &cbInt);
 	switch (Handler.Fetch())
 	{
+	case SQL_NO_DATA:
+		return RETURN_ERROR;
 	case SQL_SUCCESS:
 	case SQL_SUCCESS_WITH_INFO:
 		return RETURN_SUCCESS;
-	case SQL_NO_DATA:
-		return RETURN_ERROR;
 	default:
 		return RETURN_ERROR;
 	}
@@ -1229,12 +1228,25 @@ NAsyncDBWork::enumRETURN LoadShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 std::pair<bool, bool> LoadElementalData_All(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
 	CLogonPermitADBWork::CElementalData& out_data)
 {
-	NAsyncDBWork::enumRETURN ret = LoadElementalData(in_ODBCCtrl, in_GID, out_data);
-	if (ret == NAsyncDBWork::RETURN_SUCCESS)
-		ret = LoadElementalData_Effect(in_ODBCCtrl, in_GID, out_data);
-	if (ret == NAsyncDBWork::RETURN_SUCCESS)
-		return std::make_pair(true, false);
-	return std::make_pair(false, ret == NAsyncDBWork::RETURN_ERROR_ODBC);
+	switch (LoadElementalData(in_ODBCCtrl, in_GID, out_data))
+	{
+	case NAsyncDBWork::RETURN_SUCCESS:
+		break;
+	case NAsyncDBWork::RETURN_ERROR_ODBC:
+		return std::make_pair(false, true);
+	default:
+		return std::make_pair(false, false);
+	}
+	switch (LoadElementalData_Effect(in_ODBCCtrl, in_GID, out_data))
+	{
+	case NAsyncDBWork::RETURN_SUCCESS:
+		break;
+	case NAsyncDBWork::RETURN_ERROR_ODBC:
+		return std::make_pair(false, true);
+	default:
+		return std::make_pair(false, false);
+	}
+	return std::make_pair(true, false);
 }
 
 // OFFSET: 0x006D8CF6
