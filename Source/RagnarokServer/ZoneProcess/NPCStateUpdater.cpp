@@ -1510,7 +1510,6 @@ void CNPCStateUpdater::OnChangeEnemy(CPC* pc, unsigned long outputState)
 	OnExpelEnemy(NULL, outputState, 0);
 }
 
-// the message ProcessInput hands to DispatchInput: five parameters from +0xc (+0x20 for the sixth)
 struct P2_INPUT_MSG
 {
 	char m_unknown0[0xc];
@@ -1521,12 +1520,11 @@ struct P2_INPUT_MSG
 	int p4;
 	int p5;
 	int m_unknown24;
-	int m_unknown28;  // +0x28 and +0x2c: handed on with a death (0x5603d1)
+	int m_unknown28;
 	int m_unknown2c;
 };
 
 
-// from 0x24 on the later zones' inputs and commands are two higher than 2005's
 #define INPUT_NO(n) AEGIS_INPUT(n)
 // OFFSET: 0x0056004D
 // FUNCTION: fn_07297
