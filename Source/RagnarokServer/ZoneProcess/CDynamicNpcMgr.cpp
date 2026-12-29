@@ -5,7 +5,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include "AegisBuilds.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include "CDynamicNpcMgr.h"
 
 #include <algorithm>
@@ -23,7 +23,7 @@
 #include "PACKET_NZ_NEWNPC.h"
 #include "ZoneEnums.h"
 #include "ZoneProcessStuff.h"
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 namespace
 {
@@ -70,7 +70,7 @@ public:
 		if (owner == NULL || !owner->m_dynamicNpc.IsMine(npc->GetAccountID()))
 		{
 			g_npcSvr.m_staticNpcMgr.Delete(npc->GetAccountID());
-			npc->AddErrorCnt("CPCDynamicNpc.cpp", 0x5d, 4, timeGetTime());
+			npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npc(non player character)\\dynamicnpc\\cpcdynamicnpc.cpp", 0x5d, 4, timeGetTime());
 			return true;
 		}
 		if (npc->m_isDynamicInUse)
@@ -88,7 +88,7 @@ public:
 			owner->Send(sizeof(vanish), (const char*)&vanish);
 			owner->m_dynamicNpc.Erase(npc->GetAccountID());
 			g_npcSvr.m_staticNpcMgr.Delete(npc->GetAccountID());
-			npc->AddErrorCnt("CPCDynamicNpc.cpp", 0x75, 4, timeGetTime());
+			npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npc(non player character)\\dynamicnpc\\cpcdynamicnpc.cpp", 0x75, 4, timeGetTime());
 			return true;
 		}
 		m_Time += 1000;
@@ -100,9 +100,11 @@ private:
 	unsigned long m_lastUseTime;  // +0x10
 };
 
-// 0x6ff444: the text stays until the next call
+// OFFSET: 0x006FF444
+// FUNCTION: fn_19236
 const char* FormatText(const char* in_Format, ...)
 {
+	// GLOBAL: gl_03467
 	static char buffer[2048];
 	va_list va;
 	va_start(va, in_Format);
@@ -112,6 +114,7 @@ const char* FormatText(const char* in_Format, ...)
 }
 }
 
+// GLOBAL: gl_00169
 CDynamicNpcMgr* CDynamicNpcMgr::m_cpSelf = NULL;
 
 // what a function that a script calls gives back; the text is made after the flag has been pushed
@@ -139,8 +142,6 @@ CDynamicNpcMgr::CDynamicNpcMgr()
 	m_bOK = true;
 }
 
-
-
 // OFFSET: 0x006FF00C
 // FUNCTION: fn_19228
 bool CDynamicNpcMgr::CreateInstance()
@@ -165,8 +166,8 @@ bool CDynamicNpcMgr::CreateInstance()
 	return true;
 }
 
-
-
+// OFFSET: 0x006FF08B
+// FUNCTION: fn_19229
 void CDynamicNpcMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -184,33 +185,32 @@ bool CDynamicNpcMgr::LoadLuaFile()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "InsertDynamicCreateNPCName", ::LuaGlueFunc_InsertDynamicCreateNPCName);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "InsertDynamicCreateNPCName", ::LuaGlueFunc_InsertDynamicCreateNPCName);
 
-	if (luaL_loadfile(L, "DynamicNPC.lua") != 0)
+	if (luaL_loadfile(luaState, "DynamicNPC.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "Failed LoadLuaFile -> luaL_loadfile(LuaState, DynamicNPC.lua", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "Failed LoadLuaFile -> luaL_loadfile(LuaState, DynamicNPC.lua", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "failed lua_pcall(LuaState, 0, 0, 0)", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "failed lua_pcall(LuaState, 0, 0, 0)", MB_OK);
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> lua_pcall(LuaState,0,1,0)", NULL, MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> second return value is not string...", "luaL_loadfile()", MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> lua_toboolean(LuaState, -1)", NULL, MB_OK);
 		return false;
@@ -345,19 +345,20 @@ bool CPCDynamicNpc::ClearInUse(unsigned long in_AID)
 	return true;
 }
 
-// a free cell the player sees, at most two cells away; his own when there is none
+// OFFSET: 0x006FE168
+// FUNCTION: fn_19189
 CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 {
 	std::vector<PLACE> places;
-	for (int x = in_xPos - 2; x <= in_xPos + 2; ++x)
+	for (int dx = -2; dx <= 2; ++dx)
 	{
-		for (int y = in_yPos - 2; y <= in_yPos + 2; ++y)
+		for (int dy = -2; dy <= 2; ++dy)
 		{
-			if (m_owner->m_mapRes->IsDirectPath2(in_xPos, in_yPos, x, y, 1))
+			if (m_owner->m_mapRes->IsDirectPath2(in_xPos, in_yPos, in_xPos + dx, in_yPos + dy, 1))
 			{
 				PLACE place;
-				place.xPos = x;
-				place.yPos = y;
+				place.xPos = in_xPos + dx;
+				place.yPos = in_yPos + dy;
 				places.push_back(place);
 			}
 		}
