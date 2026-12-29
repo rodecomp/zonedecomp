@@ -1995,6 +1995,8 @@ void CPCSkill::SetPlusItemWeight(int weight)
 	m_plusItemWeight = weight;
 }
 
+// OFFSET: 0x007090EC
+// FUNCTION: fn_19539
 int CPCSkill::GetPlusItemWeight()
 {
 	return m_pc->m_fvars_MaxItemWeight_INC_Amount() + m_plusItemWeightBySkill + m_plusItemWeight;  // 0x7090ec
@@ -2332,6 +2334,8 @@ void CPCSkill::SetContents(unsigned short in_SKID, char* in_Contents)
 	}
 }
 
+// OFFSET: 0x007093D7
+// FUNCTION: fn_19545
 char* CPCSkill::GetTalkBoxcontents()
 {
 	return m_talkBoxContents;
@@ -2362,6 +2366,8 @@ void CPCSkill::SetFireWallCount(int in_Index, int in_Count)
 		m_fireWallCount[in_Index] += in_Count;
 }
 
+// OFFSET: 0x00708721
+// FUNCTION: fn_19530
 int CPCSkill::GetFireWallIndex()
 {
 	for (int i = 0; i < 3; ++i)
