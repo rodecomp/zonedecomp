@@ -705,7 +705,7 @@ void CPC::SO_PROPERTYWALK_InstallActor(int in_xPos, int in_yPos)
 	const int skLevel = eff->val[1];
 	CSkillTypeInfo2* cp = (CSkillTypeInfo2*)g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)SKID);
 	const int maxCnt = cp->GetData(0x271a, skLevel);
-	int cnt = this->GetInstantVar((CInstantVar::enumVAR)0x1e);
+	const int cnt = this->GetInstantVar((CInstantVar::enumVAR)0x1e);
 	if (maxCnt <= cnt)
 	{
 		this->ResetEffective(EFST_PROPERTYWALK, 0);
@@ -722,9 +722,9 @@ void CPC::SO_PROPERTYWALK_InstallActor(int in_xPos, int in_yPos)
 		if (skill != NULL)
 		{
 			AddPropertyWalkList(&m_PropertyWalkList, (unsigned short)SKID, skill->GetAccountID());
-			++cnt;
-			this->SetInstantVar((CInstantVar::enumVAR)0x1e, cnt);
-			if (maxCnt <= cnt)
+			const int newCnt = cnt + 1;
+			this->SetInstantVar((CInstantVar::enumVAR)0x1e, newCnt);
+			if (maxCnt <= newCnt)
 				this->ResetEffective(EFST_PROPERTYWALK, 0);
 		}
 	}
@@ -961,8 +961,8 @@ CActor::SKILL_RETURN CPC::SO_STRIKING(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	const unsigned short level2 = m_pcSkill.GetSkillLevel(SKID_SA_FROSTWEAPON, 0);
 	const unsigned short level3 = m_pcSkill.GetSkillLevel(SKID_SA_LIGHTNINGLOADER, 0);
 	const unsigned short level4 = m_pcSkill.GetSkillLevel(SKID_SA_SEISMICWEAPON, 0);
-	int atk = (in_Data.skLevel + 4) * weaponLevel * 2 + ((short)level1 + (short)level2 + (short)level3 + (short)level4) * 5;
-	int level = in_Data.skLevel;
+	const int level = in_Data.skLevel;
+	const int atk = (level + 4) * weaponLevel * 2 + ((short)level1 + (short)level2 + (short)level3 + (short)level4) * 5;
 	static_cast<CActor*>(in_cpTarget)->SetEffective(EFST_STRIKING, cpSK_SO_STRIKING->GetLifeTM(level), atk, level, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
