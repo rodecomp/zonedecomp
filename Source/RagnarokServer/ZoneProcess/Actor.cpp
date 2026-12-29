@@ -959,11 +959,8 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 	if (!std::tr1::get<0>(factor))
 		return 0;
 	int percent = std::tr1::get<1>(factor);
-	int time = in_Val1;
-	if (time != 9999 && in_Val3 == 0)
-		time = std::tr1::get<2>(factor);
+	int time = in_Val1 != 9999 && in_Val3 == 0 ? std::tr1::get<2>(factor) : in_Val1;
 
-	CCharacterMgr* mgr = CCharacterMgr::GetObj();
 	switch (in_State)
 	{
 	case BODY_IMPRISON:  // imprison: always on oneself
@@ -975,7 +972,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			percent = 1000;
 		if (immune == 0 && GetServerRandom(0, 20000) % 1000 < percent)
 		{
-			mgr->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 8, MSGpar::CVar());
+			CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 8, MSGpar::CVar());
 			return 1;
 		}
 		break;
@@ -994,7 +991,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			break;
 		case 1:
 		case 6:
-			mgr->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, 0, 0, 0, MSGpar::CVar());
+			CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, 0, 0, 0, MSGpar::CVar());
 			return 1;
 		default:
 			return 0;
@@ -1009,7 +1006,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 		if (GetServerRandom(0, 20000) % 1000 >= percent)
 			return 0;
 		in_cpTarget->UpdateParameterValue(VAR_BODYSTATE, 6);
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 1, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 1, MSGpar::CVar());
 		return 1;
 	}
 	case BODY_FREEZING:  // freezing
@@ -1033,7 +1030,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			return 0;
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_BODYSTATE_FREEZING_Cancel())
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 2, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 2, MSGpar::CVar());
 		return 1;
 	}
 	case BODY_STUN:  // stun
@@ -1046,7 +1043,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			return 0;
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_BODYSTATE_STUN_Cancel())
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 3, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 3, MSGpar::CVar());
 		return 1;
 	}
 	case BODY_SLEEP:  // sleep: in_Val3 == 1 forces it
@@ -1059,7 +1056,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			return 0;
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_BODYSTATE_SLEEP_Cancel())
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 4, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 4, MSGpar::CVar());
 		return 1;
 	}
 	case HEALTH_POISON:  // poison
@@ -1072,7 +1069,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			return 0;
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_HEALTH_POISON_Cancel())
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 1, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 1, MSGpar::CVar());
 		return 1;
 	}
 	case HEALTH_CURSE:  // curse: a monster also loses a quarter of its attack
@@ -1087,7 +1084,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			return 0;
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_HEALTH_CURSE_Cancel())
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 2, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 2, MSGpar::CVar());
 		if (in_cpTarget->GetType() == NPC_MOB_TYPE && time > 0)
 			static_cast<CNPC*>(in_cpTarget)->SetATKPercentInfo(-2, time, -25);
 		return 1;
@@ -1102,7 +1099,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			return 0;
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_HEALTH_SILENCE_Cancel())
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 4, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 4, MSGpar::CVar());
 		return 1;
 	}
 	case HEALTH_CONFUSION:  // confusion: an existing one is cleared, but not in ASB7 (0x56e610)
@@ -1111,14 +1108,14 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 		in_cpTarget->GetParameterValue(VAR_HEALTHSTATE, healthState);
 		if ( false)
 		{
-			mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, 0, 0, 8, MSGpar::CVar());
+			CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, 0, 0, 8, MSGpar::CVar());
 			return 1;
 		}
 		if (GetServerRandom(0, 20000) % 1000 >= percent)
 			return 0;
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_HEALTH_CONFUSION_Cancel())
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 8, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 8, MSGpar::CVar());
 		return 1;
 	}
 	case HEALTH_BLIND:  // blind
@@ -1133,21 +1130,21 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			return 0;
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_HEALTH_BLIND_Cancel())
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 0x10, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 0x10, MSGpar::CVar());
 		return 1;
 	}
 	case HEALTH_HEAVYPOISON:  // heavy poison
 		if (GetServerRandom(0, 20000) % 1000 >= percent)
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 0x80, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time, 0x80, MSGpar::CVar());
 		return 1;
 	case HEALTH_BLOODING:  // bleeding, with its effect state
 		if (static_cast<CActor*>(in_cpTarget)->m_fvarb_HEALTH_BLOODING_Cancel())
 			return 0;
 		if (GetServerRandom(0, 20000) % 1000 >= percent)
 			return 0;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, 0, time, 0x40, MSGpar::CVar());
-		mgr->SendMsg(this, in_cpTarget, CM_SETEFFECTIVE, EFST_BLOODING, time, 1, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, 0, time, 0x40, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_SETEFFECTIVE, EFST_BLOODING, time, 1, MSGpar::CVar());
 		return 1;
 	case HEALTH_FEAR:  // fear: clears blindness, holds the target 2 s, then 2 s longer than the time
 	{
@@ -1156,9 +1153,9 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 		int healthState = 0;
 		in_cpTarget->GetParameterValue(VAR_HEALTHSTATE, healthState);
 		if (healthState & HEALTHSTATE_BLIND)
-			mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, 0, 0, 0x10, MSGpar::CVar());
+			CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, 0, 0, 0x10, MSGpar::CVar());
 		in_cpTarget->SetEffective(EFST_ANKLESNARE, 2000, 1, 0, 0, 0);
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time + 2000, 0x100, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_HEALTHSTATE, in_Delay, time + 2000, 0x100, MSGpar::CVar());
 		return 1;
 	}
 	case BODY_BURNNING:  // burning, 10 s at least; the base build returns 0 even when it is sent
@@ -1175,7 +1172,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 			return 0;
 		if (time < 10000)
 			time = 10000;
-		mgr->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 7, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget, CM_TIME_BODYSTATE, in_Delay, time, 7, MSGpar::CVar());
 		return 0;
 	}
 	case HANDICAPSTATE_DEEPSLEEP:  // the effect-state handicaps
