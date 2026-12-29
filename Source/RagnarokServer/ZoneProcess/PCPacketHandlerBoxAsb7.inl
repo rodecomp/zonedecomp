@@ -68,36 +68,43 @@ std::vector<int> GetExtendTicketList()  // 0x511862, name ours
 	return list;
 }
 
-void Box_SendMsg(CPC* const in_pPC, const int in_MsgID)
+// INLINED
+__forceinline void Box_SendMsg(CPC* const in_pPC, const int in_MsgID)
 {
 	PACKET_ZC_MSG_COLOR_ASB7 packet = { 0x9cd, (short)in_MsgID, 0xff };
 	in_pPC->Send(sizeof(packet), (char*)&packet);
 }
 
-void Box_SendResult(CPC* const in_pPC, const short in_Header, const short in_Result)
+// INLINED
+__forceinline void Box_SendResult(CPC* const in_pPC, const short in_Header, const short in_Result)
 {
 	PACKET_ZC_ACK_LAPINE packet = { in_Header, in_Result };
 	in_pPC->Send(sizeof(packet), (char*)&packet);
 }
 
-bool Box_IsTooHeavy(CPC* const in_pPC)
+// INLINED
+__forceinline bool Box_IsTooHeavy(CPC* const in_pPC)
 {
 	const int maxWeight = in_pPC->GetBodyMaxItemWeight() > 1 ? in_pPC->GetBodyMaxItemWeight() : 1;
 	return in_pPC->GetBodyItemWeight() * 100 / maxWeight >= MAX_WEIGHT_PERCENT;
 }
 
-bool Box_HasUniqueID(const int in_ITID)
+// INLINED
+__forceinline bool Box_HasUniqueID(const int in_ITID)
 {
 	const int type = g_itpMgr.GetInventoryItemType(in_ITID);
 	return type == 3 || type == 8;
 }
 
 // false: the item would not go into the inventory, the player was told
-bool Box_CanHave(CPC* const in_pPC, const int in_ITID, const int in_Count)
+
+// INLINED
+__forceinline bool Box_CanHave(CPC* const in_pPC, const int in_ITID, const int in_Count)
 {
 	const CImitationInventory::lcItem item = { in_ITID, in_Count, Box_HasUniqueID(in_ITID) ? CUIDGenerator::GetObj()->Get() : 0,
 		0, 0 };
-	const std::vector<CImitationInventory::lcItem> items(1, item);
+	std::vector<CImitationInventory::lcItem> items;
+	items.push_back(item);
 	switch (CImitationInventory(in_pPC->m_pcitemInventoryMgr, in_pPC->GetBodyMaxItemWeight(),
 		in_pPC->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, items).GetResult())
 	{
@@ -410,54 +417,54 @@ void CPCPacketHandler::OnCZ_REQ_EXTEND_BODYITEM_SIZE(const short&)
 
 // ASB7 0x516f8b: a second copy of the packet's function that only the GM command below calls (name ours). It does not look at
 // the swap equipment and writes no item log for what it takes
+// OFFSET: 0x00516F8B
+// FUNCTION: fn_05997
 void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* const in_pPacket)
 {
 	const int itemsLength = in_Length - (int)sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM);
 	if (itemsLength % (int)sizeof(RANDOM_COMBINE_ITEM) != 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6d27, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6d27, 4, timeGetTime());
 		return;
 	}
 	const int count = itemsLength / (int)sizeof(RANDOM_COMBINE_ITEM);
 	if (count == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6d32, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6d32, 4, timeGetTime());
 		return;
 	}
 	const int boxITID = ((const PACKET_CZ_REQ_RANDOM_COMBINE_ITEM*)in_pPacket)->boxITID;
 	const RANDOM_COMBINE_ITEM* const items = (const RANDOM_COMBINE_ITEM*)(in_pPacket + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
-	CPCItemInventoryMgr& inventory = m_pc->m_pcitemInventoryMgr;
-	CLapineDdukddakBoxMgr* const boxMgr = CLapineDdukddakBoxMgr::GetObj();
 	const short HEADER = 0xa50;
 
 	if (m_pc->GetOtherOpenWindows(CPC::OPENWINDOW_LAPINEBOX) != 0)
 		return Box_SendResult(m_pc, HEADER, 1);
-	IVItItem* const box = inventory.SearchItemByID(BODY, boxITID);
+	IVItItem* const box = m_pc->m_pcitemInventoryMgr.SearchItemByID(BODY, boxITID);
 	if (box == NULL)
 		return Box_SendResult(m_pc, HEADER, 2);
-	if (count != (int)boxMgr->GetNeedCount(boxITID))
+	if (count != (int)CLapineDdukddakBoxMgr::GetObj()->GetNeedCount(boxITID))
 		return Box_SendResult(m_pc, HEADER, 8);
 	for (int i = 0; i < count; ++i)
 	{
-		IVItItem* const item = inventory.SearchItem(BODY, items[i].index);
+		IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(BODY, items[i].index);
 		if (item == NULL || item->m_count <= 0)
 			return Box_SendResult(m_pc, HEADER, 3);
-		const int error = boxMgr->CheckSourceItem(boxITID, item->m_ID, items[i].count);
+		const int error = CLapineDdukddakBoxMgr::GetObj()->CheckSourceItem(boxITID, item->m_ID, items[i].count);
 		if (error != 0)
 			return Box_SendResult(m_pc, HEADER, (short)error);
 		if (!item->m_isIdentified)
 			return Box_SendResult(m_pc, HEADER, 4);
 		if (item->m_count < items[i].count)
 			return Box_SendResult(m_pc, HEADER, 5);
-		const unsigned short needRefine = boxMgr->GetNeedRefine(boxITID);
+		const unsigned short needRefine = CLapineDdukddakBoxMgr::GetObj()->GetNeedRefine(boxITID);
 		if (needRefine != 0 && item->GetType() == INVENTORYITEMTYPE_EQUIPITEM && needRefine > item->GetRefiningLevel())
 			return Box_SendResult(m_pc, HEADER, 9);
 	}
-	if ((short)(100 + inventory.m_BodyItemExtendSize) <= inventory.GetBodyItemSize())
+	if ((short)(100 + m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize) <= m_pc->m_pcitemInventoryMgr.GetBodyItemSize())
 		return Box_SendMsg(m_pc, 0x624);
 	if (Box_IsTooHeavy(m_pc))
 		return Box_SendMsg(m_pc, 0xb68);
-	const CLapineDdukddakBoxMgr::lcPick pick = boxMgr->PickResult(boxITID);
+	const CLapineDdukddakBoxMgr::lcPick pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
 	if (pick.m_ITID == 0)
 		return Box_SendResult(m_pc, HEADER, 10);
 	if (!Box_CanHave(m_pc, pick.m_ITID, (short)pick.m_Count))
@@ -465,7 +472,7 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 
 	for (int i = 0; i < count; ++i)
 	{
-		IVItItem* const item = inventory.SearchItem(BODY, items[i].index);
+		IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(BODY, items[i].index);
 		if (item == NULL)
 			return Box_SendResult(m_pc, HEADER, 3);
 		m_pc->ConsumeItem(0, items[i].count, item, 8);
@@ -475,30 +482,30 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 	CARItemPtr newItem = CRecycleARItemMgr::GetObj()->AllocInventoryItem(pick.m_ITID, 1);
 	if (newItem.get() == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x6e41,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6e41,
 			"OnCZ_REQ_RANDOM_COMBINE_ITEM AllocInventoryItem error AID=%d GID=%d ITID=%d", m_pc->GetAccountID(),
 			m_pc->GetCharacterID(), pick.m_ITID);
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6e42, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6e42, 4, timeGetTime());
 		return;
 	}
 	if (newItem->GetType() == 3 || newItem->GetType() == 8)
 		newItem->SetUniqueIdentityNumV2(CUIDGenerator::GetObj()->Get());
 	newItem->m_isIdentified = true;
 	newItem->m_count = (short)pick.m_Count;
-	IVItItem* const added = inventory.Add(newItem, 0, 0, 0, 0);
+	IVItItem* const added = m_pc->m_pcitemInventoryMgr.Add(newItem, 0, 0, 0, 0);
 	if (added == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x6e68,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6e68,
 			"OnCZ_REQ_RANDOM_COMBINE_ITEM m_pcitemInventoryMgr.Add error AID=%d GID=%d ITID=%d", m_pc->GetAccountID(),
 			m_pc->GetCharacterID(), pick.m_ITID);
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6e69, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6e69, 4, timeGetTime());
 		return;
 	}
 	if (added->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
 	{
 		if (pick.m_Refine != 0)
 			((IVItEquipItem*)added)->m_refiningLevel = (unsigned char)pick.m_Refine;
-		const std::string group = boxMgr->GetOptionGroup(boxITID);
+		const std::string group = CLapineDdukddakBoxMgr::GetObj()->GetOptionGroup(boxITID);
 		if (!group.empty())
 		{
 			const CItemRandomOptMgr::lcItemOption option = CItemRandomOptMgr::GetObj()->MakeItemOption(group);
@@ -506,8 +513,8 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 				added->SetRandomOption(option.m_Option);
 		}
 	}
-	inventory.NotifyAckAddItemToBody(PICKUP_SUCCEED, newItem);
-	inventory.RefreshItemWeight();
+	m_pc->m_pcitemInventoryMgr.NotifyAckAddItemToBody(PICKUP_SUCCEED, newItem);
+	m_pc->m_pcitemInventoryMgr.RefreshItemWeight();
 	AEGIS_ADDITEMLOG(0x3a, m_pc, NULL, added, 0, added->m_count, 0, "", 0);
 	Box_SendResult(m_pc, HEADER, 0);
 }
@@ -536,21 +543,22 @@ bool CPCPacketHandler::GM_RandomCombineItem(CPC* const in_pPC, const char* const
 		PACKET_CZ_REQ_RANDOM_COMBINE_ITEM head;
 		RANDOM_COMBINE_ITEM item[254];
 	} packet;
-	memset(&packet, 0, sizeof(packet));
+	memset(packet.item, 0, sizeof(packet.item));
+	packet.head.boxITID = boxITID;
 	packet.head.PacketType = 0xa4f;
 	packet.head.PacketLength = sizeof(packet.head);
-	packet.head.boxITID = boxITID;
 	for (int i = 0; word != words.end(); ++i)
 	{
+		const std::string name = *word;
 		const int itemID = g_itpMgr.GetITID(word->c_str());
-		// ours: the exe reads on behind the last word when its count is missing
-		if (itemID == 0 || ++word == words.end() || i >= _countof(packet.item))
+		if (itemID == 0)
 			return false;
-		const unsigned short count = (unsigned short)std::stoi(*word);
+		++word;
+		const unsigned short count = (unsigned short)std::stoi(word->c_str());
 		if (count < 1)
 			return false;
-		packet.item[i].index = (unsigned short)itemID;  // the exe puts the item's number where the client puts its index
-		packet.item[i].count = count;
+		const RANDOM_COMBINE_ITEM item = { (unsigned short)itemID, count };
+		memcpy_s(&packet.item[i], sizeof(packet.item[i]), &item, sizeof(item));
 		packet.head.PacketLength += sizeof(RANDOM_COMBINE_ITEM);
 		++word;
 	}

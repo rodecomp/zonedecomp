@@ -486,11 +486,13 @@ void CPCPacketHandler::EvolvePet(CPC* in_pPC, const int in_EvolutionPetEgg, cons
 }
 
 // 0x5145be
+// OFFSET: 0x005145BE
+// FUNCTION: fn_05954
 void CPCPacketHandler::OnCZ_PET_EVOLUTION(const char* in_pPacket, const int in_Length)
 {
 	if ((in_Length - 8) % 4 != 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0xcb6, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0xcb6, 4, timeGetTime());
 		return;
 	}
 	struct ITEM

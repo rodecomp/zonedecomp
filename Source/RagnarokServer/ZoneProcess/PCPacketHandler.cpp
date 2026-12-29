@@ -4645,10 +4645,11 @@ void SendPACKET_ZC_USESKILL_ACK2(CPC* in_pc, unsigned long in_targetAID, unsigne
 
 
 // ---- OnUpgradeSkillLevel
+// OFFSET: 0x00520E9B
+// FUNCTION: fn_06160
 void CPCPacketHandler::OnUpgradeSkillLevel()
 {
 	PACKET_CZ_UPGRADE_SKILLLEVEL packet;
-	PACKET_ZC_SKILLINFO_UPDATE reply;
 	m_recvQueue->GetData(4, (char *)&packet);
 	if (g_skillTypeInfoMgr.IsGuildSkill(packet.SKID))
 	{
@@ -4693,108 +4694,125 @@ void CPCPacketHandler::OnUpgradeSkillLevel()
 		return;
 	if (packet.SKID >= SKID_SA_MONOCELL && packet.SKID <= SKID_SA_COMA)
 		return;
-	CPCSkill *pcSkill = &m_pc->m_pcSkill;
-	int shortage = 0;
-	short shortageMsg = 0;
-	if (pcSkill->IsSecondSkill(packet.SKID))
+	if (m_pc->m_pcSkill.IsSecondSkill(packet.SKID))
 	{
-		PC_SKILL_INFO *reqInfo = pcSkill->GetSkill(SKID_SYS_FIRSTJOBLV, 0);
+		PC_SKILL_INFO *reqInfo = m_pc->m_pcSkill.GetSkill(SKID_SYS_FIRSTJOBLV, 0);
 		if (reqInfo == 0)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2d8a, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2d8a, 4, timeGetTime());
 			return;
 		}
 		int needFirst = reqInfo->Data - 1;
-		int first = pcSkill->GetTotalFirstJobSkillLevel();
+		int first = m_pc->m_pcSkill.GetTotalFirstJobSkillLevel();
 		unsigned short job = m_pc->m_characterInfo.job;
 		if ((job >= JT_RUNE_KNIGHT && job <= JT_MADOGEAR_B) || (job >= JT_STAR_EMPEROR && job <= JT_SOUL_REAPER_B))
 		{
 			if (needFirst > first)
 			{
-				shortage = needFirst - first;
-				shortageMsg = 0x61e;
+				PACKET_ZC_MSG_VALUE msg;
+				msg.PacketType = HEADER_ZC_MSG_VALUE;
+				msg.msg = 0x61e;
+				msg.value = needFirst - first;
+				m_pc->Send(sizeof(msg), (char *)&msg);
+				PACKET_ZC_SKILLINFO_UPDATE reply;
+				memset(&reply, 0, sizeof(reply));
+				reply.PacketType = HEADER_ZC_SKILLINFO_UPDATE;
+				m_pc->Send(sizeof(reply), (char *)&reply);
+				return;
 			}
 		}
 		else
 		{
 			if (!IsSecondJob((short)job))
 			{
-				m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2dd2, 4, timeGetTime());
+				m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2dd2, 4, timeGetTime());
 				return;
 			}
 			if (needFirst > first)
 			{
-				shortage = needFirst - first;
-				shortageMsg = 0x61e;
+				PACKET_ZC_MSG_VALUE msg;
+				msg.PacketType = HEADER_ZC_MSG_VALUE;
+				msg.msg = 0x61e;
+				msg.value = needFirst - first;
+				m_pc->Send(sizeof(msg), (char *)&msg);
+				PACKET_ZC_SKILLINFO_UPDATE reply;
+				memset(&reply, 0, sizeof(reply));
+				reply.PacketType = HEADER_ZC_SKILLINFO_UPDATE;
+				m_pc->Send(sizeof(reply), (char *)&reply);
+				return;
 			}
-			else if (pcSkill->GetTotalSecondJobSkillLevel() + skillPoint > jobLevel - 1)
+			else if (m_pc->m_pcSkill.GetTotalSecondJobSkillLevel() + skillPoint > jobLevel - 1)
 			{
-				m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2dce, 4, timeGetTime());
+				m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2dce, 4, timeGetTime());
 				return;
 			}
 		}
 	}
 	else if (CPCSkill::IsThirdSkill(packet.SKID))
 	{
-		PC_SKILL_INFO *reqFirst = pcSkill->GetSkill(SKID_SYS_FIRSTJOBLV, 0);
-		PC_SKILL_INFO *reqSecond = pcSkill->GetSkill(SKID_SYS_SECONDJOBLV, 0);
+		PC_SKILL_INFO *reqFirst = m_pc->m_pcSkill.GetSkill(SKID_SYS_FIRSTJOBLV, 0);
+		PC_SKILL_INFO *reqSecond = m_pc->m_pcSkill.GetSkill(SKID_SYS_SECONDJOBLV, 0);
 		if (reqFirst == 0 || reqSecond == 0 || ((m_pc->m_characterInfo.job < JT_RUNE_KNIGHT || m_pc->m_characterInfo.job > JT_MADOGEAR_B)
 			&& (m_pc->m_characterInfo.job < JT_STAR_EMPEROR || m_pc->m_characterInfo.job > JT_SOUL_REAPER_B)))
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2dfc, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2dfc, 4, timeGetTime());
 			return;
 		}
 		int needFirst = reqFirst->Data - 1;
-		int first = pcSkill->GetTotalFirstJobSkillLevel();
+		int first = m_pc->m_pcSkill.GetTotalFirstJobSkillLevel();
 		if (needFirst > first)
 		{
-			shortage = needFirst - first;
-			shortageMsg = 0x61e;
+			PACKET_ZC_MSG_VALUE msg;
+			msg.PacketType = HEADER_ZC_MSG_VALUE;
+			msg.msg = 0x61e;
+			msg.value = needFirst - first;
+			m_pc->Send(sizeof(msg), (char *)&msg);
+			PACKET_ZC_SKILLINFO_UPDATE reply;
+			memset(&reply, 0, sizeof(reply));
+			reply.PacketType = HEADER_ZC_SKILLINFO_UPDATE;
+			m_pc->Send(sizeof(reply), (char *)&reply);
+			return;
 		}
 		else
 		{
 			int needSecond = reqSecond->Data - 1;
-			int second = pcSkill->GetTotalSecondJobSkillLevel();
+			int second = m_pc->m_pcSkill.GetTotalSecondJobSkillLevel();
 			if (needFirst + needSecond > first + second)
 			{
-				shortage = needSecond - second - first + needFirst;
-				shortageMsg = 0x61f;
+				PACKET_ZC_MSG_VALUE msg;
+				msg.PacketType = HEADER_ZC_MSG_VALUE;
+				msg.msg = 0x61f;
+				msg.value = needSecond - second - first + needFirst;
+				m_pc->Send(sizeof(msg), (char *)&msg);
+				PACKET_ZC_SKILLINFO_UPDATE reply;
+				memset(&reply, 0, sizeof(reply));
+				reply.PacketType = HEADER_ZC_SKILLINFO_UPDATE;
+				m_pc->Send(sizeof(reply), (char *)&reply);
+				return;
 			}
-			else if (pcSkill->GetTotalThirdJobSkillLevel() + skillPoint > jobLevel - 1)
+			else if (m_pc->m_pcSkill.GetTotalThirdJobSkillLevel() + skillPoint > jobLevel - 1)
 			{
-				m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2e2f, 4, timeGetTime());
+				m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2e2f, 4, timeGetTime());
 				return;
 			}
 		}
 	}
 	else if (CPCSkill::IsFourthSkill(packet.SKID))
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 11887, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 11887, 4, timeGetTime());
 		return;
 	}
 	else if (m_pc->m_characterInfo.job == JT_DO_SUMMONER || m_pc->m_characterInfo.job == JT_DO_SUMMONER_B)
 	{
 		if (packet.SKID >= 5045 && packet.SKID <= 5056 && m_pc->m_characterInfo.clevel < 100)
 		{
-			shortage = 100;  // the base level the Doram's last skills ask for
-			shortageMsg = 0xb16;
-		}
-	}
-	if (shortageMsg != 0)
-	{
-		PACKET_ZC_MSG_VALUE msg;
-		memset(&msg, 0, sizeof(msg));
-		msg.PacketType = HEADER_ZC_MSG_VALUE;
-		msg.msg = shortageMsg;
-		msg.value = shortage;
-		m_pc->Send(8, (char *)&msg);
-		if (shortageMsg == 0xb16)
+			PACKET_ZC_MSG_VALUE msg;
+			msg.PacketType = HEADER_ZC_MSG_VALUE;
+			msg.msg = 0xb16;
+			msg.value = 100;  // the base level the Doram's last skills ask for
+			m_pc->Send(sizeof(msg), (char *)&msg);
 			return;
-		PACKET_ZC_SKILLINFO_UPDATE reply;
-		memset(&reply, 0, sizeof(reply));
-		reply.PacketType = HEADER_ZC_SKILLINFO_UPDATE;
-		m_pc->Send(11, (char *)&reply);
-		return;
+		}
 	}
 	g_skillTypeInfoMgr.SendMsg(m_pc, packet.SKID, SM_LEVEL_UP, m_pc->m_pcSkill.GetSkillLevel(packet.SKID, 0), 0, 0, MSGpar::CVar());
 	m_pc->AsyncSaveCharacterInfo(6);
@@ -4821,9 +4839,11 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 		noCast = true;
 	}
 	int skillType = skillInfo->type;
-	if (skillType >= 0)
+	switch (skillType)
 	{
-		if (skillType < 2 || skillType == 4)
+	case 0:
+	case 1:
+	case 4:
 		{
 			if (!m_pc->IsSkillUsable(in_SKID))
 				return;
@@ -4831,33 +4851,39 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 			if (lockTarget != 0 && in_SKID != SKID_MO_CHAINCOMBO && lockTarget != in_TargetID)
 				return;
 		}
-		else if (skillType == 2)
+		break;
+	case 2:
+		if (m_pc->m_pcSkill.m_spellCastingSKID != 0 && in_SKID != SKID_SA_CASTCANCEL && in_SKID != SKID_SO_SPELLFIST)
 		{
-			if (m_pc->m_pcSkill.m_spellCastingSKID != 0 && in_SKID != SKID_SA_CASTCANCEL && in_SKID != SKID_SO_SPELLFIST)
+			m_pc->OnEnableItemMove(0);
+			return;
+		}
+		if (m_pc->m_scrollItemIndex != 0)
+		{
+			if (m_pc->m_pcitemInventoryMgr.DeleteItem(0, (short)m_pc->m_scrollItemIndex, 1) == 0)
 			{
-				m_pc->OnEnableItemMove(0);
+				m_pc->m_scrollItemIndex = 0;
 				return;
 			}
-			if (m_pc->m_scrollItemIndex != 0)
-			{
-				if (m_pc->m_pcitemInventoryMgr.DeleteItem(0, (short)m_pc->m_scrollItemIndex, 1) == 0)
-				{
-					m_pc->m_scrollItemIndex = 0;
-					return;
-				}
-				m_pc->NotifyDeleteItemFromBody((unsigned short)m_pc->m_scrollItemIndex, 1, 1);
-				m_pc->m_scrollItemIndex = 0;
-			}
+			m_pc->NotifyDeleteItemFromBody((unsigned short)m_pc->m_scrollItemIndex, 1, 1);
+			m_pc->m_scrollItemIndex = 0;
 		}
+		break;
 	}
 	if (in_SKID == SKID_SL_SMA && m_pc->GetEffective(EFST_SMA_READY, 0) == 0 && m_pc->GetEffective(EFST_USE_SKILL_SP_SHA, 0) == 0
 		&& m_pc->GetEffective(EFST_SP_KAUTE, 0) == 0)  // 0x521898
 		return;
 	int skid = in_SKID;
-	if (skid == SKID_SR_DRAGONCOMBO || skid > 0x918 && (skid < 0x91b || skid == SKID_SR_KNUCKLEARROW || skid == SKID_SR_GATEOFHELL))
+	switch (in_SKID)
 	{
+	case SKID_SR_DRAGONCOMBO:
+	case SKID_SR_FALLENEMPIRE:
+	case SKID_SR_TIGERCANNON:
+	case SKID_SR_KNUCKLEARROW:
+	case SKID_SR_GATEOFHELL:
 		if (in_TargetID == m_pc->GetAccountID())
 			in_TargetID = m_pc->GetTargetAID();
+		break;
 	}
 	CCharacter *target = g_characterMgr.FastFindCharacter(in_TargetID);
 	if (target == 0)
@@ -4881,22 +4907,26 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 	target->GetParameterValue(VAR_STATE, state);
 	bodyState = 0x1d;
 	bodyState = target->GetEffective(bodyState, 0);
-	if (skid == SKID_ALL_RESURRECTION)
+	switch (in_SKID)
 	{
+	case SKID_ALL_RESURRECTION:
 		if (bodyState != BODYSTATE_NORMAL)
 			return;
 		if (!target->IsRightProperty(PROPERTY_UNDEAD) && state != 5)
 			return;
-	}
-	else if (skid == SKID_WM_DEADHILLHERE || skid == SKID_WE_ONEFOREVER)  // 0x521b5d: both raise the dead
-	{
+		break;
+	case SKID_WM_DEADHILLHERE:
+	case SKID_WE_ONEFOREVER:  // 0x521b5d: both raise the dead
 		if (bodyState != BODYSTATE_NORMAL)
 			return;
 		if (state != 5)
 			return;
+		break;
+	default:
+		if (state == 5 && bodyState == BODYSTATE_NORMAL)
+			return;
+		break;
 	}
-	else if (state == 5 && bodyState == BODYSTATE_NORMAL)
-		return;
 	if (in_TargetID != m_pc->m_characterInfo.accountID)
 	{
 		target->GetParameterValue(VAR_EFFECTSTATE, state);
@@ -4906,44 +4936,55 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 	int cancelLockOn = 1;
 	if (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == JT_MONK)
 	{
-		if (skid == SKID_MO_EXTREMITYFIST)
+		switch (in_SKID)
 		{
+		case SKID_MO_EXTREMITYFIST:
 			if (m_pc->GetEffective(EFST_COMBOATTACK, 0) >= 100)  // 0x521baf
 				cancelLockOn = 0;
 			if (m_pc->GetEffective(EFST_COMBOATTACK, 0) == 4)
 				cancelLockOn = 0;
 			if (m_pc->GetEffective(EFST_COMBOATTACK, 0) == 6)
 				cancelLockOn = 0;
-		}
-		else if (skid > 0x10f && (skid < 0x112 || (skid >= 0x173 && skid <= 0x174)))
+			break;
+		case SKID_MO_CHAINCOMBO:
+		case SKID_MO_COMBOFINISH:
+		case SKID_CH_TIGERFIST:
+		case SKID_CH_CHAINCRUSH:
 			cancelLockOn = 0;
+			break;
+		}
 	}
 	else if (GetPureJob(m_pc->m_characterInfo.job) == JT_REBELLION && skid == SKID_RL_QD_SHOT)  // 0x521be9
 		cancelLockOn = 0;
-	if (skid >= 0x7ed)
+	switch (in_SKID)
 	{
-		if (skid <= 0x7ee)
-			cancelLockOn = 0;
-		else if (skid == SKID_SR_DRAGONCOMBO)
+	case SKID_GC_COUNTERSLASH:
+	case SKID_GC_WEAPONCRUSH:
+	case 5070:  // 0x521c47
+		cancelLockOn = 0;
+		break;
+	case SKID_SR_DRAGONCOMBO:
 		{
 			int combo = m_pc->GetEffective(EFST_COMBOATTACK, 0);
 			if (combo == 2 || combo == 0x66)
 				cancelLockOn = 0;
 		}
-		else if (skid == SKID_SR_FALLENEMPIRE)
+		break;
+	case SKID_SR_FALLENEMPIRE:
 		{
 			int combo = m_pc->GetEffective(EFST_COMBOATTACK, 0);
 			if (combo == 7 || combo == 0x6b)
 				cancelLockOn = 0;
 		}
-		else if (skid == SKID_SR_TIGERCANNON || skid == SKID_SR_GATEOFHELL)
+		break;
+	case SKID_SR_TIGERCANNON:
+	case SKID_SR_GATEOFHELL:
 		{
 			int combo = m_pc->GetEffective(EFST_COMBOATTACK, 0);
 			if (combo == 9 || combo == 0x6d)
 				cancelLockOn = 0;
 		}
-		else if (skid == 5070)  // 0x521c47
-			cancelLockOn = 0;
+		break;
 	}
 	if (in_SKID >= SKID_SA_MONOCELL && in_SKID <= SKID_SA_COMA)
 	{
@@ -5030,11 +5071,6 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 		m_pc->ResetEffective(EFST_NEWMOON, 0);
 	}
 	m_pc->ResetEffective(EFST_SPELLFIST, 0);
-	int castTime;
-	if (noCast)
-		castTime = 0;
-	else
-		castTime = m_pc->m_pcBattle.GetSKCastingTM(info, level, target, 0, 0, spCost);
 	COMMAND_QUEUE command;
 	command.commandID = USE_SKILL_IN;
 	command.executionTime = timeGetTime();
@@ -5043,6 +5079,11 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 	command.par2 = in_TargetID;
 	command.par3 = level;
 	command.par4 = spCost;
+	int castTime;
+	if (noCast == true)
+		castTime = 0;
+	else
+		castTime = m_pc->m_pcBattle.GetSKCastingTM(info, level, target, 0, 0, spCost);
 	bool isDisposable = skillType == 2 || skillType == 3;
 	SendPACKET_ZC_USESKILL_ACK2(m_pc, in_TargetID, in_SKID, info->GetProperty(), 0, 0, castTime, isDisposable);
 	if (castTime > 0)
@@ -5147,48 +5188,42 @@ void CPCPacketHandler::OnUseGuildSkill(unsigned short in_SKID, short in_Level, u
 // FUNCTION: fn_06167
 void CPCPacketHandler::OnUseSkill_Merce(unsigned short in_SKID, short in_Level, unsigned long in_TargetID)
 {
-	PACKET_CZ_USE_SKILL packetBuf;
-	packetBuf.PacketType = 0;
-	packetBuf.SKID = in_SKID;
-	packetBuf.selectedLevel = in_Level;
-	packetBuf.targetID = in_TargetID;
-	PACKET_CZ_USE_SKILL* packet = &packetBuf;
 	CNpcHomun *homun = m_pc->m_pcBattle.GetMyHomun();
 	if (homun == 0)
 		return;
 	if (homun->m_mapRes == NULL || m_pc->m_mapRes == NULL)
 		return;
-	if (!homun->IsSkillUsable(packet->SKID))
+	if (!homun->IsSkillUsable(in_SKID))
 	{
 		homun->OnEmotion(ET_THINK);
 		return;
 	}
-	CSkillTypeInfo *info = g_skillTypeInfoMgr.SearchSkillTypeInfo(packet->SKID);
+	CSkillTypeInfo *info = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (info == NULL || info->m_type == 2)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 13281, "SKILLTYPE == SKILLTYPE_TOGROUND");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 13282, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 13281, "SKILLTYPE == SKILLTYPE_TOGROUND");
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 13282, 4, timeGetTime());
 		return;
 	}
-	CCharacter *target = g_characterMgr.FastFindCharacter(packet->targetID);
+	CCharacter *target = g_characterMgr.FastFindCharacter(in_TargetID);
 	if (target == 0)
 		return;
 	if (!homun->IsDirectPath(target, 0))
 		return;
-	int level = homun->GetSKLevel(packet->SKID);
+	int level = homun->GetSKLevel(in_SKID);
 	if (level <= 0)
 		return;
-	if (packet->selectedLevel > 0 && packet->selectedLevel < level)
-		level = packet->selectedLevel;
-	if (!homun->IsSkillEnable(packet->SKID, level, target))
+	if (in_Level > 0 && in_Level < level)
+		level = in_Level;
+	if (!homun->IsSkillEnable(in_SKID, level, target))
 	{
 		homun->OnEmotion(ET_THINK);
 		return;
 	}
-	const int range = info->GetAttackRange(packet->selectedLevel) + InstanceCBigMonster()->GetRadius(target);
+	const int range = info->GetAttackRange(in_Level) + InstanceCBigMonster()->GetRadius(target);
 	if (homun->IsMyArea(target, range) == 0)
 		return;
-	int spCost = homun->GetSPcostForSkill(packet->SKID, level, 0, info);
+	int spCost = homun->GetSPcostForSkill(in_SKID, level, 0, info);
 	if (homun->GetSP() < spCost)
 	{
 		homun->OnEmotion(ET_THINK);
@@ -5205,8 +5240,8 @@ void CPCPacketHandler::OnUseSkill_Merce(unsigned short in_SKID, short in_Level, 
 	command.commandID = USE_SKILL_IN;
 	command.executionTime = timeGetTime();
 	command.sender = homun->GetAccountID();
-	command.par1 = packet->SKID;
-	command.par2 = packet->targetID;
+	command.par1 = in_SKID;
+	command.par2 = in_TargetID;
 	command.par3 = level;
 	command.par4 = spCost;
 	if (delay > 0)
@@ -5215,14 +5250,14 @@ void CPCPacketHandler::OnUseSkill_Merce(unsigned short in_SKID, short in_Level, 
 		PACKET_ZC_USESKILL_ACK ack;
 		ack.PacketType = HEADER_ZC_USESKILL_ACK;
 		ack.property = info->GetProperty();
-		ack.SKID = packet->SKID;
+		ack.SKID = in_SKID;
 		ack.xPos = 0;
 		ack.yPos = 0;
 		ack.delayTime = delay;
-		ack.targetID = packet->targetID;
+		ack.targetID = in_TargetID;
 		ack.AID = homun->GetAccountID();
 		homun->MultiCast((char *)&ack, 24);
-		homun->SetSpellCasting(packet->SKID);
+		homun->SetSpellCasting(in_SKID);
 	}
 	homun->InsertCommand(&command);
 }
@@ -5868,6 +5903,8 @@ void CPCPacketHandler::OnReqGuildMenuInterface()
 }
 
 // ---- OnReqGuildMenu (draft: 1)
+// OFFSET: 0x0051CFAC
+// FUNCTION: fn_06108
 void CPCPacketHandler::OnReqGuildMenu()
 {
 	PACKET_CZ_REQ_GUILD_MENU packet;
@@ -5888,17 +5925,19 @@ void CPCPacketHandler::OnReqGuildMenu()
 				Trace("\xb7\xce\xb5\xf9\xb5\xc8 GDID\xb0\xa1 \xbe\xf8\xbd\xc0\xb4\xcf\xb4\xd9.\n");
 				return;
 			}
+			if (guild->m_guildName == 0)
+				break;
+			if (guild->m_manageLand == 0)
+				break;
+			unsigned long AID = m_pc->GetAccountID();
+			if (AID == 0)
+				break;
 			PACKET_ZC_GUILD_INFO2 info;
 			info.PacketType = 0xa84;
 			info.exp = guild->m_exp;
 			info.GDID = guild->m_GDID;
-			if (guild->m_guildName == 0)
-				break;
-			memcpy_s(info.guildname, 24, guild->m_guildName, 24);
-			info.masterGID = guild->m_masterGID;
 			info.honor = guild->m_honor;
 			info.level = guild->m_level;
-			memcpy_s(info.manageLand, 16, guild->m_manageLand, 16);
 			info.maxExp = g_expParameter.GetGuildNextExp(guild->GetLevel());
 			info.maxUserNum = guild->m_maxUserNum;
 			info.point = guild->m_point;
@@ -5906,10 +5945,10 @@ void CPCPacketHandler::OnReqGuildMenu()
 			info.userNum = guild->GetGuildMemberOnline();
 			info.virtue = guild->m_virtue;
 			info.emblemVersion = guild->m_emblemVersion;
-			unsigned long AID = m_pc->GetAccountID();
-			if (AID == 0)
-				break;
 			info.zeny = guild->m_money;
+			info.masterGID = guild->m_masterGID;
+			memcpy_s(info.guildname, 24, guild->m_guildName, 24);
+			memcpy_s(info.manageLand, 16, guild->m_manageLand, 16);
 			g_characterMgr.SendMsg((CCharacter *)0, AID, CM_SEND_PACKET, sizeof(info), (int)&info, 0, MSGpar::CVar());
 			int size = guild->GetGuildAllySize();
 			if (size == 0)
@@ -7856,10 +7895,10 @@ void CPCPacketHandler::OnMercenary_UseSkill(unsigned short in_SKID, short in_Lev
 		ack.PacketType = HEADER_ZC_USESKILL_ACK;
 		ack.property = info->GetProperty();
 		ack.delayTime = castTime;
+		ack.targetID = in_TargetID;
 		ack.xPos = 0;
 		ack.yPos = 0;
 		ack.SKID = in_SKID;
-		ack.targetID = in_TargetID;
 		ack.AID = merc->GetAccountID();
 		merc->MultiCast((char *)&ack, 0x18);
 		merc->SetSpellCasting(in_SKID);
@@ -8733,38 +8772,39 @@ void CPCPacketHandler::OnMercenary_UseSkill_ToGround(int in_SKID, int in_Level, 
 	CNpcMercenary *merc = m_pc->m_pcBattle.GetMercenary();
 	if (merc == 0 || merc->m_mapRes == 0)
 		return;
+	const unsigned short SKID = (unsigned short)in_SKID;
 	int skType = merc->GetSKType(in_SKID);
-	unsigned short level = (unsigned short)merc->GetSKLevel((unsigned short)in_SKID);
+	unsigned short level = (unsigned short)merc->GetSKLevel(SKID);
 	if ((short)level <= 0)
 		return;
 	if (in_Level > 0 && in_Level < (short)level)
 		level = (unsigned short)in_Level;
-	CSkillTypeInfo *info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
+	CSkillTypeInfo *info = g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID);
 	if (info == 0)
 		return;
-	if (skType >= 0)
+	switch (skType)
 	{
-		if (skType < 2 || skType == 4)
-		{
-			if (!merc->IsSkillUsable((unsigned short)in_SKID))
-				return;
-		}
-		else if (skType == 2)
-		{
-			if ((short)merc->m_npcSkill.m_spellCastingSKID != 0 && in_SKID != SKID_SA_CASTCANCEL)
-				return;
-		}
+	case 0:
+	case 1:
+	case 4:
+		if (!merc->IsSkillUsable(SKID))
+			return;
+		break;
+	case 2:
+		if ((short)merc->m_npcSkill.m_spellCastingSKID != 0 && in_SKID != SKID_SA_CASTCANCEL)
+			return;
+		break;
 	}
 	if (!merc->m_mapRes->IsDirectPath(merc->m_pathInfo.m_moveInfo.dxPos, merc->m_pathInfo.m_moveInfo.dyPos, in_xPos, in_yPos, 0))
 	{
-		m_pc->SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL);
+		m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL);
 		return;
 	}
 	if (!merc->IsSkillEnable(in_SKID, (short)level, 0))
 		return;
 	if (merc->GetEffective(EFST_RUN, 0) != 0)
 		merc->ResetEffective(EFST_RUN, 0);
-	int range = g_skillTypeInfoMgr.GetAttackRange((unsigned short)in_SKID, in_Level) + 1;
+	int range = g_skillTypeInfoMgr.GetAttackRange(SKID, in_Level) + 1;
 	if (range > 14)
 		range = 14;
 	int dx = merc->m_pathInfo.m_moveInfo.xPos - in_xPos;
@@ -8790,7 +8830,7 @@ void CPCPacketHandler::OnMercenary_UseSkill_ToGround(int in_SKID, int in_Level, 
 	int spCost = merc->GetSPcostForSkill(in_SKID, (short)level, skType, info);
 	if (skType != 2 && skType != 3 && merc->GetSP() < spCost)
 	{
-		m_pc->SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL_SP_INSUFFICIENT);
+		m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL_SP_INSUFFICIENT);
 		return;
 	}
 	if (merc->GetEffective(EFST_CLOAKINGEXCEED, 0) != 0)
@@ -8811,17 +8851,17 @@ void CPCPacketHandler::OnMercenary_UseSkill_ToGround(int in_SKID, int in_Level, 
 	{
 		PACKET_ZC_USESKILL_ACK ack;
 		ack.PacketType = HEADER_ZC_USESKILL_ACK;
+		ack.property = info->GetProperty();
 		ack.targetID = 0;
 		ack.xPos = (short)in_xPos;
 		ack.yPos = (short)in_yPos;
-		ack.SKID = (unsigned short)in_SKID;
-		ack.property = info->GetProperty();
+		ack.SKID = SKID;
 		ack.delayTime = castTime;
 		ack.AID = merc->GetAccountID();
 		m_pc->Send(0x18, (char *)&ack);
 		m_pc->MultiCast((char *)&ack, 0x18);
 		command.executionTime += castTime;
-		merc->SetSpellCasting((unsigned short)in_SKID);
+		merc->SetSpellCasting(SKID);
 	}
 	merc->InsertCommand(&command);
 	int magicPower = merc->GetEffective(EFST_MAGICPOWER, 0);
@@ -9350,11 +9390,13 @@ void CPCPacketHandler::OnMarketClose()
 }
 
 // ASB7 0x522d3e: after the head the item numbers and counts
+// OFFSET: 0x00522D3E
+// FUNCTION: fn_06171
 void CPCPacketHandler::OnMarketPurchase(const char* in_pPacket, int in_length)
 {
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x68e7, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x68e7, 4, timeGetTime());
 		return;
 	}
 	if (!CheckMap(m_pc->m_lastNPCAID, 1))

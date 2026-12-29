@@ -119,7 +119,7 @@ void CPCPacketHandler::OnCZ_BARGAIN_SALE_APPLY(const PACKET_CZ_REQ_APPLY_BARGAIN
 		return;
 	if (g_zoneScript.CheckAccount(pc->GetAccountName(), pc->GetAccountID(), 4) == false)
 	{
-		pc->AddErrorCnt("PCPacketHandler.cpp", 26543, 4, timeGetTime());
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 26543, 4, timeGetTime());
 		return;
 	}
 	if (NULL == g_itpMgr.GetITP(in_packet.ITID))
