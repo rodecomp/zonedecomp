@@ -1,7 +1,7 @@
 // CNPCSkill: the skills one monster uses (from its AI state's list in g_npcAddSkillInfo), the timers that gate them,
 // and the conditions that start them.
 #include "AegisChanges.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include "GameNames.h"
 #include <winsock2.h>
 #include <windows.h>
@@ -53,8 +53,6 @@ struct PACKET_ZC_DISPEL
 #pragma pack(pop)
 }
 
-
-
 // OFFSET: 0x0054C3E6
 // FUNCTION: fn_07073
 CNPCSkill::CNPCSkill()
@@ -91,9 +89,11 @@ void CNPCSkill::Init()
 	m_PlayingSkillList.clear();
 	m_playingOwnerAID = 0;
 	m_triggers.clear();
-	TRIGGER_INFO trigger = { 0, false, 0 };
 	for (int i = 0; i < TRIGGER_COUNT; i++)
-		m_triggers.insert(std::make_pair(i, trigger));
+	{
+		TRIGGER_INFO trigger = { 0, false, 0 };
+		m_triggers.insert(std::map<int, TRIGGER_INFO>::value_type(i, trigger));
+	}
 }
 
 // OFFSET: 0x0054E74A
@@ -577,22 +577,23 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 	return 1;
 }
 
+// OFFSET: 0x0054CCD4
+// FUNCTION: fn_07094
 int CNPCSkill::IsComradeCondition(CNPC* npc, int ownMob, int value)
 {
 	CMapRes* mapRes = npc->m_mapRes;
 	if (mapRes != NULL)
 	{
-		if (npc->m_neighborCache.GetListPoint().size() != 0)
+		if (npc->m_neighborCache.GetNum() != 0)
 		{
-			PosInfo pos;
+			const int xPos = npc->m_pathInfo.m_moveInfo.xPos;
+			const int yPos = npc->m_pathInfo.m_moveInfo.yPos;
 			NEIGHBORHOOD_SECTION sections;
 			sections.section[0] = NULL;
 			sections.section[1] = NULL;
 			sections.section[2] = NULL;
 			sections.section[3] = NULL;
-			pos.x = npc->m_pathInfo.m_moveInfo.xPos;
-			pos.y = npc->m_pathInfo.m_moveInfo.yPos;
-			mapRes->GetNeighborhoodSections(pos.x, pos.y, 9, &sections);
+			mapRes->GetNeighborhoodSections(xPos, yPos, 9, &sections);
 			for (int i = 0; i < 4; i++)
 			{
 				std::vector<CCharacter*>* list = sections.section[i];
@@ -606,24 +607,18 @@ int CNPCSkill::IsComradeCondition(CNPC* npc, int ownMob, int value)
 						PosInfo targetPos;
 						target->GetParameterValue(VAR_CURXPOS, targetPos.x);
 						target->GetParameterValue(VAR_CURYPOS, targetPos.y);
-						if (target->GetAccountID() != npc->GetAccountID() && abs(pos.x - targetPos.x) <= 9 && abs(pos.y - targetPos.y) <= 9
+						if (target->GetAccountID() != npc->GetAccountID() && abs(xPos - targetPos.x) <= 9 && abs(yPos - targetPos.y) <= 9
 							&& IsCondition((CNPC*)target, ownMob, value))
 						{
 							unsigned long masterAID = ((CNPC*)target)->GetMyCreatorPCAID();
 							if (masterAID != 0)
 							{
 								CCharacter* master = CCharacterMgr::GetObj()->FindCharacter(masterAID, 0);
-								if (master != NULL && master->IsTarget(npc, 0) == 0)
-								{
-									m_myFriendID = target->GetAccountID();
-									return 1;
-								}
+								if (master == NULL || master->IsTarget(npc, 0) != 0)
+									continue;
 							}
-							else
-							{
-								m_myFriendID = target->GetAccountID();
-								return 1;
-							}
+							m_myFriendID = target->GetAccountID();
+							return 1;
 						}
 					}
 				}
@@ -676,7 +671,6 @@ int CNPCSkill::IsSkillUsable(unsigned long state)
 	}
 	return 0;
 }
-
 
 // OFFSET: 0x0054DAEE
 // FUNCTION: fn_07099
@@ -1038,6 +1032,8 @@ int CNPCSkill::GetPostDelayTime(unsigned long skill)
 	return 0;
 }
 
+// OFFSET: 0x0054CB41
+// FUNCTION: fn_07091
 int CNPCSkill::GetSkillLevel(unsigned long skill)
 {
 	NPCSKILLINFO* info = GetNPCSkillInfo(skill);
@@ -1123,7 +1119,7 @@ void CNPCSkill::ForceUseSkill(unsigned short skill, int aid, int delay, int chat
 	m_lastSkillTime = timeGetTime();
 	m_emoticon = -1;
 	m_aiType = -1;
-	m_chatNo = chatNo != 0 ? chatNo : -1;
+	m_chatNo = chatNo == 0 ? -1 : chatNo;
 	m_isNoDispel = 1;
 	unsigned long id = m_npc->GetAccountID();
 	int x = m_npc->m_pathInfo.m_moveInfo.xPos;
@@ -1162,7 +1158,7 @@ void CNPCSkill::ForceUseSkill(unsigned short skill, int aid, int delay, int chat
 
 // OFFSET: 0x0054C88A
 // FUNCTION: fn_07084
-void CNPCSkill::ForceUseSkill(unsigned long aid, unsigned short skill, int, int, int)
+void CNPCSkill::ForceUseSkill(unsigned long aid, unsigned short skill, int level, int delay, int chatNo)
 {
 	CSkillTypeInfo* typeInfo = g_skillTypeInfoMgr.SearchSkillTypeInfo(skill);
 	if (typeInfo == NULL)
@@ -1171,34 +1167,41 @@ void CNPCSkill::ForceUseSkill(unsigned long aid, unsigned short skill, int, int,
 	m_lastSkillTime = timeGetTime();
 	m_emoticon = -1;
 	m_aiType = -1;
-	m_chatNo = -1;
+	m_chatNo = chatNo == 0 ? -1 : chatNo;
 	m_isNoDispel = 1;
 	unsigned long id = m_npc->GetAccountID();
 	int x = m_npc->m_pathInfo.m_moveInfo.xPos;
 	int y = m_npc->m_pathInfo.m_moveInfo.yPos;
 	m_npc->m_npcUpdater.StopMove((short)x, (short)y, 0, false);
 	StartUseSkill();
-	PACKET_ZC_USESKILL_ACK ack;
-	ack.PacketType = HEADER_ZC_USESKILL_ACK;
-	ack.property = typeInfo->GetProperty();
-	ack.SKID = skill;
-	ack.delayTime = 1000;
-	ack.targetID = aid;
-	ack.xPos = (short)x;
-	ack.yPos = (short)y;
-	ack.AID = id;
-	m_npc->MultiCast((char*)&ack, 24);
-	COMMAND_QUEUE cmd;
-	cmd.commandID = USE_SKILL_IN;
-	cmd.executionTime = timeGetTime() + 1000;
-	cmd.sender = id;
-	cmd.par1 = skill;
-	cmd.par2 = aid;
-	cmd.par3 = 1;
-	cmd.par4 = x;
-	cmd.par5 = y;
-	m_npc->InsertCommand(&cmd);
-	m_spellCastingSKID = skill;
+	if (delay > 0)
+	{
+		PACKET_ZC_USESKILL_ACK ack;
+		ack.PacketType = HEADER_ZC_USESKILL_ACK;
+		ack.property = typeInfo->GetProperty();
+		ack.SKID = skill;
+		ack.delayTime = delay;
+		ack.targetID = aid;
+		ack.xPos = (short)x;
+		ack.yPos = (short)y;
+		ack.AID = id;
+		m_npc->MultiCast((char*)&ack, 24);
+		COMMAND_QUEUE cmd;
+		cmd.commandID = USE_SKILL_IN;
+		cmd.executionTime = timeGetTime() + delay;
+		cmd.sender = id;
+		cmd.par1 = skill;
+		cmd.par2 = aid;
+		cmd.par3 = level;
+		cmd.par4 = x;
+		cmd.par5 = y;
+		m_npc->InsertCommand(&cmd);
+		m_spellCastingSKID = skill;
+	}
+	else
+	{
+		OnUseSkill(skill, level, aid, x, y);
+	}
 }
 
 // OFFSET: 0x0054C523
@@ -1293,7 +1296,6 @@ void CNPCSkill::OnUseGroundSkill(int skill, int in_xPos, int in_yPos, int a, int
 	else
 		m_npc->AddErrorCnt("NPCSkill.cpp", 1280, 4, timeGetTime());
 }
-
 
 // ASB6 0x4fab60
 // OFFSET: 0x0054E5A1
