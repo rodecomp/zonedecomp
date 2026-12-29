@@ -18,6 +18,7 @@
 #include "CharacterMgr.h"
 #include "CInstantVar.h"
 #include "MapRes.h"
+#include "CMyPoint.h"
 #include "SectionMgr.h"
 #include "SKILLATTACK_MSG.h"
 #include "ESTATE_SPELLBOOK.h"
