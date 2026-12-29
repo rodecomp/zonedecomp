@@ -1,4 +1,11 @@
 #include "ChangeJobADBWork.h"
+#include "ExpParameter.h"
+
+// INLINED
+static inline bool IsStarEmperorOrSoulReaper(int job)
+{
+	return job >= JT_STAR_EMPEROR && job <= JT_SOUL_REAPER_B;
+}
 
 // OFFSET: 0x006D5E3F
 // FUNCTION: fn_18269
@@ -22,24 +29,51 @@ bool CChangeJobADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 {
 	m_Result = RESULT_ERROR_UNKNOWN;
 
-	if (!IsFirstJob(m_ChangeJob))
+	if (IsFirstJob(m_ChangeJob))
 	{
-		int addSysSkid;
-		if (IsSecondJob(m_ChangeJob))
-			addSysSkid = 10100;
-		else if (((unsigned short)m_ChangeJob >= 4054 && (unsigned short)m_ChangeJob <= 4112) || (m_ChangeJob >= 4239 && m_ChangeJob <= 4242))
-			addSysSkid = 10101;
-		else
-		{
-			m_Result = RESULT_ERROR_JOB;
-			return true;
-		}
-
-		m_ADD_SYS_SKID = addSysSkid;
+		m_Result = RESULT_SUCCESS;
+		return true;
+	}
+	else if (IsSecondJob(m_ChangeJob))
+	{
+		m_ADD_SYS_SKID = 10100;
 		switch (this->Skill3rd_Update(in_ODBCCtrl, m_GID, m_ADD_SYS_SKID, 0, 0, m_JobLevel))
 		{
 		case RETURN_SUCCESS:
-			break;
+			m_Result = RESULT_SUCCESS;
+			return true;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		}
+	}
+	else if (IsThirdJob(m_ChangeJob))
+	{
+		m_ADD_SYS_SKID = 10101;
+		switch (this->Skill3rd_Update(in_ODBCCtrl, m_GID, m_ADD_SYS_SKID, 0, 0, m_JobLevel))
+		{
+		case RETURN_SUCCESS:
+			m_Result = RESULT_SUCCESS;
+			return true;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		}
+	}
+	else if (IsStarEmperorOrSoulReaper(m_ChangeJob))
+	{
+		m_ADD_SYS_SKID = 10101;
+		switch (this->Skill3rd_Update(in_ODBCCtrl, m_GID, m_ADD_SYS_SKID, 0, 0, m_JobLevel))
+		{
+		case RETURN_SUCCESS:
+			m_Result = RESULT_SUCCESS;
+			return true;
 		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_UNKNOWN;
 			return false;
@@ -49,7 +83,6 @@ bool CChangeJobADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		}
 	}
 
-	m_Result = RESULT_SUCCESS;
+	m_Result = RESULT_ERROR_JOB;
 	return true;
-
 }

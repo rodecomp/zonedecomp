@@ -109,13 +109,13 @@ public:
 	CTask_KO_YAMIKUMO() : CTask(0x5b, timeGetTime())
 	{
 		m_Time = timeGetTime() + 2000;
-	// OFFSET: 0x0052D767
-	// FUNCTION: fn_06327
 	}
 	virtual ~CTask_KO_YAMIKUMO() {}
 };
 }  // namespace
 
+// OFFSET: 0x0052D767
+// FUNCTION: fn_06327
 CActor::SKILL_RETURN CPCFriendClass::KO_YAMIKUMO(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_YAMIKUMO* cpSK_KO_YAMIKUMO = (SK_KO_YAMIKUMO*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_YAMIKUMO);
@@ -129,13 +129,13 @@ CActor::SKILL_RETURN CPCFriendClass::KO_YAMIKUMO(CPC* in_cpPlayer, const MSG_TYP
 	{
 		in_cpPlayer->SetEffectStateTimeInfo(0x30d40, 2);
 		in_cpPlayer->SetEffective(EFST_HIDING, 0x30d40, 1, 0, 0, 0);
-		// OFFSET: 0x0052C76F
-		// FUNCTION: fn_06316
 		in_cpPlayer->InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new (std::nothrow) CTask_KO_YAMIKUMO()));
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052C76F
+// FUNCTION: fn_06316
 CActor::SKILL_RETURN CPCFriendClass::KO_JYUMONJIKIRI(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg)
 {
 	static SK_KO_JYUMONJIKIRI* cpSK_KO_JYUMONJIKIRI = (SK_KO_JYUMONJIKIRI*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_JYUMONJIKIRI);
@@ -179,13 +179,13 @@ CActor::SKILL_RETURN CPCFriendClass::KO_JYUMONJIKIRI(CPC* in_cpPlayer, CCharacte
 			in_cpTarget->SetEffective(EFST_KO_JYUMONJIKIRI, 3000, 1, 0, 0, 0);
 		int ret = in_cpPlayer->SkillAttack(&in_Msg, dmg, 100, false);
 		return ret == 1 ? CActor::SKILL_RETURN_SUCCESS : CActor::SKILL_RETURN_FAIL;
-	// OFFSET: 0x0052D57B
-	// FUNCTION: fn_06326
 	}
 	in_cpPlayer->SkillUseAck(in_Data.SKID, 0, false, USESKILL_FAIL);
 	return CActor::SKILL_RETURN_FAIL_CONDITION;
 }
 
+// OFFSET: 0x0052D57B
+// FUNCTION: fn_06326
 CActor::SKILL_RETURN CPCFriendClass::KO_SETSUDAN(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg)
 {
 	static SK_KO_SETSUDAN* cpSK_KO_SETSUDAN = (SK_KO_SETSUDAN*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_SETSUDAN);
@@ -253,13 +253,13 @@ struct KO_BAKURETSUoperation : public SkillStuff::OperationCharacter_BT
 			msg.targetAID = t->GetAccountID();
 			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, 100, 100, false);
 		}
-	// OFFSET: 0x0052BF38
-	// FUNCTION: fn_06309
 	}
 	explicit KO_BAKURETSUoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 };
 }  // namespace
 
+// OFFSET: 0x0052BF38
+// FUNCTION: fn_06309
 CActor::SKILL_RETURN CPCFriendClass::KO_BAKURETSU(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_BAKURETSU* cpSK_KO_BAKURETSU = (SK_KO_BAKURETSU*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_BAKURETSU);
@@ -319,13 +319,13 @@ struct KO_HAPPOKUNAIoperation : public SkillStuff::Operation_BT
 			msg.par1 = (__int64)(CActorFormula_CommonSupport(m_cpPC).GetFinalDamageATKPercent_AfterApplyTargetMDEF(t, SKID_KO_HAPPOKUNAI) * msg.par1 / 100.0);
 			m_cpPC->SkillAttack_Manual(&msg, 100, 100);
 		}
-	// OFFSET: 0x0052C313
-	// FUNCTION: fn_06312
 	}
 	explicit KO_HAPPOKUNAIoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 };
 }  // namespace
 
+// OFFSET: 0x0052C313
+// FUNCTION: fn_06312
 CActor::SKILL_RETURN CPCFriendClass::KO_HAPPOKUNAI(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_HAPPOKUNAI* cpSK_KO_HAPPOKUNAI = (SK_KO_HAPPOKUNAI*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_HAPPOKUNAI);
@@ -432,13 +432,13 @@ std::vector<std::pair<int, int> > GetKO_MAKIBISHITbl()
 	tbl.push_back(std::make_pair(1, 0));
 	tbl.push_back(std::make_pair(-1, 1));
 	tbl.push_back(std::make_pair(0, 1));
-	// OFFSET: 0x0052CE37
-	// FUNCTION: fn_06322
 	tbl.push_back(std::make_pair(1, 1));
 	return tbl;
 }
 }  // namespace
 
+// OFFSET: 0x0052CE37
+// FUNCTION: fn_06322
 CActor::SKILL_RETURN CPCFriendClass::KO_MAKIBISHI(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_MAKIBISHI* cpSK_KO_MAKIBISHI = (SK_KO_MAKIBISHI*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_MAKIBISHI);
@@ -464,12 +464,12 @@ CActor::SKILL_RETURN CPCFriendClass::KO_MAKIBISHI(CPC* in_cpPlayer, const MSG_TY
 			created++;
 		if (created >= cnt)
 			break;
-	// OFFSET: 0x0052D06A
-	// FUNCTION: fn_06323
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052D06A
+// FUNCTION: fn_06323
 void CPCFriendClass::KO_MAKIBISHI_OnTouched(CPC* in_cpPlayer, CCharacter* in_cpTarget, int in_SKLevel,
 	unsigned long in_SkillAID, int in_x, int in_y)
 {
@@ -488,13 +488,13 @@ void CPCFriendClass::KO_MAKIBISHI_OnTouched(CPC* in_cpPlayer, CCharacter* in_cpT
 		msg.msgtype = 0;
 		msg.actionType = ACTION_SPLASH;
 		static_cast<CActor*>(in_cpPlayer)->SkillAttack(&msg, in_SKLevel * 20, 100, false);
-		// OFFSET: 0x0052D145
-		// FUNCTION: fn_06324
 		in_cpPlayer->SetHandicapState(BODY_STUN, in_cpTarget, in_SKLevel * 100, 0, dur, 0, 1);
 	}
 	CCharacterMgr::GetObj()->SendMsg((CCharacter*)in_cpPlayer, in_cpTarget, CM_SETINVINCIBLE, dur + 3000, 0xbc2, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x0052D145
+// FUNCTION: fn_06324
 CActor::SKILL_RETURN CPCFriendClass::KO_MEIKYOUSISUI(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_MEIKYOUSISUI* cpSK_KO_MEIKYOUSISUI = (SK_KO_MEIKYOUSISUI*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_MEIKYOUSISUI);
@@ -529,15 +529,26 @@ CActor::SKILL_RETURN CPCFriendClass::KO_MEIKYOUSISUI(CPC* in_cpPlayer, const MSG
 
 namespace
 {
-struct KO_HUUMARANKAoperation : public SkillStuff::Operation_BT
+struct KO_HUUMARANKAoperation : public SkillStuff::OperationCharacter_BT
 {
 	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_list;
-	virtual void operator()(CActor* in_cpActor) const
+	mutable std::vector<CCharacter*> m_list;
+	// FOLDED: fn_02740
+	virtual void operator()(CCharacter* in_cpActor) const
 	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) && m_cpPC != in_cpActor && ((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
-			m_list.push_back(in_cpActor);
+		if (!in_cpActor->IsTarget(m_cpPC, 0) || m_cpPC == in_cpActor)
+			return;
+		if (in_cpActor->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpActor)->GetSKID())
+				return;
+		}
+		else if (!in_cpActor->IsActor())
+			return;
+		m_list.push_back(in_cpActor);
 	}
+	// OFFSET: 0x0052E286
+	// FUNCTION: fn_06336
 	void final(int in_SKLevel, int in_Damage, int in_Property, int in_x, int in_y) const
 	{
 		if (m_list.empty())
@@ -554,18 +565,18 @@ struct KO_HUUMARANKAoperation : public SkillStuff::Operation_BT
 		msg.Property = (char)in_Property;
 		msg.m_Flag = 1;
 		msg.srcAID = m_cpPC->GetAccountID();  // 0x52e2ee: with a source the damage lands at once (InsertSkillAttackCommandQueue)
-		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
+		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
 			msg.targetAID = (*it)->GetAccountID();
 			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_Damage, 100, false);
 		}
-	// OFFSET: 0x0052C49E
-	// FUNCTION: fn_06313
 	}
 	explicit KO_HUUMARANKAoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 };
 }  // namespace
 
+// OFFSET: 0x0052C49E
+// FUNCTION: fn_06313
 CActor::SKILL_RETURN CPCFriendClass::KO_HUUMARANKA(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_HUUMARANKA* cpSK_KO_HUUMARANKA = (SK_KO_HUUMARANKA*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_HUUMARANKA);
@@ -585,13 +596,13 @@ CActor::SKILL_RETURN CPCFriendClass::KO_HUUMARANKA(CPC* in_cpPlayer, const MSG_T
 			in_cpPlayer->GetParameterValue(VAR_DEX, p0x11);
 			int dmg = lvl * 100 + in_Data.skLevel * 150 + p0x11 + p0xe;
 			KO_HUUMARANKAoperation operation(in_cpPlayer);
-			// OFFSET: 0x0052C9D9
-			// FUNCTION: fn_06317
-			SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPlayer->GetMapRes(), in_Data.xPos, in_Data.yPos, 3), operation);
+			SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPlayer->GetMapRes(), in_Data.xPos, in_Data.yPos, 3), operation);
 			operation.final(in_Data.skLevel, dmg, itp->GetProperty(), in_Data.xPos, in_Data.yPos);
 			return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052C9D9
+// FUNCTION: fn_06317
 CActor::SKILL_RETURN CPCFriendClass::KO_JYUSATSU(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_JYUSATSU* cpSK_KO_JYUSATSU = (SK_KO_JYUSATSU*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_JYUSATSU);
@@ -622,53 +633,53 @@ CActor::SKILL_RETURN CPCFriendClass::KO_JYUSATSU(CPC* in_cpPlayer, CCharacter* i
 			in_cpTarget->GetParameterValue(VAR_SP, v7);
 			in_cpTarget->UpdateParameterValue(VAR_HP, 1 - v5);
 			in_cpTarget->UpdateParameterValue(VAR_SP, 1 - v7);
-		// OFFSET: 0x0052CBCB
-		// FUNCTION: fn_06318
 		}
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052CBCB
+// FUNCTION: fn_06318
 CActor::SKILL_RETURN CPCFriendClass::KO_KAHU_ENTEN(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	in_cpPlayer->ConsumeItemForSkill(0x1970, 1);
-	// OFFSET: 0x0052C656
-	// FUNCTION: fn_06314
 	in_cpPlayer->ReduceSPByUseSkill(in_Data.spCost);
 	in_cpPlayer->m_pcSkill.AddSpirits(1, 3);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052C656
+// FUNCTION: fn_06314
 CActor::SKILL_RETURN CPCFriendClass::KO_HYOUHU_HUBUKI(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	in_cpPlayer->ConsumeItemForSkill(0x1971, 1);
-	// OFFSET: 0x0052CC8C
-	// FUNCTION: fn_06320
 	in_cpPlayer->ReduceSPByUseSkill(in_Data.spCost);
 	in_cpPlayer->m_pcSkill.AddSpirits(1, 1);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052CC8C
+// FUNCTION: fn_06320
 CActor::SKILL_RETURN CPCFriendClass::KO_KAZEHU_SEIRAN(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	in_cpPlayer->ConsumeItemForSkill(0x1972, 1);
-	// OFFSET: 0x0052C11E
-	// FUNCTION: fn_06310
 	in_cpPlayer->ReduceSPByUseSkill(in_Data.spCost);
 	in_cpPlayer->m_pcSkill.AddSpirits(1, 4);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052C11E
+// FUNCTION: fn_06310
 CActor::SKILL_RETURN CPCFriendClass::KO_DOHU_KOUKAI(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	in_cpPlayer->ConsumeItemForSkill(0x1973, 1);
-	// OFFSET: 0x0052CC05
-	// FUNCTION: fn_06319
 	in_cpPlayer->ReduceSPByUseSkill(in_Data.spCost);
 	in_cpPlayer->m_pcSkill.AddSpirits(1, 2);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052CC05
+// FUNCTION: fn_06319
 CActor::SKILL_RETURN CPCFriendClass::KO_KAIHOU(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg)
 {
 	in_cpPlayer->ReduceSPByUseSkill(in_Data.spCost);
@@ -691,13 +702,13 @@ struct KO_ZANZOUoperation : public SkillStuff::Operation_BT {
     if (a->GetType() == NPC_MOB_TYPE && m_pcAID == static_cast<CNPC*>(a)->GetEnemyAID()) {
       static_cast<CNPC*>(a)->SetEnemyAID(m_npcAID);
     }
-  // OFFSET: 0x0052D8C0
-  // FUNCTION: fn_06328
   }
   KO_ZANZOUoperation(unsigned long pcAID, unsigned long npcAID) : m_pcAID(pcAID), m_npcAID(npcAID) {}
 };
 }  // namespace
 
+// OFFSET: 0x0052D8C0
+// FUNCTION: fn_06328
 CActor::SKILL_RETURN CPCFriendClass::KO_ZANZOU(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_ZANZOU* cpSK_KO_ZANZOU = (SK_KO_ZANZOU*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_ZANZOU);
@@ -725,13 +736,13 @@ CActor::SKILL_RETURN CPCFriendClass::KO_ZANZOU(CPC* in_cpPlayer, const MSG_TYPE_
 		SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(map, x, y, 10),
 			KO_ZANZOUoperation(in_cpPlayer->GetAccountID(), npc->GetAccountID()));
 		myKnockback(in_cpPlayer, in_Data.skLevel + 2, 9, true);
-		// OFFSET: 0x0052DA71
-		// FUNCTION: fn_06329
 		in_cpPlayer->m_InstantVar((CInstantVar::enumVAR)0x4c, (int)in_cpPlayer->m_InstantVar((CInstantVar::enumVAR)0x4c) + 1);
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052DA71
+// FUNCTION: fn_06329
 CActor::SKILL_RETURN CPCFriendClass::KO_ZENKAI(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_ZENKAI* cpSK_KO_ZENKAI = (SK_KO_ZENKAI*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_ZENKAI);
@@ -759,13 +770,13 @@ std::map<int, std::vector<int> > GetRndHandicapsList()
 	RndHandicapsList[3].push_back(0x1e);
 	RndHandicapsList[4].push_back(8);
 	RndHandicapsList[4].push_back(4);
-	// OFFSET: 0x0052DBD0
-	// FUNCTION: fn_06330
 	RndHandicapsList[4].push_back(0x20);
 	return RndHandicapsList;
 }
 }
 
+// OFFSET: 0x0052DBD0
+// FUNCTION: fn_06330
 void CPCFriendClass::KO_ZENKAI_OnTouched(CPC* in_cpPlayer, CCharacter* in_cpTarget, unsigned long in_SkillAID)
 {
 	static std::map<int, std::vector<int> > RndHandicapsList = GetRndHandicapsList();
@@ -787,13 +798,13 @@ void CPCFriendClass::KO_ZENKAI_OnTouched(CPC* in_cpPlayer, CCharacter* in_cpTarg
 	in_cpPlayer->SetHandicapState(vec[0], in_cpTarget, 0x3e8, 0, 0, 0, 0);
 	if (key == in_cpPlayer->GetWeaponProperty(2, 0))
 	{
-		// OFFSET: 0x0052CCC6
-		// FUNCTION: fn_06321
 		int x = (short)in_cpPlayer->m_characterInfo.clevel + in_cpPlayer->m_characterInfo.joblevel;
 		in_cpPlayer->SetEffective(EFST_ZENKAI, 0x7d0, in_SkillAID, x, 0, 0);
 	}
 }
 
+// OFFSET: 0x0052CCC6
+// FUNCTION: fn_06321
 CActor::SKILL_RETURN CPCFriendClass::KO_KYOUGAKU(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_KYOUGAKU* cpSK_KO_KYOUGAKU = (SK_KO_KYOUGAKU*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_KYOUGAKU);
@@ -806,14 +817,14 @@ CActor::SKILL_RETURN CPCFriendClass::KO_KYOUGAKU(CPC* in_cpPlayer, CCharacter* i
 	if (GetServerRandom(0, 20000) % 100 < p)
 	{
 		int t = max(1000, cpSK_KO_KYOUGAKU->GetContinuousTM(in_Data.skLevel) - (v / 20) * 1000);
-		// OFFSET: 0x0052C158
-		// FUNCTION: fn_06311
 		if (static_cast<CActor*>(in_cpTarget)->SetEffective(EFST_KYOUGAKU, t, 0x3ea, in_Data.skLevel, 0, 0))
 			return CActor::SKILL_RETURN_SUCCESS;
 	}
 	return CActor::SKILL_RETURN_FAIL;
 }
 
+// OFFSET: 0x0052C158
+// FUNCTION: fn_06311
 CActor::SKILL_RETURN CPCFriendClass::KO_GENWAKU(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_GENWAKU* cpSK_KO_GENWAKU = (SK_KO_GENWAKU*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_GENWAKU);
@@ -836,13 +847,13 @@ CActor::SKILL_RETURN CPCFriendClass::KO_GENWAKU(CPC* in_cpPlayer, CCharacter* in
 			CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_KNOCKBACK_FORCE, px, py, 9, MSGpar::CVar());
 			in_cpPlayer->SetHandicapState(HEALTH_CONFUSION, in_cpTarget, 0x2ee, 0, 0, 0, 0);
 			return CActor::SKILL_RETURN_SUCCESS;
-		// OFFSET: 0x0052C690
-		// FUNCTION: fn_06315
 		}
 	}
 	return CActor::SKILL_RETURN_FAIL;
 }
 
+// OFFSET: 0x0052C690
+// FUNCTION: fn_06315
 CActor::SKILL_RETURN CPCFriendClass::KO_IZAYOI(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_IZAYOI* cpSK_KO_IZAYOI = (SK_KO_IZAYOI*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_IZAYOI);
@@ -938,24 +949,24 @@ CActor::SKILL_RETURN CPCFriendClass::KG_KAGEMUSYA(CPC* in_cpPlayer, CCharacter* 
 	static SK_KG_KAGEMUSYA* cpSK_KG_KAGEMUSYA = (SK_KG_KAGEMUSYA*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KG_KAGEMUSYA);
 	in_cpPlayer->ReduceSPByUseSkill(in_Data.spCost);
 	in_cpPlayer->ConsumeItemForSkill(0x1d64, 1);
-	// OFFSET: 0x0052DF36
-	// FUNCTION: fn_06333
 	in_cpPlayer->Broadcast_ZC_NOTIFY_SKILL2(in_cpTarget->GetAccountID(), in_Data.SKID, in_Data.skLevel);
 	static_cast<CActor*>(in_cpTarget)->SetEffective(EFST_KAGEMUSYA, cpSK_KG_KAGEMUSYA->GetContinuousTM(in_Data.skLevel), in_Data.skLevel * 2, 0, 0, 0);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052DF36
+// FUNCTION: fn_06333
 CActor::SKILL_RETURN CPCFriendClass::OB_ZANGETSU(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_OB_ZANGETSU* cpSK_OB_ZANGETSU = (SK_OB_ZANGETSU*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_OB_ZANGETSU);
 	in_cpPlayer->ReduceSPByUseSkill(in_Data.spCost);
-	// OFFSET: 0x0052DDF1
-	// FUNCTION: fn_06332
 	in_cpPlayer->Broadcast_ZC_NOTIFY_SKILL2(in_cpTarget->GetAccountID(), in_Data.SKID, in_Data.skLevel);
 	static_cast<CActor*>(in_cpTarget)->SetEffective(EFST_ZANGETSU, cpSK_OB_ZANGETSU->GetContinuousTM(in_Data.skLevel), in_Data.skLevel, (short)in_cpPlayer->m_characterInfo.clevel, 0, 0);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052DDF1
+// FUNCTION: fn_06332
 CActor::SKILL_RETURN CPCFriendClass::OB_OBOROGENSOU(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_OB_OBOROGENSOU* cpSK_OB_OBOROGENSOU = (SK_OB_OBOROGENSOU*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_OB_OBOROGENSOU);
@@ -967,13 +978,13 @@ CActor::SKILL_RETURN CPCFriendClass::OB_OBOROGENSOU(CPC* in_cpPlayer, CCharacter
 	if (GetServerRandom(0, 20000) % 100 < p)
 	{
 		static_cast<CActor*>(in_cpTarget)->SetEffective(EFST_GENSOU, cpSK_OB_OBOROGENSOU->GetContinuousTM(in_Data.skLevel), in_Data.skLevel, 0, 0, 0);
-		// OFFSET: 0x0052DD2E
-		// FUNCTION: fn_06331
 		return CActor::SKILL_RETURN_SUCCESS;
 	}
 	return CActor::SKILL_RETURN_FAIL;
 }
 
+// OFFSET: 0x0052DD2E
+// FUNCTION: fn_06331
 CActor::SKILL_RETURN CPCFriendClass::OB_AKAITSUKI(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_OB_AKAITSUKI* cpSK_OB_AKAITSUKI = (SK_OB_AKAITSUKI*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_OB_AKAITSUKI);

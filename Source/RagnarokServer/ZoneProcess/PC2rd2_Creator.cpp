@@ -1,5 +1,5 @@
 // PC2rd2_Creator.obj: the Creator's Acid Demonstration (base build PDB).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "CharacterMgr.h"
@@ -55,17 +55,21 @@ int CPC::CR_ACIDDEMONSTRATION(CCharacter* in_cpTarget, int in_SKLevel, int in_Hi
 	msg.m_SKLevel = (short)in_SKLevel;
 	msg.skLevel = (short)in_SKLevel;
 	msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
-	msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 	msg.actionType = ACTION_SKILL;
 	msg.m_Flag = 1;
+	msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 	msg.par1 = AcidDemonstrationDamageAsb7(this, in_cpTarget, in_SKLevel);
 	msg.msgtype = 1;
-	if (SkillAttack(&msg, 100, 100, false) == 0)
-		return 0;
-	if (GetServerRandom(0, 20000) % 100 < in_Chance)
+	int result = 1;
+	if (SkillAttack(&msg, 100, 100, false))
 	{
-		CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_DAMAGE_WEAPON, 0, 0, 0, MSGpar::CVar());
-		CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_DAMAGE_ARMOR, 0, 0, 0, MSGpar::CVar());
+		if (GetServerRandom(0, 20000) % 100 < in_Chance)
+		{
+			CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_DAMAGE_WEAPON, 0, 0, 0, MSGpar::CVar());
+			CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_DAMAGE_ARMOR, 0, 0, 0, MSGpar::CVar());
+		}
 	}
-	return 1;
+	else
+		result = 0;
+	return result;
 }

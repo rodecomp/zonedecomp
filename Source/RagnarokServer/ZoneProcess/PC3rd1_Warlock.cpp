@@ -1,6 +1,6 @@
 // PC3rd1_Warlock.obj: the Warlock's skills (base build PDB). Work in progress; the skill pointers are
 // function-local statics writing the globals, as the base build has them.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "CVarLenPacketPtr.h"
@@ -28,9 +28,8 @@
 #include "Skill.h"
 #include "PCSkill.h"
 #include "PCBattle.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include <windows.h>
-#include <mmsystem.h>
 #include <list>
 #include <vector>
 #include "Skills/SK_WL_RELEASE.h"
@@ -53,9 +52,7 @@
 #include "ESTATE_FROSTMISTY.h"
 #include "ESTATE_SPELLBOOK.h"
 #include "SectionMgr.h"
-#include "../../common/packet.h"
 #include <windows.h>
-#include <mmsystem.h>
 #include <list>
 #include <vector>
 
@@ -66,7 +63,6 @@ static __forceinline bool VB0(void* o, int off) { return ((bool(__thiscall*)(voi
 static __forceinline short VS0(void* o, int off) { return ((short(__thiscall*)(void*))(*(void***)o)[off / 4])(o); }
 
 struct AegisPcjob49Pod { int SKID; int skLevel; int zero; };
-
 
 // OFFSET: 0x004C4252
 // FUNCTION: fn_04722
@@ -477,13 +473,13 @@ CActor::SKILL_RETURN CPC::WL_HELLINFERNO(CCharacter* in_cpTarget, const MSG_TYPE
 	msg.Property = 3;
 	msg.bSilenceSkill = true;
 	int dmg2 = (int)((CLEVEL / 100.0) * (in_Msg.skLevel * 300) * 0.2);
+	SKILL_RETURN result = SKILL_RETURN_SUCCESS;
 	if (this->SkillAttack_Manual(&msg, dmg2, 100) != 0)
-	{
 		SetHandicapState(BODY_BURNNING, in_cpTarget, cpSK_WL_HELLINFERNO->GetBURNNINGSuccessPermil(in_Msg.skLevel), 0,
 			cpSK_WL_HELLINFERNO->GetBURNNINGLifeTM(in_Msg.skLevel), 0, 0);
-		return SKILL_RETURN_SUCCESS;
-	}
-	return SKILL_RETURN_FAIL;
+	else
+		result = SKILL_RETURN_FAIL;
+	return result;
 }
 
 // OFFSET: 0x004C3CF9
@@ -724,7 +720,6 @@ CActor::SKILL_RETURN CPC::WL_CHAINLIGHTNING(CCharacter* in_cpTarget, const MSG_T
 // --- WL_READING_SB ---
 #include "Skills/SK_WL_READING_SB.h"
 
-
 struct PACKET_ZC_MAKINGARROW_LIST  // 0x1ad: the item IDs follow
 {
 	short PacketType;
@@ -756,8 +751,11 @@ CActor::SKILL_RETURN CPC::WL_READING_SB(CCharacter* in_cpTarget, const MSG_TYPE_
 		this->Send(packet->PacketLength, packet);
 		return SKILL_RETURN_SUCCESS;
 	}
-	this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL_SPELLBOOK);
-	return SKILL_RETURN_FAIL_CONDITION;
+	else
+	{
+		this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL_SPELLBOOK);
+		return SKILL_RETURN_FAIL_CONDITION;
+	}
 }
 
 // OFFSET: 0x004C403B
@@ -855,12 +853,8 @@ CActor::SKILL_RETURN CPC::WL_CHAINLIGHTNING_ATK(CCharacter* in_cpTarget, const M
 	return SKILL_RETURN_SUCCESS;
 }
 
-
 namespace
 {
-// the five elemental effect states Tetra Vortex consumes (base build table at 0x7a89d8)
-const int s_tetraStates[5] = { 363, 364, 365, 366, 367 };
-
 // Tetra Vortex: one elemental hit every 200 ms per consumed state, then one random status on the target
 class CTask_WL_TETRAVORTEX : public ActorScheduler::CTask
 {
@@ -878,8 +872,7 @@ public:
 			return true;
 		if (in_cpActor->GetType() != PC_TYPE)
 			return true;
-		unsigned n = (unsigned)m_list.size();
-		if (m_idx < n && m_idx < 4)
+		if (m_idx < m_list.size() && m_idx < 4)
 		{
 			int kind = m_list[m_idx];
 			if (kind == 0)
@@ -907,9 +900,8 @@ public:
 			m_Time += 200;
 			return false;
 		}
-		unsigned int m = n;
-		if (m > 4u) m = 4u;
-		int r = GetServerRandom(0, 20000) % m;
+		const unsigned int count = m_list.size() <= 4 ? m_list.size() : 4;
+		int r = GetServerRandom(0, 20000) % count;
 		switch (m_list[r])
 		{
 		case 0: in_cpActor->SetHandicapState(BODY_BURNNING, ch, 1000, 0, 0, 0, 0); break;
@@ -937,12 +929,12 @@ CActor::SKILL_RETURN CPC::WL_TETRAVORTEX(CCharacter* in_cpTarget, const MSG_TYPE
 	std::vector<int> list;
 	for (int i = 0; i < 5; ++i)
 	{
-		unsigned v = this->GetEffective(s_tetraStates[i], 0);
+		unsigned v = this->GetEffective(SK_WL_SUMMON::m_EFSTList[i], 0);
 		unsigned cnt = v >> 2;
 		if ((int)(cnt & 0xf) > 0)
 		{
 			list.push_back(v & 3);
-			this->ResetEffective(s_tetraStates[i], 0);
+			this->ResetEffective(SK_WL_SUMMON::m_EFSTList[i], 0);
 		}
 	}
 	int out = 0;
@@ -967,14 +959,14 @@ CActor::SKILL_RETURN CPC::WL_TETRAVORTEX(CCharacter* in_cpTarget, const MSG_TYPE
 		}
 		else
 		{
-			const int range = in_Data.skLevel <= 7 ? 1 : in_Data.skLevel <= 9 ? 2 : in_Data.skLevel == 10 ? 3 : 0;
 			NEIGHBORHOOD_SECTION sections;
 			sections.section[0] = NULL;
 			sections.section[1] = NULL;
 			sections.section[2] = NULL;
 			sections.section[3] = NULL;
+			const int range = (short)cpSK_WL_TETRAVORTEX->GetSplashRange(in_Data.skLevel);
 			in_cpTarget->GetMapRes()->m_sectionMgr.GetNeighborhoodSections(cellX, cellY, 0x12, &sections);
-			for (int i = 0; i < 4; ++i)
+			for (unsigned int i = 0; i < 4; ++i)
 			{
 				std::vector<CCharacter*>* section = sections.section[i];
 				if (section == NULL)
@@ -982,7 +974,7 @@ CActor::SKILL_RETURN CPC::WL_TETRAVORTEX(CCharacter* in_cpTarget, const MSG_TYPE
 				for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 				{
 					CCharacter* ch = *it;
-					if (ch == NULL || ch == this || ch->IsTarget(this, 0) == 0 || in_cpTarget->IsMyArea(ch, range) != 1)
+					if (ch == NULL || this == ch || ch->IsTarget(this, 0) == 0 || in_cpTarget->IsMyArea(ch, range) != 1)
 						continue;
 					msg.targetAID = ch->GetAccountID();
 					InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new (std::nothrow) CTask_WL_TETRAVORTEX(msg, ((CSkillTypeInfo2*)cpSK_WL_TETRAVORTEX)->GetATKPercent(in_Data.skLevel), list)));
@@ -992,7 +984,6 @@ CActor::SKILL_RETURN CPC::WL_TETRAVORTEX(CCharacter* in_cpTarget, const MSG_TYPE
 	}
 	return SKILL_RETURN_SUCCESS;
 }
-
 
 // OFFSET: 0x004C3432
 // FUNCTION: fn_04714

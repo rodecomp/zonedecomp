@@ -1,6 +1,6 @@
 // EStateTypeInfo3rd2_blreo.obj: the Shadow Chaser's curses and the Wanderer's and Minstrel's songs (base build PDB).
 // Tasks in an anonymous namespace drain or restore HP and SP every few seconds.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ITP.h"
 #include "PC.h"  // first: winsock2.h before windows.h
 #include "TestTrace.h"
@@ -486,23 +486,23 @@ void ESTATE_SIREN::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int
 
 	const int singerId = in_Val2;
 	CCharacter* singer = CCharacterMgr::GetObj()->FindCharacter(singerId, PC_TYPE);
-	if (singer == NULL)
-		return;
+	if (singer != NULL)
+	{
+		int xPos = 0;
+		int yPos = 0;
+		singer->GetParameterValue(VAR_CURXPOS, xPos);
+		singer->GetParameterValue(VAR_CURYPOS, yPos);
+		const int dx = GetServerRandom(0, 20000) % 2 ? 1 : -1;
+		xPos += dx;
+		const int dy = GetServerRandom(0, 20000) % 2 ? 1 : -1;
+		yPos += dy;
 
-	int xPos = 0;
-	int yPos = 0;
-	singer->GetParameterValue(VAR_CURXPOS, xPos);
-	singer->GetParameterValue(VAR_CURYPOS, yPos);
-	const int dx = GetServerRandom(0, 20000) % 2 ? 1 : -1;
-	xPos += dx;
-	const int dy = GetServerRandom(0, 20000) % 2 ? 1 : -1;
-	yPos += dy;
-
-	AegisB2_PACKET_CZ_REQUEST_MOVE packet;
-	packet.dest[0] = (unsigned char)(xPos >> 2);
-	packet.dest[1] = (unsigned char)((xPos << 6) | ((yPos >> 4) & 0x3f));
-	packet.dest[2] = (unsigned char)(yPos << 4);
-	CCharacterMgr::GetObj()->SendMsg(NULL, in_cpActor, CM_MOVE, (int)&packet, 0, 0, MSGpar::CVar());
+		AegisB2_PACKET_CZ_REQUEST_MOVE packet;
+		packet.dest[0] = (unsigned char)(xPos >> 2);
+		packet.dest[1] = (unsigned char)((xPos << 6) | ((yPos >> 4) & 0x3f));
+		packet.dest[2] = (unsigned char)(yPos << 4);
+		CCharacterMgr::GetObj()->SendMsg(NULL, in_cpActor, CM_MOVE, (int)&packet, 0, 0, MSGpar::CVar());
+	}
 }
 
 // OFFSET: 0x005B0369

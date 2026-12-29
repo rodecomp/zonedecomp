@@ -1251,7 +1251,7 @@ CCharacter* CNPCUpdater::GetNeighborEnemy(int range)
 			case NPC_MOB_TYPE:
 			{
 				const short job = static_cast<CNPC*>(ch)->m_characterInfo.job;
-				if (!((job >= 2042 && job <= 2046) || job == JT_KO_KAGE) && m_npc->GetType() != NPC_ELEMENTAL_TYPE)
+				if ((job < 2042 || (job > 2046 && job != JT_KO_KAGE)) && m_npc->GetType() != NPC_ELEMENTAL_TYPE)
 					continue;
 				if (!IsMyArea(ch, range))
 					continue;

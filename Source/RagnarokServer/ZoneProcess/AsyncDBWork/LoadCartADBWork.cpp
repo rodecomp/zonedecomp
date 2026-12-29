@@ -5,7 +5,6 @@
 #include "ZLib.h"
 #include "AegisChanges.h"
 
-
 // OFFSET: 0x006D7141
 // FUNCTION: fn_18316
 CLoadCartADBWork::CLoadCartADBWork()
@@ -41,27 +40,20 @@ bool CLoadCartADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	{
 	case RETURN_SUCCESS:
 		return true;
-	case RETURN_ERROR_ODBC:
-		isContinue = false;
-		m_Result = RESULT_ERROR_LOAD_CART;
-		break;
 	case RETURN_NO_DATA:
 		switch (this->InsertCart(in_ODBCCtrl))
 		{
 		case RETURN_SUCCESS:
 			return true;
-		case RETURN_ERROR_ODBC:
-			isContinue = false;
-			m_Result = RESULT_ERROR_LOAD_CART_INSERT;
-			break;
 		default:
 			isContinue = true;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_LOAD_CART_INSERT;
-			break;
+			return isContinue;
 		}
-		break;
 	default:
 		isContinue = true;
+	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_LOAD_CART;
 		break;
 	}

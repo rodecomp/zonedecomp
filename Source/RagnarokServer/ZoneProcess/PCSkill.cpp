@@ -1666,6 +1666,21 @@ static bool IsFirstJobNotNovice(int in_Job)
 		return false;
 	return IsFirstJob(in_Job);
 }
+
+// INLINED
+inline bool IsStarEmperorOrSoulReaper(short in_Job)
+{
+	switch (in_Job)
+	{
+	case JT_STAR_EMPEROR:
+	case JT_SOUL_REAPER:
+	case JT_STAR_EMPEROR_B:
+	case JT_SOUL_REAPER_B:
+		return true;
+	}
+	return false;
+}
+
 // OFFSET: 0x00709FCA
 // FUNCTION: fn_19571
 bool CPCSkill::LoadSkill3rd_Correction()
@@ -1767,7 +1782,7 @@ bool CPCSkill::LoadSkill3rd_Correction()
 			return false;
 		}
 	}
-	else if (m_pc->m_characterInfo.job >= JT_STAR_EMPEROR && m_pc->m_characterInfo.job <= JT_SOUL_REAPER_B)
+	else if (IsStarEmperorOrSoulReaper(m_pc->m_characterInfo.job))
 	{
 		PC_SKILL_INFO* firstJobLv = GetSkill(SKID_SYS_FIRSTJOBLV, 0);
 		PC_SKILL_INFO* secondJobLv = GetSkill(SKID_SYS_SECONDJOBLV, 0);

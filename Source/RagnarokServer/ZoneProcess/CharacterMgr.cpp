@@ -1638,7 +1638,7 @@ int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGr
 			}
 			break;
 		case SKID_HW_GRAVITATION:
-			if (!CSkill::IsIgnoreLANDPROTECTOR(in_SKID))
+			if (!CSkill::IsIgnoreLANDPROTECTOR(SKID_HW_GRAVITATION))
 				return FALSE;
 			return TRUE;
 		case SKID_DE_WINDATTACK:
@@ -1762,17 +1762,16 @@ CSkill* CCharacterMgr::CreateSkill2(const unsigned int in_SKGroupUniqueID, const
 	{
 		skill->Init2(in_SKGroupUniqueID, in_installXpos, in_installYpos, in_cpMapRes, in_Job, in_CreatorAID,
 			in_ExpiredTime, in_Level, in_SKID, in_par1, in_par2, in_RadiusRange, 0, 0);
-		if (AddCharacter(skill))
-			return skill;
-
-		Free(skill);
+		if (!AddCharacter(skill))
+		{
+			Free(skill);
+			return NULL;
+		}
+		return skill;
 	}
-	else
-	{
-		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0xe76,
-			"CreatorAID : %d, SKID : %d, Called Function : %s, AllocSkill fail", in_CreatorAID, in_SKID,
-			"CCharacterMgr::CreateSkill2");
-	}
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0xe76,
+		"CreatorAID : %d, SKID : %d, Called Function : %s, AllocSkill fail", in_CreatorAID, in_SKID,
+		"CCharacterMgr::CreateSkill2");
 	return NULL;
 }
 

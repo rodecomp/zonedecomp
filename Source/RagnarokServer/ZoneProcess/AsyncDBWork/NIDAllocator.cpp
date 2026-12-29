@@ -201,7 +201,8 @@ bool NIDAllocator::NIDGenerator::isOK() const
 // FUNCTION: fn_18229
 NIDAllocator::NIDGenerator::~NIDGenerator()
 {
-	for (IDCONTAINERITOR itor = m_IDContainer.begin(); itor != m_IDContainer.end(); ++itor)
+	IDCONTAINER& container = m_IDContainer;
+	for (IDCONTAINERITOR itor = container.begin(); itor != container.end(); ++itor)
 		itor->second = false;
 }
 

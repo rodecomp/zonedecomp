@@ -27,8 +27,6 @@ extern CPathData g_pathData;
 
 CMapResMgr* CMapResMgr::m_cpSelf = NULL;
 
-
-
 namespace
 {
 // The packet that tells the clients of a map about a changed tile (PACKET_ZC_UPDATE_MAPINFO, 0x192).
@@ -100,7 +98,7 @@ std::pair<bool, std::string> CMapResMgr::Init(int in_ZSID)
 	for (std::vector<int>::const_iterator it = ids.begin(); it != ids.end(); ++it)
 	{
 		const int mapID = *it;
-		std::pair<bool, CMapInfo> info = CMapInfoMgr::GetObj()->GetMapInfo(mapID);
+		const std::pair<bool, CMapInfo>& info = CMapInfoMgr::GetObj()->GetMapInfo(mapID);
 		if (!info.first)
 		{
 			char buf[0x104] = { 0 };
@@ -411,5 +409,4 @@ bool CMapResMgr::LoadBattleFieldMapInfo()
 	fclose(fp);
 	return ret;
 }
-
 

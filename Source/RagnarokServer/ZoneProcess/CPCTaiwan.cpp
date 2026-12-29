@@ -262,24 +262,31 @@ void CPC::PCBuyCashPointItem(ITEMID in_ITID, short in_Count, int in_UsePoint, in
 	if (m_Open_SeSimpleCashShop)
 		return;
 	int& isLocked = m_packetHandler.m_bLockCashPoint;
-	PACKET_ZC_PC_CASH_POINT_UPDATE packet = { 0x289 };
+	PACKET_ZC_PC_CASH_POINT_UPDATE packet;
+	packet.PacketType = 0x289;
+	packet.Point = 0;
+	packet.CashPoint = 0;
 	CITP* const itp = g_itpMgr.GetITP(in_ITID);
-	int price;
-	if (in_IsSimpleShop == 1)
-		price = CCashItemShopScript::GetObj()->GetItemPrice("SIMPLE_CASHSHOP", in_ITID);
-	else
+	int totalPrice;
+	if (in_IsSimpleShop != 1)
 	{
 		CNPC* const npc = static_cast<CNPC*>(CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1));
 		if (npc == NULL)
 			return;
-		if (npc->m_npcType != 36 || !IsMyArea(npc, 18))
+		if (npc->m_npcType != 36)
 		{
 			isLocked = 0;
 			return;
 		}
-		price = CCashItemShopScript::GetObj()->GetItemPrice(npc->m_characterInfo.cashShopName, in_ITID);
+		if (!IsMyArea(npc, 18))
+		{
+			isLocked = 0;
+			return;
+		}
+		totalPrice = in_Count * CCashItemShopScript::GetObj()->GetItemPrice(npc->m_characterInfo.cashShopName, in_ITID);
 	}
-	price *= in_Count;
+	else
+		totalPrice = in_Count * CCashItemShopScript::GetObj()->GetItemPrice("SIMPLE_CASHSHOP", in_ITID);
 
 	if (m_exchangeItemInfo.AID != 0)
 		packet.Error = 4;
@@ -290,11 +297,11 @@ void CPC::PCBuyCashPointItem(ITEMID in_ITID, short in_Count, int in_UsePoint, in
 	else
 	{
 		const CTWSSCashDB::lcMinusResult minus = CTWSSCashDB::GetObj()->Minus(GetAccountID(), GetAccountName(),
-			in_UsePoint - price, -in_UsePoint);
+			in_UsePoint - totalPrice, -in_UsePoint);
 		switch (minus.Result)
 		{
 		case CTWSSCashDB::lcMinusResult::RESULT_OK:
-			InsertCashPointItem(in_ITID, in_Count, price - in_UsePoint, in_UsePoint, minus.BeforeCash, minus.AfterCash,
+			InsertCashPointItem(in_ITID, in_Count, totalPrice - in_UsePoint, in_UsePoint, minus.BeforeCash, minus.AfterCash,
 				minus.BeforePoint, minus.AfterPoint);
 			m_CashPoint = minus.AfterCash;
 			packet.CashPoint = minus.AfterCash;
@@ -305,6 +312,9 @@ void CPC::PCBuyCashPointItem(ITEMID in_ITID, short in_Count, int in_UsePoint, in
 			m_CashPoint = 0;
 		case 3:
 			packet.Error = 6;
+			break;
+		case 2:
+			packet.Error = 2;
 			break;
 		default:
 			packet.Error = 2;

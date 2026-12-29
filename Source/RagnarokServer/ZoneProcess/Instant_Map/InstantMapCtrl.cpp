@@ -9,17 +9,17 @@
 #include "InstantMapWorkerThread.h"
 #include "InstantMapMgr.h"
 #include "InstantMapTrace.h"
-#include "../CharacterMgr.h"
-#include "../MapResMgr.h"
-#include "../NpcSvr.h"
-#include "../PC.h"
+#include "CharacterMgr.h"
+#include "MapResMgr.h"
+#include "NpcSvr.h"
+#include "PC.h"
 #include "CMapInfoMgr.h"
 #include "ServerInfo.h"
 #include "CZSAcceptHandler.h"
 #include "NCriticalErrorLog.h"
 #include "N3MessageMgr.h"
 #include "N3MessageQueue.h"
-#include "../Memorial_Dungeon/CMemorialDungeonFileLog.h"
+#include "Memorial_Dungeon/CMemorialDungeonFileLog.h"
 #include <new>
 #include <string.h>
 #include <time.h>
@@ -52,7 +52,9 @@ extern CNpcSvr g_npcSvr;
 // FUNCTION: fn_20814
 bool CInstantMapCtrl::IsPartyMap(const int in_PartyID, const char* in_mapName) const
 {
-	return (m_PartyID == in_PartyID && m_mapName == std::string(in_mapName)) ? true : false;
+	if (m_PartyID == in_PartyID && m_mapName == std::string(in_mapName))
+		return true;
+	return false;
 }
 
 // OFFSET: 0x00739890

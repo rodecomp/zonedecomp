@@ -10,16 +10,10 @@
 #include "Path.h"
 #include "AegisBuilds.h"
 #include "AegisChanges.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 
 extern CPathData g_pathData;
 short GetThirdJobGroup(short job);
-
-
-static inline bool IsThirdJob(unsigned short job)
-{
-	return job >= JT_RUNE_KNIGHT && job <= JT_MADOGEAR_B;
-}
 
 // OFFSET: 0x0042EB80
 // FUNCTION: fn_01486
@@ -44,6 +38,7 @@ void CCharMTInfo::Init()
 	{
 		MessageBoxA(NULL, ret.second.c_str(), "LoadAttackMTInfo", MB_OK);
 		ExitProcess(0);
+		return;
 	}
 }
 
