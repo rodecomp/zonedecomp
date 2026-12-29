@@ -93,21 +93,29 @@ static int math_atan (lua_State *L) {
   return 1;
 }
 
+// OFFSET: 0x007799D1
+// FUNCTION: fn_22877
 static int math_atan2 (lua_State *L) {
   lua_pushnumber(L, atan2(luaL_checknumber(L, 1), luaL_checknumber(L, 2)));
   return 1;
 }
 
+// OFFSET: 0x00779A08
+// FUNCTION: fn_22878
 static int math_ceil (lua_State *L) {
   lua_pushnumber(L, ceil(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779A30
+// FUNCTION: fn_22879
 static int math_floor (lua_State *L) {
   lua_pushnumber(L, floor(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779A58
+// FUNCTION: fn_22880
 static int math_fmod (lua_State *L) {
   lua_pushnumber(L, fmod(luaL_checknumber(L, 1), luaL_checknumber(L, 2)));
   return 1;
