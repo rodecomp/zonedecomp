@@ -30,6 +30,8 @@ void CPCProperty::Reset()
 	memset(&m_propertys, 0, sizeof(m_propertys));
 }
 
+// OFFSET: 0x0056A660
+// FUNCTION: fn_07525
 void CPCProperty::UpdateStatusAttPower()
 {
 	int dex = m_pc->GetDexValue();
@@ -43,6 +45,8 @@ void CPCProperty::UpdateStatusAttPower()
 		this->UpdateItemAttPower();
 }
 
+// OFFSET: 0x0056A2E5
+// FUNCTION: fn_07519
 void CPCProperty::UpdateItemAttPower()
 {
 	int rhandPower = m_pc->m_pcitemInventoryMgr.GetPlusPowerOfItem(0x95);
@@ -221,6 +225,8 @@ namespace
 	}
 }
 
+// OFFSET: 0x0056A129
+// FUNCTION: fn_07516
 void CPCProperty::UpdateAvoidableSucPerOnClient()
 {
 	if (EXCEPTION_UpdateAvoidableSucPerOnClient_FixedFlee(m_pc, m_propertys.basicAvoidance) == true)
@@ -278,6 +284,8 @@ int CPCProperty::GetBasicHitDecPercent()
 	return *std::max_element(list.begin(), list.end());
 }
 
+// OFFSET: 0x00569C25
+// FUNCTION: fn_07514
 void CPCProperty::UpdateAttSucPercentOnClient()
 {
 	int clevel = m_pc->m_characterInfo.clevel;
@@ -353,6 +361,8 @@ namespace
 	}
 }
 
+// OFFSET: 0x00569CBE
+// FUNCTION: fn_07515
 void CPCProperty::UpdateAttackMotionTime()
 {
 	int myJob = m_pc->m_characterInfo.job;
