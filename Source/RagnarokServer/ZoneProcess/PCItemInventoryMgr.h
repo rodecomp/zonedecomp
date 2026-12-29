@@ -310,3 +310,5 @@ public:
 	// 0x4f2737, name ours
 	void AddCashPointItems(const ITEMID in_ITID, const int in_count, const char* in_senderName, const int in_logType);
 };
+
+void PurchaseMarketItem(CPC* in_cpPlayer, const std::vector<CPCItemInventoryMgr::CZ_MARKET_ITEM>& in_items);

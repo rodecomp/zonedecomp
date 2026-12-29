@@ -9531,7 +9531,9 @@ void CPCPacketHandler::OnMarketPurchase(const char* in_pPacket, int in_length)
 	if (in_length != (int)(count * sizeof(ITEM)) + 4)
 		return;
 	const ITEM* items = (const ITEM*)(in_pPacket + 4);
-	m_pc->m_pcitemInventoryMgr.PurchaseMarketItem(std::vector<ITEM>(items, items + count));
+	std::vector<ITEM> marketItems;
+	marketItems.insert(marketItems.end(), items, items + count);
+	PurchaseMarketItem(m_pc, marketItems);
 }
 
 // ---- OnCZ_CHOPOKGI
