@@ -2635,6 +2635,8 @@ int CPCBattle::SK_BS_Greed(MSG_TYPE4_FIVEDWORD* in_msg)
 	return 1;
 }
 
+// OFFSET: 0x004E3ECA
+// FUNCTION: fn_05181
 void CPCBattle::SK_PR_Redemtio(int in_SP)
 {
 	__int64 minExp = g_expParameter.GetNextExp(m_pc->m_characterInfo.clevel, m_pc->m_characterInfo.job) / 100;
@@ -3027,6 +3029,8 @@ int CPCBattle::SK_GS_PiercingShot(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* 
 	return 0;
 }
 
+// OFFSET: 0x004E6382
+// FUNCTION: fn_05241
 int CPCBattle::SK_GS_Desperado(MSG_TYPE4_FIVEDWORD* in_msg)
 {
 	CMapRes* mapRes = m_pc->m_mapRes;
@@ -3100,6 +3104,8 @@ void CPCBattle::SK_NJ_NinPou(MSG_TYPE4_FIVEDWORD* in_msg)
 	m_pc->m_fvarPassiveSKSPRecovery.Set(SKID_NJ_NINPOU, in_msg->data1, in_msg->data2);
 }
 
+// OFFSET: 0x004E793D
+// FUNCTION: fn_05265
 int CPCBattle::SK_NJ_Syuriken(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* in_attack, CCharacter* in_target)
 {
 	short arrowATK = 0;
@@ -3121,6 +3127,8 @@ int CPCBattle::SK_NJ_Syuriken(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* in_a
 	return m_pc->SkillAttack(in_attack, 100, 100, false);
 }
 
+// OFFSET: 0x004E75C2
+// FUNCTION: fn_05260
 int CPCBattle::SK_NJ_Kunai(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* in_attack, CCharacter* in_target)
 {
 	short arrowATK = 0;
@@ -3878,10 +3886,11 @@ void CPCBattle::ProcessEffect_ATK(CCharacter* in_cpTarget, int in_damage, int in
 		MONPARAMETER* param = g_monParameter.GetMonParameter(randomMob);
 		if (param != NULL && param->_class == 0 && param->dex != 999)
 		{
-			SummonMobList list;
+			SummonMobList list = { 0 };
 			list.num = 1;
 			list.summonMob.clear();
-			list.summonMob.push_front((int)randomMob);
+			const int mobJob = randomMob;
+			list.summonMob.push_front(mobJob);
 			((CNPC*)in_cpTarget)->Metamorphosis(&list);
 			((CNPC*)in_cpTarget)->SetCurrentFSMState(0);
 		}
@@ -6166,6 +6175,8 @@ void CPCBattle::UseAutoSpellToGround(unsigned short in_SKID, short in_xPos, shor
 	g_skillTypeInfoMgr.SendMsg(m_pc, in_SKID, SM_USE_SKILL, in_Level, 0, (int)&pos, MSGpar::CVar());
 }
 
+// OFFSET: 0x004E9850
+// FUNCTION: fn_05322
 void CPCBattle::SetSkillActivate(unsigned long in_ItemID, unsigned long in_SKID, unsigned long in_Percent, unsigned long in_Time)
 {
 	std::map<unsigned long, std::list<SKILL_ACTIVE> >::iterator iter = m_skillActiveInfo.skillActiveList.find(in_SKID);
@@ -6474,6 +6485,8 @@ void CPCBattle::CheckPushingSkill(unsigned long in_SKID, CCharacter* in_cpTarget
 	m_pc->KnuckBack(in_cpTarget, (short)iter->second.data2, 100, 1);
 }
 
+// OFFSET: 0x004DF0AA
+// FUNCTION: fn_05156
 int CPCBattle::GetSoulLinkSKCastingTM(unsigned short in_SKID, short in_Level, int in_CastTime)
 {
 	const int soulLink = m_pc->GetEffective(EFST_SOULLINK, 0);
