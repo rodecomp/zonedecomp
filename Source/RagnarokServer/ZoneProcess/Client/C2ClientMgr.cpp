@@ -141,6 +141,8 @@ bool C2ClientMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00746FB8
+// FUNCTION: fn_21324
 void C2ClientMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -157,7 +159,7 @@ void C2ClientMgr::OnDisconnect(const unsigned int in_hClient)
 {
 	if (in_hClient == C2InterServerClient::GetObj()->GetMyID())
 	{
-		N3IPAddr ip = C2InterServerClient::GetObj()->GetServerIPAddr();
+		N3IPAddr ip(C2InterServerClient::GetObj()->GetServerIPAddr());
 		int port = C2InterServerClient::GetObj()->GetServerPortNum();
 		NOutputTextMgr::GetObj()->InsertFmt("[ISVR] disconnected. [%s, %d]", N3IPAddapter(ip), port);
 		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 150, "[ISVR] disconnected. [%s, %d]",

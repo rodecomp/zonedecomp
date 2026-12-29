@@ -33,6 +33,10 @@ private:
 public:
 	N3SchedulerTask(const unsigned long in_Identity, const unsigned long in_Time)
 		: m_Identity(in_Identity), m_Time(in_Time) {}
+	// OFFSET: 0x00746AB4
+	// FUNCTION: fn_21313
+	// OFFSET: 0x00746C42
+	// FUNCTION: fn_21318
 	virtual ~N3SchedulerTask() {}
 };
 
@@ -82,6 +86,8 @@ public:
 	// FUNCTION: fn_21356
 	// OFFSET: 0x00749B3F
 	// FUNCTION: fn_21407
+	// OFFSET: 0x00746C20
+	// FUNCTION: fn_21317
 	virtual ~N3Scheduler() { m_Tasks.clear(); }
 };
 
