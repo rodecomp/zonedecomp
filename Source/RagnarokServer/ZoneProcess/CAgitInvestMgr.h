@@ -28,7 +28,7 @@ public:
 			: m_nDayOfWeek(in_nDayOfWeek), m_nHour(in_nHour), m_nMin(in_nMin), m_nSec(in_nSec)
 		{
 		}
-		virtual ~CAgitInvestTBL() {}
+		virtual ~CAgitInvestTBL();
 	};
 	typedef std::map<int, CAgitInvestTBL> MAP_AGIT_INVEST;
 

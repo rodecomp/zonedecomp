@@ -10,7 +10,7 @@
 #include <string>
 #include <time.h>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CAgitInvestMgr* CAgitInvestMgr::m_cpSelf = NULL;
 
@@ -27,6 +27,12 @@ std::string MakeFormatString(const char* in_szFormat, ...)
 }
 }
 
+// OFFSET: 0x006C1C5D
+// FUNCTION: fn_17687
+inline CAgitInvestMgr::CAgitInvestTBL::~CAgitInvestTBL()
+{
+}
+
 // OFFSET: 0x006C1ADA
 // FUNCTION: fn_17681
 CAgitInvestMgr::CAgitInvestMgr()
@@ -35,6 +41,8 @@ CAgitInvestMgr::CAgitInvestMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x006C1C11
+// FUNCTION: fn_17686
 CAgitInvestMgr::~CAgitInvestMgr()
 {
 }
@@ -57,6 +65,8 @@ bool CAgitInvestMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006C1D66
+// FUNCTION: fn_17692
 void CAgitInvestMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -221,13 +231,14 @@ long CAgitInvestMgr::GetNextTM(const int in_nType)
 	return now;
 }
 
+// OFFSET: 0x006C1E0C
+// FUNCTION: fn_17694
 bool CAgitInvestMgr::Init()
 {
-	NLuaState luaState;
-	if (!luaState.isOK())
+	NLuaState L;
+	if (!L.isOK())
 		return false;
 
-	lua_State* L = luaState;
 	luaL_openlibs(L);
 	lua_register(L, "LoadCycleTBL", ::LoadCycleTBL);
 
