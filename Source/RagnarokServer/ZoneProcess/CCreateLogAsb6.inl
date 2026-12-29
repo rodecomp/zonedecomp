@@ -11,6 +11,8 @@ CCreateLog::CCreateLog()
 		m_bOK = true;
 }
 
+// OFFSET: 0x006834BF
+// FUNCTION: fn_16104
 CCreateLog::~CCreateLog()
 {
 }

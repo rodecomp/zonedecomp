@@ -1,5 +1,5 @@
 // CAmpOnActorInit (AmpOnActorInit.obj, base build PDB): the asynchronous monopoly process that runs when a player's
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "stdafx.h"
 #include <windows.h>
@@ -23,8 +23,8 @@
 #include "ExpParameter.h"
 #include "ZoneEnums.h"
 #include "ZoneProcessStuff.h"
-#include "../shared/NCriticalErrorLog.h"
-#include "../../common/packet.h"
+#include "NCriticalErrorLog.h"
+#include "PartyBookingPacket.h"
 #include "ClanPackets.h"
 #include "CheckAttendance/CAsyncWorkCheckAttendanceUpdate.h"
 #include "CheckAttendance/CCheckAttendanceMgr.h"
@@ -59,6 +59,8 @@ struct AegisAoaiIServer { short PacketType; unsigned long AID; unsigned long GID
 static const char* const g_aoaiFile = "Player\\AmpOnActorInit.cpp";
 
 namespace {  // the base build's name is in an anonymous namespace
+// OFFSET: 0x00702BD4
+// FUNCTION: fn_19348
 __declspec(noinline) int RemovePUSHCART(int& flag)
 {
 	int old = flag;
@@ -189,6 +191,8 @@ bool CAmpOnActorInit::StepFunc_Map()  // ASB6 0x652601
 }
 
 namespace {  // the base build's name is in an anonymous namespace; despite the name it has no try block
+// OFFSET: 0x00702B2D
+// FUNCTION: fn_19347
 __declspec(noinline) void EXCEPTION_StepFunc_End_CallHomun(CPC* pc)
 {
 	CPCBattle* battle = &pc->m_pcBattle;

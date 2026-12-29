@@ -43,7 +43,7 @@
 #include "CDumpAnalysisHelper.h"
 #include "Memorial_Dungeon/CMemorialDungeonFileLog.h"
 #include "AsyncDBWork/NAsyncWork.h"
-#include "../shared/NODBCSession.h"
+#include "NODBCSession.h"
 #include <new>
 #include <string>
 #include <utility>
@@ -684,6 +684,8 @@ public:
 
 	std::pair<bool, std::string> Startup();
 
+	// OFFSET: 0x0068E6D4
+	// FUNCTION: fn_16448
 	void Cleanup()  // 0x60526b, ASB7 0x68e6d4
 	{
 		NNetworkMgr::DestroyInstance();
