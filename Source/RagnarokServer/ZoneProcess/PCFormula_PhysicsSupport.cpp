@@ -976,6 +976,8 @@ static __forceinline void AegisClampMustDamageOne(CCharacter* target, int type, 
 }
 
 // Kagerou/Oboro: scales the left-hand damage (b) and right-hand damage (a) by the level of skills 0xbbb and 0xbba.
+// OFFSET: 0x0057D426
+// FUNCTION: fn_08001
 void CPCFormula_PhysicsSupport::Check_Kagerou_OboroWeapon(CCharacter* target, int& a, LEFTDAMAGE& b)
 {
 	if (b + a <= 0 || CPC::GetCategorySecondJob(((CPC*)m_pc)->m_characterInfo.job) != 0x19)
@@ -988,20 +990,20 @@ void CPCFormula_PhysicsSupport::Check_Kagerou_OboroWeapon(CCharacter* target, in
 	int lv = m_pc->m_pcSkill.GetSkillLevel(SKID_KO_LEFT, 0);
 	if (lv > 5)
 		lv = 5;
-	int pct = g_skillTypeInfoMgr.SendMsg(NULL, SKID_KO_LEFT, SM_GET_PLUSATTPOWER, lv, 0, 0, MSGpar::CVar());
-	b = (LEFTDAMAGE)(int)((double)(b * pct) / 100.0);
+	b = (int)(b * g_skillTypeInfoMgr.SendMsg(NULL, SKID_KO_LEFT, SM_GET_PLUSATTPOWER, lv, 0, 0, MSGpar::CVar()) / 100.0);
 	AegisClampMustDamageOne(target, type, b);
 	if (a > 0 && weapon) {
 		int lv2 = m_pc->m_pcSkill.GetSkillLevel(SKID_KO_RIGHT, 0);
 		if (lv2 > 5)
 			lv2 = 5;
-		int pct2 = g_skillTypeInfoMgr.SendMsg(NULL, SKID_KO_RIGHT, SM_GET_PLUSATTPOWER, lv2, 0, 0, MSGpar::CVar());
-		a = a * pct2 / 100;
+		a = a * g_skillTypeInfoMgr.SendMsg(NULL, SKID_KO_RIGHT, SM_GET_PLUSATTPOWER, lv2, 0, 0, MSGpar::CVar()) / 100;
 		AegisClampMustDamageOne(target, type, a);
 	}
 }
 
 // Assassin: katar weapons (class 0x10) add a second-hit damage from skill 0x30; otherwise dual wield scales by skills 0x85 and 0x84.
+// OFFSET: 0x0057D238
+// FUNCTION: fn_08000
 void CPCFormula_PhysicsSupport::Check_AssassinWeapon(CCharacter* target, int& a, LEFTDAMAGE& b)
 {
 	if (b + a <= 0 || CPC::GetCategorySecondJob(((CPC*)m_pc)->m_characterInfo.job) != 0xc)
@@ -1023,15 +1025,13 @@ void CPCFormula_PhysicsSupport::Check_AssassinWeapon(CCharacter* target, int& a,
 	int lv = m_pc->m_pcSkill.GetSkillLevel(SKID_AS_LEFT, 0);
 	if (lv > 5)
 		lv = 5;
-	int pct = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AS_LEFT, SM_GET_PLUSATTPOWER, lv, 0, 0, MSGpar::CVar());
-	b = (LEFTDAMAGE)(b * pct / 100);
+	b = b * g_skillTypeInfoMgr.SendMsg(NULL, SKID_AS_LEFT, SM_GET_PLUSATTPOWER, lv, 0, 0, MSGpar::CVar()) / 100;
 	AegisClampMustDamageOne(target, type, b);
 	if (a > 0 && weapon) {
 		int lv2 = m_pc->m_pcSkill.GetSkillLevel(SKID_AS_RIGHT, 0);
 		if (lv2 > 5)
 			lv2 = 5;
-		int pct2 = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AS_RIGHT, SM_GET_PLUSATTPOWER, lv2, 0, 0, MSGpar::CVar());
-		a = a * pct2 / 100;
+		a = a * g_skillTypeInfoMgr.SendMsg(NULL, SKID_AS_RIGHT, SM_GET_PLUSATTPOWER, lv2, 0, 0, MSGpar::CVar()) / 100;
 		AegisClampMustDamageOne(target, type, a);
 	}
 }
