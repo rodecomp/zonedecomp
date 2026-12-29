@@ -1098,16 +1098,20 @@ void CPCPacketHandler::OnCZ_EQUIPWIN_MICROSCOPE(const PACKET_CZ_EQUIPWIN_MICROSC
 }
 
 // ---- OnCZ_ITEMLISTWIN_RES
+// OFFSET: 0x00513E04
+// FUNCTION: fn_05937
 void CPCPacketHandler::OnCZ_ITEMLISTWIN_RES(const unsigned char* in_pPacket, int in_Length)
 {
-	if (in_Length < 12 || (in_Length - 12) % 4 != 0)
+	const int listLength = in_Length - 12;
+	if (in_Length < 12 || listLength % 4 != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 2915, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnCZ_ITEMLISTWIN_RES",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 2915,
+			"%s AID(%d) GID(%d)", "CPCPacketHandler::OnCZ_ITEMLISTWIN_RES",
 			m_pc->GetAccountID(), m_pc->GetCharacterID());
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 2916, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 2916, 4, timeGetTime());
 		return;
 	}
-	int count = (in_Length - 12) / 4;
+	const int count = listLength / 4;
 	std::vector<std::pair<int, int> > items;
 	for (int i = 0; i < count; i++)
 		items.push_back(std::pair<int, int>(*(short *)(in_pPacket + 0xc + i * 4), *(short *)(in_pPacket + 0xe + i * 4)));
