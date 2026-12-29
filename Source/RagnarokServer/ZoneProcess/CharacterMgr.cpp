@@ -1926,20 +1926,17 @@ CItem* CCharacterMgr::GetNeighborhoodItem(short xPos, short yPos, short Range, C
 	if (mapRes == NULL)
 		return NULL;
 
-	NEIGHBORHOOD_SECTION result;
-	result.section[0] = NULL;
-	result.section[1] = NULL;
-	result.section[2] = NULL;
-	result.section[3] = NULL;
+	NEIGHBORHOOD_SECTION result = { NULL, NULL, NULL, NULL };
 	mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, Range, &result);
 
 	for (unsigned int k = 0; k < 4; ++k)
 	{
-		std::vector<CCharacter*>* section = result.section[k];
-		if (section == NULL)
+		if (result.section[k] == NULL)
 			continue;
 
-		for (std::vector<CCharacter*>::iterator iter = section->begin(); iter != section->end(); ++iter)
+		std::vector<CCharacter*>& section = *result.section[k];
+
+		for (std::vector<CCharacter*>::iterator iter = section.begin(); iter != section.end(); ++iter)
 		{
 			CCharacter* character = *iter;
 			if (character == NULL)
