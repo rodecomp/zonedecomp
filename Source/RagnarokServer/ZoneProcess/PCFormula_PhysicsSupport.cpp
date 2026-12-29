@@ -922,14 +922,15 @@ void CPCFormula_PhysicsSupport::MotivateSkillByActionAttack(CCharacter* target)
 			CITP* weapon = m_pc->GetITPEquipedWeapon();
 			if (weapon != NULL && 8 == weapon->GetType() && GetServerRandom(0, 20000) % 1000 < m_pc->GetLukValue() * 3)
 			{
+				int useLevel = level;
 				if (CPC::GetCategoryThirdJob(m_pc->m_characterInfo.job) != JT_RANGER)  // a Ranger's hawk: the whole level (0x57f0f4)
 				{
 					int jobLevel = 0;
 					m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
-					level = min(level, max(0, (jobLevel - 1) / 10 + 1));
+					useLevel = min(level, max(0, (jobLevel - 1) / 10 + 1));
 				}
-				m_pc->m_pcSkill.UpdateSkillType(0x81, 3, level);
-				InstanceCCharacterMgr()->SendMsg(m_pc, m_pc, CM_USE_SKILL, 0x81, target->GetAccountID(), level, MSGpar::CVar());
+				m_pc->m_pcSkill.UpdateSkillType(0x81, 3, useLevel);
+				InstanceCCharacterMgr()->SendMsg(m_pc, m_pc, CM_USE_SKILL, 0x81, target->GetAccountID(), useLevel, MSGpar::CVar());
 			}
 		}
 	}
@@ -1095,9 +1096,9 @@ int CPCFormula_PhysicsSupport::GetActionAttackDamage(CCharacter* target, int isR
 		{
 			int property = g_skillTypeInfoMgr.GetProperty((unsigned short)skill);
 			int bonus = m_pc->GetEffective(EFST_SPELLFIST, 1);
-			int magic = m_pc->GetMagicAttackFinalDamage(target, 100, 100, (unsigned short)skill, property);
-			magic += m_pc->GetPlusPropertyDamage(target, g_skillTypeInfoMgr.GetProperty((unsigned short)skill), magic);
-			damage = (multiplier * 100 + bonus) * max(0, magic) / 100;
+			damage = m_pc->GetMagicAttackFinalDamage(target, 100, 100, (unsigned short)skill, property);
+			damage += m_pc->GetPlusPropertyDamage(target, g_skillTypeInfoMgr.GetProperty((unsigned short)skill), damage);
+			damage = (multiplier * 100 + bonus) * (damage >= 0 ? damage : 0) / 100;
 		}
 	} else {
 		int hitPercent = 0;
