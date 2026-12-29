@@ -165,7 +165,7 @@ int CPCFormula_SkillAttackSupport::GetSkillAttackPattern(SKILLATTACK_MSG* msg, C
 // 0x52b9e4, name ours: false for the skills that add the property damage themselves
 // OFFSET: 0x005804AA
 // FUNCTION: fn_08049
-static bool IsPlusPropertyDamageSkill(int in_SKID, bool in_isPlus)
+bool IsPlusPropertyDamageSkill(int in_SKID, bool in_isPlus)
 {
 	if (in_SKID == SKID_ASC_BREAKER || in_SKID == SKID_NPC_MAGMA_ERUPTION_DOTDAMAGE || in_SKID == SKID_NC_ARMSCANNON ||
 		in_SKID == SKID_GN_CARTCANNON || in_SKID == SKID_SR_FLASHCOMBO_ATK_STEP1)
@@ -225,15 +225,14 @@ int CPCFormula_SkillAttackSupport::GetGivenSkillAttackDamage(CCharacter* target,
 	if (damage > 0 && Check_WEAPONBLOCKING(m_pc, target, type, isRangeAttack))
 		damage = 0;
 	EXCEPTION_GetSkillAttackDamage_CheckDistinctDamage(target, damage, msg->SKID, isRangeAttack, type);
-	const unsigned short skillId = msg->SKID;
-	const bool addPropertyDamage = IsPlusPropertyDamageSkill(skillId, true);
-	if (skillId == SKID_RK_DRAGONBREATH)  // 0x57fe13
+	const bool addPropertyDamage = IsPlusPropertyDamageSkill(msg->SKID, true);
+	if (msg->SKID == SKID_RK_DRAGONBREATH)  // 0x57fe13
 	{
 		int web = 0;
 		Check_SPIDERWEB(target, damage, web, property);
 		damage += web;
 	}
-	if (SKID_HW_MAGICCRASHER == skillId || SKID_LK_SPIRALPIERCE == skillId)
+	if (SKID_HW_MAGICCRASHER == msg->SKID || SKID_LK_SPIRALPIERCE == msg->SKID)
 	{
 		damage += m_pc->GetRefiningAttPower(2);
 		property = m_pc->GetWeaponProperty(2, 0);
