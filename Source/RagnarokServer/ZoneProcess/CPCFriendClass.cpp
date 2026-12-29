@@ -70,19 +70,22 @@ void CPCFriendClass::SetPERSONAL_INFOMATION(CPC* in_cpPlayer, bool in_isPCBang, 
 }
 
 // 0x48d3c5: a cell is within a distance of the area of one of the map's warps
+// OFFSET: 0x0048D3C5
+// FUNCTION: fn_04040
 bool CPCFriendClass::IsWarpNPCAround(int in_xPos, int in_yPos, int in_Range, CMapRes* in_cpMapRes)
 {
 	const std::vector<CNPC*> warps = CCharacterMgr::GetObj()->GetWarpNpcList(in_cpMapRes);
 	for (std::vector<CNPC*>::const_iterator it = warps.begin(); it != warps.end(); ++it)
 	{
-		int x = 0;
-		int y = 0;
-		int xSize = 0;
-		int ySize = 0;
-		(*it)->GetParameterValue(VAR_CURXPOS, x);
-		(*it)->GetParameterValue(VAR_CURYPOS, y);
-		(*it)->GetParameterValue(VAR_NPCXSIZE, xSize);
-		(*it)->GetParameterValue(VAR_NPCYSIZE, ySize);
+		CNPC* npc = *it;
+		int x;
+		int y;
+		int xSize;
+		int ySize;
+		npc->GetParameterValue(VAR_CURXPOS, x);
+		npc->GetParameterValue(VAR_CURYPOS, y);
+		npc->GetParameterValue(VAR_NPCXSIZE, xSize);
+		npc->GetParameterValue(VAR_NPCYSIZE, ySize);
 		if (abs(x - in_xPos) <= in_Range + xSize && abs(y - in_yPos) <= in_Range + ySize)
 			return true;
 	}
