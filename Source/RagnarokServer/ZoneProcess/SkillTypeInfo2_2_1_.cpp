@@ -1384,6 +1384,8 @@ int SK_SA_AUTOSPELL::GetSkillCount(int level)
 	return 0;
 }
 
+// OFFSET: 0x006596D7
+// FUNCTION: fn_14574
 std::vector<int> SK_SA_AUTOSPELL::GetSkillList(int level)
 {
 	std::vector<int> list = GetAllSkills();
