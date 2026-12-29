@@ -89,6 +89,7 @@ bool CPCFriendClass::IsWarpNPCAround(int in_xPos, int in_yPos, int in_Range, CMa
 	return false;
 }
 
+
 // OFFSET: 0x0047B563
 // FUNCTION: fn_03630
 bool CPCFriendClass::CheckNPCAround(CPC* in_cpPlayer)
@@ -100,40 +101,5 @@ bool CPCFriendClass::CheckNPCAround(CPC* in_cpPlayer)
 	if (mapRes == NULL)
 		return false;
 
-	int xPos = in_cpPlayer->m_pathInfo.m_moveInfo.xPos;
-	int yPos = in_cpPlayer->m_pathInfo.m_moveInfo.yPos;
-	NEIGHBORHOOD_SECTION result;
-	result.section[0] = NULL;
-	result.section[1] = NULL;
-	result.section[2] = NULL;
-	result.section[3] = NULL;
-	mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, 3, &result);
-
-	for (int i = 0; i < 4; ++i)
-	{
-		if (result.section[i] == NULL)
-			continue;
-
-		for (std::vector<CCharacter*>::iterator iter = result.section[i]->begin(); iter != result.section[i]->end(); ++iter)
-		{
-			CCharacter* ch = *iter;
-			if (ch == NULL)
-				continue;
-
-			if (!(ch->GetType() != NPC_EVT_TYPE && ch->GetType() != NPC_TYPE))
-			{
-				int x = 0;
-				int y = 0;
-				ch->GetParameterValue(VAR_CURXPOS, x);
-				ch->GetParameterValue(VAR_CURYPOS, y);
-				if (abs(xPos - x) <= 3 && abs(yPos - y) <= 3)
-			{
-				if (!static_cast<CNPC*>(ch)->m_isDynamic)  // 0x47b491: a called NPC does not count
-					return true;
-			}
-			}
-		}
-	}
-
-	return false;
+	return CheckNPCAround(in_cpPlayer->m_pathInfo.m_moveInfo.xPos, in_cpPlayer->m_pathInfo.m_moveInfo.yPos, mapRes, 3);
 }

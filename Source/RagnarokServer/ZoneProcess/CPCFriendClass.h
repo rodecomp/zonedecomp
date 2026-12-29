@@ -230,6 +230,7 @@ public:
 	static CActor::SKILL_RETURN SU_TUNABELLY(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data);
 	static CActor::SKILL_RETURN SU_TUNAPARTY(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data);
 	static bool CheckNPCAround(CPC* in_cpPlayer);
+	static bool CheckNPCAround(int in_xPos, int in_yPos, CMapRes* in_cpMapRes, int in_Range);
 	CPCFriendClass(const CPCFriendClass&);
 private:
 	CPCFriendClass();

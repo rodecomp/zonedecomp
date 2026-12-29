@@ -14,7 +14,7 @@ int CPEventDB::GetPointEvent(unsigned long AID, int& Point)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPEventDB.cpp", 64, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpeventdb.cpp", 64, NULL);
 			Handler.Disconnect();
 		}
 		return 0;
@@ -27,7 +27,7 @@ int CPEventDB::GetPointEvent(unsigned long AID, int& Point)
 		return -1;
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("CPEventDB.cpp", 79, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpeventdb.cpp", 79, NULL);
 		Handler.Disconnect();
 		return 0;
 	}
