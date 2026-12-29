@@ -318,15 +318,7 @@ void CItem::InsertCommand(COMMAND_QUEUE* command)
 // FOLDED: fn_01339
 void CItem::DisableCommand(unsigned long commandID)
 {
-	// an original bug: a match doesn't advance, so the loop never ends
-	std::list<COMMAND_QUEUE>::iterator it = m_commandQueue.begin();
-	while (it != m_commandQueue.end())
-	{
-		if (it->commandID == commandID)
-			it->executionTime = 0;
-		else
-			++it;
-	}
+	m_commandQueue.DisableCommand(commandID);
 }
 
 // OFFSET: 0x00568FFB

@@ -1361,13 +1361,10 @@ bool CPC::IsCancelCasting()
 	return false;
 }
 
+// FOLDED: fn_01339
 void CPC::DisableCommand(unsigned long in_CommandID)
 {
-	for (std::list<COMMAND_QUEUE>::iterator iter = m_commandQueue.begin(); iter != m_commandQueue.end(); ++iter)
-	{
-		if (iter->commandID == in_CommandID)
-			iter->executionTime = 0;
-	}
+	m_commandQueue.DisableCommand(in_CommandID);
 }
 
 COMMAND_QUEUE* CPC::SearchCommand(unsigned long in_CommandID)
@@ -17636,11 +17633,7 @@ short CNPC::GetBodyState()
 // FUNCTION: fn_01339
 void CNPC::DisableCommand(unsigned long in_CommandID)
 {
-	for (std::list<COMMAND_QUEUE>::iterator iter = m_commandQueue.begin(); iter != m_commandQueue.end(); ++iter)
-	{
-		if (iter->commandID == in_CommandID)
-			iter->executionTime = 0;
-	}
+	m_commandQueue.DisableCommand(in_CommandID);
 }
 
 

@@ -58,6 +58,15 @@ public:
 	// OFFSET: 0x00684E7C
 	// FUNCTION: fn_16139
 	~CCommandQueueList() { clear(); }
+	// FOLDED: fn_01338
+	void DisableCommand(unsigned long in_CommandID)
+	{
+		for (iterator iter = begin(); iter != end(); ++iter)
+		{
+			if (iter->commandID == in_CommandID)
+				iter->executionTime = 0;
+		}
+	}
 };
 
 // ASB6 0x6538f4 to 0x653b1f (class names from its RTTI, member names ours): functions by effect state, called with the
