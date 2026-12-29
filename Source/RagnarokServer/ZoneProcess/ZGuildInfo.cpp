@@ -321,44 +321,38 @@ void CZGuildInfo::DisOrganizeGuild(char* packet)
 // FUNCTION: fn_16548
 void CZGuildInfo::GetGuildPosition(char* packet, unsigned short size)
 {
-	char buf[3072] = { 0 };
-	__int64 alignmentNeed = 0;  // the base build's frame is 8-aligned here (GLOSSARY "Alignment need")
-	unsigned int len = size - 12;
-	int count = len / 40;
-	if (count != 0)
+	GUILD_POSITION_ENTRY* entries = (GUILD_POSITION_ENTRY*)(packet + 12);
+	const int count = (size - 12) / sizeof(GUILD_POSITION_ENTRY);
+	if (count <= 0)
+		return;
+	std::vector<int> changed;
+	GUILD_POSITION_ENTRY* entry = entries;
+	for (int i = 1; i <= count; ++i)
 	{
-		std::vector<int> changed;  // the positions whose members are shown with a new title (0x69404d)
-		for (int i = 0; i < count; i++)
-		{
-			GUILD_POSITION_ENTRY e;
-			memcpy_s(&e, sizeof(e), (GUILD_POSITION_ENTRY*)(packet + 12) + i, sizeof(e));
-			int join = 0;
-			int penalty = 0;
-			int storage = 0;
-			if (e.rights & 1)
-				join = 1;
-			if (e.rights & 0x10)
-				penalty = 1;
-			if (e.rights & 0x100)
-				storage = 1;
-			UpdateMemberPosition(e.id, e.name, e.service, storage, join, penalty);
-			changed.push_back(e.id);
-		}
-		PACKET_GUILD_LIST_HEADER hdr;
-		hdr.len = (short)len + 4;
-		hdr.cmd = HEADER_ZC_ACK_CHANGE_GUILD_POSITIONINFO;
-		memcpy_s(buf, sizeof(buf), packet + 12, len);
-		for (std::vector<GUILDMINFO*>::iterator it = m_guildMInfo.begin(); it != m_guildMInfo.end(); ++it)
-		{
-			if ((*it)->status == 1)
-			{
-				InstanceCCharacterMgr()->SendMsg(NULL, (*it)->AID, CM_SEND_PACKET, 4, (int)&hdr, 0, MSGpar::CVar());
-				InstanceCCharacterMgr()->SendMsg(NULL, (*it)->AID, CM_SEND_PACKET, count * 40, (int)buf, 0, MSGpar::CVar());
-				if (std::find(changed.begin(), changed.end(), (*it)->PositionID) != changed.end())
-					NotifyPositionName((*it)->AID);
-			}
-		}
+		const int join = entry->rights & 1;
+		const int penalty = (entry->rights >> 4) & 1;
+		const int storage = (entry->rights >> 8) & 1;
+		UpdateMemberPosition(entry->id, entry->name, entry->service, storage, join, penalty);
+		changed.push_back(entry->id);
+		++entry;
 	}
+	const int length = sizeof(PACKET_GUILD_LIST_HEADER) + count * sizeof(GUILD_POSITION_ENTRY);
+	PACKET_GUILD_LIST_HEADER* out = (PACKET_GUILD_LIST_HEADER*)_malloca(length);
+	if (out == NULL)
+		return;
+	out->cmd = HEADER_ZC_ACK_CHANGE_GUILD_POSITIONINFO;
+	out->len = (short)length;
+	memcpy_s(out + 1, length - sizeof(PACKET_GUILD_LIST_HEADER), entries, count * sizeof(GUILD_POSITION_ENTRY));
+	for (std::vector<GUILDMINFO*>::iterator it = m_guildMInfo.begin(); it != m_guildMInfo.end(); ++it)
+	{
+		GUILDMINFO* info = *it;
+		if (info->status != 1)
+			continue;
+		InstanceCCharacterMgr()->SendMsg(NULL, info->AID, CM_SEND_PACKET, out->len, (int)out, 0, MSGpar::CVar());
+		if (std::find(changed.begin(), changed.end(), info->PositionID) != changed.end())
+			NotifyPositionName(info->AID);
+	}
+	_freea(out);
 }
 
 // OFFSET: 0x00693B76
