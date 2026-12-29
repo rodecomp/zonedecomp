@@ -126,14 +126,14 @@ int CActor::GetEffectTargetCount(unsigned long in_EfstID) const
 // 0x56d37a and 0x56d389, names ours
 // OFFSET: 0x0056D37A
 // FUNCTION: fn_07599
-bool IsEffectFreedByLeaving(const unsigned long in_EfstID)
+static bool IsEffectFreedByLeaving(const unsigned long in_EfstID)
 {
 	return in_EfstID == 1041;  // the flash kick's
 }
 
 // OFFSET: 0x0056D389
 // FUNCTION: fn_07600
-bool IsEffectFreedByMapMove(const unsigned long in_EfstID)
+static bool IsEffectFreedByMapMove(const unsigned long in_EfstID)
 {
 	return in_EfstID == 417;
 }
