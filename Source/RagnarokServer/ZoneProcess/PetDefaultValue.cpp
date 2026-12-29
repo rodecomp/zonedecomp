@@ -2,9 +2,9 @@
 // CHECK_MINMAX's variable in eax and its limits in edx and esi, GetDefaultValue's kind in esi, IsPetEgg's item in eax.
 #include <windows.h>
 #include <stdio.h>
+#include <algorithm>
 #include "PetDefaultValue.h"
 #include "AegisChanges.h"
-
 
 // OFFSET: 0x005667D7
 // FUNCTION: fn_07398
@@ -41,7 +41,7 @@ bool CPetDefaultValue::Load(const char* const fileName)
 
 	int count = 0;
 	char buf[256];
-	while (fgets(buf, sizeof(buf), fp) != NULL)
+	for (char* line = fgets(buf, sizeof(buf), fp); line != NULL; line = fgets(buf, sizeof(buf), fp))
 	{
 		if (lstrlenA(buf) < 3)
 			continue;
@@ -74,7 +74,7 @@ bool CPetDefaultValue::Load(const char* const fileName)
 		info->iSD = -info->iSD;
 		info->bSpecialON = (special == 1);
 
-		if (!m_table.insert(std::map<int, PET_INFO*>::value_type(info->iKind, info)).second)
+		if (!m_table.insert(std::make_pair(info->iKind, info)).second)
 			return false;
 	}
 
@@ -134,9 +134,10 @@ int CPetDefaultValue::GetPetEgg(const int in_Kind) const
 // FUNCTION: fn_07400
 int CPetDefaultValue::GetKindOfPetEgg(ITEMID in_ITID) const
 {
-	std::map<int, PET_INFO*>::const_iterator iter = m_table.begin();
-	for (; iter != m_table.end(); ++iter)
-		if (iter->second->nPetEgg == in_ITID)
-			break;
-	return iter != m_table.end() ? iter->second->iKind : 0;
+	const std::map<int, PET_INFO*>::const_iterator end = m_table.end();
+	const std::map<int, PET_INFO*>::const_iterator iter = std::find_if(m_table.begin(), end,
+		[in_ITID](std::pair<const int, PET_INFO*> in_Info) { return in_Info.second->nPetEgg == in_ITID; });
+	if (iter != end)
+		return iter->second->iKind;
+	return 0;
 }
