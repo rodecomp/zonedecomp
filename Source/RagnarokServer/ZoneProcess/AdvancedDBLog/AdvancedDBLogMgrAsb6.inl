@@ -473,7 +473,7 @@ void CAdvancedDBLogMgr::OnDisconnect(const unsigned int in_ThreadID)
 void CAdvancedDBLogMgr::AddItemLog(const int in_Type, CPC* in_src, CCharacter* in_des, IVItItem* in_item, const int in_par1,
 	const int in_par2, const unsigned long in_AuctionID, const __int64 in_Identity, const std::string in_Data1, const __int64 in_Data2)
 {
-	CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
+	CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork("CItemLogDB");
 	CItemLogDB* const itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 	if (itemLogDB != NULL && itemLogDB->SetItemLog(in_Type, in_src, in_des, in_item, in_par1, in_par2, in_AuctionID, in_Identity, in_Data1, in_Data2))
 		CAdvancedDBLogMgr::GetObj()->Request(logWork);
