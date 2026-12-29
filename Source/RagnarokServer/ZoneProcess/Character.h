@@ -313,8 +313,19 @@ public:
 	FactorVAR::NonKeySUMvarArray_Restrict m_fvars_AttackedWeaponPowerPercent_Race;  // +0x5b4: -r
 	FactorVAR::NonKeySUMvar_Restrict m_fvars_AttackedRangeWeaponPowerPercent;  // +0x5c4: -r
 	FactorVAR::NonKeySUMvar m_fvars_AttackRangeWeaponPowerPercent;  // +0x5d0
-	FactorVAR::BOOLvar m_fvarb_ImmuneProperty[10];  // +0x5d8: attacks of the property do nothing (0x576844)
-	FactorVAR::BOOLvar m_fvarb_DamageHeal[3];  // +0x678: a monster is healed by damage of type 1, 2, others (0x57596b)
+	/* 05D8 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Nothing;
+	/* 05E8 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Water;
+	/* 05F8 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Ground;
+	/* 0608 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Fire;
+	/* 0618 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Wind;
+	/* 0628 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Poison;
+	/* 0638 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Saint;
+	/* 0648 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Darkness;
+	/* 0658 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Telekinesis;
+	/* 0668 */ FactorVAR::BOOLvar m_fvarb_ImmuneProperty_Undead;
+	/* 0678 */ FactorVAR::BOOLvar m_fvarb_DamageHeal1;
+	/* 0688 */ FactorVAR::BOOLvar m_fvarb_DamageHeal2;
+	/* 0698 */ FactorVAR::BOOLvar m_fvarb_DamageHeal3;
 	FactorVAR::NonKeySUMvar m_fvars_Clairvoyance;  // +0x6a8
 	std::vector<FactorVAR::Fvar*> m_fvars;  // +0x2ec: all of the above, for RecycleInit
 

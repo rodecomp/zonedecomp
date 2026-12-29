@@ -1,7 +1,7 @@
 // The functions of ASB7's own effect states (EStateTypeInfoAsb7.h), included by
 // EStateTypeInfo.cpp after EStateTypeInfoAsb6.inc. Read from ASB7 (addresses at the functions); local names are ours.
 
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ScriptFunc.h"
 #include <time.h>
 
@@ -1880,7 +1880,7 @@ void ESTATE_GRADUAL_GRAVITY::ResetComplete(CActor* in_cpActor, int in_Val1, int 
 // FUNCTION: fn_02146
 void ESTATE_DAMAGE_HEAL1::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_DamageHeal[0].Set(753);
+	in_cpActor->m_fvarb_DamageHeal1.Set(753);
 }
 
 // 0x44156e
@@ -1888,7 +1888,7 @@ void ESTATE_DAMAGE_HEAL1::SetComplete(CActor* in_cpActor, int in_Time, int in_Va
 // FUNCTION: fn_02119
 void ESTATE_DAMAGE_HEAL1::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_DamageHeal[0].Reset(753);
+	in_cpActor->m_fvarb_DamageHeal1.Reset(753);
 }
 
 // 0x441b34
@@ -1896,7 +1896,7 @@ void ESTATE_DAMAGE_HEAL1::ResetComplete(CActor* in_cpActor, int in_Val1, int in_
 // FUNCTION: fn_02154
 void ESTATE_IMMUNE_PROPERTY_NOTHING::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[0].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Nothing.Set(754);
 }
 
 // 0x4416a6
@@ -1904,7 +1904,7 @@ void ESTATE_IMMUNE_PROPERTY_NOTHING::SetComplete(CActor* in_cpActor, int in_Time
 // FUNCTION: fn_02129
 void ESTATE_IMMUNE_PROPERTY_NOTHING::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[0].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Nothing.Reset(754);
 }
 
 // 0x441bb6
@@ -1912,7 +1912,7 @@ void ESTATE_IMMUNE_PROPERTY_NOTHING::ResetComplete(CActor* in_cpActor, int in_Va
 // FUNCTION: fn_02159
 void ESTATE_IMMUNE_PROPERTY_WATER::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[1].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Water.Set(754);
 }
 
 // 0x441728
@@ -1920,7 +1920,7 @@ void ESTATE_IMMUNE_PROPERTY_WATER::SetComplete(CActor* in_cpActor, int in_Time, 
 // FUNCTION: fn_02134
 void ESTATE_IMMUNE_PROPERTY_WATER::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[1].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Water.Reset(754);
 }
 
 // 0x441b1a
@@ -1928,7 +1928,7 @@ void ESTATE_IMMUNE_PROPERTY_WATER::ResetComplete(CActor* in_cpActor, int in_Val1
 // FUNCTION: fn_02153
 void ESTATE_IMMUNE_PROPERTY_GROUND::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[2].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Ground.Set(754);
 }
 
 // 0x444e55
@@ -1936,7 +1936,7 @@ void ESTATE_IMMUNE_PROPERTY_GROUND::SetComplete(CActor* in_cpActor, int in_Time,
 // FUNCTION: fn_02128
 void ESTATE_IMMUNE_PROPERTY_GROUND::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[2].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Ground.Reset(754);
 }
 
 // 0x441b00
@@ -1944,7 +1944,7 @@ void ESTATE_IMMUNE_PROPERTY_GROUND::ResetComplete(CActor* in_cpActor, int in_Val
 // FUNCTION: fn_02152
 void ESTATE_IMMUNE_PROPERTY_FIRE::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[3].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Fire.Set(754);
 }
 
 // 0x441672
@@ -1952,7 +1952,7 @@ void ESTATE_IMMUNE_PROPERTY_FIRE::SetComplete(CActor* in_cpActor, int in_Time, i
 // FUNCTION: fn_02127
 void ESTATE_IMMUNE_PROPERTY_FIRE::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[3].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Fire.Reset(754);
 }
 
 // 0x441bd0
@@ -1960,7 +1960,7 @@ void ESTATE_IMMUNE_PROPERTY_FIRE::ResetComplete(CActor* in_cpActor, int in_Val1,
 // FUNCTION: fn_02160
 void ESTATE_IMMUNE_PROPERTY_WIND::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[4].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Wind.Set(754);
 }
 
 // 0x441742
@@ -1968,7 +1968,7 @@ void ESTATE_IMMUNE_PROPERTY_WIND::SetComplete(CActor* in_cpActor, int in_Time, i
 // FUNCTION: fn_02135
 void ESTATE_IMMUNE_PROPERTY_WIND::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[4].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Wind.Reset(754);
 }
 
 // 0x441b4e
@@ -1976,7 +1976,7 @@ void ESTATE_IMMUNE_PROPERTY_WIND::ResetComplete(CActor* in_cpActor, int in_Val1,
 // FUNCTION: fn_02155
 void ESTATE_IMMUNE_PROPERTY_POISON::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[5].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Poison.Set(754);
 }
 
 // 0x4e4f53
@@ -1984,7 +1984,7 @@ void ESTATE_IMMUNE_PROPERTY_POISON::SetComplete(CActor* in_cpActor, int in_Time,
 // FUNCTION: fn_02130
 void ESTATE_IMMUNE_PROPERTY_POISON::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[5].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Poison.Reset(754);
 }
 
 // 0x441b68
@@ -1992,7 +1992,7 @@ void ESTATE_IMMUNE_PROPERTY_POISON::ResetComplete(CActor* in_cpActor, int in_Val
 // FUNCTION: fn_02156
 void ESTATE_IMMUNE_PROPERTY_SAINT::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[6].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Saint.Set(754);
 }
 
 // 0x4416da
@@ -2000,7 +2000,7 @@ void ESTATE_IMMUNE_PROPERTY_SAINT::SetComplete(CActor* in_cpActor, int in_Time, 
 // FUNCTION: fn_02131
 void ESTATE_IMMUNE_PROPERTY_SAINT::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[6].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Saint.Reset(754);
 }
 
 // 0x441ae6
@@ -2008,7 +2008,7 @@ void ESTATE_IMMUNE_PROPERTY_SAINT::ResetComplete(CActor* in_cpActor, int in_Val1
 // FUNCTION: fn_02151
 void ESTATE_IMMUNE_PROPERTY_DARKNESS::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[7].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Darkness.Set(754);
 }
 
 // 0x441658
@@ -2016,7 +2016,7 @@ void ESTATE_IMMUNE_PROPERTY_DARKNESS::SetComplete(CActor* in_cpActor, int in_Tim
 // FUNCTION: fn_02126
 void ESTATE_IMMUNE_PROPERTY_DARKNESS::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[7].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Darkness.Reset(754);
 }
 
 // 0x441b82
@@ -2024,7 +2024,7 @@ void ESTATE_IMMUNE_PROPERTY_DARKNESS::ResetComplete(CActor* in_cpActor, int in_V
 // FUNCTION: fn_02157
 void ESTATE_IMMUNE_PROPERTY_TELEKINESIS::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[8].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Telekinesis.Set(754);
 }
 
 // 0x4416f4
@@ -2032,7 +2032,7 @@ void ESTATE_IMMUNE_PROPERTY_TELEKINESIS::SetComplete(CActor* in_cpActor, int in_
 // FUNCTION: fn_02132
 void ESTATE_IMMUNE_PROPERTY_TELEKINESIS::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[8].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Telekinesis.Reset(754);
 }
 
 // 0x441b9c
@@ -2040,7 +2040,7 @@ void ESTATE_IMMUNE_PROPERTY_TELEKINESIS::ResetComplete(CActor* in_cpActor, int i
 // FUNCTION: fn_02158
 void ESTATE_IMMUNE_PROPERTY_UNDEAD::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[9].Set(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Undead.Set(754);
 }
 
 // 0x444145
@@ -2048,7 +2048,7 @@ void ESTATE_IMMUNE_PROPERTY_UNDEAD::SetComplete(CActor* in_cpActor, int in_Time,
 // FUNCTION: fn_02133
 void ESTATE_IMMUNE_PROPERTY_UNDEAD::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_ImmuneProperty[9].Reset(754);
+	in_cpActor->m_fvarb_ImmuneProperty_Undead.Reset(754);
 }
 
 // 0x4419b4
@@ -2056,7 +2056,7 @@ void ESTATE_IMMUNE_PROPERTY_UNDEAD::ResetComplete(CActor* in_cpActor, int in_Val
 // FUNCTION: fn_02147
 void ESTATE_DAMAGE_HEAL2::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_DamageHeal[1].Set(753);
+	in_cpActor->m_fvarb_DamageHeal2.Set(753);
 }
 
 // 0x441588
@@ -2064,7 +2064,7 @@ void ESTATE_DAMAGE_HEAL2::SetComplete(CActor* in_cpActor, int in_Time, int in_Va
 // FUNCTION: fn_02120
 void ESTATE_DAMAGE_HEAL2::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_DamageHeal[1].Reset(753);
+	in_cpActor->m_fvarb_DamageHeal2.Reset(753);
 }
 
 // 0x4419ce
@@ -2072,7 +2072,7 @@ void ESTATE_DAMAGE_HEAL2::ResetComplete(CActor* in_cpActor, int in_Val1, int in_
 // FUNCTION: fn_02148
 void ESTATE_DAMAGE_HEAL3::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_DamageHeal[2].Set(753);
+	in_cpActor->m_fvarb_DamageHeal3.Set(753);
 }
 
 // 0x4415a2
@@ -2080,7 +2080,7 @@ void ESTATE_DAMAGE_HEAL3::SetComplete(CActor* in_cpActor, int in_Time, int in_Va
 // FUNCTION: fn_02121
 void ESTATE_DAMAGE_HEAL3::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
-	in_cpActor->m_fvarb_DamageHeal[2].Reset(753);
+	in_cpActor->m_fvarb_DamageHeal3.Reset(753);
 }
 
 // 0x5a8e73

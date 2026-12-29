@@ -43,25 +43,25 @@ __declspec(noinline) bool Defence_JT_SAFETYWALL(CSkill* skill, int& damage, LEFT
 static std::set<int> GetImmuneProperties(CCharacter* in_cpTarget)
 {
 	std::set<int> Properties;
-	if (in_cpTarget->m_fvarb_ImmuneProperty[0]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Nothing())
 		Properties.insert(0);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[1]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Water())
 		Properties.insert(1);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[2]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Ground())
 		Properties.insert(2);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[3]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Fire())
 		Properties.insert(3);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[4]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Wind())
 		Properties.insert(4);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[5]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Poison())
 		Properties.insert(5);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[6]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Saint())
 		Properties.insert(6);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[7]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Darkness())
 		Properties.insert(7);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[8]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Telekinesis())
 		Properties.insert(8);
-	if (in_cpTarget->m_fvarb_ImmuneProperty[9]())
+	if (in_cpTarget->m_fvarb_ImmuneProperty_Undead())
 		Properties.insert(9);
 	return Properties;
 }
@@ -456,19 +456,19 @@ void CActorFormula_CommonSupport::Check_DAMAGE_HEAL(int& damage, int type)
 	int effect;
 	if (type == 1)
 	{
-		if (!m_actor->m_fvarb_DamageHeal[0]())
+		if (!m_actor->m_fvarb_DamageHeal1())
 			return;
 		effect = 0x138;
 	}
 	else if (type == 2)
 	{
-		if (!m_actor->m_fvarb_DamageHeal[1]())
+		if (!m_actor->m_fvarb_DamageHeal2())
 			return;
 		effect = 0x477;
 	}
 	else
 	{
-		if (!m_actor->m_fvarb_DamageHeal[2]())
+		if (!m_actor->m_fvarb_DamageHeal3())
 			return;
 		effect = 0x478;
 	}
