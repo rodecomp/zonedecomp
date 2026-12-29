@@ -1318,4 +1318,44 @@ bool CPC::IsCurrentEquipOrHaveItemID(int in_Pos, int in_ID)
 #include "Skills/SK_MC_LOUD.h"
 #include "Skills/SkillTypeInfoScriptAsb7.h"
 #include "PCCommonSkillsAsb7.inl"
+
+namespace
+{
+// OFFSET: 0x004B8EF6
+// FUNCTION: fn_04558
+void AB_CONVENIO_Operation::operator()(CActor* in_cpActor) const
+{
+	if (in_cpActor->GetType() != PC_TYPE || m_cpPC == in_cpActor)
+		return;
+	CPC* const member = static_cast<CPC*>(in_cpActor);
+	if (member->m_characterInfo.bCallConfig == true)
+		return;
+	member->CloseGuildStore(false);
+	MAPMOVE_MSG msg = { 0 };
+	memcpy_s(msg.mapName, sizeof(msg.mapName), m_cpPC->GetMapName(), sizeof(msg.mapName));
+	msg.xPos = (short)m_xPos;
+	msg.yPos = (short)m_yPos;
+	msg.type = 0;
+	CCharacterMgr::GetObj()->SendMsg(NULL, member, CM_MAPMOVE, (int)&msg, 3, 0, MSGpar::CVar());
+}
+
+// OFFSET: 0x004BA7F7
+// FUNCTION: fn_04582
+void PartyOperationInMap(CPC* in_cpPC, const SkillStuff::Operation_BT& in_Op, bool in_IncludeSelf)
+{
+	if (in_cpPC->m_groupMember.size() <= 0)
+	{
+		if (in_IncludeSelf && !in_cpPC->IsDeadState())
+			in_Op(in_cpPC);
+		return;
+	}
+	for (std::list<unsigned long>::const_iterator it = in_cpPC->m_groupMember.begin(); it != in_cpPC->m_groupMember.end(); ++it)
+	{
+		CPC* const member = static_cast<CPC*>(CCharacterMgr::GetObj()->FindCharacter(*it, PC_TYPE));
+		if (member != NULL && in_cpPC->m_characterInfo.mapID == member->m_characterInfo.mapID && member->IsDeadState() != true)
+			in_Op(member);
+	}
+}
+}
+
 #include "PCSongsAsb7.inl"

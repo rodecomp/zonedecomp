@@ -263,24 +263,10 @@ CActor::SKILL_RETURN CPCFriendClass::AB_VITUPERATUM(CPC* in_cpPC, CCharacter* in
 namespace
 {
 // 0x4ba7f7, name ours: the living members of the group on the player's map
-void PartyOperationInMap(CPC* in_cpPC, const SkillStuff::OperationCharacter_BT& in_Op, bool in_IncludeSelf)
-{
-	if (in_cpPC->m_groupMember.size() <= 0)
-	{
-		if (in_IncludeSelf && !in_cpPC->IsDeadState())
-			in_Op(in_cpPC);
-		return;
-	}
-	for (std::list<unsigned long>::const_iterator it = in_cpPC->m_groupMember.begin(); it != in_cpPC->m_groupMember.end(); ++it)
-	{
-		CPC* const member = static_cast<CPC*>(CCharacterMgr::GetObj()->FindCharacter(*it, PC_TYPE));
-		if (member != NULL && in_cpPC->m_characterInfo.mapID == member->m_characterInfo.mapID && member->IsDeadState() != true)
-			in_Op(member);
-	}
-}
+void PartyOperationInMap(CPC* in_cpPC, const SkillStuff::Operation_BT& in_Op, bool in_IncludeSelf);
 
 // 0x4b8ef6
-struct AB_CONVENIO_Operation : public SkillStuff::OperationCharacter_BT
+struct AB_CONVENIO_Operation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpPC;
 	int m_xPos;
@@ -290,21 +276,7 @@ struct AB_CONVENIO_Operation : public SkillStuff::OperationCharacter_BT
 	// OFFSET: 0x004B8C1C
 	// FUNCTION: fn_04552
 	~AB_CONVENIO_Operation() {}
-	virtual void operator()(CCharacter* in_cpCharacter) const
-	{
-		if (in_cpCharacter->GetType() != PC_TYPE || m_cpPC == in_cpCharacter)
-			return;
-		CPC* const member = static_cast<CPC*>(in_cpCharacter);
-		if (member->m_characterInfo.bCallConfig == true)
-			return;
-		member->CloseGuildStore(false);
-		MAPMOVE_MSG msg = { 0 };
-		memcpy_s(msg.mapName, sizeof(msg.mapName), m_cpPC->GetMapName(), sizeof(msg.mapName));
-		msg.xPos = (short)m_xPos;
-		msg.yPos = (short)m_yPos;
-		msg.type = 0;
-		CCharacterMgr::GetObj()->SendMsg(NULL, member, CM_MAPMOVE, (int)&msg, 3, 0, MSGpar::CVar());
-	}
+	virtual void operator()(CActor* in_cpActor) const;
 };
 }
 
