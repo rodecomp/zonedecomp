@@ -243,16 +243,22 @@ void	CGuild :: InitGuildMInfo(GUILDMINFO *Guild, DWORD AID, DWORD GDID, DWORD GI
 	Guild->Service		= 0;
 }
 
+// OFFSET: 0x0075CDBB
+// FUNCTION: fn_22204
 int		CGuild :: GetGuildMSize()
 {
 	return	m_guildMInfo.size();
 }
 
+// OFFSET: 0x0075CC59
+// FUNCTION: fn_22199
 int		CGuild :: GetGuildAllySize()
 {
 	return	m_guildAllyInfo.size();
 }
 
+// OFFSET: 0x0075CCF6
+// FUNCTION: fn_22202
 int		CGuild :: GetGuildMPosSize()
 {
 	return	m_guildMPosition.size();
@@ -355,9 +361,7 @@ __int64	CGuild :: GetServiceExp(DWORD GID, __int64 Exp)
 		return	0;
 	__int64 guildExp = (int)((float)(rate * Exp) / 100.0f);
 	__int64 memberExp = GetMemberExp(GID);
-	if (memberExp + guildExp > 0x7FFFFFFF)
-		return	0x7FFFFFFF - memberExp;
-	return	guildExp;
+	return	memberExp + guildExp > 0x7FFFFFFF ? 0x7FFFFFFF - memberExp : guildExp;
 }
 
 // OFFSET: 0x0075CE40
@@ -642,6 +646,9 @@ bool CGuild :: isStorageRight(DWORD GID)
 	}
 	return	false;
 }
+
+// OFFSET: 0x0075D704
+// FUNCTION: fn_22227
 BOOL CGuild :: isJoinRight(DWORD GID)
 {
 	std::vector<GUILDMINFO*>::iterator	iter;
