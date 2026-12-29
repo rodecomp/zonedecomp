@@ -352,6 +352,7 @@ public:
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
+	virtual ~CGlobalDBGetItem();
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID);
 	unsigned int GetWaitID() const { return m_WaitID; }
 

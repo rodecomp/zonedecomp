@@ -1224,6 +1224,12 @@ bool CGlobalDBGetCntUnRead::Operate()
 }
 
 // --- CGlobalDBGetItem ---
+// OFFSET: 0x006C9465
+// FUNCTION: fn_17920
+CGlobalDBGetItem::~CGlobalDBGetItem()
+{
+}
+
 // 0x6c94c9
 // OFFSET: 0x006C94C9
 // FUNCTION: fn_17922
