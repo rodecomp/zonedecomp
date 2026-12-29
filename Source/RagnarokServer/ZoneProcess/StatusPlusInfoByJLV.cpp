@@ -8,12 +8,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "Path.h"
-#include "../../common/packet.h"
-#include "../shared/ThreadText.h"
+#include "ZoneProcessStuff.h"
+#include "ThreadText.h"
 
 extern CPathData g_pathData;
 short GetThirdJobGroup(short job);
-int GetPureJob(int job);
 
 
 static inline bool IsThirdJob(unsigned short job)

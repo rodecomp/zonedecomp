@@ -1922,14 +1922,14 @@ int CPackageItemTestLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	handler.BindParameter(8, SQL_C_CHAR, SQL_VARCHAR, __max(1, strlen(IP)), IP, 0, &cbString);
 	handler.BindParameter(9, SQL_C_SLONG, SQL_INTEGER, 0, &m_PackageITID, 0, NULL);
 	if (packageName != NULL)
-		handler.BindParameter(10, SQL_C_CHAR, SQL_VARCHAR, __max(1, strlen(packageName)), packageName, 0, &cbString);
+		handler.BindParameter(10, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, __max(1, strlen(packageName)), 0, packageName, 0, &cbString);
 	else
-		handler.BindParameter(10, SQL_C_CHAR, SQL_VARCHAR, strlen("unknwon"), (SQLPOINTER)"unknwon", 0, &cbString);
+		handler.BindParameter(10, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, strlen("unknwon"), 0, (SQLPOINTER)"unknwon", 0, &cbString);
 	handler.BindParameter(11, SQL_C_SLONG, SQL_INTEGER, 0, &m_ITID, 0, NULL);
 	if (itemName != NULL)
-		handler.BindParameter(12, SQL_C_CHAR, SQL_VARCHAR, __max(1, strlen(itemName)), itemName, 0, &cbString);
+		handler.BindParameter(12, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, __max(1, strlen(itemName)), 0, itemName, 0, &cbString);
 	else
-		handler.BindParameter(12, SQL_C_CHAR, SQL_VARCHAR, strlen("unknwon"), (SQLPOINTER)"unknwon", 0, &cbString);
+		handler.BindParameter(12, SQL_PARAM_INPUT, SQL_C_CHAR, SQL_VARCHAR, strlen("unknwon"), 0, (SQLPOINTER)"unknwon", 0, &cbString);
 	handler.BindParameter(13, SQL_C_SLONG, SQL_INTEGER, 0, &m_Times, 0, NULL);
 	const SQLRETURN ret = handler.ExecDirect("{ call usp_add_PackageItemLog2(?,?,?,?,?,?,?,?,?,?,?,?,?) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
@@ -1963,7 +1963,7 @@ void CMacroDetectorLogDB::Init()
 // OFFSET: 0x0040BE75
 // FUNCTION: fn_00481
 void CMacroDetectorLogDB::SetLog(int in_Type, int in_AID, int in_GID, const char* in_Name, int in_ImageID,
-	const char* in_Answer, std::string, int, int)
+	const char* in_Answer, std::string in_MapName, int in_X, int in_Y)
 {
 	m_Key = static_cast<int>(time(NULL));
 	m_Type = (unsigned char)in_Type;
@@ -1977,7 +1977,7 @@ void CMacroDetectorLogDB::SetLog(int in_Type, int in_AID, int in_GID, const char
 // OFFSET: 0x0040BEE9
 // FUNCTION: fn_00482
 void CMacroDetectorLogDB::SetReportLog(int in_ReporterGID, const char* in_ReporterName, int in_AID, int in_GID,
-	const char* in_Name, int in_ImageID, std::string, int, int)
+	const char* in_Name, int in_ImageID, std::string in_MapName, int in_X, int in_Y)
 {
 	m_Key = static_cast<int>(time(NULL));
 	m_Type = 1;
