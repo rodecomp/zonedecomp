@@ -30,6 +30,8 @@ public:
 	// OFFSET: 0x005B53EF
 	// FUNCTION: fn_09770
 	ESTATE_ADORAMUS() : ESTATE(EFST_ADORAMUS, "EFST_ADORAMUS") {}
+	// OFFSET: 0x005C6087
+	// FUNCTION: fn_10631
 	virtual ~ESTATE_ADORAMUS() {}
 };
 
@@ -226,6 +228,8 @@ public:
 	// OFFSET: 0x005B56D0
 	// FUNCTION: fn_09779
 	ESTATE_ALL_RIDING() : ESTATE(EFST_ALL_RIDING, "EFST_ALL_RIDING") {}
+	// OFFSET: 0x005C6212
+	// FUNCTION: fn_10636
 	virtual ~ESTATE_ALL_RIDING() {}
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);

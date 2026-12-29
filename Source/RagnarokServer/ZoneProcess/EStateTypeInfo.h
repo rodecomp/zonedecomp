@@ -49,6 +49,8 @@ public:
 		  , m_isEfstForAID(false), m_isResetMapMove(false)
 	{
 	}
+	// OFFSET: 0x005C5EB7
+	// FUNCTION: fn_10625
 	virtual ~ESTATE() {}  // inline: every child has a destructor of its own that its deleting destructor calls (0x5ccbed)
 protected:
 	int m_EfstID;
@@ -85,6 +87,9 @@ public:
 	virtual ~ESTATE_SCRIPT() {}
 
 	std::map<unsigned long, unsigned long> m_eventMap;  // (an unsigned key: the base's find/operator[] are ICF copies of map<unsigned long, ptr>'s)
+	// OFFSET: 0x005DC86C
+	// FUNCTION: fn_12148
+	void AddEvent(const int in_Event, const unsigned long in_Pos) { m_eventMap[in_Event] = in_Pos; }
 	unsigned long GetEventPos(const int in_Event) const;  // 0x5fce28, name ours
 };
 

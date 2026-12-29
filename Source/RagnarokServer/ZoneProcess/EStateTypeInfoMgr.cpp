@@ -6,10 +6,8 @@
 #include "EStateTypeInfoAll.h"
 #include "EfstScriptEventHandler.h"
 #include "ScriptFileName.h"
-#include "../ScriptLib/Interpreter.h"
-#include "../ScriptLib/BinBuf.h"
-#include "../shared/NCriticalErrorLog.h"
-#include "../../common/luautility/NLuaState.h"
+#include "NCriticalErrorLog.h"
+#include "NLuaMonsterAIMgr.h"
 #include "ZoneEnums.h"
 #include <new>
 #include <set>
@@ -103,39 +101,38 @@ bool EStateTypeInfoMgr::LoadConfigFile()
 		return false;
 	}
 
-	lua_State* L = luaState;
-	if (luaL_loadfile(L, "EFSTconfig.lua") != 0)
+	if (luaL_loadfile(luaState, "EFSTconfig.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "EStateTypeInfoMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "EStateTypeInfoMgr", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "EStateTypeInfoMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "EStateTypeInfoMgr", MB_OK);
 		return false;
 	}
 
 	for (std::map<int, ESTATE*>::iterator iter = m_EStateMap.begin(); iter != m_EStateMap.end(); ++iter)
 	{
 		ESTATE* state = iter->second;
-		lua_getglobal(L, state->GetName().c_str());
-		if (lua_type(L, -1) == LUA_TTABLE)
+		lua_getglobal(luaState, state->GetName().c_str());
+		if (lua_type(luaState, -1) == LUA_TTABLE)
 		{
 			for (unsigned int i = 0; i < 13; ++i)
 			{
-				lua_pushstring(L, BooleanVarNameTbl[i]);
-				lua_gettable(L, -2);
-				if (lua_type(L, -1) == LUA_TBOOLEAN)
+				lua_pushstring(luaState, BooleanVarNameTbl[i]);
+				lua_gettable(luaState, -2);
+				if (lua_type(luaState, -1) == LUA_TBOOLEAN)
 				{
-					int value = lua_toboolean(L, -1);
+					int value = lua_toboolean(luaState, -1);
 					switch (i)
 					{
 					case 0:
 						// ResetDead also sets ResetMADOGEAR unless the table names it
-						lua_pop(L, 1);
-						lua_pushstring(L, "ResetMADOGEAR");
-						lua_gettable(L, -2);
-						if (lua_type(L, -1) == LUA_TNIL)
+						lua_pop(luaState, 1);
+						lua_pushstring(luaState, "ResetMADOGEAR");
+						lua_gettable(luaState, -2);
+						if (lua_type(luaState, -1) == LUA_TNIL)
 							state->m_isResetMADOGEAR = (value != 0);
 						state->m_isResetDead = (value != 0);
 						break;
@@ -152,16 +149,16 @@ bool EStateTypeInfoMgr::LoadConfigFile()
 					case 12: state->m_isResetMapMove = (value != 0); break;
 					}
 				}
-				else if (lua_type(L, -1) != LUA_TNIL)
+				else if (lua_type(luaState, -1) != LUA_TNIL)
 				{
 					std::string msg = state->GetName() + std::string("'s ") + std::string(BooleanVarNameTbl[i]);
 					MessageBoxA(NULL, msg.c_str(), "EStateTypeInfoMgr-LoadConfigFile", MB_OK);
 					return false;
 				}
-				lua_pop(L, 1);
+				lua_pop(luaState, 1);
 			}
 		}
-		lua_pop(L, 1);
+		lua_pop(luaState, 1);
 	}
 	return true;
 }
@@ -304,11 +301,28 @@ public:
 	virtual bool OnFunc(int func, ParmQ& parm, TokenData& ret);
 	// FOLDED: fn_01372
 	virtual void OnError(const char* str) {}
+	bool FindState(const char* in_Name);
+	bool Scan(CBinBuf* in_pBinBuf);
 
 	bool m_bError;
 	CInterpreter m_interpreter;
 	ESTATE_SCRIPT* m_cpCurState;
 };
+
+// OFFSET: 0x005FC78D
+// FUNCTION: fn_12153
+bool ESTATE_SCRIPT_SCANNER::FindState(const char* in_Name)
+{
+	ESTATE* state = EStateTypeInfoMgr::GetObj()->GetPtr(in_Name);
+	if (state != NULL && state->IsExistScript() == true)
+	{
+		m_cpCurState = static_cast<ESTATE_SCRIPT*>(state);
+		return true;
+	}
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\estatetypeinfomgr.cpp", 2417, "Buffspecial.sc  ... or...???  Not Matching buff %s", in_Name);
+	MessageBoxA(NULL, (std::string("Buffspecial.sc  ... or...???  Not Matching buff") + std::string(in_Name)).c_str(), "Check!!!", MB_OK);
+	exit(0);
+}
 
 // OFFSET: 0x005FD334
 // FUNCTION: fn_12175
@@ -316,44 +330,37 @@ bool ESTATE_SCRIPT_SCANNER::OnFunc(int func, ParmQ& parm, TokenData& ret)
 {
 	switch (func)
 	{
-	case SF_event: // an event label: its number and where it starts
+	case SF_event:
 		if (parm.size() != 1 || m_cpCurState == NULL)
 			return false;
-		{
-			int pos = m_interpreter.GetCurPos();
-			unsigned long num = parm[0].GetNum();
-			m_cpCurState->m_eventMap[num] = pos;
-		}
+		m_cpCurState->AddEvent(parm[0].GetNum(), m_interpreter.GetCurPos());
 		break;
-	case SF_Buff: // buff "EFST_NAME"
-		{
-			if (parm.size() != 1)
-				return false;
-			char* name = parm[0].GetStr();
-			ESTATE* state = EStateTypeInfoMgr::GetObj()->GetPtr(name);
-			if (state != NULL && state->IsExistScript() == true)
-			{
-				m_cpCurState = (ESTATE_SCRIPT*)state;
-				break;
-			}
-			NCriticalErrorLog::GetObj()->WriteFmt("EStateTypeInfoMgr.cpp", 2417, "Buffspecial.sc  ... or...???  Not Matching buff %s", name);
-			MessageBoxA(NULL, (std::string("Buffspecial.sc  ... or...???  Not Matching buff") + std::string(name)).c_str(), "Check!!!", MB_OK);
-			exit(0);
-		}
-		break;
+	case SF_Buff:
+		if (parm.size() != 1)
+			return false;
+		return FindState(parm[0].GetStr());
 	}
 	return true;
 }
 
+// OFFSET: 0x005FD4F5
+// FUNCTION: fn_12180
+bool ESTATE_SCRIPT_SCANNER::Scan(CBinBuf* in_pBinBuf)
+{
+	m_interpreter.Scan(in_pBinBuf, 0);
+	while (m_interpreter.Proc())
+		;
+	return m_bError != true;
+}
+
+// OFFSET: 0x005FCE5E
+// FUNCTION: fn_12167
 bool EStateTypeInfoMgr::InitScript()
 {
 	if (!m_binBuf.Load(GetScriptFileName(SCRIPT_FILE_BUFF_BIN)))
 		return false;
 	ESTATE_SCRIPT_SCANNER scanner;
-	scanner.m_interpreter.Scan(&m_binBuf, 0);
-	while (scanner.m_interpreter.Proc())
-		;
-	if (scanner.m_bError == true)
+	if (!scanner.Scan(&m_binBuf))
 		return false;
 	return true;
 }

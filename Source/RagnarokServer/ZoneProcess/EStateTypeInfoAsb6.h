@@ -568,6 +568,8 @@ public:
 	// OFFSET: 0x005B5A8F
 	// FUNCTION: fn_09791
 	ESTATE_ANTI_M_BLAST() : ESTATE(EFST_ANTI_M_BLAST, "EFST_ANTI_M_BLAST") {}
+	// OFFSET: 0x005C6528
+	// FUNCTION: fn_10646
 	virtual ~ESTATE_ANTI_M_BLAST() {}
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);

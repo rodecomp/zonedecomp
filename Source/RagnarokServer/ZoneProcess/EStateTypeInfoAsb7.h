@@ -323,6 +323,8 @@ public:
 	// OFFSET: 0x005B5BCC
 	// FUNCTION: fn_09795
 	ESTATE_ARCLOUSEDASH() : ESTATE(EFST_ARCLOUSEDASH, "EFST_ARCLOUSEDASH") {}
+	// OFFSET: 0x005C6664
+	// FUNCTION: fn_10650
 	virtual ~ESTATE_ARCLOUSEDASH() {}
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);  // 0x43e81a
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);  // 0x43e6b1
@@ -394,6 +396,8 @@ public:
 	// OFFSET: 0x005B5A3F
 	// FUNCTION: fn_09790
 	ESTATE_ANTIMAGIC() : ESTATE(EFST_ANTIMAGIC, "EFST_ANTIMAGIC") {}
+	// OFFSET: 0x005C64D9
+	// FUNCTION: fn_10645
 	virtual ~ESTATE_ANTIMAGIC() {}
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);  // 0x44196c
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);  // 0x441846
@@ -860,6 +864,8 @@ public:
 	// OFFSET: 0x005B5581
 	// FUNCTION: fn_09775
 	ESTATE_ALL_LIGHTGUARD() : ESTATE(EFST_ALL_LIGHTGUARD, "EFST_ALL_LIGHTGUARD") {}
+	// OFFSET: 0x005C61C3
+	// FUNCTION: fn_10635
 	virtual ~ESTATE_ALL_LIGHTGUARD() {}
 	virtual void ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3);  // 0x441517
 };
@@ -1011,6 +1017,8 @@ public:
 	// OFFSET: 0x005B5770
 	// FUNCTION: fn_09781
 	ESTATE_ALL_STAT_DOWN() : ESTATE(EFST_ALL_STAT_DOWN, "EFST_ALL_STAT_DOWN") {}
+	// OFFSET: 0x005C62B0
+	// FUNCTION: fn_10638
 	virtual ~ESTATE_ALL_STAT_DOWN() {}
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);  // 0x4418e0
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);  // 0x441807
@@ -1203,6 +1211,8 @@ public:
 	// OFFSET: 0x005B539F
 	// FUNCTION: fn_09769
 	ESTATE_ADAPTATION() : ESTATE(EFST_ADAPTATION, "EFST_ADAPTATION") {}
+	// OFFSET: 0x005C6038
+	// FUNCTION: fn_10630
 	virtual ~ESTATE_ADAPTATION() {}
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);  // 0x5a8b48
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);  // 0x584777
@@ -1263,6 +1273,8 @@ public:
 	// OFFSET: 0x005B58B5
 	// FUNCTION: fn_09785
 	ESTATE_ANCILLA() : ESTATE(EFST_ANCILLA, "EFST_ANCILLA") {}
+	// OFFSET: 0x005C634E
+	// FUNCTION: fn_10640
 	virtual ~ESTATE_ANCILLA() {}
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);  // 0x43db0f
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);  // 0x43dadf
@@ -1402,6 +1414,8 @@ public:
 	// OFFSET: 0x005B5DA9
 	// FUNCTION: fn_09801
 	ESTATE_ASSASSINCROSS() : ESTATE(EFST_ASSASSINCROSS, "EFST_ASSASSINCROSS") {}
+	// OFFSET: 0x005C6751
+	// FUNCTION: fn_10653
 	virtual ~ESTATE_ASSASSINCROSS() {}
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);  // 0x5a83ef
@@ -1426,6 +1440,8 @@ public:
 	// OFFSET: 0x005B5ADF
 	// FUNCTION: fn_09792
 	ESTATE_APPLEIDUN() : ESTATE(EFST_APPLEIDUN, "EFST_APPLEIDUN") {}
+	// OFFSET: 0x005C6577
+	// FUNCTION: fn_10647
 	virtual ~ESTATE_APPLEIDUN() {}
 	virtual void SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3);
 	virtual bool SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3);  // 0x5a8395
