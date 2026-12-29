@@ -32,8 +32,8 @@
 #include "NpcSvr.h"
 #include "PACKET_NZ_NEWNPC.h"
 #include "ZoneProcessStuff.h"
-#include "../shared/SectionLog.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "SectionLog.h"
+#include "NCriticalErrorLog.h"
 #include "GlobalVarDB.h"
 #include "CAgitInvestMgr.h"
 #include "MapResMgr.h"
@@ -49,8 +49,8 @@
 #include "C2InterServerClient.h"
 #include "Refining/CRefiningPercentage.h"
 #include "CEntryQueueMgr.h"
-#include "../../common/packet.h"
 #include <time.h>
+
 bool IsFirstJob(int job);
 bool IsSecondJob(int job);
 
@@ -256,7 +256,8 @@ bool CScriptEventHandler::FuncPutMob(const char* zone, int x, int y, int w, int 
 	if (mobName == NULL)
 		return true;
 	const std::string mapName = GetMapFileName(zone);
-	if (CMapInfoMgr::GetObj()->GetServerID(mapName) != GetLocalServerID())
+	const int serverID = CMapInfoMgr::GetObj()->GetServerID(mapName);
+	if (GetLocalServerID() != serverID)
 		return true;
 	NpcSvrNpcInfo info;
 	info.SetDefault();
@@ -288,15 +289,17 @@ bool CScriptEventHandler::FuncPutMob(const char* zone, int x, int y, int w, int 
 		info.dx = dx;
 		info.dy = dy;
 		CStaticNPCAID aid;
-		if (aid.m_aid == 0)
-			continue;
-		CNPC* npc = AddNpc(aid.m_aid, mapName, &info);
-		if (npc == NULL)
-			continue;
-		npc->m_TombInfo.bUse = tomb;
-		if (boss == true)
-			CCharacterMgr::GetObj()->RegisterBossInMap(npc);
-		aid.m_aid = 0;
+		if (aid.m_aid != 0)
+		{
+			CNPC* npc = AddNpc(aid.m_aid, mapName, &info);
+			if (npc != NULL)
+			{
+				npc->m_TombInfo.bUse = tomb;
+				if (boss == true)
+					CCharacterMgr::GetObj()->RegisterBossInMap(npc);
+				aid.m_aid = 0;
+			}
+		}
 	}
 	return true;
 }
@@ -671,7 +674,7 @@ bool CScriptEventHandler::FuncIsPremiumPcCafe(TokenData& ret)
 	CPC* pc = dynamic_cast<CPC*>(CCharacterMgr::GetObj()->FindCharacter(m_ownerID, 0));
 	if (pc == NULL)
 		return false;
-	ret.Set(pc->m_PersonalInfo.PremiumType);
+	ret = pc->m_PersonalInfo.PremiumType;
 	return true;
 }
 
@@ -704,10 +707,11 @@ bool CScriptEventHandler::FuncGetExdEquipIsSuccessRefinery(int equipType, bool a
 // FUNCTION: fn_17304
 bool CScriptEventHandler::FuncDownRefItem(int equipType, int amount)
 {
-	CCharacter* ch = CCharacterMgr::GetObj()->FindCharacter(m_ownerID, 0);
-	if (ch == NULL)
+	const int location = GetEquipLocation(equipType);
+	CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_ownerID, 0);
+	if (pc == NULL)
 		return false;
-	((CPC*)ch)->DownGradeOfItemRef(GetEquipLocation(equipType), amount);
+	pc->DownGradeOfItemRef(location, amount);
 	EventLog("FuncDownRefItem \n");
 	return true;
 }
@@ -789,7 +793,6 @@ bool CScriptEventHandler::FuncStriptPC2(int part)  // 0x6ba9b8: the shadow slots
 	pc->CheckWeaponState();
 	return true;
 }
-
 
 // base: FuncGetEquipName and FuncGetEquipItemIdx inline a copy of the equip-location switch whose
 // default (equipType 9 or out of range) is not 0 as in ::GetEquipLocation: there the uninitialised
@@ -1374,7 +1377,7 @@ bool CScriptEventHandler::FuncGetAgitEconomy(const char* mapName, TokenData& ret
 	CMapRes* map = InstanceCMapResMgr()->GetMapRes(mapName);
 	if (map != NULL && map->IsAgit() == true)
 	{
-	ret.Set(static_cast<CAgitMapRes*>(map)->GetEconomy());
+		ret = static_cast<CAgitMapRes*>(map)->GetEconomy();
 		return true;
 	}
 	return false;
@@ -1423,13 +1426,13 @@ bool CScriptEventHandler::FuncGetCategoryJob(int which, TokenData& ret)
 	switch (which)
 	{
 	case 1:
-		ret.Set(pc->GetCategoryFirstJob());
+		ret = pc->GetCategoryFirstJob();
 		break;
 	case 2:
-		ret.Set(CPC::GetCategorySecondJob(((CPC*)ch)->m_characterInfo.job));
+		ret = CPC::GetCategorySecondJob(pc->m_characterInfo.job);
 		break;
 	case 3:
-		ret.Set(pc->GetCategoryThirdJob());
+		ret = pc->GetCategoryThirdJob();
 		break;
 	}
 	return true;
@@ -1643,7 +1646,7 @@ bool CScriptEventHandler::FuncIsPcCafe(TokenData& ret)
 	CCharacter* ch = CCharacterMgr::GetObj()->FindCharacter(m_ownerID, 0);
 	if (ch == NULL)
 		return false;
-	ret.Set(((CPC*)ch)->m_PersonalInfo.isPCBang);
+	ret = ((CPC*)ch)->m_PersonalInfo.isPCBang;
 	EventLog("IsPcCafe  return %d\n", ret);
 	return true;
 }

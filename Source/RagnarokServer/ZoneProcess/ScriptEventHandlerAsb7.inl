@@ -236,8 +236,8 @@ bool CScriptEventHandler::FuncGetEquipTempValue(int in_Key, int in_ITID, TokenDa
 {
 	CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_ownerID, PC_TYPE);
 	if (pc != NULL)
-		out_ret = pc->m_pcItem.GetScriptValue(in_ITID, w_index,
-			((unsigned short)w_cardSlot << 16) | (unsigned short)in_Key);
+		out_ret.Set(pc->m_pcItem.GetScriptValue(in_ITID, w_index,
+			((unsigned short)w_cardSlot << 16) | (unsigned short)in_Key));
 	return true;
 }
 
