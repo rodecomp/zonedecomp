@@ -141,15 +141,13 @@ CNpcSvr::CNpcSvr()
 {
 }
 
+// OFFSET: 0x00736D66
+// FUNCTION: fn_20745
 CNpcSvr::~CNpcSvr()
 {
 	Clear();
 	m_eventMap.clear();
-	for (std::map<CNpcEvent*, bool>::iterator iter = m_pool.m_TMap.begin(); iter != m_pool.m_TMap.end(); ++iter)
-	{
-		delete iter->first;
-	}
-	m_pool.m_TMap.clear();
+	m_pool.Clear();
 }
 
 // OFFSET: 0x00736F78

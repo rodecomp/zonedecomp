@@ -50,6 +50,16 @@ public:
 			iter->second = false;
 	}
 
+	// OFFSET: 0x00738198
+	// FUNCTION: fn_20761
+	void Clear()
+	{
+		for (typename std::map<T*, bool>::iterator iter = m_TMap.begin(); iter != m_TMap.end(); ++iter)
+		{
+			delete iter->first;
+		}
+		m_TMap.clear();
+	}
 
 public:
 	std::map<T*, bool> m_TMap;

@@ -40,28 +40,30 @@ void CUserBlockMgr::AddR2(const CUserBlock::enumTYPE in_Type, const CUserBlock::
 	AddLog(cpUserBlock);
 }
 
+// OFFSET: 0x006BF98E
+// FUNCTION: fn_17599
 int CUserBlockMgr::SaveToDatabase(void*, CUserBlock* in_cpUserBlock)
 {
-	if (in_cpUserBlock != NULL)
+	if (in_cpUserBlock == NULL)
+		return TRUE;
+
+	NODBCSessionHandler Handler(DBNAME::global);
+	SQLINTEGER cbInt = 0;
+	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_LONG, SQL_INTEGER, 0, 0, &in_cpUserBlock->m_Type, 0, &cbInt);
+	Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_LONG, SQL_INTEGER, 0, 0, &in_cpUserBlock->m_AID, 0, &cbInt);
+	Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_LONG, SQL_INTEGER, 0, 0, &in_cpUserBlock->m_Reason, 0, &cbInt);
+	TIMESTAMP_STRUCT EndDate = CDateTime(in_cpUserBlock->m_EndDate);
+	SQLINTEGER cbDateTime = sizeof(TIMESTAMP_STRUCT);
+	Handler.BindParameter(4, SQL_PARAM_INPUT, SQL_C_TYPE_TIMESTAMP, SQL_TYPE_TIMESTAMP, 22, 0, &EndDate,
+		sizeof(TIMESTAMP_STRUCT), &cbDateTime);
+
+	SQLRETURN ret = Handler.ExecDirect("{ call usp_blockedUser_insert( ?, ?, ?, ? ) }");
+	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		NODBCSessionHandler Handler(DBNAME::global);
-		SQLINTEGER cbInt = 0;
-		Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_LONG, SQL_INTEGER, 0, 0, &in_cpUserBlock->m_Type, 0, &cbInt);
-		Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_LONG, SQL_INTEGER, 0, 0, &in_cpUserBlock->m_AID, 0, &cbInt);
-		Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_LONG, SQL_INTEGER, 0, 0, &in_cpUserBlock->m_Reason, 0, &cbInt);
-		TIMESTAMP_STRUCT EndDate = CDateTime(in_cpUserBlock->m_EndDate);
-		SQLINTEGER cbDateTime = sizeof(TIMESTAMP_STRUCT);
-		Handler.BindParameter(4, SQL_PARAM_INPUT, SQL_C_TYPE_TIMESTAMP, SQL_TYPE_TIMESTAMP, 22, 0, &EndDate,
-			sizeof(TIMESTAMP_STRUCT), &cbDateTime);
-
-		SQLRETURN ret = Handler.ExecDirect("{ call usp_blockedUser_insert( ?, ?, ?, ? ) }");
-		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
-		{
-			Handler.OutputErrorString("CUserBlockMgr.cpp", 80, NULL);
-			Handler.Disconnect();
-		}
-
-		delete in_cpUserBlock;
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cuserblockmgr.cpp", 80, NULL);
+		Handler.Disconnect();
 	}
+
+	delete in_cpUserBlock;
 	return TRUE;
 }
