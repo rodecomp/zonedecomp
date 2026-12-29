@@ -191,9 +191,10 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::DeleteExpiredRodex(NODBCCtrl& in_O
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadAchievement(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
-	m_AchievementData.m_List.clear();  // 0x6d97d7
+	m_AchievementData.Init();
 	m_FriendCount = 0;
 	SQLINTEGER cbInt = 0;
+	SQLINTEGER cbTime = SQL_NTS;
 	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&m_GID, 0, &cbInt);
 	SQLRETURN ret = Handler.ExecDirect(" { call usp_get_achievement( ? ) } ");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
@@ -204,20 +205,18 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadAchievement(NODBCCtrl& in_ODBC
 	tagAchievement Data;
 	memset(&Data, 0, sizeof(Data));
 	TIMESTAMP_STRUCT Time;
-	SQLINTEGER cbTime = 0;
-	SQLUSMALLINT Column = 1;
+	int Column = 1;
 	Handler.BindCol(Column++, SQL_C_SLONG, &Data.ID, 0, &cbInt);
 	for (int i = 0; i < 10; ++i)
 		Handler.BindCol(Column++, SQL_C_SLONG, &Data.Count[i], 0, &cbInt);
 	Handler.BindCol(Column++, SQL_C_BIT, &Data.bComplete, 0, &cbInt);
 	Handler.BindCol(Column++, SQL_C_BIT, &Data.bReward, 0, &cbInt);
 	Handler.BindCol(Column++, SQL_C_TYPE_TIMESTAMP, &Time, 8, &cbTime);
-	while ((ret = Handler.Fetch()) != SQL_NO_DATA)
+	while (SQL_NO_DATA != (ret = Handler.Fetch()))
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 			return RETURN_ERROR;
-		struct tm When;
-		memset(&When, 0, sizeof(When));
+		struct tm When = { 0 };
 		When.tm_year = Time.year - 1900;
 		When.tm_mon = Time.month - 1;
 		When.tm_mday = Time.day;
