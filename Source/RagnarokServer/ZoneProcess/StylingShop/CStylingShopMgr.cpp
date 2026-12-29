@@ -1,13 +1,13 @@
 // CStylingShopMgr (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "CStylingShopMgr.h"
 
-#include "../ItemLog.h"
-#include "../Rodex/CRodexMgr.h"
-#include "../ZoneProcessStuff.h"
-#include "../../shared/NCriticalErrorLog.h"
-#include "../../../common/luautility/NLuaState.h"
-#include "../../shared/ThreadText.h"
+#include "ItemLog.h"
+#include "Rodex/CRodexMgr.h"
+#include "ZoneProcessStuff.h"
+#include "NCriticalErrorLog.h"
+#include "NLuaMonsterAIMgr.h"
+#include "ThreadText.h"
 #include <new>
 #include <stdio.h>
 #include <algorithm>
@@ -76,9 +76,15 @@ static int LuaGlueFunc_InsertStylingShopLGU(lua_State* L)  // 0x7216c3
 			LUA_RESULT(L, false, ThreadText("[InsertStylingShopLGU] Material Type is Wring. StypeType[%d], ShopID[%d]", styleType, shopID));
 		const std::pair<bool, std::string> result = CStylingShopMgr::GetObj()->InsertStylingShop(styleType, shopID, value,
 			materialType, material);
-		LUA_RESULT(L, result.first, result.second.c_str());
+		lua_pushboolean(L, result.first);
+		lua_pushstring(L, result.second.c_str());
 	}
-	LUA_RESULT(L, false, ThreadText("[InsertStylingShopLGU] Style Type is Wring. StypeType[%d], ShopID[%d]", styleType, shopID));
+	else
+	{
+		lua_pushboolean(L, false);
+		lua_pushstring(L, ThreadText("[InsertStylingShopLGU] Style Type is Wring. StypeType[%d], ShopID[%d]", styleType, shopID));
+	}
+	return 2;
 }
 
 // OFFSET: 0x00721100
@@ -128,6 +134,8 @@ bool CStylingShopMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x007211C3
+// FUNCTION: fn_20098
 void CStylingShopMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -156,7 +164,12 @@ bool CStylingShopMgr::LoadLuaFile()
 	luaL_openlibs(L);
 	lua_register(L, "InsertStylingShopLGU", LuaGlueFunc_InsertStylingShopLGU);
 
-	if (luaL_loadfile(L, "StylingShopInfo.lua") != 0 || lua_pcall(L, 0, 0, 0) != 0)
+	if (luaL_loadfile(L, "StylingShopInfo.lua") != 0)
+	{
+		MessageBoxA(NULL, lua_tostring(L, -1), "CStylingShopMgr", MB_OK);
+		return false;
+	}
+	if (lua_pcall(L, 0, 0, 0) != 0)
 	{
 		MessageBoxA(NULL, lua_tostring(L, -1), "CStylingShopMgr", MB_OK);
 		return false;
@@ -174,8 +187,7 @@ bool CStylingShopMgr::LoadLuaFile()
 	}
 	if (!lua_toboolean(L, -2))
 	{
-		const std::string msg = std::string("error : ") + lua_tostring(L, -1);
-		MessageBoxA(NULL, msg.c_str(), "CStylingShopMgr", MB_OK);
+		MessageBoxA(NULL, ThreadText("error : %s", lua_tostring(L, -1)), "CStylingShopMgr", MB_OK);
 		return false;
 	}
 	return true;
@@ -186,15 +198,12 @@ bool CStylingShopMgr::LoadLuaFile()
 std::pair<bool, std::string> CStylingShopMgr::InsertStylingShop(int in_StyleType, int in_ShopID, short in_Value,
 	int in_MaterialType, int in_Material)
 {
-	const int key = (in_StyleType << 8) + in_ShopID;
+	int key = (in_StyleType << 8) + in_ShopID;
 	if (m_Info.find(key) != m_Info.end())
-	{
-		char msg[96];
-		sprintf_s(msg, sizeof(msg), "[InsertStylingShop] duplicate StyleType[%d], ShopID[%d]", in_StyleType, in_ShopID);
-		return std::make_pair(false, std::string(msg));
-	}
-	m_Info.insert(std::make_pair(key, lcStylingInfo(in_StyleType, in_MaterialType, in_Material, in_Value)));
-	return std::make_pair(true, std::string("good"));
+		return std::make_pair(false, ThreadText("[InsertStylingShop] duplicate StyleType[%d], ShopID[%d]", in_StyleType, in_ShopID));
+	lcStylingInfo info(in_StyleType, in_MaterialType, in_Material, in_Value);
+	m_Info.insert(std::make_pair(key, info));
+	return std::make_pair(true, "good");
 }
 
 // OFFSET: 0x007211DB

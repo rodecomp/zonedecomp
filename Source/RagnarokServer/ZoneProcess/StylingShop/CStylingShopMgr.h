@@ -3,7 +3,7 @@
 // InsertStylingShop are Gravity's (RTTI, strings); the others are ours.
 // Packets 0xa46 and 0xafc call it (PCPacketHandlerMiscAsb7.inc).
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <map>
 #include <string>
@@ -41,6 +41,8 @@ public:
 			: m_StyleType(in_StyleType), m_MaterialType(in_MaterialType), m_Material(in_Material), m_Value(in_Value)
 		{
 		}
+		// OFFSET: 0x00720C0D
+		// FUNCTION: fn_20090
 		virtual ~lcStylingInfo() {}
 		bool IsAffordable(CPC* in_pPC, int& io_Zeny) const;  // 0x721100
 	};
@@ -57,6 +59,8 @@ public:
 
 private:
 	CStylingShopMgr();  // 0x720a40
+	// OFFSET: 0x00720BC1
+	// FUNCTION: fn_20089
 	virtual ~CStylingShopMgr() {}
 	bool Init();  // 0x72129f
 	bool LoadLuaFile();  // 0x721397
