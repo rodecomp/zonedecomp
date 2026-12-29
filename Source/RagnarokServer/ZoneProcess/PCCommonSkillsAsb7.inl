@@ -135,7 +135,8 @@ CActor::SKILL_RETURN CPCFriendClass::WE_CALLALLFAMILY(CPC* in_cpPC, const MSG_TY
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
-// 0x4a40a1: raises a dead one of the family
+// OFFSET: 0x004A40A1
+// FUNCTION: fn_04455
 CActor::SKILL_RETURN CPCFriendClass::WE_ONEFOREVER(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static const SK_WE_ONEFOREVER* cpSK_WE_ONEFOREVER = static_cast<const SK_WE_ONEFOREVER*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WE_ONEFOREVER));

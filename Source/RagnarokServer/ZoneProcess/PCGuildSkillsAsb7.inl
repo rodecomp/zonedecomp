@@ -10,7 +10,6 @@ namespace
 {
 const int GUILD_FLAG_JOB = 20269;
 
-// 0x4a367d: the member goes to the guild's flag
 CActor::SKILL_RETURN GD_CHARGESHOUT_BEATING(CPC* pc, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	if (pc->m_mapRes == NULL || !pc->m_mapRes->IsAgit())
@@ -28,11 +27,15 @@ CActor::SKILL_RETURN GD_CHARGESHOUT_BEATING(CPC* pc, const MSG_TYPE_SKILLDATA& i
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
-// 0x4a373b: a flag where the player stands, for five minutes; the skill takes away the one that stands already
+// OFFSET: 0x004A373B
+// FUNCTION: fn_04446
 CActor::SKILL_RETURN GD_CHARGESHOUT_FLAG(CPC* pc, const MSG_TYPE_SKILLDATA& in_Data)
 {
+	// GLOBAL: gl_03870
 	static SK_GD_CHARGESHOUT_FLAG* cpSK_GD_CHARGESHOUT_FLAG = static_cast<SK_GD_CHARGESHOUT_FLAG*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GD_CHARGESHOUT_FLAG));
-	if (pc->m_mapRes == NULL || !pc->m_mapRes->IsAgit())
+	if (pc->m_mapRes == NULL)
+		return CActor::SKILL_RETURN_FAIL;
+	if (!pc->m_mapRes->IsAgit())
 		return CActor::SKILL_RETURN_FAIL;
 	CAgitMapRes* agit = static_cast<CAgitMapRes*>(pc->m_mapRes);
 	const CAgitMapRes::GUILD_FLAG old = agit->GetGuildFlag(pc->GetGDID());
@@ -49,12 +52,8 @@ CActor::SKILL_RETURN GD_CHARGESHOUT_FLAG(CPC* pc, const MSG_TYPE_SKILLDATA& in_D
 	if (type == -1)
 		return CActor::SKILL_RETURN_FAIL;
 	PACKET_NZ_NEWNPC packet = {0};
-	int x = 0;
-	int y = 0;
-	pc->GetParameterValue(VAR_CURXPOS, x);
-	pc->GetParameterValue(VAR_CURYPOS, y);
-	packet.xPos = (short)x;
-	packet.yPos = (short)y;
+	packet.xPos = (short)pc->GetParameterValue64(VAR_CURXPOS);
+	packet.yPos = (short)pc->GetParameterValue64(VAR_CURYPOS);
 	packet.spriteType = GUILD_FLAG_JOB;
 	packet.RegenMinTime = 1;
 	packet.RegenMaxTime = 1;
@@ -63,18 +62,14 @@ CActor::SKILL_RETURN GD_CHARGESHOUT_FLAG(CPC* pc, const MSG_TYPE_SKILLDATA& in_D
 	packet.ySize = 1;
 	packet.force = true;
 	strncpy_s(packet.mapName, 16, pc->m_mapRes->GetName(), _TRUNCATE);
-	const char* guildName = pc->GetGuildName();
-	strncpy_s(packet.NPCName, 24, guildName != NULL ? guildName : "unknown", _TRUNCATE);
+	strncpy_s(packet.NPCName, 24, pc->GetGuildName() != NULL ? pc->GetGuildName() : "unknown", _TRUNCATE);
 	CNPC* npc = CCharacterMgr::GetObj()->AddNPC(&packet, GUILD_FLAG_JOB, 0);
 	if (npc == NULL)
 		return CActor::SKILL_RETURN_FAIL;
 	npc->SetMyCreatorPCAID(0, 300000);
 	npc->UpdateParameterValue(VAR_GDID, pc->GetGDID());
-	int GDID = 0;
-	npc->GetParameterValue(VAR_GDID, GDID);
-	npc->GetParameterValue(VAR_CURXPOS, x);
-	npc->GetParameterValue(VAR_CURYPOS, y);
-	agit->AddGuildFlag(GDID, npc->GetAccountID(), x, y);
+	agit->AddGuildFlag((int)npc->GetParameterValue64(VAR_GDID), npc->GetAccountID(),
+		(int)npc->GetParameterValue64(VAR_CURXPOS), (int)npc->GetParameterValue64(VAR_CURYPOS));
 	pc->NotifyUseSkill(SKID_GD_CHARGESHOUT_FLAG, pc->GetAccountID(), pc->GetAccountID(), in_Data.skLevel, true);
 	pc->BeginSkillPostDelay(SKID_GD_CHARGESHOUT_FLAG, in_Data.skLevel);
 	return CActor::SKILL_RETURN_SUCCESS;
@@ -94,19 +89,17 @@ struct GD_EMERGENCY_MOVE_Operation : public SkillStuff::OperationCharacter_BT
 	}
 };
 
-// 0x4a39a9: the guild and its allies around the player walk faster
+// OFFSET: 0x004A39A9
+// FUNCTION: fn_04447
 CActor::SKILL_RETURN GD_EMERGENCY_MOVE(CPC* pc, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	if (pc->m_mapRes == NULL)
 		return CActor::SKILL_RETURN_FAIL;
+	// GLOBAL: gl_03871
 	static SK_GD_EMERGENCY_MOVE* cpSK_GD_EMERGENCY_MOVE = (SK_GD_EMERGENCY_MOVE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GD_EMERGENCY_MOVE);
-	int x = 0;
-	int y = 0;
-	pc->GetParameterValue(VAR_CURXPOS, x);
-	pc->GetParameterValue(VAR_CURYPOS, y);
 	GD_EMERGENCY_MOVE_Operation operation(pc);
-	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(pc->m_mapRes, x, y, cpSK_GD_EMERGENCY_MOVE->GetRange(in_Data.skLevel)),
-		operation);
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(pc->m_mapRes, (int)pc->GetParameterValue64(VAR_CURXPOS),
+		(int)pc->GetParameterValue64(VAR_CURYPOS), cpSK_GD_EMERGENCY_MOVE->GetRange(in_Data.skLevel)), operation);
 	const int lifeTM = cpSK_GD_EMERGENCY_MOVE->GetLifeTM(in_Data.skLevel);
 	const int speed = cpSK_GD_EMERGENCY_MOVE->GetSpeed(in_Data.skLevel);
 	for (std::vector<CCharacter*>::const_iterator it = operation.m_List.begin(); it != operation.m_List.end(); ++it)
