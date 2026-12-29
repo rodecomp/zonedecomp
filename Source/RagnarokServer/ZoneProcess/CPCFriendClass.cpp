@@ -1,0 +1,139 @@
+// LTCG passes the player in eax to every function here.
+#include <stdlib.h>
+#include "PC.h"
+#include "CPCFriendClass.h"
+#include "MapRes.h"
+#include "NPC.h"
+#include "ZoneEnums.h"
+#include "CharacterMgr.h"
+#include "NPC.h"
+
+// OFFSET: 0x0047BB05
+// FUNCTION: fn_03642
+void CPCFriendClass::SPRecoveryProhibitionSet(CPC* in_cpPlayer)
+{
+	in_cpPlayer->m_SPAmount.RecoveryProhibitionSet();
+}
+
+// OFFSET: 0x0047BAF3
+// FUNCTION: fn_03641
+void CPCFriendClass::SPRecoveryProhibitionReset(CPC* in_cpPlayer)
+{
+	in_cpPlayer->m_SPAmount.RecoveryProhibitionReset();
+}
+
+// OFFSET: 0x0047B9DE
+// FUNCTION: fn_03637
+void CPCFriendClass::HPRecoveryProhibitionSet(CPC* in_cpPlayer)
+{
+	in_cpPlayer->m_HPAmount.RecoveryProhibitionSet();
+}
+
+// OFFSET: 0x0047B9CC
+// FUNCTION: fn_03636
+void CPCFriendClass::HPRecoveryProhibitionReset(CPC* in_cpPlayer)
+{
+	in_cpPlayer->m_HPAmount.RecoveryProhibitionReset();
+}
+
+// OFFSET: 0x0047BB17
+// FUNCTION: fn_03643
+void CPCFriendClass::SetPERSONAL_INFOMATION(CPC* in_cpPlayer, bool in_isPCBang, int in_PayType,
+	int in_ConnectionArea, int in_ConnectionState, int in_EventNum, unsigned long in_ConnectionTime,
+	short in_PremiumType, short in_PremiumType2, int in_MaxStoreCnt, int in_ExpFactor, int in_DeathFactor,
+	int in_DropFactor, const PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO& in_PCBang,
+	const PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO& in_Premium,
+	const PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO& in_Tplus)
+{
+	in_cpPlayer->m_PersonalInfo.isPCBang = in_isPCBang;
+	in_cpPlayer->m_PersonalInfo.PayType = in_PayType;
+	in_cpPlayer->m_PersonalInfo.ConnectionArea = in_ConnectionArea;
+	in_cpPlayer->m_PersonalInfo.ConnectionState = in_ConnectionState;
+	in_cpPlayer->m_PersonalInfo.EventNum = in_EventNum;
+	in_cpPlayer->m_PersonalInfo.ConnectionTime = in_ConnectionTime;
+	in_cpPlayer->m_PersonalInfo.PremiumType = in_PremiumType;
+	in_cpPlayer->m_PersonalInfo.PremiumType2 = in_PremiumType2;
+	in_cpPlayer->m_PersonalInfo.MaxStoreCnt = in_MaxStoreCnt;
+	// the servers send percent; CGVar::GetDenominatorData is 100000
+	in_cpPlayer->m_PersonalInfo.ExpFactor = in_ExpFactor * 1000;
+	in_cpPlayer->m_PersonalInfo.DeathFactor = in_DeathFactor * 1000;
+	in_cpPlayer->m_PersonalInfo.DropFactor = in_DropFactor * 1000;
+	in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nExp = in_PCBang.Exp * 1000;
+	in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nDeath = in_PCBang.Death * 1000;
+	in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nDrop = in_PCBang.Drop * 1000;
+	in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nExp = in_Premium.Exp * 1000;
+	in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nDeath = in_Premium.Death * 1000;
+	in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nDrop = in_Premium.Drop * 1000;
+	in_cpPlayer->m_PersonalInfo.m_Tplus.m_nExp = in_Tplus.Exp * 1000;
+	in_cpPlayer->m_PersonalInfo.m_Tplus.m_nDeath = in_Tplus.Death * 1000;
+	in_cpPlayer->m_PersonalInfo.m_Tplus.m_nDrop = in_Tplus.Drop * 1000;
+}
+
+// 0x48d3c5: a cell is within a distance of the area of one of the map's warps
+bool CPCFriendClass::IsWarpNPCAround(int in_xPos, int in_yPos, int in_Range, CMapRes* in_cpMapRes)
+{
+	const std::vector<CNPC*> warps = CCharacterMgr::GetObj()->GetWarpNpcList(in_cpMapRes);
+	for (std::vector<CNPC*>::const_iterator it = warps.begin(); it != warps.end(); ++it)
+	{
+		int x = 0;
+		int y = 0;
+		int xSize = 0;
+		int ySize = 0;
+		(*it)->GetParameterValue(VAR_CURXPOS, x);
+		(*it)->GetParameterValue(VAR_CURYPOS, y);
+		(*it)->GetParameterValue(VAR_NPCXSIZE, xSize);
+		(*it)->GetParameterValue(VAR_NPCYSIZE, ySize);
+		if (abs(x - in_xPos) <= in_Range + xSize && abs(y - in_yPos) <= in_Range + ySize)
+			return true;
+	}
+	return false;
+}
+
+// OFFSET: 0x0047B563
+// FUNCTION: fn_03630
+bool CPCFriendClass::CheckNPCAround(CPC* in_cpPlayer)
+{
+	if (in_cpPlayer == NULL)
+		return false;
+
+	CMapRes* mapRes = in_cpPlayer->GetMapRes();
+	if (mapRes == NULL)
+		return false;
+
+	int xPos = in_cpPlayer->m_pathInfo.m_moveInfo.xPos;
+	int yPos = in_cpPlayer->m_pathInfo.m_moveInfo.yPos;
+	NEIGHBORHOOD_SECTION result;
+	result.section[0] = NULL;
+	result.section[1] = NULL;
+	result.section[2] = NULL;
+	result.section[3] = NULL;
+	mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, 3, &result);
+
+	for (int i = 0; i < 4; ++i)
+	{
+		if (result.section[i] == NULL)
+			continue;
+
+		for (std::vector<CCharacter*>::iterator iter = result.section[i]->begin(); iter != result.section[i]->end(); ++iter)
+		{
+			CCharacter* ch = *iter;
+			if (ch == NULL)
+				continue;
+
+			if (!(ch->GetType() != NPC_EVT_TYPE && ch->GetType() != NPC_TYPE))
+			{
+				int x = 0;
+				int y = 0;
+				ch->GetParameterValue(VAR_CURXPOS, x);
+				ch->GetParameterValue(VAR_CURYPOS, y);
+				if (abs(xPos - x) <= 3 && abs(yPos - y) <= 3)
+			{
+				if (!static_cast<CNPC*>(ch)->m_isDynamic)  // 0x47b491: a called NPC does not count
+					return true;
+			}
+			}
+		}
+	}
+
+	return false;
+}

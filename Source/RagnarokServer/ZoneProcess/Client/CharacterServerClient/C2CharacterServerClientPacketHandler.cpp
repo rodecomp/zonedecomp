@@ -1,0 +1,242 @@
+// C2CharacterServerClientPacketHandler (Client\CharacterServerClient\C2CharacterServerClientPacketHandler.cpp, base
+// build PDB; line numbers from the base build's log calls).
+#include "../../../shared/AegisChanges.h"
+#include "../../../../common/packet.h"
+#include "stdafx.h"
+#include "C2CharacterServerClientPacketHandler.h"
+#include "../../PACKET_HZ_PERSONAL_INFORMATION_TW.h"
+#include "../../../../common/PacketLengthExMgr.h"
+#include "../../CharacterMgr.h"
+#include "../../CDumpAnalysisHelper.h"
+#include "../../CPCFriendClass.h"
+#include "../../PCStuff.h"
+#include "../../PC.h"
+#include "../../../NetLib/PacketQueue.h"
+#include "../../C2CharacterServerClient.h"
+#include "../../HSvrIOPacketHandlerPackets.h"
+#include "NCriticalErrorLog.h"
+#include <malloc.h>
+#include <mmsystem.h>
+
+// the last packet cut from the queue (the log of an unknown packet names it); LTCG put them in CIL, next to the
+// C2 clients' m_cpSelf, and this unit is their only user
+int oldHeader;
+int oldLen;
+
+// OFFSET: 0x0074A2A0
+// FUNCTION: fn_21428
+C2CharacterServerClientPacketHandler::C2CharacterServerClientPacketHandler()
+{
+	m_dwLastRecvPacketTM = timeGetTime();
+}
+
+// OFFSET: 0x0074A2D5
+// FUNCTION: fn_21429
+C2CharacterServerClientPacketHandler::~C2CharacterServerClientPacketHandler()
+{
+}
+
+// OFFSET: 0x0074A76D
+// FUNCTION: fn_21433
+int C2CharacterServerClientPacketHandler::OnProcess()
+{
+	int loopCnt = 0;
+	while (loopCnt < 700)
+	{
+		int queueSize = m_recvQueue->GetSize();
+		if (queueSize < 2)
+			return -1;
+
+		short header = 0;
+		m_recvQueue->PeekData(2, (char*)&header);
+		std::pair<CPacketLengthExMgr::enumFixedPacketRet, int> ret = g_packetLenMapEx.IsFixedPacket(header);
+		int length;
+		if (ret.first == CPacketLengthExMgr::FIXED)
+		{
+			length = (unsigned short)ret.second;
+		}
+		else if (ret.first == CPacketLengthExMgr::VARIABLE)
+		{
+			if (queueSize < 4)
+				return -1;
+			unsigned long fixedPart = 0;
+			m_recvQueue->PeekData(4, (char*)&fixedPart);
+			length = fixedPart >> 16;
+			if (length < ret.second)
+			{
+				NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+					184, "variable packet size minimum guarantee. header(%d) packetSize(%d) min(%d)", header, length,
+					ret.second);
+				C2CharacterServerClient::GetObj()->AddDisconnectReqCnt(
+					"Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp", 0xb9);
+				return 0;
+			}
+		}
+		else
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+				197, "unknown packet receive header(%d) oldHeader(%d) oldLen(%d)", header, oldHeader, oldLen);
+			return 0;
+		}
+
+		if ((unsigned short)length == 0 || (unsigned short)length >= 0x800)
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+				0xcc, "OnProcess PacketSize error %d", (unsigned short)length);
+			C2CharacterServerClient::GetObj()->AddDisconnectReqCnt(
+				"Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp", 0xcd);
+			return 0;
+		}
+		unsigned short packetSize = (unsigned short)length;
+		if (queueSize < packetSize)
+			return -1;
+
+		if (m_recvQueue->GetSize() >= packetSize)
+		{
+			oldHeader = header;
+			oldLen = packetSize;
+			int result = this->DispatchPacket(header, packetSize);
+			if (result != -1)
+			{
+				NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+					220, "InterServer DispatchPacket error- %d  Header:%d FreeSize=%d QueueSize:%d", packetSize, header,
+					m_recvQueue->GetFreeSize(), m_recvQueue->GetSize());
+				return result;
+			}
+		}
+
+		m_dwLastRecvPacketTM = timeGetTime();
+		++loopCnt;
+	}
+	return -1;
+}
+
+void C2CharacterServerClientPacketHandler::OnHZ_PERSONAL_INFORMATION_TW(const PACKET_HZ_PERSONAL_INFORMATION_TW* in_pPacket)
+{
+	CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(in_pPacket->AID, 0);
+	if (pc == NULL)
+		return;
+
+	pc->m_bWorldEntrance = (in_pPacket->flag & 1) != 0;
+
+	PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO PCBang = { PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO::DETAIL_PC_EXP_INFO, 0 };
+	PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO Premium = { PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO::DETAIL_PRM_EXP_INFO, 0 };
+	PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO Tplus = { PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO::DETAIL_TPLUS, 0 };
+
+	const unsigned char* entries = reinterpret_cast<const unsigned char*>(in_pPacket) + sizeof(PACKET_HZ_PERSONAL_INFORMATION_TW);
+	int count = (in_pPacket->PacketLength - sizeof(PACKET_HZ_PERSONAL_INFORMATION_TW)) / sizeof(PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO);
+	for (int i = 1; i <= count; ++i)
+	{
+		const PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO* entry = reinterpret_cast<const PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO*>(entries);
+		switch (entry->InfoType)
+		{
+		case PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO::DETAIL_PC_EXP_INFO:
+			PCBang = *entry;
+			break;
+		case PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO::DETAIL_PRM_EXP_INFO:
+			Premium = *entry;
+			break;
+		default:
+			NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+				710, "unknown type : %d", entry->InfoType);
+			return;
+		}
+		entries += sizeof(PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO);
+	}
+
+	CPCFriendClass::SetPERSONAL_INFOMATION(pc, false, 0, 0, 0, 0, 0, 0, 0, in_pPacket->MaxStoreCnt, in_pPacket->Exp,
+		in_pPacket->Death, in_pPacket->Drop, PCBang, Premium, Tplus);
+	if (in_pPacket->flag & 2)
+		PERSONAL_INFO::SendPacket_PACKET_ZC_PERSONAL_INFOMATION(pc);
+}
+
+// OFFSET: 0x0074A339
+// FUNCTION: fn_21431
+int C2CharacterServerClientPacketHandler::DispatchPacket(short in_Header, int in_Length)
+{
+	CDumpAnalysisHelper::GetObj()->SetCharacterServerPacket(in_Header, in_Length);
+	switch (in_Header)
+	{
+	case HEADER_HZ_PING_LIVE:
+	{
+		PACKET_HZ_PING_LIVE packet = { 0 };
+		m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+		return -1;
+	}
+	case HEADER_HZ_LOGON_KOR:
+	{
+		char data[20];
+		m_recvQueue->GetData(20, data);
+		return -1;
+	}
+	case HEADER_HZ_PERSONAL_INFORMATION_PHL:
+	{
+		std::vector<char> data(in_Length, 0);
+		m_recvQueue->GetData(in_Length, &data[0]);
+		return -1;
+	}
+	case HEADER_HZ_PERSONAL_INFORMATION_THAI:
+	{
+		std::vector<char> data(in_Length, 0);
+		m_recvQueue->GetData(in_Length, &data[0]);
+		return -1;
+	}
+	case HEADER_HZ_PERSONAL_INFORMATION_TW:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			this->OnHZ_PERSONAL_INFORMATION_TW(reinterpret_cast<const PACKET_HZ_PERSONAL_INFORMATION_TW*>(buffer));
+			_freea(buffer);
+		}
+		return -1;
+	}
+	// ASB6 reads these and does nothing with them
+	case 0x2ac3:
+	case 0x2ad7:
+	case 0x2ad8:
+	case 0x2ee9:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		return -1;
+	}
+	case 0x2adb:
+	case 0x2adf:
+	case 0x2ae1:
+	case 0x2ae3:
+	case 0x2ae5:
+	case 0x2ae8:
+	case 0x2ae9:
+	case 0x2aea:
+	case 0x2aeb:
+	case 0x2aed:
+	case 0x2aee:
+	case 0x2f20:
+	case 0x2f36:
+	{
+		std::vector<char> data(in_Length, 0);
+		m_recvQueue->GetData(in_Length, &data[0]);
+		return -1;
+	}
+	case 0x2ac4:
+	{
+		char data[44];
+		m_recvQueue->GetData(sizeof(data), data);
+		return -1;
+	}
+	case 0x2ad5:
+	{
+		struct { short PacketType; char data[41]; } packet = { 0 };
+		m_recvQueue->GetData(in_Length, (char*)&packet);
+		return -1;
+	}
+	default:
+		return CHSvrIOPacketHandler::DispatchPacket(in_Header, in_Length);
+	}
+}

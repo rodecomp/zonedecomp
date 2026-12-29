@@ -1,0 +1,15 @@
+{
+ "image": {
+  "id": "2020-03-23-ep171",
+  "sha256": "d09d735a423d9cda90a3cef882ba016d857102c682d4a4af88884da6f4b52fd3",
+  "bytes": 6098432,
+  "what": "ZoneProcess.exe, Release Overseas, EPISODE171, linked 2020-03-23: the linker's own output."
+ },
+ "sections": [
+  {
+   "name": ".rsrc",
+   "class": "resources",
+   "note": "built from resource files, not from this tree"
+  }
+ ]
+}

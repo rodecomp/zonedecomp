@@ -1,0 +1,47 @@
+// LTCG builds the constructor for its one object, g_PEventDB (ZoneProcess2nd.cpp), and the queries use it too:
+// every caller (CNpcEvent's FuncPEventGet, FuncPEventAdd and FuncPEventDel) passes g_PEventDB. GetPointEvent takes
+// Point in ebx. Local and parameter names from the base build's PDB.
+#include "PEventDB.h"
+#include "AegisBuilds.h"
+#include "AegisChanges.h"
+#include <new>
+
+CPEventDB* CPEventDB::m_cpSelf = NULL;
+
+CPEventDB::CPEventDB()
+{
+	m_bOK = true;
+}
+
+CPEventDB::~CPEventDB()
+{
+}
+
+bool CPEventDB::CreateInstance()
+{
+	if (m_cpSelf != NULL)
+		return false;
+
+	m_cpSelf = new (std::nothrow) CPEventDB();
+	if (m_cpSelf == NULL)
+		return false;
+
+	if (!m_cpSelf->m_bOK)
+	{
+		delete m_cpSelf;
+		m_cpSelf = NULL;
+		return false;
+	}
+	return true;
+}
+
+void CPEventDB::DestroyInstance()
+{
+	if (m_cpSelf != NULL)
+	{
+		delete m_cpSelf;
+		m_cpSelf = NULL;
+	}
+}
+
+#include "PEventDBAsb6.inl"

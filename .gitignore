@@ -1,0 +1,7 @@
+.td/
+bin
+build
+cache/
+logs/
+tmp/
+__pycache__/

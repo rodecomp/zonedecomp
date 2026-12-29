@@ -1,0 +1,45 @@
+// What the CPCSkill unit's parts include (PCSkill.cpp includes the .inc parts after this).
+#pragma once
+#include "stdafx.h"
+#include <winsock2.h>
+#include <mmsystem.h>
+#include "PC.h"
+#include "PCSkill.h"
+#include "PCProperty.h"
+#include "PCSkillDB.h"
+#include "Character.h"
+#include "CharacterMgr.h"
+#include "MapRes.h"
+#include "MapResMgr.h"
+#include "NPC.h"
+#include "Item.h"
+#include "Skill.h"
+#include "SkillTypeInfo.h"
+#include "SkillTypeInfoMgr.h"
+#include "SkillLog.h"
+#include "ZGuildInfo.h"
+#include "ZGuildMgr.h"
+#include "ZoneEnums.h"
+#include "ZoneProcessStuff.h"
+#include "../../common/packet.h"
+#include "../shared/NCriticalErrorLog.h"
+#include "AsyncDBWork/NAsyncDBMgr.h"
+#include "AsyncDBWork/SaveAllADBWork.h"
+#include "AsyncDBWork/LogonPermitADBWork.h"
+#include "AsyncDBWork/Skill3rdUpdateADBWork.h"
+#include "PCItemInventoryMgr.h"
+#include "EStateTypeInfoMgr.h"
+#include "EStateTypeInfo.h"
+#include "EFFECTIVE_INFO.h"
+#include "PCStuff.h"
+#include "ITP.h"
+#include "Skills/SK_NC_MADOLICENCE.h"
+#include "Skills/SK_NC_RESEARCHFE.h"
+#include "Skills/SK_NC_TRAININGAXE.h"
+#include "Skills/SK_AB_EUCHARISTICA.h"
+#include <map>
+#include <vector>
+#include <list>
+#include <deque>
+
+extern CSkillLog g_skillLog;

@@ -1,0 +1,49 @@
+{
+ "name": "zonedecomp",
+ "mcpName": "zonedecomp",
+ "toolchainEnvPrefix": "ZONEDECOMP",
+ "sourceDirs": [
+  "Source",
+  "ThirdParty"
+ ],
+ "includeDirs": [],
+ "headerGlobs": [
+  "Source/**/*.h",
+  "Source/**/*.hpp",
+  "Source/**/*.inl"
+ ],
+ "toolchain": "zone-vc1416",
+ "globalRules": true,
+ "offsetAnnotations": true,
+ "allowedPragmas": [
+  "once",
+  "pack",
+  "warning",
+  "intrinsic",
+  "function",
+  "inline_depth",
+  "inline_recursion",
+  "optimize",
+  "push_macro",
+  "pop_macro",
+  "auto_inline",
+  "check_stack",
+  "pointers_to_members",
+  "vtordisp",
+  "init_seg",
+  "message"
+ ],
+ "matchPolicy": {
+  "reviewAt": "match_unresolved",
+  "maxCleanupCycles": 5,
+  "approvals": 1,
+  "approvalsWithHeaderChanges": 2
+ },
+ "lintLimits": {
+  "maxInitializerNumbers": 65536,
+  "maxFiles": 2048
+ },
+ "compileCommands": "data/compile.json",
+ "targetManifest": "data/target.json",
+ "unitPrelude": "Source/Linkage"
+}

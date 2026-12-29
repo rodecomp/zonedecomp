@@ -1,0 +1,1124 @@
+// PCSplashAttack.obj: CPC's splash attacks (the skill damage to every target in an area, the push splash, the collide
+// splash) and their helpers (base build PDB). The logic is read from the base build's object; the compiler picks the
+// registers.
+#include "AegisChanges.h"
+#include "GameNames.h"
+#include "PC.h"
+#include "ActorFormula_CommonSupport.h"
+#include "NPC.h"
+#include "CharacterMgr.h"
+#include "CharSkill.h"
+#include "MapRes.h"
+#include "SectionMgr.h"
+#include "MSGpar.h"
+#include "PosInfo.h"
+#include "CollideInfo.h"
+#include "SKILLATTACK_MSG.h"
+#include "MSG_TYPE.h"
+#include "ZoneEnums.h"
+#include "ZoneProcessStuff.h"
+#include "Character.h"
+#include "SkillTypeInfoMgr.h"
+#include "Skills/SK_LG_OVERBRAND_BRANDISH.h"
+#include "Skills/SK_NC_FLAMELAUNCHER.h"
+#include "Skills/SK_NC_COLDSLOWER.h"
+#include "Skills/SK_RK_WINDCUTTER.h"
+#include <math.h>
+#include "../../common/packet.h"
+#include "NpcPet.h"
+#include "Skill.h"
+#include "PCBattle.h"
+#include "PCSkill.h"
+#include "PCPacketHandlerPackets.h"
+#include "Skills/SK_RA_FIRINGTRAP.h"
+#include "Skills/SK_RA_ICEBOUNDTRAP.h"
+#include "Skills/SK_SR_EARTHSHAKER.h"
+#include "Skills/SK_LG_EARTHDRIVE.h"
+#include "Skills/SK_LG_RAYOFGENESIS.h"
+#include "Skills/SK_LG_TRAMPLE.h"
+#include "Skills/SK_WL_JACKFROST.h"
+#include "Skills/SK_WL_FROSTMISTY.h"
+#include "CBigMonster.h"
+#include "PCFormula_CommonSupport.h"
+#define g_characterMgr (*CCharacterMgr::GetObj())
+#include <windows.h>
+#include <mmsystem.h>
+#include <algorithm>
+#include <list>
+#include <map>
+#include <vector>
+#include <stdlib.h>
+#include <string.h>
+
+// Skill-info pointers this unit defines and assigns (globals in the base build).
+SK_LG_OVERBRAND_BRANDISH* cpSK_LG_OVERBRAND_BRANDISH;
+
+extern int g_backpedalTable[][2];
+
+namespace SkillStuff
+{
+const std::vector<CCharacter*> GetNeighborCharacterList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
+}  // namespace SkillStuff
+
+namespace
+{
+// The cursed circle's target states (the monster types it may hit)
+__declspec(noinline) bool IsTargetSR_CURSEDCIRCLE(int in_Type)
+{
+	switch (in_Type)
+	{
+	case 0:
+	case 5:
+	case 7:
+	case 8:
+	case 9:
+	case 10:
+	case 13:
+		return true;
+	}
+	return false;
+}
+
+// Overbrand's brandish hits a player only while it has no cart-bound state and skips a homunculus-like type's guard
+bool CheckLG_OVERBRAND_BRANDISH(int in_SKID, CCharacter* const in_cpTarget)
+{
+	if (in_SKID != SKID_LG_OVERBRAND_BRANDISH)
+		return true;
+	if (in_cpTarget->GetType() == PC_TYPE)
+	{
+		if (((CPC*)in_cpTarget)->m_pcBattle.m_optionInfo.neverKnockBack > 0)
+			return false;
+	}
+	else if (in_cpTarget->GetType() == NPC_MOB_TYPE && ((CNPC*)in_cpTarget)->m_characterInfo._class == 1)
+		return false;
+	return true;
+}
+
+// A character in a splash area and the index of its cell
+class lcMySplashCH
+{
+public:
+	lcMySplashCH(CCharacter* in_ch, int in_idx) : m_ch(in_ch), m_idx(in_idx) {}
+	virtual ~lcMySplashCH() {}
+	CCharacter* m_ch;
+	int m_idx;
+};
+
+// A cell of a splash area and its index
+class lcMySplashCell
+{
+public:
+	bool operator==(const lcMySplashCell& in_other) const { return m_x == in_other.m_x && m_y == in_other.m_y; }
+	lcMySplashCell(int in_x, int in_y, int in_idx) : m_x(in_x), m_y(in_y), m_idx(in_idx) {}
+	virtual ~lcMySplashCell() {}
+	int m_x;
+	int m_y;
+	int m_idx;
+};
+
+std::vector<lcMySplashCH> GetSplashAttackCHList(CPC* in_cpPC, int in_Kind, PosInfo in_From, PosInfo in_To, int in_Dist,
+	int in_Range)
+{
+	CMapRes* mapRes = in_cpPC->m_mapRes;
+	std::vector<lcMySplashCH> result;
+	std::vector<lcMySplashCell> cells;
+	{
+		std::vector<CSplashCellPosInfo> raw = GetCharSkill()->GetSplashCells(in_Kind, in_From, in_To, in_Dist, in_Range);
+		int idx = 0;
+		for (std::vector<CSplashCellPosInfo>::iterator it = raw.begin(); it != raw.end(); ++it, ++idx)
+		{
+			if (it->m_bCheck == false || mapRes->IsMovableCell(it->m_x, it->m_y))
+				cells.push_back(lcMySplashCell(it->m_x, it->m_y, idx));
+		}
+	}
+	const std::vector<CCharacter*> list = SkillStuff::GetNeighborCharacterList(mapRes, in_From.x, in_From.y, in_Range);
+	for (std::vector<CCharacter*>::const_iterator it = list.begin(); it != list.end(); ++it)
+	{
+		CCharacter* ch = *it;
+		if (ch == (CCharacter*)in_cpPC)
+			continue;
+		if (!ch->IsTarget((CCharacter*)in_cpPC, 0))
+			continue;
+		int x = 0;
+		int y = 0;
+		ch->GetParameterValue(VAR_CURXPOS, x);
+		ch->GetParameterValue(VAR_CURYPOS, y);
+		std::vector<lcMySplashCell>::iterator cell = std::find(cells.begin(), cells.end(), lcMySplashCell(x, y, 0));
+		if (cell != cells.end())
+			result.push_back(lcMySplashCH(ch, cell->m_idx));
+	}
+	return result;
+}
+}
+  // namespace
+
+// The percent of a skill's damage to every other player near a cell (the implicit splash)
+
+void CPC::SplashImplicitAttack(int in_Percent, short in_x, short in_y, int in_Range, unsigned long in_ExcludeAID, bool in_IsHeal)
+{
+	if (m_mapRes == NULL)
+		return;
+	NEIGHBORHOOD_SECTION sections;
+	sections.section[0] = NULL;
+	sections.section[1] = NULL;
+	sections.section[2] = NULL;
+	sections.section[3] = NULL;
+	m_mapRes->m_sectionMgr.GetNeighborhoodSections(in_x, in_y, in_Range, &sections);
+	std::vector<CCharacter*> list;
+	for (int i = 0; i < 4; ++i)
+	{
+		if (sections.section[i] == NULL)
+			continue;
+		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		{
+			CCharacter* ch = *it;
+			if (ch == NULL)
+				continue;
+			if (ch->GetAccountID() == this->GetAccountID())
+				continue;
+			if (ch->GetType() != PC_TYPE)
+				continue;
+			if (ch->GetAccountID() == in_ExcludeAID)
+				continue;
+			if (!this->IsTarget(this, 0))
+				continue;
+			int px = 0;
+			int py = 0;
+			ch->GetParameterValue(VAR_CURXPOS, px);
+			ch->GetParameterValue(VAR_CURYPOS, py);
+			if (abs(in_x - px) > in_Range || abs(in_y - py) > in_Range)
+				continue;
+			list.push_back(ch);
+		}
+	}
+	for (std::vector<CCharacter*>::iterator it = list.begin(); it != list.end(); ++it)
+	{
+		CCharacter* ch = *it;
+		if (ch == NULL)
+			continue;
+		unsigned long aid = ch->GetAccountID();
+		unsigned char msg[0x22];
+		memset(msg + 2, 0, sizeof(msg) - 2);
+		*(short*)(msg + 0) = 0x8c8;
+		*(int*)(msg + 2) = m_characterInfo.accountID;
+		*(int*)(msg + 6) = (int)aid;
+		*(int*)(msg + 0xe) = this->GetAttackMotionTime();
+		int v0 = 0;
+		ch->GetParameterValue(VAR_ATTACKEDMT, v0);
+		*(int*)(msg + 0x12) = v0;
+		if (in_IsHeal)
+			msg[0x1a] = 1;
+		msg[0x1d] = 0;
+		COMMAND_QUEUE cmd;
+		int v = 0;
+		ch->GetParameterValue(in_IsHeal ? 8 : 6, v);
+		int damage = (int)(float)((double)(v * in_Percent) / 100.0);
+		if (!in_IsHeal)
+		{
+			// 0x5283c4: status 791 limits the part of the maximum HP that is taken
+			const int limit = ch->GetEffective(EFST_ALL_LIGHTGUARD, 0);
+			if (limit > 0)
+			{
+				double most = (double)(limit * v) / 100.0;
+				if (most <= 1.0)
+					most = 1.0;
+				if ((int)most < damage)
+					damage = (int)most;
+			}
+		}
+		*(int*)(msg + 0x16) = damage;
+		cmd.commandID = in_IsHeal ? IMPLICIT_ATTACKED_SP_IN : IMPLICIT_ATTACKED_HP_IN;
+		// The base calls GetAttackMotionTime once and reuses the packet field.
+		cmd.executionTime = timeGetTime() + *(int*)(msg + 0xe) + 10;
+		cmd.sender = m_characterInfo.accountID;
+		cmd.par1 = damage;
+		cmd.par2 = (int)aid;
+		ch->InsertCommand(&cmd);
+		CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, 0x22, (int)msg, 0, MSGpar::CVar());
+	}
+}
+
+// The push splash: the damage to every target on the cells of an area and a push away from its center
+void CPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, int in_SKID, int in_SKLevel, int in_Range, int in_HitCount)
+{
+	if (m_mapRes == NULL)
+		return;
+	PosInfo pushed = { 0 };
+	PosInfo pos;
+	const int yPos = m_pathInfo.m_moveInfo.yPos;
+	const int xPos = m_pathInfo.m_moveInfo.xPos;
+	PosInfo src;
+	src.x = xPos;
+	src.y = yPos;
+	NEIGHBORHOOD_SECTION sections = { 0 };
+	m_mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, in_Range, &sections);
+	PosInfo cells[9];
+	memset(cells, 0, sizeof(cells));
+	GetSplashCells2(src, in_Dest, in_Range, cells);
+	std::vector<CCharacter*> targets;
+	for (int i = 0; i < 4; ++i)
+	{
+		std::vector<CCharacter*>* characters = sections.section[i];
+		if (characters == NULL)
+			continue;
+		for (std::vector<CCharacter*>::iterator iter = characters->begin(); iter != characters->end();)
+		{
+			CCharacter* target = *iter++;
+			if (target == NULL || target == this)
+				continue;
+			if (target->IsTarget(this, 2) == 0)
+				continue;
+			target->GetParameterValue(VAR_CURXPOS, pos.x);
+			target->GetParameterValue(VAR_CURYPOS, pos.y);
+			for (int cell = 0; cell < in_Range; ++cell)
+			{
+				if (cells[cell].x == pos.x && cells[cell].y == pos.y)
+					targets.push_back(target);
+			}
+		}
+	}
+	for (CCharacter* target : targets)
+	{
+		SKILLATTACK_MSG msg;
+		msg.SKID = in_SKID;
+		msg.targetAID = target->GetAccountID();
+		msg.m_SKLevel = 1;
+		msg.skLevel = in_SKLevel;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_HitCount = in_HitCount;
+		if (in_IsPush == 1)
+		{
+			target->GetParameterValue(VAR_CURXPOS, pos.x);
+			target->GetParameterValue(VAR_CURYPOS, pos.y);
+			GetPushedPosition(src, pos, 6, pushed);
+			msg.m_Cell1 = pushed.x;
+			msg.m_Cell2 = pushed.y;
+		}
+		else
+		{
+			msg.m_Cell1 = xPos;
+			msg.m_Cell2 = yPos;
+		}
+		if (SkillAttack(&msg, in_Damage, 100, false) != 0 && in_IsPush == 1 && IsItPossible(0x1d) == 0)
+			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, pushed.x, pushed.y, 1, MSGpar::CVar());
+	}
+}
+
+// The collide splash: the target is pushed one cell at a time away from the source. A character next to its new cell is
+// hit too and pushed on in a random direction with one cell less. collideMap counts each character's hits (at most 2).
+// At the end the target gets the skill damage at its last cell.
+void CPC::CollideSplashAttack(int in_Damage, CCharacter* in_cpSrc, CCharacter* in_cpTarget, int in_Dir, int in_a5,
+	unsigned short in_SKID, int in_Count, std::map<CCharacter*, CollideInfo>& in_CollideMap)
+{
+	if (m_mapRes == NULL)
+		return;
+	NEIGHBORHOOD_SECTION sections;
+	sections.section[0] = NULL;
+	sections.section[1] = NULL;
+	sections.section[2] = NULL;
+	sections.section[3] = NULL;
+	SKILLATTACK_MSG msg;
+	int half = (in_Count + 1) / 2;
+	PosInfo srcPos;
+	in_cpSrc->GetParameterValue(VAR_CURXPOS, srcPos.x);
+	in_cpSrc->GetParameterValue(VAR_CURYPOS, srcPos.y);
+	PosInfo pos;
+	in_cpTarget->GetParameterValue(VAR_CURXPOS, pos.x);
+	in_cpTarget->GetParameterValue(VAR_CURYPOS, pos.y);
+	m_mapRes->GetNeighborhoodSections(srcPos.x, srcPos.y, half, &sections);
+	for (int i = 0; i < 4; ++i)
+	{
+		if (sections.section[i] == NULL)
+			continue;
+		std::vector<CCharacter*>* section = sections.section[i];
+		int hit = 0;
+		for (int n = 0; n < half; ++n)
+		{
+			pos.x += g_backpedalTable[in_Dir][0];
+			pos.y += g_backpedalTable[in_Dir][1];
+			if (!m_mapRes->IsMovableCell(pos.x, pos.y))
+			{
+				pos.x -= g_backpedalTable[in_Dir][0];
+				pos.y -= g_backpedalTable[in_Dir][1];
+				break;
+			}
+			std::vector<CCharacter*> list;
+			for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
+				list.push_back(*it);
+			for (std::vector<CCharacter*>::iterator it = list.begin(); it != list.end(); ++it)
+			{
+				CCharacter* other = *it;
+				if (other == NULL || other == (CCharacter*)this || in_cpSrc == in_cpTarget)
+					continue;
+				if (!other->IsTarget((CCharacter*)this, 0))
+					continue;
+				PosInfo otherPos;
+				other->GetParameterValue(VAR_CURXPOS, otherPos.x);
+				other->GetParameterValue(VAR_CURYPOS, otherPos.y);
+				if (abs(pos.x - otherPos.x) > 1 || abs(pos.y - otherPos.y) > 1)
+					continue;
+				std::map<CCharacter*, CollideInfo>::iterator found = in_CollideMap.find(other);
+				if (found != in_CollideMap.end())
+				{
+					if (found->second.count >= 2)
+					{
+						continue;
+					}
+					found->second.count++;
+					found->second.sectionList = section;
+				}
+				else
+				{
+					CollideInfo& info = in_CollideMap[other];
+					info.sectionList = section;
+					info.count = 1;
+				}
+				g_characterMgr.SendMsg(this, in_cpTarget, CM_KNOCKBACK, pos.x, pos.y, 0 , MSGpar::CVar());
+				this->CollideSplashAttack(in_Damage, in_cpTarget, other, GetServerRandom(0, 20000) % 8, in_a5, in_SKID,
+					in_Count - 1, in_CollideMap);
+				hit = 1;
+			}
+			if (hit)
+				break;
+		}
+		msg.SKID = in_SKID;
+		msg.targetAID = in_cpTarget->GetAccountID();
+		msg.actionType = ACTION_SPLASH;
+		short level = m_pcSkill.GetSkillLevel(in_SKID, 0);
+		msg.m_SKLevel = level;
+		msg.skLevel = level;
+		msg.m_Cell1 = (short)pos.x;
+		msg.m_Cell2 = (short)pos.y;
+		msg.m_HitCount = 1;
+		if (static_cast<CActor*>(this)->SkillAttack(&msg, in_Damage, 100, false))
+			g_characterMgr.SendMsg(this, in_cpTarget, CM_KNOCKBACK, msg.m_Cell1, msg.m_Cell2, 0 , MSGpar::CVar());
+		return;
+	}
+}
+
+// The skill's damage to every target in the splash area; a push skill also moves the targets away from the source.
+int CPC::SplashAttack2(int in_Damage, PosInfo in_To, int in_bPush, int in_Dist, int in_Range,
+	MSG_TYPE1_TWODWORD* in_cpSkillInfo, int in_HitCount, int in_Rate, PosInfo* in_cpFrom)
+{
+	if (!m_mapRes)
+		return 0;
+	PosInfo from;
+	if (in_cpFrom)
+	{
+		from.x = in_cpFrom->x;
+		from.y = in_cpFrom->y;
+	}
+	else
+	{
+		from.x = m_pathInfo.m_moveInfo.xPos;
+		from.y = m_pathInfo.m_moveInfo.yPos;
+	}
+	from.isCheckPos = 0;
+	int skid = in_cpSkillInfo->data1;
+	int level = in_cpSkillInfo->data2;
+	std::vector<CCharacter*> pushList;
+	int hitCount = 0;
+	std::vector<lcMySplashCH> list = GetSplashAttackCHList(this, skid, from, in_To, in_Dist, in_Range);
+	for (std::vector<lcMySplashCH>::iterator it = list.begin(); it != list.end(); ++it)
+	{
+		CCharacter* ch = it->m_ch;
+		SKILLATTACK_MSG msg;
+		msg.targetAID = ch->GetAccountID();
+		msg.SKID = (unsigned short)skid;
+		msg.m_HitCount = (short)in_HitCount;
+		msg.m_Cell1 = (short)from.x;
+		msg.m_Cell2 = (short)from.y;
+		msg.m_SKLevel = (short)level;
+		msg.actionType = ACTION_SPLASH;
+		msg.skLevel = (short)level;
+		int dmg = in_Damage;
+		if (skid == SKID_KN_BRANDISHSPEAR)  // ASB7: 0x525ef4: three hits that share the damage, from the level and STR, the same for each row
+		{
+			msg.m_Flag = 1;
+			msg.m_HitCount = 3;
+			dmg = ((msg.m_SKLevel + 4) * 20 + GetStrValue()) * 5;
+		}
+		else if (skid == SKID_LG_OVERBRAND_BRANDISH)
+			msg.m_SKLevel = -1;
+		if (static_cast<CActor*>(this)->SkillAttack(&msg, dmg, in_Rate, false))
+		{
+			++hitCount;
+			if (in_bPush == 1 && !IsItPossible(0x1d) && CheckLG_OVERBRAND_BRANDISH(skid, ch))
+				pushList.push_back(ch);
+			if (skid == SKID_RK_WINDCUTTER)
+				SK_RK_WINDCUTTER::ApplyFEAR(this, ch, level);
+			else if (skid == SKID_NC_FLAMELAUNCHER)
+				SK_NC_FLAMELAUNCHER::OperationATKSuccess(this, level, ch);
+			else
+				GetCharSkill()->PostApplySkill(this, ch, &msg, 0);
+		}
+	}
+	if (!pushList.empty())
+	{
+		int dist = 2;
+		if (skid == SKID_LG_OVERBRAND_BRANDISH)
+		{
+			// the base keeps only the skill pointer static and reads the distance for this level on each call
+			static SK_LG_OVERBRAND_BRANDISH* cpOB = (SK_LG_OVERBRAND_BRANDISH*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_LG_OVERBRAND_BRANDISH);
+			dist = cpOB->GetKnockBackDistance(level);
+		}
+		for (std::vector<CCharacter*>::iterator it = pushList.begin(); it != pushList.end(); ++it)
+		{
+			CCharacter* ch = *it;
+			PosInfo pos;
+			pos.x = 0;  // the base clears pos before the getters
+			pos.y = 0;
+			pos.isCheckPos = 0;
+			ch->GetParameterValue(VAR_CURXPOS, pos.x);
+			ch->GetParameterValue(VAR_CURYPOS, pos.y);
+			PosInfo result;
+			result.x = 0;
+			result.y = 0;
+			result.isCheckPos = 0;
+			GetPushedPosition(from, pos, dist, result);
+			CCharacterMgr::GetObj()->SendMsg(this, ch, CM_KNOCKBACK, result.x, result.y, 1, MSGpar::CVar());
+			if (skid == SKID_LG_OVERBRAND_BRANDISH)
+			{
+				int dx = pos.x - result.x, dy = pos.y - result.y;
+				if ((int)sqrt((double)(dx * dx + dy * dy)) < dist)
+				{
+					COMMAND_QUEUE cmd;
+					cmd.commandID = USE_AUTOSPELL_IN;
+					cmd.executionTime = GetAttackMotionTime() + timeGetTime();
+					cmd.sender = GetAccountID();
+					cmd.par1 = 0x9d8;
+					cmd.par2 = ch->GetAccountID();
+					cmd.par3 = level;
+					InsertCommand(&cmd);
+				}
+			}
+		}
+	}
+	return hitCount > 0;
+}
+
+#define PSA_LAZY(T, var, id) static T* var = (T*)g_skillTypeInfoMgr.SearchSkillTypeInfo(id)
+
+short CPC::SplashAttack(__int64 damage, short x, short y, int isPush, int range, int fullRange,
+	unsigned long exceptAID, void* skillInfo, __int64 splashDamage, int count)
+{
+	if (!m_mapRes)
+		return 0;
+	int* si = (int*)skillInfo;
+	int skid = si[0];
+	int pushDist = 2;
+	int delay = 100;
+	if (skid == SKID_SM_MAGNUM)
+		delay = g_skillTypeInfoMgr.SendMsg(NULL, SKID_SM_MAGNUM, SM_GETINFO_SKILL1, si[1], 0, 0, MSGpar::CVar());  // base sender NULL (edi = 0)
+	std::vector<CCharacter*> targets;
+	int radius;  // unset as in the base; every target passed a GetParameterValue(0x9b) call, which always writes it, before case 0x45 reads it
+	NEIGHBORHOOD_SECTION sections;
+	for (int i = 0; i < 4; ++i)
+		sections.section[i] = NULL;
+	m_mapRes->m_sectionMgr.GetNeighborhoodSections(x, y, range, &sections);
+	for (int i = 0; i < 4; ++i)
+	{
+		if (!sections.section[i])
+			continue;
+		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		{
+			CCharacter* ch = *it;
+			if (!ch)
+				continue;
+			int t = ch->GetType();
+			if (t == 7 || t == 6 || t == 2)
+				continue;
+			if (ch->GetAccountID() == exceptAID)
+				continue;
+			if (skid == 0 && ch->GetAccountID() == GetAccountID())
+				continue;
+			int cx = 0, cy = 0;
+			ch->GetParameterValue(VAR_ISMAGICIMMUNE, radius);
+			ch->GetParameterValue(VAR_CURXPOS, cx);
+			ch->GetParameterValue(VAR_CURYPOS, cy);
+			// the base reads 0x9b but measures with the big-monster radius
+			if (abs(x - cx) <= InstanceCBigMonster()->GetRadius(ch) + range
+				&& abs(y - cy) <= InstanceCBigMonster()->GetRadius(ch) + range)
+				targets.push_back(ch);
+		}
+	}
+	int hitCount = 0;
+	int processed = 0;
+	for (std::vector<CCharacter*>::iterator it = targets.begin(); it != targets.end(); ++it)
+	{
+		CCharacter* ch = *it;
+		if (!ch)
+			continue;
+		bool bFlag = false;
+		int type2 = ch->GetType();
+		int aid = ch->GetAccountID();
+		SKILLATTACK_MSG msg;
+		msg.SKID = (short)skid;
+		msg.targetAID = aid;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (skid == 0) ? -1 : (short)si[1];
+		msg.skLevel = (short)si[1];
+		msg.m_HitCount = (short)count;
+		msg.m_Cell1 = x;
+		msg.m_Cell2 = y;
+		int cx = 0, cy = 0;
+		ch->GetParameterValue(VAR_CURXPOS, cx);
+		ch->GetParameterValue(VAR_CURYPOS, cy);
+		int v = 0;
+		switch (skid)
+		{
+		case SKID_WZ_FROSTNOVA:
+			if (cx == x && cy == y)
+				continue;  // the base skips the centre cell
+			break;
+		case SKID_WZ_SIGHTRASHER:
+			break;
+		case SKID_WZ_FIREPILLAR:
+			msg.m_SKLevel = -1;
+			msg.par1 = damage - GetModifiedTargetTotalMDEF(ch);
+			msg.srcAID = exceptAID;
+			msg.m_Flag = 1;
+			msg.msgtype = 1;
+			break;
+		case SKID_PR_BENEDICTIO:
+		{
+			int race = 0;
+			ch->GetParameterValue(VAR_RACE, race);
+			if (!ch->IsRightProperty(PROPERTY_UNDEAD) && race != RACETYPE_DEVIL)
+			{
+				if (type2 == 0 && radius == 0)
+				{
+					ch->SetEffective(EFST_BENEDICTIO, splashDamage, 1, 0, 0, 0);
+					static_cast<CPC*>(ch)->SetCurrentState(6);
+				}
+				continue;
+			}
+			msg.par1 = damage / 2;
+			msg.msgtype = 1;
+			break;
+		}
+		case SKID_MG_NAPALMBEAT:
+			if (!ch->IsTarget(this, 2))
+				continue;
+			msg.par1 = damage - GetModifiedTargetTotalMDEF(ch);
+			if (msg.par1 < 1)
+				msg.par1 = 1;
+			msg.msgtype = 1;
+			break;
+		case SKID_BS_HAMMERFALL:
+			if (!ch->IsTarget(this, 0))
+				continue;
+			if (ch->GetParameterValue(VAR_CLASS, v) && v == 1)
+				continue;
+			SetHandicapState(BODY_STUN, ch, splashDamage, 1000, 0, 0, 0);
+			m_pcBattle.CheckSkillHandicap(0x6e, ch, 1);
+			continue;
+		case SKID_HT_SANDMAN:
+			if (!ch->IsTarget(this, 4))
+				continue;
+			if (ch->GetParameterValue(VAR_CLASS, v) && v == 1)
+				continue;
+			SetHandicapState(BODY_SLEEP, ch, splashDamage, 1000, 0, 0, 0);
+			continue;
+		case SKID_AS_SPLASHER:
+			if (!ch->IsTarget(this, 4))
+				continue;
+			SetHandicapState(HEALTH_POISON, ch, 1000, 0, 0, 0, 0);
+			msg.m_SKLevel = (aid != si[2]) - 2;
+			delay += 0x1388;
+			break;
+		case SKID_HT_BLITZBEAT:
+			msg.par1 = CActorFormula_CommonSupport::ApplySkillDamagePercent(this, ch, 0x81, damage);
+			if (splashDamage == 0)
+				msg.m_SKLevel = -1;
+			msg.msgtype = 1;
+			break;
+		case SKID_HT_BLASTMINE:
+		case SKID_HT_CLAYMORETRAP:
+			if (type2 != 3)
+			{
+				msg.par1 = damage;
+				msg.msgtype = 1;
+				break;
+			}
+			if (!(static_cast<CSkill*>(ch)->m_property & 1))
+				break;
+			ch->UpdateParameterValue(VAR_JOB, 0x8c);
+			((CSkill*)ch)->SetExpireTime(0x5dc);
+			continue;
+		case SKID_NPC_EARTHQUAKE_K:
+		{
+			// 0x526ef5: data3 is the number of targets here; what comes out goes on as the attack's percent
+			static CSkillTypeInfo2* info = static_cast<CSkillTypeInfo2*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_EARTHQUAKE_K));
+			damage = (__int64)(GetNormalAttackPower(ch, 4, 0, 0, 0, 0) * info->GetATKPercent(si[1]) / 100.0 / *(__int64*)(si + 2));
+			break;
+		}
+		case SKID_MC_CARTREVOLUTION:
+		{
+			int power = GetNormalAttackPower(ch, 1, SKID_MC_CARTREVOLUTION, 0, 0, 0);  // ASB7 0x526b7d gives the skill
+			int a = (int)(damage / 100.0 * power);
+			int b = (int)((float)m_pcitemInventoryMgr.m_cartItem.m_weight / (float)GetCartMaxItemWeight() * power);
+			int c = (int)(m_pcBattle.GetDamagePercent_SKID(SKID_MC_CARTREVOLUTION, 1) / 100.0 * b);
+			msg.par1 = c + b + a - GetModifiedTargetTotalDEF(ch);
+			delay += GetEffective(EFST_GN_REMODELING_CART, 1);
+			msg.msgtype = 1;
+			break;
+		}
+		case SKID_BA_FROSTJOKER:
+			if (ch->IsTarget(this, 0))
+			{
+				if (!ch->GetEffective(EFST_DA_EARPLUG, 0))
+					SetHandicapState(BODY_FREEZING, ch, splashDamage, 0, 0, 0, 0);
+			}
+			else if (m_mapRes->m_mapType != MAPTYPE_VILLAGE && m_mapRes->m_mapType != MAPTYPE_VILLAGE_IN && IsMyPartyMember(aid)
+				&& !ch->GetEffective(EFST_DA_EARPLUG, 0))
+				SetHandicapState(BODY_FREEZING, ch, splashDamage / 4, 0, 0x3a98, 0, 0);
+			continue;
+		case SKID_DC_SCREAM:
+			if (ch->IsTarget(this, 0))
+			{
+				if (!ch->GetEffective(EFST_DA_EARPLUG, 0))
+					SetHandicapState(BODY_STUN, ch, splashDamage, 0, 0, 0, 0);
+			}
+			else if (m_mapRes->m_mapType != MAPTYPE_VILLAGE && m_mapRes->m_mapType != MAPTYPE_VILLAGE_IN && IsMyPartyMember(aid)
+				&& !ch->GetEffective(EFST_DA_EARPLUG, 0))
+				SetHandicapState(BODY_STUN, ch, splashDamage / 4, 0, 0, 0, 0);
+			continue;
+		case SKID_TK_STORMKICK:
+			msg.m_HitCount = 3;
+			msg.m_Flag = 1;
+			break;
+		case SKID_TK_TURNKICK:
+		{
+			if (!ch->IsTarget(this, 0))
+				continue;
+			if (type2 != 5)
+				continue;
+			PosInfo from, to, res;
+			from.x = x;  // the base pushes away from the splash centre
+			from.y = y;
+			to.x = cx;
+			to.y = cy;
+			// isCheckPos and res are left unset as in the base; GetPushedPosition reads only x/y and writes res.x/y
+			GetPushedPosition(from, to, 2, res);
+			SetHandicapState(BODY_STUN, ch, 0x7d0, 0, 0, 0, 0);
+			ch->OnShowEffect(0x19e);
+			ch->SetEffective(EFST_NOACTION, 0x7d0, 1, 0, 0, 0);
+			CCharacterMgr::GetObj()->SendMsg(this, ch, CM_KNOCKBACK, res.x, res.y, 1, MSGpar::CVar());
+			continue;
+		}
+		case SKID_GS_GROUNDDRIFT:
+			if (splashDamage == 0xc2)
+			{
+				isPush = 1;
+				pushDist = 3;
+			}
+			else
+				isPush = 0;
+			msg.par1 = splashDamage;
+			break;
+		case SKID_NJ_HUUMA:
+			msg.m_SKLevel = -1;
+			msg.m_Flag = 1;
+			break;
+		case SKID_DA_CLOUD:
+		{
+			if (!ch->IsTarget(this, 0))
+				continue;
+			int n = 0;
+			if (type2 == 5)
+			{
+				ch->GetParameterValue(VAR_HP, v);
+				n = v * damage / 100;
+				if (ch->GetEffective(EFST_SWOO, 0))
+					n *= 2;
+				ch->UpdateParameterValue(VAR_HP, -n);
+				ch->OnShowEffect3(0x293, n);
+				if (GetServerRandom(0, 0x4e20) % 100 < splashDamage)
+					SetHandicapState(HEALTH_SILENCE, ch, 0x8235, 0, 0x7530, 0, 0);
+			}
+			else if (type2 == 0)
+			{
+				ch->GetParameterValue(VAR_HP, v);
+				n = v * damage / -100;
+				ch->UpdateParameterValue(VAR_HP, n);
+				ch->OnShowEffect3(0x293, v * damage / 100);
+				if (GetServerRandom(0, 0x4e20) % 100 < splashDamage * 2)
+					SetHandicapState(HEALTH_SILENCE, ch, 0x8235, 0, 0x7530, 0, 0);
+			}
+			continue;
+		}
+		case SKID_DA_DREAM:
+			if (!ch->IsTarget(this, 0))
+				continue;
+			if (type2 != 5)
+				continue;
+			if (ch->GetEffective(EFST_SWOO, 0))
+				msg.m_HitCount = 2;
+			break;
+		case SKID_WZ_SIGHTBLASTER:
+		case SKID_RK_STORMBLAST:
+			pushDist = splashDamage;
+			break;
+		case SKID_RK_DRAGONHOWLING:
+			if (!ch->IsTarget(this, 0))
+				continue;
+			SetHandicapState(HEALTH_FEAR, ch, damage, 0, 0, 0, 0);
+			continue;
+		case SKID_RA_ARROWSTORM:
+			if (!IsTarget(ch, 0))
+				continue;
+			msg.m_HitCount = 3;
+			msg.m_Flag = 1;
+			break;
+		case SKID_AB_JUDEX:
+			if (!ch->IsTarget(this, 0))
+				continue;
+			msg.m_HitCount = 3;
+			msg.m_Flag = 1;
+			break;
+		case SKID_WL_SOULEXPANSION:
+			msg.m_HitCount = 2;
+			msg.m_Flag = 1;
+			break;
+		case SKID_WL_FROSTMISTY:
+			if (!SK_WL_FROSTMISTY::OperationSplashAttack(si[1], ch, this, msg))
+				continue;
+			break;
+		case SKID_WL_JACKFROST:
+			if (!SK_WL_JACKFROST::OperationSplashAttackCheckup(this, ch, msg, damage))
+				continue;
+			break;
+		case SKID_LG_TRAMPLE:
+		{
+			if (ch->GetType() != SKILL_TYPE)
+			{
+				ch->ResetEffective(EFST_SV_ROOTTWIST, 0);  // 0x527394
+				continue;
+			}
+			PSA_LAZY(SK_LG_TRAMPLE, cpTr, 0x905);
+			if (GetServerRandom(0, 0x4e20) % 100 >= cpTr->GetSuccessPercent(si[1]))
+				continue;
+			// the base touches traps only: category 8 skills roll against damage, the rest expire
+			CSkill* sk = (CSkill*)ch;
+			if (!g_skillTypeInfoMgr.IsSkillCategory(sk->GetSKID(), 0))
+				continue;
+			if (g_skillTypeInfoMgr.IsSkillCategory(sk->GetSKID(), 8) && GetServerRandom(0, 0x4e20) % 100 >= damage)
+			{
+				COMMAND_QUEUE cmd;
+				cmd.commandID = TRAP_TOUCHED_IN;
+				cmd.executionTime = timeGetTime();
+				cmd.sender = GetAccountID();
+				cmd.par1 = cx;
+				cmd.par2 = cy;
+				ch->InsertCommand(&cmd);
+				continue;
+			}
+			CCharacterMgr::GetObj()->SendMsg(this, ch, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
+			continue;
+		}
+		case SKID_RA_FIRINGTRAP:
+		case SKID_RA_ICEBOUNDTRAP:
+			if (ch == this)
+				continue;
+			msg.par1 = GetAttackFinalDamage(ch, 2, PROPERTY_NOTHING, damage, 100, 1, 0, 0, 0) + splashDamage;
+			msg.par1 += m_InstantVar(CInstantVar::RA_RESEARCHTRAP_PLUSATK);
+			bFlag = true;
+			msg.msgtype = 1;
+			break;
+		case SKID_NC_SELFDESTRUCTION:
+			if (!IsTarget(ch, 0))
+				continue;
+			msg.par1 = damage - GetModifiedTargetTotalDEF(ch);
+			if (msg.par1 < 0)
+				msg.par1 = 0;
+			msg.msgtype = 1;
+			break;
+		case SKID_NC_AXETORNADO:
+			if (!IsTarget(ch, 0))
+				continue;
+			msg.m_HitCount = 6;
+			msg.m_Flag = 1;
+			break;
+		case SKID_LG_REFLECTDAMAGE:
+		{
+			if (!ch->IsTarget(this, 0))
+				continue;
+			CPCFormula_CommonSupport common(this);
+			int reflect = damage;
+			LEFTDAMAGE leftDamage = 0;
+			common.Check_MonsterType(ch, reflect, leftDamage, 0x907, true);
+			if (reflect > 0)
+				m_pcBattle.ReflectDamage(ch, reflect);
+			continue;
+		}
+		case SKID_LG_SHIELDSPELL:
+			if (GetEffective(EFST_SHIELDSPELL_MDEF, 0) != 2)
+				break;
+			if (!ch->IsTarget(this, 1))
+				continue;
+			if (IsEnableThirdJobSkillOperate(SKID_LG_SHIELDSPELL, ch, NULL) != true)
+				continue;
+			ch->GetParameterValue(VAR_HEALTHSTATE, v);
+			if (v & 4)
+				CCharacterMgr::GetObj()->SendMsg(this, ch, CM_TIME_HEALTHSTATE, 0, 0, 4, MSGpar::CVar());
+			else
+				SetHandicapState(HEALTH_SILENCE, ch, 0x3e8, 0, 0, 0, 0);
+			continue;
+		case SKID_LG_MOONSLASHER:
+		case SKID_SR_WINDMILL:
+			if (ch->GetEffective(EFST_HOVERING, 0) != 0)
+				continue;
+			break;
+		case SKID_LG_EARTHDRIVE:
+			if (type2 == 3)
+			{
+				// the base expires a ground skill it hits
+				CCharacterMgr::GetObj()->SendMsg(this, ch, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
+				continue;
+			}
+			if (ch == this)
+				continue;
+			if (!IsTarget(ch, 0))
+				continue;
+			msg.m_HitCount = (short)splashDamage;
+			msg.m_Flag = 1;
+			break;
+		case SKID_SR_SKYNETBLOW:
+			if (ch == this)
+				continue;
+			if (!IsTarget(ch, 0))
+				continue;
+			msg.m_HitCount = 3;
+			msg.m_Flag = 1;
+			pushDist = 3;  // the base sets it here and it stays for the later targets
+			break;
+		case SKID_SR_EARTHSHAKER:
+		{
+			int a = 0;
+			GetParameterValue(VAR_CLEVEL, a);
+			int b = 0;
+			GetParameterValue(VAR_INT, b);
+			bool hid = DetectAndReleaseHidingState(ch);
+			double r = a / 100.0;
+			int lvl = si[1];
+			if (hid)
+				damage = (__int64)(lvl * 150 * r + b * 3);
+			else
+				damage = (__int64)(lvl * 50 * r + b * 2);
+			break;
+		}
+		case SKID_SR_TIGERCANNON:
+			msg.msgtype = 1;
+			msg.par1 = *(__int64*)(si + 2);
+			break;
+		case SKID_SR_CURSEDCIRCLE:
+			if (ch != this)
+			{
+				if (!IsTargetSR_CURSEDCIRCLE(ch->GetType()))
+					continue;
+				if (!IsTarget(ch, 1))
+					continue;
+			}
+			if (m_pcSkill.GetNumOfSpirits() < 1)
+				continue;
+			if (ch->GetEffective(EFST_ONAIR, 0) != 0)  // 0x5277a9
+				continue;
+			if (ch->GetType() == PC_TYPE && static_cast<CPC*>(ch)->IsInvincibleTime() == 1)
+				continue;
+			if (ch->GetEffective(EFST_CURSEDCIRCLE_TARGET, 0) == 0)
+			{
+				ch->SetEffective(EFST_CURSEDCIRCLE_TARGET, damage, GetAccountID(), 0, 0, 0);
+				InsertAddEffectTarget(EFST_CURSEDCIRCLE_TARGET, ch->GetAccountID());
+				m_pcSkill.MinusSpirits(1);
+			}
+			continue;
+		case SKID_SR_ASSIMILATEPOWER:
+		{
+			if (ch->GetType() != PC_TYPE)
+				continue;
+			if (IsSpiritJobOfItsOwn(static_cast<CPC*>(ch)->m_characterInfo.job))  // 0x5276fe
+				continue;
+			int sp = static_cast<CPC*>(ch)->m_pcSkill.GetNumOfSpirits();
+			if (sp <= 0)
+				continue;
+			UpdateParameterValue(VAR_SP, sp * damage);
+			static_cast<CPC*>(ch)->m_pcSkill.ResetSpirits();
+			continue;
+		}
+		default:
+			if (!GetCharSkill()->PreApplySkill(this, ch, &msg, ((MSG_TYPE2_THREEDWORD*)(skillInfo))->data3))
+				continue;
+			break;
+		}
+
+		++processed;
+		int dmg = (abs(x - cx) <= fullRange && abs(y - cy) <= fullRange) ? damage : splashDamage;
+		int ret = static_cast<CActor*>(this)->SkillAttack(&msg, dmg, delay, bFlag);
+		if (isPush == 1)
+		{
+			if (!ret)
+				continue;
+			if (!IsItPossible(0x1d))
+			{
+				PosInfo from, to, res;
+				from.x = x;  // the base pushes away from the splash centre
+				from.y = y;
+				to.x = cx;
+				to.y = cy;
+				// isCheckPos and res are left unset as in the base; GetPushedPosition reads only x/y and writes res.x/y
+				GetPushedPosition(from, to, pushDist, res);
+				CCharacterMgr::GetObj()->SendMsg(this, ch, CM_KNOCKBACK, res.x, res.y, 1, MSGpar::CVar());
+			}
+		}
+		if (ret == 0)
+			continue;
+		if (!ch->IsTarget(this, 0))
+			continue;
+		++hitCount;
+		switch (skid)
+		{
+		case SKID_RG_RAID:
+		{
+			int t = GetAttackMotionTime();
+			SetHandicapState(HEALTH_BLIND, ch, splashDamage, t, 0, 0, 0);
+			ch->SetEffective(EFST_RAID, 10000, 1, 0, 0, 0);  // 0x5279ba: ten seconds, however many hits
+			if ((short)hitCount <= 10)
+				SetHandicapState(BODY_STUN, ch, splashDamage, t, 0, 0, 0);
+			break;
+		}
+		case SKID_AS_GRIMTOOTH:
+			if (type2 != 5)
+				break;
+			ch->GetParameterValue(VAR_CLASS, v);
+			if (v == 1 || v == 2)
+				break;
+			CCharacterMgr::GetObj()->SendMsg(this, ch, CM_SETEFFECTIVE, 8, 0x3e8, -0x32, MSGpar::CVar());
+			break;
+		case SKID_WZ_FROSTNOVA:
+		case SKID_HT_FREEZINGTRAP:
+		{
+			int t = 1000;
+			if (skid == SKID_WZ_FROSTNOVA)
+				t = m_pcSkill.GetSkillLevel((unsigned short)skid, 0) * 30 + 0x15e;
+			SetHandicapState(BODY_FREEZING, ch, t, GetAttackMotionTime() + 100, splashDamage, skid == SKID_WZ_FROSTNOVA ? 1 : 0, 0);
+			break;
+		}
+		case SKID_ASC_METEORASSAULT:
+		{
+			static const int s[3] = { 3, 0xa, 0xc };
+			int i = GetServerRandom(0, 0x4e20) % 3;
+			SetHandicapState(s[i], ch, splashDamage, GetAttackMotionTime(), 0, 0, 0);
+			break;
+		}
+		case SKID_GS_GROUNDDRIFT:
+		{
+			int s;
+			switch (splashDamage)
+			{
+			case 0xbe: s = 3; break;
+			case 0xbf: s = 0xa; break;
+			case 0xc0: s = 6; break;
+			case 0xc1: s = 2; break;
+			default: continue;
+			}
+			SetHandicapState(s, ch, 0x1f4, 0, 0, 0, 0);
+			break;
+		}
+		case SKID_MB_PETPITCHER:
+		{
+			CNpcPet* pet = GetMyPetObject();
+			if (!pet)
+				return 0;
+			pet->ModifyLocation(cx, cy);
+			pet->ModifyRelationship(-1);
+			SetHandicapState(BODY_STUN, ch, 0x7d0, 0, 0x7d0, 0, 0);  // the base stuns the target, not the pet
+			return 1;
+		}
+		case SKID_WZ_SIGHTBLASTER:
+			ResetEffective(EFST_WZ_SIGHTBLASTER, 0);  // the base resets the caster's
+			break;
+		case SKID_WL_JACKFROST:
+			SK_WL_JACKFROST::OperationSplashAttackComplete(si[1], this, ch);
+			break;
+		case SKID_RA_FIRINGTRAP:
+		{
+			if ((short)msg.skLevel <= 0)
+				break;
+			PSA_LAZY(SK_RA_FIRINGTRAP, cpFt, 0x8cd);
+			SetHandicapState(BODY_BURNNING, ch, cpFt->GetApplyEFSTPercent((short)msg.skLevel) * 10, 0, 0, 0, 0);
+			break;
+		}
+		case SKID_RA_ICEBOUNDTRAP:
+		{
+			if ((short)msg.skLevel <= 0)
+				break;
+			PSA_LAZY(SK_RA_ICEBOUNDTRAP, cpIb, 0x8ce);
+			int p = cpIb->GetApplyEFSTPercent((short)msg.skLevel);
+			if (GetServerRandom(0, 0x4e20) % 100 >= p)
+				break;
+			ch->SetEffective(EFST_FROSTMISTY, 0x4e20, 1, 0, 0, 0);
+			break;
+		}
+		case SKID_NC_COLDSLOWER:
+			SK_NC_COLDSLOWER::OperationATKSuccess(this, si[1], ch);
+			break;
+		case SKID_LG_MOONSLASHER:
+		{
+			if (GetServerRandom(0, 0x4e20) % 100 >= splashDamage)
+				break;
+			if (ch->GetType() == PC_TYPE)
+			{
+				ch->GetParameterValue(VAR_ATTACKEDMT, v);
+				int t = GetAttackMotionTime();
+				if (v < t)
+					v = t;
+				COMMAND_QUEUE cmd;
+				cmd.commandID = REQUEST_SIT_IN;
+				cmd.executionTime = timeGetTime() + 100 + v;
+				cmd.sender = GetAccountID();
+				ch->InsertCommand(&cmd);
+			}
+			else
+				ch->SetEffective(EFST_DISABLEMOVE, (GetServerRandom(0, 0x4e20) % 3) * 1000, 1, 0, 0, 0);
+			break;
+		}
+		case SKID_SR_WINDMILL:
+			if (ch->GetType() == PC_TYPE)
+			{
+				COMMAND_QUEUE cmd;
+				cmd.commandID = REQUEST_SIT_IN;
+				cmd.executionTime = timeGetTime() + GetAttackMotionTime() + 0x14;
+				cmd.sender = GetAccountID();
+				ch->InsertCommand(&cmd);
+			}
+			else if (ch->GetType() == NPC_MOB_TYPE)
+			{
+				ch->GetParameterValue(VAR_CLASS, v);
+				if (v != 1)
+					SetHandicapState(BODY_STUN, ch, 1000, 100, GetServerRandom(1000, 0xfa0), 0, 0);
+			}
+			break;
+		case SKID_SR_TIGERCANNON:
+			if (ch->GetType() != NPC_MOB_TYPE)
+				ch->UpdateParameterValue(VAR_SP, msg.finalDamage / -10);
+			break;
+		case SKID_SR_EARTHSHAKER:
+		{
+			static SK_SR_EARTHSHAKER* cpSK_SR_EARTHSHAKER = (SK_SR_EARTHSHAKER*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SR_EARTHSHAKER);
+			SetHandicapState(BODY_STUN, ch, cpSK_SR_EARTHSHAKER->GetStunPercent(si[1]), GetAttackMotionTime(), cpSK_SR_EARTHSHAKER->GetStunDelayTime(si[1]), 0, 0);
+			break;
+		}
+		case SKID_LG_EARTHDRIVE:
+		{
+			PSA_LAZY(SK_LG_EARTHDRIVE, cpEd, 0x913);
+			ch->SetEffective(EFST_EARTHDRIVE, cpEd->GetDelayTime(si[1]), cpEd->GetPenaltyPercent(si[1]), 0, 0, 0);
+			break;
+		}
+		default:
+			GetCharSkill()->PostApplySkill(this, ch, &msg, ((MSG_TYPE2_THREEDWORD*)(skillInfo))->data3);
+			break;
+		}
+	}
+	return (short)processed;  // the base returns the count of targets that reached SkillAttack, not the hits
+}

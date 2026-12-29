@@ -1,0 +1,13 @@
+// SK_EL_ZEPHYR: an elemental's skill type information (base build PDB).
+#pragma once
+
+#include "SkillTypeInfo2.h"
+
+class SK_EL_ZEPHYR : public CSkillTypeInfo2
+{
+public:
+	virtual void Init();
+	virtual int OnMsg(CCharacter* sender, unsigned short SKID, int MsgID, int skLevel,
+	int targetID, int spCost, MSGpar::CVar par4);
+	int GetLifeTM(int in_SKLevel) const;
+};

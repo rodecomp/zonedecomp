@@ -1,0 +1,12 @@
+// SK_MO_DODGE: a skill's type information (base build PDB; inline functions from its copies).
+#pragma once
+#include "AegisChanges.h"
+
+#include "Skills/SK_MONK.h"
+
+class SK_MO_DODGE : public SK_MONK
+{
+public:
+	virtual void Init();
+	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
+};
