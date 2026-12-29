@@ -812,12 +812,15 @@ void CPC::WL_READING_SBoperation(int in_Key)
 
 #include "Skills/SK_WL_CHAINLIGHTNING_ATK.h"
 
+// OFFSET: 0x004C2CCD
+// FUNCTION: fn_04710
 CActor::SKILL_RETURN CPC::WL_CHAINLIGHTNING_ATK(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, MSGpar::CVar in_Var)
 {
 	static SK_WL_CHAINLIGHTNING_ATK* cpSK_WL_CHAINLIGHTNING_ATK = (SK_WL_CHAINLIGHTNING_ATK*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_CHAINLIGHTNING_ATK);
 	SKILLATTACK_MSG msg;
 	msg.SKID = in_Msg.SKID;
 	msg.targetAID = in_Msg.targetAID;
+	msg.actionType = ACTION_SPLASH;
 	msg.m_HitCount = 1;
 	msg.m_SKLevel = in_Msg.skLevel;
 	msg.skLevel = in_Msg.skLevel;
@@ -826,8 +829,7 @@ CActor::SKILL_RETURN CPC::WL_CHAINLIGHTNING_ATK(CCharacter* in_cpTarget, const M
 	const MSGpar::CHARS count = MSGpar::GetChars(in_Var);
 	const int cur = count.second;
 	const int total = count.first;
-	msg.actionType = (5);  // ASB6 0x47d34b
-	const int bonus = (3 == GetEffective(EFST_WIND_INSIGNIA, 0)) ? 25 : 0;
+	const double bonus = (3 == GetEffective(EFST_WIND_INSIGNIA, 0)) ? 25 : 0;
 	int dmg = (int)((in_Msg.skLevel + 5) * 100 * (m_characterInfo.clevel / 100.0) + bonus + (total - cur) * 100);
 	static_cast<CActor*>(this)->SkillAttack(&msg, dmg, 100, true);
 	if (cur < total)
@@ -1034,6 +1036,8 @@ CActor::SKILL_RETURN CPC::WL_EARTHSTRAIN(const MSG_TYPE_SKILLDATA& in_Data)
 	return SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x004C374E
+// FUNCTION: fn_04715
 void CPC::WL_EARTHSTRAIN_OnTouched(CCharacter* in_cpCh, int in_SKLevel, unsigned long in_SrcAID)
 {
 	static SK_WL_EARTHSTRAIN* cpSK_WL_EARTHSTRAIN = (SK_WL_EARTHSTRAIN*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_EARTHSTRAIN);
@@ -1042,16 +1046,16 @@ void CPC::WL_EARTHSTRAIN_OnTouched(CCharacter* in_cpCh, int in_SKLevel, unsigned
 	SKILLATTACK_MSG msg;
 	msg.SKID = SKID_WL_EARTHSTRAIN;
 	msg.targetAID = in_cpCh->GetAccountID();
+	msg.m_SKLevel = (short)in_SKLevel;
+	msg.skLevel = (short)in_SKLevel;
+	msg.actionType = ACTION_SPLASH;
 	msg.m_HitCount = 1;
 	msg.srcAID = in_SrcAID;
-	msg.m_SKLevel = (short)in_SKLevel;
 	msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 	msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-	msg.actionType = ACTION_SPLASH;
-	msg.m_Flag = 1;
-	msg.skLevel = (short)in_SKLevel;
 	msg.m_HitCount = (short)cpSK_WL_EARTHSTRAIN->GetContinueAtkCnt(in_SKLevel);
-	const int add = (3 == GetEffective(EFST_EARTH_INSIGNIA, 0)) ? 25 : 0;
+	msg.m_Flag = 1;
+	const double add = (3 == GetEffective(EFST_EARTH_INSIGNIA, 0)) ? 25 : 0;
 	int dmg = (int)((double)(short)m_characterInfo.clevel / 100.0 * (double)((in_SKLevel + 0x14) * 100) + add);
 	static_cast<CActor*>(this)->SkillAttack(&msg, dmg, 100, false);
 	InstanceCCharacterMgr()->SendMsg((CCharacter*)this, in_cpCh, CM_SETINVINCIBLE, 500, 0x8a8, 0, MSGpar::CVar());
