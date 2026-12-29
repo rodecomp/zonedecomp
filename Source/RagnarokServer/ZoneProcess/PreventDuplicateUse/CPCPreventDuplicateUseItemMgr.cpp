@@ -1,10 +1,10 @@
 // CPCPreventDuplicateUseItemMgr and CPCPreventDuplicateUseEfstItemMgr (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CPCPreventDuplicateUseItemMgr.h"
 
-#include "../EStateTypeInfoMgr.h"
-#include "../ITPMgr.h"
-#include "../../../common/luautility/NLuaState.h"
+#include "EStateTypeInfoMgr.h"
+#include "ITPMgr.h"
+#include "NLuaMonsterAIMgr.h"
 #include <new>
 
 extern CITPMgr g_itpMgr;
@@ -14,17 +14,6 @@ CPCPreventDuplicateUseEfstItemMgr* CPCPreventDuplicateUseEfstItemMgr::m_cpSelf =
 
 // what a function that a script calls gives back; the text is made after the flag has been pushed
 #define LUA_RESULT(L, in_bOK, in_Msg) { lua_pushboolean(L, in_bOK); lua_pushstring(L, in_Msg); return 2; }
-
-namespace
-{
-std::pair<bool, std::string> AddTo(std::map<int, std::vector<int> >& io_List, int in_ITID, int in_ID)
-{
-	if (in_ITID <= 0 || in_ID <= 0)
-		return std::make_pair(false, std::string("bad"));
-	io_List[in_ITID].push_back(in_ID);
-	return std::make_pair(true, std::string("good"));
-}
-}
 
 // OFFSET: 0x00457723
 // FUNCTION: fn_02677
@@ -65,6 +54,8 @@ CPCPreventDuplicateUseItemMgr::CPCPreventDuplicateUseItemMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x004574B2
+// FUNCTION: fn_02673
 bool CPCPreventDuplicateUseItemMgr::CreateInstance()
 {
 	if (m_cpSelf != NULL)
@@ -87,6 +78,8 @@ bool CPCPreventDuplicateUseItemMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0045753D
+// FUNCTION: fn_02674
 void CPCPreventDuplicateUseItemMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -96,6 +89,8 @@ void CPCPreventDuplicateUseItemMgr::DestroyInstance()
 	}
 }
 
+// OFFSET: 0x004575A5
+// FUNCTION: fn_02676
 bool CPCPreventDuplicateUseItemMgr::LoadLuaFile()
 {
 	NLuaState L;
@@ -136,16 +131,31 @@ bool CPCPreventDuplicateUseItemMgr::LoadLuaFile()
 // FOLDED: fn_02668
 std::pair<bool, std::string> CPCPreventDuplicateUseItemMgr::Add(int in_ITID, int in_OwnedITID)
 {
-	return AddTo(m_List, in_ITID, in_OwnedITID);
+	if (in_ITID <= 0 || in_OwnedITID <= 0)
+		return std::make_pair(false, "bad");
+
+	m_List[in_ITID].push_back(in_OwnedITID);
+	return std::make_pair(true, "good");
 }
 
-// An item that isn't in the list gets an empty entry
+// FOLDED: fn_02667
+const std::vector<int>& CPCPreventDuplicateUseItemMgr::GetList(int in_ITID)
+{
+	std::map<int, std::vector<int> >::iterator iter = m_List.find(in_ITID);
+	if (iter == m_List.end())
+		return m_List[0];
+
+	return iter->second;
+}
+
+// OFFSET: 0x00457562
+// FUNCTION: fn_02675
 bool CPCPreventDuplicateUseItemMgr::IsPossible(CPC* in_pPC, int in_ITID)
 {
-	const std::vector<int>& list = m_List[in_ITID];
+	const std::vector<int>& list = GetList(in_ITID);
 	for (std::vector<int>::const_iterator iter = list.begin(); iter != list.end(); ++iter)
 	{
-		if (in_pPC->IsExistItem(*iter, 1, true))
+		if (in_pPC->IsExistItem(*iter, 1, true) == true)
 			return false;
 	}
 	return true;
@@ -220,6 +230,8 @@ void CPCPreventDuplicateUseEfstItemMgr::DestroyInstance()
 	}
 }
 
+// OFFSET: 0x0045710E
+// FUNCTION: fn_02670
 bool CPCPreventDuplicateUseEfstItemMgr::LoadLuaFile()
 {
 	NLuaState L;
@@ -261,13 +273,29 @@ bool CPCPreventDuplicateUseEfstItemMgr::LoadLuaFile()
 // FUNCTION: fn_02668
 std::pair<bool, std::string> CPCPreventDuplicateUseEfstItemMgr::Add(int in_ITID, int in_EfstID)
 {
-	return AddTo(m_List, in_ITID, in_EfstID);
+	if (in_ITID <= 0 || in_EfstID <= 0)
+		return std::make_pair(false, "bad");
+
+	m_List[in_ITID].push_back(in_EfstID);
+	return std::make_pair(true, "good");
 }
 
-// An item that isn't in the list gets an empty entry
+// OFFSET: 0x0045700B
+// FUNCTION: fn_02667
+const std::vector<int>& CPCPreventDuplicateUseEfstItemMgr::GetList(int in_ITID)
+{
+	std::map<int, std::vector<int> >::iterator iter = m_List.find(in_ITID);
+	if (iter == m_List.end())
+		return m_List[0];
+
+	return iter->second;
+}
+
+// OFFSET: 0x004570CD
+// FUNCTION: fn_02669
 bool CPCPreventDuplicateUseEfstItemMgr::IsPossible(CPC* in_pPC, int in_ITID)
 {
-	const std::vector<int>& list = m_List[in_ITID];
+	const std::vector<int>& list = GetList(in_ITID);
 	for (std::vector<int>::const_iterator iter = list.begin(); iter != list.end(); ++iter)
 	{
 		if (in_pPC->GetEffective(*iter, 0) != 0)

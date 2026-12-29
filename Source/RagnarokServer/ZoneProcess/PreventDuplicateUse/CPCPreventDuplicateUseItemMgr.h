@@ -3,7 +3,7 @@
 // (strings); the others are ours, and so is the file's name.
 // Callers: CPCItemInventoryMgr's IsUnPackItem (0x4f6311, message 0xaf3) and UseInventoryItem (0x4fce1d, message 0xaf4).
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <map>
 #include <string>
@@ -25,6 +25,7 @@ public:
 private:
 	CPCPreventDuplicateUseItemMgr();  // 0x456ee9, one body for both classes
 	~CPCPreventDuplicateUseItemMgr() {}
+	const std::vector<int>& GetList(int in_ITID);
 	bool LoadLuaFile();  // 0x4575a5
 
 private:
@@ -47,6 +48,7 @@ public:
 private:
 	CPCPreventDuplicateUseEfstItemMgr();  // 0x456ee9
 	~CPCPreventDuplicateUseEfstItemMgr() {}
+	const std::vector<int>& GetList(int in_ITID);
 	bool LoadLuaFile();  // 0x45710e
 
 private:
