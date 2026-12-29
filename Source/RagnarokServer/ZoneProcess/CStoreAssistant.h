@@ -116,7 +116,8 @@ public:
 		MSGpar::CVar par4);
 	virtual int GetParameterValue(unsigned short id, int& value);
 	virtual int UpdateParameterValue(unsigned short id, PARAMVALUE value) { return 0; }
-	virtual void InsertCommand(COMMAND_QUEUE* command) {}
+	// FOLDED: fn_01359
+	virtual void InsertCommand(COMMAND_QUEUE* command) { m_commandQueue.push_back(*command); }
 	virtual void CheckCommandQueue() {}
 	virtual int IsMyArea(CCharacter* ch, int range);
 	virtual unsigned long GetState() { return m_state; }
@@ -148,6 +149,13 @@ private:
 	};
 	typedef std::vector<VENDING_ITEM> VENDING_LIST;
 	typedef std::map<int, BUYING_ITEM> BUYING_LIST;
+	struct STORE_INFO
+	{
+		VENDING_LIST m_VendingList;
+		BUYING_LIST m_BuyingList;
+		__int64 m_Zeny;
+		std::string m_StoreName;
+	};
 
 	int GetMapID() const { return m_mapRes != NULL ? m_mapRes->m_mapID : 0; }  // ours: 0 without a map
 	int GetRemainTime();  // 0x429f73: ms
@@ -180,10 +188,7 @@ private:
 	STORE_ASSISTANT_LOOK m_Look;  // +0x758
 	int m_ExpiryDate;  // +0x780
 	enumStep m_Step;  // +0x784
-	VENDING_LIST m_VendingList;  // +0x788
-	BUYING_LIST m_BuyingList;  // +0x794: by ITID
-	__int64 m_Zeny;  // +0x7a0: what a buying assistant may still spend
-	std::string m_StoreName;  // +0x7a8
+	/* 0788 */ STORE_INFO m_Store;
 	unsigned long m_EmployerAID;  // +0x7c0
 	unsigned long m_EmployerGID;
 	unsigned long m_StoreID;  // +0x7c8

@@ -1,7 +1,7 @@
 // The store assistants (ASB7, see the header).
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
-#define _USE_32BIT_TIME_T  // the zone's time_t
+#include "AegisChanges.h"
+#define _USE_32BIT_TIME_T
+#include "ExpParameter.h"
 #include "PC.h"  // first: winsock2.h before windows.h
 #include "CStoreAssistant.h"
 #include "CListPacket.h"
@@ -20,9 +20,9 @@
 #include "SectionMgr.h"
 #include "StoreSearch2.h"
 #include "ZoneEnums.h"
-#include "../shared/NCriticalErrorLog.h"
-#include "../shared/NODBCSession.h"
-#include "../shared/ServerInfo.h"
+#include "NCriticalErrorLog.h"
+#include "NODBCSession.h"
+#include "ServerInfo.h"
 #include <algorithm>
 #include <stdlib.h>
 #include <time.h>
@@ -77,7 +77,7 @@ int GetAssistantBuyingExpiryDate(const unsigned long in_AID)
 		return 0;
 	}
 	int date = 0;
-	Handler.BindCol(1, SQL_C_SLONG, &date, 0, &cbInt);
+	Handler.BindCol(1, SQL_C_SLONG, &date, sizeof(date), &cbInt);
 	switch (Handler.Fetch())
 	{
 	case SQL_SUCCESS:
@@ -92,6 +92,23 @@ int GetAssistantBuyingExpiryDate(const unsigned long in_AID)
 }
 
 #pragma pack(push, 1)
+struct ASSISTANT_VENDING_LIST_ITEM
+{
+	int price;
+	short count;
+	short index;
+	unsigned char type;
+	int ITID;
+	bool isIdentified;
+	bool isDamaged;
+	unsigned char refiningLevel;
+	EQUIPSLOTINFO slot;
+	ITEM_RANDOM_OPTION option[MAX_ITEM_RANDOM_OPTION];
+	int location;
+	short view;
+};
+static_assert(sizeof(ASSISTANT_VENDING_LIST_ITEM) == 0x3f, "0xa8d item");
+
 namespace
 {
 struct PACKET_ZC_ASSISTANT_ENTRY  // 0xb05, name ours
@@ -138,23 +155,6 @@ struct PACKET_ZC_ASSISTANT_VENDING_LIST  // 0xa8d, name ours
 	bool isEmployer;
 	int remainTime;  // ms
 };
-struct ASSISTANT_VENDING_LIST_ITEM  // name ours
-{
-	int price;
-	short count;
-	short index;
-	unsigned char type;
-	int ITID;
-	bool isIdentified;
-	bool isDamaged;
-	unsigned char refiningLevel;
-	EQUIPSLOTINFO slot;
-	ITEM_RANDOM_OPTION option[MAX_ITEM_RANDOM_OPTION];
-	int location;
-	short view;
-};
-static_assert(sizeof(ASSISTANT_VENDING_LIST_ITEM) == 0x3f, "0xa8d item");
-
 struct PACKET_ZC_ASSISTANT_BUYING_LIST  // 0xa91, name ours
 {
 	short PacketType;
@@ -228,12 +228,21 @@ __int64 CStoreAssistantTax::operator()(const __int64 in_Price) const
 // 0x428c8f
 // OFFSET: 0x00428DD1
 // FUNCTION: fn_01303
-CStoreAssistant::CStoreAssistant() : m_AID(0)
+CStoreAssistant::CStoreAssistant()
 {
 	m_type = STORE_ASSISTANT_TYPE;
-	Init();
+	m_AID = 0;
+	m_mapRes = NULL;
+	m_Name[0] = '\0';
+	m_state = CHARACTER_STATE_ENTER;
+	m_xPos = 0;
+	m_yPos = 0;
+	m_bForced = false;
+	m_neighborCache.Init();
 }
 
+// OFFSET: 0x0042932C
+// FUNCTION: fn_01323
 CStoreAssistant::~CStoreAssistant()
 {
 }
@@ -252,10 +261,10 @@ void CStoreAssistant::Init()
 	m_dwErrorCount = 0;
 	m_Step = STEP_OPEN;
 	m_StoreID = 0;
-	m_Zeny = 0;
-	m_VendingList.clear();
-	m_StoreName.clear();
-	m_BuyingList.clear();
+	m_Store.m_Zeny = 0;
+	m_Store.m_VendingList.clear();
+	m_Store.m_StoreName.clear();
+	m_Store.m_BuyingList.clear();
 	m_bForced = false;
 }
 
@@ -273,9 +282,9 @@ void CStoreAssistant::Reset()
 	m_Step = STEP_OPEN;
 	m_dwErrorCount = 0;
 	m_StoreID = 0;
-	m_Zeny = 0;
-	m_VendingList.clear();
-	m_StoreName.clear();
+	m_Store.m_Zeny = 0;
+	m_Store.m_VendingList.clear();
+	m_Store.m_StoreName.clear();
 }
 
 void CStoreAssistant::SetAccountID(const unsigned long in_AID)
@@ -290,6 +299,8 @@ void CStoreAssistant::SetExpiryDate(const int in_Date)
 	m_ExpiryDate = in_Date;
 }
 
+// OFFSET: 0x00429F73
+// FUNCTION: fn_01353
 int CStoreAssistant::GetRemainTime()
 {
 	return (m_ExpiryDate - static_cast<int>(time(NULL))) * 1000;
@@ -297,8 +308,8 @@ int CStoreAssistant::GetRemainTime()
 
 CStoreAssistant::WANTED_INFO CStoreAssistant::GetWantedInfo(const int in_ITID)
 {
-	const BUYING_LIST::iterator iter = m_BuyingList.find(in_ITID);
-	if (iter != m_BuyingList.end())
+	const BUYING_LIST::iterator iter = m_Store.m_BuyingList.find(in_ITID);
+	if (iter != m_Store.m_BuyingList.end())
 		return std::make_pair(static_cast<int>(iter->second.count), static_cast<int>(iter->second.price));
 	return std::make_pair(0, -1);
 }
@@ -313,7 +324,7 @@ void CStoreAssistant::AddBuyingItems(const std::vector<STORE_ASSISTANT_WANTED>& 
 		item.count = iter->count;
 		item.price = iter->price;
 		item.SSI_ID = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GeneratorSSI_ID();
-		m_BuyingList.insert(std::make_pair(iter->ITID, item));
+		m_Store.m_BuyingList.insert(std::make_pair(iter->ITID, item));
 	}
 }
 
@@ -324,7 +335,7 @@ void CStoreAssistant::AddVendingItems(std::vector<STORE_ASSISTANT_ITEM> in_List)
 	for (std::vector<STORE_ASSISTANT_ITEM>::iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
 		VENDING_ITEM item(iter->first, static_cast<int>(iter->second), STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GeneratorSSI_ID());
-		m_VendingList.push_back(item);
+		m_Store.m_VendingList.push_back(item);
 	}
 }
 
@@ -333,7 +344,7 @@ void CStoreAssistant::AddVendingItems(std::vector<STORE_ASSISTANT_ITEM> in_List)
 std::vector<CARItemPtr> CStoreAssistant::GetItems()
 {
 	std::vector<CARItemPtr> items;
-	std::for_each(m_VendingList.begin(), m_VendingList.end(), [&items](const VENDING_ITEM item) { items.push_back(item.item); });
+	std::for_each(m_Store.m_VendingList.begin(), m_Store.m_VendingList.end(), [&items](const VENDING_ITEM item) { items.push_back(item.item); });
 	return items;
 }
 
@@ -341,7 +352,7 @@ std::vector<CARItemPtr> CStoreAssistant::GetItems()
 // FUNCTION: fn_01354
 void CStoreAssistant::GetBuyingItems(std::vector<BUYING_STORE_ITEMLIST>& out_List)
 {
-	for (BUYING_LIST::const_iterator iter = m_BuyingList.begin(); iter != m_BuyingList.end(); ++iter)
+	for (BUYING_LIST::const_iterator iter = m_Store.m_BuyingList.begin(); iter != m_Store.m_BuyingList.end(); ++iter)
 	{
 		const ITEMID ITID = iter->first;
 		const int price = static_cast<int>(iter->second.price);
@@ -365,8 +376,8 @@ void CStoreAssistant::OpenBuying(const unsigned long in_EmployerAID, const unsig
 	m_Kind = KIND_BUYING;
 	m_yPos = in_yPos;
 	m_Look = in_Look;
-	m_Zeny = in_Zeny;
-	m_StoreName = in_StoreName;
+	m_Store.m_Zeny = in_Zeny;
+	m_Store.m_StoreName = in_StoreName;
 	m_EmployerAID = in_EmployerAID;
 	m_EmployerGID = in_EmployerGID;
 	m_StoreID = in_StoreID;
@@ -378,7 +389,7 @@ void CStoreAssistant::OpenBuying(const unsigned long in_EmployerAID, const unsig
 	PACKET_STORE_ENTRY packet = { 0 };
 	packet.PacketType = HEADER_ZC_BUYING_STORE_ENTRY;
 	packet.AID = GetAccountID();
-	CopyText(packet.storeName, sizeof(packet.storeName), m_StoreName);
+	CopyText(packet.storeName, sizeof(packet.storeName), m_Store.m_StoreName);
 	packet.storeName[sizeof(packet.storeName) - 1] = '\0';
 	MultiCast(reinterpret_cast<char*>(&packet), sizeof(packet));
 
@@ -387,7 +398,7 @@ void CStoreAssistant::OpenBuying(const unsigned long in_EmployerAID, const unsig
 	data.StoreName = in_StoreName;
 	data.x = in_xPos;
 	data.y = in_yPos;
-	for (BUYING_LIST::const_iterator iter = m_BuyingList.begin(); iter != m_BuyingList.end(); ++iter)
+	for (BUYING_LIST::const_iterator iter = m_Store.m_BuyingList.begin(); iter != m_Store.m_BuyingList.end(); ++iter)
 	{
 		data.price = static_cast<int>(iter->second.price);
 		data.ITID = iter->first;
@@ -416,7 +427,7 @@ void CStoreAssistant::OpenVending(const unsigned long in_EmployerAID, const unsi
 	m_xPos = in_xPos;
 	m_yPos = in_yPos;
 	m_Look = in_Look;
-	m_StoreName = in_StoreName;
+	m_Store.m_StoreName = in_StoreName;
 	m_EmployerAID = in_EmployerAID;
 	m_EmployerGID = in_EmployerGID;
 	AddVendingItems(in_List);
@@ -428,7 +439,7 @@ void CStoreAssistant::OpenVending(const unsigned long in_EmployerAID, const unsi
 	PACKET_STORE_ENTRY packet = { 0 };
 	packet.PacketType = HEADER_ZC_STORE_ENTRY;
 	packet.AID = GetAccountID();
-	CopyText(packet.storeName, sizeof(packet.storeName), m_StoreName);
+	CopyText(packet.storeName, sizeof(packet.storeName), m_Store.m_StoreName);
 	packet.storeName[sizeof(packet.storeName) - 1] = '\0';
 	MultiCast(reinterpret_cast<char*>(&packet), sizeof(packet));
 
@@ -437,7 +448,7 @@ void CStoreAssistant::OpenVending(const unsigned long in_EmployerAID, const unsi
 	data.y = in_yPos;
 	data.AID = m_AID;
 	data.StoreName = in_StoreName;
-	for (VENDING_LIST::iterator iter = m_VendingList.begin(); iter != m_VendingList.end(); ++iter)
+	for (VENDING_LIST::iterator iter = m_Store.m_VendingList.begin(); iter != m_Store.m_VendingList.end(); ++iter)
 	{
 		data.price = static_cast<int>(iter->price);
 		data.count = iter->item->GetCount();
@@ -631,7 +642,7 @@ void CStoreAssistant::NotifyUpdateInfo(CPC* in_pPC)
 			PACKET_STORE_ENTRY store;
 			store.PacketType = HEADER_ZC_STORE_ENTRY;
 			store.AID = GetAccountID();
-			CopyText(store.storeName, sizeof(store.storeName), m_StoreName);
+			CopyText(store.storeName, sizeof(store.storeName), m_Store.m_StoreName);
 			store.storeName[sizeof(store.storeName) - 1] = '\0';
 			in_pPC->Send(sizeof(store), reinterpret_cast<const char*>(&store));
 		}
@@ -640,7 +651,7 @@ void CStoreAssistant::NotifyUpdateInfo(CPC* in_pPC)
 			PACKET_STORE_ENTRY store;
 			store.PacketType = HEADER_ZC_BUYING_STORE_ENTRY;
 			store.AID = m_AID;
-			CopyText(store.storeName, sizeof(store.storeName), m_StoreName);
+			CopyText(store.storeName, sizeof(store.storeName), m_Store.m_StoreName);
 			store.storeName[sizeof(store.storeName) - 1] = '\0';
 			in_pPC->Send(sizeof(store), reinterpret_cast<const char*>(&store));
 		}
@@ -713,40 +724,41 @@ void CStoreAssistant::SendVendingList(const unsigned long in_AID)
 	packet.GetHeader()->storeID = m_StoreID;
 	packet.GetHeader()->isEmployer = m_EmployerAID == in_AID;
 	packet.GetHeader()->remainTime = GetRemainTime();
-	std::vector<VENDING_ITEM> items;  // unused in the target too
-	for (VENDING_LIST::iterator iter = m_VendingList.begin(); iter != m_VendingList.end(); ++iter)
+	std::vector<ASSISTANT_VENDING_LIST_ITEM> items;
+	for (VENDING_LIST::iterator iter = m_Store.m_VendingList.begin(); iter != m_Store.m_VendingList.end(); ++iter)
 	{
 		const CARItemPtr item = iter->item;
 		ASSISTANT_VENDING_LIST_ITEM info;
 		SecureZeroMemory(&info, sizeof(info));
 		CITP* const itp = g_itpMgr.GetITP(item->GetID());
-		if (itp == NULL)
-			continue;
-		info.index = item->GetIndex();
-		info.type = static_cast<unsigned char>(itp->GetType());
-		info.price = static_cast<int>(iter->price);
-		info.count = item->GetCount();
-		info.isIdentified = item->m_isIdentified;
-		info.ITID = item->GetID();
-		info.slot = item->m_slotInfo;
-		if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
+		if (itp != NULL)
 		{
-			IVItEquipItem* const equip = dynamic_cast<IVItEquipItem*>(item.get());
-			if (equip == NULL)
-				continue;
-			info.isDamaged = equip->m_isDamaged;
-			info.refiningLevel = equip->GetRefiningLevel();
-			if (equip->HasRandomOption())
-				*reinterpret_cast<ITEM_RANDOM_OPTIONS*>(info.option) = *reinterpret_cast<const ITEM_RANDOM_OPTIONS*>(equip->m_randomOption);
-			info.location = itp->GetLocation(pc->m_characterInfo.job);
-			info.view = itp->GetClass();
+			info.index = item->GetIndex();
+			info.type = static_cast<unsigned char>(itp->GetType());
+			info.price = static_cast<int>(iter->price);
+			info.count = item->GetCount();
+			info.isIdentified = item->m_isIdentified;
+			info.ITID = item->GetID();
+			info.slot = item->m_slotInfo;
+			if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
+			{
+				IVItEquipItem* const equip = dynamic_cast<IVItEquipItem*>(item.get());
+				if (equip == NULL)
+					continue;
+				info.isDamaged = equip->m_isDamaged;
+				info.refiningLevel = equip->GetRefiningLevel();
+				if (equip->HasRandomOption())
+					*reinterpret_cast<ITEM_RANDOM_OPTIONS*>(info.option) = *reinterpret_cast<const ITEM_RANDOM_OPTIONS*>(equip->m_randomOption);
+				info.location = itp->GetLocation(pc->m_characterInfo.job);
+				info.view = itp->GetClass();
+			}
+			else
+			{
+				info.isDamaged = false;
+				info.refiningLevel = 0;
+			}
+			packet.insert(packet.end(), reinterpret_cast<char*>(&info), reinterpret_cast<char*>(&info + 1));
 		}
-		else
-		{
-			info.isDamaged = false;
-			info.refiningLevel = 0;
-		}
-		packet.insert(packet.end(), reinterpret_cast<char*>(&info), reinterpret_cast<char*>(&info + 1));
 	}
 	packet.GetHeader()->PacketLength = static_cast<short>(packet.size());
 	pc->Send(packet.GetHeader()->PacketLength, reinterpret_cast<const char*>(packet.GetHeader()));
@@ -767,18 +779,17 @@ void CStoreAssistant::SendBuyingList(const unsigned long in_AID)
 	packet.GetHeader()->isEmployer = m_EmployerAID == in_AID;
 	packet.GetHeader()->remainTime = GetRemainTime();
 	packet.GetHeader()->storeID = m_StoreID;
-	packet.GetHeader()->zeny = m_Zeny;
+	packet.GetHeader()->zeny = m_Store.m_Zeny;
 	std::vector<BUYING_STORE_ITEMLIST> items;
 	GetBuyingItems(items);
-	char* const list = reinterpret_cast<char*>(items.data());
-	packet.insert(packet.end(), list, list + items.size() * sizeof(BUYING_STORE_ITEMLIST));
+	packet.Add(reinterpret_cast<const char*>(items.data()), items.size() * sizeof(BUYING_STORE_ITEMLIST));
 	packet.GetHeader()->PacketLength = static_cast<short>(packet.size());
 	pc->Send(packet.GetHeader()->PacketLength, reinterpret_cast<const char*>(packet.GetHeader()));
 }
 
 void CStoreAssistant::CheckVendingEnd()
 {
-	if (m_VendingList.empty())
+	if (m_Store.m_VendingList.empty())
 		m_Step = STEP_CLOSE;
 }
 
@@ -786,7 +797,7 @@ void CStoreAssistant::CheckVendingEnd()
 // FUNCTION: fn_01331
 void CStoreAssistant::CheckBuyingEnd()
 {
-	for (BUYING_LIST::const_iterator iter = m_BuyingList.begin(); iter != m_BuyingList.end(); ++iter)
+	for (BUYING_LIST::const_iterator iter = m_Store.m_BuyingList.begin(); iter != m_Store.m_BuyingList.end(); ++iter)
 	{
 		if (0 < iter->second.count)
 			return;
@@ -822,7 +833,7 @@ void CStoreAssistant::Dismiss()
 			= static_cast<StoreAssistantEmployment::CDismissAssistantBuyingADBWork*>(work.Get());
 		if (dismiss != NULL)
 		{
-			dismiss->Init(m_AID, m_EmployerAID, m_EmployerGID, GetMapID(), m_bForced, m_Zeny);
+			dismiss->Init(m_AID, m_EmployerAID, m_EmployerGID, GetMapID(), m_bForced, m_Store.m_Zeny);
 			CAsyncWorkMgr::GetObj()->Request(work);
 		}
 		else
@@ -831,8 +842,8 @@ void CStoreAssistant::Dismiss()
 				m_EmployerGID);
 		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteBuyingStore(GetMapID(), m_AID);
 	}
-	m_Zeny = 0;
-	m_VendingList.clear();
+	m_Store.m_Zeny = 0;
+	m_Store.m_VendingList.clear();
 	m_Step = STEP_DISAPPEAR;
 }
 
@@ -866,8 +877,8 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 	{
 		const short count = iter->count;
 		const short index = iter->index;
-		const VENDING_LIST::iterator stock = std::find_if(m_VendingList.begin(), m_VendingList.end(), [&](const VENDING_ITEM in_Item) { return in_Item.item->GetIndex() == index; });
-		if (stock == m_VendingList.end())
+		const VENDING_LIST::iterator stock = std::find_if(m_Store.m_VendingList.begin(), m_Store.m_VendingList.end(), [&](const VENDING_ITEM in_Item) { return in_Item.item->GetIndex() == index; });
+		if (stock == m_Store.m_VendingList.end())
 		{
 			PACKET_PURCHASE_RESULT_FROMMC packet;
 			packet.PacketType = HEADER_ZC_PC_PURCHASE_RESULT_FROMMC;
@@ -929,7 +940,7 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 		const short index = iter->index;
 		const short count = iter->count;
 		// the same index twice reads behind the list's end once the first has sold out, as in the target
-		const VENDING_LIST::iterator stock = std::find_if(m_VendingList.begin(), m_VendingList.end(), [&](const VENDING_ITEM in_Item) { return in_Item.item->GetIndex() == index; });
+		const VENDING_LIST::iterator stock = std::find_if(m_Store.m_VendingList.begin(), m_Store.m_VendingList.end(), [&](const VENDING_ITEM in_Item) { return in_Item.item->GetIndex() == index; });
 		const CARItemPtr item = stock->item;
 		const __int64 price = stock->price;
 		const __int64 amount = price * count;
@@ -961,7 +972,7 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 			}
 			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateMCStore(GetMapID(), stock->SSI_ID, item->GetCount());
 			if (0 == item->GetCount())
-				m_VendingList.erase(stock);
+				m_Store.m_VendingList.erase(stock);
 		}
 	}
 	in_pPC->DeleteMoney(static_cast<int>(totalPrice));
@@ -1032,7 +1043,7 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 			in_pPC->AddErrorCnt("CStoreAssistant.cpp", 0x4ba, 4, timeGetTime());
 			return;
 		}
-		if (m_Zeny < totalPrice + totalTax || !in_pPC->IsAddableMoney(totalPrice))
+		if (m_Store.m_Zeny < totalPrice + totalTax || !in_pPC->IsAddableMoney(totalPrice))
 		{
 			SendFailedTradeToSeller()(in_pPC, 5, 0);
 			return;
@@ -1074,14 +1085,14 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 		const __int64 tax = CStoreAssistantTax()(iter->price) * count;
 		totalTax += tax;
 
-		const BUYING_LIST::iterator wanted = m_BuyingList.find(item->GetID());
-		if (wanted != m_BuyingList.end())
+		const BUYING_LIST::iterator wanted = m_Store.m_BuyingList.find(item->GetID());
+		if (wanted != m_Store.m_BuyingList.end())
 		{
 			wanted->second.count -= count;
 			const short left = wanted->second.count;
 			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateBuyingStore(GetMapID(), wanted->second.SSI_ID, wanted->second.count);
 			if (0 >= wanted->second.count)
-				m_BuyingList.erase(wanted);
+				m_Store.m_BuyingList.erase(wanted);
 			// the target reads the count for the logs from the entry that may just have been erased (0x42bfb2); here it is kept in left
 			{
 				CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
@@ -1120,8 +1131,8 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 	Request request;
 	request.SetID(3);
 	in_pPC->m_pcitemInventoryMgr.Save(&request);
-	m_Zeny -= totalPrice + totalTax;
-	update->Init(m_AID, m_EmployerAID, m_EmployerGID, in_pPC->GetCharacterID(), in_pPC->GetMapID(), m_Zeny, boughtList);
+	m_Store.m_Zeny -= totalPrice + totalTax;
+	update->Init(m_AID, m_EmployerAID, m_EmployerGID, in_pPC->GetCharacterID(), in_pPC->GetMapID(), m_Store.m_Zeny, boughtList);
 	CAsyncWorkMgr::GetObj()->Request(work);
 	CheckBuyingEnd();
 }
@@ -1299,5 +1310,5 @@ AmpStoreAssistantPermint::~AmpStoreAssistantPermint()
 // FUNCTION: fn_00607
 bool AmpStoreAssistantPermint::operator()()
 {
-	return (int)m_pPC->GetState() < 4;
+	return m_pPC->GetErrorCount() < MAX_ERROR_TOLERANCE;
 }
