@@ -114,7 +114,7 @@ __forceinline void GiveItem(CPC* in_pPC, const __int64 in_PurchaseID, const int 
 	IVItItem* const item = in_pPC->m_pcitemInventoryMgr.BuyCashPointItem(in_ITID);
 	if (item == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CPCTaiwan.cpp", in_Line,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpctaiwan.cpp", in_Line,
 			"InsertCashPointItem error AID(%d) GID(%d) ITID(%d) ITCnt(1)", in_pPC->GetAccountID(), in_pPC->GetCharacterID(), in_ITID);
 		CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_FAIL, in_PurchaseID, in_pPC, in_LogPrice, NULL);
 		return;
@@ -144,6 +144,8 @@ void CPC::OnSECashShopOpen()  // 0x42d2ac
 	Send(sizeof(packet), (const char*)&packet);
 }
 
+// OFFSET: 0x0042D0ED
+// FUNCTION: fn_01443
 void CPC::InsertCashPointItem(ITEMID in_ITID, short in_Count, int in_Cash, int in_Point, int in_BeforeCash, int in_AfterCash,
 	int in_BeforePoint, int in_AfterPoint)
 {
@@ -157,6 +159,8 @@ void CPC::InsertCashPointItem(ITEMID in_ITID, short in_Count, int in_Cash, int i
 	AsyncSaveBodyItem();
 }
 
+// OFFSET: 0x0042D31B
+// FUNCTION: fn_01445
 void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& in_List, int in_UsePoint)
 {
 	lcUnlockCashPoint unlock((char*)&m_packetHandler);
@@ -186,7 +190,6 @@ void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& 
 		return;
 	}
 
-	int check;
 	{
 		std::vector<CImitationInventory::lcItem> items;
 		for (iter = in_List.begin(); iter != in_List.end(); ++iter)
@@ -197,24 +200,25 @@ void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& 
 				items.push_back(item);
 			}
 		}
-		check = CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(),
+		const int check = CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(),
 			m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, items).GetResult();
-	}
-	if (check != CImitationInventory::RESULT_OK)
-	{
-		short result;
-		switch (check)
+		if (check != CImitationInventory::RESULT_OK)
 		{
-		case CImitationInventory::RESULT_WEIGHT: result = 4; break;
-		case CImitationInventory::RESULT_PLACE: result = 5; break;
-		case CImitationInventory::RESULT_RUNE_COUNT: result = 9; break;
-		case CImitationInventory::RESULT_COUNT: result = 10; break;
-		default: result = 11; break;
+			short result;
+			switch (check)
+			{
+			case CImitationInventory::RESULT_WEIGHT: result = 4; break;
+			case CImitationInventory::RESULT_PLACE: result = 5; break;
+			case CImitationInventory::RESULT_RUNE_COUNT: result = 9; break;
+			case CImitationInventory::RESULT_COUNT: result = 10; break;
+			default: result = 11; break;
+			}
+			SendBuyResult(this, 0, 0, result);
+			return;
 		}
-		SendBuyResult(this, 0, 0, result);
-		return;
 	}
 
+	const int cash = total - in_UsePoint;
 	const CTWSSCashDB::lcMinusResult minus = CTWSSCashDB::GetObj()->Minus(GetAccountID(), GetAccountName(),
 		in_UsePoint - total, -in_UsePoint);
 	if (minus.Result != CTWSSCashDB::lcMinusResult::RESULT_OK)
@@ -225,7 +229,7 @@ void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& 
 	m_seCashPoint = minus.AfterCash;
 	m_sePoint = minus.AfterPoint;
 	const __int64 purchaseID = CUIDGenerator::GetObj()->Get();
-	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1), 0, 0, total - in_UsePoint, in_UsePoint,
+	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1), 0, 0, cash, in_UsePoint,
 		minus.BeforeCash, minus.AfterCash, minus.BeforePoint, minus.AfterPoint);
 
 	std::vector<CASH_BUY_ITEM> bargainSales;
@@ -233,9 +237,21 @@ void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& 
 	{
 		if (iter->tab == BARGAIN_SALE_TAB)
 			bargainSales.push_back(*iter);
-		const int price = CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID);
 		for (int i = 1; i <= iter->count; ++i)
-			GiveItem(this, purchaseID, iter->itemID, price, price, 0x1ed);
+		{
+			IVItItem* const item = m_pcitemInventoryMgr.BuyCashPointItem(iter->itemID);
+			if (item == NULL)
+			{
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpctaiwan.cpp", 0x1ed,
+					"InsertCashPointItem error AID(%d) GID(%d) ITID(%d) ITCnt(1)", GetAccountID(), GetCharacterID(), iter->itemID);
+				CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_FAIL, purchaseID, this,
+					CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID), NULL);
+				continue;
+			}
+			CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_GIVEN, purchaseID, this,
+				CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID), item);
+			AEGIS_ADDITEMLOG(35, this, NULL, item, CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID), 1, 0, "", 0);
+		}
 	}
 	AsyncSaveBodyItem();
 	SendBuyResult(this, m_seCashPoint, m_sePoint, 0);
