@@ -118,7 +118,7 @@ __forceinline bool Box_CanHave(CPC* const in_pPC, const int in_ITID, const int i
 // FUNCTION: fn_05992
 void CPCPacketHandler::OnAskExtendBodyItemSize(const short&)
 {
-	if (m_pc->m_isValid == 0)
+	if (m_pc->IsValid() == 0)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x72d1, 4, timeGetTime());
 		return;
@@ -131,8 +131,8 @@ void CPCPacketHandler::OnAskExtendBodyItemSize(const short&)
 		m_pc->Send(sizeof(packet), (char*)&packet);
 		return;
 	}
-	const short extendSize = m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize;
-	if (extendSize == 100)
+	const short extendSize = m_pc->m_pcitemInventoryMgr.GetBodyItemExtendSize();
+	if (100 == extendSize)
 	{
 		PACKET_ZC_ACK_EXTEND_BODYITEM_SIZE packet = { 0xb15, 4, 0 };
 		m_pc->Send(sizeof(packet), (char*)&packet);
@@ -161,7 +161,7 @@ void CPCPacketHandler::OnAskExtendBodyItemSize(const short&)
 // FUNCTION: fn_05986
 void CPCPacketHandler::OnCZ_REQ_EXTEND_BODYITEM_SIZE(const short&)
 {
-	if (m_pc->m_isValid == 0)
+	if (m_pc->IsValid() == 0)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x7304, 4, timeGetTime());
 		return;
@@ -174,8 +174,8 @@ void CPCPacketHandler::OnCZ_REQ_EXTEND_BODYITEM_SIZE(const short&)
 		m_pc->Send(sizeof(packet), (char*)&packet);
 		return;
 	}
-	const short extendSize = m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize;
-	if (extendSize == 100)
+	const short extendSize = m_pc->m_pcitemInventoryMgr.GetBodyItemExtendSize();
+	if (100 == extendSize)
 	{
 		PACKET_ZC_FINAL_EXTEND_BODYITEM_SIZE packet = { 0xb17, 4 };
 		m_pc->Send(sizeof(packet), (char*)&packet);
@@ -196,12 +196,12 @@ void CPCPacketHandler::OnCZ_REQ_EXTEND_BODYITEM_SIZE(const short&)
 		CAdvancedDBLogMgr::GetObj()->AddItemLog(ITEMLOG_USEITEM, m_pc, NULL, ticket, 0, 1, 0, 0, "", 0);
 		break;
 	}
-	if (!m_pc->m_pcitemInventoryMgr.SetExtendBodyItemSize(m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 10))
+	if (!m_pc->m_pcitemInventoryMgr.SetExtendBodyItemSize(m_pc->m_pcitemInventoryMgr.GetBodyItemExtendSize() + 10))
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x732e, 4, timeGetTime());
 		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x732f,
 			"OnCZ_REQ_EXTEND_BODYITEM_SIZE::SetExtendBodyItemSize (GID=%d), %d", m_pc->GetCharacterID(),
-			m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 10);
+			m_pc->m_pcitemInventoryMgr.GetBodyItemExtendSize() + 10);
 		return;
 	}
 	m_pc->SaveExtendInfo();
@@ -212,7 +212,7 @@ void CPCPacketHandler::OnCZ_REQ_EXTEND_BODYITEM_SIZE(const short&)
 	{
 		PACKET_ZC_EXTEND_BODYITEM_SIZE packet = { 0 };
 		packet.PacketType = 0xb18;
-		packet.size = m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize;
+		packet.size = m_pc->m_pcitemInventoryMgr.GetBodyItemExtendSize();
 		m_pc->Send(sizeof(packet), (char*)&packet);
 	}
 	m_pc->m_openWindows &= ~CPC::OPENWINDOW_EXTEND_BODYITEM;

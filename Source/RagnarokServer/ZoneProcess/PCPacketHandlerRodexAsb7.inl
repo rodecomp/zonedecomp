@@ -119,9 +119,11 @@ void CPCPacketHandler::OnRodexOpenWrite(const PACKET_CZ_RODEX_NAME& in_Packet)
 		short PacketType;
 		char name[24];
 		bool isOK;
-	} packet = { 0xa12, "", true };
+	} packet = { 0 };
 #pragma pack(pop)
-	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 || m_pc->GetEffective(EFST_NOACTION, 0) != 0 || m_pc->m_pcitemInventoryMgr.IsStoreOpen()
+	packet.PacketType = 0xa12;
+	packet.isOK = true;
+	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 || m_pc->GetEffective(EFST_NOACTION, 0) != 0 || m_pc->IsStoreOpen()
 		|| m_pc->m_pcitemInventoryMgr.IsMCStoreOpen() || m_pc->m_pcitemInventoryMgr.IsBuyingStoreOpen()
 		|| m_pc->m_isGuildStoreOpen || m_pc->m_isStylingShopOpen == true || m_pc->m_useIncubator > 0
 		|| m_pc->m_exchangeItemInfo.AID > 0 || m_pc->IsMailWriting())

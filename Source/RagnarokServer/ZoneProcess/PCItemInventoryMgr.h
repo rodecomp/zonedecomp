@@ -216,6 +216,8 @@ public:
 	void DownGradeRefiningLevel(unsigned long, int);
 	short GetEquipeditemLocation(short);
 	bool IsUnPackItem(std::vector<NEO_PACKAGEITEM::ProvideItem, std::allocator<NEO_PACKAGEITEM::ProvideItem> > const&);
+	// INLINED
+	short GetBodyItemExtendSize() const { return m_BodyItemExtendSize; }
 	const bool IsOpenBuyingStore() { return m_BuyingStore.IsStoreOpen(); }
 	bool IsPossibleTradeItem(ITEMID);
 	void CancelBuyingStore();

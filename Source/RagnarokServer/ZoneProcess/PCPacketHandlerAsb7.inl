@@ -284,7 +284,7 @@ void CPCPacketHandler::OnCaptchaPreview(const PACKET_CZ_CAPTCHA_PREVIEW& in_Pack
 // FUNCTION: fn_05994
 void CPCPacketHandler::OnPlayerAIDInRange(const PACKET_CZ_PLAYER_AID_IN_RANGE& in_Packet)
 {
-	if (!m_pc->m_isValid)
+	if (!m_pc->IsValid())
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6f7b, 4, timeGetTime());
 		return;
@@ -295,8 +295,8 @@ void CPCPacketHandler::OnPlayerAIDInRange(const PACKET_CZ_PLAYER_AID_IN_RANGE& i
 		return;
 	CListPacket<PACKET_ZC_PLAYER_AID_IN_RANGE> packet;
 	packet.GetHeader()->PacketType = 0xa6d;
-	NEIGHBORHOOD_SECTION sections = { 0 };
-	m_pc->m_mapRes->m_sectionMgr.GetNeighborhoodSections(in_Packet.x, in_Packet.y, in_Packet.range, &sections);
+	NEIGHBORHOOD_SECTION sections = { NULL, NULL, NULL, NULL };
+	m_pc->m_mapRes->GetNeighborhoodSections(in_Packet.x, in_Packet.y, in_Packet.range, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
 		std::vector<CCharacter*>* const section = sections.section[i];

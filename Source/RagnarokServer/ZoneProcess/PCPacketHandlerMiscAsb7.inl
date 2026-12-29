@@ -123,7 +123,17 @@ void CPCPacketHandler::OnRefiningAddItem(const PACKET_CZ_REFINING_ADD_ITEM& in_P
 	CITP* const itp = g_itpMgr.GetITP(item->m_ID);
 	if (itp == NULL)
 		return;
-	if (!itp->IsRefinable() || m_pc->m_pcitemInventoryMgr.IsSwapEquipItem(in_Packet.index, false))
+	if (!itp->IsRefinable())
+	{
+		PACKET_ZC_REFINING_MATERIAL_LIST packet;
+		packet.PacketType = 0xaa2;
+		packet.PacketLength = sizeof(packet);
+		packet.index = -1;
+		packet.blacksmithBlessing = 0;
+		m_pc->Send(packet.PacketLength, (char*)&packet);
+		return;
+	}
+	if (m_pc->m_pcitemInventoryMgr.IsSwapEquipItem(in_Packet.index, false))
 	{
 		PACKET_ZC_REFINING_MATERIAL_LIST packet;
 		packet.PacketType = 0xaa2;
