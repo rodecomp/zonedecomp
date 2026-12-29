@@ -6203,11 +6203,13 @@ void CPC::ModifyAttackPowerByEffective(CCharacter* target, int type, int& power)
 }
 
 // 0x4af70c: one Yellow Gemstone, and a second that an effect may spare; skills the map doesn't allow aren't drawn
+// OFFSET: 0x004AF70C
+// FUNCTION: fn_04508
 void CPC::SA_ABRACADABRA(const int in_SKID, const int& in_SP, const int& in_Level)
 {
 	int lack = 0;
 	if (!IsExistItem(715, 1, false))
-		lack = 1;
+		++lack;
 	if (!IsExistItem(715, 2, true))
 		++lack;
 	if (lack != 0)
@@ -6218,30 +6220,32 @@ void CPC::SA_ABRACADABRA(const int in_SKID, const int& in_SP, const int& in_Leve
 	ConsumeItem(715, 1, NULL, 0);
 	ConsumeItemForSkill(715, 1);
 	UpdateParameterValue(VAR_SP, -in_SP);
-	unsigned short skill = g_zoneScript.GetSkillByAbracadabra((short)in_Level, m_mapRes, GetType());
-	if (skill == 0 || g_skillTypeInfoMgr.SearchSkillTypeInfo(skill) == NULL)
+	unsigned short skill = g_zoneScript.GetSkillByAbracadabra((short)in_Level, GetMapRes(), GetType());
+	if (0 == skill || g_skillTypeInfoMgr.SearchSkillTypeInfo(skill) == NULL)
 	{
-		int tries;
-		for (tries = 1; tries < 100; ++tries)
+		int tries = 1;
+		while (true)
 		{
 			skill = (unsigned short)GetServerRandom(5, 5390);
-			if ((skill >= 142 && skill < 210) || skill >= 331 || (skill >= 226 && skill <= 247) || (skill >= 290 && skill <= 303)
-				|| g_skillTypeInfoMgr.GetType(skill) == 0)
-				continue;
-			if (m_mapRes == NULL || !m_mapRes->IsPropertyBlockSkill(skill, GetType()))
-				break;
+			if (!((skill >= 142 && skill < 210) || skill >= 331 || (skill >= 226 && skill <= 247) || (skill >= 290 && skill <= 303)
+				|| g_skillTypeInfoMgr.GetType(skill) == 0))
+			{
+				CMapRes* const mapRes = GetMapRes();
+				if (mapRes == NULL || !mapRes->IsPropertyBlockSkill(skill, GetType()))
+					break;
+			}
+			if (++tries >= 100)
+				return;
 		}
-		if (tries == 100)
-			return;
 	}
 	short level = (short)in_Level;
 	CSkillTypeInfo* const info = g_skillTypeInfoMgr.SearchSkillTypeInfo(skill);
 	if (info != NULL && info->GetMaxLevel() < level)
 		level = info->GetMaxLevel();
 	CITZMsg msg;
+	msg.m_command = SF_Skill;
 	msg.m_pad0 = skill;
 	msg.m_statusID = level;
-	msg.m_command = SF_Skill;
 	OnMsgFromItemServer(GetAccountID(), &msg);
 	m_pcSkill.m_skillCondition = 1;
 	m_pcSkill.m_abracadabraSKID = skill;
