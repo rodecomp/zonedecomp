@@ -685,6 +685,7 @@ public:
 	void ForceSend(int, char*);
 	void OnDispatchClientRequest(Request*);
 	void ParseDBFmtStoreItemData(int, unsigned const char*, int, const std::string);
+	void ParseDBFmtGuildStoreItemData(int, const unsigned char*);
 	void ReqMakingItem(MAKABLEITEM_INFO*);
 	void AddMoney(int);
 	void DeleteMoney(int);

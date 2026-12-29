@@ -1043,6 +1043,13 @@ void CPC::SendZCMsg(unsigned short in_MsgID)
 	Send(sizeof(packet), (char*)&packet);
 }
 
+// OFFSET: 0x0049C643
+// FUNCTION: fn_04235
+void CPC::ParseDBFmtGuildStoreItemData(int in_Length, const unsigned char* in_pData)
+{
+	m_pcitemInventoryMgr.ParseDBFmtGuildStoreItemData(in_Length, in_pData);
+}
+
 // OFFSET: 0x0048849C
 // FUNCTION: fn_03909
 int CPC::GetEnableMaxNumSpirits(int in_Max)

@@ -368,8 +368,8 @@ void NAsyncDBMgr::ProcessDBWork_LOAD_GUILDSTORE(CLoadGuildStoreADBWork* const in
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x9fb, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x9fc, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x9fb, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x9fc, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -378,10 +378,10 @@ void NAsyncDBMgr::ProcessDBWork_LOAD_GUILDSTORE(CLoadGuildStoreADBWork* const in
 		cpPC->ResetEffective(EFST_NOACTION_WAIT, EFST_NOACTION_WAIT_Identity);
 	if (GUILDSTORAGE_ADB_SUCCESS != in_cpWork->m_Result)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0xa07, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0xa07, 4, timeGetTime());
 		return;
 	}
-	cpPC->m_pcitemInventoryMgr.ParseDBFmtGuildStoreItemData(in_cpWork->m_Length, in_cpWork->m_Data);
+	cpPC->ParseDBFmtGuildStoreItemData(in_cpWork->m_Length, in_cpWork->m_Data);
 }
 
 // OFFSET: 0x006D0650
