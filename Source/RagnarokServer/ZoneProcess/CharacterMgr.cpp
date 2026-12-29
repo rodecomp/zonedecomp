@@ -1854,12 +1854,12 @@ CSkill* CCharacterMgr::CreateSkillGroup(const int in_xPos, const int in_yPos, CM
 // FUNCTION: fn_08760
 std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_xPos, int in_yPos, int in_toX, int in_toY)
 {
-	std::pair<int, std::vector<std::pair<short, short> > > result;
-	const float slope = (float)((double)(float)(in_toY - in_yPos) / ((double)(float)(in_toX - in_xPos) + 0.0001));
+	const float slope = (float)((double)(float)(in_toY - (short)in_yPos) / ((double)(float)(in_toX - (short)in_xPos) + 0.0001));
 
+	std::pair<int, std::vector<std::pair<short, short> > > result;
 	std::pair<short, short> pos(0, 0);
 	result.second.push_back(pos);
-	if (fabs(slope) <= 0.3333333333333333)
+	if (std::abs(slope) <= 0.3333333333333333)
 	{
 		pos.second = -1;
 		result.second.push_back(pos);
@@ -1867,7 +1867,7 @@ std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_x
 		result.second.push_back(pos);
 		result.first = 1;
 	}
-	else if (fabs(slope) >= 3.0)
+	else if (std::abs(slope) >= 3)
 	{
 		pos.first = -1;
 		result.second.push_back(pos);
