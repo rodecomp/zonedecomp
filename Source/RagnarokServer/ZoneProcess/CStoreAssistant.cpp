@@ -1233,20 +1233,22 @@ bool StoreAssistant::RestoreAssistantVending()
 		{
 		case SQL_SUCCESS:
 		case SQL_SUCCESS_WITH_INFO:
+		{
+			std::vector<CARItemPtr> items = ParseItems(data + sizeof(short), static_cast<unsigned short>(cbData - sizeof(short)),
+				*reinterpret_cast<unsigned short*>(data));
+			const int count = static_cast<int>(items.size());
+			if (count != 0)
+				itemList[GID] = items;
+			items.clear();
+			GID = 0;
+			SecureZeroMemory(data, sizeof(data));
 			break;
+		}
 		default:
 			Handler.OutputErrorString("CStoreAssistant.cpp", 0x71c, NULL);
 			Handler.Disconnect();
-			return false;  // 0x42b990
+			return false;
 		}
-		std::vector<CARItemPtr> items = ParseItems(data + sizeof(short), static_cast<unsigned short>(cbData - sizeof(short)),
-			*reinterpret_cast<unsigned short*>(data));
-		const int count = static_cast<int>(items.size());
-		if (count != 0)
-			itemList[GID] = items;
-		items.clear();
-		GID = 0;
-		SecureZeroMemory(data, sizeof(data));
 	}
 	int senderAID = 0;
 	for (std::map<unsigned long, std::vector<CARItemPtr> >::iterator iter = itemList.begin(); iter != itemList.end(); ++iter)
@@ -1288,7 +1290,7 @@ bool StoreAssistant::RestoreAssistantBuying()
 		default:
 			Handler.OutputErrorString("CStoreAssistant.cpp", 0x778, NULL);
 			Handler.Disconnect();
-			return true;
+			return false;
 		}
 		if (zeny > 0)
 			zenyList[GID] = zeny;
