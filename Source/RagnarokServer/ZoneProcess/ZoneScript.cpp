@@ -860,6 +860,8 @@ unsigned short CZoneScript::GetSkillByAbracadabra(short index, CMapRes* in_cpMap
 }
 
 
+// OFFSET: 0x00470FA7
+// FUNCTION: fn_03316
 CMatchTable::CMatchTable()
 {
 }
