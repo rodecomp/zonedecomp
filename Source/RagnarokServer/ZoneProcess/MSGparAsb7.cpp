@@ -21,6 +21,8 @@ std::string GetStr(const CVar in_Var)
 	return std::string(data.begin(), data.end());
 }
 
+// OFFSET: 0x00424242
+// FUNCTION: fn_01103
 INTS GetInts(const CVar in_Var)
 {
 	const std::vector<unsigned char> data = NDataTransferMgr::GetObj()->Get(in_Var);
@@ -106,6 +108,8 @@ bool IsSC_STRIPACCESSARY_BlockClientNotify(const CVar in_Var)
 	return value;
 }
 
+// OFFSET: 0x00424335
+// FUNCTION: fn_01106
 CHARS GetChars(const CVar in_Var)
 {
 	const std::vector<unsigned char> data = NDataTransferMgr::GetObj()->Get(in_Var);
