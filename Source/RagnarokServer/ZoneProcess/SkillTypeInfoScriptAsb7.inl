@@ -232,7 +232,7 @@ ASB7_SKILL_VALUE(SK_BA_MUSICALSTRIKE, GetNeedArrowCount, 0x2719)  // 0x661627
 int SK_DC_THROWARROW::GetNeedArrowCount(int in_SKLevel) const { return this->GetData(0x2719, in_SKLevel); }  // 0x464825, as the next ones
 // OFFSET: 0x00467481
 // FUNCTION: fn_02984
-int SK_GS_CHAINACTION::GetSuccessPercent(int in_SKLevel) const { return this->GetData(0x2719, in_SKLevel); }
+ASB7_SKILL_VALUE(SK_GS_CHAINACTION, GetSuccessPercent, 0x2719)
 // FOLDED: fn_02893
 int SK_MO_BLADESTOP::GetNeedSpiritCount(int in_SKLevel) const { return this->GetData(0x2719, in_SKLevel); }
 // OFFSET: 0x0046484D
