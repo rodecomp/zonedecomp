@@ -767,6 +767,8 @@ void CPC::WL_READING_SBoperation(int in_Key)
 	static SK_WL_READING_SB* cpSK_WL_READING_SB = (SK_WL_READING_SB*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_READING_SB);
 	int skid = 0;
 	int point = 0;
+	int curSK;
+	int curPoint;
 	if (cpSK_WL_READING_SB->GetSKIDandPOINT(in_Key, skid, point))
 	{
 		int lvl = this->m_pcSkill.GetSkillLevel((unsigned short)skid, 0);
@@ -776,8 +778,8 @@ void CPC::WL_READING_SBoperation(int in_Key)
 			this->SetHandicapState(BODY_SLEEP, (CCharacter*)this, 1000, 0, 0, 0, 0);
 			return;
 		}
-		int curSK = 0;
-		int curPoint = 0;
+		curSK = 0;
+		curPoint = 0;
 		ESTATE_SPELLBOOK::GetCurPreservationSK(this, curSK, curPoint);
 		if (curSK == 0)
 		{

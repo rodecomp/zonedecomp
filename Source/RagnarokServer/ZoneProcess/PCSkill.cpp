@@ -435,15 +435,7 @@ int CPCSkill::AddSkill(unsigned short in_SKID, PC_SKILL_INFO* in_pInfo, SKILLINF
 // FUNCTION: fn_19509
 void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsigned long in_Flag, int in_Count)
 {
-	union SKILLDATA
-	{
-		int value;
-		struct
-		{
-			int SKID : 16;
-			int level : 8;
-		};
-	};
+	const int SKID = in_SKID;
 	CSkillTypeInfo* ti = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (ti != NULL)
 	{
@@ -456,12 +448,13 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			{
 				SKILLDATA data;
 				data.value = plagiarism->Data;
-				if (data.SKID == in_SKID && data.level > 0)
+				if (in_SKID == data.SKID && data.level > 0)
 				{
 					DeleteSkill(data.value, 0);
 					NotifySkillInfoDelete(data.SKID);
 					plagiarism->bDBupdateWhenLogout = true;
-					plagiarism->Data = 0;
+					const SKILLDATA_RESET reset = { 0, 0 };
+					plagiarism->Data = reset.value;
 				}
 			}
 			PC_SKILL_INFO* reproduce = GetSkill(SKID_SC_REPRODUCE, 0);
@@ -469,12 +462,13 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			{
 				SKILLDATA data;
 				data.value = reproduce->Data;
-				if (data.SKID == in_SKID && data.level > 0)
+				if (in_SKID == data.SKID && data.level > 0)
 				{
 					DeleteSkill(data.value, 0);
 					NotifySkillInfoDelete(data.SKID);
 					reproduce->bDBupdateWhenLogout = true;
-					reproduce->Data = 0;
+					const SKILLDATA_RESET reset = { 0, 0 };
+					reproduce->Data = reset.value;
 				}
 			}
 		}
@@ -529,7 +523,7 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			skillInfo.attackRange += static_cast<short>(m_pc->m_characterInfo.plusAttRange);
 
 		AddSkill(in_SKID, &info, &skillInfo, in_Flag != 1);
-	const unsigned long endTime = m_coolTimes.GetEndTime(in_SKID);
+	const unsigned long endTime = m_coolTimes.GetEndTime(SKID);
 	if (endTime != 0)
 	{
 #pragma pack(push, 1)
@@ -544,7 +538,7 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 		packet.PacketType = 0xa3a;
 		packet.SKID = in_SKID;
 		packet.remainMS = (int)(endTime - timeGetTime());
-		packet.totalMS = m_coolTimes.GetTotalTime(in_SKID);
+		packet.totalMS = m_coolTimes.GetTotalTime(SKID);
 		m_pc->Send(sizeof(packet), (char*)&packet);
 	}
 }
@@ -3067,153 +3061,152 @@ void CPCSkill::ResetSkillFakeTypeList()
 int CPCSkill::ManufactureItem(ITEMID in_ITID, unsigned long in_Count, MAKABLEITEM_INFO* in_pInfo)
 {
 	CITP* itp = g_itpMgr.GetITP(in_ITID);
-	if (itp != NULL)
+	if (itp == NULL)
+		return 0;
+
+	int jobLevel;
+	m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
+	int rate = m_pc->GetDexValue() + m_pc->GetLukValue() + GetServerRandom(1, 100) + jobLevel * 2;
+	int level = itp->GetItemLevel();
+	int cls = itp->GetClass();
+	if (itp->IsWeapon())
 	{
-		int jobLevel;
-		m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
-		int rate = m_pc->GetDexValue() + m_pc->GetLukValue() + GetServerRandom(1, 100) + jobLevel * 2;
-		int level = itp->GetItemLevel();
-		int cls = itp->GetClass();
-		if (itp->IsWeapon())
-		{
-			rate += GetSkillLevel(SKID_BS_WEAPONRESEARCH, 0) * 10;
-			if (level < 4 && level != 0)
-				rate += 4 / level * 100;
-			if (cls == 1)
-				rate += GetSkillLevel(SKID_BS_DAGGER, 0) * 50;
-			else if (cls == 2)
-				rate += GetSkillLevel(SKID_BS_SWORD, 0) * 50;
-			else if (cls == 3)
-				rate += GetSkillLevel(SKID_BS_TWOHANDSWORD, 0) * 50;
-			else if (cls == 4 || cls == 5)
-				rate += GetSkillLevel(SKID_BS_SPEAR, 0) * 50;
-			else if (cls == 6 || cls == 7)
-				rate += GetSkillLevel(SKID_BS_AXE, 0) * 50;
-			else if (cls == 8 || cls == 9)
-				rate += GetSkillLevel(SKID_BS_MACE, 0) * 50;
-			else if (cls == 12)
-				rate += GetSkillLevel(SKID_BS_KNUCKLE, 0) * 50;
+		rate += GetSkillLevel(SKID_BS_WEAPONRESEARCH, 0) * 10;
+		if (level < 4 && level != 0)
+			rate += 4 / level * 100;
+		if (cls == 1)
+			rate += GetSkillLevel(SKID_BS_DAGGER, 0) * 50;
+		else if (cls == 2)
+			rate += GetSkillLevel(SKID_BS_SWORD, 0) * 50;
+		else if (cls == 3)
+			rate += GetSkillLevel(SKID_BS_TWOHANDSWORD, 0) * 50;
+		else if (cls == 4 || cls == 5)
+			rate += GetSkillLevel(SKID_BS_SPEAR, 0) * 50;
+		else if (cls == 6 || cls == 7)
+			rate += GetSkillLevel(SKID_BS_AXE, 0) * 50;
+		else if (cls == 8 || cls == 9)
+			rate += GetSkillLevel(SKID_BS_MACE, 0) * 50;
+		else if (cls == 12)
+			rate += GetSkillLevel(SKID_BS_KNUCKLE, 0) * 50;
 
-			// star crumbs: { ITID, rate bonus } pairs (an int[4][2] in the base: 4-aligned, no realigned frame)
-			int star[4][2] = {
-				{ 989, 100 },
-				{ 988, 50 },
-				{ 987, 25 },
-				{ 986, 0 },
-			};
-			int i;
-			for (i = 0; i < 4; i++)
+		int star[4][2] = {
+			{ 989, 100 },
+			{ 988, 50 },
+			{ 987, 25 },
+			{ 986, 0 },
+		};
+		int i;
+		for (i = 0; i < 4; i++)
+		{
+			if (HAS_ITEM(star[i][0], 1))
 			{
-				if (HAS_ITEM(star[i][0], 1))
-				{
-					rate += star[i][1];
-					break;
-				}
-			}
-			for (i = 0; i < 3; i++)
-			{
-				switch (in_pInfo->material_ID[i])
-				{
-				case 994:
-				case 995:
-				case 996:
-				case 997:
-					rate -= 250;
-					break;
-				case 1000:
-					rate -= 150;
-					break;
-				}
+				rate += star[i][1];
+				break;
 			}
 		}
-
-		switch (in_ITID)
+		for (i = 0; i < 3; i++)
 		{
-		case 523:
-			m_pc->ConsumeItemForSkill(713, 1);
+			switch (in_pInfo->material_ID[i])
+			{
+			case 994:
+			case 995:
+			case 996:
+			case 997:
+				rate -= 250;
+				break;
+			case 1000:
+				rate -= 150;
+				break;
+			}
+		}
+	}
+
+	switch (in_ITID)
+	{
+	case 523:
+		m_pc->ConsumeItemForSkill(713, 1);
+		CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
+		return 1;
+	case 998:
+		m_pc->ConsumeItemForSkill(1002, 1);
+		if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_IRON, 0) + 8) * 50 + rate)
+		{
 			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
 			return 1;
-		case 998:
-			m_pc->ConsumeItemForSkill(1002, 1);
-			if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_IRON, 0) + 8) * 50 + rate)
-			{
-				CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
-				return 1;
-			}
-			break;
-		case 999:
-			m_pc->ConsumeItemForSkill(998, 5);
-			m_pc->ConsumeItemForSkill(1003, 1);
-			if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_STEEL, 0) + 6) * 50 + rate)
-			{
-				CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
-				return 1;
-			}
-			break;
-		case 1000:
-			m_pc->ConsumeItemForSkill(1001, 10);
+		}
+		break;
+	case 999:
+		m_pc->ConsumeItemForSkill(998, 5);
+		m_pc->ConsumeItemForSkill(1003, 1);
+		if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_STEEL, 0) + 6) * 50 + rate)
+		{
 			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
 			return 1;
-		case 994:
-			m_pc->ConsumeItemForSkill(990, 10);
-			if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_ENCHANTEDSTONE, 0) + 2) * 50 + rate)
-			{
-				CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
-				return 1;
-			}
-			break;
-		case 995:
-			m_pc->ConsumeItemForSkill(991, 10);
-			if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_ENCHANTEDSTONE, 0) + 2) * 50 + rate)
-			{
-				CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
-				return 1;
-			}
-			break;
-		case 996:
-			m_pc->ConsumeItemForSkill(992, 10);
-			if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_ENCHANTEDSTONE, 0) + 2) * 50 + rate)
-			{
-				CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
-				return 1;
-			}
-			break;
-		case 997:
-			m_pc->ConsumeItemForSkill(993, 10);
-			if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_ENCHANTEDSTONE, 0) + 2) * 50 + rate)
-			{
-				CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
-				return 1;
-			}
-			break;
-		default:  // 0x70b033: a weapon by mkWeapon.lua, anything else is an alchemist's
+		}
+		break;
+	case 1000:
+		m_pc->ConsumeItemForSkill(1001, 10);
+		CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
+		return 1;
+	case 994:
+		m_pc->ConsumeItemForSkill(990, 10);
+		if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_ENCHANTEDSTONE, 0) + 2) * 50 + rate)
 		{
-			const std::vector<CSmeltingSystem::lcMaterial> materials = CSmeltingSystem::GetObj()->GetMaterials(in_ITID);
-			const int stuffKind = static_cast<int>(materials.size());
-			if (stuffKind != 0)
+			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
+			return 1;
+		}
+		break;
+	case 995:
+		m_pc->ConsumeItemForSkill(991, 10);
+		if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_ENCHANTEDSTONE, 0) + 2) * 50 + rate)
+		{
+			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
+			return 1;
+		}
+		break;
+	case 996:
+		m_pc->ConsumeItemForSkill(992, 10);
+		if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_ENCHANTEDSTONE, 0) + 2) * 50 + rate)
+		{
+			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
+			return 1;
+		}
+		break;
+	case 997:
+		m_pc->ConsumeItemForSkill(993, 10);
+		if (GetServerRandom(0, 20000) % 1000 < (GetSkillLevel(SKID_BS_ENCHANTEDSTONE, 0) + 2) * 50 + rate)
+		{
+			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 0, 1 , MSGpar::CVar());
+			return 1;
+		}
+		break;
+	default:
+	{
+		const std::vector<CSmeltingSystem::lcMaterial> materials = CSmeltingSystem::GetObj()->GetMaterials(in_ITID);
+		const int stuffKind = static_cast<int>(materials.size());
+		if (stuffKind != 0)
+		{
+			std::string log = ThreadText("{\"targetITID\": %d, \"stuffKind\": %d, \"stuffs\": [ ", in_ITID, stuffKind);
+			for (std::vector<CSmeltingSystem::lcMaterial>::const_iterator iter = materials.begin(); iter != materials.end(); ++iter)
 			{
-				std::string log = ThreadText("{\"targetITID\": %d, \"stuffKind\": %d, \"stuffs\": [ ", in_ITID, stuffKind);
-				for (std::vector<CSmeltingSystem::lcMaterial>::const_iterator iter = materials.begin(); iter != materials.end(); ++iter)
-				{
-					if (materials.begin() != iter)
-						log += ", ";
-					m_pc->ConsumeItemForSkill(iter->ITID, (unsigned short)iter->Count);
-					log += ThreadText("{\"stuffITID\": %d, \"count\": %d}", iter->ITID, (unsigned short)iter->Count);
-				}
-				log += " ] }";
-				CAdvancedDBLogMgr::GetObj()->AddItemLog(0x4c, m_pc, NULL, NULL, 0, 0, 0, 0, log, 0);
-				if (GetServerRandom(0, 20000) % 1000 < rate)
-				{
-					CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 1, (int)in_pInfo , MSGpar::CVar());
-					return 1;
-				}
-				return 0;
+				if (materials.begin() != iter)
+					log += ", ";
+				m_pc->ConsumeItemForSkill(iter->ITID, (unsigned short)iter->Count);
+				log += ThreadText("{\"stuffITID\": %d, \"count\": %d}", iter->ITID, (unsigned short)iter->Count);
 			}
-			if (AM_ManufactureItem(in_ITID, in_Count, 1, NULL))
+			log += " ] }";
+			CAdvancedDBLogMgr::GetObj()->AddItemLog(0x4c, m_pc, NULL, NULL, 0, 0, 0, 0, log, 0);
+			if (GetServerRandom(0, 20000) % 1000 < rate)
+			{
+				CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 1, (int)in_pInfo , MSGpar::CVar());
 				return 1;
-			break;
+			}
+			return 0;
 		}
-		}
+		if (AM_ManufactureItem(in_ITID, in_Count, 1, NULL))
+			return 1;
+		break;
+	}
 	}
 	return 0;
 }
