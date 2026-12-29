@@ -1747,6 +1747,62 @@ void CCharDBReadRoDex::Reset()
 }
 
 // 0x6ca8bf
+// OFFSET: 0x006CA8BF
+// FUNCTION: fn_17961
+void CCharDBReadRoDex::GetItems(const unsigned char* in_pItems, const unsigned short in_Length,
+	std::vector<RODEX_SYSTEM::READ_MAIL_ITEM>* out_pItems, const int in_Version)
+{
+	CReadBufferAddapter reader(in_pItems, in_Length);
+	while (reader.GetReadBytes() < reader.GetDataBytes())
+	{
+		const ITEMID ITID = CItemDBViewITID()(reader, in_Version);
+		const int type = g_itpMgr.GetInventoryItemType(ITID);
+		CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocBlankInventoryItem(type);
+		if (item.get() == NULL)
+			return;
+		switch (type)
+		{
+		case INVENTORYITEMTYPE_NORMALITEM:
+		case INVENTORYITEMTYPE_NORMALARROWITEM:
+		case INVENTORYITEMTYPE_EQUIPITEM:
+		case INVENTORYITEMTYPE_CASHPOINTITEM:
+			item->LoadItem(reader, in_Version);
+			break;
+		default:
+			NCriticalErrorLog::GetObj()->WriteFmt("CCharDBReadRodex.cpp", 0x166, "Error unknown Inventory Item Type  ITID=%d",
+				ITID);
+			return;
+		}
+		RODEX_SYSTEM::READ_MAIL_ITEM entry = { 0 };
+		entry.count = item->m_count;
+		entry.ITID = item->m_ID;
+		entry.isIdentified = item->m_isIdentified;
+		if (type == INVENTORYITEMTYPE_EQUIPITEM)
+		{
+			CITP* const itp = g_itpMgr.GetITP(ITID);
+			if (itp == NULL)
+				return;
+			IVItEquipItem* const equip = static_cast<IVItEquipItem*>(item.get());
+			entry.count = 1;
+			entry.refiningLevel = equip->GetRefiningLevel();
+			entry.type = (unsigned char)itp->GetType();
+			entry.slot = equip->m_slotInfo;
+			if (!itp->IsBindOnEquip())
+				entry.bindOnEquip = 0;
+			else
+			{
+				if (equip->m_isBind)
+					entry.bindOnEquip = 2;
+				else
+					entry.bindOnEquip = 1;
+			}
+			entry.isDamaged = equip->m_isDamaged;
+			entry.randomOption = *reinterpret_cast<const ITEM_RANDOM_OPTIONS*>(equip->m_randomOption);
+			entry.viewID = itp->GetClass();
+		}
+		out_pItems->push_back(entry);
+	}
+}
 
 // 0x6caabd: a mail that can't be read gives no answer
 // OFFSET: 0x006CAABD
@@ -1757,9 +1813,9 @@ void CCharDBReadRoDex::Answer()
 	if (pc == NULL || m_Result != RESULT_OK)
 		return;
 	std::vector<RODEX_SYSTEM::READ_MAIL_ITEM> items;
-	const unsigned short version = *(unsigned short*)m_Items;
-	const unsigned short length = (unsigned short)m_ItemLength - sizeof(version);
-	GetItems(m_Items + sizeof(version), length, &items, version);
+	const unsigned char* pItems = m_Items + sizeof(unsigned short);
+	const unsigned short length = (unsigned short)m_ItemLength - sizeof(unsigned short);
+	GetItems(pItems, length, &items, *(unsigned short*)m_Items);
 	CRoDexMgr::GetObj()->SendMail(pc, m_isReturn > 0 ? MAIL_RETURNED : MAIL_NORMAL, m_MailID, m_Body, m_Zeny, items);
 }
 
