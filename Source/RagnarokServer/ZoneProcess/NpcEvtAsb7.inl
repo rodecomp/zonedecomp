@@ -130,8 +130,10 @@ void CNpcEvt::OnPurchaseItem(CCharacter* pc, int in_number)
 		CITP* itp = g_itpMgr.GetITP(it->second);
 		AegisSellItemInfoAsb7 item;
 		item.price = itp->m_price;
-		const __int64 discount = (__int64)itp->m_price * (__int64)percent;
-		item.discountPrice = discount >= 200 ? (int)(discount / 100) : 1;
+		__int64 price = itp->m_price;
+		__int64 rate = percent;
+		price *= rate;
+		item.discountPrice = price >= 200 ? (int)(price / 100) : 1;
 		item.type = (unsigned char)itp->GetType();
 		item.ITID = itp->m_ITID;
 		packet.Add((const char*)&item, sizeof(item));

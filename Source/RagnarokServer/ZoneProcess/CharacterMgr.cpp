@@ -1562,6 +1562,8 @@ CItem* CCharacterMgr::CreateItem(CITP* itp, ITEM_INFO* itemInfo)
 
 namespace
 {
+// OFFSET: 0x0059AC5D
+// FUNCTION: fn_08788
 int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGroupUniqueID,
 	const unsigned short in_SKID, const int in_SKLevel, const short in_x, const short in_y, CMapRes* const in_cpMapRes,
 	unsigned long& io_ExpiredTime)
@@ -1644,7 +1646,7 @@ int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGr
 				return FALSE;
 			break;
 		case SKID_GN_HELLS_PLANT:
-			if (SKID == SKID_GN_HELLS_PLANT)
+			if (SKID_GN_HELLS_PLANT == SKID)
 				return FALSE;
 			break;
 		case SKID_SJ_BOOKOFCREATINGSTAR:

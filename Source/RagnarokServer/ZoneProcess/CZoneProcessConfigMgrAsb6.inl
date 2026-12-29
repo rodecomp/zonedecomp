@@ -1,7 +1,7 @@
 // ASB6 only (AEGIS_ASB6): the databases' passwords (see CZoneProcessConfigMgr.h). Included in ZoneProcess2nd.cpp.
 #include "CZoneProcessConfigMgr.h"
-#include "../shared/NStringCrypt.h"
-#include "../shared/NStringCryptAsb6.inl"
+#include "NStringCrypt.h"
+#include "NStringCryptAsb6.inl"
 #include <new>
 
 CZoneProcessConfigMgr* CZoneProcessConfigMgr::m_cpSelf = NULL;
@@ -73,9 +73,9 @@ std::pair<bool, std::string> CZoneProcessConfigMgr::Init()
 		if (!cashShop.first)
 			return std::make_pair(false, cashShop.second + std::string("\n") + std::string("db password fail RO.inf->ETC->DBPWD_CASHITEMSHOP"));
 		m_CashShopPwd = cashShop.second;
-	m_bRefiningEvent = GetPrivateProfileIntA("ETC", "refining percentage increase event", 0, ".\\RO.inf") == 1;
 	}
-	return std::pair<bool, std::string>(true, "good");
+	m_bRefiningEvent = GetPrivateProfileIntA("ETC", "refining percentage increase event", 0, ".\\RO.inf") == 1;
+	return std::make_pair(true, "good");
 }
 
 // OFFSET: 0x0043D034
