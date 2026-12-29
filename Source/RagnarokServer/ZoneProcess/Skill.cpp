@@ -2182,6 +2182,8 @@ namespace
 class CTask_GN_WALLOFTHORN : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x007151FE
+	// FUNCTION: fn_19855
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		CPC* pc = static_cast<CPC*>(in_cpActor);
