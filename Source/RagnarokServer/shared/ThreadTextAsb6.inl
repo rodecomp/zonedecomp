@@ -65,6 +65,15 @@ const char* ThreadText(const char* in_Format, ...)
 	return s_ThreadText.Get();
 }
 
+// OFFSET: 0x0075A353
+// FUNCTION: fn_22074
+std::string Int64Text(const __int64 in_Value)
+{
+	char text[100];
+	_snprintf_s(text, sizeof(text), _TRUNCATE, "%I64d", in_Value);
+	return text;
+}
+
 // OFFSET: 0x0075A4BE
 // FUNCTION: fn_22077
 const char* SourceLineText(std::string in_File, int in_Line)

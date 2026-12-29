@@ -131,6 +131,8 @@ bool NIDAllocator::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006D54D7
+// FUNCTION: fn_24744
 void NIDAllocator::DestoryInstance()
 {
 	if (NULL != m_cpSelf)
