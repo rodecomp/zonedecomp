@@ -22,16 +22,23 @@ public:
 	T* Alloc()
 	{
 		typename std::map<T*, bool>::iterator iter = m_TMap.begin();
-		while (iter != m_TMap.end() && iter->second)
-			++iter;
+		for (; iter != m_TMap.end(); ++iter)
+		{
+			if (!iter->second)
+				break;
+		}
+		T* object;
 		if (iter == m_TMap.end())
 		{
-			T* object = new T;
+			object = new T;
 			m_TMap[object] = true;
-			return object;
 		}
-		iter->second = true;
-		return iter->first;
+		else
+		{
+			object = iter->first;
+			iter->second = true;
+		}
+		return object;
 	}
 
 	// OFFSET: 0x00737066
