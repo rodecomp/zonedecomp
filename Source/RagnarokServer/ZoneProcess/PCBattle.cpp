@@ -3868,17 +3868,17 @@ void CPCBattle::ProcessEffect_ATK(CCharacter* in_cpTarget, int in_damage, int in
 	if (gainSP != 0)
 		m_pc->UpdateParameterValue(VAR_SP, gainSP);
 
+	int maxSP;
 	const int destroyPercent = m_pc->m_fvars_DestroySP_Percent();  // 0x4e497f: the original takes the chance from the second value, the amount from the first
 	if (destroyPercent > 0 && destroyPercent > GetServerRandom(0, 20000) % 1000)
 	{
-		int maxSP;
 		in_cpTarget->GetParameterValue(VAR_MAXSP, maxSP);  // VAR_MAXSP
 		in_cpTarget->UpdateParameterValue(VAR_SP, m_pc->m_fvars_DestroySP_Probability() * maxSP / -100);
 	}
 
-	const int changePercent = pc->m_characterInfo.changeMonPercent;
 	const int targetClass = _class;
 	const int targetJob = job;
+	const int changePercent = pc->m_characterInfo.changeMonPercent;
 	if (changePercent > 0 && GetServerRandom(0, 20000) % 100 < changePercent
 		&& targetClass == 0 && targetJob != 1288 && in_cpTarget->GetType() == NPC_MOB_TYPE && ((CNPC*)in_cpTarget)->m_npcType != 29
 		&& ((CNPC*)in_cpTarget)->GetMyCreatorPCAID() == 0)  // 0x4e4a34
