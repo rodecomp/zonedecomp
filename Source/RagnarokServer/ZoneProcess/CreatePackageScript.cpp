@@ -1,7 +1,6 @@
 // CCreatePackageScript (CreatePackageScript.cpp): see CreatePackageScript.h.
 #include "AegisChanges.h"
 #include "CreatePackageScript.h"
-#include "../shared/CompareText.h"
 #include "FTLexicalAnaysis.h"
 #include "CheckUseItemList.h"
 #include "ITPMgr.h"
@@ -22,6 +21,8 @@ CCreatePackageScript::CCreatePackageScript() : m_bOK(true)
 {
 }
 
+// OFFSET: 0x0043A138
+// FUNCTION: fn_01827
 CCreatePackageScript::~CCreatePackageScript()
 {
 }
@@ -134,7 +135,7 @@ CCreatePackageScript::ANAYSISRET CCreatePackageScript::Anaysis(std::string in_st
 			return ANAYSISRET(ANAYSISRET::CODE_SUCCESS, token);
 		if (token.GetType() != CFTToken::SYMBOL)
 			return ANAYSISRET(ANAYSISRET::CODE_ERROR_SYNTAX, token);
-		if (CompareText(token.GetSTRING(), "PACKAGE") != 0)
+		if (!(token.GetSTRING() == "PACKAGE"))
 			return ANAYSISRET(ANAYSISRET::CODE_ERROR_SYNTAX, token);
 
 		if (!lex.GetToken(token))
@@ -155,8 +156,15 @@ CCreatePackageScript::ANAYSISRET CCreatePackageScript::Anaysis(std::string in_st
 
 // OFFSET: 0x00439F77
 // FUNCTION: fn_01820
-__declspec(noinline) CCreatePackageScript::IPBox::IPBox() : m_rate(1), m_mode(MODE_NONE) {}
+__declspec(noinline) CCreatePackageScript::IPBox::IPBox()
+{
+	m_mode = MODE_NONE;
+	m_items.clear();
+	m_rate = 1;
+}
 
+// OFFSET: 0x0043AE30
+// FUNCTION: fn_01836
 CCreatePackageScript::ANAYSISRET CCreatePackageScript::Anaysis_Package(const int in_ITID, CFTLexicalAnaysis& in_lex)
 {
 	CFTToken token;
@@ -177,13 +185,13 @@ CCreatePackageScript::ANAYSISRET CCreatePackageScript::Anaysis_Package(const int
 		if (token.GetType() != CFTToken::SYMBOL)
 			return ANAYSISRET(ANAYSISRET::CODE_ERROR_SYNTAX, token);
 
-		if (CompareText(token.GetSTRING(), "MUST") == 0)
+		if (token.GetSTRING() == "MUST")
 		{
 			ANAYSISRET ret = this->Anaysis_Box_Must(package, in_lex);
 			if (ret.Code != ANAYSISRET::CODE_SUCCESS)
 				return ret;
 		}
-		else if (CompareText(token.GetSTRING(), "RANDOM") == 0)
+		else if (token.GetSTRING() == "RANDOM")
 		{
 			ANAYSISRET ret = this->Anaysis_Box_Random(package, in_lex);
 			if (ret.Code != ANAYSISRET::CODE_SUCCESS)
