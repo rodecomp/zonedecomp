@@ -7,7 +7,7 @@
 #include "NCriticalErrorLog.h"
 #include <stdio.h>
 #include <string.h>
-#define SAVEALL_FILE AEGIS_FILE("AsyncDBWork\\SaveAllADBWork.cpp")
+#define SAVEALL_FILE "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\savealladbwork.cpp"
 #define SAVEALL_LOG NCriticalErrorLog::GetObj()->WriteFmt
 
 namespace Skill3rd
@@ -31,7 +31,7 @@ NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 	SQLRETURN ret = Handler.ExecDirect("{call usp_shortcutkey_update( ?, ?, ?, ? )}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\SaveAllADBWork.cpp", 370, NULL);
+		Handler.OutputErrorString(SAVEALL_FILE, 370, NULL);
 		return NAsyncDBWork::RETURN_ERROR_ODBC;
 	}
 	return NAsyncDBWork::RETURN_SUCCESS;
@@ -52,7 +52,7 @@ NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 		SQLRETURN ret = Handler.ExecDirect("{call usp_elemental_update(?,?,?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\SaveAllADBWork.cpp", 145, NULL);
+			Handler.OutputErrorString(SAVEALL_FILE, 145, NULL);
 			return NAsyncDBWork::RETURN_ERROR_ODBC;
 		}
 		return NAsyncDBWork::RETURN_SUCCESS;
@@ -82,14 +82,15 @@ NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 			SQLRETURN ret = Handler.ExecDirect("{call usp_elemental_update_effect(?, ?, ?, ?, ?, ?)}");
 			if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 			{
-				Handler.OutputErrorString("AsyncDBWork\\SaveAllADBWork.cpp", 175, NULL);
+				Handler.OutputErrorString(SAVEALL_FILE, 175, NULL);
 				return NAsyncDBWork::RETURN_ERROR_ODBC;
 			}
 		}
 		return NAsyncDBWork::RETURN_SUCCESS;
 	}
 
-	// (saved, ODBC error)
+	// OFFSET: 0x006DE2B2
+	// FUNCTION: fn_18468
 	std::pair<bool, bool> ExecQuery_Elemental(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
 		CSaveAllADBWorkStuff::CElementalData& in_Data)
 	{
@@ -121,7 +122,7 @@ NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 	{
 		if (in_WarpList.size() > 3)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\SaveAllADBWork.cpp", 499,
+			NCriticalErrorLog::GetObj()->WriteFmt(SAVEALL_FILE, 499,
 				"UpdateWarpInfoData() in_WarpList.size() = %d", in_WarpList.size());
 			return NAsyncDBWork::RETURN_SUCCESS;
 		}
@@ -151,7 +152,7 @@ NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 		{
 			char buffer[256] = { 0 };
 			sprintf_s(buffer, sizeof(buffer), "ParameterIdx(%d)", idx);
-			Handler.OutputErrorString("AsyncDBWork\\SaveAllADBWork.cpp", 531, buffer);
+			Handler.OutputErrorString(SAVEALL_FILE, 531, buffer);
 			return NAsyncDBWork::RETURN_ERROR_ODBC;
 		}
 		return NAsyncDBWork::RETURN_SUCCESS;
@@ -240,11 +241,19 @@ bool CSaveAllADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 
 	if (m_CharacterData.m_bActive == true)
 	{
-		enumRETURN ret = this->SaveCharacterInfo(in_ODBCCtrl, m_GID, m_CharacterData.m_characterName,
-			m_CharacterData.m_data);
-		if (ret == RETURN_SUCCESS)
-			ret = this->SaveCharacterInfoEx2(in_ODBCCtrl, m_GID, m_CharacterData.m_InfoEx2);
-		switch (ret)
+		switch (this->SaveCharacterInfo(in_ODBCCtrl, m_GID, m_CharacterData.m_characterName, m_CharacterData.m_data))
+		{
+		case RETURN_SUCCESS:
+			break;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_CHARACTERINFO;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_CHARACTERINFO;
+			return true;
+		}
+
+		switch (this->SaveCharacterInfoEx2(in_ODBCCtrl, m_GID, m_CharacterData.m_InfoEx2))
 		{
 		case RETURN_SUCCESS:
 			break;
@@ -429,11 +438,17 @@ bool CSaveAllADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 
 	if (!m_Skill.m_CoolTime.empty())
 	{
-		enumRETURN ret = this->SaveSkillCoolTime(in_ODBCCtrl);
-		if (ret != RETURN_SUCCESS)
+		switch (this->SaveSkillCoolTime(in_ODBCCtrl))
 		{
+		case RETURN_SUCCESS:
+			m_Result = RESULT_SUCCESS;
+			break;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_SKILL;
-			return ret != RETURN_ERROR_ODBC;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_SKILL;
+			return true;
 		}
 	}
 
@@ -459,25 +474,32 @@ bool CSaveAllADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 
 	if (m_WaprpInfoData.m_WarpInfo.size() != 0)
 	{
-		enumRETURN ret = UpdateWarpInfoData(in_ODBCCtrl, m_GID, m_WaprpInfoData.m_WarpInfo);
-		if (ret != RETURN_SUCCESS)
+		switch (UpdateWarpInfoData(in_ODBCCtrl, m_GID, m_WaprpInfoData.m_WarpInfo))
 		{
+		case RETURN_SUCCESS:
+			break;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_WARPINFO;
-			return ret != RETURN_ERROR_ODBC;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_WARPINFO;
+			return true;
 		}
 	}
 	if (m_SwapEquipItemData.m_bActive)
 	{
-		enumRETURN ret = this->SaveSwapEquipItem(in_ODBCCtrl, m_GID, m_SwapEquipItemData.m_List);
-		if (ret == RETURN_ERROR_ODBC || ret == RETURN_ERROR)
+		switch (this->SaveSwapEquipItem(in_ODBCCtrl, m_GID, m_SwapEquipItemData.m_List))
 		{
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_SWAPEQUIPITEM;
-			return ret != RETURN_ERROR_ODBC;
+			return false;
+		case RETURN_ERROR:
+			m_Result = RESULT_ERROR_SWAPEQUIPITEM;
+			return true;
 		}
 	}
 	return true;
 }
-
 
 // OFFSET: 0x006DE976
 // FUNCTION: fn_18475
@@ -502,7 +524,7 @@ NAsyncDBWork::enumRETURN CSaveAllADBWork::SaveSkill(NODBCCtrl& in_ODBCCtrl)
 		SQLRETURN ret = Handler.ExecDirect("{call usp_Skill_Rebuild_update3(?, ?, ?, ?, ?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\SaveAllADBWork.cpp", 0x3c1, NULL);
+			Handler.OutputErrorString(SAVEALL_FILE, 0x3c1, NULL);
 			return RETURN_ERROR_ODBC;
 		}
 	}
@@ -529,7 +551,7 @@ NAsyncDBWork::enumRETURN CSaveAllADBWork::SaveSkillCoolTime(NODBCCtrl& in_ODBCCt
 		SQLRETURN ret = Handler.ExecDirect("{call usp_Skill_CoolTime_update(?, ?, ?, ?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\SaveAllADBWork.cpp", 987, NULL);
+			Handler.OutputErrorString(SAVEALL_FILE, 987, NULL);
 			return RETURN_ERROR_ODBC;
 		}
 	}

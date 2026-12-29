@@ -2,18 +2,18 @@
 // items, effects, state, mercenary, quest events, skills, elemental, homunculus and remembered warps, each in the
 // query of its own. CCharacterMgr fills it, NAsyncDBMgr reads what came of it; the pool (CObjectRecycleMgr) makes it.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 #include <deque>
 #include <vector>
 #include <utility>
 #include "NAsyncDBWork.h"
 #include "Effect3rd.h"
 #include "ElementalStuff.h"
-#include "../HomunDataStuff.h"
-#include "../PCBattleMercenary.h"
-#include "../WARP_POSITION.h"
-#include "../Player/Inventory/CItemDBFmtBuffer.h"
-#include "../ObjectRecycleMgr.h"
+#include "HomunDataStuff.h"
+#include "PCBattleMercenary.h"
+#include "WARP_POSITION.h"
+#include "Player/Inventory/CItemDBFmtBuffer.h"
+#include "ObjectRecycleMgr.h"
 
 namespace CSaveAllADBWorkStuff
 {
@@ -184,6 +184,9 @@ public:
 		unsigned char m_Data[0x10a];  // +0x8
 
 		CShortCutKeyData() {}  // m_bActive is set by CSaveAllADBWork::Init only
+
+		// OFFSET: 0x006DDE50
+		// FUNCTION: fn_18464
 		virtual ~CShortCutKeyData() {}
 	};
 
