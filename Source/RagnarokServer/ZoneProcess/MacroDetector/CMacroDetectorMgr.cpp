@@ -418,7 +418,8 @@ void CMacroDetectorMgr::OnTimeout(CPC* in_pPC)
 			static_cast<int>(in_pPC->GetParameterValue64(VAR_CURXPOS)), static_cast<int>(in_pPC->GetParameterValue64(VAR_CURYPOS)));
 		CAdvancedDBLogMgr::GetObj()->Request(workPtr);
 	}
-	if (in_pPC->m_macroDetector.m_TryCount <= 0)
+	const int tryCount = in_pPC->m_macroDetector.m_TryCount;
+	if (tryCount <= 0)
 	{
 		in_pPC->m_macroDetector.Init();
 		g_SendStatus(in_pPC, 0);

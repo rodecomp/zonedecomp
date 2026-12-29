@@ -51,7 +51,6 @@ static int LuaGlueFunc_registerPreventDuplicateUserItemList(lua_State* L)  // 0x
 // OFFSET: 0x00456EE9
 // FUNCTION: fn_02663
 CPCPreventDuplicateUseItemMgr::CPCPreventDuplicateUseItemMgr()
-	: m_bOK(false)
 {
 	m_bOK = true;
 }
@@ -195,8 +194,8 @@ static int LuaGlueFunc_registerPreventDuplicateUseEfstItemList(lua_State* L)  //
 	LUA_RESULT(L, true, std::string("good").c_str())
 }
 
+// FOLDED: fn_02663
 CPCPreventDuplicateUseEfstItemMgr::CPCPreventDuplicateUseEfstItemMgr()
-	: m_bOK(false)
 {
 	m_bOK = true;
 }

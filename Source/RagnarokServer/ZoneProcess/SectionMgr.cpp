@@ -246,7 +246,9 @@ void CSectionMgr::Init(std::string mapName, int xSize, int ySize, int scale, con
 	m_h = (ySize + scale - 1) / scale;
 	m_mapRes = const_cast<CMapRes*>(mapRes);
 	m_mapName = mapName;
-	m_MaxSectionList = m_w * m_h;
+	const int& width = m_w;
+	const int& height = m_h;
+	m_MaxSectionList = width * height;
 	std::vector<std::vector<CCharacter*> > sectionList(m_MaxSectionList);
 	m_sectionList.swap(sectionList);
 }

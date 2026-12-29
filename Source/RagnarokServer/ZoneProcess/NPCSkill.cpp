@@ -593,7 +593,7 @@ int CNPCSkill::IsComradeCondition(CNPC* npc, int ownMob, int value)
 			sections.section[1] = NULL;
 			sections.section[2] = NULL;
 			sections.section[3] = NULL;
-			mapRes->GetNeighborhoodSections(xPos, yPos, 9, &sections);
+			npc->m_mapRes->GetNeighborhoodSections(xPos, yPos, 9, &sections);
 			for (int i = 0; i < 4; i++)
 			{
 				std::vector<CCharacter*>* list = sections.section[i];

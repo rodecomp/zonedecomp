@@ -190,12 +190,14 @@ CCreatePackageScript::ANAYSISRET CCreatePackageScript::Anaysis_Package(const int
 			ANAYSISRET ret = this->Anaysis_Box_Must(package, in_lex);
 			if (ret.Code != ANAYSISRET::CODE_SUCCESS)
 				return ret;
+			continue;
 		}
 		else if (token.GetSTRING() == "RANDOM")
 		{
 			ANAYSISRET ret = this->Anaysis_Box_Random(package, in_lex);
 			if (ret.Code != ANAYSISRET::CODE_SUCCESS)
 				return ret;
+			continue;
 		}
 	}
 
