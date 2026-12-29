@@ -3,10 +3,10 @@
 #include "AegisChanges.h"
 #include <windows.h>
 #include "specialitem.h"
-#include "../StlWipe.h"
+#include "StlWipe.h"
 
-
-
+// OFFSET: 0x00724A2C
+// FUNCTION: fn_20288
 CSpecialItem::CSpecialItem()
 {
 }
