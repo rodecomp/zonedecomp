@@ -1742,20 +1742,21 @@ short CNpcHomun::GetAgiValue()
 void CNpcHomun::OPSkillToSelf(int in_SKID, int in_Level, int in_Par)
 {
 	MSG_TYPE4_FIVEDWORD* msg = (MSG_TYPE4_FIVEDWORD*)in_Par;
-	int spCost = msg->data4;
-	int level = msg->data5;
-	if (IsMutationSkill((unsigned short)in_SKID))
+	int spCost = (int)msg->data4;
+	int level = (int)msg->data5;
+	unsigned short skillId = (unsigned short)in_SKID;
+	if (IsMutationSkill(skillId))
 	{
-		CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
+		CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo(skillId);
 		if (info == NULL)
 		{
-			SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL);
+			SkillUseAck(skillId, 0, false, USESKILL_FAIL);
 			return;
 		}
 		std::pair<bool, int> cond = info->IsSpellConditionGratify2nd(this, this, level, spCost);
 		if (!cond.first)
 		{
-			SkillUseAck((unsigned short)in_SKID, 0, false, (unsigned char)cond.second);
+			SkillUseAck(skillId, 0, false, cond.second);
 			return;
 		}
 	}
@@ -1796,56 +1797,43 @@ void CNpcHomun::OPSkillToSelf(int in_SKID, int in_Level, int in_Par)
 		ok = SK_VAN_Explosion(owner, msg);
 		break;
 	case SKID_MH_OVERED_BOOST:
-		if (MH_OVERED_BOOST(owner, level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_OVERED_BOOST(owner, level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_LIGHT_OF_REGENE:
-		if (MH_LIGHT_OF_REGENE(owner, level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_LIGHT_OF_REGENE(owner, level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_STYLE_CHANGE:
-		if (MH_STYLE_CHANGE() == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_STYLE_CHANGE() == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_SILVERVEIN_RUSH:
-		if (MH_SILVERVEIN_RUSH(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_SILVERVEIN_RUSH(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_MIDNIGHT_FRENZY:
-		if (MH_MIDNIGHT_FRENZY(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_MIDNIGHT_FRENZY(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_GOLDENE_FERSE:
-		if (MH_GOLDENE_FERSE(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_GOLDENE_FERSE(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_STEINWAND:
-		if (MH_STEINWAND(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_STEINWAND(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_ANGRIFFS_MODUS:
-		if (MH_ANGRIFFS_MODUS(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_ANGRIFFS_MODUS(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_MAGMA_FLOW:
-		if (MH_MAGMA_FLOW(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_MAGMA_FLOW(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_GRANITIC_ARMOR:
-		if (MH_GRANITIC_ARMOR(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_GRANITIC_ARMOR(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_PYROCLASTIC:
-		if (MH_PYROCLASTIC(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_PYROCLASTIC(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_CBC:
-		if (MH_CBC(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_CBC(level) == SKILL_RETURN_SUCCESS;
 		break;
 	case SKID_MH_EQC:
-		if (MH_EQC(level) == SKILL_RETURN_SUCCESS)
-			ok = 1;
+		ok = MH_EQC(level) == SKILL_RETURN_SUCCESS;
 		break;
 	default:
 		return;
@@ -1854,8 +1842,8 @@ void CNpcHomun::OPSkillToSelf(int in_SKID, int in_Level, int in_Par)
 		return;
 	UpdateParameterValue(VAR_SP, -spCost);
 	if (in_SKID != SKID_HLIF_HEAL)
-		NotifyUseSkill((unsigned short)in_SKID, in_Level, m_characterInfo.accountID, level, true);
-	BeginSkillPostDelay((unsigned short)in_SKID, level);
+		NotifyUseSkill(skillId, in_Level, m_characterInfo.accountID, level, true);
+	BeginSkillPostDelay(skillId, level);
 }
 
 // OFFSET: 0x0058C158
