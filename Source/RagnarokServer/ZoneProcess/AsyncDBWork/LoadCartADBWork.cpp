@@ -36,29 +36,36 @@ void CLoadCartADBWork::Init(const unsigned long in_AID, const unsigned long in_G
 bool CLoadCartADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 {
 	m_Result = RESULT_SUCCESS;
+	bool isContinue = false;
 	switch (this->LoadCart(in_ODBCCtrl))
 	{
 	case RETURN_SUCCESS:
 		return true;
+	case RETURN_ERROR_ODBC:
+		isContinue = false;
+		m_Result = RESULT_ERROR_LOAD_CART;
+		break;
 	case RETURN_NO_DATA:
 		switch (this->InsertCart(in_ODBCCtrl))
 		{
 		case RETURN_SUCCESS:
 			return true;
 		case RETURN_ERROR_ODBC:
+			isContinue = false;
 			m_Result = RESULT_ERROR_LOAD_CART_INSERT;
-			return false;
+			break;
 		default:
+			isContinue = true;
 			m_Result = RESULT_ERROR_LOAD_CART_INSERT;
-			return true;
+			break;
 		}
-	case RETURN_ERROR_ODBC:
-		m_Result = RESULT_ERROR_LOAD_CART;
-		return false;
+		break;
 	default:
+		isContinue = true;
 		m_Result = RESULT_ERROR_LOAD_CART;
-		return true;
+		break;
 	}
+	return isContinue;
 }
 
 // OFFSET: 0x006D732F
