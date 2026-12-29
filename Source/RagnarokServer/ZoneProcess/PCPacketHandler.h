@@ -68,6 +68,7 @@ public:
 	void RequestSit();
 	void CounterAttack(unsigned long);
 private:
+	int OnReadPacket();
 	int DispatchPacket(short, int);
 	void OnEnter(unsigned long, unsigned long, int, unsigned long, unsigned char);
 	void OnChat(const PACKET_CZ_REQUEST_CHAT*);

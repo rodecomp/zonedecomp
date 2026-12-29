@@ -75,6 +75,7 @@ extern CItemLog g_itemLog;  // ItemLog.cpp
 #include "CUnhandledExceptionZsvrLog.h"
 #include "CDumpAnalysisHelper.h"
 #include "PathFinder.h"
+#include "PosDir.h"
 #include "UIDGenerator.h"
 extern int g_storePasswordCheck;  // ZoneProcess.cpp, no source
 #define abs(x) (::abs((int)(x)))
@@ -861,67 +862,13 @@ void CPCPacketHandler::OnClose()
 		m_pc->AddErrorCnt("PCPacketHandler.cpp", 362, 0xffff, timeGetTime());
 }
 
-// ---- OnProcess (written)
+// OFFSET: 0x0051B66E
+// FUNCTION: fn_06080
 int CPCPacketHandler::OnProcess()
 {
-	if (m_recvQueue->GetSize() > 1)
-	{
-		int header = 0;
-		m_recvQueue->PeekData(2, (char*)&header);
-		header = (unsigned short)((unsigned short)header ^ m_pc->m_packetHeaderKey.Get());
-		std::pair<CPacketLengthExMgr::enumFixedPacketRet, int> ret = g_packetLenMapEx.IsFixedPacket(header);
-		unsigned short packetSize;
-		if (ret.first == CPacketLengthExMgr::FIXED)
-		{
-			packetSize = (unsigned short)ret.second;
-		}
-		else if (ret.first == CPacketLengthExMgr::VARIABLE)
-		{
-			if (m_recvQueue->GetSize() < 4)
-				return -1;
-			unsigned int word = 0;
-			m_recvQueue->PeekData(4, (char*)&word);
-			packetSize = (unsigned short)(word >> 16);
-			if (packetSize < ret.second)
-			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 1348,
-					"variable packet size minimum guarantee. header(%d) packetSize(%d) min(%d) AID(%d),GID(%d)",
-					header, packetSize, ret.second, m_pc->GetAccountID(), m_pc->GetCharacterID());
-				m_pc->AddErrorCnt("PCPacketHandler.cpp", 1354, 4, timeGetTime());
-				return 0;
-			}
-		}
-		else
-		{
-			// 0x51ba54: only a line in the log, no error is counted
-			if ((int)m_pc->m_dwErrorCount < 4)
-				NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x558, "unknown packet receive header(%d) AID(%d) GID(%d)",
-					(unsigned short)header, m_pc->GetAccountID(), m_pc->GetCharacterID());
-			return 0;
-		}
-		if (packetSize < 3000)
-		{
-			if (m_recvQueue->GetSize() >= packetSize)
-			{
-				// 0x51b931: a skill level can't be raised while status 288 lasts; the packet waits in the queue
-				if (header == 0x112 && m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
-					return -1;
-				m_pc->m_characterInfo.recvBytes += packetSize;  // 0x51b956
-				int result = DispatchPacket((short)header, packetSize);
-				if (result != -1)
-					return result;
-				m_pc->m_packetHeaderKey.Next();
-			}
-		}
-		else
-		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 1376, "Packet Size %d OnProcess", packetSize);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 1377, 4, timeGetTime());
-			return 0;
-		}
-	}
-	return -1;
+	return OnReadPacket();
 }
+
 
 // ---- OnCZ_PARTY_JOIN_REQ
 #pragma pack(push, 1)
@@ -2801,7 +2748,6 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 }
 #pragma pack(pop)
 
-// ---- OnChat (draft: 1)
 void CPCPacketHandler::OnChat(const PACKET_CZ_REQUEST_CHAT* in_pPacket)
 {
 	char buf[8 + 0x169];
@@ -3018,11 +2964,13 @@ void CPCPacketHandler::OnActorInit()
 
 // ---- OnReqName
 #pragma pack(push, 1)
+// OFFSET: 0x0051DE6B
+// FUNCTION: fn_06121
 void CPCPacketHandler::OnReqName(unsigned long in_AID)
 {
 	if (m_pc->IsValid() == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x1f30, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1f30, 4, timeGetTime());
 		return;
 	}
 	CPC *pc = (CPC *)g_characterMgr.FindCharacter(in_AID, 0);
@@ -3079,7 +3027,7 @@ void CPCPacketHandler::OnReqName(unsigned long in_AID)
 		memcpy_s(packet.PName, 24, pc->m_characterInfo.partyID, 24);
 		packet.PName[23] = 0;
 		const std::string clanName = CClanSystem::GetObj()->GetClanName(clanID);
-		memcpy_s(packet.RName, 24, clanName.c_str(), clanName.size());  // its own length, not 24
+		memcpy_s(packet.RName, 24, clanName.c_str(), clanName.size());
 		packet.RName[23] = 0;
 		m_pc->Send(sizeof(packet), (char *)&packet);
 		return;
@@ -3361,22 +3309,25 @@ static void SendPacket_ZC_USE_ITEM_ACK2(CPC* in_pPC, const bool in_result, const
 
 // OFFSET: 0x00521611
 // FUNCTION: fn_06162
+// OFFSET: 0x00521611
+// FUNCTION: fn_06162
 void CPCPacketHandler::OnUseItem2(unsigned short in_index, unsigned long in_AID)
 {
 	Request request;
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x22bd, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x22bd, 4, timeGetTime());
 		return;
 	}
-	if (m_pc->GetOpenWindows(CPC::OPENWINDOW_MAIL | CPC::OPENWINDOW_LAPINEBOX | CPC::OPENWINDOW_STYLINGSHOP | CPC::OPENWINDOW_TRADER) != 0 || m_pc->GetEffective(EFST_OPEN_NPC_MARKET, 0) != 0
-		|| m_pc->GetAsyncMonopolyProcessType() == 4 || m_pc->GetAsyncMonopolyProcessType() == 3)
+	if (m_pc->IsMailWriting() || m_pc->GetAsyncMonopolyProcessType() == 4 || m_pc->m_isLapineBoxOpen || m_pc->m_isTraderOpen != 0)
 		return;
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
 		return;
 	if (g_SimpleCashShop == 1 && m_pc->m_open_simpleCashShop == 1)
 		return;
-	if (m_pc->m_isGuildStoreOpen == true)
+	if (m_pc->GetEffective(EFST_OPEN_NPC_MARKET, 0) != 0 || m_pc->GetAsyncMonopolyProcessType() == 3)
+		return;
+	if (m_pc->m_isGuildStoreOpen == true || m_pc->m_isStylingShopOpen == true || m_pc->m_isLapineBoxOpen == true)
 		return;
 	if (m_pc->GetEffective(EFST_BERSERK, 0) > 0)
 		return;
@@ -5375,7 +5326,6 @@ void CPCPacketHandler::OnReqOpenMCStore(int)
 	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x363f, 4, timeGetTime() - 4000);
 }
 
-// ---- OnReqOpenMCStore2 (draft: 1)
 void CPCPacketHandler::OnReqOpenMCStore2(int len)
 {
 	const int listLength = len - 0x55;
@@ -6085,7 +6035,8 @@ void CPCPacketHandler::OnReqGuildEmblemImg(int)
 	return;
 }
 
-// ---- OnReqChangeMemberPos (draft: 1)
+// OFFSET: 0x0051C597
+// FUNCTION: fn_06094
 void CPCPacketHandler::OnReqChangeMemberPos(int len)
 {
 	int GDID;
@@ -6103,44 +6054,45 @@ void CPCPacketHandler::OnReqChangeMemberPos(int len)
 			return;
 		if (guild->IsMaster(m_pc->GetCharacterID()) == 0)
 			return;
-		if (m_pc->IsItPossible(48) != 0)  // MAPPROPERTY_PREVENT_GUILD_POSITION_CHANGE
+		if (m_pc->IsItPossible(48) != 0)
 		{
 			m_pc->SendZCMsg(MSI_GUILD_POSITION_CHANGE_NOT_PERMITTED_MAP);
 			return;
 		}
-		// 0x51c67d: one single entry can make the member the master (position 0): not during a siege of any kind, and
-		// not within a day of the last change. With two entries or more nothing is looked at (0x51c684)
-		int position = -1;
-		if ((unsigned int)(len - 4 - 12) < 12)
-			memcpy(&position, buf + 4 + 8, sizeof(position));
-		if (position == 0)
+		char data[1024] = {0};
+		const int size = len - 4;
+		if ((unsigned int)(size - 12) < 12)
 		{
-			if (CSiegeMgr::GetObj()->IsSiege(1) || CSiegeMgr::GetObj()->IsSiege(2) || CSiegeMgr::GetObj()->IsSiege(3))
+			struct { unsigned long AID; unsigned long GID; int positionID; } member;
+			memcpy_s(&member, sizeof(member), buf + 4, sizeof(member));
+			if (member.positionID == 0)
 			{
-				m_pc->SendZCMsg(0xb93);
-				return;
-			}
-			const int last = guild->GetLastMasterChangeTime();
-			if (last != 0 && (int)time(NULL) - last < 86400)
-			{
-				m_pc->SendZCMsg(0xb94);
-				return;
+				if (CSiegeMgr::GetObj()->IsSiege(1) == true || CSiegeMgr::GetObj()->IsSiege(2) == true || CSiegeMgr::GetObj()->IsSiege(3) == true)
+				{
+					m_pc->SendZCMsg(0xb93);
+					return;
+				}
+				const int now = (int)time(NULL);
+				const int last = guild->GetLastMasterChangeTime();
+				if (last != 0 && now - last < 86400)
+				{
+					m_pc->SendZCMsg(0xb94);
+					return;
+				}
 			}
 		}
-		const int lastTick = (int)m_pc->m_InstantVar((CInstantVar::enumVAR)0x89);
-		const unsigned long elapsed = GetTickCount() - lastTick;
-		if (lastTick != 0 && elapsed < 250)
+		memcpy_s(data, sizeof(data), buf + 4, size);
+		const unsigned long tick = GetTickCount();
+		const unsigned long lastTick = (unsigned long)m_pc->m_InstantVar((CInstantVar::enumVAR)0x89);
+		if (lastTick != 0 && GetTickCount() - lastTick < 250)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x495e,
-				"Guild position changed packet received faster than 250ms.( %dms ) AID(%d) GID(%d)", elapsed,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x495e,
+				"Guild position changed packet received faster than 250ms.( %dms ) AID(%d) GID(%d)", tick - lastTick,
 				m_pc->GetAccountID(), m_pc->GetCharacterID());
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x495f, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x495f, 4, timeGetTime());
 			return;
 		}
 		m_pc->m_InstantVar((CInstantVar::enumVAR)0x89, (int)GetTickCount());
-		char data[1024] = {0};
-		int size = len - 4;
-		memcpy_s(data, sizeof(data), buf + 4, size);
 		header.AID = m_pc->GetAccountID();
 		header.GID = m_pc->GetCharacterID();
 		header.GDID = GDID;
@@ -6150,7 +6102,7 @@ void CPCPacketHandler::OnReqChangeMemberPos(int len)
 		g_characterMgr.SendToIServer(size, data);
 	}
 	else
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x491b, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x491b, 4, timeGetTime());
 }
 
 // ---- OnReqOpenMemberInfo (draft: 1)
@@ -6344,16 +6296,17 @@ void CPCPacketHandler::OnReqChangeGuildPositionInfo(int len)
 	g_characterMgr.SendToIServer(size, data);
 }
 
-// ---- OnReqMakeGuild
+// OFFSET: 0x0051DBFE
+// FUNCTION: fn_06119
 void CPCPacketHandler::OnReqMakeGuild()
 {
 	PACKET_CZ_REQ_MAKE_GUILD packet;
 	m_recvQueue->GetData(30, (char *)&packet);
 	if (m_pc->GetEffective(EFST_CLAN_INFO, 0) != 0)
 		return;
-	if (m_pc->IsItPossible(43) != 0)  // MAPPROPERTY_PREVENT_GUILD_MAKE
+	if (m_pc->IsItPossible(43) != 0)
 	{
-		PACKET_ZC_RESULT_MAKE_GUILD result = { 0 };
+		PACKET_ZC_RESULT_MAKE_GUILD result;
 		result.PacketType = HEADER_ZC_RESULT_MAKE_GUILD;
 		result.result = 4;
 		m_pc->Send(3, (char *)&result);
@@ -6368,16 +6321,10 @@ void CPCPacketHandler::OnReqMakeGuild()
 			return;
 		if (g_ForeignCode != 4)
 		{
-			int i;
-			for (i = 0; i < 7; i++)
+			for (int i = 0; i < 7; i++)
 			{
 				if (IsDBCSLeadByte(packet.GName[i]))
 					i++;
-				else if (packet.GName[i] == 0xa1a1)
-				{
-					NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x3358, "CPCPacketHandler :: OnReqMakeGuild %2x", packet.GName[i]);
-					return;
-				}
 			}
 		}
 	}
@@ -6396,19 +6343,20 @@ void CPCPacketHandler::OnReqMakeGuild()
 		PACKET_ZC_RESULT_MAKE_GUILD result;
 		result.PacketType = HEADER_ZC_RESULT_MAKE_GUILD;
 		result.result = 3;
-		g_characterMgr.SendMsg((CCharacter *)0, m_pc->GetAccountID(), CM_SEND_PACKET, 3, (int)&result, 0, MSGpar::CVar());
+		m_pc->Send(3, (char *)&result);
 		return;
 	}
 	m_pc->m_pcitemInventoryMgr.InsertEmpeliumItem(714);
 	PACKET_ZI_REQ_MAKE_GUILD request = { 0 };
 	request.PacketType = 0x2ef6;
 	request.AID = m_pc->GetAccountID();
-	request.GID = m_pc->GetCharacterID();  // 0x4c7224: not the packet's
+	request.GID = m_pc->GetCharacterID();
 	memcpy_s(request.GName, 24, packet.GName, 24);
 	g_characterMgr.SendToIServer(sizeof(request), (char *)&request);
 }
 
-// ---- OnReqJoinGuild (draft: 1)
+// OFFSET: 0x0051D9B4
+// FUNCTION: fn_06116
 void CPCPacketHandler::OnReqJoinGuild()
 {
 	int GDID;
@@ -6421,7 +6369,7 @@ void CPCPacketHandler::OnReqJoinGuild()
 		return;
 	if (m_pc->GetEffective(EFST_CLAN_INFO, 0) != 0)
 		return;
-	if (m_pc->IsItPossible(45) != 0)  // MAPPROPERTY_PREVENT_GUILD_JOIN
+	if (m_pc->IsItPossible(45) != 0)
 	{
 		m_pc->SendZCMsg(MSI_GUILD_JOIN_GUILD_NOT_PERMITTED_MAP);
 		return;
@@ -6445,11 +6393,12 @@ void CPCPacketHandler::OnReqJoinGuild()
 	CCharacter *other = g_characterMgr.FindCharacter(packet.AID, 0);
 	if (other == 0)
 		return;
-	request.GID = GetCharacterGID(other);
+	int otherGID = 0;
+	other->GetParameterValue(VAR_CHARACTERID, otherGID);
+	request.GID = otherGID;
 	request.MyGID = packet.MyGID;
 	request.PacketType = HEADER_ZI_REQ_JOIN_GUILD;
 	g_characterMgr.SendToIServer(18, (char *)&request);
-	Trace("\xb1\xe6\xb5\xe5 \xb0\xa1\xc0\xd4 \xbf\xe4\xc3\xbb \xc6\xd0\xc5\xb6 \xc0\xce\xc5\xcd\xbc\xad\xb9\xf6\xb7\xce \xc0\xfc\xb4\xde\n");
 }
 
 // ---- OnJoinGuild
@@ -6509,6 +6458,8 @@ void CPCPacketHandler::OnCZ_REQ_JOIN_GUILD2(const PACKET_CZ_REQ_JOIN_GUILD2& in_
 	g_characterMgr.SendToIServer(sizeof(request), (char *)&request);
 }
 
+// OFFSET: 0x0051A49B
+// FUNCTION: fn_06055
 void CPCPacketHandler::OnJoinGuild()
 {
 	PACKET_CZ_JOIN_GUILD packet;
@@ -6526,15 +6477,16 @@ void CPCPacketHandler::OnJoinGuild()
 		return;
 	}
 	unsigned long GID = m_pc->GetCharacterID();
-	request.answer = packet.answer;
-	request.GDID = packet.GDID;
-	request.AID = m_pc->GetAccountID();
 	request.PacketType = 0x2ef9;
+	request.AID = m_pc->GetAccountID();
+	request.GDID = packet.GDID;
 	request.GID = GID;
+	request.answer = packet.answer;
 	g_characterMgr.SendToIServer(sizeof(request), (char *)&request);
 }
 
-// ---- OnGiveMannerPoint (draft: 1)
+// OFFSET: 0x00519B96
+// FUNCTION: fn_06046
 void CPCPacketHandler::OnGiveMannerPoint()
 {
 	PACKET_CZ_REQ_GIVE_MANNER_POINT packet;
@@ -6583,7 +6535,8 @@ void CPCPacketHandler::OnGiveMannerPoint()
 	{
 		if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), 10) == 0)
 			return;
-		g_skillTypeInfoMgr.SendMsg(m_pc, SKID_NV_BASIC, SM_REQ_EMOTION, m_pc->m_pcSkill.GetSkillLevel(SKID_NV_BASIC, 0), 0, 0 , MSGpar::CVar());
+		if (g_skillTypeInfoMgr.SendMsg(m_pc, SKID_NV_BASIC, SM_REQ_EMOTION, m_pc->m_pcSkill.GetSkillLevel(SKID_NV_BASIC, 0), 0, 0, MSGpar::CVar()) == 0)
+			m_pc->m_pcSkill.GetSkillLevel(SKID_SU_BASIC_SKILL, 0);
 		CPC *other = (CPC *)g_characterMgr.FindCharacter(packet.otherAID, 0);
 		if (other == 0)
 			return;
@@ -6606,7 +6559,7 @@ void CPCPacketHandler::OnGiveMannerPoint()
 		}
 	}
 	else
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 19619, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 19619, 4, timeGetTime());
 }
 
 // ---- OnGuildNotice (draft: 1)
@@ -6948,28 +6901,51 @@ void CPCPacketHandler::ResetReqGuildTime()
 		m_ReqGuildMenuTime[i] = timeGetTime() - 10000;
 }
 
-// ---- OnReqNameByGID (draft: 1)
+// OFFSET: 0x0051E183
+// FUNCTION: fn_06122
 void CPCPacketHandler::OnReqNameByGID(unsigned long in_GID)
 {
 #pragma pack(push, 1)
-	struct { short PacketType; unsigned short state; unsigned long GID; char name[24]; } reply = { 0 };
+	struct PACKET_ZC_ACK_REQNAME_BYGID2 { short PacketType; short state; unsigned long GID; char name[24]; };
 #pragma pack(pop)
-	reply.PacketType = 0xaf7;
-	reply.GID = in_GID;
-	reply.state = CCharacterNameDictionary::GetObj()->GetState(in_GID);
-	if (reply.state == CCharacterNameDictionary::STATE_LOADED)
+	const short state = CCharacterNameDictionary::GetObj()->GetState(in_GID);
+	switch (state)
 	{
-		const char* loadedName = CCharacterNameDictionary::GetObj()->GetActorName(in_GID);
-		if (loadedName == NULL)
-			return;
-		memcpy_s(reply.name, 24, loadedName, 24);
+	case 0:
+	case CCharacterNameDictionary::STATE_LOADING:
+	case CCharacterNameDictionary::STATE_NOT_EXIST:
+		{
+			PACKET_ZC_ACK_REQNAME_BYGID2 packet = { 0 };
+			packet.PacketType = 0xaf7;
+			packet.GID = in_GID;
+			packet.state = state;
+			m_pc->Send(sizeof(packet), (char*)&packet);
+		}
+		break;
+	case CCharacterNameDictionary::STATE_NOT_REQUESTED:
+		{
+			CCharacterNameDictionary::GetObj()->GetActorName(in_GID);
+			PACKET_ZC_ACK_REQNAME_BYGID2 packet = { 0 };
+			packet.PacketType = 0xaf7;
+			packet.GID = in_GID;
+			packet.state = CCharacterNameDictionary::STATE_LOADING;
+			m_pc->Send(sizeof(packet), (char*)&packet);
+		}
+		break;
+	default:
+		{
+			const char* const name = CCharacterNameDictionary::GetObj()->GetActorName(in_GID);
+			if (name == NULL)
+				return;
+			PACKET_ZC_ACK_REQNAME_BYGID2 packet = { 0 };
+			packet.PacketType = 0xaf7;
+			packet.GID = in_GID;
+			packet.state = state;
+			memcpy_s(packet.name, 24, name, 24);
+			m_pc->Send(sizeof(packet), (char*)&packet);
+		}
+		break;
 	}
-	else if (reply.state == CCharacterNameDictionary::STATE_NOT_REQUESTED)
-	{
-		CCharacterNameDictionary::GetObj()->GetActorName(in_GID);  // asks the database
-		reply.state = CCharacterNameDictionary::STATE_LOADING;
-	}
-	m_pc->Send(sizeof(reply), (char*)&reply);
 }
 
 // ---- OnResetParameter (written)
@@ -7178,7 +7154,8 @@ void CPCPacketHandler::OnMakingItem()
 	}
 }
 
-// ---- OnGuildZeny (draft: 1)
+// OFFSET: 0x00519FBC
+// FUNCTION: fn_06049
 void CPCPacketHandler::OnGuildZeny(int)
 {
 #pragma pack(push, 1)
@@ -7224,13 +7201,13 @@ void CPCPacketHandler::OnShift()
 	ResetReqGuildTime();
 }
 
-// ---- OnRecall (draft: 1)
+// OFFSET: 0x0051BA92
+// FUNCTION: fn_06084
 void CPCPacketHandler::OnRecall()
 {
 	PACKET_CZ_GM_TARGET packet;
-	PACKET_ZI_GM_MOVE move;
 	m_recvQueue->GetData(sizeof(PACKET_CZ_GM_TARGET), (char *)&packet);
-	if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), 0xc) == 0)
+	if (g_zoneScript.CheckAccount(m_pc->m_characterInfo.accountName, m_pc->GetAccountID(), 0xc) == 0)
 		return;
 	g_errorLogs.MoveLogFmt("ReCall AID %d Target %s", m_pc->GetAccountID(), packet.name);
 	CPC *target = g_characterMgr.FindCharacter(packet.name);
@@ -8313,7 +8290,6 @@ void CPCPacketHandler::OnReqClickToBuyingStore(int in_Length)
 }
 #pragma pack(pop)
 
-// ---- OnReqTradeBuyingStore
 void CPCPacketHandler::OnReqTradeBuyingStore(int in_Length)
 {
 	if (in_Length > 0x34 || in_Length < 12 || (in_Length - 12) % 8 != 0)  // the lower limit is ours
@@ -8405,7 +8381,6 @@ inline SSIRequest::SSIRequest(unsigned int in_MaxPrice, unsigned int in_MinPrice
 	}
 }
 
-// ---- OnSearchStoreInfo
 void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 {
 	if (in_Length > 0xf + 0x28 * (int)sizeof(ITEMID) || ((in_Length - 0xf) & (sizeof(ITEMID) - 1)) != 0)
@@ -8492,26 +8467,25 @@ void CPCPacketHandler::OnCloseSearchStoreInfo(int len)
 	m_pc->ClearSearchStoreInfo();
 }
 
-// ---- OnSSIListItemClick
+// OFFSET: 0x0051FAD1
+// FUNCTION: fn_06144
 void CPCPacketHandler::OnSSIListItemClick(int in_Length)
 {
 #pragma pack(push, 1)
 	struct
 	{
 		short PacketType;
-		unsigned long storeAID;  // +2
-		unsigned long SSI_ID;    // +6
-		ITEMID ITID;     // +0xa; base: 12 bytes, packed
+		unsigned long storeAID;
+		unsigned long SSI_ID;
+		ITEMID ITID;
 	} packet = {0};
 #pragma pack(pop)
 	m_recvQueue->GetData(in_Length, (char *)&packet);
-	int openType = m_pc->m_SSI_OpenType;
-	if (openType == -1)
+	if (m_pc->m_SSI_OpenType == -1)
 		return;
-	STORE_SEARCH2::CStoreSearchMgr2 *ssiMgr = STORE_SEARCH2::CStoreSearchMgr2::GetObj();
-	if (openType == 0)
+	if (m_pc->m_SSI_OpenType == 0)
 	{
-		tagPOINTS pos = ssiMgr->GetStorePos(m_pc->GetAccountID(), m_pc->GetMapID(), packet.ITID, packet.SSI_ID);
+		tagPOINTS pos = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetStorePos(m_pc->GetAccountID(), m_pc->GetMapID(), packet.ITID, packet.SSI_ID);
 		if (-1 == pos.x && -1 == pos.y)
 		{
 			struct { short PacketType; unsigned char result; } notFound;
@@ -8528,38 +8502,32 @@ void CPCPacketHandler::OnSSIListItemClick(int in_Length)
 			m_pc->Send(6, (char *)&found);
 		}
 	}
-	else if (openType == 1)
+	else if (m_pc->m_SSI_OpenType == 1)
 	{
-		if (ssiMgr->IsExistSSI_ID(m_pc->GetAccountID(), m_pc->GetMapID(), packet.ITID, packet.SSI_ID))
-		{
-			if (!CheckSameMap(packet.storeAID, ((packet.storeAID) < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0)))
-				return;
-			CPC *pc = m_pc;
-			if (pc->m_pcitemInventoryMgr.IsMCStoreOpen() == 1)
-				return;
-			if (pc->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() == 1)
-				return;
-			if (pc->GetOpenWindows(CPC::OPENWINDOW_MAIL | CPC::OPENWINDOW_LAPINEBOX | CPC::OPENWINDOW_STYLINGSHOP) != 0)  // 0x51fc01
-				return;
-			if (pc->GetInstantVar((CInstantVar::enumVAR)0x4e) > 0)
-				return;
-			if (pc->m_eventNo != 0)
-				return;
-			if (ssiMgr->GetSearchingStoretype(pc->GetAccountID()) == 0)
-			{
-				m_pc->OnReqItemListFromMCStore(packet.storeAID);
-			}
-			else
-			if (ssiMgr->GetSearchingStoretype(m_pc->GetAccountID()) == 1)
-				m_pc->OnReqClickToBuyingStore(packet.storeAID);
-		}
-		else
+		if (STORE_SEARCH2::CStoreSearchMgr2::GetObj()->IsExistSSI_ID(m_pc->GetAccountID(), m_pc->GetMapID(), packet.ITID, packet.SSI_ID) == false)
 		{
 			struct { short PacketType; unsigned char result; } notFound;
 			notFound.PacketType = HEADER_ZC_SEARCH_STORE_INFO_FAILED;
 			notFound.result = 4;
 			m_pc->Send(3, (char *)&notFound);
+			return;
 		}
+		if (!CheckSameMap(packet.storeAID, packet.storeAID < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0))
+			return;
+		if (m_pc->m_pcitemInventoryMgr.IsMCStoreOpen() == 1)
+			return;
+		if (m_pc->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() == 1)
+			return;
+		if (m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen || m_pc->m_isStylingShopOpen == true)
+			return;
+		if (m_pc->GetInstantVar((CInstantVar::enumVAR)0x4e) > 0)
+			return;
+		if (m_pc->m_eventNo != 0)
+			return;
+		if (STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetSearchingStoretype(m_pc->GetAccountID()) == 0)
+			m_pc->OnReqItemListFromMCStore(packet.storeAID);
+		else if (STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetSearchingStoretype(m_pc->GetAccountID()) == 1)
+			m_pc->OnReqClickToBuyingStore(packet.storeAID);
 	}
 }
 
@@ -9062,6 +9030,8 @@ void CPCPacketHandler::OnCZ_USE_SKILL_TOGROUND(int in_SKID, int in_Level, int in
 // ---- StartPath (draft: 1)
 // OFFSET: 0x00523D4B
 // FUNCTION: fn_06188
+// OFFSET: 0x00523D4B
+// FUNCTION: fn_06188
 int CPCPacketHandler::StartPath(const unsigned char* const in_pDest, unsigned long now)
 {
 	PACKET_ZC_NOTIFY_PLAYERMOVE reply;
@@ -9069,8 +9039,10 @@ int CPCPacketHandler::StartPath(const unsigned char* const in_pDest, unsigned lo
 	int y0;
 	int sx0;
 	int sy0;
-	int destX = (in_pDest[0] << 2) | (in_pDest[1] >> 6);
-	int destY = (in_pDest[2] >> 4) | ((in_pDest[1] & 0x3f) << 4);
+	int destX = 0;
+	int destY = 0;
+	int destDir;
+	DecodePosDir(in_pDest, destX, destY, destDir);
 	CMapRes *mapRes = m_pc->m_mapRes;
 	if (mapRes == 0 || mapRes->IsMovableCell(destX, destY) == 0)
 		return 0;
