@@ -494,19 +494,28 @@ void CPCPacketHandler::OnCZ_PET_EVOLUTION(const char* in_pPacket, const int in_L
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0xcb6, 4, timeGetTime());
 		return;
 	}
-	struct ITEM
+#pragma pack(push, 1)
+	struct PACKET
 	{
-		unsigned short index;
-		unsigned short count;
+		struct ITEM
+		{
+			/* 0000 */ unsigned short index;
+			/* 0002 */ unsigned short count;
+		};
+		/* 0000 */ short PacketType;
+		/* 0002 */ unsigned short PacketLength;
+		/* 0004 */ int evolvedPetEggITID;
+		/* 0008 */ ITEM items[1];
 	};
+#pragma pack(pop)
 	const int count = (in_Length - 8) / 4;
-	const ITEM* item = (const ITEM*)(in_pPacket + 8);
+	const PACKET* packet = (const PACKET*)in_pPacket;
 	std::vector<PETEVOLUTION_ITEM> list;
-	for (int i = 1; i <= count; ++i, ++item)
+	for (int i = 1; i <= count; ++i)
 	{
-		const int index = item->index;
-		const int number = item->count;
+		const unsigned short index = packet->items[i - 1].index;
+		const unsigned short number = packet->items[i - 1].count;
 		list.push_back(PETEVOLUTION_ITEM(index, number));
 	}
-	EvolvePet(m_pc, *(const int*)(in_pPacket + 4), list);
+	EvolvePet(m_pc, packet->evolvedPetEggITID, list);
 }

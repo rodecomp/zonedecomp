@@ -1797,10 +1797,8 @@ void CCharDBReadRoDex::GetItems(const unsigned char* in_pItems, const unsigned s
 				entry.bindOnEquip = 0;
 			else
 			{
-				if (equip->m_isBind)
-					entry.bindOnEquip = 2;
-				else
-					entry.bindOnEquip = 1;
+				const bool bBind = equip->m_isBind;
+				entry.bindOnEquip = bBind ? 2 : 1;
 			}
 			entry.isDamaged = equip->m_isDamaged;
 			entry.randomOption = *reinterpret_cast<const ITEM_RANDOM_OPTIONS*>(equip->m_randomOption);
