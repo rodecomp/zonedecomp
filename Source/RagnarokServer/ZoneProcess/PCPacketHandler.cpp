@@ -3113,6 +3113,56 @@ void CPCPacketHandler::OnReqName(unsigned long in_AID)
 #pragma pack(pop)
 
 // ---- OnWhisper (draft: 1)
+// OFFSET: 0x0051869C
+// FUNCTION: fn_06017
+void CPCPacketHandler::OnWhisper(const char* in_pPacket)
+{
+#pragma pack(push, 1)
+	struct PACKET_ZI_WHISPER02
+	{
+		short PacketType;
+		unsigned short PacketLength;
+		unsigned long senderAID;
+		unsigned long senderGID;
+		char sender[24];
+		char receiver[24];
+		char senderAccount[24];
+	};
+#pragma pack(pop)
+	const PACKET_CZ_WHISPER* const request = (const PACKET_CZ_WHISPER*)in_pPacket;
+	if ((unsigned short)request->PacketLength > 0x169)
+	{
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2057, 4, timeGetTime());
+		return;
+	}
+	if (m_pc->IsValid() == 0)
+	{
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2059, 4, timeGetTime());
+		return;
+	}
+	if (m_pc->IsItPossible(0x26) != 0)
+	{
+		m_pc->SendZCMsg(MSI_NO_CHATTING);
+		return;
+	}
+	if (m_pc->IsBadGuy())
+		return;
+	const int textLength = (unsigned short)request->PacketLength - (int)sizeof(PACKET_CZ_WHISPER);
+	const int size = sizeof(PACKET_ZI_WHISPER02) + textLength;
+	PACKET_ZI_WHISPER02* const packet = (PACKET_ZI_WHISPER02*)_malloca(size);
+	if (packet == NULL)
+		return;
+	packet->PacketType = 0x2ee5;
+	packet->PacketLength = (unsigned short)size;
+	packet->senderAID = m_pc->GetAccountID();
+	packet->senderGID = m_pc->GetCharacterID();
+	memcpy_s(packet->sender, sizeof(packet->sender), m_pc->m_characterInfo.characterName, sizeof(packet->sender));
+	memcpy_s(packet->receiver, sizeof(packet->receiver), request->receiver, sizeof(packet->receiver));
+	_snprintf_s(packet->senderAccount, sizeof(packet->senderAccount), _TRUNCATE, "%s", m_pc->GetAccountName());
+	memcpy_s(packet + 1, size - sizeof(PACKET_ZI_WHISPER02), request + 1, textLength);
+	CCharacterMgr::GetObj()->SendToIServer(packet->PacketLength, (char*)packet);
+	_freea(packet);
+}
 
 // ---- OnLocalBroadCast (draft: 1)
 // OFFSET: 0x0051A591
