@@ -8,7 +8,10 @@
 
 extern char g_GlobaldbPWD[];
 
+// OFFSET: 0x006BF717
+// FUNCTION: fn_17589
 CUserBlockMgr::CUserBlockMgr()
+	: CDatabaseLog<CUserBlock*>()
 {
 }
 

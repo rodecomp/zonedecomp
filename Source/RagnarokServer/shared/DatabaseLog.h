@@ -14,7 +14,7 @@ class CDatabaseLog : public CExtendedODBC
 public:
 	// OFFSET: 0x006BF6CF
 	// FUNCTION: fn_17588
-	CDatabaseLog() {}
+	CDatabaseLog() = default;
 
 	// OFFSET: 0x006BF8B1
 	// FUNCTION: fn_17596
