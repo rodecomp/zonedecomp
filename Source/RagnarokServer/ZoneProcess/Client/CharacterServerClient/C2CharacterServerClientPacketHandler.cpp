@@ -112,6 +112,8 @@ int C2CharacterServerClientPacketHandler::OnProcess()
 	return -1;
 }
 
+// OFFSET: 0x0074A670
+// FUNCTION: fn_21432
 void C2CharacterServerClientPacketHandler::OnHZ_PERSONAL_INFORMATION_TW(const PACKET_HZ_PERSONAL_INFORMATION_TW* in_pPacket)
 {
 	CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(in_pPacket->AID, 0);
@@ -124,9 +126,9 @@ void C2CharacterServerClientPacketHandler::OnHZ_PERSONAL_INFORMATION_TW(const PA
 	PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO Premium = { PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO::DETAIL_PRM_EXP_INFO, 0 };
 	PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO Tplus = { PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO::DETAIL_TPLUS, 0 };
 
-	const unsigned char* entries = reinterpret_cast<const unsigned char*>(in_pPacket) + sizeof(PACKET_HZ_PERSONAL_INFORMATION_TW);
 	int count = (in_pPacket->PacketLength - sizeof(PACKET_HZ_PERSONAL_INFORMATION_TW)) / sizeof(PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO);
-	for (int i = 1; i <= count; ++i)
+	const unsigned char* entries = reinterpret_cast<const unsigned char*>(in_pPacket) + sizeof(PACKET_HZ_PERSONAL_INFORMATION_TW);
+	for (int i = 1; i <= count; ++i, entries += sizeof(PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO))
 	{
 		const PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO* entry = reinterpret_cast<const PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO*>(entries);
 		switch (entry->InfoType)
@@ -138,11 +140,10 @@ void C2CharacterServerClientPacketHandler::OnHZ_PERSONAL_INFORMATION_TW(const PA
 			Premium = *entry;
 			break;
 		default:
-			NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclientpackethandler.cpp",
 				710, "unknown type : %d", entry->InfoType);
 			return;
 		}
-		entries += sizeof(PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO);
 	}
 
 	CPCFriendClass::SetPERSONAL_INFOMATION(pc, false, 0, 0, 0, 0, 0, 0, 0, in_pPacket->MaxStoreCnt, in_pPacket->Exp,
