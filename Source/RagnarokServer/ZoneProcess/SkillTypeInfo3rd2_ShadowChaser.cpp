@@ -809,13 +809,25 @@ int SK_SC_REPRODUCE::OnMsg(CCharacter* sender, unsigned short SKID, int MsgID, i
 			if (info != NULL)
 			{
 				sender->ResetEffective(EFST_REPRODUCE, 0);
-				int id = info->Data;
-				PC_SKILL_INFO* copied = skills.GetSkill((unsigned short)id, 0);
+				union DATA
+				{
+					struct
+					{
+						short SKID;
+						char level;
+						char reserved;
+					};
+					int value;
+				};
+				DATA data;
+				data.value = info->Data;
+				PC_SKILL_INFO* copied = skills.GetSkill(data.SKID, 0);
 				if (copied != NULL && copied->type == 4)
 				{
-					skills.DeleteSkill((unsigned short)id, 0);
-					skills.NotifySkillInfoDelete((short)id);
-					info->Data = 0;
+					skills.DeleteSkill(data.SKID, 0);
+					skills.NotifySkillInfoDelete(data.SKID);
+					DATA empty = { 0, 0, 0 };
+					info->Data = empty.value;
 					Skill3rd::Update((CPC*)sender, static_cast<CSkill3rdUpdateADBWork::enumAferAction>(0), 0x8ed, info);
 				}
 			}
