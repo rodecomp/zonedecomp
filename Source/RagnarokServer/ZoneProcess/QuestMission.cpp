@@ -3,7 +3,7 @@
 #define _USE_32BIT_TIME_T  // time_t as the zone has it (CDateTime)
 #include "MonParameterMgr.h"  // first: ODBC.h before windows.h
 #include "QuestMission.h"
-#include "../shared/ThreadText.h"
+#include "ThreadText.h"
 #include <string.h>
 #include <time.h>
 #include "CDateTime.h"
@@ -103,16 +103,19 @@ int CQuestMission::GetFixedPlayTime(long in_startTime) const
 			addTime = m_fixedTime.date.month * 86400;
 		break;
 	case 3:
-		day = m_fixedTime.date.day;
-		if (today * 100 + now.tm_hour >= m_fixedTime.date.day * 100 + m_fixedTime.date.hour)
 		{
-			if (now.tm_mon + 1 == 12)
+			const int nowTime = today * 100 + now.tm_hour;
+			day = m_fixedTime.date.day;
+			if (nowTime >= m_fixedTime.date.day * 100 + m_fixedTime.date.hour)
 			{
-				++year;
-				month = 1;
+				if (now.tm_mon + 1 == 12)
+				{
+					++year;
+					month = 1;
+				}
+				else
+					++month;
 			}
-			else
-				++month;
 		}
 		break;
 	case 4:
@@ -128,11 +131,16 @@ int CQuestMission::GetFixedPlayTime(long in_startTime) const
 	return endTime > in_startTime ? endTime - in_startTime : 0;
 }
 
+// OFFSET: 0x00710981
+// FUNCTION: fn_19741
 const TDATA_HUNT* CQuestMission::GetHunt(__int64 huntIdent)
 {
 	for (int i = 0; i < m_huntCount; ++i)
-		if (m_hunt[i].huntIdent == huntIdent)
-			return &m_hunt[i];
+	{
+		const TDATA_HUNT& hunt = m_hunt[i];
+		if (hunt.huntIdent == huntIdent)
+			return &hunt;
+	}
 	return NULL;
 }
 
@@ -156,19 +164,19 @@ bool CQuestMission::ReplaceMonsterName()
 {
 	for (int i = 0; i < m_huntCount; ++i)
 	{
-		TDATA_HUNT* const hunt = &m_hunt[i];
-		const int spriteID = g_monParameter.GetJobID(hunt->mobName);
-		if (spriteID == -1 && (hunt->flag != 0 || hunt->minLevel != 0 || hunt->maxLevel != 0))
-			break;
+		TDATA_HUNT& hunt = m_hunt[i];
+		const int spriteID = g_monParameter.GetJobID(hunt.mobName);
+		if (spriteID == -1 && (hunt.flag != 0 || hunt.minLevel != 0 || hunt.maxLevel != 0))
+			return true;
 
 		const std::string monsterName = g_monParameter.GetMonsterNameString(spriteID);
 		if (monsterName.empty())
 		{
 			MessageBoxA(NULL, ThreadText("Hunting Monster Name Is NULL, questID = %d, SpriteName = %s, SptiteID = %d \n",
-				m_questID, hunt->mobName.c_str(), spriteID), "ERROR", MB_OK);
+				m_questID, hunt.mobName.c_str(), spriteID), "ERROR", MB_OK);
 			return false;
 		}
-		hunt->mobName = monsterName;
+		hunt.mobName = monsterName;
 	}
 	return true;
 }
@@ -203,14 +211,11 @@ QUEST_HUNT_IDENT CQuestMission::GetMissionIdent(unsigned long mobIdent)
 // FUNCTION: fn_19745
 std::string CQuestMission::GetMobName(unsigned long mobIdent)
 {
-	std::string mobName;
 	for (int i = 0; i < m_huntCount; ++i)
 	{
-		if (m_hunt[i].mobIdent == mobIdent)
-		{
-			mobName = m_hunt[i].mobName;
-			return mobName;
-		}
+		const TDATA_HUNT& hunt = m_hunt[i];
+		if (hunt.mobIdent == mobIdent)
+			return hunt.mobName;
 	}
 	return "";
 }
