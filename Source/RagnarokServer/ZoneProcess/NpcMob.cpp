@@ -211,6 +211,8 @@ public:
 		}
 		return true;
 	}
+	// OFFSET: 0x005672D4
+	// FUNCTION: fn_07420
 	CTask_CreateMobTomb(short in_X, short in_Y, short in_Hour, short in_Min, std::string in_PCName, unsigned int in_MobAID,
 		std::string in_MobName)
 		: CTask(1, timeGetTime()), m_X(in_X), m_Y(in_Y), m_Hour(in_Hour), m_Min(in_Min), m_MobAID(in_MobAID),
