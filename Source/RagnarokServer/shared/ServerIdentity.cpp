@@ -10,11 +10,15 @@ typedef void (*SERVERIDENTITY_FUNC)(const char* const);
 namespace
 {
 
+// OFFSET: 0x0076C04B
+// FUNCTION: fn_22420
 void ServerIdentityNation(SERVERIDENTITY_FUNC func)
 {
 	func("_TAIWAN_VER");
 }
 
+// OFFSET: 0x0076C059
+// FUNCTION: fn_22421
 void ServerIdentity_Account(SERVERIDENTITY_FUNC func)
 {
 	func("[account server identity start]");
