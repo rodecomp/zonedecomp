@@ -238,6 +238,15 @@ struct PACKET_ZC_MAKINGARROW_LIST  // 0x1ad: the item IDs follow
 	unsigned short PacketLength;
 };
 
+// OFFSET: 0x004BC04E
+// FUNCTION: fn_04604
+template<>
+CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 8>::CVarLenPacketPtr()
+	: m_Vector(sizeof(PACKET_ZC_MAKINGARROW_LIST))
+{
+	m_Vector.reserve(sizeof(PACKET_ZC_MAKINGARROW_LIST) + 16);
+}
+
 // OFFSET: 0x004BC5CC
 // FUNCTION: fn_04611
 CActor::SKILL_RETURN CPC::NC_MAGICDECOY(const MSG_TYPE_SKILLDATA& in_Data)
@@ -254,7 +263,7 @@ CActor::SKILL_RETURN CPC::NC_MAGICDECOY(const MSG_TYPE_SKILLDATA& in_Data)
 		this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL);
 		return SKILL_RETURN_FAIL_CONDITION;
 	}
-	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 4 * sizeof(ITEMID)> packet;
+	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 8> packet;
 	for (int i = 0; i < 4; ++i)
 	{
 		ITEMID itemID = (ITEMID)cpSK_NC_MAGICDECOY->m_MappingDataTbl[i].value;
