@@ -1819,9 +1819,10 @@ void CCharDBReadRoDex::Answer()
 	if (pc == NULL || m_Result != RESULT_OK)
 		return;
 	std::vector<RODEX_SYSTEM::READ_MAIL_ITEM> items;
+	const unsigned short version = *(unsigned short*)m_Items;
 	const unsigned char* pItems = m_Items + sizeof(unsigned short);
 	const unsigned short length = (unsigned short)m_ItemLength - sizeof(unsigned short);
-	GetItems(pItems, length, &items, *(unsigned short*)m_Items);
+	GetItems(pItems, length, &items, version);
 	CRoDexMgr::GetObj()->SendMail(pc, m_isReturn > 0 ? MAIL_RETURNED : MAIL_NORMAL, m_MailID, m_Body, m_Zeny, items);
 }
 
