@@ -5394,6 +5394,8 @@ int CPCItemInventoryMgr::isAddBodyItem(int weigth, int count)
 	return 0;
 }
 
+// OFFSET: 0x005049E2
+// FUNCTION: fn_05724
 bool CPCItemInventoryMgr::isAddBodyCashItem(int item, int count)
 {
 	const int weight = g_itpMgr.GetItemWeight(item) * count + GetBodyItemWeight();
