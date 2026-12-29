@@ -52,7 +52,7 @@ extern CNpcSvr g_npcSvr;
 // FUNCTION: fn_20814
 bool CInstantMapCtrl::IsPartyMap(const int in_PartyID, const char* in_mapName) const
 {
-	return m_PartyID == in_PartyID && m_mapName == in_mapName;
+	return (m_PartyID == in_PartyID && m_mapName == std::string(in_mapName)) ? true : false;
 }
 
 // OFFSET: 0x00739890
