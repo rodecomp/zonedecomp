@@ -35,6 +35,7 @@ namespace STORE_SEARCH2
 
 		void Clear();  // 0x42955c, name ours
 		ResultItemInfo ToResultItemInfo() const;
+		CData& operator=(const CData& other);
 
 		unsigned int SSI_ID;           // +4
 		unsigned int AID;              // +8

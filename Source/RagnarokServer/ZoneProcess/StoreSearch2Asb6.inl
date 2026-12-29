@@ -45,8 +45,29 @@ ResultItemInfo CData::ToResultItemInfo() const
 	info.refiningLevel = refiningLevel;
 	memcpy_s(info.StoreName, sizeof(info.StoreName), StoreName.c_str(), __min(sizeof(info.StoreName), StoreName.size()));
 	info.StoreName[__min(sizeof(info.StoreName) - 1, StoreName.size())] = '\0';
-	memcpy(info.randomOption, randomOption, sizeof(info.randomOption));
+	*reinterpret_cast<ITEM_RANDOM_OPTIONS*>(info.randomOption) = *reinterpret_cast<const ITEM_RANDOM_OPTIONS*>(randomOption);
 	return info;
+}
+
+// OFFSET: 0x0073FD04
+// FUNCTION: fn_21018
+CData& CData::operator=(const CData& other)
+{
+	SSI_ID = other.SSI_ID;
+	AID = other.AID;
+	StoreName = other.StoreName;
+	x = other.x;
+	y = other.y;
+	price = other.price;
+	ITID = other.ITID;
+	ItemType = other.ItemType;
+	count = other.count;
+	refiningLevel = other.refiningLevel;
+	CardSlot = other.CardSlot;
+	*reinterpret_cast<ITEM_RANDOM_OPTIONS*>(randomOption) = *reinterpret_cast<const ITEM_RANDOM_OPTIONS*>(other.randomOption);
+	m_unknown68 = other.m_unknown68;
+	m_unknown70 = other.m_unknown70;
+	return *this;
 }
 
 // OFFSET: 0x007405A8

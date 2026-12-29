@@ -6,6 +6,7 @@
 #include <string>
 #include <windows.h>
 #include "EQUIPSLOTINFO.h"
+#include "ItemRandomOption/ItemRandomOption.h"
 #include "CMemoryAllocator.h"
 
 #pragma pack(push, 1)
@@ -53,7 +54,7 @@ struct ResultItemInfo
 		count = other.count;
 		CardSlot = other.CardSlot;
 		refiningLevel = other.refiningLevel;
-		memcpy(randomOption, other.randomOption, sizeof(randomOption));
+		*reinterpret_cast<ITEM_RANDOM_OPTIONS*>(randomOption) = *reinterpret_cast<const ITEM_RANDOM_OPTIONS*>(other.randomOption);
 	}
 };
 #pragma pack(pop)
