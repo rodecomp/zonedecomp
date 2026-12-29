@@ -90,6 +90,8 @@ PET_INFO* CPetDefaultValue::GetDefaultValue(int kind)
 	return NULL;
 }
 
+// OFFSET: 0x00566891
+// FUNCTION: fn_07402
 int CPetDefaultValue::IsWearableItem(ITEMID accID, int kind)
 {
 	PET_INFO* info = this->GetDefaultValue(kind);
