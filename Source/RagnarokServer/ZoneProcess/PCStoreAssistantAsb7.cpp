@@ -187,9 +187,8 @@ int CPCItemInventoryMgr::OpenAssistantVending(const short in_xPos, const short i
 			return result;
 		if (item->IsMovable() & 2)
 		{
-			const int ITID = item->m_ID;
-			if (std::find(fixedList.begin(), fixedList.end(), ITID) == fixedList.end())
-				fixedList.push_back(ITID);
+			if (std::find(fixedList.begin(), fixedList.end(), item->GetID()) == fixedList.end())
+				fixedList.push_back(item->GetID());
 			continue;
 		}
 		STORE_ASSISTANT_OFFER offer = *iter;
@@ -197,7 +196,7 @@ int CPCItemInventoryMgr::OpenAssistantVending(const short in_xPos, const short i
 			offer.price = g_MaxZenyStore;
 		offerList.push_back(offer);
 	}
-	if (!fixedList.empty())
+	if (fixedList.size() != 0)
 	{
 		const int length = static_cast<int>(sizeof(PACKET_ZC_FIXED_ITEM_LIST) + fixedList.size() * sizeof(int));
 		PACKET_ZC_FIXED_ITEM_LIST* const packet = static_cast<PACKET_ZC_FIXED_ITEM_LIST*>(_malloca(length));
@@ -211,7 +210,10 @@ int CPCItemInventoryMgr::OpenAssistantVending(const short in_xPos, const short i
 		}
 	}
 	if (offerList.empty())
-		return StoreAssistant::RESULT_NO_ITEM;
+	{
+		result = StoreAssistant::RESULT_NO_ITEM;
+		return result;
+	}
 
 	std::vector<std::pair<CARItemPtr, int> > itemList;
 	short index = 1;
@@ -220,7 +222,7 @@ int CPCItemInventoryMgr::OpenAssistantVending(const short in_xPos, const short i
 		const CARItemPtr item = m_bodyItem.Remove(iter->index, iter->count);
 		if (item.get() == NULL)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x228d, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x228d, 4, timeGetTime());
 			return StoreAssistant::RESULT_ERROR;
 		}
 		PACKET_ZC_DELETE_ITEM_FROM_BODY_ASB7 packet;
