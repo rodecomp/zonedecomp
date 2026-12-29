@@ -183,11 +183,10 @@ int CPC::GetItemDef(int, int notClient)  // 0x57bdf4
 		return 0x5a;
 	if (GetEffective(EFST_DPUNISH, 0) != 1 && GetEffective(EFST_DEFENCE, 0) != 2)
 	{
-		int a = m_pcitemInventoryMgr.GetPlusPowerOfItem(0x83) + m_pcitemInventoryMgr.GetPlusPowerOfItem(0x7f)
-		+ m_characterInfo.plusDEF;
+		const int plusPower = m_pcitemInventoryMgr.GetPlusPowerOfItem(0x7f);
+		const int itemDef = m_characterInfo.plusDEF + m_pcitemInventoryMgr.GetPlusPowerOfItem(0x83) + plusPower;
 		int body = GetBodyState();
-		if (body == 1 || body == 2)
-			a = a * 50 / 100;
+		int a = body == 1 || body == 2 ? itemDef * 50 / 100 : itemDef;
 		int e = GetEffective(EFST_LKCONCENTRATION, 0);
 		if (e != 0)
 			a = (100 - e / 2) * a / 100;
@@ -197,20 +196,22 @@ int CPC::GetItemDef(int, int notClient)  // 0x57bdf4
 	int b = m_fvarm_Item_DEF_INC_Percent();
 	int d = m_fvarm_Item_DEF_DEC_Percent();
 		int value = (int)((double)b / 100.0 * a + (double)c - (double)d / 100.0 * a);
-		int n = notClient == 0 ? (int)m_enemyInfo.size() : 0;
-		if (n >= 3)
+		if (notClient == 0)
 		{
-			if (n > 0x16)
-				n = 0x16;
-			value -= (n - 2) * value * 5 / 100;
-			return (int)value;
+			int n = (int)m_enemyInfo.size();
+			if (n >= 3)
+			{
+				if (n > 0x16)
+					n = 0x16;
+				value -= (n - 2) * value * 5 / 100;
+				return value;
+			}
+			if (GetCategorySecondJob(m_characterInfo.job) == 0xe && (short)m_pcSkill.m_spellCastingSKID == 0xfe)
+				value = value * 2 / 3;
 		}
-	int category = GetCategorySecondJob(m_characterInfo.job);
-	if (notClient == 0 && category == 0xe && (short)m_pcSkill.m_spellCastingSKID == 0xfe)
-			value = value * 2 / 3;
-		if (category == 0x19)
+		if (GetCategorySecondJob(m_characterInfo.job) == 0x19)
 			value += AegisCat19Bonus(this, value);
-		return (int)value;
+		return value;
 	}
 	return 0;
 }
@@ -419,19 +420,13 @@ void CPC::ProcessActionAttack(PACKET_ZC_NOTIFY_ACT3* in_pAct, int in_Flag)
 	m_pcClientUpdater.StopMove();
 	CCharacter* target = CCharacterMgr::GetObj()->FastFindCharacter(in_pAct->targetGID);
 	if (target == NULL || target->GetState() == CHARACTER_STATE_DEAD || (int)target->m_mapRes == 0 || (int)m_mapRes == 0
-		|| (int)target->m_mapRes != (int)m_mapRes
-		|| target->m_fvarb_HideFromMonster()
-	)
+		|| target->m_fvarb_HideFromMonster() || (int)target->m_mapRes != (int)m_mapRes)
 	{
 		CancelLockOnMode();
 		return;
 	}
 
-	int isRangeAttack;
-	if (GetAttackDistance() < 4.0)
-		isRangeAttack = 0;
-	else
-		isRangeAttack = 1;
+	int isRangeAttack = GetAttackDistance() >= 4.0;
 
 	if (in_Flag == 7)
 	{
@@ -455,11 +450,7 @@ void CPC::ProcessActionAttack(PACKET_ZC_NOTIFY_ACT3* in_pAct, int in_Flag)
 	target->GetParameterValue(VAR_RACE, race);
 	const CPCBattle::CAttackInfoForRace::stValues& info = m_pcBattle.m_AttackInfoForRace.GetInfo(race, 20003);
 	if (target->GetType() == NPC_MOB_TYPE)
-	{
-		char* p = (char*)&info;
-		for (int i = 12; i != 0; --i)
-			*p++ = 0;
-	}
+		SecureZeroMemory((void*)&info, sizeof(info));
 
 	if (info.value1 > 0)
 	{
@@ -524,7 +515,7 @@ void CPC::ProcessActionAttack(PACKET_ZC_NOTIFY_ACT3* in_pAct, int in_Flag)
 		}
 		if (!target->IsDamageMotionPossible())
 			in_pAct->action = in_pAct->action == ACTION_ATTACK_MULTIPLE ? 9 : 4;
-		if (damage > 0)
+		if (leftDamage + damage > 0)
 		{
 			formula.Check_Kagerou_OboroWeapon(target, damage, leftDamage);
 			formula.Check_AssassinWeapon(target, damage, leftDamage);
@@ -532,13 +523,12 @@ void CPC::ProcessActionAttack(PACKET_ZC_NOTIFY_ACT3* in_pAct, int in_Flag)
 			formula.Check_PNEUMA(target, damage, leftDamage, isRangeAttack, 0, false, 0);
 			formula.Check_MonsterType(target, damage, leftDamage, 0, false);
 			formula.Check_MAPPROPERTY(target, damage, leftDamage, isRangeAttack, 0, false);
-			formula.TargetReflectAttackDamage(target, damage, leftDamage, isRangeAttack, 0);
+			formula.TargetReflectAttackDamage(target, damage, leftDamage, isRangeAttack, property);
 			formula.Check_ALL_LIGHTGUARD(target, damage, leftDamage);
 			DrainDamage(leftDamage + damage);
 		}
 		in_pAct->damage = damage;
-		int left = leftDamage;
-		in_pAct->leftDamage = left;
+		in_pAct->leftDamage = leftDamage;
 
 		// a monster the player kills with one hit (ONE_KILL_MONSTER): it loses all its HP at once
 		if (target->GetType() == NPC_MOB_TYPE && GetInstantVar(CInstantVar::ONE_KILL_MONSTER) != 0)
@@ -553,8 +543,8 @@ void CPC::ProcessActionAttack(PACKET_ZC_NOTIFY_ACT3* in_pAct, int in_Flag)
 			command.par2 = 1;
 			target->InsertCommand(&command);
 		}
-		else if (left + damage > 0)
-			formula.InsertActionAttackCommandQueue(target, damage, (LEFTDAMAGE)left, in_pAct->attackMT, in_pAct->count,
+		else if (leftDamage + damage > 0)
+			formula.InsertActionAttackCommandQueue(target, damage, leftDamage, in_pAct->attackMT, in_pAct->count,
 				isRangeAttack, property);
 
 		// a player under 0x22 or 0x15b shows a random number instead
@@ -562,7 +552,7 @@ void CPC::ProcessActionAttack(PACKET_ZC_NOTIFY_ACT3* in_pAct, int in_Flag)
 			in_pAct->damage = GetServerRandom(10000, 32000);
 		CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, 34, (int)in_pAct, 0, MSGpar::CVar());
 		in_pAct->damage = damage;
-		formula.PostWork_AfterActionAttack(left + damage, arrows);
+		formula.PostWork_AfterActionAttack(leftDamage + damage, arrows);
 		return;
 	}
 
