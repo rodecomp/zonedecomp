@@ -9,8 +9,8 @@
 #include <stdio.h>
 #include <string>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "NLuaMonsterAIMgr.h"
+#include "NCriticalErrorLog.h"
 #include "AegisChanges.h"
 
 namespace
@@ -29,6 +29,8 @@ std::string MakeFormatString(const char* in_szFormat, ...)
 using namespace NEO_PACKAGEITEM;
 
 // InsertPackage(package, box, item, count, hour, onair, guid, probability): puts an item into a package's box
+// OFFSET: 0x006A883E
+// FUNCTION: fn_17192
 extern "C" int NeoPackageItem_InsertPackage(lua_State* L)
 {
 	if (!lua_isstring(L, -8))
@@ -80,8 +82,7 @@ extern "C" int NeoPackageItem_InsertPackage(lua_State* L)
 		return 2;
 	}
 
-	char itemBuffer[sizeof(InItem)];  // the base build's InItem is plain data: no constructor ran
-	InItem& item = *reinterpret_cast<InItem*>(itemBuffer);
+	InItem item;
 	memset(&item, 0, sizeof(item));
 	item.Rndrate = (int)lua_tonumber(L, -1);
 	lua_settop(L, -2);
@@ -193,35 +194,34 @@ bool CNeoPackageItem_Lua::Load_PackageItem()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "InsertPackage", ::NeoPackageItem_InsertPackage);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "InsertPackage", ::NeoPackageItem_InsertPackage);
 
-	if (luaL_loadfile(L, PackageItemLuaFileName) != 0)
+	if (luaL_loadfile(luaState, PackageItemLuaFileName) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "Load_PackageItem()", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "Load_PackageItem()", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "Load_PackageItem()", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "Load_PackageItem()", MB_OK);
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "Load_PackageItem()", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "Load_PackageItem()", MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "second return value is not string...", "Load_PackageItem()", MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
-		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(L, -1));
+		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(luaState, -1));
 		MessageBoxA(NULL, msg.c_str(), "Load_PackageItem()", MB_OK);
 		return false;
 	}
@@ -236,40 +236,39 @@ bool CNeoPackageItem_Lua::Load_Gift_NumberInfo()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "SetGiftNumber", ::NeoPackageItem_SetGift_Number);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "SetGiftNumber", ::NeoPackageItem_SetGift_Number);
 
-	if (luaL_loadfile(L, GiftNumberInfoFileName) != 0)
+	if (luaL_loadfile(luaState, GiftNumberInfoFileName) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NeoPackageItem_Lua.cpp", 292,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\neopackageitem_lua.cpp", 292,
 			"error  CNeoPackageItem_Lua::Load_Gift_NumberInfo() [1]");
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NeoPackageItem_Lua.cpp", 302,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\neopackageitem_lua.cpp", 302,
 			"error  CNeoPackageItem_Lua::Load_Gift_NumberInfo() [2]");
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NeoPackageItem_Lua.cpp", 310,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\neopackageitem_lua.cpp", 310,
 			"error  CNeoPackageItem_Lua::Load_Gift_NumberInfo() [3]");
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NeoPackageItem_Lua.cpp", 317,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\neopackageitem_lua.cpp", 317,
 			"error  CNeoPackageItem_Lua::Load_Gift_NumberInfo() [4]");
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
-		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(L, -1));
-		NCriticalErrorLog::GetObj()->WriteFmt("NeoPackageItem_Lua.cpp", 325,
+		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(luaState, -1));
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\neopackageitem_lua.cpp", 325,
 			"error  CNeoPackageItem_Lua::Load_Gift_NumberInfo() [%s]", msg.c_str());
 		return false;
 	}
