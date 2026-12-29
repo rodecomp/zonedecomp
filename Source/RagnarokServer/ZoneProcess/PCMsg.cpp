@@ -141,6 +141,8 @@ inline bool operator==(const DisappearAmount& in_lhs, const DisappearAmount& in_
 	return in_lhs.ITEMID == in_rhs.ITEMID;
 }
 
+// OFFSET: 0x00506E18
+// FUNCTION: fn_05737
 void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 {
 	AegisPcmsg58ItzMsg* m = reinterpret_cast<AegisPcmsg58ItzMsg*>(msg);
@@ -183,7 +185,7 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 			ResetEffectState(EFFECTSTATE_HIDING);
 		break;
 	case SF_Skill:
-		if (!StoreAssistant::OnItemSkill(this, p[0], w_index))
+		if (!m_pcSkill.PreAddSkillFromItemServer((unsigned short)p[0], p[1], 2, (unsigned short)w_index, -1))
 			break;
 		m_pcSkill.AddSkillFromItemServer((unsigned short)p[0], p[1], 2, -1);
 		break;
@@ -546,16 +548,18 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		break;
 	}
 	case SF_ResetDisappearHPAmount:
-		for (std::multiset<DisappearAmount, DisappearAmountPrority>::iterator it = m_disappearHP_ItemList.begin();
-			it != m_disappearHP_ItemList.end(); ++it)
-		{
-			if (it->ITEMID == (ITEMID)p[0])
-			{
-				m_disappearHP_ItemList.erase(it);
-				break;
-			}
-		}
+	{
+		DisappearAmount da;
+		da.ITEMID = (ITEMID)p[0];
+		da.msTime = 0;
+		da.stampTime = 0;
+		da.Amount = 0;
+		std::multiset<DisappearAmount, DisappearAmountPrority>::iterator it =
+			std::find(m_disappearHP_ItemList.begin(), m_disappearHP_ItemList.end(), da);
+		if (it != m_disappearHP_ItemList.end())
+			m_disappearHP_ItemList.erase(it);
 		break;
+	}
 	case SF_SetDisappearSPAmount:
 	{
 		DisappearAmount da;
@@ -567,16 +571,18 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		break;
 	}
 	case SF_ResetDisappearSPAmount:
-		for (std::multiset<DisappearAmount, DisappearAmountPrority>::iterator it = m_disappearSP_ItemList.begin();
-			it != m_disappearSP_ItemList.end(); ++it)
-		{
-			if (it->ITEMID == (ITEMID)p[0])
-			{
-				m_disappearSP_ItemList.erase(it);
-				break;
-			}
-		}
+	{
+		DisappearAmount da;
+		da.ITEMID = (ITEMID)p[0];
+		da.msTime = 0;
+		da.stampTime = 0;
+		da.Amount = 0;
+		std::multiset<DisappearAmount, DisappearAmountPrority>::iterator it =
+			std::find(m_disappearSP_ItemList.begin(), m_disappearSP_ItemList.end(), da);
+		if (it != m_disappearSP_ItemList.end())
+			m_disappearSP_ItemList.erase(it);
 		break;
+	}
 	case SF_SetAutoSpell:
 		if (p[0] == 0)
 			ResetEffective(EFST_AUTOSPELL, 0);
@@ -753,11 +759,11 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 			if (p[0] == 15)
 			{
 				if (p[2] == 10)
-					merc->SetEffective(EFST_ATTHASTE_POTION1, time, 10, 0, 0, 0);
+					merc->SetEffective(EFST_ATTHASTE_POTION1, time, p[2], 0, 0, 0);
 				else if (p[2] == 15)
-					merc->SetEffective(EFST_ATTHASTE_POTION2, time, 15, 0, 0, 0);
+					merc->SetEffective(EFST_ATTHASTE_POTION2, time, p[2], 0, 0, 0);
 				else if (p[2] == 20)
-					merc->SetEffective(EFST_ATTHASTE_POTION3, time, 20, 0, 0, 0);
+					merc->SetEffective(EFST_ATTHASTE_POTION3, time, p[2], 0, 0, 0);
 			}
 		}
 	}
@@ -965,10 +971,12 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		else
 			m_fvars_AttackedWeaponPowerPercent_Race.Set((int)p[0], (int)p[1]);
 		break;
+	case SF_SubAttackRangeWeaponPower:
+		p[0] = -p[0];
 	case SF_AddAttackRangeWeaponPower: m_fvars_AttackRangeWeaponPowerPercent.Set((int)p[0]); break;
-	case SF_SubAttackRangeWeaponPower: m_fvars_AttackRangeWeaponPowerPercent.Set(-(int)p[0]); break;
+	case SF_SubAttackedRangeWeaponPower:
+		p[0] = -p[0];
 	case SF_AddAttackedRangeWeaponPower: m_fvars_AttackedRangeWeaponPowerPercent.Set((int)p[0]); break;
-	case SF_SubAttackedRangeWeaponPower: m_fvars_AttackedRangeWeaponPowerPercent.Set(-(int)p[0]); break;
 	}
 }
 
