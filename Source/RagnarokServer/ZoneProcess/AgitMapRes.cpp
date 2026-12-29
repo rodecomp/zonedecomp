@@ -1100,7 +1100,7 @@ void CAgitMapRes::TimerProc(long in_time, unsigned long in_msg)
 		if (m_npcArray[0] == 0)
 			break;
 		{
-			AgitSchedule::iterator it = m_timerQ.begin();
+			AgitSchedule::const_iterator it = m_timerQ.begin();
 			while (it != m_timerQ.end())
 			{
 				switch (it->second)
@@ -1286,7 +1286,7 @@ CAgitMapRes::GUILD_FLAG CAgitMapRes::GetGuildFlag(unsigned long in_GDID) const
 // FUNCTION: fn_16667
 void CAgitMapRes::AddGuildFlag(unsigned long in_GDID, unsigned long in_AID, int in_xPos, int in_yPos)
 {
-	const GUILD_FLAG flag(in_AID, in_xPos, in_yPos);
+	const GUILD_FLAG& flag = GUILD_FLAG(in_AID, in_xPos, in_yPos);
 	m_guildFlags.insert(std::map<unsigned long, GUILD_FLAG>::value_type(in_GDID, flag));
 }
 

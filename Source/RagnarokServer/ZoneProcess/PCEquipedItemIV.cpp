@@ -149,6 +149,12 @@ struct PACKET_ZC_NOTIFY_BIND_ON_EQUIP
 #pragma pack(pop)
 
 // INLINED
+static inline CPC* GetOwner(CPCItemInventoryMgr* inventoryMgr)
+{
+	return inventoryMgr->m_owner;
+}
+
+// INLINED
 static inline CARItemPtr EmptyItemPtr()
 {
 	return CARItemPtr(NULL);
@@ -826,13 +832,11 @@ void CPCEquipedItemIV::StartItemEffect(IVItItem* item, bool in_isAgain)
 	{
 		if (in_isAgain == true)
 		{
-			CPC* const pc = m_owner->m_owner;
-			g_specialItmMgr.SendMsg(item->GetID(), 0x13, pc->GetAccountID(), item->GetIndex());
+			g_specialItmMgr.SendMsg(item->GetID(), 0x13, GetOwner(m_owner)->GetAccountID(), item->GetIndex());
 		}
 		else
 		{
-			CPC* const pc = m_owner->m_owner;
-			g_specialItmMgr.SendMsg(item->GetID(), 2, pc->GetAccountID(), item->GetIndex());
+			g_specialItmMgr.SendMsg(item->GetID(), 2, GetOwner(m_owner)->GetAccountID(), item->GetIndex());
 		}
 		item->SetEffectApplied(ITEMEFFECT_SPECIAL);
 		CPC* const pc = m_owner->m_owner;
@@ -849,13 +853,11 @@ void CPCEquipedItemIV::StartItemEffect(IVItItem* item, bool in_isAgain)
 			continue;
 		if (in_isAgain == true)
 		{
-			CPC* const pc = m_owner->m_owner;
-			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 0x13, pc->GetAccountID(), item->GetIndex(), (int)i + 1);
+			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 0x13, GetOwner(m_owner)->GetAccountID(), item->GetIndex(), (int)i + 1);
 		}
 		else
 		{
-			CPC* const pc = m_owner->m_owner;
-			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 2, pc->GetAccountID(), item->GetIndex(), (int)i + 1);
+			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 2, GetOwner(m_owner)->GetAccountID(), item->GetIndex(), (int)i + 1);
 		}
 		item->SetEffectApplied(GetCardItemEffect((int)i));
 	}
@@ -869,13 +871,11 @@ void CPCEquipedItemIV::EndItemEffect(IVItItem* item, bool in_isAgain)
 	{
 		if (in_isAgain == true)
 		{
-			CPC* const pc = m_owner->m_owner;
-			g_specialItmMgr.SendMsg(item->GetID(), 0x14, pc->GetAccountID(), item->GetIndex());
+			g_specialItmMgr.SendMsg(item->GetID(), 0x14, GetOwner(m_owner)->GetAccountID(), item->GetIndex());
 		}
 		else
 		{
-			CPC* const pc = m_owner->m_owner;
-			g_specialItmMgr.SendMsg(item->GetID(), 4, pc->GetAccountID(), item->GetIndex());
+			g_specialItmMgr.SendMsg(item->GetID(), 4, GetOwner(m_owner)->GetAccountID(), item->GetIndex());
 		}
 		item->ResetEffectApplied(ITEMEFFECT_SPECIAL);
 		if (item->HasRandomOption())
@@ -892,13 +892,11 @@ void CPCEquipedItemIV::EndItemEffect(IVItItem* item, bool in_isAgain)
 			continue;
 		if (in_isAgain == true)
 		{
-			CPC* const pc = m_owner->m_owner;
-			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 0x14, pc->GetAccountID(), item->GetIndex(), (int)i + 1);
+			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 0x14, GetOwner(m_owner)->GetAccountID(), item->GetIndex(), (int)i + 1);
 		}
 		else
 		{
-			CPC* const pc = m_owner->m_owner;
-			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 4, pc->GetAccountID(), item->GetIndex(), (int)i + 1);
+			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 4, GetOwner(m_owner)->GetAccountID(), item->GetIndex(), (int)i + 1);
 		}
 		item->ResetEffectApplied(GetCardItemEffect((int)i));
 	}
