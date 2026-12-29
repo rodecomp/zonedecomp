@@ -183,13 +183,11 @@ int CMaxHpSp::GetSp2(int job, int level)
 	}
 	else if (job == JT_SUPERNOVICE_B)
 	{
-		job = JT_NOVICE;
-		return m_maxSPValue[job][level] * 70 / 100;
+		return m_maxSPValue[JT_NOVICE][level] * 70 / 100;
 	}
 	else if (job == JT_SUPERNOVICE2_B)
 	{
-		job = JT_NOVICE;
-		return m_maxSPValue[job][level] * 70 / 100;
+		return m_maxSPValue[JT_NOVICE][level] * 70 / 100;
 	}
 	else if (IsThirdJob(job))
 	{
