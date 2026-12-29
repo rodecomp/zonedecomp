@@ -112,7 +112,7 @@ std::pair<bool, std::string> NLuaMonsterAIMgr::Init()
 	if (lua_pcall(m_LuaState, 0, 0, 0) != 0)
 		return std::make_pair(false, lua_tostring(m_LuaState, -1));
 
-	static const char GVarProtectCmd[] = "setmetatable( _G,{ __newindex = function( t, k, v ) error( \"global variable access denny\", 2 ) end })";
+	const char* GVarProtectCmd = "setmetatable( _G,{ __newindex = function( t, k, v ) error( \"global variable access denny\", 2 ) end })";
 	if (luaL_loadbuffer(m_LuaState, GVarProtectCmd, strlen(GVarProtectCmd), "GVarProtectCmd") != 0)
 		return std::make_pair(false, lua_tostring(m_LuaState, -1));
 	if (lua_pcall(m_LuaState, 0, 0, 0) != 0)
@@ -123,16 +123,18 @@ std::pair<bool, std::string> NLuaMonsterAIMgr::Init()
 		return std::make_pair(false, "can't find main func");
 
 	int result = lua_resume(m_LuaState, 0);
-	if (result != 0 && result != LUA_YIELD)
-		return std::make_pair(false, lua_tostring(m_LuaState, -1));
-	while (result != 0)
+	if (result != 0)
 	{
 		if (result != LUA_YIELD)
 			return std::make_pair(false, lua_tostring(m_LuaState, -1));
-		result = lua_resume(m_LuaState, lua_gettop(m_LuaState));
+		while ((result = lua_resume(m_LuaState, lua_gettop(m_LuaState))) != 0)
+		{
+			if (result != LUA_YIELD)
+				return std::make_pair(false, lua_tostring(m_LuaState, -1));
+		}
 	}
 
-	static const char RemoveMainCmd[] = "main=nil";
+	const char* RemoveMainCmd = "main=nil";
 	if (luaL_loadbuffer(m_LuaState, RemoveMainCmd, strlen(RemoveMainCmd), "main func remove") != 0)
 		return std::make_pair(false, lua_tostring(m_LuaState, -1));
 	if (lua_pcall(m_LuaState, 0, 0, 0) != 0)
@@ -148,29 +150,28 @@ bool NLuaMonsterAIMgr::Create()
 	if (!m_LuaState.isOK())
 		return false;
 
-	lua_State* L = m_LuaState;
-	luaL_openlibs(L);
-	lua_createtable(L, 0, 0);
-	if (lua_type(L, -1) != LUA_TTABLE)
+	luaL_openlibs(m_LuaState);
+	lua_createtable(m_LuaState, 0, 0);
+	if (lua_type(m_LuaState, -1) != LUA_TTABLE)
 		return false;
 
 	for (int i = 0; m_LuaGlueFuncTable[i].m_pFunc != NULL; ++i)
 	{
-		lua_pushstring(L, m_LuaGlueFuncTable[i].m_pName);
-		lua_pushcclosure(L, m_LuaGlueFuncTable[i].m_pFunc, 0);
-		lua_settable(L, -3);
+		lua_pushstring(m_LuaState, m_LuaGlueFuncTable[i].m_pName);
+		lua_pushcclosure(m_LuaState, m_LuaGlueFuncTable[i].m_pFunc, 0);
+		lua_settable(m_LuaState, -3);
 	}
-	lua_setfield(L, LUA_GLOBALSINDEX, "app");
+	lua_setfield(m_LuaState, LUA_GLOBALSINDEX, "app");
 
-	static const char AppProtectCmd[] = "setmetatable( app,{ __newindex = function( t, k, v ) error( \"global variable access denny\", 2 ) end })";
-	if (luaL_loadbuffer(L, AppProtectCmd, strlen(AppProtectCmd), NULL) != 0)
+	const char* AppProtectCmd = "setmetatable( app,{ __newindex = function( t, k, v ) error( \"global variable access denny\", 2 ) end })";
+	if (luaL_loadbuffer(m_LuaState, AppProtectCmd, strlen(AppProtectCmd), NULL) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "SvrScriptAppMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(m_LuaState, -1), "SvrScriptAppMgr", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(m_LuaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "SvrScriptAppMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(m_LuaState, -1), "SvrScriptAppMgr", MB_OK);
 		return false;
 	}
 	return true;
@@ -195,6 +196,8 @@ bool NLuaMonsterAIMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0073E3BD
+// FUNCTION: fn_20967
 void NLuaMonsterAIMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
