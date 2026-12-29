@@ -68,6 +68,13 @@ bool CPCItemInventoryMgr::RemoveWriteMail(const unsigned short in_index, const u
 	return true;
 }
 
+// OFFSET: 0x004F2CB8
+// FUNCTION: fn_05521
+std::vector<CARItemPtr> CPCItemInventoryMgr::TakeWriteMail()
+{
+	return m_writeMail.Take();
+}
+
 bool CPCItemInventoryMgr::IsValidWriteMail() const
 {
 	return m_writeMail.IsValid();

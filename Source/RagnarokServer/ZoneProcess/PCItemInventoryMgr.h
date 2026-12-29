@@ -303,6 +303,7 @@ public:
 	void MoveReadMailToBody(const __int64 in_mailID);  // 0x4f2c39
 	int AddWriteMail(const unsigned short in_index, const unsigned short in_count, const short in_has, const int in_weight);  // 0x4f2c5c, CPCTemporaryWriteMail::enumADD
 	bool RemoveWriteMail(const unsigned short in_index, const unsigned short in_count, const int in_weight);  // 0x5019bd
+	std::vector<CARItemPtr> TakeWriteMail();
 	bool IsValidWriteMail() const;  // 0x4f5e86
 	void ClearWriteMail();  // 0x4f3008
 	void OnWriteMailSent();  // 0x4f3a3f, name ours

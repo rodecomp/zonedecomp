@@ -1070,7 +1070,7 @@ void CRoDexMgr::Send(CPC* in_pPC, const char* in_Receiver, const __int64 in_Zeny
 				in_pPC->EndAsyncMonopolyProcess(MONOPOLY_RODEX);
 				return;
 			}
-			const std::vector<CARItemPtr> items = in_pPC->m_pcitemInventoryMgr.m_writeMail.Take();
+			const std::vector<CARItemPtr> items = in_pPC->m_pcitemInventoryMgr.TakeWriteMail();
 			CItemDBFmtBuffer& buffer = mail->GetItemBuffer();
 			buffer.Add(ITEM_DB_FORMAT);
 			for (std::vector<CARItemPtr>::const_iterator iter = items.begin(); iter != items.end(); ++iter)
