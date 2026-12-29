@@ -160,7 +160,7 @@ void CPC::MO_BODYRELOCATION(int in_SPCost, int in_xPos, int in_yPos, int in_Dir)
 		return;
 	}
 	ReduceSPByUseSkill(in_SPCost);
-	if ((unsigned int)in_Dir < 8)
+	if ((unsigned int)in_Dir <= 7)
 	{
 		OnMoveFast(in_xPos, in_yPos, in_Dir);
 		SetEffective(EFST_NOT_EXTREMITYFIST, 2000, 1, 0, 0, 0);

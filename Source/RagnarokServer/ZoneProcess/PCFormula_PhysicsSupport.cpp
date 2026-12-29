@@ -990,13 +990,15 @@ void CPCFormula_PhysicsSupport::Check_Kagerou_OboroWeapon(CCharacter* target, in
 	int lv = m_pc->m_pcSkill.GetSkillLevel(SKID_KO_LEFT, 0);
 	if (lv > 5)
 		lv = 5;
-	b = (int)(b * g_skillTypeInfoMgr.SendMsg(NULL, SKID_KO_LEFT, SM_GET_PLUSATTPOWER, lv, 0, 0, MSGpar::CVar()) / 100.0);
+	const int left = b;
+	b = (int)(left * g_skillTypeInfoMgr.SendMsg(NULL, SKID_KO_LEFT, SM_GET_PLUSATTPOWER, lv, 0, 0, MSGpar::CVar()) / 100.0);
 	AegisClampMustDamageOne(target, type, b);
 	if (a > 0 && weapon) {
 		int lv2 = m_pc->m_pcSkill.GetSkillLevel(SKID_KO_RIGHT, 0);
 		if (lv2 > 5)
 			lv2 = 5;
-		a = a * g_skillTypeInfoMgr.SendMsg(NULL, SKID_KO_RIGHT, SM_GET_PLUSATTPOWER, lv2, 0, 0, MSGpar::CVar()) / 100;
+		const int right = a;
+		a = right * g_skillTypeInfoMgr.SendMsg(NULL, SKID_KO_RIGHT, SM_GET_PLUSATTPOWER, lv2, 0, 0, MSGpar::CVar()) / 100;
 		AegisClampMustDamageOne(target, type, a);
 	}
 }
@@ -1011,7 +1013,8 @@ void CPCFormula_PhysicsSupport::Check_AssassinWeapon(CCharacter* target, int& a,
 	int type = target->GetType();
 	CITP* weapon = m_pc->GetITPEquipedWeapon();
 	if (a > 0 && weapon && weapon->GetClass() == WEAPONTYPE_CATARRH) {
-		b = (LEFTDAMAGE)((2 * m_pc->m_pcSkill.GetSkillLevel(SKID_TF_DOUBLE, 0) + 1) * a / 100);
+		const int right = a;
+		b = (LEFTDAMAGE)((2 * m_pc->m_pcSkill.GetSkillLevel(SKID_TF_DOUBLE, 0) + 1) * right / 100);
 		AegisClampMustDamageOne(target, type, b);
 		return;
 	}
@@ -1025,13 +1028,15 @@ void CPCFormula_PhysicsSupport::Check_AssassinWeapon(CCharacter* target, int& a,
 	int lv = m_pc->m_pcSkill.GetSkillLevel(SKID_AS_LEFT, 0);
 	if (lv > 5)
 		lv = 5;
-	b = b * g_skillTypeInfoMgr.SendMsg(NULL, SKID_AS_LEFT, SM_GET_PLUSATTPOWER, lv, 0, 0, MSGpar::CVar()) / 100;
+	const int left = b;
+	b = left * g_skillTypeInfoMgr.SendMsg(NULL, SKID_AS_LEFT, SM_GET_PLUSATTPOWER, lv, 0, 0, MSGpar::CVar()) / 100;
 	AegisClampMustDamageOne(target, type, b);
 	if (a > 0 && weapon) {
 		int lv2 = m_pc->m_pcSkill.GetSkillLevel(SKID_AS_RIGHT, 0);
 		if (lv2 > 5)
 			lv2 = 5;
-		a = a * g_skillTypeInfoMgr.SendMsg(NULL, SKID_AS_RIGHT, SM_GET_PLUSATTPOWER, lv2, 0, 0, MSGpar::CVar()) / 100;
+		const int right = a;
+		a = right * g_skillTypeInfoMgr.SendMsg(NULL, SKID_AS_RIGHT, SM_GET_PLUSATTPOWER, lv2, 0, 0, MSGpar::CVar()) / 100;
 		AegisClampMustDamageOne(target, type, a);
 	}
 }
