@@ -1,10 +1,10 @@
 // The asynchronous work framework (NAsyncWork.h), included by NAsyncDBRequestCircularQueue.cpp behind AEGIS_ASB6.
 // Target: 0x6985e5-0x698860, 0x69a66e-0x69a6bd, 0x695cb9-0x695f4b, 0x6adac0-0x6ae370, 0x69ece8.
 #include "NAsyncWork.h"
-#include "../../shared/N3MessageMgr.h"
-#include "../../shared/NMessageMgr.h"
+#include "N3MessageMgr.h"
+#include "NMessageMgr.h"
 typedef NMessageMgr WORKMESSAGEMGR;
-#include "../../shared/N3SyncObject.h"
+#include "N3SyncObject.h"
 #include <new>
 
 // OFFSET: 0x006C5736
@@ -54,11 +54,11 @@ NAsyncWorkPtr::NAsyncWorkPtr(const NAsyncWorkPtr& in_Ptr) : m_cpPoolMgr(in_Ptr.m
 #include "RodexADBWorks.h"
 #include "CUpdateMapNameToRestartMapADBWork.h"
 #include "FamilyHomunADBWorks.h"
-#include "../CDumpAnalysisHelper.h"
+#include "CDumpAnalysisHelper.h"
 #include "MacroDetectorADBWorks.h"
 #include "StoreAssistantADBWorks.h"
-#include "../CheckAttendance/CAsyncWorkCheckAttendanceUpdate.h"
-#include "../Achievement/CUpdateAchievementADBWork.h"
+#include "CheckAttendance/CAsyncWorkCheckAttendanceUpdate.h"
+#include "Achievement/CUpdateAchievementADBWork.h"
 
 namespace WORKNAME
 {
@@ -103,11 +103,15 @@ const char* UPDATE_ASSISTANT_BUYING = "UPDATE_ASSISTANT_BUYING";
 const char* UPDATE_ASSISTANT_VENDING = "UPDATE_ASSISTANT_VENDING";
 }
 
+// OFFSET: 0x006E3688
+// FUNCTION: fn_18645
 CAsyncWorkRecycleObjectPoolMgr::~CAsyncWorkRecycleObjectPoolMgr()
 {
 	Destroy();
 }
 
+// OFFSET: 0x006E5BFC
+// FUNCTION: fn_18720
 void CAsyncWorkRecycleObjectPoolMgr::Destroy()
 {
 	for (stdext::hash_map<std::string, NRecycleObjectPoolInter*>::iterator iter = m_PoolMap.begin(); iter != m_PoolMap.end(); ++iter)
@@ -376,6 +380,8 @@ CAsyncWorkSerializeMgr::CAsyncWorkSerializeMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x0076B08B
+// FUNCTION: fn_22413
 CAsyncWorkSerializeMgr::~CAsyncWorkSerializeMgr()
 {
 	DeleteCriticalSection(&m_CS);
@@ -613,6 +619,8 @@ NAsyncWorkMgr::NAsyncWorkMgr(const unsigned int in_ThreadCount)
 		m_bOK = true;
 }
 
+// OFFSET: 0x0075B414
+// FUNCTION: fn_22120
 NAsyncWorkMgr::~NAsyncWorkMgr()
 {
 	Destroy();
