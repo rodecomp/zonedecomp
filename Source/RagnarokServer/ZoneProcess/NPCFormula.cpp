@@ -159,8 +159,8 @@ int CNPC::ApplySkillAttack(CSkillTypeInfo* in_pInfo, int in_OriginalSKID, unsign
 		if (redirected)
 		{
 			packet.level = -1;
-			packet.attackMT = 0;
 			packet.SKID = 0;
+			packet.attackMT = 0;
 			packet.AID = in_cpTarget->GetAccountID();
 			packet.targetID = in_cpTarget->GetAccountID();
 			CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, sizeof(packet), (int)&packet, 0, MSGpar::CVar());
@@ -168,34 +168,37 @@ int CNPC::ApplySkillAttack(CSkillTypeInfo* in_pInfo, int in_OriginalSKID, unsign
 	}
 
 	in_msg->finalDamage = in_Damage;
-	if (in_Damage <= 0)
-		return 0;
-
-	if (in_msg->SKID == SKID_NPC_BLOODDRAIN || in_msg->SKID == SKID_NPC_ENERGYDRAIN)
+	if (in_Damage > 0)
 	{
-		COMMAND_QUEUE command;
-		command.commandID = HPPLUS_IN;
-		command.executionTime = timeGetTime() + 1200;
-		command.sender = GetAccountID();
-		command.par1 = in_Damage;
-		InsertCommand(&command);
-	}
+		if (in_msg->SKID == SKID_NPC_BLOODDRAIN || in_msg->SKID == SKID_NPC_ENERGYDRAIN)
+		{
+			COMMAND_QUEUE command;
+			command.commandID = HPPLUS_IN;
+			command.executionTime = timeGetTime() + 1200;
+			command.sender = GetAccountID();
+			command.par1 = in_Damage;
+			InsertCommand(&command);
+		}
 
-	COMMAND_QUEUE command;
-	command.commandID = in_msg->m_HitCount > 1 ? MULTIPLE_ATTACKED_IN : 6;
-	if (in_msg->srcAID == 0 && in_msg->SKID != SKID_NPC_SELFDESTRUCTION)
-		command.executionTime = timeGetTime() + (packet.attackMT > 1000 ? 1000 : packet.attackMT);
-	else
-		command.executionTime = timeGetTime();
-	command.sender = GetMyCreatorPCAID() != 0 ? GetMyCreatorPCAID() : GetAccountID();
-	if ((short)in_Pattern == 2)
-		command.par3 |= 2;
-	command.par1 = in_Damage;
-	command.par4 = !in_isRangeAttack;
-	command.par5 = in_msg->SKID;
-	command.par6 = in_Property;
-	in_cpTarget->InsertCommand(&command);
-	return 1;
+		{
+			COMMAND_QUEUE command;
+			command.commandID = in_msg->m_HitCount > 1 ? MULTIPLE_ATTACKED_IN : 6;
+			if (in_msg->srcAID == 0 && in_msg->SKID != SKID_NPC_SELFDESTRUCTION)
+				command.executionTime = timeGetTime() + (packet.attackMT > 1000 ? 1000 : packet.attackMT);
+			else
+				command.executionTime = timeGetTime();
+			command.sender = GetMyCreatorPCAID() != 0 ? GetMyCreatorPCAID() : GetAccountID();
+			if (2 == (short)in_Pattern)
+				command.par3 |= 2;
+			command.par1 = in_Damage;
+			command.par4 = !in_isRangeAttack;
+			command.par5 = in_msg->SKID;
+			command.par6 = in_Property;
+			in_cpTarget->InsertCommand(&command);
+		}
+		return 1;
+	}
+	return 0;
 }
 
 // OFFSET: 0x004516B8
