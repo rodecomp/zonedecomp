@@ -93,6 +93,8 @@ bool CZSAcceptThread::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0068D0EC
+// FUNCTION: fn_24745
 void CZSAcceptThread::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
