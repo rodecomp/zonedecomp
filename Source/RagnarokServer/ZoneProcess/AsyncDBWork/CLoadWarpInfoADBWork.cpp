@@ -5,6 +5,8 @@
 
 namespace
 {
+	// OFFSET: 0x006D642E
+	// FUNCTION: fn_18282
 	SQLRETURN InsertWarpInfo(NODBCCtrl& in_ODBCCtrl, int in_GID)
 	{
 		NODBCHandler Handler(in_ODBCCtrl);
@@ -12,10 +14,12 @@ namespace
 
 		SQLRETURN ret = Handler.ExecDirect("{call InsertWarpInfo(?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
-			Handler.OutputErrorString("AsyncDBWork\\CLoadWarpInfoADBWork.cpp", 29, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cloadwarpinfoadbwork.cpp", 29, NULL);
 		return ret;
 	}
 
+	// OFFSET: 0x006D64B9
+	// FUNCTION: fn_18283
 	SQLRETURN LoadWarpInfo(NODBCCtrl& in_ODBCCtrl, int in_GID, const WARPPORTAL_INFO& out_WarpInfo)
 	{
 		SQLINTEGER cbShort = 0;
@@ -26,7 +30,7 @@ namespace
 		SQLRETURN ret = Handler.ExecDirect("{call usp_GetWarpInfo(?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\CLoadWarpInfoADBWork.cpp", 51, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cloadwarpinfoadbwork.cpp", 51, NULL);
 			return ret;
 		}
 
