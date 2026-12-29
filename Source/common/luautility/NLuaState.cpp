@@ -11,10 +11,10 @@ NLuaState::NLuaState()
 
 // OFFSET: 0x00758702
 // FUNCTION: fn_22015
-NLuaState::~NLuaState()
+NLuaState::~NLuaState() try
 {
 	this->Destroy();
-}
+} catch (...) {}
 
 // OFFSET: 0x0075875E
 // FUNCTION: fn_22017
