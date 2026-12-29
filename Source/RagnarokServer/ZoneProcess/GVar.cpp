@@ -28,6 +28,8 @@ CGVar::CGVar()
 		m_bOK = true;
 }
 
+// OFFSET: 0x0068D49A
+// FUNCTION: fn_16395
 CGVar::~CGVar()
 {
 }
