@@ -2,26 +2,26 @@
 // numbers from the base build's log calls). The twin of the character server client's handler.
 #include "stdafx.h"
 #include "AegisBuilds.h"
-#include "../../../../common/packet.h"
+#include "ExpParameter.h"
 #include "C2InterServerClientPacketHandler.h"
-#include "../../PC.h"
-#include "../../CharacterMgr.h"
-#include "../../NpcSvr.h"
-#include "../../CDumpAnalysisHelper.h"
-#include "../../MacroDetector/CMacroDetectorMgr.h"
-#include "../../MacroDetector/MacroDetectorPackets.h"
-#include "../../NpcEvent.h"
-#include "../../../shared/ThreadText.h"
+#include "PC.h"
+#include "CharacterMgr.h"
+#include "NpcSvr.h"
+#include "CDumpAnalysisHelper.h"
+#include "MacroDetector/CMacroDetectorMgr.h"
+#include "MacroDetector/MacroDetectorPackets.h"
+#include "NpcEvent.h"
+#include "ThreadText.h"
 #include "ZoneEnums.h"
 #include <vector>
 #include "NRecvPacketHistory.h"
-#include "../../PCStuff.h"
-#include "../../ZoneScript.h"
-#include "../../../../common/PacketLengthExMgr.h"
-#include "../../../NetLib/PacketQueue.h"
-#include "../../Instant_Map/InstantMapMgr.h"
-#include "../../C2InterServerClient.h"
-#include "../../HSvrIOPacketHandlerPackets.h"
+#include "PCStuff.h"
+#include "ZoneScript.h"
+#include "PacketLengthExMgr.h"
+#include "Client/C2StreamObject.h"
+#include "Instant_Map/InstantMapMgr.h"
+#include "C2InterServerClient.h"
+#include "HSvrIOPacketHandlerPackets.h"
 #include "NCriticalErrorLog.h"
 #include <malloc.h>
 #include <mmsystem.h>
@@ -183,7 +183,7 @@ int C2InterServerClientPacketHandler::OnProcess()
 	{
 		int queueSize = m_recvQueue->GetSize();
 		if (queueSize < 2)
-			break;
+			return -1;
 
 		short header = 0;
 		m_recvQueue->PeekData(2, (char*)&header);
@@ -196,7 +196,7 @@ int C2InterServerClientPacketHandler::OnProcess()
 		else if (ret.first == CPacketLengthExMgr::VARIABLE)
 		{
 			if (queueSize < 4)
-				break;
+				return -1;
 			unsigned long fixedPart = 0;
 			m_recvQueue->PeekData(4, (char*)&fixedPart);
 			length = (unsigned short)(fixedPart >> 16);
@@ -224,7 +224,7 @@ int C2InterServerClientPacketHandler::OnProcess()
 			return 0;
 		}
 		if (queueSize < length)
-			break;
+			return -1;
 
 		int result = this->DispatchPacket(header, length);
 		if (result != -1)
@@ -462,10 +462,10 @@ void C2InterServerClientPacketHandler:: OnIZ_CLOSE_GUILDSTORAGE(const PACKET_IZ_
 	pc->Send(sizeof(ack), (char*)&ack);
 }
 
-#include "../../AsyncDBWork/BargainSaleADBWorks.h"
-#include "../../AsyncDBWork/NAsyncDBMgr.h"
-#include "../../ITPMgr.h"
-#include "../../SimpleCashItemShopScript.h"
+#include "AsyncDBWork/BargainSaleADBWorks.h"
+#include "AsyncDBWork/NAsyncDBMgr.h"
+#include "ITPMgr.h"
+#include "SimpleCashItemShopScript.h"
 
 // the bargain sale's packets that the inter server sends to every zone (0x2abc); field names ours
 #pragma pack(push, 1)

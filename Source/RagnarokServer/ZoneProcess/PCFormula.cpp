@@ -164,6 +164,8 @@ struct OB_OBOROGENSOU_TRANSITION_ATKoperation : public SkillStuff::Operation_BT
 		if (m_mapRes->IsDirectPath2(m_xPos, m_yPos, xPos, yPos, 1))
 			m_list.push_back(in_cpActor);
 	}
+	// OFFSET: 0x00577348
+	// FUNCTION: fn_07861
 	bool final(int in_Damage) const
 	{
 		if (m_list.empty())

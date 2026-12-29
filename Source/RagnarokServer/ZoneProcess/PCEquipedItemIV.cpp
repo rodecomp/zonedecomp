@@ -1254,39 +1254,41 @@ int CPCEquipedItemIV::IsEquipable(WEARLOCATION& io_Location, IVItItem* item, uns
 		SetPosAvailable(left);
 		SetPosAvailable(right);
 		io_Location = 0x22;
-		return 1;
 	}
-	WEARLOCATION a = 1;
-	WEARLOCATION b = 0x100;
-	WEARLOCATION c = 0x200;
-	WEARLOCATION costumeHead = 0x1000;
-	WEARLOCATION costumeMid = 0x400;
-	WEARLOCATION costumeUpper = 0x800;
-	switch (type)
+	else
 	{
-	case 0xb:
-		if (g_itpMgr.IsCostumeItem(loc)) { SetPosAvailable(costumeMid); SetPosAvailable(costumeUpper); io_Location = 0xc00; }
-		else { SetPosAvailable(b); SetPosAvailable(c); io_Location = 0x300; }
-		break;
-	case 0xc:
-		if (g_itpMgr.IsCostumeItem(loc)) { SetPosAvailable(costumeMid); SetPosAvailable(costumeHead); io_Location = 0x1400; }
-		else { SetPosAvailable(b); SetPosAvailable(a); io_Location = 0x101; }
-		break;
-	case 0xd:
-		if (g_itpMgr.IsCostumeItem(loc)) { SetPosAvailable(costumeUpper); SetPosAvailable(costumeHead); io_Location = 0x1800; }
-		else { SetPosAvailable(c); SetPosAvailable(a); io_Location = 0x201; }
-		break;
-	case 0xe:
-		if (g_itpMgr.IsCostumeItem(loc))
+		WEARLOCATION a = 1;
+		WEARLOCATION b = 0x100;
+		WEARLOCATION c = 0x200;
+		WEARLOCATION costumeHead = 0x1000;
+		WEARLOCATION costumeMid = 0x400;
+		WEARLOCATION costumeUpper = 0x800;
+		switch (type)
 		{
-			SetPosAvailable(costumeMid); SetPosAvailable(costumeUpper); SetPosAvailable(costumeHead); io_Location = 0x1c00;
+		case 0xb:
+			if (g_itpMgr.IsCostumeItem(loc)) { SetPosAvailable(costumeMid); SetPosAvailable(costumeUpper); io_Location = 0xc00; }
+			else { SetPosAvailable(b); SetPosAvailable(c); io_Location = 0x300; }
+			return 1;
+		case 0xc:
+			if (g_itpMgr.IsCostumeItem(loc)) { SetPosAvailable(costumeMid); SetPosAvailable(costumeHead); io_Location = 0x1400; }
+			else { SetPosAvailable(b); SetPosAvailable(a); io_Location = 0x101; }
+			return 1;
+		case 0xd:
+			if (g_itpMgr.IsCostumeItem(loc)) { SetPosAvailable(costumeUpper); SetPosAvailable(costumeHead); io_Location = 0x1800; }
+			else { SetPosAvailable(c); SetPosAvailable(a); io_Location = 0x201; }
+			return 1;
+		case 0xe:
+			if (g_itpMgr.IsCostumeItem(loc))
+			{
+				SetPosAvailable(costumeMid); SetPosAvailable(costumeUpper); SetPosAvailable(costumeHead); io_Location = 0x1c00;
+			}
+			else { SetPosAvailable(b); SetPosAvailable(c); SetPosAvailable(a); io_Location = 0x301; }
+			return 1;
+		default:
+			if (!IsAvailablePos(io_Location))
+				SetPosAvailable(io_Location);
+			return 1;
 		}
-		else { SetPosAvailable(b); SetPosAvailable(c); SetPosAvailable(a); io_Location = 0x301; }
-		break;
-	default:
-		if (!IsAvailablePos(io_Location))
-			SetPosAvailable(io_Location);
-		break;
 	}
 	return 1;
 }
