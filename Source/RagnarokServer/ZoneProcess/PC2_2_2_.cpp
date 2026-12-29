@@ -598,7 +598,9 @@ private:
 
 // OFFSET: 0x004B79EB
 // FUNCTION: fn_04539
-void CPC::SPAttSkillToChar22_2(int SKID, int targetAID, int par)  // 0x4b79eb
+// OFFSET: 0x004B79EB
+// FUNCTION: fn_04539
+void CPC::SPAttSkillToChar22_2(int SKID, int targetAID, int par)
 {
 	CCharacter* target = g_characterMgr.FastFindCharacter(targetAID);
 	if (target == NULL)
@@ -870,17 +872,36 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 	case SKID_RG_RAID:
 		if (GetEffectState() & EFFECTSTATE_BURROW)
 			result = 1;
-		return result;
+		break;
 	case SKID_RG_GRAFFITI:
 		if (IsExistItem(716, 1, true))
 			result = 1;
 		else
 			failReason = USESKILL_FAIL_REDJAMSTONE;
-		return result;
+		break;
 	case SKID_AM_ACIDTERROR:
 		if (target != NULL && target->IsTarget(this, 0) && GetItemCount(0x1be0) >= 1)
 			result = 1;
-		return result;
+		break;
+	case SKID_DC_THROWARROW: case SKID_DC_UGLYDANCE: case SKID_DC_HUMMING: case SKID_DC_DONTFORGETME: case SKID_DC_FORTUNEKISS: case SKID_DC_SERVICEFORYOU:
+		// 0x4b3407, 0x4b33be: effect 0x30d opens this song to both instruments
+		if (SKID == SKID_DC_FORTUNEKISS && GetEffective(EFST_CLOWN_N_GYPSY_CARD, 0) != 0)
+		{
+			if (weaponClass == WEAPONTYPE_INSTRUMENT || weaponClass == WEAPONTYPE_WHIP)
+				result = 1;
+			else
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+		}
+		else
+		{
+			if (weaponClass == WEAPONTYPE_WHIP)
+				result = 1;
+			else if (weaponClass == WEAPONTYPE_INSTRUMENT && GetEffective(EFST_SOULLINK, 0) == 0x13)
+				result = 1;
+			else
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+		}
+		break;
 	case SKID_BA_MUSICALSTRIKE:
 	case SKID_BA_WHISTLE: case SKID_BA_ASSASSINCROSS: case SKID_BA_POEMBRAGI: case SKID_BA_APPLEIDUN:
 		// 0x4b3407, 0x4b33be: effect 0x30d opens this song to both instruments
@@ -898,46 +919,29 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 			else
 				failReason = USESKILL_FAIL_THIS_WEAPON;
 		}
-		return result;
-	case SKID_DC_THROWARROW: case SKID_DC_UGLYDANCE: case SKID_DC_HUMMING: case SKID_DC_DONTFORGETME: case SKID_DC_FORTUNEKISS: case SKID_DC_SERVICEFORYOU:
-		// 0x4b3407, 0x4b33be: effect 0x30d opens this song to both instruments
-		if (SKID == SKID_DC_FORTUNEKISS && GetEffective(EFST_CLOWN_N_GYPSY_CARD, 0) != 0)
-		{
-			if (weaponClass == WEAPONTYPE_INSTRUMENT || weaponClass == WEAPONTYPE_WHIP)
-				result = 1;
-			else
-				failReason = USESKILL_FAIL_THIS_WEAPON;
-		}
-		else
-		{
-			if (weaponClass == WEAPONTYPE_WHIP || (weaponClass == WEAPONTYPE_INSTRUMENT && GetEffective(EFST_SOULLINK, 0) == 0x13))
-				result = 1;
-			else
-				failReason = USESKILL_FAIL_THIS_WEAPON;
-		}
-		return result;
+		break;
 	case SKID_SN_SHARPSHOOTING:
-		if (weaponClass == WEAPONTYPE_BOW)
-			result = 1;
-		else
+		if (weaponClass != WEAPONTYPE_BOW)
 			failReason = USESKILL_FAIL_THIS_WEAPON;
-		return result;
+		else
+			result = 1;
+		break;
 	case SKID_SN_FALCONASSAULT:
 		if (GetEffectState() & EFFECTSTATE_BIRD)
 			result = 1;
-		return result;
+		break;
 	case SKID_WS_CARTBOOST:
 	{
 		int value;
 		GetParameterValue(VAR_ISCARTON, value);
-		if (value == 0)
-			return 0;
-		return 1;
+		if (value != 0)
+			return 1;
+		return 0;
 	}
 	case SKID_CG_ARROWVULCAN:
 	case SKID_CG_HERMODE:
 	{
-		unsigned short cat = (unsigned short)GetCategorySecondJob(m_characterInfo.job);
+		short cat = (short)GetCategorySecondJob(m_characterInfo.job);
 		if (cat == 0x13)
 		{
 			if (weaponClass == WEAPONTYPE_INSTRUMENT)
@@ -952,7 +956,7 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 			else
 				failReason = USESKILL_FAIL_THIS_WEAPON;
 		}
-		return result;
+		break;
 	}
 	case SKID_ASC_CDP:
 		if (GetItemCount(0x291) >= 1 && GetItemCount(0x2c9) >= 1 && GetItemCount(0x3a9) >= 1
@@ -961,7 +965,7 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 			result = 1;
 		else
 			failReason = USESKILL_FAIL_STUFF_INSUFFICIENT;
-		return result;
+		break;
 	case SKID_CG_MOONLIT:
 		if (m_mapRes != NULL)
 		{
@@ -983,24 +987,26 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 		}
 		else if (GetCategorySecondJob(m_characterInfo.job) == 0x14)
 		{
-			if (weaponClass == WEAPONTYPE_WHIP)
+			if (weaponClass != WEAPONTYPE_WHIP)
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+			else
 			{
 				result = 1;
 				if (!IsRightForm(SKID_CG_MOONLIT, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 0))
 					result = 0;
 			}
-			else
-				failReason = USESKILL_FAIL_THIS_WEAPON;
 		}
-		return result;
+		break;
 	default:
 	{
 		CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)SKID);
-		if (info == NULL)
-			return 1;
-		return info->IsSpellConditionGratify(this, target, level, failReason);
+		if (info != NULL)
+			return info->IsSpellConditionGratify(this, target, level, failReason);
+		result = 1;
+		break;
 	}
 	}
+	return result;
 }
 
 
