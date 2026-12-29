@@ -17,8 +17,7 @@
 #include "NeoPackageItem.h"
 #include "NeoPackageItem_Lua.h"
 #include "ITPMgr.h"
-#include "../shared/NCriticalErrorLog.h"
-#include "../shared/CompareText.h"
+#include "NCriticalErrorLog.h"
 #include "AegisChanges.h"
 
 using namespace NEO_PACKAGEITEM;
@@ -35,6 +34,8 @@ CNeoPackageItem::CNeoPackageItem()
 	m_PackageList.clear();
 }
 
+// OFFSET: 0x006A6C1A
+// FUNCTION: fn_17144
 CNeoPackageItem::~CNeoPackageItem()
 {
 }
@@ -46,6 +47,8 @@ bool CNeoPackageItem::IsExistLuaFile()
 	return _access(PackageItemLuaFileName, 0) == 0;
 }
 
+// OFFSET: 0x006A6BD5
+// FUNCTION: fn_17143
 CActualNeoPackageItem::~CActualNeoPackageItem()
 {
 }
@@ -68,6 +71,8 @@ bool CActualNeoPackageItem::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006A6ED8
+// FUNCTION: fn_17154
 void CActualNeoPackageItem::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -81,8 +86,7 @@ void CActualNeoPackageItem::DestroyInstance()
 // FUNCTION: fn_17164
 void CNeoPackageItem::InsertItem(int in_PackageID, const char* in_BoxName, const InItem& in_Item)
 {
-	std::string boxName = in_BoxName;
-	m_PackageList[in_PackageID].BoxList[boxName].ItemList.push_back(in_Item);
+	m_PackageList[in_PackageID].BoxList[in_BoxName].ItemList.push_back(in_Item);
 }
 
 // OFFSET: 0x006A71BF
@@ -115,22 +119,23 @@ bool CNeoPackageItem::DoMaxRandom()
 		for (std::map<std::string, Box>::iterator box = package->second.BoxList.begin();
 			box != package->second.BoxList.end(); ++box)
 		{
+			Box& curBox = box->second;
 			std::string boxName = box->first;
 			if (boxName.compare("must") == 0)
 				continue;
-			for (std::vector<InItem>::iterator item = box->second.ItemList.begin(); item != box->second.ItemList.end();
+			for (std::vector<InItem>::iterator item = curBox.ItemList.begin(); item != curBox.ItemList.end();
 				++item)
 			{
-				unsigned int sum = item->Rndrate + box->second.MaxRandomRate;
+				unsigned int sum = item->Rndrate + curBox.MaxRandomRate;
 				if (sum >= INT_MAX)
 				{
-					NCriticalErrorLog::GetObj()->WriteFmt("NeoPackageItem.cpp", 135,
-						"[MaxRandRat(%d) >= INT_MAX(%d)]  Package[%s]Boxitem[%s]", box->second.MaxRandomRate, INT_MAX,
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\neopackageitem.cpp", 135,
+						"[MaxRandRat(%d) >= INT_MAX(%d)]  Package[%s]Boxitem[%s]", curBox.MaxRandomRate, INT_MAX,
 						g_itpMgr.GetItemName((ITEMID)packageID), boxName.c_str());
 					result = false;
 					break;
 				}
-				box->second.MaxRandomRate = sum;
+				curBox.MaxRandomRate = sum;
 			}
 		}
 	}
@@ -243,7 +248,7 @@ std::vector<ProvideItem> CNeoPackageItem::UnPack_PackageItem(int in_PackageID, C
 		for (std::map<std::string, Box>::iterator box = package->second.BoxList.begin();
 			box != package->second.BoxList.end(); ++box)
 		{
-			if (CompareText(box->first, "must") == 0)
+			if (box->first.compare("must") == 0)
 				UnPack_MustPackageItem(box->second, provideList);
 			else if (box->first.compare(NaturalRandomBoxName) == 0)
 				UnPack_NaturalRandomPackageItem(box->second, io_Random.GetWide(), provideList);
@@ -290,6 +295,8 @@ void CNeoPackageItem::UpdatePackageItem(ITEMID in_PackageID, const std::vector<P
 	}
 }
 
+// OFFSET: 0x006A7F49
+// FUNCTION: fn_17174
 void CNeoPackageItem::UnPack_RandomPackageItemV2(const Box& in_Box, unsigned int in_Random,
 	std::vector<ProvideItem>& out_ProvideList) const
 {
@@ -299,7 +306,7 @@ void CNeoPackageItem::UnPack_RandomPackageItemV2(const Box& in_Box, unsigned int
 	if (remain == 0)
 		return;
 	unsigned int pick = in_Random % remain;
-	unsigned int sum = 0;
+	int sum = 0;
 	for (std::vector<InItem>::const_iterator item = in_Box.ItemList.begin(); item != in_Box.ItemList.end(); ++item)
 	{
 		int weight = item->Rndrate - item->Gift_Number;
@@ -378,23 +385,25 @@ void CNeoPackageItem::convertLua(FILE* in_pFile)
 	fprintf(in_pFile, "{\n");
 	for (std::map<int, Package>::const_iterator package = m_PackageList.begin(); package != m_PackageList.end(); ++package)
 	{
-		const int packageID = package->first;
-		if (g_itpMgr.GetItemName((ITEMID)packageID) == NULL)
+		const char* const packageName = g_itpMgr.GetItemName((ITEMID)package->first);
+		if (packageName == NULL)
 			continue;
-		fprintf(in_pFile, "\t[\"%s\"] = \n", g_itpMgr.GetItemName((ITEMID)packageID));
+		fprintf(in_pFile, "\t[\"%s\"] = \n", packageName);
 		fprintf(in_pFile, "\t{\n");
 		for (std::map<std::string, Box>::const_iterator box = package->second.BoxList.begin();
 			box != package->second.BoxList.end(); ++box)
 		{
+			const Box& curBox = box->second;
 			std::string boxName = box->first;
-			for (std::vector<InItem>::const_iterator item = box->second.ItemList.begin(); item != box->second.ItemList.end();
+			for (std::vector<InItem>::const_iterator item = curBox.ItemList.begin(); item != curBox.ItemList.end();
 				++item)
 			{
-				if (g_itpMgr.GetItemName((ITEMID)item->ITID) == NULL)
+				const char* const itemName = g_itpMgr.GetItemName((ITEMID)item->ITID);
+				if (itemName == NULL)
 					continue;
 				fprintf(in_pFile,
 					"\t\t{name = \"%s\", item = \"%s\", cnt = %d, hour = %d, onair = %s, guid = %s, probability= %d};\n",
-					boxName.c_str(), g_itpMgr.GetItemName((ITEMID)item->ITID), item->Cnt, item->HireHour,
+					boxName.c_str(), itemName, item->Cnt, item->HireHour,
 					item->bBroadcasting == true ? "true" : "false", item->bGUID == true ? "true" : "false",
 					item->Rndrate);
 			}
@@ -443,17 +452,18 @@ bool CNeoPackageItem::SaveGift_NumberInfo()
 		for (std::map<std::string, Box>::const_iterator box = package->second.BoxList.begin();
 			box != package->second.BoxList.end(); ++box)
 		{
-			if (headerWritten == false && box->second.Gift_Number > 0)
+			const Box& curBox = box->second;
+			if (headerWritten == false && curBox.Gift_Number > 0)
 			{
 				lines.push_back(std::string("\t--") + std::string(g_itpMgr.GetItemName((ITEMID)packageID)));
 				char buffer[260] = { 0 };
-				wsprintfA(buffer, "\t[%d] = ", package->first);
+				wsprintfA(buffer, "\t[%d] = ", packageID);
 				lines.push_back(buffer);
 				lines.push_back("\t{");
 				headerWritten = true;
 			}
 			std::string boxName = box->first;
-			for (std::vector<InItem>::const_iterator item = box->second.ItemList.begin(); item != box->second.ItemList.end();
+			for (std::vector<InItem>::const_iterator item = curBox.ItemList.begin(); item != curBox.ItemList.end();
 				++item)
 			{
 				if (item->Gift_Number <= 0)
@@ -482,26 +492,29 @@ bool CNeoPackageItem::SaveGift_NumberInfo()
 	lines.push_back("\treturn true,\"success\"");
 	lines.push_back("end");
 
+	bool result = true;
 	FILE* file = NULL;
-	if (fopen_s(&file, GiftNumberInfoFileName, "wt") != 0 || file == NULL)
-		return false;
-	for (std::vector<std::string>::iterator line = lines.begin(); line != lines.end(); ++line)
-		fprintf(file, "%s\n", line->c_str());
-	if (file != NULL)
+	if (fopen_s(&file, GiftNumberInfoFileName, "wt") == 0 && file != NULL)
 	{
-		fclose(file);
-		file = NULL;
+		for (std::vector<std::string>::iterator line = lines.begin(); line != lines.end(); ++line)
+			fprintf(file, "%s\n", line->c_str());
+		if (file != NULL)
+		{
+			fclose(file);
+			file = NULL;
+		}
 	}
-	return true;
+	else
+		result = false;
+	return result;
 }
 
-// 0x6a7dff
+// OFFSET: 0x006A7DFF
+// FUNCTION: fn_17172
 void CNeoPackageItem::UnPack_NaturalRandomPackageItem(const Box& in_Box, unsigned int in_Random,
 	std::vector<ProvideItem>& out_ProvideList) const
 {
 	if (in_Box.ItemList.empty())
-		return;
-	if (in_Box.MaxRandomRate == 0)  // ours: the target divides by it
 		return;
 	const unsigned int pick = in_Random % in_Box.MaxRandomRate;
 	unsigned int sum = 0;
@@ -527,6 +540,8 @@ void CNeoPackageItem::UnPack_NaturalRandomPackageItem(const Box& in_Box, unsigne
 
 CTestNeoPackageItem* CTestNeoPackageItem::m_cpSelf = NULL;
 
+// OFFSET: 0x006A6C60
+// FUNCTION: fn_17145
 CTestNeoPackageItem::~CTestNeoPackageItem()
 {
 }
@@ -549,6 +564,8 @@ bool CTestNeoPackageItem::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006A6EF0
+// FUNCTION: fn_17155
 void CTestNeoPackageItem::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
