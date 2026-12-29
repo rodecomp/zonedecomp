@@ -4,7 +4,7 @@
 // NAsyncWork; member names are ours. NAsyncWorkAsb6.inc holds the functions.
 #pragma once
 
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <windows.h>
 #include <hash_map>
@@ -12,15 +12,16 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "../../shared/N3Inter.h"
-#include "../../shared/N3MessageQueue.h"
-#include "../../shared/N3Object.h"
-#include "../../shared/NRecycleObject.h"
-#include "../../shared/N3SyncObject.h"
-#include "../../shared/N3Thread.h"
-typedef N3Object WORKOBJECT;
-typedef N3Thread WORKTHREAD;
-typedef N3MessageQueue WORKMESSAGEQUEUE;
+#include "N3Inter.h"
+#include "N3MessageQueue.h"
+#include "N3Object.h"
+#include "NRecycleObject.h"
+#include "N3SyncObject.h"
+#include "N3Thread.h"
+#include "NSystemAsb6.h"
+typedef NSYSTEM::NObject WORKOBJECT;
+typedef NSYSTEM::NThread WORKTHREAD;
+typedef NSYSTEM::NMessageQueue WORKMESSAGEQUEUE;
 
 // what must not run side by side: works with the same key (the ID in its low half) run one after the other; name ours
 typedef unsigned __int64 WORKKEY;
@@ -171,6 +172,8 @@ class CAsyncWorkNotify
 {
 public:
 	virtual void OnComplete() = 0;  // name ours
+	// OFFSET: 0x006D1C7B
+	// FUNCTION: fn_18120
 	virtual ~CAsyncWorkNotify() {}
 };
 

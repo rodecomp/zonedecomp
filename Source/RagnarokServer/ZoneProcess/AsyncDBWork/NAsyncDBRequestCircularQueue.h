@@ -5,7 +5,7 @@
 #include <windows.h>
 #include <list>
 #include <vector>
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 #include "NAsyncWork.h"
 
 class NAsyncDBWork;

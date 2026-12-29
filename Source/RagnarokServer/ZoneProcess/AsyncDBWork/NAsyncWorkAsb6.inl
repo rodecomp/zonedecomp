@@ -239,6 +239,8 @@ CAsyncWorkNotifyCompleteMgr::CAsyncWorkNotifyCompleteMgr() : m_cpFirst(NULL), m_
 	m_bOK = true;
 }
 
+// OFFSET: 0x0076773D
+// FUNCTION: fn_22288
 CAsyncWorkNotifyCompleteMgr::~CAsyncWorkNotifyCompleteMgr()
 {
 }
@@ -344,6 +346,8 @@ bool CAsyncWorkIdentityMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0075DE59
+// FUNCTION: fn_22252
 CAsyncWorkIdentityMgr::~CAsyncWorkIdentityMgr()
 {
 }
