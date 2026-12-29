@@ -10,6 +10,21 @@ template <class T> class CObjectRecycleMgr;
 
 #define BARGAINSALE_C_ITID SQL_C_SLONG  // item numbers have 4 bytes
 
+struct BARGAIN_SALE_DBITEM
+{
+	ITEMID ITID;
+	int price;
+	int count;
+	int startTime;
+	int endTime;
+	int state;
+	BARGAIN_SALE_DBITEM(const ITEMID in_ITID, const int in_Price, const int in_Count, const int in_StartTime,
+		const int in_EndTime, const int in_State)
+		: ITID(in_ITID), price(in_Price), count(in_Count), startTime(in_StartTime), endTime(in_EndTime), state(in_State)
+	{
+	}
+};
+
 enum enumBargainSaleADBResult
 {
 	BARGAINSALE_ADB_SUCCESS = 0,
@@ -91,7 +106,7 @@ private:
 class CBargainSaleItemInitADBWork : public NAsyncDBWork
 {
 public:
-	std::vector<BARGAIN_SALE_ITEM> m_List;  // +0x14
+	std::vector<BARGAIN_SALE_DBITEM> m_List;  // +0x14
 	enumBargainSaleADBResult m_Result;  // +0x24
 
 private:
@@ -99,9 +114,7 @@ private:
 
 public:
 	void Init();
-	// OFFSET: 0x006CF3D9
-	// FUNCTION: fn_18074
-	const std::vector<BARGAIN_SALE_ITEM> GetItemList() const { return m_List; }  // 0x6413d3
+	const std::vector<BARGAIN_SALE_DBITEM> GetItemList() const;  // 0x6413d3
 
 private:
 	CBargainSaleItemInitADBWork();

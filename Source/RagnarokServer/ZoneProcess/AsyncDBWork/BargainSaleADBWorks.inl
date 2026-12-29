@@ -208,7 +208,7 @@ bool CBargainSaleItemInitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 			m_Result = BARGAINSALE_ADB_ERROR;
 			return false;
 		}
-		const BARGAIN_SALE_ITEM item((ITEMID)ITID, price, count, startTime, endTime, state);
+		const BARGAIN_SALE_DBITEM item((ITEMID)ITID, price, count, startTime, endTime, state);
 		m_List.push_back(item);
 	}
 	m_Result = BARGAINSALE_ADB_SUCCESS;
@@ -298,8 +298,15 @@ void NAsyncDBMgr::ProcessDBWork_INSERT_BARGAINSALE_ITEM(CBargainSaleItemInsertAD
 // 0x643367
 void NAsyncDBMgr::AddBargainSaleItems(CBargainSaleItemInitADBWork* const in_cpWork)
 {
-	const std::vector<BARGAIN_SALE_ITEM> List = in_cpWork->GetItemList();
-	for (std::vector<BARGAIN_SALE_ITEM>::const_iterator it = List.begin(); it != List.end(); ++it)
+	std::vector<BARGAIN_SALE_ITEM> List;
+	const std::vector<BARGAIN_SALE_DBITEM> rows = in_cpWork->GetItemList();
+	for (std::vector<BARGAIN_SALE_DBITEM>::const_iterator it = rows.begin(); it != rows.end(); ++it)
+	{
+		const BARGAIN_SALE_ITEM item(it->ITID, it->price, it->count, it->startTime, it->endTime, it->state);
+		List.push_back(item);
+	}
+	const std::vector<BARGAIN_SALE_ITEM> copied = List;
+	for (std::vector<BARGAIN_SALE_ITEM>::const_iterator it = copied.begin(); it != copied.end(); ++it)
 		CCashBargainSaleMgr::GetObj()->Add(it->ITID, it->price, it->count, it->startTime, it->endTime);
 }
 

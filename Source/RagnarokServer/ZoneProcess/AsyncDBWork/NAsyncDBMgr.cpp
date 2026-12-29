@@ -493,14 +493,21 @@ void NAsyncDBMgr::Process()
 	cpPC->m_Elemental.Create_After(cpPC, in_cpWork);
 }
 
+// OFFSET: 0x006CF3D9
+// FUNCTION: fn_18074
+const std::vector<BARGAIN_SALE_DBITEM> CBargainSaleItemInitADBWork::GetItemList() const
+{
+	return m_List;
+}
+
  // OFFSET: 0x006D013B
  // FUNCTION: fn_18082
  void NAsyncDBMgr::ProcessDBWork_INIT_BARGAINSALE_ITEM(CBargainSaleItemInitADBWork* const in_cpWork)
 {
 	if (BARGAINSALE_ADB_SUCCESS != in_cpWork->m_Result)
 		return;
-	const std::vector<BARGAIN_SALE_ITEM> List = in_cpWork->GetItemList();
-	for (std::vector<BARGAIN_SALE_ITEM>::const_iterator it = List.begin(); it != List.end(); ++it)
+	const std::vector<BARGAIN_SALE_DBITEM> List = in_cpWork->GetItemList();
+	for (std::vector<BARGAIN_SALE_DBITEM>::const_iterator it = List.begin(); it != List.end(); ++it)
 		CCashBargainSaleMgr::GetObj()->Add(it->ITID, it->price, it->count, it->startTime, it->endTime);
 }
 
