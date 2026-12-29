@@ -3303,12 +3303,12 @@ int CPC::GetParameterValue(unsigned short id, int& value)
 	case VAR_INT: value = GetIntValue(); return 1;
 	case VAR_DEX: value = GetDexValue(); return 1;
 	case VAR_LUK: value = GetLukValue(); return 1;
-	case VAR_STANDARD_STR: value = m_characterInfo.Str; return 1;
-	case VAR_STANDARD_AGI: value = m_characterInfo.Agi; return 1;
-	case VAR_STANDARD_VIT: value = m_characterInfo.Vit; return 1;
-	case VAR_STANDARD_INT: value = m_characterInfo.Int; return 1;
-	case VAR_STANDARD_DEX: value = m_characterInfo.Dex; return 1;
-	case VAR_STANDARD_LUK: value = m_characterInfo.Luk; return 1;
+	case VAR_STANDARD_STR: value = m_characterInfo.Str; break;
+	case VAR_STANDARD_AGI: value = m_characterInfo.Agi; break;
+	case VAR_STANDARD_VIT: value = m_characterInfo.Vit; break;
+	case VAR_STANDARD_INT: value = m_characterInfo.Int; break;
+	case VAR_STANDARD_DEX: value = m_characterInfo.Dex; break;
+	case VAR_STANDARD_LUK: value = m_characterInfo.Luk; break;
 	case VAR_SPEED: value = GetSpeed(); return 1;
 	case VAR_CHARACTERID: value = m_characterInfo.characterID; return 1;
 	case VAR_EXP: value = m_characterInfo.exp; return 1;
@@ -3331,8 +3331,8 @@ int CPC::GetParameterValue(unsigned short id, int& value)
 	case VAR_ATTACKEDMT: value = GetAttackedMotionTime(); return 1;
 	case VAR_CURXPOS: value = m_pathInfo.m_moveInfo.xPos; return 1;
 	case VAR_CURYPOS: value = m_pathInfo.m_moveInfo.yPos; return 1;
-	case VAR_CURDIR: value = m_pathInfo.m_moveInfo.dir; return 1;
-	case VAR_ITEMDEFPOWER: value = GetItemDef(1, 0); return 1;
+	case VAR_CURDIR: value = m_pathInfo.m_moveInfo.dir; break;
+	case VAR_ITEMDEFPOWER: value = GetItemDef(1, 0); break;
 	case VAR_STATUSDEFPOWER: value = GetStatusDef(); return 1;
 	case VAR_MAGICITEMDEFPOWER: value = GetItemMagicDef(); return 1;
 	case VAR_MAGICSTATUSDEFPOWER: value = GetStatusMagicDef(); return 1;
@@ -3363,27 +3363,26 @@ int CPC::GetParameterValue(unsigned short id, int& value)
 	case VAR_HEADPALETTE: value = m_characterInfo.headpalette; return 1;
 	case VAR_BODYPALETTE: value = m_characterInfo.bodypalette; return 1;
 	case 206: value = m_characterInfo.robe; return 1;
-	case VAR_ISCARTON: value = GetEffective(EFST_ON_PUSH_CART, 0) != 0; return 1;  // VAR_ISCARTON: the cart effect
-	case VAR_ATTACKPROPERTY: value = m_characterPInfo.attack; return 1;
-	case VAR_STORMGUSTCNT: value = m_pcSkill.m_stormGustCnt; return 1;  // m_stormGustCnt
-	case VAR_GDID: value = m_characterInfo.GuildID; return 1;
-	case VAR_JOBLEVEL: value = m_characterInfo.joblevel; return 1;
-	case VAR_WEIGHT: value = GetBodyItemWeight(); return 1;
-	case VAR_MAXWEIGHT: value = GetBodyMaxItemWeight(); return 1;
+	case VAR_ISCARTON: value = GetEffective(EFST_ON_PUSH_CART, 0) != 0; return 1;
+	case VAR_ATTACKPROPERTY: value = m_characterPInfo.attack; break;
+	case VAR_STORMGUSTCNT: value = m_pcSkill.m_stormGustCnt; break;
+	case VAR_GDID: value = m_characterInfo.GuildID; break;
+	case VAR_JOBLEVEL: value = m_characterInfo.joblevel; break;
+	case VAR_WEIGHT: value = GetBodyItemWeight(); break;
+	case VAR_MAXWEIGHT: value = GetBodyMaxItemWeight(); break;
 	case VAR_RACE:
 		switch (m_characterInfo.job)
 		{
 		case JT_DO_SUMMONER:
-		case JT_DO_SUMMONER_B: value = 11; break;  // the Dorams have a race of their own
+		case JT_DO_SUMMONER_B: value = 11; break;
 		default: value = 10; break;
 		}
-		return 1;
-	
+		break;
 	case VAR_ISMAGICIMMUNE:
 		value = m_characterInfo.magicImmune;
 		if (value == 0)
 		{
-			int percent = m_charBuff2.m_immuneMagic.percent;  // m_immuneMagic.percent
+			int percent = m_charBuff2.m_immuneMagic.percent;
 			if (percent != 0)
 			{
 				const int random = GetServerRandom(0, 20000) % 100;
@@ -3392,70 +3391,72 @@ int CPC::GetParameterValue(unsigned short id, int& value)
 					value = 1;
 			}
 		}
-		return 1;
-	case VAR_ISRIDING: value = m_pcSkill.GetSkillLevel(SKID_KN_RIDING, 0); return 1;
-	case VAR_ISFALCON: value = m_pcSkill.GetSkillLevel(SKID_HT_FALCON, 0); return 1;
-	case VAR_CPARTY: value = m_groupMember.size(); return 1;
+		break;
+	case VAR_ISRIDING: value = m_pcSkill.GetSkillLevel(SKID_KN_RIDING, 0); break;
+	case VAR_ISFALCON: value = m_pcSkill.GetSkillLevel(SKID_HT_FALCON, 0); break;
+	case VAR_CPARTY: value = m_groupMember.size(); break;
 	case 246:
 		if (m_characterInfo.GroupID != 0 && m_characterInfo.isGroupMaster != 0)
 			value = (int)m_InstantVar((CInstantVar::enumVAR)0x90);
 		else
 			value = 0;
-		return 1;
-	case VAR_ISMARRIED: value = m_marriageInfo.bMarried; return 1;
-	case VAR_ISGUILD: value = m_characterInfo.GuildID != 0; return 1;
+		break;
+	case VAR_ISMARRIED: value = m_marriageInfo.bMarried; break;
+	case VAR_ISGUILD: value = m_characterInfo.GuildID != 0; break;
 	case VAR_ISFALCONON: value = ((unsigned char)m_characterPInfo.effectState >> 4) & 1; return 1;
 	case VAR_ISPECOON: value = ((unsigned char)m_characterPInfo.effectState >> 5) & 1; return 1;
-	case VAR_ISPARTYMASTER: value = m_characterInfo.isGroupMaster; return 1;
-	case VAR_SCALE: value = GetScale(); return 1;
-	case VAR_ISGUILDMASTER: value = IsGuildMaster(m_characterInfo.GuildID); return 1;
-	case VAR_BODYSTATENORMAL: value = GetBodyState() == BODYSTATE_NORMAL; return 1;
-	case VAR_STONE: value = GetBodyState() == BODYSTATE_STONECURSE; return 1;
-	case VAR_FREEZING: value = GetBodyState() == BODYSTATE_FREEZING; return 1;
-	case VAR_STUN: value = GetBodyState() == BODYSTATE_STUN; return 1;
-	case VAR_SLEEP: value = GetBodyState() == BODYSTATE_SLEEP; return 1;
-	case VAR_UNDEAD: value = IsRightProperty(PROPERTY_UNDEAD) != 0; return 1;
-	case VAR_HEALTHSTATENORMAL: value = GetHealthState() == 0; return 1;
-	case VAR_POISON: value = GetHealthState() & HEALTHSTATE_POISON; return 1;
-	case VAR_CURSE: value = ((unsigned int)GetHealthState() >> 1) & 1; return 1;
-	case VAR_SILENCE: value = ((unsigned int)GetHealthState() >> 2) & 1; return 1;
-	case VAR_CONFUSION: value = ((unsigned int)GetHealthState() >> 3) & 1; return 1;
-	case VAR_BLIND: value = ((unsigned int)GetHealthState() >> 4) & 1; return 1;
-	case VAR_BLOODING: value = ((unsigned int)GetHealthState() >> 6) & 1; return 1;
-	case VAR_BSPOINT: value = GetCategorySecondJob(m_characterInfo.job) == JT_BLACKSMITH ? m_makerRankPoint[0] : 0; return 1;
-	case VAR_ACPOINT: value = GetCategorySecondJob(m_characterInfo.job) == JT_ALCHEMIST ? m_makerRankPoint[1] : 0; return 1;
+	case VAR_ISPARTYMASTER: value = m_characterInfo.isGroupMaster; break;
+	case VAR_SCALE: value = GetScale(); break;
+	case VAR_ISGUILDMASTER: value = IsGuildMaster(m_characterInfo.GuildID); break;
+	case VAR_BODYSTATENORMAL: value = GetBodyState() == BODYSTATE_NORMAL; break;
+	case VAR_STONE: value = GetBodyState() == BODYSTATE_STONECURSE; break;
+	case VAR_FREEZING: value = GetBodyState() == BODYSTATE_FREEZING; break;
+	case VAR_STUN: value = GetBodyState() == BODYSTATE_STUN; break;
+	case VAR_SLEEP: value = GetBodyState() == BODYSTATE_SLEEP; break;
+	case VAR_UNDEAD: value = IsRightProperty(PROPERTY_UNDEAD) ? 1 : 0; break;
+	case VAR_HEALTHSTATENORMAL: value = GetHealthState() == 0; break;
+	case VAR_POISON: value = GetHealthState() & HEALTHSTATE_POISON; break;
+	case VAR_CURSE: value = ((unsigned short)GetHealthState() >> 1) & 1; break;
+	case VAR_SILENCE: value = ((unsigned short)GetHealthState() >> 2) & 1; break;
+	case VAR_CONFUSION: value = ((unsigned short)GetHealthState() >> 3) & 1; break;
+	case VAR_BLIND: value = ((unsigned short)GetHealthState() >> 4) & 1; break;
+	case VAR_BLOODING: value = ((unsigned short)GetHealthState() >> 6) & 1; break;
+	case VAR_BSPOINT: value = GetCategorySecondJob(m_characterInfo.job) == JT_BLACKSMITH ? m_makerRankPoint[0] : 0; break;
+	case VAR_ACPOINT: value = GetCategorySecondJob(m_characterInfo.job) == JT_ALCHEMIST ? m_makerRankPoint[1] : 0; break;
 	case VAR_BSRANK:
-		if (GetCategorySecondJob(m_characterInfo.job) == JT_BLACKSMITH)
-			value = (*CMakerRankMgr::GetObj()).GetRankFromTop10(m_characterInfo.characterID, 0);
-		else
-			value = 0;
-		return 1;
+		value = GetCategorySecondJob(m_characterInfo.job) == JT_BLACKSMITH ? (*CMakerRankMgr::GetObj()).GetRankFromTop10(m_characterInfo.characterID, 0) : 0;
+		break;
 	case VAR_ACRANK:
-		if (GetCategorySecondJob(m_characterInfo.job) == JT_ALCHEMIST)
-			value = (*CMakerRankMgr::GetObj()).GetRankFromTop10(m_characterInfo.characterID, 1);
-		else
-			value = 0;
-		return 1;
-	case 188: value = m_pcBattle.GetMagicATKPower(NULL, true); return 1;
-	case VAR_CRITICALSUCCESSVALUE: value = m_characterInfo.criPercent; return 1;
-	case 191: value = m_characterInfo.MDEFPercent; return 1;
-	case VAR_UNKNOWN_02: value = m_pcproperty->m_propertys.statusMPowerReduce; return 1;
-	case 201: value = m_pcitemInventoryMgr.m_cartItem.GetWeight(); return 1;
-	case VAR_MAXEXP: value = g_expParameter.GetNextExp(m_characterInfo.clevel, m_characterInfo.job); return 1;
-	case 208:  // may the player use the guild's storage: the right of the position gives the skill level
+		value = GetCategorySecondJob(m_characterInfo.job) == JT_ALCHEMIST ? (*CMakerRankMgr::GetObj()).GetRankFromTop10(m_characterInfo.characterID, 1) : 0;
+		break;
+	case 188: value = m_pcBattle.GetMagicATKPower(NULL, true); break;
+	case VAR_CRITICALSUCCESSVALUE: value = m_characterInfo.criPercent; break;
+	case 191: value = m_characterInfo.MDEFPercent; break;
+	case VAR_UNKNOWN_02: value = m_pcproperty->m_propertys.statusMPowerReduce; break;
+	case 201: value = m_pcitemInventoryMgr.m_cartItem.GetWeight(); break;
+	case VAR_MAXEXP: value = g_expParameter.GetNextExp(m_characterInfo.clevel, m_characterInfo.job); break;
+	case 208:
 	{
 		CGuild* guild = g_ZGuildMgr.SearchGuild(m_characterInfo.GuildID);
-		if (guild == NULL || guild->GetPosStorageRight(guild->GetGuildPosID(GetCharacterID())) == 0)
+		if (guild == NULL)
+		{
 			value = 0;
-		else
-			value = GetGuildSkillLevel(SKID_GD_LAST);  // the guild storage skill
+			return 1;
+		}
+		if (guild->GetPosStorageRight(guild->GetGuildPosID(GetCharacterID())) == 0)
+		{
+			value = 0;
+			return 1;
+		}
+		value = GetGuildSkillLevel(SKID_GD_LAST);
 		return 1;
 	}
-	case 209: value = m_characterInfo.bodyStyle; return 1;
+	case 209: value = m_characterInfo.bodyStyle; break;
 	default:
 		value = 0;
 		return 0;
 	}
+	return 1;
 }
 
 namespace
@@ -10703,12 +10704,10 @@ void CPC::CGivenEfstList::Add(int in_EfstID, CCharacter* in_pTarget)
 // FUNCTION: fn_04248
 void CPC::CGivenEfstList::Remove(int in_EfstID, CCharacter* in_pTarget)
 {
-	iterator it = begin();
-	for (; it != end(); ++it)
+	iterator it = std::find_if(begin(), end(), [&](const value_type& given)
 	{
-		if (in_EfstID == it->first && in_pTarget == it->second)
-			break;
-	}
+		return in_EfstID == given.first && in_pTarget == given.second;
+	});
 	if (it != end())
 		erase(it);
 }
