@@ -259,34 +259,33 @@ void CStylingShopMgr::BuyStyle(CPC* in_pPC, unsigned short in_HeadPalette, unsig
 		return;
 
 	PACKET_ZC_STYLE_CHANGE_RES packet;
-	packet.PacketType = 0xa47;
 	packet.flag = 0;
+	packet.PacketType = 0xa47;
 	std::vector<lcStylingInfo> styles;
 	int zeny = 0;
 	for (int i = 0; i < STYLE_COUNT; ++i)
 	{
 		int styleType = i;
-		short selectedID;
+		int selectedID = 0;
 		switch (i)
 		{
 		case STYLE_HEADPALETTE:
-			selectedID = in_HeadPalette;
+			selectedID = (short)in_HeadPalette;
 			break;
 		case STYLE_HEAD:
 			if (GetPureJob(in_pPC->m_characterInfo.job) == JOB_DORAM)
 				styleType = STYLE_HEAD_DORAM;
-			selectedID = in_Head;
+			selectedID = (short)in_Head;
 			break;
 		case STYLE_BODYPALETTE:
 			if (GetPureJob(in_pPC->m_characterInfo.job) == JOB_DORAM)
 				styleType = STYLE_BODYPALETTE_DORAM;
-			selectedID = in_BodyPalette;
+			selectedID = (short)in_BodyPalette;
 			break;
-		case STYLE_COSTUME_TOP: selectedID = in_CostumeTop; break;
-		case STYLE_COSTUME_MID: selectedID = in_CostumeMid; break;
-		case STYLE_COSTUME_BOTTOM: selectedID = in_CostumeBottom; break;
-		case STYLE_BODY: selectedID = in_Body; break;
-		default: continue;
+		case STYLE_COSTUME_TOP: selectedID = (short)in_CostumeTop; break;
+		case STYLE_COSTUME_MID: selectedID = (short)in_CostumeMid; break;
+		case STYLE_COSTUME_BOTTOM: selectedID = (short)in_CostumeBottom; break;
+		case STYLE_BODY: selectedID = (short)in_Body; break;
 		}
 		const int shopID = selectedID;
 		if (shopID <= 0)
