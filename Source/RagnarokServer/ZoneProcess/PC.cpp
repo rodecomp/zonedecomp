@@ -2387,7 +2387,7 @@ int CPC::AddExWhisperList(const char* in_Name)
 	if (m_whisperExRegister.size() > 20)
 		return 0;
 	std::string name(in_Name);
-	m_whisperExRegister[name] = 1;
+	m_whisperExRegister[std::move(name)] = 1;
 	return 1;
 }
 
