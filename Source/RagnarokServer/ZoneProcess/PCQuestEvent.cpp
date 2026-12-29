@@ -318,7 +318,7 @@ bool CPCQuestEvent::Add_HuntingMission(unsigned long in_questID, unsigned long i
 // FUNCTION: fn_17479
 bool CPCQuestEvent::Add_HuntingMissionEx(unsigned long in_questID, __int64 in_huntIdent, int in_count)
 {
-	if (in_questID < 1 || in_huntIdent == 0)
+	if (in_questID < 1 || 0 == in_huntIdent)
 		return false;
 	if (!FindQuestInfo(in_questID))
 		return false;
