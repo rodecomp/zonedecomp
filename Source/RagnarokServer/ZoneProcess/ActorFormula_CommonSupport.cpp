@@ -906,6 +906,8 @@ void CActorFormula_CommonSupport::Check_ASSUMPTIO2(int& damage, unsigned short s
 
 // Light Guard of the monsters' attacks (0x5784f7; the players' own one is Check_ALL_LIGHTGUARD): once per interval a hit takes at most this percent of the maximum HP (at least 1). State 792 is the
 // interval, for the time in the state's second value.
+// OFFSET: 0x0057FB10
+// FUNCTION: fn_08040
 void CActorFormula_CommonSupport::Check_ALL_LIGHTGUARD_Skill(CCharacter* target, int& damage, int in_SKID)
 {
 	if (in_SKID == SKID_NPC_MAGMA_ERUPTION_DOTDAMAGE || in_SKID == SKID_SR_FLASHCOMBO_ATK_STEP1)
@@ -914,8 +916,9 @@ void CActorFormula_CommonSupport::Check_ALL_LIGHTGUARD_Skill(CCharacter* target,
 	if (percent <= 0 || target->GetEffective(EFST_ALL_LIGHTGUARD_DELAY, 0) != 0)
 		return;
 	const int time = target->GetEffective(EFST_ALL_LIGHTGUARD, 1);
-	const __int64 limit = (__int64)(std::max)(1.0, (double)(target->GetParameterValue64(VAR_MAXHP) * percent) / 100.0);
-	damage = (int)(std::min)((__int64)damage, limit);
+	const double value = (double)(target->GetParameterValue64(VAR_MAXHP) * percent) / 100.0;
+	const __int64 limit = (__int64)(value < 1.0 ? 1.0 : value);
+	damage = (int)(limit < (__int64)damage ? limit : (__int64)damage);
 	target->SetEffective(EFST_ALL_LIGHTGUARD_DELAY, time, 1, 0, 0, 0);
 }
 
