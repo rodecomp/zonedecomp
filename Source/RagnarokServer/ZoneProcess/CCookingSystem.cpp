@@ -362,3 +362,25 @@ const CCookingSystem::_CreatingList& CCookingSystem::GetCreateItemList(const _IT
 
 #include "ThreadText.h"
 #include "CClanSystemAsb7.inl"
+
+namespace
+{
+// OFFSET: 0x006C2EF1
+// FUNCTION: fn_17727
+void lcBroadCastClanConnectInfo::operator()(CPC* in_cpPC)
+{
+	if (m_ClanID == in_cpPC->GetEffective(EFST_CLAN_INFO, 0))
+		in_cpPC->Send(sizeof(m_Packet), (const char*)&m_Packet);
+}
+
+// OFFSET: 0x006C2EBB
+// FUNCTION: fn_17726
+void lcBroadCastChatMsg::operator()(CPC* in_cpPC)
+{
+	if (m_ClanID == in_cpPC->GetEffective(EFST_CLAN_INFO, 0))
+	{
+		const PACKET_ZC_NOTIFY_CLAN_CHAT* packet = &m_Packet;
+		in_cpPC->Send(packet->PacketLength, (const char*)packet);
+	}
+}
+}

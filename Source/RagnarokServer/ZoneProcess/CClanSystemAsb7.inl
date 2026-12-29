@@ -8,10 +8,9 @@
 #include "C2InterServerClient.h"
 #include "NCriticalErrorLog.h"
 #include "ClanPackets.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "ZoneEnums.h"
 #include <malloc.h>
-
 
 CClanSystem* CClanSystem::m_cpSelf = NULL;
 
@@ -28,12 +27,10 @@ public:
 		m_Packet.NumConnect = in_NumConnect;
 		m_Packet.NumTotal = in_NumTotal;
 	}
+	// OFFSET: 0x006C2DA1
+	// FUNCTION: fn_17724
 	virtual ~lcBroadCastClanConnectInfo() {}
-	virtual void operator()(CPC* in_cpPC)
-	{
-		if (m_ClanID == in_cpPC->GetEffective(EFST_CLAN_INFO, 0))
-			in_cpPC->Send(sizeof(m_Packet), (const char*)&m_Packet);
-	}
+	virtual void operator()(CPC* in_cpPC);
 
 private:
 	const int m_ClanID;
@@ -52,15 +49,10 @@ public:
 		memcpy_s(m_Text, length, in_Text, length);
 		m_Packet.PacketLength = static_cast<short>(length + sizeof(m_Packet));
 	}
+	// OFFSET: 0x006C2D5E
+	// FUNCTION: fn_17723
 	virtual ~lcBroadCastChatMsg() {}
-	virtual void operator()(CPC* in_cpPC)
-	{
-		if (m_ClanID == in_cpPC->GetEffective(EFST_CLAN_INFO, 0))
-		{
-			const PACKET_ZC_NOTIFY_CLAN_CHAT* packet = &m_Packet;
-			in_cpPC->Send(packet->PacketLength, (const char*)packet);
-		}
-	}
+	virtual void operator()(CPC* in_cpPC);
 
 private:
 	const int m_ClanID;
@@ -74,6 +66,8 @@ CClanSystem::CClanSystem()
 	m_isOK = true;
 }
 
+// OFFSET: 0x006C2C6C
+// FUNCTION: fn_17721
 CClanSystem::~CClanSystem()
 {
 }
@@ -95,9 +89,9 @@ void CClanSystem::BroadCastChat(int in_ClanID, const char* in_Text, int in_Lengt
 	CCharacterMgr::GetObj()->BroadCast(func);
 }
 
-
-
 // 0x6c3141
+// OFFSET: 0x006C3141
+// FUNCTION: fn_17735
 bool CClanSystem::CreateInstance()
 {
 	if (m_cpSelf != NULL)
@@ -121,6 +115,8 @@ bool CClanSystem::CreateInstance()
 }
 
 // 0x6c31c0
+// OFFSET: 0x006C31C0
+// FUNCTION: fn_17736
 void CClanSystem::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -166,6 +162,8 @@ const std::string CClanSystem::GetClanName(unsigned long in_ClanID)
 }
 
 // 0x6c32c5
+// OFFSET: 0x006C32C5
+// FUNCTION: fn_17740
 bool CClanSystem::Init()
 {
 	if (!LoadLuaFile())
@@ -175,6 +173,8 @@ bool CClanSystem::Init()
 }
 
 // 0x6c32de
+// OFFSET: 0x006C32DE
+// FUNCTION: fn_17741
 bool CClanSystem::LoadLuaFile()
 {
 	NLuaState luaState;
