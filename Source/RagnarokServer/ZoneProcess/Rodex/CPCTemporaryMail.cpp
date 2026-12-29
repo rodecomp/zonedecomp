@@ -162,5 +162,5 @@ void CPCTemporaryReadMail::MoveToBody(const __int64 in_mailID)
 		if (m_owner->Add(*iter, 0, 0, 1, 0) != NULL)
 			AEGIS_ADDITEMLOG(ITEMLOG_MAIL_RECEIVE, m_owner->m_owner, NULL, *iter, 0, (*iter)->GetCount(), in_mailID, "", 0);
 	}
-	CPCItemInventory::Reset();
+	CPCItemInventory::Clear();
 }
