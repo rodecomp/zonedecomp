@@ -1951,6 +1951,8 @@ void CPC::OnDlgWrite(int in_NAID)
 	Send(sizeof(packet), (char*)&packet);
 }
 
+// OFFSET: 0x00494462
+// FUNCTION: fn_04155
 void CPC::OnOpenDialogWriteStr(unsigned long in_NAID)
 {
 	PACKET_ZC_OPEN_EDITDLGSTR packet;
@@ -2506,6 +2508,8 @@ bool CPC::IsPushable(int in_Flag)
 	return true;
 }
 
+// OFFSET: 0x0049C73E
+// FUNCTION: fn_04240
 void CPC::OnProcessEffectATK(CCharacter* in_cpTarget, int in_damage, int in_isRangeAttack, int in_flag, int in_unknown)
 {
 	if (m_mapRes != NULL)
@@ -6565,6 +6569,8 @@ int CPC::IsSkillUsable(unsigned short SKID)
 }
 
 
+// OFFSET: 0x0049F3C2
+// FUNCTION: fn_04320
 void CPC::SetEffectState(int state)
 {
 	switch (state)
@@ -6641,7 +6647,7 @@ void CPC::SetEffectState(int state)
 	{
 		SetEffective(EFST_FALCON, 9999, 1, 0, 0, 0);
 	}
-	else if (state == 0x8000)
+	if (state == 0x8000)
 	{
 		SetEffective(EFST_STAR2, 9999, 25, 0, 0, 0);
 	}
@@ -10008,6 +10014,8 @@ extern CItemList g_weaponItemList;
 extern CItemList g_metalItemList;
 
 
+// OFFSET: 0x00497AC6
+// FUNCTION: fn_04184
 void CPC::OnNotifyMakableWeaponItemList()
 {
 	if (m_lockCounter > 0 || m_eventNo != 0)
@@ -10060,6 +10068,8 @@ void CPC::OnNotifyMakableWeaponItemList()
 	}
 }
 
+// OFFSET: 0x00497990
+// FUNCTION: fn_04183
 void CPC::OnNotifyMakableMetalItemList()
 {
 	if (m_lockCounter > 0 || m_eventNo != 0)
