@@ -4946,7 +4946,10 @@ int CPCBattle::GetSKCastingTM(CSkillTypeInfo* in_cpSkillTypeInfo, short in_level
 	switch (SKID)
 	{
 	case SKID_MO_FINGEROFFENSIVE:
+	{
+		int spirits = m_pc->m_pcSkill.GetNumOfSpirits();
 		break;
+	}
 	case SKID_MO_EXTREMITYFIST:
 	{
 		int combo = m_pc->GetEffective(EFST_COMBOATTACK, 0);
