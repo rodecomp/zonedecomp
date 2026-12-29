@@ -172,7 +172,7 @@ C2InterServerClientPacketHandler::~C2InterServerClientPacketHandler()
 
 static NRecvPacketHistory g_recvPacketHistory(5);  // 0x97fa5c, name ours
 
-#define HANDLER_FILE "Client\\InterServerClient\\C2InterServerClientPacketHandler.cpp"
+#define HANDLER_FILE "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\interserverclient\\c2interserverclientpackethandler.cpp"
 
 // OFFSET: 0x0074962F
 // FUNCTION: fn_21399
