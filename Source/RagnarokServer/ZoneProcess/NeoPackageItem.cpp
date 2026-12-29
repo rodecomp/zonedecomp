@@ -521,21 +521,21 @@ void CNeoPackageItem::UnPack_NaturalRandomPackageItem(const Box& in_Box, unsigne
 		return;
 	const unsigned int pick = in_Random % in_Box.MaxRandomRate;
 	unsigned int sum = 0;
-	for (std::vector<InItem>::const_iterator item = in_Box.ItemList.begin(); item != in_Box.ItemList.end(); ++item)
+	for (const InItem& item : in_Box.ItemList)
 	{
-		if (sum <= pick && sum + item->Rndrate > pick)
+		if (sum <= pick && sum + item.Rndrate > pick)
 		{
 			ProvideItem provide;
-			provide.ITID = item->ITID;
-			provide.Cnt = item->Cnt;
-			provide.HireHour = item->HireHour;
-			provide.bBroadcasting = item->bBroadcasting;
-			provide.bGUID = item->bGUID;
+			provide.ITID = item.ITID;
+			provide.Cnt = item.Cnt;
+			provide.HireHour = item.HireHour;
+			provide.bBroadcasting = item.bBroadcasting;
+			provide.bGUID = item.bGUID;
 			provide.BoxID = in_Box.BoxID;
 			out_ProvideList.push_back(provide);
 			break;
 		}
-		sum += item->Rndrate;
+		sum += item.Rndrate;
 	}
 }
 

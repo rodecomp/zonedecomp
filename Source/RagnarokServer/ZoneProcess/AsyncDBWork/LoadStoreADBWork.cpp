@@ -6,7 +6,6 @@
 #include "ZLib.h"
 #include "AegisChanges.h"
 
-
 // OFFSET: 0x006D773C
 // FUNCTION: fn_18327
 CLoadStoreADBWork::CLoadStoreADBWork()
@@ -45,27 +44,20 @@ bool CLoadStoreADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	{
 	case RETURN_SUCCESS:
 		return true;
-	case RETURN_ERROR_ODBC:
-		isContinue = false;
-		m_Result = RESULT_ERROR_LOAD_STORE;
-		break;
 	case RETURN_NO_DATA:
 		switch (this->InsertStore(in_ODBCCtrl))
 		{
 		case RETURN_SUCCESS:
 			return true;
-		case RETURN_ERROR_ODBC:
-			isContinue = false;
-			m_Result = RESULT_ERROR_LOAD_STORE_INSERT;
-			break;
 		default:
 			isContinue = true;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_LOAD_STORE_INSERT;
-			break;
+			return isContinue;
 		}
-		break;
 	default:
 		isContinue = true;
+	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_LOAD_STORE;
 		break;
 	}

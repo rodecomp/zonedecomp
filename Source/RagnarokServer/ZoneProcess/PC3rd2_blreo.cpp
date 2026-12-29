@@ -1,7 +1,7 @@
 // PC3rd2_blreo.obj: the Shadow Chaser's Auto Shadow Spell and Strip Accessory and the Minstrel/Wanderer's Unlimited
 // Humming Voice (base build PDB). OnThirdJobSkillOperateToCharacter calls them.
 // The file name is part of the name of the anonymous-namespace class below (a hash of it).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include <vector>
 #include "PC.h"
@@ -32,7 +32,6 @@ inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT
 }
 }
 
-
 namespace
 {
 class WM_UNLIMITED_HUMMING_VOICEoperation : public SkillStuff::Operation_BT
@@ -59,7 +58,8 @@ CActor::SKILL_RETURN CPC::SC_AUTOSHADOWSPELL(const MSG_TYPE_SKILLDATA& in_Data)
 		this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL_IMITATION_SKILL_NONE);
 		return SKILL_RETURN_FAIL_CONDITION;
 	}
-	m_InstantVar(CInstantVar::SC_AUTOSHADOWSPELL_REQUEST_TIME, (int)timeGetTime());
+	const int now = (int)timeGetTime();
+	m_InstantVar(CInstantVar::SC_AUTOSHADOWSPELL_REQUEST_TIME, now);
 	m_InstantVar(CInstantVar::SC_AUTOSHADOWSPELL_LEVEL, in_Data.skLevel);
 	this->OnDisableItemMove();
 	this->SetEffective(EFST_STOP, 9999, 1, 0, 0, 0);  // EFST_STOP

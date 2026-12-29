@@ -1,7 +1,7 @@
 // PC3rd1_GuillotineCross.obj: the Guillotine Cross's Dark Illusion, Counter Slash, Hallucination Walk, Rolling Cutter
 // and Cross Ripper Slasher (base build PDB). OnThirdJobSkillOperateToCharacter calls them.
 // The file name is part of the name of the anonymous-namespace classes (a hash of it).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "TestTrace.h"
@@ -25,7 +25,6 @@
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 float fabs(float) AEGIS_NOEXCEPT;
 
-
 // OFFSET: 0x004BBAFF
 // FUNCTION: fn_04601
 CActor::SKILL_RETURN CPC::GC_DARKILLUSION(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data,
@@ -37,8 +36,7 @@ CActor::SKILL_RETURN CPC::GC_DARKILLUSION(CCharacter* in_cpTarget, const MSG_TYP
 	int tx = 0; int ty = 0;
 	this->GetParameterValue(VAR_CURXPOS, x);
 	this->GetParameterValue(VAR_CURYPOS, y);
-	
-	
+
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, tx);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, ty);
 	int dx = tx - x;
@@ -53,13 +51,15 @@ CActor::SKILL_RETURN CPC::GC_DARKILLUSION(CCharacter* in_cpTarget, const MSG_TYP
 		destX = tx + sx;
 		destY = ty;
 	}
+	else if (fabs(ratio) >= 3.0f)
+	{
+		destX = tx;
+		destY = ty + sy;
+	}
 	else
 	{
-		if (fabs(ratio) >= 3.0f)
-			destX = tx;
-		else
-			destX = sx + tx;
-		destY = sy + ty;
+		destX = tx + sx;
+		destY = ty + sy;
 	}
 	if (m_mapRes->IsMovableCell(destX, destY)
 		&& m_mapRes->IsDirectPath(x, y, destX, destY, 1))

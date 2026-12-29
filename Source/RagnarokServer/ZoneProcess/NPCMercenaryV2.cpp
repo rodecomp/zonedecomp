@@ -484,7 +484,7 @@ CNpcMercenary& CNpcMercenary::operator=(const CPCBattleMercenary::TypicalJobInfo
 CNpcMercenary& CNpcMercenary::operator=(const CMercenaryDBV2::DBINFO& in_Info)
 {
 	m_approval_monster_kill_counter = in_Info.approval_monster_kill_counter;
-	m_ExpireTM = (long)time(0) + in_Info.RemainLifeSECOND;
+	m_ExpireTM = _time32(NULL) + in_Info.RemainLifeSECOND;
 	m_characterPInfo.bodyState = in_Info.BodyState;
 	m_characterPInfo.healthState = in_Info.HealthState;
 	m_characterPInfo.effectState = in_Info.EffectState;

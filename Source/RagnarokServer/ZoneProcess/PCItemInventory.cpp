@@ -149,29 +149,31 @@ IVItItem* CPCItemInventory::Add(CARItemPtr item, int par1, int isIndexChangable)
 		switch (type)
 		{
 		case INVENTORYITEMTYPE_ITEM:
+			break;
 		case INVENTORYITEMTYPE_NORMALITEM:
 		case INVENTORYITEMTYPE_NORMALARROWITEM:
 		case INVENTORYITEMTYPE_EQUIPITEM:
 		case INVENTORYITEMTYPE_QUESTITEM:
 		case INVENTORYITEMTYPE_CASHPOINTITEM:
 			break;
+		case INVENTORYITEMTYPE_MONEYITEM:
+		case INVENTORYITEMTYPE_SKILL:
+		case INVENTORYITEMTYPE_UNNONE:
+			return result;
 		default:
 			return result;
 		}
 		this->SendNotifyQuest();
 		if (type == INVENTORYITEMTYPE_NORMALITEM || type == INVENTORYITEMTYPE_NORMALARROWITEM || type == INVENTORYITEMTYPE_QUESTITEM)
 		{
-			if (this->IsAlreadyExist(item.get()))
+			IVItItem* const existItem = this->IsAlreadyExist(item.get()) ? this->SearchItem(ITID, makerGID, UID) : NULL;
+			if (existItem != NULL)
 			{
-				IVItItem* const existItem = this->SearchItem(ITID, makerGID, UID);
-				if (existItem != NULL)
-				{
-					result = existItem;
-					existItem->SetCount(existItem->GetCount() + item->GetCount());
-					m_weight += weight;
-					item->SetIndex(existItem->GetIndex());
-					return result;
-				}
+				result = existItem;
+				existItem->SetCount(item->GetCount() + existItem->GetCount());
+				m_weight += weight;
+				item->SetIndex(existItem->GetIndex());
+				return result;
 			}
 		}
 		m_weight += weight;
