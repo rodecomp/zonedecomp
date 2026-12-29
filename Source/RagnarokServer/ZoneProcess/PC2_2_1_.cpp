@@ -1948,6 +1948,8 @@ void SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(CPC* const in_cpPlayer, int in_
 #define CREATE_SKILL(skid, x, y, job, AID, time, order) g_characterMgr.CreateSkill2(group, x, y, m_mapRes, job, AID, \
 	timeGetTime() + time, (short)data->data6, skid, 1, order, 0, -1)
 #define CASE_SKID(skid) skid
+// OFFSET: 0x004A7F48
+// FUNCTION: fn_04501
 void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 {
 	MSG_TYPE5_SIXDWORD* data = (MSG_TYPE5_SIXDWORD*)par;
