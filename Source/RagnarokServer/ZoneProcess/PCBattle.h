@@ -295,6 +295,7 @@ private:
 	int SK_ALL_ANGEL_PROTECT(MSG_TYPE4_FIVEDWORD*, CCharacter*);
 	int ALL_SONKRAN(const MSG_TYPE4_FIVEDWORD&, CCharacter*);
 	int ALL_ODINS_POWER(CCharacter*, int, int);
+	int ALL_SKILL_5074(CCharacter*, int);
 public:
 	void SetBadState_EFSTATK(int, unsigned short, unsigned short, int, unsigned short);
 	void ResetBadState_EFSTATK();
