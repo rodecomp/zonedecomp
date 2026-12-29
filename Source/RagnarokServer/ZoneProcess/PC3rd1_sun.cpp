@@ -500,27 +500,27 @@ CActor::SKILL_RETURN CPC::GC_ANTIDOTE(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	return SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x004BFBAB
+// FUNCTION: fn_04660
 CActor::SKILL_RETURN CPC::GC_POISONINGWEAPON(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	this->ReduceSPByUseSkill(in_Data.spCost);
 	CNewPoisonItemInfo* info = CNewPoisonItemInfo::GetObj();
-	std::vector<unsigned char> packet(4);  // ZC_MAKINGARROW_LIST: the header, the length, then the poisons' ITIDs
-	packet.reserve(44);
+	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 40> packet;
 	for (std::map<int, int>::const_iterator it = info->m_poisoningWeapon.begin(); it != info->m_poisoningWeapon.end(); ++it)
 	{
 		ITEMID ITID = (ITEMID)it->first;
 		if (this->IsExistItem(ITID, 1, true))
-			packet.insert(packet.end(), (const unsigned char*)&ITID, (const unsigned char*)&ITID + sizeof(ITID));
+			packet.add((unsigned char*)&ITID, sizeof(ITID));
 	}
 
-	if (packet.size() > 4)
+	const int length = packet.size();
+	if ((unsigned int)length > sizeof(PACKET_ZC_MAKINGARROW_LIST))
 	{
-
 		this->SetEffective(EFST_GC_POISONINGWEAPON_OPERATOR, 9999, 1, 0, 0, 0);  // the state holds the item window
-		unsigned short length = (unsigned short)packet.size();
-		*(unsigned short*)&packet[0] = HEADER_ZC_MAKINGARROW_LIST;
-		*(unsigned short*)&packet[2] = length;
-		this->Send(length, (const char*)&packet[0]);
+		packet->PacketType = HEADER_ZC_MAKINGARROW_LIST;
+		packet->PacketLength = (unsigned short)length;
+		this->Send(packet->PacketLength, packet);
 		m_InstantVar(CInstantVar::USED_SKILL_LEVEL_GC_POISONINGWEAPON, in_Data.skLevel);
 		return SKILL_RETURN_SUCCESS;
 	}
@@ -785,6 +785,8 @@ CActor::SKILL_RETURN CPC::NC_B_SIDESLIDE(const MSG_TYPE_SKILLDATA& in_Data)
 }
 
 
+// OFFSET: 0x004C0B92
+// FUNCTION: fn_04675
 CActor::SKILL_RETURN CPC::NC_EMERGENCYCOOL(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_NC_EMERGENCYCOOL* cpSK_NC_EMERGENCYCOOL = (SK_NC_EMERGENCYCOOL*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NC_EMERGENCYCOOL);
@@ -799,13 +801,9 @@ CActor::SKILL_RETURN CPC::NC_EMERGENCYCOOL(const MSG_TYPE_SKILLDATA& in_Data)
 		this->UpdateEffective(EFST_OVERHEAT_LIMITPOINT, -amount, 1);
 		if (this->GetEffective(EFST_OVERHEAT, 0) != 0)
 		{
-			ZC_OVERHEAT_POINT packet = { 0 };
-			packet.PacketType = HEADER_ZC_MSG_STATE_CHANGE3;
-			packet.index = 373;
+			ZC_OVERHEAT_POINT packet = { HEADER_ZC_MSG_STATE_CHANGE3, EFST_OVERHEAT, 0, false, 9999, 9999, { 0, 0, 0 } };
 			packet.AID = this->GetAccountID();
 			packet.state = true;
-			packet.TotalMS = 9999;
-			packet.RemainMS = 9999;
 			packet.val[0] = point - amount;
 			packet.val[1] = 0;
 			packet.val[2] = 0;
@@ -954,6 +952,8 @@ CActor::SKILL_RETURN CPC::NC_AXETORNADO(const MSG_TYPE_SKILLDATA& in_Data)
 	return SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x004C0AD1
+// FUNCTION: fn_04674
 CActor::SKILL_RETURN CPC::NC_DISJOINT(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	this->ReduceSPByUseSkill(in_Data.spCost);
