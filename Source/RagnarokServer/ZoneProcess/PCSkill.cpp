@@ -103,10 +103,12 @@ __forceinline bool P1_IsPlusAttRangeSkill(unsigned short in_SKID)
 }
 
 // 3: third job, 2: second job, 1: first job, 0: novice or other
-__forceinline int P1_GetJobTier(int in_Job)
+// INLINED
+template <class T>
+__forceinline int P1_GetJobTier(T in_Job)
 {
 	int tier = 0;
-	if (static_cast<unsigned int>(in_Job - 4252) <= 47)
+	if (in_Job > 4251 && in_Job < 4300)
 		tier = 4;
 	else
 	if (static_cast<unsigned short>(in_Job - 0xfd6) <= 0x3a)
@@ -1365,8 +1367,6 @@ void CPCSkill::NotifyAllSkillInfo()
 // FUNCTION: fn_19557
 int CPCSkill::IsEnableSkill(unsigned short in_SKID, short in_Level)
 {
-	// in_Level is the player's job (named as in the PDB)
-	int job = in_Level;
 	CSkillTypeInfo* ti = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (ti == NULL)
 		return 0;
@@ -1374,23 +1374,22 @@ int CPCSkill::IsEnableSkill(unsigned short in_SKID, short in_Level)
 	int jobLevel;
 	m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
 
-	std::map<unsigned short, int>* tree = g_skillTypeInfoMgr.GetLowerSkillTreeInfo(job, in_SKID);
+	std::map<unsigned short, int>* tree = g_skillTypeInfoMgr.GetLowerSkillTreeInfo(in_Level, in_SKID);
 	if (tree == NULL)
 		return 0;
 
 	int needJobLevel = ti->GetAvailableJobLevel();
+	int validJob = ti->GetAvailableJobLevel_ValidJob();
 	if (needJobLevel != 0)
 	{
-		int validJob = ti->GetAvailableJobLevel_ValidJob();
-		if (validJob == job)
+		if (validJob == in_Level)
 		{
 			if (jobLevel < needJobLevel)
 				return 0;
 		}
 		else
 		{
-			// the job level asked for is that of an earlier job: the player's last job level there counts
-			int myTier = P1_GetJobTier(job);
+			int myTier = P1_GetJobTier(in_Level);
 			int reqTier = P1_GetJobTier(validJob);
 			if (myTier <= reqTier)
 				return 0;
@@ -1400,9 +1399,7 @@ int CPCSkill::IsEnableSkill(unsigned short in_SKID, short in_Level)
 				if (lastJobLevel != NULL && lastJobLevel->Data < needJobLevel)
 					return 0;
 			}
-			else
-
-			if (reqTier == 2)
+			else if (reqTier == 2)
 			{
 				PC_SKILL_INFO* lastJobLevel = GetSkill(SKID_SYS_SECONDJOBLV, 0);
 				if (lastJobLevel != NULL && lastJobLevel->Data < needJobLevel)
