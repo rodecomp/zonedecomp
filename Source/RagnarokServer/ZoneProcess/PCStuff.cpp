@@ -1,6 +1,6 @@
 // LTCG passes the player in esi to Dismount and SendPacket_PACKET_ZC_PERSONAL_INFOMATION, the personal info in edx
 // and the factors in eax.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PCStuff.h"
 #include "PC.h"
@@ -8,7 +8,7 @@
 #include "GVar.h"
 #include "ZoneProcessStuff.h"
 #include "ZoneEnums.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include <windows.h>
 #include "CVarLenPacketPtr.h"
 
@@ -135,6 +135,8 @@ void RoyalGuardBanding::GetPlayerList(CPC* in_cpPlayer, std::vector<CPC*>* out_p
 	}
 }
 
+// OFFSET: 0x005284F0
+// FUNCTION: fn_06274
 PERSONAL_INFO::CPersonalFactor::CPersonalFactor()
 {
 	this->Init();
@@ -149,6 +151,8 @@ void PERSONAL_INFO::CPersonalFactor::Init()
 	m_nDrop = 0;
 }
 
+// OFFSET: 0x005284FC
+// FUNCTION: fn_06275
 PERSONAL_INFO::CPersonalInfo::CPersonalInfo()
 {
 	this->Init();

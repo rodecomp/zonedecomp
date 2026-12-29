@@ -13,7 +13,7 @@
 #include "MAKABLEITEM_INFO.h"
 #include "CSmeltingSystem.h"
 #include "ItemLog.h"
-#include "../shared/ThreadText.h"
+#include "ThreadText.h"
 extern CItemLog g_itemLog;
 #include "AsyncDBWork/Skill3rdDeleteADBWork.h"
 #include "AsyncDBWork/CLoadWarpInfoADBWork.h"
@@ -1639,6 +1639,8 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 	return true;
 }
 
+// OFFSET: 0x007098A8
+// FUNCTION: fn_19559
 static bool IsFirstJobNotNovice(int in_Job)
 {
 	const int job = GetPureJob(in_Job);
@@ -2335,6 +2337,8 @@ char* CPCSkill::GetTalkBoxcontents()
 	return m_talkBoxContents;
 }
 
+// OFFSET: 0x007086A5
+// FUNCTION: fn_19528
 char* CPCSkill::GetContents(unsigned short in_SKID)
 {
 	switch (in_SKID)

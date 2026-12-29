@@ -23,6 +23,8 @@
 
 namespace
 {
+// OFFSET: 0x005766F4
+// FUNCTION: fn_07848
 __declspec(noinline) bool Defence_JT_SAFETYWALL(CSkill* skill, int& damage, LEFTDAMAGE& leftDamage)
 {
 	if (!skill || damage <= 0)

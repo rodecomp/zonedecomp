@@ -1,17 +1,19 @@
 // CUpdateAchievementADBWork (ASB7, see the header).
 #define _USE_32BIT_TIME_T  // time_t as the zone has it (CDateTime(long))
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "CUpdateAchievementADBWork.h"
 
-#include "../CharacterMgr.h"
-#include "../ZoneProcessStuff.h"
-#include "../../shared/CDateTime.h"
-#include "../../shared/NODBCSession.h"
+#include "CharacterMgr.h"
+#include "ZoneProcessStuff.h"
+#include "CDateTime.h"
+#include "NODBCSession.h"
 #include <string>
 #include <time.h>
 
 static const char* const g_File = "AsyncDBWork\\CUpdateAchievementADBWork.cpp";
 
+// OFFSET: 0x006CD9CC
+// FUNCTION: fn_18023
 CUpdateAchievementADBWork::~CUpdateAchievementADBWork()
 {
 }

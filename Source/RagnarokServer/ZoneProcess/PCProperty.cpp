@@ -1,6 +1,6 @@
 // CPCProperty: a player's status and item powers, defences, flee, hit and attack motion
 // time. Written from the cut in its function order.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "stdafx.h"
 #include <vector>
@@ -303,6 +303,8 @@ namespace
 	template <class T> __forceinline T MaxOf(T a, T b) { return b < a ? a : b; }
 	template <class T> __forceinline T MinOf(T a, T b) { return b > a ? a : b; }
 
+	// OFFSET: 0x00569A15
+	// FUNCTION: fn_07512
 	float ModifyAttackMotionTime(CPC* in_cpPC, const int in_Level, float in_ASPD)
 	{
 		std::pair<bool, int> fixed = EXCEPTION_ModifyAttackMotionTime_FixedASPD(in_cpPC);
@@ -427,6 +429,8 @@ void CPCProperty::UpdateNotifyItemPower()
 	m_propertys.notifyItemPower = (const int)(m_pc->GetEffective(EFST_STRIKING, 0) + m_pc->GetEffective(EFST_IMPOSITIO, 0)) + m_pc->m_characterInfo.extAttPower + power98 + power96 + power97 + power95;
 }
 
+// OFFSET: 0x0056A593
+// FUNCTION: fn_07523
 void CPCProperty::UpdateNotifyItemMPower()
 {
 	const int power = m_pc->GetPlusPowerOfItem(0xc4);

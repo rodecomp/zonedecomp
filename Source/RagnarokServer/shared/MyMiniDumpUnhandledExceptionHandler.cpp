@@ -30,6 +30,8 @@ namespace
 
 	public:
 		CMyFile(HANDLE in_hFile) : m_hFile(in_hFile) {}
+		// OFFSET: 0x0076829C
+		// FUNCTION: fn_22306
 		~CMyFile()
 		{
 			if (m_hFile != INVALID_HANDLE_VALUE)
@@ -106,6 +108,8 @@ namespace
 // 0x6964c7: the newest name first
 struct DUMP_FILE_ORDER
 {
+	// OFFSET: 0x007682DF
+	// FUNCTION: fn_22307
 	bool operator()(std::string in_Left, std::string in_Right) const { return in_Left.compare(in_Right) > 0; }
 };
 }  // namespace
