@@ -48,6 +48,7 @@
 extern CItemList g_potionItemList;
 extern CRefiningLog g_refiningLog;
 // the effect ids Hermode's Rod clears (linker/CIL.obj in the base build, values from there)
+// GLOBAL: gl_03889
 unsigned short g_ResetIndexTable[109] = {
 	0, 2, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 49, 20, 21,
 	22, 23, 24, 25, 26, 29, 30, 31, 37, 38, 39, 41, 3, 58, 59, 60, 61, 62,
@@ -57,6 +58,8 @@ unsigned short g_ResetIndexTable[109] = {
 	116, 115, 207, 206, 213, 214, 215, 216, 218, 219, 220, 232, 227, 233, 234, 235, 236, 239,
 	240,
 };
+// GLOBAL: gl_03888
+int g_ResetIndexTableCount = 109;
 
 
 
@@ -851,10 +854,14 @@ void CPC::AttSkillToChar22_2(int SKID, int targetAID, int par)  // 0x4b2365
 
 // Second-class skill check, per the cut (the 2005 draft differs for Graffiti and Acid Terror).
 // 0x132-0x139 and 0x18b use the second-job category and IsRightForm; 0x13c-0x142 and 0x144-0x14a test the weapon class.
+// OFFSET: 0x004B32A6
+// FUNCTION: fn_04530
 int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* target)
 {
 	CITP* weapon = GetITPEquipedWeapon();
-	int weaponClass = weapon ? (unsigned short)weapon->GetClass() : 0;
+	unsigned short weaponClass = 0;
+	if (weapon != NULL)
+		weaponClass = weapon->GetClass();
 	failReason = USESKILL_FAIL;
 	int result = 0;
 
@@ -878,23 +885,39 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 	case SKID_BA_WHISTLE: case SKID_BA_ASSASSINCROSS: case SKID_BA_POEMBRAGI: case SKID_BA_APPLEIDUN:
 		// 0x4b3407, 0x4b33be: effect 0x30d opens this song to both instruments
 		if (SKID == SKID_BA_POEMBRAGI && GetEffective(EFST_CLOWN_N_GYPSY_CARD, 0) != 0)
-			result = (unsigned short)weaponClass == WEAPONTYPE_INSTRUMENT || (unsigned short)weaponClass == WEAPONTYPE_WHIP;
+		{
+			if (weaponClass == WEAPONTYPE_INSTRUMENT || weaponClass == WEAPONTYPE_WHIP)
+				result = 1;
+			else
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+		}
 		else
-			result = (unsigned short)weaponClass == WEAPONTYPE_INSTRUMENT || ((unsigned short)weaponClass == WEAPONTYPE_WHIP && GetEffective(EFST_SOULLINK, 0) == 0x13);
-		if (result == 0)
-			failReason = USESKILL_FAIL_THIS_WEAPON;
+		{
+			if (weaponClass == WEAPONTYPE_INSTRUMENT || (weaponClass == WEAPONTYPE_WHIP && GetEffective(EFST_SOULLINK, 0) == 0x13))
+				result = 1;
+			else
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+		}
 		return result;
 	case SKID_DC_THROWARROW: case SKID_DC_UGLYDANCE: case SKID_DC_HUMMING: case SKID_DC_DONTFORGETME: case SKID_DC_FORTUNEKISS: case SKID_DC_SERVICEFORYOU:
 		// 0x4b3407, 0x4b33be: effect 0x30d opens this song to both instruments
 		if (SKID == SKID_DC_FORTUNEKISS && GetEffective(EFST_CLOWN_N_GYPSY_CARD, 0) != 0)
-			result = (unsigned short)weaponClass == WEAPONTYPE_INSTRUMENT || (unsigned short)weaponClass == WEAPONTYPE_WHIP;
+		{
+			if (weaponClass == WEAPONTYPE_INSTRUMENT || weaponClass == WEAPONTYPE_WHIP)
+				result = 1;
+			else
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+		}
 		else
-			result = (unsigned short)weaponClass == WEAPONTYPE_WHIP || ((unsigned short)weaponClass == WEAPONTYPE_INSTRUMENT && GetEffective(EFST_SOULLINK, 0) == 0x13);
-		if (result == 0)
-			failReason = USESKILL_FAIL_THIS_WEAPON;
+		{
+			if (weaponClass == WEAPONTYPE_WHIP || (weaponClass == WEAPONTYPE_INSTRUMENT && GetEffective(EFST_SOULLINK, 0) == 0x13))
+				result = 1;
+			else
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+		}
 		return result;
 	case SKID_SN_SHARPSHOOTING:
-		if ((unsigned short)weaponClass == WEAPONTYPE_BOW)
+		if (weaponClass == WEAPONTYPE_BOW)
 			result = 1;
 		else
 			failReason = USESKILL_FAIL_THIS_WEAPON;
@@ -907,7 +930,9 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 	{
 		int value;
 		GetParameterValue(VAR_ISCARTON, value);
-		return value != 0;
+		if (value == 0)
+			return 0;
+		return 1;
 	}
 	case SKID_CG_ARROWVULCAN:
 	case SKID_CG_HERMODE:
@@ -915,14 +940,14 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 		unsigned short cat = (unsigned short)GetCategorySecondJob(m_characterInfo.job);
 		if (cat == 0x13)
 		{
-			if ((unsigned short)weaponClass == WEAPONTYPE_INSTRUMENT)
+			if (weaponClass == WEAPONTYPE_INSTRUMENT)
 				result = 1;
 			else
 				failReason = USESKILL_FAIL_THIS_WEAPON;
 		}
 		else if (cat == 0x14)
 		{
-			if ((unsigned short)weaponClass == WEAPONTYPE_WHIP)
+			if (weaponClass == WEAPONTYPE_WHIP)
 				result = 1;
 			else
 				failReason = USESKILL_FAIL_THIS_WEAPON;
@@ -938,11 +963,36 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 			failReason = USESKILL_FAIL_STUFF_INSUFFICIENT;
 		return result;
 	case SKID_CG_MOONLIT:
-		if (m_mapRes != NULL && m_mapRes->IsExsistCells(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 4, 1))
-			return 0;
-		if (m_mapRes != NULL && CPCFriendClass::IsWarpNPCAround(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 7, m_mapRes) == true)
-			return 0;
-		goto job_form;
+		if (m_mapRes != NULL)
+		{
+			if (m_mapRes->IsExsistCells(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 4, 1))
+				return 0;
+			if (CPCFriendClass::IsWarpNPCAround(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 7, m_mapRes) == true)
+				return 0;
+		}
+		if (GetCategorySecondJob(m_characterInfo.job) == 0x13)
+		{
+			if (weaponClass == WEAPONTYPE_INSTRUMENT)
+			{
+				result = 1;
+				if (!IsRightForm(SKID_CG_MOONLIT, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 0))
+					result = 0;
+			}
+			else
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+		}
+		else if (GetCategorySecondJob(m_characterInfo.job) == 0x14)
+		{
+			if (weaponClass == WEAPONTYPE_WHIP)
+			{
+				result = 1;
+				if (!IsRightForm(SKID_CG_MOONLIT, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 0))
+					result = 0;
+			}
+			else
+				failReason = USESKILL_FAIL_THIS_WEAPON;
+		}
+		return result;
 	default:
 	{
 		CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)SKID);
@@ -950,35 +1000,6 @@ int CPC::IsSkillEnable22_2(int SKID, int level, int& failReason, CCharacter* tar
 			return 1;
 		return info->IsSpellConditionGratify(this, target, level, failReason);
 	}
-	}
-
-job_form:  // Moonlit Water Mill alone gets here
-	SKID = SKID_CG_MOONLIT;
-	{
-		int cat = GetCategorySecondJob(m_characterInfo.job);
-		if (cat == 0x13)
-		{
-			if ((unsigned short)weaponClass == WEAPONTYPE_INSTRUMENT)
-			{
-				result = 1;
-				if (!IsRightForm(SKID, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 0))
-					result = 0;
-			}
-			else
-				failReason = USESKILL_FAIL_THIS_WEAPON;
-		}
-		else if (cat == 0x14)
-		{
-			if ((unsigned short)weaponClass == WEAPONTYPE_WHIP)
-			{
-				result = 1;
-				if (!IsRightForm(SKID, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 0))
-					result = 0;
-			}
-			else
-				failReason = USESKILL_FAIL_THIS_WEAPON;
-		}
-		return result;
 	}
 }
 
@@ -1056,6 +1077,8 @@ CPC::CULTIVATION_RESULT CPC::OnGroundCultivation(int in_skLevel, int in_useSP, i
 	return CULTIVATION_RESULT(true, 0);
 }
 
+// OFFSET: 0x004B3654
+// FUNCTION: fn_04531
 void CPC::OnGroundSkill22_2(int SKID, int targetAID, int par)
 {
 	MSG_TYPE5_SIXDWORD* msg = (MSG_TYPE5_SIXDWORD*)par;
@@ -1184,8 +1207,8 @@ void CPC::OnGroundSkill22_2(int SKID, int targetAID, int par)
 					else
 						amount = itp->m_minSp + GetServerRandom(0, 20000) % max(itp->m_maxSp - itp->m_minSp, 1);
 				}
-				__int64 heal = amount * (g_skillTypeInfoMgr.SendMsg(NULL, SKID_CR_SLIMPITCHER, SM_GETINFO_SKILL, m_pcSkill.GetSkillLevel(SKID_CR_SLIMPITCHER, 0), 0, 0, 0)
-					+ g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_LEARNINGPOTION, SM_GETINFO_SKILL, m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0), 0, 0, 0)) / 100;
+				__int64 heal = amount * (g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_LEARNINGPOTION, SM_GETINFO_SKILL, m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0), 0, 0, 0)
+					+ g_skillTypeInfoMgr.SendMsg(NULL, SKID_CR_SLIMPITCHER, SM_GETINFO_SKILL, m_pcSkill.GetSkillLevel(SKID_CR_SLIMPITCHER, 0), 0, 0, 0)) / 100;
 				CPC* pc = static_cast<CPC*>(target);
 				if (isSP == 0)
 				{
@@ -1314,6 +1337,8 @@ void CPC::OnGroundSkill22_2(int SKID, int targetAID, int par)
 // this is the caster, target the touching character, data1 the source AID, data2 the level, data3 the SKID.
 // safebuffers: the base has no /GS cookie here, ours gets one for the PosInfo local.
 // 0x4b421d: the songs have operations of their own there (PCSongsAsb7.inc)
+// OFFSET: 0x004B421D
+// FUNCTION: fn_04533
 void CPC::OnTouchedSkillObj22_2(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, int par)
 {
 	const int type = target->GetType();
@@ -1385,7 +1410,7 @@ void CPC::OnTouchedSkillObj22_2(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 					if (other != pc->m_effectiveList.end() && other->second.time != 9999)
 						target->ResetEffective(EFST_ENDURE_MDEF, 0);
 				}
-				for (int i = 0; i < 109; ++i)
+				for (int i = 0; i < g_ResetIndexTableCount; ++i)
 				{
 					const unsigned short id = g_ResetIndexTable[i];
 					if ((id >= 0x36 && id <= 0x39) || (id >= 0x32 && id <= 0x35) || id == 0x6b)
