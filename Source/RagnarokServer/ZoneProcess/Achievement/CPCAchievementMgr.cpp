@@ -242,6 +242,8 @@ bool CPCAchievement::SetCount(const int in_Index, const int in_Count, const int 
 	return false;
 }
 
+// OFFSET: 0x0043661A
+// FUNCTION: fn_01686
 bool CPCAchievement::IsReached(const int in_Index, const int in_Target) const
 {
 	if (in_Index >= 0 && in_Index < MAX_COUNT && in_Target <= m_Count[in_Index])
@@ -373,6 +375,8 @@ CPCAchievement* CPCAchievementMgr::Get(const int in_ID)
 	return NULL;
 }
 
+// OFFSET: 0x00435FED
+// FUNCTION: fn_01664
 bool CPCAchievementMgr::IsRewarded(const int in_ID)
 {
 	const CPCAchievement* const achievement = Find(in_ID);
