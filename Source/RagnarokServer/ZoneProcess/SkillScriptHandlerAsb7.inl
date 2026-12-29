@@ -96,19 +96,21 @@ bool CSkillScriptHandler::FuncSkillCommonIntValue(int func, ParmQ& parm)
 	return true;
 }
 
+// OFFSET: 0x0071A8F6
+// FUNCTION: fn_19954
 bool CSkillScriptHandler::FuncSkillHandicap(ParmQ& parm)
 {
 	STRUCT_SK_EVENT* const event = GetEventCase();
 	if (event == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x14c, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x14c, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail get event", m_skillTypeInfo->GetName());
 		return false;
 	}
 	STRUCT_SK_HANDICAP* const info = new(std::nothrow) STRUCT_SK_HANDICAP(m_skillTypeInfo->GetName());
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x159, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x159, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail new", m_skillTypeInfo->GetName());
 		return false;
 	}
@@ -127,7 +129,7 @@ bool CSkillScriptHandler::FuncSkillHandicap(ParmQ& parm)
 	}
 	if (!event->AddInfo(0x271e, info))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x16c, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x16c, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail add", m_skillTypeInfo->GetName());
 		delete info;
 		return false;

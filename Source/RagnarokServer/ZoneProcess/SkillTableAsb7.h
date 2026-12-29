@@ -13,7 +13,9 @@ class CIntArray  // 0x44
 public:
 	// OFFSET: 0x007199A8
 	// FUNCTION: fn_19916
-	explicit CIntArray(std::string in_Name) : m_name(in_Name), m_value() {}  // 0x7199a8
+	explicit CIntArray(std::string in_Name) : m_name(in_Name) { for (int i = 0; i < 10; ++i) m_value[i] = 0; }
+	// OFFSET: 0x00719E51
+	// FUNCTION: fn_19927
 	virtual ~CIntArray() {}
 	std::string GetName() const;
 	int GetValue(const int in_Index) const;  // 0x71b85d
@@ -30,7 +32,9 @@ class CIntArrayDouble  // 0x6c
 public:
 	// OFFSET: 0x007199FD
 	// FUNCTION: fn_19917
-	explicit CIntArrayDouble(std::string in_Name) : m_name(in_Name), m_value() {}  // 0x7199fd
+	explicit CIntArrayDouble(std::string in_Name) : m_name(in_Name) { for (int i = 0; i < 20; ++i) m_value[i] = 0; }
+	// OFFSET: 0x00719E96
+	// FUNCTION: fn_19928
 	virtual ~CIntArrayDouble() {}
 	std::string GetName() const;
 	int GetValue(const int in_Index) const;  // 0x71b8c5
@@ -69,6 +73,8 @@ struct STRUCT_SK  // 0x20
 	// FUNCTION: fn_19920
 	STRUCT_SK(const int in_Kind, std::string in_Name) : m_kind(in_Kind), m_name(in_Name) {}  // 0x719af3
 	virtual std::string GetName() const;  // 0x5fcd9e
+	// OFFSET: 0x00719F7C
+	// FUNCTION: fn_19931
 	virtual ~STRUCT_SK() {}
 
 	int m_kind;  // +0x4
@@ -127,6 +133,8 @@ struct STRUCT_SK_NODAMAGE : public STRUCT_SK  // 0x20
 	// OFFSET: 0x00719CE0
 	// FUNCTION: fn_19924
 	explicit STRUCT_SK_NODAMAGE(std::string in_Name) : STRUCT_SK(KIND_NODAMAGE, in_Name) {}  // 0x719ce0
+	// OFFSET: 0x0071A159
+	// FUNCTION: fn_19935
 	virtual ~STRUCT_SK_NODAMAGE() {}
 };
 
