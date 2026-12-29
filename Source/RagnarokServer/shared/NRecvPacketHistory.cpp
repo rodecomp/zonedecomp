@@ -22,8 +22,9 @@ std::string NRecvPacketHistory::GetText() const
 	std::string text;
 	for (std::deque<std::pair<int, int> >::const_iterator it = m_History.begin(); it != m_History.end(); ++it)
 	{
+		const std::pair<int, int>& item = *it;
 		char entry[100] = { 0 };
-		_snprintf_s(entry, sizeof(entry), _TRUNCATE, "(%d:%d)", it->first, it->second);
+		_snprintf_s(entry, sizeof(entry), _TRUNCATE, "(%d:%d)", item.first, item.second);
 		text += std::string(entry);
 	}
 	return text;
