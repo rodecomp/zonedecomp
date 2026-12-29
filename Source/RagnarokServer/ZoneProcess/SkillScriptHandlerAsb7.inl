@@ -121,11 +121,16 @@ bool CSkillScriptHandler::FuncSkillHandicap(ParmQ& parm)
 			break;
 		info->percent.SetValue(i - 1, parm[i].GetNum());
 	}
-	int j = 0;
-	for (int i = m_skillTypeInfo->GetMaxLevel() + 1; i < parm.size(); ++i)
+	int i = m_skillTypeInfo->GetMaxLevel() + 1;
+	if (i < parm.size())
 	{
-		info->time.SetValue(j, parm[i].GetNum());
-		++j;
+		int j = 0;
+		do
+		{
+			info->time.SetValue(j, parm[i].GetNum());
+			++i;
+			++j;
+		} while (i < parm.size());
 	}
 	if (!event->AddInfo(0x271e, info))
 	{
