@@ -3,7 +3,7 @@
 // of the members are ours. The 2005 draft's class has another layout.
 #pragma once
 #include <map>
-#include "../../ScriptLib/BinBuf.h"
+#include "DGNpcBin.h"
 #include "specialitem.h"
 
 class CSendSpecialItemInfoMsg;
@@ -43,11 +43,16 @@ private:
 class CSendSpecialItemInfoMsg
 {
 public:
+	CSendSpecialItemInfoMsg();
+	~CSendSpecialItemInfoMsg();
+
 	unsigned long m_aid;
 	unsigned long m_itemID;
 	unsigned long m_type;
 };
 
-class CReceiveSpecialItemInfoMsg;
+class CReceiveSpecialItemInfoMsg
+{
+};
 
 extern CSpecialItemMgr g_specialItmMgr;

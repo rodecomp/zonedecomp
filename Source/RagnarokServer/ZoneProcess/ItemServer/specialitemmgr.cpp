@@ -9,16 +9,16 @@
 #include <string.h>
 #include "specialitemmgr.h"
 #include "specialitemscanner.h"
-#include "../ItemScriptEventHandler.h"
-#include "../ScriptEventMgr.h"
-#include "../ScriptFileName.h"
-#include "../CharacterMgr.h"
-#include "../PC.h"
-#include "../ITPMgr.h"
-#include "../ITP.h"
-#include "../ITZMsg.h"
-#include "../StlWipe.h"
-#include "../../shared/NCriticalErrorLog.h"
+#include "ItemScriptEventHandler.h"
+#include "ScriptEventMgr.h"
+#include "ScriptFileName.h"
+#include "CharacterMgr.h"
+#include "PC.h"
+#include "ITPMgr.h"
+#include "ITP.h"
+#include "ITZMsg.h"
+#include "StlWipe.h"
+#include "NCriticalErrorLog.h"
 #include "ZoneEnums.h"
 #include "AegisBuilds.h"
 CSpecialItemMgr g_specialItmMgr;
@@ -31,7 +31,8 @@ unsigned long w_prevItem = 0;
 
 namespace
 {
-	// the combination item that is no card in its slot: the base build never lets the card scripts see it
+	// OFFSET: 0x0072537C
+	// FUNCTION: fn_20313
 	bool IsIgnoreCombiItem(ITEMID itemID, unsigned long location)
 	{
 		switch (itemID)
@@ -47,6 +48,8 @@ namespace
 #include "ScriptFunc.h"
 
 
+// OFFSET: 0x00724D2B
+// FUNCTION: fn_20300
 CSpecialItemMgr::CSpecialItemMgr()
 {
 }
@@ -127,6 +130,16 @@ bool CSpecialItemMgr::RunEvent(int charId, int itemID, int beginPos, unsigned in
 }
 
 int w_cardSlot = 0;  // 0x97f9d0, read by the script values of items (0x6b8f12, 0x6ba67e)
+// FOLDED: fn_00181
+CSendSpecialItemInfoMsg::CSendSpecialItemInfoMsg()
+{
+}
+
+// FOLDED: fn_00591
+CSendSpecialItemInfoMsg::~CSendSpecialItemInfoMsg()
+{
+}
+
 // OFFSET: 0x007254A8
 // FUNCTION: fn_20316
 void CSpecialItemMgr::SendMsg(unsigned long in_ITID, unsigned long in_Msg, unsigned long in_AID, short in_Par, int in_Slot)
@@ -209,15 +222,13 @@ CSpecialItem* CSpecialItemMgr::CreateItem(int itemID)
 	if (iter != m_items.end())
 	{
 		char log[260] = {0};
-		const char* found;
+		std::string itemName;
 		if (itemID < 2000000000)
-			found = g_itpMgr.GetItemName((ITEMID)itemID) ? g_itpMgr.GetItemName((ITEMID)itemID) : "UNKNOWN";
+			itemName = g_itpMgr.GetItemName((ITEMID)itemID) ? g_itpMgr.GetItemName((ITEMID)itemID) : "UNKNOWN";
 		else
-			found = g_itpMgr.GetCombiItemName((ITEMID)itemID);  // 0x72504a
-		const std::string itemName(found);
-		const char* name = itemName.c_str();
-		_snprintf_s(log, sizeof(log), _TRUNCATE, "[special.sc] duplicate, %s (%d)", name, itemID);
-		NCriticalErrorLog::GetObj()->WriteFmt("itemServer\\specialitemmgr.cpp", 435, "%s", log);
+			itemName = g_itpMgr.GetCombiItemName((ITEMID)itemID);
+		_snprintf_s(log, sizeof(log), _TRUNCATE, "[special.sc] duplicate, %s (%d)", itemName.c_str(), itemID);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\itemserver\\specialitemmgr.cpp", 435, "%s", log);
 
 		char text[520] = {0};
 		_snprintf_s(text, sizeof(text), _TRUNCATE, "found duplicate special.sc continue ?\n%s", log);
