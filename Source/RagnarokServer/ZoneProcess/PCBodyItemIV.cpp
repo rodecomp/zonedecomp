@@ -1,4 +1,5 @@
 // CPCBodyItemIV: the body's items (base build: PCBodyItemIV.obj).
+#include <algorithm>
 #include "AegisChanges.h"
 #include "PCBodyItemIV.h"
 #include "IVItItem.h"
@@ -9,7 +10,6 @@
 #include "RuneItemInfo.h"
 
 extern CITPMgr g_itpMgr;
-
 
 // The constructor leaves m_questItemCount alone (base 0x4c0c73); Init and Reset clear it (base 0x4c3a45, 0x4c39bb, ICF
 // twins of the other *ItemIV classes' Init and Reset). A pool PC's memory is reused heap in the base build too, so the
@@ -153,6 +153,8 @@ std::vector<short> CPCBodyItemIV::GetIsMergeItemList() const
 	{
 		ITEMID ITID;
 		short index;
+		// INLINED
+		Entry(ITEMID in_ITID, short in_index) : ITID(in_ITID), index(in_index) {}
 	};
 	std::vector<Entry> entries;
 	std::vector<short> result;
@@ -165,23 +167,14 @@ std::vector<short> CPCBodyItemIV::GetIsMergeItemList() const
 			continue;
 		if (item->m_hire_expire_date > 0)
 			continue;
-		const ITEMID ITID = item->m_ID;
-		if (g_NotDisappearAfterUsingItemList.IsPartOfItemList(ITID))
+		if (g_NotDisappearAfterUsingItemList.IsPartOfItemList(item->GetID()))
 			continue;
-		Entry entry;
-		entry.ITID = ITID;
-		entry.index = item->m_index;
-		entries.push_back(entry);
+		entries.push_back(Entry(item->GetID(), item->GetIndex()));
 	}
 	for (std::vector<Entry>::iterator it = entries.begin(); it != entries.end(); ++it)
 	{
-		int same = 0;
-		for (std::vector<Entry>::iterator other = entries.begin(); other != entries.end(); ++other)
-		{
-			if (other->ITID == it->ITID)
-				++same;
-		}
-		if (same > 1)
+		const ITEMID ITID = it->ITID;
+		if (std::count_if(entries.begin(), entries.end(), [ITID](const Entry& entry) { return entry.ITID == ITID; }) > 1)
 			result.push_back(it->index);
 	}
 	return result;
