@@ -14,12 +14,12 @@
 void CPC::OnBuyingStore(int, int, PARAMVALUE in_pData, MSGpar::CVar)
 {
 	// CM_SKILL_BUYING_STORE carries the data in par3 (SK_ALL_BUYING_STORE::OnMsg)
-	const MSG_TYPE_VENDING* data = (const MSG_TYPE_VENDING*)in_pData;
 	static CSkillTypeInfo* cpSK_ALL_BUYING_STORE = g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_ALL_BUYING_STORE);
 
 	if (m_lockCounter > 0 || m_characterInfo.roomID != 0)
 		return;
 
+	const MSG_TYPE_VENDING* data = (const MSG_TYPE_VENDING*)in_pData;
 	const int in_SKLevel = data->data3;
 	if (in_SKLevel > 1)
 	{
