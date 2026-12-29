@@ -1282,6 +1282,8 @@ CAgitMapRes::GUILD_FLAG CAgitMapRes::GetGuildFlag(unsigned long in_GDID) const
 	return it->second;
 }
 
+// OFFSET: 0x00697777
+// FUNCTION: fn_16667
 void CAgitMapRes::AddGuildFlag(unsigned long in_GDID, unsigned long in_AID, int in_xPos, int in_yPos)
 {
 	const GUILD_FLAG flag(in_AID, in_xPos, in_yPos);
