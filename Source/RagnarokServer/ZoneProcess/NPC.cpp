@@ -2567,13 +2567,8 @@ int CNPC::GetMoveHasteValue()
 
 // The guardians' and the emperium's base hp, def and mdef (the base build's table$007b2ac8 in NPC.obj's .data, read
 // from the cut).
-struct AGIT_GUARD_BASE
-{
-	int hp;
-	short def;
-	int mdef;
-};
-static AGIT_GUARD_BASE s_agitGuardBase[4] = {
+// GLOBAL: gl_03944
+static int s_agitGuardBase[4][3] = {
 	{28634, 35, 60},  // 1285
 	{30214, 55, 30},  // 1286
 	{15670, 35, 0},  // 1287
@@ -2608,12 +2603,12 @@ void CNPC::OnChangeDefense(int in_defense, int in_flag)
 		return;
 	}
 
-	m_characterInfo.maxhp = in_defense * 1000 + s_agitGuardBase[index].hp;
+	m_characterInfo.maxhp = in_defense * 1000 + s_agitGuardBase[index][0];
 	if (in_flag != 0)
 	{
 		if (index == 3)
 		{
-			m_characterInfo.maxhp = in_defense / 5 * 50 + s_agitGuardBase[index].hp;
+			m_characterInfo.maxhp = in_defense / 5 * 50 + s_agitGuardBase[index][0];
 			m_characterInfo.maxhp *= g_empelium_hp;
 		}
 		m_characterInfo.hp = m_characterInfo.maxhp;
@@ -2632,8 +2627,8 @@ void CNPC::OnChangeDefense(int in_defense, int in_flag)
 	}
 
 	int bonus = (in_defense + 2) / 3;
-	m_characterInfo.def = s_agitGuardBase[index].def + (short)bonus;
-	m_characterInfo.mdef = s_agitGuardBase[index].mdef + bonus;
+	m_characterInfo.def = s_agitGuardBase[index][1] + bonus;
+	m_characterInfo.mdef = s_agitGuardBase[index][2] + bonus;
 }
 
 #pragma pack(push, 1)
@@ -3613,10 +3608,10 @@ struct PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC  // 0x28a
 
 // OFFSET: 0x00542F29
 // FUNCTION: fn_06825
-void CNPC::ResetEffective(int in_index, int defaultValue)
+void CNPC::ResetEffective(int index, int defaultValue)
 {
-	int index = in_index;
-	std::map<int, EFFECTIVE_INFO>::iterator it = m_effectiveList.find(index);
+	const int key = index;
+	std::map<int, EFFECTIVE_INFO>::iterator it = m_effectiveList.find(key);
 	if (it == m_effectiveList.end())
 		return;
 	EFFECTIVE_INFO* info = &it->second;
@@ -3643,15 +3638,17 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 		break;
 	}
 
+	int old3 = info->val[2];
 	int old1 = info->val[0];
 	int old2 = info->val[1];
-	int old3 = info->val[2];
 	info->val[0] = defaultValue;
 	info->val[1] = defaultValue;
 	info->val[2] = defaultValue;
 	if (defaultValue == 0)
 		info->time = 0;
 	int attr = info->Attr;
+	bool isShowEFST = false;
+	int varID = 0;
 
 	switch (index)
 	{
@@ -3677,17 +3674,13 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 		break;
 	case EFST_ENCHANTPOISON:
 	case EFST_ASPERSIO:
+		UpdateParameterValue(VAR_ATTACKPROPERTY, 0);
+		break;
 	case EFST_PROPERTYFIRE:
 	case EFST_PROPERTYWATER:
 	case EFST_PROPERTYWIND:
 	case EFST_PROPERTYGROUND:
 		UpdateParameterValue(VAR_ATTACKPROPERTY, 0);
-		break;
-	case EFST_QUAGMIRE:
-		m_characterInfo.AgiAmount = 0;
-		m_characterInfo.DexAmount = 0;
-		
-		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
 		break;
 	case EFST_SLOWDOWN:
 		UpdateParameterValue(VAR_ASPD, 0);
@@ -3701,6 +3694,9 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 			ResetStatusAmount(SKID_AL_INCAGI, 0);
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
 		break;
+	case EFST_QUAGMIRE:
+		m_characterInfo.AgiAmount = 0;
+		m_characterInfo.DexAmount = 0;
 	case EFST_DEC_AGI:
 	case EFST_AGIUP:
 	case EFST_HLIF_AVOID:
@@ -3708,8 +3704,11 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
 		break;
 	case EFST_IMPOSITIO:
-		NotifyParameter(VAR_ATTPOWER, GetAttackPoint(NULL, 0, 0));
+	{
+		const int attackPoint = GetAttackPoint(NULL, 0, 0);
+		NotifyParameter(VAR_ATTPOWER, attackPoint);
 		break;
+	}
 	case EFST_BENEDICTIO:
 		SetCurrentState((short)m_characterPInfo.armor);
 		break;
@@ -3759,27 +3758,11 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 			if (other != NULL && other->GetEffective(EFST_BLADESTOP, 0) > 0)
 				other->ResetEffective(EFST_BLADESTOP, 0);
 		}
-		{
-			PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
-			packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
-			packet.AID = GetAccountID();
-			packet.showEFST = m_characterInfo.virtue;
-			packet.effectState = m_characterPInfo.effectState;
-			packet.level = m_characterInfo.clevel;
-			MultiCast((char*)&packet, sizeof(packet));
-		}
+		isShowEFST = true;
 		break;
 	case EFST_STEELBODY:
 		m_characterInfo.virtue &= ~0x10;
-		{
-			PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
-			packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
-			packet.AID = GetAccountID();
-			packet.showEFST = m_characterInfo.virtue;
-			packet.effectState = m_characterPInfo.effectState;
-			packet.level = m_characterInfo.clevel;
-			MultiCast((char*)&packet, sizeof(packet));
-		}
+		isShowEFST = true;
 		break;
 	case EFST_STOP:
 	{
@@ -3790,15 +3773,7 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 	}
 	case EFST_PROPERTYUNDEAD:
 		m_characterInfo.virtue &= ~0x10000;
-		{
-			PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
-			packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
-			packet.AID = GetAccountID();
-			packet.showEFST = m_characterInfo.virtue;
-			packet.effectState = m_characterPInfo.effectState;
-			packet.level = m_characterInfo.clevel;
-			MultiCast((char*)&packet, sizeof(packet));
-		}
+		isShowEFST = true;
 		break;
 	case EFST_BERSERK:
 		if (old1 > 0)
@@ -3809,15 +3784,7 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 			if (GetEffective(EFST_ENDURE, 0))
 				ResetEffective(EFST_ENDURE, 0);
 			m_characterInfo.virtue &= ~0x80;
-			{
-				PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
-				packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
-				packet.AID = GetAccountID();
-				packet.showEFST = m_characterInfo.virtue;
-				packet.effectState = m_characterPInfo.effectState;
-				packet.level = m_characterInfo.clevel;
-				MultiCast((char*)&packet, sizeof(packet));
-			}
+			isShowEFST = true;
 		}
 		break;
 	case EFST_ASSUMPTIO:
@@ -3868,40 +3835,16 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 	}
 	case EFST_AUTOBERSERK:
 		ResetEffective(EFST_PROVOKE, 0);
-		{
-			PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
-			packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
-			packet.AID = GetAccountID();
-			packet.showEFST = m_characterInfo.virtue;
-			packet.effectState = m_characterPInfo.effectState;
-			packet.level = m_characterInfo.clevel;
-			MultiCast((char*)&packet, sizeof(packet));
-		}
+		isShowEFST = true;
 		break;
 	case EFST_SWOO:
 		m_characterInfo.virtue &= ~2;
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
-		{
-			PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
-			packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
-			packet.AID = GetAccountID();
-			packet.showEFST = m_characterInfo.virtue;
-			packet.effectState = m_characterPInfo.effectState;
-			packet.level = m_characterInfo.clevel;
-			MultiCast((char*)&packet, sizeof(packet));
-		}
+		isShowEFST = true;
 		break;
 	case EFST_SKE:
 		m_characterInfo.virtue &= ~4;
-		{
-			PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
-			packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
-			packet.AID = GetAccountID();
-			packet.showEFST = m_characterInfo.virtue;
-			packet.effectState = m_characterPInfo.effectState;
-			packet.level = m_characterInfo.clevel;
-			MultiCast((char*)&packet, sizeof(packet));
-		}
+		isShowEFST = true;
 		break;
 	case EFST_EMOTION:
 		if (defaultValue == 0)
@@ -3940,15 +3883,7 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 		break;
 	case EFST_DA_SPACE:
 		m_characterInfo.virtue &= ~0x8000;
-		{
-			PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
-			packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
-			packet.AID = GetAccountID();
-			packet.showEFST = m_characterInfo.virtue;
-			packet.effectState = m_characterPInfo.effectState;
-			packet.level = m_characterInfo.clevel;
-			MultiCast((char*)&packet, sizeof(packet));
-		}
+		isShowEFST = true;
 		break;
 	case EFST_DA_BLACK:
 	{
@@ -3969,24 +3904,19 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 		m_charBuff2.UpdateParameterValue(VAR_MAXHPPERCENT, -200);
 		break;
 	case EFST_MER_FLEE:
-		m_charBuff2.UpdateParameterValue(VAR_BASICAVOIDANCE, -old1);
-		attr |= 1;
+		varID = VAR_BASICAVOIDANCE;
 		break;
 	case EFST_MER_ATK:
-		m_charBuff2.UpdateParameterValue(VAR_ATTPOWER, -old1);
-		attr |= 1;
+		varID = VAR_ATTPOWER;
 		break;
 	case EFST_MER_HP:
-		m_charBuff2.UpdateParameterValue(VAR_MAXHPPERCENT, -old1);
-		attr |= 1;
+		varID = VAR_MAXHPPERCENT;
 		break;
 	case EFST_MER_SP:
-		m_charBuff2.UpdateParameterValue(VAR_MAXSPPERCENT, -old1);
-		attr |= 1;
+		varID = VAR_MAXSPPERCENT;
 		break;
 	case EFST_MER_HIT:
-		m_charBuff2.UpdateParameterValue(VAR_HITSUCCESSVALUE, -old1);
-		attr |= 1;
+		varID = VAR_HITSUCCESSVALUE;
 		break;
 	case EFST_INVINCIBLE:
 	{
@@ -4017,13 +3947,28 @@ void CNPC::ResetEffective(int in_index, int defaultValue)
 		break;
 	}
 
+	if (varID != 0)
+	{
+		m_charBuff2.UpdateParameterValue(varID, -old1);
+		attr |= 1;
+	}
+	if (isShowEFST)
+	{
+		PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC packet;
+		packet.PacketType = HEADER_ZC_NPC_SHOWEFST_UPDATE;
+		packet.AID = GetAccountID();
+		packet.showEFST = m_characterInfo.virtue;
+		packet.effectState = m_characterPInfo.effectState;
+		packet.level = m_characterInfo.clevel;
+		MultiCast((char*)&packet, sizeof(packet));
+	}
 	if (attr & 3)
 	{
 		PACKET_ZC_MSG_STATE_CHANGE_NPC packet;
 		packet.PacketType = HEADER_ZC_MSG_STATE_CHANGE;
-		packet.index = (unsigned short)index;
 		packet.AID = m_characterInfo.accountID;
 		packet.state = false;
+		packet.index = (unsigned short)index;
 		if (attr & 1)
 			Send(sizeof(packet), (char*)&packet);
 		if (attr & 2)
