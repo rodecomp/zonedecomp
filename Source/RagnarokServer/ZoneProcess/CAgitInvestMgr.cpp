@@ -215,8 +215,8 @@ long CAgitInvestMgr::GetNextTM(const int in_nType)
 	struct tm* t = localtime(&now);
 	const unsigned long curTM = (t->tm_hour * 60 + t->tm_min) * 60 + t->tm_sec;
 	const unsigned long setTM = (iter->second.m_nHour * 60 + iter->second.m_nMin) * 60 + iter->second.m_nSec;
-	const int curDay = t->tm_wday;
 	const int setDay = iter->second.m_nDayOfWeek;
+	const int curDay = t->tm_wday;
 	if (curDay < setDay)
 		now += (setDay - curDay) * 86400 - curTM + setTM;
 	else if (curDay == setDay)
