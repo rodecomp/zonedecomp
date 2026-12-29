@@ -933,23 +933,24 @@ int SK_SC_MANHOLE::GetEFSTLifeTime(int in_SKLevel)
 	static STRUCT_SK_INTVALUE* EFSTLifeTimeTbl = (STRUCT_SK_INTVALUE*)cpSK_SC_MANHOLE->GetInfo(0x271a);
 	return (EFSTLifeTimeTbl)->value.GetValue(in_SKLevel - 1);
 }
+// OFFSET: 0x00670810
+// FUNCTION: fn_15552
 std::vector<int> SK_SC_AUTOSHADOWSPELL::GetImitationSKlist(CPC* in_pc) const
 {
 	std::vector<int> list;
-	// both copied skills (Plagiarism, Reproduce) with a level in the high word
-	PC_SKILL_INFO* info = in_pc->m_pcSkill.GetSkill(SKID_RG_PLAGIARISM, 0);
-	if (info != NULL)
+	const PC_SKILL_INFO* const plagiarism = in_pc->m_pcSkill.GetSkill(SKID_RG_PLAGIARISM, 0);
+	if (plagiarism != NULL)
 	{
-		int id = info->Data;
-		if (0 != (short)id && (int)((id & 0xffff0000) << 8) > 0 && IsAllowSkill(in_pc, (unsigned short)id))
-			list.push_back((short)id);
+		const int data = plagiarism->Data;
+		if (static_cast<short>(LOWORD(data)) != 0 && static_cast<int>((data & 0xffff0000) << 8) > 0 && IsAllowSkill(in_pc, LOWORD(data)))
+			list.push_back(static_cast<short>(LOWORD(data)));
 	}
-	info = in_pc->m_pcSkill.GetSkill(SKID_SC_REPRODUCE, 0);
-	if (info != NULL)
+	const PC_SKILL_INFO* const reproduce = in_pc->m_pcSkill.GetSkill(SKID_SC_REPRODUCE, 0);
+	if (reproduce != NULL)
 	{
-		int id = info->Data;
-		if (0 != (short)id && (int)((id & 0xffff0000) << 8) > 0 && IsAllowSkill(in_pc, (unsigned short)id))
-			list.push_back((short)id);
+		const int data = reproduce->Data;
+		if (static_cast<short>(LOWORD(data)) != 0 && static_cast<int>((data & 0xffff0000) << 8) > 0 && IsAllowSkill(in_pc, LOWORD(data)))
+			list.push_back(static_cast<short>(LOWORD(data)));
 	}
 	return list;
 }
