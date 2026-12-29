@@ -1,6 +1,6 @@
 #include "NAsyncDBWork.h"  // first: its stdafx.h includes winsock2.h before windows.h
 #include "NAsyncDBRequestCircularQueue.h"
-#include "../NSyncObject.h"
+#include "NSyncObject.h"
 #include "NAsyncWork.h"  // only its flag header in the base build
 #include <algorithm>
 

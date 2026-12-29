@@ -1,7 +1,7 @@
 // Objects that are made once and used again, by the name of their pool (ASB7). The class names are the target's (RTTI
 // at 0x86af58, 0x86ef08 and 0x86ef18); the members' names are ours. ASB7 only.
 #pragma once
-#include "../ZoneProcess/AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <windows.h>
 #include <algorithm>
@@ -30,6 +30,8 @@ class NRecycleObjectPoolInter
 public:
 	virtual NRecycleObject* Alloc() = 0;  // NULL: no memory
 	virtual bool Free(NRecycleObject* in_pObject) = 0;  // false: not made here
+	// OFFSET: 0x006E36D9
+	// FUNCTION: fn_18646
 	virtual ~NRecycleObjectPoolInter() {}
 };
 
@@ -213,6 +215,76 @@ public:
 		m_FreeList.push_back(in_pObject);
 		return true;
 	}
+	// OFFSET: 0x006E35F6
+	// FUNCTION: fn_18644
+	// OFFSET: 0x006E2292
+	// FUNCTION: fn_18610
+	// OFFSET: 0x006E29FC
+	// FUNCTION: fn_18623
+	// OFFSET: 0x006E3564
+	// FUNCTION: fn_18643
+	// OFFSET: 0x006E31F8
+	// FUNCTION: fn_18637
+	// OFFSET: 0x006E331C
+	// FUNCTION: fn_18639
+	// OFFSET: 0x006E28D8
+	// FUNCTION: fn_18621
+	// OFFSET: 0x006E2A8E
+	// FUNCTION: fn_18624
+	// OFFSET: 0x006E2B20
+	// FUNCTION: fn_18625
+	// OFFSET: 0x006E3440
+	// FUNCTION: fn_18641
+	// OFFSET: 0x006E34D2
+	// FUNCTION: fn_18642
+	// OFFSET: 0x006E30D4
+	// FUNCTION: fn_18635
+	// OFFSET: 0x006E3166
+	// FUNCTION: fn_18636
+	// OFFSET: 0x006E296A
+	// FUNCTION: fn_18622
+	// OFFSET: 0x006E2C44
+	// FUNCTION: fn_18627
+	// OFFSET: 0x006E328A
+	// FUNCTION: fn_18638
+	// OFFSET: 0x006E33AE
+	// FUNCTION: fn_18640
+	// OFFSET: 0x006E2BB2
+	// FUNCTION: fn_18626
+	// OFFSET: 0x006E2F1E
+	// FUNCTION: fn_18632
+	// OFFSET: 0x006E2CD6
+	// FUNCTION: fn_18628
+	// OFFSET: 0x006E3042
+	// FUNCTION: fn_18634
+	// OFFSET: 0x006E2E8C
+	// FUNCTION: fn_18631
+	// OFFSET: 0x006E2FB0
+	// FUNCTION: fn_18633
+	// OFFSET: 0x006E2DFA
+	// FUNCTION: fn_18630
+	// OFFSET: 0x006E23B6
+	// FUNCTION: fn_18612
+	// OFFSET: 0x006E2324
+	// FUNCTION: fn_18611
+	// OFFSET: 0x006E2722
+	// FUNCTION: fn_18618
+	// OFFSET: 0x006E25FE
+	// FUNCTION: fn_18616
+	// OFFSET: 0x006E2448
+	// FUNCTION: fn_18613
+	// OFFSET: 0x006E24DA
+	// FUNCTION: fn_18614
+	// OFFSET: 0x006E2690
+	// FUNCTION: fn_18617
+	// OFFSET: 0x006E2846
+	// FUNCTION: fn_18620
+	// OFFSET: 0x006E27B4
+	// FUNCTION: fn_18619
+	// OFFSET: 0x006E2D68
+	// FUNCTION: fn_18629
+	// OFFSET: 0x006E256C
+	// FUNCTION: fn_18615
 	virtual ~NRecycleObjectPool()  // 0x6e2292
 	{
 		for (std::list<NRecycleObject*>::iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
