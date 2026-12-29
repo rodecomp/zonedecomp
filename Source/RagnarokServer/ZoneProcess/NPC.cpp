@@ -3613,8 +3613,9 @@ struct PACKET_ZC_NPC_SHOWEFST_UPDATE_NPC  // 0x28a
 
 // OFFSET: 0x00542F29
 // FUNCTION: fn_06825
-void CNPC::ResetEffective(int index, int defaultValue)
+void CNPC::ResetEffective(int in_index, int defaultValue)
 {
+	int index = in_index;
 	std::map<int, EFFECTIVE_INFO>::iterator it = m_effectiveList.find(index);
 	if (it == m_effectiveList.end())
 		return;
