@@ -2,7 +2,7 @@
 #include "MercenaryCreateADBWork.h"
 #include "NCriticalErrorLog.h"
 #include "AegisChanges.h"
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 // OFFSET: 0x006DCCE6
 // FUNCTION: fn_18425
@@ -14,6 +14,8 @@ CMercenaryCreateADBWork::CMercenaryCreateADBWork(const unsigned long in_AID, con
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006DCD3D
+// FUNCTION: fn_18426
 CMercenaryCreateADBWork::~CMercenaryCreateADBWork()
 {
 }

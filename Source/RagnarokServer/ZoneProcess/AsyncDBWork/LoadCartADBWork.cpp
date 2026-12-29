@@ -13,6 +13,8 @@ CLoadCartADBWork::CLoadCartADBWork()
 {
 }
 
+// OFFSET: 0x006D7189
+// FUNCTION: fn_18317
 CLoadCartADBWork::~CLoadCartADBWork()
 {
 }

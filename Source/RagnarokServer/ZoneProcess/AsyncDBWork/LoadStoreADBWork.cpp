@@ -1,7 +1,7 @@
 // CLoadStoreADBWork: made by CPC's storage code (no source) through CObjectRecycleMgr. The items are stored
 // compressed behind a 2-byte type (3 and 4: zlib), an account without a row gets one inserted.
 #include "LoadStoreADBWork.h"
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 #include "NCriticalErrorLog.h"
 #include "ZLib.h"
 #include "AegisChanges.h"
@@ -15,6 +15,8 @@ CLoadStoreADBWork::CLoadStoreADBWork()
 	m_storeNumber = 1;
 }
 
+// OFFSET: 0x006D7790
+// FUNCTION: fn_18328
 CLoadStoreADBWork::~CLoadStoreADBWork()
 {
 }

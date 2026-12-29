@@ -23,6 +23,8 @@ CHomunDataSaveADBWork::CHomunDataSaveADBWork(const unsigned long in_AID, const u
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006D6E7F
+// FUNCTION: fn_18306
 CHomunDataSaveADBWork::~CHomunDataSaveADBWork()
 {
 }

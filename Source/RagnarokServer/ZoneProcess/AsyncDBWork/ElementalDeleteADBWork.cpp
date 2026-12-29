@@ -10,6 +10,8 @@ CElementalDeleteADBWork::CElementalDeleteADBWork(const unsigned long in_AID, con
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006D6C65
+// FUNCTION: fn_18299
 CElementalDeleteADBWork::~CElementalDeleteADBWork()
 {
 }

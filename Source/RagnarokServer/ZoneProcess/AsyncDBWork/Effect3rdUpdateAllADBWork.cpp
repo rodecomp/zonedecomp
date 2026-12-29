@@ -9,6 +9,8 @@ CEffect3rdUpdateAllADBWork::CEffect3rdUpdateAllADBWork(const unsigned long in_AI
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006D6813
+// FUNCTION: fn_18290
 CEffect3rdUpdateAllADBWork::~CEffect3rdUpdateAllADBWork()
 {
 }

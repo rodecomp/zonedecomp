@@ -11,6 +11,8 @@ CLoadCharNameADBWork::CLoadCharNameADBWork(const unsigned int in_AID, const unsi
 	SecureZeroMemory(m_CharacterName, sizeof(m_CharacterName));
 }
 
+// OFFSET: 0x006D75F6
+// FUNCTION: fn_18324
 CLoadCharNameADBWork::~CLoadCharNameADBWork()
 {
 }

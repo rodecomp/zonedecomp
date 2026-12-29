@@ -14,6 +14,8 @@ CChangeJobADBWork::CChangeJobADBWork(const unsigned long in_AID, const unsigned 
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006D5E9A
+// FUNCTION: fn_18270
 CChangeJobADBWork::~CChangeJobADBWork()
 {
 }

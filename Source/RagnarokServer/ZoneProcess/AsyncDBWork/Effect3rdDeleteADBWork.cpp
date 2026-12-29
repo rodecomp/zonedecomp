@@ -11,6 +11,8 @@ CEffect3rdDeleteADBWork::CEffect3rdDeleteADBWork(const unsigned long in_AID, con
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006D6671
+// FUNCTION: fn_18285
 CEffect3rdDeleteADBWork::~CEffect3rdDeleteADBWork()
 {
 }

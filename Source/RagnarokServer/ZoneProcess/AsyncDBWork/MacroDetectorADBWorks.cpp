@@ -1,11 +1,11 @@
 // The database works of the macro detector (ASB7, see the header).
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "MacroDetectorADBWorks.h"
 
-#include "../C2InterServerClient.h"
-#include "../MacroDetector/MacroDetectorPackets.h"
-#include "../../shared/NODBCSession.h"
+#include "C2InterServerClient.h"
+#include "MacroDetector/MacroDetectorPackets.h"
+#include "NODBCSession.h"
 #include <time.h>
 
 // OFFSET: 0x006CD17E
@@ -178,6 +178,8 @@ void CGetMacroDetectorADBWork::Answer()
 		CMacroDetectorMgr::GetObj()->SendPreview(m_AID, m_Captcha);
 }
 
+// OFFSET: 0x006C8976
+// FUNCTION: fn_17888
 CCheckMacroDetectorAnswerADBWork::~CCheckMacroDetectorAnswerADBWork()
 {
 }

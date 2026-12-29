@@ -13,6 +13,8 @@ CElementalCreateADBWork::CElementalCreateADBWork(const unsigned long in_AID, con
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006D6959
+// FUNCTION: fn_18294
 CElementalCreateADBWork::~CElementalCreateADBWork()
 {
 }

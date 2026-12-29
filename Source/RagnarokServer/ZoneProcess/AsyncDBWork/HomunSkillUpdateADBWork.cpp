@@ -10,6 +10,8 @@ CHomunSkillUpdateADBWork::CHomunSkillUpdateADBWork(const unsigned long in_AID, c
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006D6FB5
+// FUNCTION: fn_18312
 CHomunSkillUpdateADBWork::~CHomunSkillUpdateADBWork()
 {
 }
