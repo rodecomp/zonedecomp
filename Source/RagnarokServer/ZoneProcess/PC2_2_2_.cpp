@@ -1192,10 +1192,10 @@ void CPC::OnGroundSkill22_2(int SKID, int targetAID, int par)
 				if (target == NULL || target->GetType() != PC_TYPE)
 					continue;
 				const unsigned long AID = target->GetAccountID();
-				int targetX, targetY;
-				target->GetParameterValue(VAR_CURXPOS, targetX);
-				target->GetParameterValue(VAR_CURYPOS, targetY);
-				if (abs(xPos - targetX) > msg->data3 || abs(yPos - targetY) > msg->data3)
+				PosInfo targetPos;
+				target->GetParameterValue(VAR_CURXPOS, targetPos.x);
+				target->GetParameterValue(VAR_CURYPOS, targetPos.y);
+				if (abs(xPos - targetPos.x) > msg->data3 || abs(yPos - targetPos.y) > msg->data3)
 					continue;
 				if (target != this && !IsMyPartyMember(AID) && !IsMyGuildMember(target, 1))
 					continue;
@@ -1355,13 +1355,13 @@ void CPC::OnTouchedSkillObj22_2(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 	const int SKID = (int)data->data3;
 	const int level = (int)data->data2;
 	msg.skLevel = (short)level;
-	switch (SKID)
+	switch ((int)data->data3)
 	{
 	case SKID_AM_DEMONSTRATION:
 		{
 			msg.SKID = (unsigned short)SKID;
 			msg.targetAID = target->GetAccountID();
-			msg.m_SKLevel = (short)level;
+			msg.m_SKLevel = msg.skLevel;
 			msg.actionType = ACTION_SPLASH;
 			msg.m_HitCount = 1;
 			msg.srcAID = (unsigned long)data->data1;
@@ -1370,7 +1370,7 @@ void CPC::OnTouchedSkillObj22_2(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 			const int percent = (m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0) + level * 6) * 10;
 			if (static_cast<CActor*>(this)->SkillAttack(&msg, percent, 100, false) != 0 && type == PC_TYPE)
 			{
-				const int chance = g_skillTypeInfoMgr.SendMsg(NULL, (unsigned short)SKID, SM_GETINFO_SKILL, level, 2, 0, MSGpar::CVar());
+				const int chance = g_skillTypeInfoMgr.SendMsg(NULL, SKID, SM_GETINFO_SKILL, level, 2, 0, MSGpar::CVar());
 				if (chance > GetServerRandom(0, 20000) % 100)
 					CCharacterMgr::GetObj()->SendMsg(NULL, target, CM_DAMAGE_WEAPON, 0, 0, 0, MSGpar::CVar());
 			}
@@ -1418,7 +1418,7 @@ void CPC::OnTouchedSkillObj22_2(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 				}
 				for (int i = 0; i < g_ResetIndexTableCount; ++i)
 				{
-					const unsigned short id = g_ResetIndexTable[i];
+					const int id = g_ResetIndexTable[i];
 					if ((id >= 0x36 && id <= 0x39) || (id >= 0x32 && id <= 0x35) || id == 0x6b)
 						continue;
 					target->ResetEffective(id, 0);
@@ -2244,7 +2244,7 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 	{
 	case SKID_AM_PHARMACY:
 		if (!ConsumeItem(0x1bde, 1, NULL, 0))  // Medicine Bowl
-			goto fail;
+			{ result = 0; break; }
 		UpdateParameterValue(VAR_SP, -msgSP);
 		OnNotifyMakablePotionItemList();
 		break;
@@ -2274,7 +2274,7 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 	}
 	case SKID_AM_CULTIVATION:
 		UpdateParameterValue(VAR_SP, -msgSP);
-		goto fail;
+		{ result = 0; break; }
 	case SKID_BD_ENCORE:
 		m_pcSkill.m_isEncoreSkill = 1;
 		ReduceSPByUseSkill(msgSP);
@@ -2289,7 +2289,7 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 			return;
 		}
 		if (ConsumeItem(0x2a6, 1, NULL, 0) != 1 && ConsumeItem(0x5815, 1, NULL, 0) != 1)  // either Poison Bottle
-			goto fail;
+			{ result = 0; break; }
 		UpdateParameterValue(VAR_SP, -msgSP);
 		const unsigned short research = m_pcSkill.GetSkillLevel(SKID_GC_RESEARCHNEWPOISON, 0);
 		int time = (int)msg->data2 + (short)research * 3000;
@@ -2313,31 +2313,31 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 	case SKID_AM_TWILIGHT1:
 		UpdateParameterValue(VAR_SP, -msgSP);
 		if (GetEffective(EFST_SOULLINK, 0) != 0x12)  // the alchemist spirit
-			goto fail;
+			{ result = 0; break; }
 		if (GetItemCount(0x1be8) < 1 || GetItemCount(0x1fd) < 200 || GetItemCount(0x445) < 200)
-			goto fail;
+			{ result = 0; break; }
 		if (!ConsumeItem(0x1bde, 200, NULL, 0))
-			goto fail;
+			{ result = 0; break; }
 		if (m_pcSkill.AM_IsMakableItemBySkill(0x1f8) && m_pcSkill.AM_IsMakableItemByItem(0x1f8))
 			m_pcSkill.AM_ManufactureItem(0x1f8, 0, 200, NULL);
-		goto fail;
+		{ result = 0; break; }
 	case SKID_AM_TWILIGHT2:
 		UpdateParameterValue(VAR_SP, -msgSP);
 		if (GetEffective(EFST_SOULLINK, 0) != 0x12)
-			goto fail;
+			{ result = 0; break; }
 		if (GetItemCount(0x1bdd) < 1 || GetItemCount(0x1f8) < 200 || GetItemCount(0x444) < 200 || GetItemCount(0x425) < 200)
-			goto fail;
+			{ result = 0; break; }
 		if (!ConsumeItem(0x1bde, 200, NULL, 0))
-			goto fail;
+			{ result = 0; break; }
 		if (m_pcSkill.AM_IsMakableItemBySkill(0x223) && m_pcSkill.AM_IsMakableItemByItem(0x223))
 			m_pcSkill.AM_ManufactureItem(0x223, 0, 200, NULL);
-		goto fail;
+		{ result = 0; break; }
 	case SKID_AM_TWILIGHT3:
 		UpdateParameterValue(VAR_SP, -msgSP);
 		if (GetEffective(EFST_SOULLINK, 0) != 0x12)
-			goto fail;
+			{ result = 0; break; }
 		if (GetItemCount(0x1bd7) < 1 || GetItemCount(0x1bd8) < 1 || GetItemCount(0x1bd9) < 1 || GetItemCount(0x2c9) < 200)
-			goto fail;
+			{ result = 0; break; }
 		if (GetItemCount(0x1b79) >= 500 && GetItemCount(0x389) >= 500 && GetItemCount(0x444) >= 100)
 		{
 			if (ConsumeItem(0x1bde, 100, NULL, 0))
@@ -2352,21 +2352,21 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 			}
 		}
 		if (GetItemCount(0x3a1) < 50 || !ConsumeItem(0x1bde, 50, NULL, 0))
-			goto fail;
+			{ result = 0; break; }
 		if (m_pcSkill.AM_IsMakableItemBySkill(0x1be0) && m_pcSkill.AM_IsMakableItemByItem(0x1be0))
 			m_pcSkill.AM_ManufactureItem(0x1be0, 0, 50, NULL);
-		goto fail;
+		{ result = 0; break; }
 	case SKID_AM_TWILIGHT4:
 		UpdateParameterValue(VAR_SP, -msgSP);
 		if (GetEffective(EFST_SOULLINK, 0) != 0x12)
-			goto fail;
+			{ result = 0; break; }
 		if (GetItemCount(0x1bda) < 1 || GetItemCount(0x408) < 400 || GetItemCount(0x2c9) < 200)
-			goto fail;
+			{ result = 0; break; }
 		if (!ConsumeItem(0x1bde, 200, NULL, 0))
-			goto fail;
+			{ result = 0; break; }
 		if (m_pcSkill.AM_IsMakableItemBySkill(0x1be1) && m_pcSkill.AM_IsMakableItemByItem(0x1be1))
 			m_pcSkill.AM_ManufactureItem(0x1be1, 0, 200, NULL);
-		goto fail;
+		{ result = 0; break; }
 	case SKID_ASC_METEORASSAULT:
 	{
 		UpdateParameterValue(VAR_SP, -msgSP);
@@ -2389,16 +2389,16 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 	{
 		CPC* partner = (CPC*)g_characterMgr.FindCharacter(m_pcSkill.m_partnerAID, 0);
 		if (partner == NULL)
-			goto fail;
+			{ result = 0; break; }
 		CITP* weapon = partner->GetITPEquipedWeapon();
 		if (weapon == NULL)
-			goto fail;
+			{ result = 0; break; }
 		const unsigned short weaponType = weapon->GetClass();
 		const int job = CPC::GetCategorySecondJob(partner->m_characterInfo.job);
 		if (!((job == JT_BARD || job == JT_DANCER) && (weaponType == 13 || weaponType == 14)))
 		{
 			partner->SkillUseAck(SKID_CG_MOONLIT, 0, false, USESKILL_FAIL_THIS_WEAPON);
-			goto fail;
+			{ result = 0; break; }
 		}
 		g_characterMgr.SendMsg(NULL, partner, CM_SETEFFECTIVE, EFST_BDPLAYING, (int)msg->data1, (int)msg->data3 , MSGpar::CVar());
 		partner->SetEffective(EFST_MOON, (int)msg->data1, (int)msg->data5 * 4, 0, 0, 0);
@@ -2446,7 +2446,7 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 #pragma pack(pop)
 		packet.PacketType = HEADER_ZC_ACK_REQMAKINGITEM;
 		packet.ITID = 0x2a6;
-		const int byLUK = (int)(msg->data1 * GetLukValue() / 100);
+		const int byLUK = (int)(GetLukValue() * msg->data1 / 100);
 		const int byDEX = (int)(GetDexValue() * msg->data1 / 50);
 		int chance = byLUK + byDEX;
 		chance += (int)msg->data1;
@@ -2473,22 +2473,23 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 		SetEffective(EFST_PRESERVE, (int)msg->data1, 1, 0, 0, 1);
 		break;
 	case SKID_AM_CREATECREATURE:
-		goto fail;
+		{ result = 0; break; }
 	case SKID_AM_CALLHOMUN:
 		result = AM_CALLHOMUN(msgSP, msgLevel);
 		break;
 	case SKID_AM_REST:
 		if (!m_pcBattle.RestHomun(0))
-			goto fail;
+			{ result = 0; break; }
 		UpdateParameterValue(VAR_SP, -msgSP);
 		break;
 	case SKID_AM_RESURRECTHOMUN:
 	{
 		CNpcHomun* homun = m_pcBattle.CallHomun(2);
 		if (homun == NULL)
-			goto fail;
+			{ result = 0; break; }
 		UpdateParameterValue(VAR_SP, -msgSP);
-		homun->UpdateParameterValue(VAR_HP, (int)(msg->data1 * homun->GetMaxHP() / 100));
+		const int HP = (int)(homun->GetMaxHP() * msg->data1 / 100);
+		homun->UpdateParameterValue(VAR_HP, HP);
 		break;
 	}
 	case SKID_BA_FROSTJOKER:
@@ -2578,23 +2579,23 @@ void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 		break;
 	case SKID_WS_OVERTHRUSTMAX:
 		if (m_characterInfo.money < msg->data3)
-			goto fail;
+			{ result = 0; break; }
 		UpdateParameterValue(VAR_MONEY, -msg->data3);
 		SetEffective(EFST_OVERTHRUSTMAX, (int)msg->data2, (int)msg->data1, 0, 0, 1);  // EFST_OVERTHRUSTMAX
 		UpdateParameterValue(VAR_SP, -msgSP);
 		break;
 	default:
 		if (GetCharSkill()->OperSkillToChar(this, this, SKID, msg) != -1)
-			goto fail;
+			{ result = 0; break; }
 		break;
 	}
-	if (result == 0)
-		goto fail;
-	NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, true);
-	BeginSkillPostDelay((unsigned short)SKID, msgLevel);
-	m_pcBattle.CheckSkillSpecialOption(SKID, this, 0, 0);
-	return;
-fail:
+	if (result != 0)
+	{
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, true);
+		BeginSkillPostDelay((unsigned short)SKID, msgLevel);
+		m_pcBattle.CheckSkillSpecialOption(SKID, this, 0, 0);
+		return;
+	}
 	SkillUseAck(SKID, 0, false, USESKILL_FAIL);
 }
 
