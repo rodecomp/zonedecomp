@@ -5766,6 +5766,8 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	m_pcBattle.CheckSkillSpecialOption(in_SKID, this, (short)msgX, (short)msgY);
 }
 
+// OFFSET: 0x00481608
+// FUNCTION: fn_03801
 void CPC::ChangeJob(int in_Job)
 {
 	if (m_characterInfo.sppoint != 0)
@@ -17073,6 +17075,8 @@ CPC::CPC()
 	m_Open_SeSimpleCashShop = false;
 }
 
+// OFFSET: 0x0047DD36
+// FUNCTION: fn_03737
 CPC::~CPC()
 {
 }
