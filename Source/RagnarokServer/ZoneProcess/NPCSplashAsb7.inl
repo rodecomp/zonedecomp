@@ -30,19 +30,17 @@ int CNPC::SplashAttack2(int in_Damage, const PosInfo in_Dest, int in_IsPush, con
 {
 	if (m_mapRes == NULL)
 		return 0;
-	const int xPos = m_pathInfo.m_moveInfo.xPos;
-	const int yPos = m_pathInfo.m_moveInfo.yPos;
-	PosInfo src;
-	src.x = xPos;
-	src.y = yPos;
 	PosInfo pushed = { 0 };
+	PosInfo src;
+	src.x = m_pathInfo.m_moveInfo.xPos;
+	src.y = m_pathInfo.m_moveInfo.yPos;
 	PosInfo pos;
 	NEIGHBORHOOD_SECTION sections;
 	sections.section[0] = NULL;
 	sections.section[1] = NULL;
 	sections.section[2] = NULL;
 	sections.section[3] = NULL;
-	m_mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, 9, &sections);
+	m_mapRes->m_sectionMgr.GetNeighborhoodSections(src.x, src.y, 9, &sections);
 	const int SKID = in_cpSkillInfo->data1;
 	const int level = in_cpSkillInfo->data2;
 	std::vector<CSplashCellPosInfo> cells = GetCharSkill()->GetSplashCells(SKID, src, in_Dest, in_Dist, in_Range);
@@ -93,8 +91,8 @@ int CNPC::SplashAttack2(int in_Damage, const PosInfo in_Dest, int in_IsPush, con
 		msg.targetAID = target->GetAccountID();
 		msg.SKID = SKID;
 		msg.m_SKLevel = -1;
-		msg.skLevel = level;
 		msg.actionType = ACTION_SPLASH;
+		msg.skLevel = level;
 		msg.m_HitCount = in_HitCount;
 		if (in_IsPush == 1)
 		{
@@ -156,7 +154,8 @@ short CNPC::SplashAttack(__int64 in_Damage, short in_X, short in_Y, int in_IsPus
 	sections.section[1] = NULL;
 	sections.section[2] = NULL;
 	sections.section[3] = NULL;
-	m_mapRes->m_sectionMgr.GetNeighborhoodSections(in_X, in_Y, in_Range, &sections);
+	CMapRes* mapRes = m_mapRes;
+	mapRes->m_sectionMgr.GetNeighborhoodSections(in_X, in_Y, in_Range, &sections);
 	const int fromCreator = (GetMyCreatorPCAID() == in_ExceptAID);
 	int pushDist = 2;
 	int hitPercent = 100;
@@ -164,6 +163,7 @@ short CNPC::SplashAttack(__int64 in_Damage, short in_X, short in_Y, int in_IsPus
 	const int level = cpSkillInfo->data2;
 	PosInfo pos;
 	std::vector<CCharacter*> targets;
+	const CCharacter* self = this;
 	for (int i = 0; i < 4; ++i)
 	{
 		std::vector<CCharacter*>* characters = sections.section[i];
@@ -176,7 +176,7 @@ short CNPC::SplashAttack(__int64 in_Damage, short in_X, short in_Y, int in_IsPus
 				continue;
 			target->GetParameterValue(VAR_CURXPOS, pos.x);
 			target->GetParameterValue(VAR_CURYPOS, pos.y);
-			if (target == this || target->GetAccountID() == in_ExceptAID)
+			if (target == self || target->GetAccountID() == in_ExceptAID)
 				continue;
 			if (abs(in_X - pos.x) <= in_Range && abs(in_Y - pos.y) <= in_Range)
 				targets.push_back(target);
@@ -213,6 +213,9 @@ short CNPC::SplashAttack(__int64 in_Damage, short in_X, short in_Y, int in_IsPus
 				}
 				break;
 			}
+			msg.par1 = in_Damage;
+			msg.msgtype = 1;
+			break;
 		case SKID_HVAN_EXPLOSION:
 			msg.par1 = in_Damage;
 			msg.msgtype = 1;

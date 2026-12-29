@@ -1544,8 +1544,8 @@ CActor::SKILL_RETURN CNpcElemental::EL_ROCK_CRUSHER(CCharacter* in_Target, const
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 		int percent = cpSK_EL_ROCK_CRUSHER_ATK->GetATKPercent(in_Data.skLevel);
 		SkillAttack(&msg, percent, 0x64, false);
-		int level = 0;
 		int jobLevel = 0;
+		int level = 0;
 		owner->GetParameterValue(VAR_CLEVEL, level);
 		owner->GetParameterValue(VAR_JOBLEVEL, jobLevel);
 		int vit = 0;

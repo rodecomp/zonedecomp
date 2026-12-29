@@ -190,6 +190,7 @@ void CITPMgr::Init()
 	{
 		MessageBoxA(NULL, FuncResultText(result), "CITPMgr::Init, Fail NotDisappearAfterUsingItemList.lua", MB_OK);
 		ExitProcess(0);
+		return;
 	}
 }
 
