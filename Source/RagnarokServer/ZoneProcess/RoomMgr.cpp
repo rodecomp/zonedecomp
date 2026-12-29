@@ -113,27 +113,32 @@ unsigned char CRoomMgr::EnterRoom(unsigned long roomID, const char* name, unsign
 	if (!room->IsAcceptablePC(name))
 	{
 		result = 2;
-		goto refuse;
 	}
-	switch (room->GetType())
+	else
 	{
-	case 0:
-		if (room->IsCorrectPasswd(passwd) == 0)
+		int acceptable = 1;
+		switch (room->GetType())
 		{
-			result = 1;
-			goto refuse;
-		}
-		break;
-	case 2:
-		result = (unsigned char)room->GetAcceptableType(AID);
-		if (result == 3)
+		case 0:
+			acceptable = room->IsCorrectPasswd(passwd);
+			if (!acceptable)
+				result = 1;
 			break;
-		goto refuse;
+		case 2:
+			result = (unsigned char)room->GetAcceptableType(AID);
+			acceptable = result == 3;
+			break;
+		}
+		if (acceptable)
+		{
+			if (room->InsertMember(name, AID, 1))
+				result = 3;
+			else
+				result = 0;
+		}
 	}
-	if (!room->InsertMember(name, AID, 1))
+	if (result != 3)
 	{
-		result = 0;
-refuse:
 		RoomRefusePacket outpacket;
 		outpacket.header = 0xda;
 		outpacket.result = result;
