@@ -494,7 +494,7 @@ void CPC::OnBabyIndependence(const bool in_isGift)
 	const FAMILY_INFO family = m_familyInfo;
 	const char* const noName = "MsgStr(3010)";
 	char body[0x3e9];
-	sprintf_s(body, sizeof(body), "<MSG>2959,%s,%s,%s</MSG>",
+	_snprintf(body, sizeof(body), "<MSG>2959,%s,%s,%s</MSG>",
 		!strcmp(family.fatherName, "") ? noName : family.fatherName,
 		!strcmp(family.motherName, "") ? noName : family.motherName,
 		!strcmp(family.babyName, "") ? noName : family.babyName);
