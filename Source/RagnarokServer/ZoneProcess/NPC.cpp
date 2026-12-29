@@ -2613,8 +2613,9 @@ void CNPC::OnChangeDefense(int in_defense, int in_flag)
 	{
 		if (index == 3)
 		{
-			int mul = g_empelium_hp;
-			hp = (in_defense / 5 * 50 + s_agitGuardBase[3].hp) * mul;
+			hp = in_defense / 5 * 50 + s_agitGuardBase[3].hp;
+			m_characterInfo.maxhp = hp;
+			hp = hp * g_empelium_hp;
 			m_characterInfo.maxhp = hp;
 		}
 		m_characterInfo.hp = hp;
