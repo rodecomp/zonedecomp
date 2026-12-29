@@ -61,7 +61,7 @@ __int64 CPCIndexMap::FindByName(const std::string in_Name) const
 // FUNCTION: fn_19275
 bool CPCIndexMap::Add(CPC* in_pPC)
 {
-	if (m_ByName.find(in_pPC->GetNamePtr()) != m_ByName.end())
+	if (m_ByName.end() != m_ByName.find(std::string(in_pPC->GetNamePtr())))
 		return false;
 
 	const __int64 key = in_pPC->GetLoginKey();
