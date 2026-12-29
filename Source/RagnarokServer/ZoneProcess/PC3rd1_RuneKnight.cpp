@@ -161,7 +161,8 @@ CActor::SKILL_RETURN CPC::RK_DRAGONBREATH(MSG_TYPE_SKILLDATA* in_pData)
 	int percent = cpRK_DRAGONTRAINING->GetATKPercent(m_pcSkill.GetSkillLevel(SKID_RK_DRAGONTRAINING, 0));
 	const int curHP = (int)m_HPAmount;
 	int dmg = (int)((GetMaxSP() / 4 + curHP / 50) * (m_characterInfo.clevel * in_pData->skLevel / 150.0) * percent / 100.0);
-	int range = ((STRUCT_SK_INTVALUE*)cpRK_DRAGONBREATH->GetInfo(0x2719))->value.GetValue(in_pData->skLevel - 1);
+	const STRUCT_SK_INTVALUE* const info = (STRUCT_SK_INTVALUE*)cpRK_DRAGONBREATH->GetInfo(0x2719);
+	int range = info->value.GetValue(in_pData->skLevel - 1);
 	NotifyGroundSkillUsing((unsigned short)in_pData->SKID, (short)in_pData->skLevel, (short)in_pData->xPos, (short)in_pData->yPos, timeGetTime());
 	DragonBreathOperation operation(this);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), in_pData->xPos, in_pData->yPos, range), operation);
@@ -175,8 +176,9 @@ CActor::SKILL_RETURN CPC::RK_DRAGONBREATH(MSG_TYPE_SKILLDATA* in_pData)
 			CCharacterMgr::GetObj()->GetSkillList(in_pData->xPos + x, in_pData->yPos + y, skills, NULL, m_mapRes);
 			for (std::vector<CSkill*>::const_iterator it = skills.begin(); it != skills.end(); ++it)
 			{
-				if ((*it)->GetSKID() == SKID_SU_CN_POWDERING)
-					CCharacterMgr::GetObj()->SendMsg(NULL, *it, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
+				CSkill* skill = *it;
+				if (SKID_SU_CN_POWDERING == skill->GetSKID())
+					CCharacterMgr::GetObj()->SendMsg(NULL, skill, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
 			}
 		}
 	}
