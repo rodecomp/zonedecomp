@@ -85,15 +85,18 @@ bool CPCFriendClass::IsWarpNPCAround(int in_xPos, int in_yPos, int in_Range, CMa
 	for (std::vector<CNPC*>::const_iterator it = warps.begin(); it != warps.end(); ++it)
 	{
 		CNPC* npc = *it;
-		int x;
-		int y;
-		int xSize;
-		int ySize;
-		npc->GetParameterValue(VAR_CURXPOS, x);
-		npc->GetParameterValue(VAR_CURYPOS, y);
-		npc->GetParameterValue(VAR_NPCXSIZE, xSize);
-		npc->GetParameterValue(VAR_NPCYSIZE, ySize);
-		if (abs(x - in_xPos) <= in_Range + xSize && abs(y - in_yPos) <= in_Range + ySize)
+		struct
+		{
+			int x;
+			int y;
+			int xSize;
+			int ySize;
+		} info;
+		npc->GetParameterValue(VAR_CURXPOS, info.x);
+		npc->GetParameterValue(VAR_CURYPOS, info.y);
+		npc->GetParameterValue(VAR_NPCXSIZE, info.xSize);
+		npc->GetParameterValue(VAR_NPCYSIZE, info.ySize);
+		if (abs(info.x - in_xPos) <= in_Range + info.xSize && abs(info.y - in_yPos) <= in_Range + info.ySize)
 			return true;
 	}
 	return false;
