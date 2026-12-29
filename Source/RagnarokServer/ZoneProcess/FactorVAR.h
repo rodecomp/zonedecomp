@@ -195,7 +195,9 @@ public:
 		// FOLDED: fn_16183
 		virtual void Init() { m_Tbl.clear(); m_RefCnt = 0; }
 		BOOLvar() : m_RefCnt(0) {}
-		~BOOLvar() {}
+		// OFFSET: 0x00684E0F
+		// FUNCTION: fn_16138
+		~BOOLvar() { m_Tbl.clear(); }
 private:
 		std::map<int, int> m_Tbl;
 		int m_RefCnt;
