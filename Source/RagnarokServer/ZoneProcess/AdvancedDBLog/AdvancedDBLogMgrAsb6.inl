@@ -304,26 +304,6 @@ unsigned int CAdvancedDBLogThread::ThreadFunction()
 
 // --- the manager ---
 
-namespace
-{
-// tells a thread to connect, a second after it was scheduled
-class lcLogDBConnect : public N3SchedulerTask<CAdvancedDBLogMgr>
-{
-private:
-	const unsigned int m_ThreadID;
-
-public:
-	lcLogDBConnect(const unsigned int in_ThreadID, const unsigned long in_Delay)  // 0x401fdb
-		: N3SchedulerTask<CAdvancedDBLogMgr>(InstanceCZsvrSchedulerIdentity()->Get(), timeGetTime() + in_Delay),
-		  m_ThreadID(in_ThreadID) {}
-	virtual bool operator()(CAdvancedDBLogMgr* in_cpOwner)
-	{
-		N3MessageMgr::GetObj()->Post(m_ThreadID, N3MSGID(N3Object::LogDBThread, CAdvancedDBLogThread::MSG_CONNECT), 0, 0);
-		return true;
-	}
-};
-}
-
 // OFFSET: 0x00401EE0
 // FUNCTION: fn_00100
 CAdvancedDBLogMgr::CAdvancedDBLogMgr(const unsigned int in_ThreadCount, const std::string& in_ConnectStr)
@@ -387,6 +367,8 @@ bool CAdvancedDBLogMgr::CreateInstance(const std::string in_ConnectStr, const un
 	return true;
 }
 
+// OFFSET: 0x00402E98
+// FUNCTION: fn_00149
 void CAdvancedDBLogMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

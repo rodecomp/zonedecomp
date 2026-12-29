@@ -6,7 +6,7 @@
 #include "MapRes.h"
 #include "NpcHomun.h"
 #include "NPCMercenaryV2.h"
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 #include "ODBCV2Handler.h"
 namespace
 {
@@ -33,19 +33,25 @@ CItemLogDB::~CItemLogDB()
 {
 }
 
+// OFFSET: 0x0040BAC6
+// FUNCTION: fn_00473
 CLevelUPJobChangeLogDB::~CLevelUPJobChangeLogDB()
 {
 }
 
-CMakingLogDB::~CMakingLogDB()
+// INLINED
+inline CMakingLogDB::~CMakingLogDB()
 {
 }
 
+// OFFSET: 0x0040D15F
+// FUNCTION: fn_00507
 CPlayTimeLogDB::~CPlayTimeLogDB()
 {
 }
 
-CRefiningLogDB::~CRefiningLogDB()
+// INLINED
+inline CRefiningLogDB::~CRefiningLogDB()
 {
 }
 
@@ -260,8 +266,15 @@ int CCompositionLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 
 // --- homunculi ---
 
-static const char* s_homunDescribe[] = { "CREATED", "DELETED", "DISAPPEARED", "MUTATION", "SELF_FEEDING_ON",
+// GLOBAL: gl_03482
+static const char* const s_homunLogDescribe[] = { "CREATED", "DELETED", "DISAPPEARED", "MUTATION", "SELF_FEEDING_ON",
 	"SELF_FEEDING_OFF" };  // 0x80fd78
+// GLOBAL: gl_03481
+static int s_homunLogDescribeCount = 6;
+// GLOBAL: gl_00657
+static const char* const s_homunDescribe[] = { "CREATED", "DELETED", "DISAPPEARED", "MUTATION", "SELFFEEDING_ON",
+	"SELFFEEDING_OFF" };
+// GLOBAL: gl_00656
 static int s_homunDescribeCount = 6;
 
 // OFFSET: 0x0040A2C6
@@ -271,8 +284,8 @@ void CHomunLogDB::SetHomunLog(CNpcHomun* in_homun, HOMUN_DBINFO* in_info, short 
 	memset(m_Record.m_AccountName, 0, 24);
 	memset(m_Record.m_MapName, 0, 16);
 	m_Key = static_cast<int>(time(NULL));
-	if (in_Type >= 0 && in_Type < s_homunDescribeCount)
-		strcpy(m_Record.m_Describe, s_homunDescribe[in_Type]);
+	if (in_Type >= 0 && in_Type < s_homunLogDescribeCount)
+		strcpy(m_Record.m_Describe, s_homunLogDescribe[in_Type]);
 	CPC* owner = in_homun->GetOwner();
 	if (owner != NULL)
 	{
@@ -661,46 +674,6 @@ inline int CheckItemLog(int in_Type, IVItItem* in_item, int in_par1)
 			return CHECK_ITEM;
 	}
 	return CHECK_NONE;
-}
-}
-
-namespace
-{
-enum { LOGKIND_NONE = 0, LOGKIND_ITEM = 1, LOGKIND_MONEY = 2 };
-
-class CItemLogKind  // name ours; an object without members in the target too
-{
-public:
-	int operator()(const int in_ITID, const int in_Zeny, const int in_Type) const;
-};
-
-// 0x40a9df: is the item, or without one the money, worth a record
-int CItemLogKind::operator()(const int in_ITID, const int in_Zeny, const int in_Type) const
-{
-	if (in_Type == ITEMLOG_MAIL_SEND)
-	{
-		if (in_ITID > 0)
-			return LOGKIND_ITEM;
-		return LOGKIND_MONEY;
-	}
-	if (in_ITID == 0)
-	{
-		if (in_Zeny >= CGVar::GetObj()->GetMIN_ZENY_ITEMLOG_EXECEXCHANGEITEM() || in_Type == 0x44
-			|| in_Type == ITEMLOG_MAIL_RECEIVE || in_Type == 0x4c || in_Type == ITEMLOG_STORE_TAX)
-			return LOGKIND_MONEY;
-		return LOGKIND_NONE;
-	}
-	if (in_ITID > 0)
-	{
-	g_itpMgr.GetITP(in_ITID);  // the answer isn't looked at
-	if (g_importantItem.IsImportantItem(in_ITID) || in_Type == ITEMLOG_PURCHASEITEMFROMMCSTORE
-		|| in_Type == ITEMLOG_TRADE_ITEM_BUYING_STORE || in_Type == ITEMLOG_ASSISTANT_VENDING
-		|| in_Type == ITEMLOG_ASSISTANT_BUYING || in_Type == ITEMLOG_STORE_TAX || in_Type == ITEMLOG_MAIL_RECEIVE
-		|| in_Type == 0x3a || in_Type == 0x3b || in_Type == 0x3f || in_Type == 0x40
-		|| in_Zeny >= CGVar::GetObj()->GetMIN_ZENY_ITEMLOG_EXECEXCHANGEITEM() || in_Type == 0x4e || in_Type == 0x53)
-		return LOGKIND_ITEM;
-	}
-	return LOGKIND_NONE;
 }
 }
 
@@ -1294,6 +1267,8 @@ CPlayTimeMapLogMgr::CPlayTimeMapLogMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x0040D9A9
+// FUNCTION: fn_00527
 CPlayTimeMapLogMgr::~CPlayTimeMapLogMgr()
 {
 }
@@ -1763,6 +1738,8 @@ __forceinline void BindString(N3ODBCHandler& in_Handler, int in_Num, char* in_pV
 
 // --- mails (RODEX) ---
 
+// OFFSET: 0x0040FF22
+// FUNCTION: fn_00596
 CRoDexLogDB::~CRoDexLogDB()
 {
 }
@@ -1931,7 +1908,7 @@ int CPackageItemTestLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLINTEGER cbLong = 0;
 	SQLINTEGER cbString = SQL_NTS;
 	int serverID = g_serverInfo.GetLocalServerID();
-	char IP[24];
+	char IP[20];
 	strcpy(IP, inet_ntoa(*reinterpret_cast<in_addr*>(&m_IP)));
 	char* const packageName = g_itpMgr.GetItemName(m_PackageITID);
 	char* const itemName = g_itpMgr.GetItemName(m_ITID);
@@ -1963,6 +1940,8 @@ int CPackageItemTestLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	return RESULT_OK;
 }
 
+// OFFSET: 0x0040BE11
+// FUNCTION: fn_00479
 CMacroDetectorLogDB::~CMacroDetectorLogDB()
 {
 }
@@ -2042,6 +2021,8 @@ int CMacroDetectorLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 // These two write on a session of the pool "log", and a record that fails is given up; the others keep to the thread's
 // connection and wait for it.
 
+// OFFSET: 0x0040F15F
+// FUNCTION: fn_00571
 CTWSSCashDBLog::~CTWSSCashDBLog()
 {
 }
@@ -2118,10 +2099,12 @@ void CTWSSCashDBLog::SetPC(CPC* in_pPC)
 // FUNCTION: fn_00578
 void CTWSSCashDBLog::SetShop(CCharacter* in_pShopNPC)
 {
+	const char* shopName;
 	if (in_pShopNPC != NULL)
-		_snprintf_s(m_ShopName, sizeof(m_ShopName), _TRUNCATE, "%s", static_cast<CNPC*>(in_pShopNPC)->m_characterInfo.accountName);
+		shopName = static_cast<CNPC*>(in_pShopNPC)->m_characterInfo.accountName;
 	else
-		_snprintf_s(m_ShopName, sizeof(m_ShopName), _TRUNCATE, "%s", "simple cash shop");
+		shopName = "simple cash shop";
+	_snprintf_s(m_ShopName, sizeof(m_ShopName), _TRUNCATE, "%s", shopName);
 }
 
 // OFFSET: 0x0040F269
@@ -2195,6 +2178,8 @@ int CNprotectGameguardCSAuthDBLog::Operate(N3ODBCCtrl&)
 	return RESULT_OK;
 }
 
+// OFFSET: 0x0040F707
+// FUNCTION: fn_00580
 CTWSSCashShopDBLog::~CTWSSCashShopDBLog()
 {
 }
@@ -2294,6 +2279,8 @@ int CTWSSCashShopDBLog::Operate(N3ODBCCtrl&)
 
 // --- the bank ---
 
+// OFFSET: 0x004090E1
+// FUNCTION: fn_00420
 CBankingLogDB::~CBankingLogDB()
 {
 }
