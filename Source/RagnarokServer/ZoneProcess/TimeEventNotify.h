@@ -10,16 +10,14 @@
 #include "stdafx.h"
 #include <map>
 #include <tuple>
-#include "../shared/N3Inter.h"
-#include "../shared/N3MessageQueue.h"
-#include "../shared/N3Object.h"
-#include "../shared/N3Thread.h"
+#include "N3Inter.h"
+#include "NSystemAsb6.h"
 
 namespace TIME_EVENT_NOTIFY
 {
-	typedef N3Object EVENTOBJECT;
-	typedef N3Thread EVENTTHREAD;
-	typedef N3MessageQueue EVENTMESSAGEQUEUE;
+	typedef NSYSTEM::NObject EVENTOBJECT;
+	typedef NSYSTEM::NThread EVENTTHREAD;
+	typedef NSYSTEM::NMessageQueue EVENTMESSAGEQUEUE;
 
 	enum enumEvent
 	{
