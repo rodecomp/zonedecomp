@@ -90,6 +90,8 @@ void CPC::ClearSearchStoreInfo()
 	STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteSearchData(GetAccountID());
 }
 
+// OFFSET: 0x004A33CD
+// FUNCTION: fn_04438
 CPC::SKILL_RETURN CPC::ALL_RAY_OF_PROTECTION(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	this->SetEffective(EFST_RAY_OF_PROTECTION, 60000, 1, 0, 0, 0);
