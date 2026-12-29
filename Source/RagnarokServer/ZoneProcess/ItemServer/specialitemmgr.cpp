@@ -130,16 +130,6 @@ bool CSpecialItemMgr::RunEvent(int charId, int itemID, int beginPos, unsigned in
 }
 
 int w_cardSlot = 0;  // 0x97f9d0, read by the script values of items (0x6b8f12, 0x6ba67e)
-// FOLDED: fn_00181
-CSendSpecialItemInfoMsg::CSendSpecialItemInfoMsg()
-{
-}
-
-// FOLDED: fn_00591
-CSendSpecialItemInfoMsg::~CSendSpecialItemInfoMsg()
-{
-}
-
 // OFFSET: 0x007254A8
 // FUNCTION: fn_20316
 void CSpecialItemMgr::SendMsg(unsigned long in_ITID, unsigned long in_Msg, unsigned long in_AID, short in_Par, int in_Slot)

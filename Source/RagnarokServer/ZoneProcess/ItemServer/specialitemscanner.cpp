@@ -4,9 +4,9 @@
 #include "stdafx.h"
 #include <stdio.h>
 #include "specialitemscanner.h"
-#include "../CheckUseItemList.h"
-#include "../ITPMgr.h"
-#include "../ITP.h"
+#include "CheckUseItemList.h"
+#include "ITPMgr.h"
+#include "ITP.h"
 #include "ScriptFunc.h"
 
 // OFFSET: 0x0072562F
@@ -92,4 +92,14 @@ bool CSpecialItemScanner::FuncItem(int id, bool isUseEvent)
 		itp->m_isUseEvent = isUseEvent;
 	m_item = m_itemMgr->CreateItem(id);
 	return true;
+}
+
+// FOLDED: fn_00181
+CSendSpecialItemInfoMsg::CSendSpecialItemInfoMsg()
+{
+}
+
+// FOLDED: fn_00591
+CSendSpecialItemInfoMsg::~CSendSpecialItemInfoMsg()
+{
 }
