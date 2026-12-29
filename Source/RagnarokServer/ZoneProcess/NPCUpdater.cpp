@@ -37,6 +37,7 @@
 #include "SkillID.h"
 #include "NpcEvt.h"
 #include "MapTypeProperty.h"
+#include "ZGuildMgr.h"
 
 void TransformFloatPosCellPos(float in_Pos, int& out_Cell, int& out_Sub);  // PC.cpp
 void SendPacket_ZC_NOTIFY_ACT(CCharacter* in_cpCharacter, unsigned long in_Src, unsigned long in_Dst,
@@ -274,7 +275,6 @@ __forceinline void EncodePosDirInline(int in_X, int in_Y, int in_Dir, unsigned c
 	out_Buf[2] = (unsigned char)((in_Y << 4) | (in_Dir & 0xf));
 }
 
-// ASB7 0x565ac9
 void SendPacket_ZC_NOTIFY_MOVEENTRY8(CPC* in_pToPlayer, CNPC* in_pNewNPC, const NpcInfo* in_NpcInfo, int in_EffectState,
 	CHostPathInfo* in_PathInfo)
 {
@@ -361,7 +361,8 @@ void SendPacket_ZC_NOTIFY_MOVEENTRY8(CPC* in_pToPlayer, CNPC* in_pNewNPC, const 
 	_freea(packet);
 }
 
-// ASB7 0x565df8
+// OFFSET: 0x00565DF8
+// FUNCTION: fn_07384
 void SendPacket_ZC_NOTIFY_NEWENTRY6(CPC* in_pToPlayer, CNPC* in_pNewNPC, const NpcInfo* in_NpcInfo, int in_EffectState,
 	int in_DesX, int in_DesY, int in_Dir)
 {
@@ -433,7 +434,8 @@ void SendPacket_ZC_NOTIFY_NEWENTRY6(CPC* in_pToPlayer, CNPC* in_pNewNPC, const N
 	_freea(packet);
 }
 
-// ASB7 0x5660a1
+// OFFSET: 0x005660A1
+// FUNCTION: fn_07385
 void SendPacket_ZC_NOTIFY_STANDENTRY7(CPC* in_pToPlayer, CNPC* in_pNewNPC, unsigned char in_state,
 	const NpcInfo* in_NpcInfo, int in_EffectState, int in_DesX, int in_DesY, int in_Dir)
 {
@@ -550,10 +552,13 @@ int CNPCUpdater::SetAccountID(int AID)
 	return 1;
 }
 
+// OFFSET: 0x00563F76
+// FUNCTION: fn_07355
 unsigned long CNPCUpdater::GetAccountID()
 {
 	return m_npc->m_characterInfo.accountID;
 }
+
 
 // FOLDED: fn_03625
 void CNPCUpdater::SetMyOwner(CNPC* npc)

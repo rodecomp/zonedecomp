@@ -11,6 +11,7 @@
 class CCharacter;
 class CNPC;
 class CPC;
+class CGuild;
 struct MVPINFO;
 
 // the three best damage dealers GetPickableSortList hands out (base build PDB name unknown): AID and damage, 12 bytes each
@@ -53,6 +54,7 @@ public:
 	void StopMoveSlowly();
 	void StopMove(short x, short y, int a, bool b);
 	unsigned long GetAccountID();
+	CGuild* GetGuild();
 	void NotifyStopMove(unsigned long type);
 	int IsValid();
 	void Stop();
