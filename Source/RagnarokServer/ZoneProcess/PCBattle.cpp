@@ -92,6 +92,12 @@ CPCBattle::CPCBattle()
 {
 }
 
+// FOLDED: fn_01508
+CPCBattle::REDUCE_SPCOST_PERCENT::~REDUCE_SPCOST_PERCENT()
+{
+	m_List.clear();
+}
+
 // OFFSET: 0x004DF19F
 // FUNCTION: fn_05158
 void CPCBattle::Init()

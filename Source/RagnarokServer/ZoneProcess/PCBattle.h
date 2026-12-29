@@ -370,9 +370,21 @@ public:
 	_SKILL_ACTIVE_INFO m_skillActiveInfo;  // +0xa60
 	std::map<unsigned long, std::list<SKILL_HANDICAP> > m_skillHandicapInfo;  // +0xa84
 	std::list<AUTOSPELL_MAGIC> m_autoSpellMagicList;  // +0xa94
-	struct REDUCE_SPCOST_PERCENT : public std::map<int, int>  // name ours: percent by skill, 0 = all skills
+	class REDUCE_SPCOST_PERCENT
 	{
+	public:
+		~REDUCE_SPCOST_PERCENT();
 		int Apply(const int in_SKID, const int in_SP);  // 0x4b21da
+
+		// INLINED
+		int& operator[](const int& in_SKID) { return m_List[in_SKID]; }
+		// INLINED
+		int& operator[](int&& in_SKID) { return m_List[std::move(in_SKID)]; }
+		// INLINED
+		void clear() { m_List.clear(); }
+
+	private:
+		/* 0000 */ std::map<int, int> m_List;
 	};
 	REDUCE_SPCOST_PERCENT m_reduceSPcostPercent;  // ASB7 +0x7bc
 	std::map<unsigned short, std::map<unsigned short, unionSkillStdOption> > m_SkillSTD;  // +0xaa0

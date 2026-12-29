@@ -394,7 +394,7 @@ void CPC::ReqWeaponRefine(short index)
 int CPCBattle::REDUCE_SPCOST_PERCENT::Apply(const int in_SKID, const int in_SP)  // 0x4b21da
 {
 	int result = in_SP;
-	for (const_iterator iter = begin(); iter != end(); ++iter)
+	for (std::map<int, int>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
 	{
 		if (iter->first == 0 || in_SKID == iter->first)
 			result = (int)(result - iter->second * result / 100.0);
