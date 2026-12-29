@@ -444,6 +444,8 @@ void CTimeEventNotifyMgr::ProcessSwapEquip(const unsigned int in_AID, const unsi
 	if (worn.begin() != worn.end())
 	{
 		// what was worn goes into the set
+		// OFFSET: 0x00721E33
+		// FUNCTION: fn_20134
 		std::for_each(worn.begin(), worn.end(), [&pc](const std::pair<unsigned long, unsigned short>& in_item)
 		{
 			pc->m_pcitemInventoryMgr.TakeOffEquip(in_item.first);
