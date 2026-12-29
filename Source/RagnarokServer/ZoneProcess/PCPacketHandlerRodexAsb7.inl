@@ -209,8 +209,12 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 	}
 	if (m_pc->GetEffective(EFST_BLOCKING_PLAY, 0) != 0 || m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 || m_pc->GetEffective(EFST_NOACTION, 0) != 0)
 		return;
-	if (m_pc->m_exchangeItemInfo.AID > 0 || !m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen == true
-		|| m_pc->m_isStylingShopOpen == true)
+	if (m_pc->m_exchangeItemInfo.AID > 0)
+	{
+		SendRodexWriteResult(m_pc, 1);
+		return;
+	}
+	if (!m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen == true || m_pc->m_isStylingShopOpen == true)
 	{
 		SendRodexWriteResult(m_pc, 1);
 		return;
@@ -225,28 +229,31 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a39, 4, timeGetTime());
 		return;
 	}
-	if (io_Packet.bodyLength > MAIL_MAX_BODY)
+	if (MAIL_MAX_BODY < io_Packet.bodyLength)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a40, 4, timeGetTime());
 		return;
 	}
-	if (io_Packet.titleLength > MAIL_MAX_TITLE)
+	if (MAIL_MAX_TITLE < io_Packet.titleLength)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a46, 4, timeGetTime());
 		return;
 	}
-	const __int64 fee = (__int64)(io_Packet.zeny * 2 / 100.0 + m_pc->m_pcitemInventoryMgr.m_writeMail.GetSize() * MAIL_ITEM_FEE);
+	const int itemCount = m_pc->m_pcitemInventoryMgr.m_writeMail.GetSize();
+	const __int64 fee = (__int64)(io_Packet.zeny * 2 / 100.0 + itemCount * MAIL_ITEM_FEE);
 	if (fee + io_Packet.zeny > m_pc->m_characterInfo.money)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a56, 4, timeGetTime());
 		return;
 	}
-	if (io_Packet.zeny > 0
-		&& (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), ZONE_ID_NO_TRADE)
-			|| !RODEX_SYSTEM::CRoDexMgr::GetObj()->IsAttachAllowed()))
+	if (io_Packet.zeny > 0)
 	{
-		SendRodexWriteResult(m_pc, 1);
-		return;
+		if (g_zoneScript.CheckAccount(m_pc->GetAccountName(), m_pc->GetAccountID(), ZONE_ID_NO_TRADE)
+			|| !RODEX_SYSTEM::CRoDexMgr::GetObj()->IsAttachAllowed())
+		{
+			SendRodexWriteResult(m_pc, 1);
+			return;
+		}
 	}
 	io_Packet.receiver[23] = 0;
 	io_Packet.sender[23] = 0;
