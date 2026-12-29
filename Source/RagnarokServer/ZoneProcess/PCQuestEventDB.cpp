@@ -23,11 +23,6 @@ namespace
 		__int64 ident;
 		short count;
 	};
-
-	void WriteQuestFail(int line, int GID, int QID)  // ours
-	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("PCQuestEventDB.cpp", line, "[QuestEx] fail GID %d QID %d ", GID, QID);
-	}
 }
 
 // OFFSET: 0x006BDD8A
@@ -89,17 +84,20 @@ int CPCQuestEvent::Insert_Quest_DB(unsigned long in_QuestID)
 		return -1;
 	HuntSlot hunt[3] = { 0 };
 	HuntSlotEx huntEx[3] = { 0 };
+	const unsigned long questID = info->m_qID;
+	const short active = info->m_active;
 	const long playTime = info->GetPlayStartTime();
 	bool isEx = false;
 	std::list<__int64> idents;
-	m_hunt_relation.SelectPrimaryKeyForgineKey(info->m_qID, idents);
+	m_hunt_relation.SelectPrimaryKeyForgineKey(questID, idents);
 	if (idents.size() > 3)
 	{
-		m_owner->AddErrorCnt("PCQuestEventDB.cpp", 408, 4, timeGetTime());
-		WriteQuestFail(409, m_owner->GetCharacterID(), in_QuestID);
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 408, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 409,
+			"[QuestEx] fail GID %d QID %d ", m_owner != NULL ? m_owner->GetCharacterID() : 0, in_QuestID);
 		return -1;
 	}
-	for (int i = 0; i < 3 && !idents.empty(); ++i)
+	for (unsigned int i = 0; i < 3 && !idents.empty(); ++i)
 	{
 		const __int64 ident = idents.front();
 		idents.pop_front();
@@ -111,14 +109,15 @@ int CPCQuestEvent::Insert_Quest_DB(unsigned long in_QuestID)
 			hunt[i].mobGID = hunting->GetMobGID();
 			hunt[i].count = (short)hunting->GetCount();
 		}
-		else if (hunting->HasOption())
+		else if (hunting->GetFlag() == 0 && hunting->GetMinLevel() == 0 && hunting->GetMaxLevel() == 0)
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 466,
+				"[QuestEx] fail GID %d QID %d ", m_owner != NULL ? m_owner->GetCharacterID() : 0, in_QuestID);
+		else
 		{
 			isEx = true;
 			huntEx[i].ident = hunting->GetHuntIdent();
 			huntEx[i].count = (short)hunting->GetCount();
 		}
-		else
-			WriteQuestFail(466, m_owner->GetCharacterID(), in_QuestID);
 	}
 
 	if (isEx)
@@ -126,7 +125,7 @@ int CPCQuestEvent::Insert_Quest_DB(unsigned long in_QuestID)
 		CInsertQuestDBWorkEX* work = CObjectRecycleMgr<CInsertQuestDBWorkEX>::Instance()->Get();
 		if (work == NULL)
 			return -1;
-		work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), info->m_qID, info->m_active, 0, huntEx[0].ident,
+		work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), questID, active, 0, huntEx[0].ident,
 			huntEx[0].count, huntEx[1].ident, huntEx[1].count, huntEx[2].ident, huntEx[2].count, playTime);
 		if (NAsyncDBMgr::GetObj()->RequestWork(work))
 			return 1;
@@ -136,7 +135,7 @@ int CPCQuestEvent::Insert_Quest_DB(unsigned long in_QuestID)
 	CInsertQuestDBWork* work = CObjectRecycleMgr<CInsertQuestDBWork>::Instance()->Get();
 	if (work == NULL)
 		return -1;
-	work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), info->m_qID, info->m_active, 0, hunt[0].mobGID,
+	work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), questID, active, 0, hunt[0].mobGID,
 		hunt[0].count, hunt[1].mobGID, hunt[1].count, hunt[2].mobGID, hunt[2].count, playTime);
 	if (NAsyncDBMgr::GetObj()->RequestWork(work))
 		return 1;
@@ -169,46 +168,50 @@ void CPCQuestEvent::Update_Quest_DB()
 			continue;
 		HuntSlot hunt[3] = { 0 };
 		HuntSlotEx huntEx[3] = { 0 };
+		const unsigned long questID = info->m_qID;
+		const bool active = info->m_active;
 		const long playTime = info->GetPlayStartTime();
+		const bool complete = info->m_complete;
 		bool isEx = false;
 		bool isMob = false;
 		std::list<__int64> idents;
-		m_hunt_relation.SelectPrimaryKeyForgineKey(info->m_qID, idents);
+		m_hunt_relation.SelectPrimaryKeyForgineKey(questID, idents);
 		if (idents.size() > 3)
 		{
-			m_owner->AddErrorCnt("PCQuestEventDB.cpp", 719, 4, timeGetTime());
-			WriteQuestFail(720, m_owner->GetCharacterID(), info->m_qID);
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 719, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 720,
+				"[QuestEx] fail GID %d QID %d ", m_owner != NULL ? m_owner->GetCharacterID() : 0, questID);
 			return;
 		}
-		for (int i = 0; i < 3 && !idents.empty(); ++i)
+		for (unsigned int i = 0; i < 3 && !idents.empty(); ++i)
 		{
 			const __int64 ident = idents.front();
 			idents.pop_front();
 			CHuntInfo* hunting = m_huntMgr.Get(ident);
 			if (hunting == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("PCQuestEventDB.cpp", 743, "[QuestEx] GID:%d  QID:%d",
-					m_owner->GetCharacterID(), info->m_qID);
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 743,
+					"[QuestEx] GID:%d  QID:%d", m_owner->GetCharacterID(), questID);
 				return;
 			}
 			if (hunting->GetMobGID() != 0)
 			{
-				if (isEx)
-					NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEventDB.cpp", 790,
-						"[QuestEx] fail at Update_Quest_DB_EX QID: %d has complex huntlist", info->m_qID);
+				if (isEx == true)
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 790,
+						"[QuestEx] fail at Update_Quest_DB_EX QID: %d has complex huntlist", questID);
 				isMob = true;
 				hunt[i].mobGID = hunting->GetMobGID();
 				hunt[i].count = (short)hunting->GetCount();
 			}
-			else if (!hunting->HasOption())
-				NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEventDB.cpp", 811,
-					"[QuestEx] fail at Update_Quest_DB_EX QID: %d has unvalid huntlistID: %I64d", info->m_qID,
+			else if (hunting->GetFlag() == 0 && hunting->GetMinLevel() == 0 && hunting->GetMaxLevel() == 0)
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 811,
+					"[QuestEx] fail at Update_Quest_DB_EX QID: %d has unvalid huntlistID: %I64d", questID,
 					hunting->GetHuntIdent());
 			else
 			{
-				if (isMob)
-					NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEventDB.cpp", 800,
-						"[QuestEx] fail at Update_Quest_DB_EX QID: %d has complex huntlist", info->m_qID);
+				if (isMob == true)
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquesteventdb.cpp", 800,
+						"[QuestEx] fail at Update_Quest_DB_EX QID: %d has complex huntlist", questID);
 				isEx = true;
 				huntEx[i].ident = hunting->GetHuntIdent();
 				huntEx[i].count = (short)hunting->GetCount();
@@ -220,7 +223,7 @@ void CPCQuestEvent::Update_Quest_DB()
 			CUpdateQuestDBWorkEX* work = CObjectRecycleMgr<CUpdateQuestDBWorkEX>::Instance()->Get();
 			if (work == NULL)
 				return;
-			work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), info->m_qID, info->m_complete, info->m_active,
+			work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), questID, complete, active,
 				huntEx[0].ident, huntEx[0].count, huntEx[1].ident, huntEx[1].count, huntEx[2].ident, huntEx[2].count,
 				playTime);
 			if (!NAsyncDBMgr::GetObj()->RequestWork(work))
@@ -233,7 +236,7 @@ void CPCQuestEvent::Update_Quest_DB()
 		CUpdateQuestDBWork* work = CObjectRecycleMgr<CUpdateQuestDBWork>::Instance()->Get();
 		if (work == NULL)
 			return;
-		work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), info->m_qID, info->m_complete, info->m_active,
+		work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), questID, complete, active,
 			hunt[0].mobGID, hunt[0].count, hunt[1].mobGID, hunt[1].count, hunt[2].mobGID, hunt[2].count, playTime);
 		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
 		{
