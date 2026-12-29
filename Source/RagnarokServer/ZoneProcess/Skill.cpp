@@ -316,7 +316,8 @@ void CSkill::Init2(const unsigned int in_SKGroupUniqueID, const short in_xPos, c
 			CCharacterMgr::GetObj()->SendMsg(NULL, m_master, CM_ADD_SPECIALZONELIST, GetAccountID(), 0, 0, MSGpar::CVar());
 		break;
 	case SKID_HT_TALKIEBOX:  // 0x71671d
-		m_property |= 9;
+		m_property |= 8;
+		m_property |= 1;
 		// fall through
 	case SKID_SA_VOLCANO:
 	case SKID_SA_DELUGE:
