@@ -73,8 +73,45 @@ STATUS* CStatusPlusInfoByJLV::GetResultPlusStatusInfo(unsigned long job, unsigne
 		job = JT_SUPERNOVICE;
 	else if (job == JT_SUPERNOVICE2_B)
 		job = JT_SUPERNOVICE2;
-	else if (job >= JT_DO_SUMMONER_B && job <= JT_SOUL_REAPER_B)  // 0x46f61b: the babies of the expanded classes
-		job = GetPureJob((int)job);
+	else
+	{
+		switch (job)
+		{
+		case JT_DO_SUMMONER_B:
+			job = JT_DO_SUMMONER;
+			break;
+		case JT_TAEKWON_B:
+			job = JT_TAEKWON;
+			break;
+		case JT_STAR_B:
+			job = JT_STAR;
+			break;
+		case JT_LINKER_B:
+			job = JT_LINKER;
+			break;
+		case JT_GUNSLINGER_B:
+			job = JT_GUNSLINGER;
+			break;
+		case JT_REBELLION_B:
+			job = JT_REBELLION;
+			break;
+		case JT_NINJA_B:
+			job = JT_NINJA;
+			break;
+		case JT_KAGEROU_B:
+			job = JT_KAGEROU;
+			break;
+		case JT_OBORO_B:
+			job = JT_OBORO;
+			break;
+		case JT_STAR_EMPEROR_B:
+			job = JT_STAR_EMPEROR;
+			break;
+		case JT_SOUL_REAPER_B:
+			job = JT_SOUL_REAPER;
+			break;
+		}
+	}
 
 	if (job == JT_SUPERNOVICE && level >= 70 && isNotSuper == 0)
 		return &superStatusInfo;
@@ -102,23 +139,31 @@ STATUS* CStatusPlusInfoByJLV::GetResultPlusStatusInfo(unsigned long job, unsigne
 		else if (level > 70)
 			level = 70;
 	}
-	else if ((unsigned short)(job - JT_RUNE_KNIGHT) <= 0x3a)  // the third jobs, 0x46f777
+	else if (IsThirdJob((unsigned short)job))
 	{
-		if (level > AEGIS_LEVEL7(65, 70))
+		if (level > 70)
 		{
 			job = 0;
 			level = 1;
 		}
 	}
-	else if (job == JT_KAGEROU || job == JT_OBORO || job == JT_REBELLION || (job >= JT_STAR_EMPEROR && job <= JT_SOUL_REAPER_B))
+	else if (job == JT_KAGEROU || job == JT_OBORO || job == JT_REBELLION)
 	{
-		if (level > AEGIS_LEVEL7(60, 70))
+		if (level > 70)
 		{
 			job = 0;
 			level = 1;
 		}
 	}
-	else if (level > AEGIS_LEVEL7(50, 60))
+	else if (job >= JT_STAR_EMPEROR && job <= JT_SOUL_REAPER_B)
+	{
+		if (level > 70)
+		{
+			job = 0;
+			level = 1;
+		}
+	}
+	else if (level > 60)
 	{
 		job = 0;
 		level = 1;
