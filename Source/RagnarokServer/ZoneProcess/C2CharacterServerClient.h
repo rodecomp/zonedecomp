@@ -15,6 +15,8 @@ class C2CharacterServerClient : public C2Client
 		// OFFSET: 0x00749B25
 		// FUNCTION: fn_21406
 		lcProcessStep() : m_Step(0) { m_Time = timeGetTime(); }
+		// OFFSET: 0x00749C32
+		// FUNCTION: fn_21410
 		virtual ~lcProcessStep() {}
 		int operator()() const { return m_Step; }
 		void operator()(const int in_Step)

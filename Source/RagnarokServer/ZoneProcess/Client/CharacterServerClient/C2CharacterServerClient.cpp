@@ -3,12 +3,12 @@
 // anonymous namespace's hash is the build's); the base build's linker folded the two schedulers' functions (ICF) under
 // this class's names.
 #include "stdafx.h"
-#include "../../AegisBuilds.h"
-#include "../../../../common/packet.h"
-#include "../../C2CharacterServerClient.h"
-#include "../C2ClientMgr.h"
-#include "../../CZsvrSchedulerIdentity.h"
-#include "../../HSvrIOPacketHandlerPackets.h"
+#include "AegisBuilds.h"
+#include "C2CharacterServerClient.h"
+#include "Client/C2ClientMgr.h"
+#include "CZsvrSchedulerIdentity.h"
+#include "ExpParameter.h"
+#include "HSvrIOPacketHandlerPackets.h"
 #include "NCriticalErrorLog.h"
 #include "NOutputTextMgr.h"
 #include "N3MessageMgr.h"
@@ -24,12 +24,14 @@ namespace
 	class lcC2CharacterServerClientLivePing : public N3SchedulerTask<C2CharacterServerClient>
 	{
 public:
+		// OFFSET: 0x00749C6F
+		// FUNCTION: fn_21412
 		virtual bool operator()(C2CharacterServerClient* in_cpOwner)
 		{
 			unsigned long now = timeGetTime();
 			if (in_cpOwner->m_PacketHandler.m_dwLastRecvPacketTM + 18000 < now)
 			{
-				in_cpOwner->AddDisconnectReqCnt("Client\\CharacterServerClient\\C2CharacterServerClient.cpp", 107);
+				in_cpOwner->AddDisconnectReqCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclient.cpp", 107);
 			}
 			else if (in_cpOwner->m_dwLastSendTM + 3000 < now)
 			{
@@ -56,11 +58,13 @@ public:
 	class lcC2CharacterServerClientAuthTimeOut : public N3SchedulerTask<C2CharacterServerClient>
 	{
 public:
+		// OFFSET: 0x00749C39
+		// FUNCTION: fn_21411
 		virtual bool operator()(C2CharacterServerClient* in_cpOwner)
 		{
 			if (!in_cpOwner->m_bAuthenticated)
 			{
-				in_cpOwner->AddDisconnectReqCnt("Client\\CharacterServerClient\\C2CharacterServerClient.cpp", 144);
+				in_cpOwner->AddDisconnectReqCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclient.cpp", 144);
 				NOutputTextMgr::GetObj()->InsertFmt("[HSVR] auth time out");
 			}
 			return true;
@@ -183,7 +187,7 @@ void C2CharacterServerClient::ProcessCleanUp()
 	case 2:
 		m_bAuthenticated = false;
 		m_Scheduler.Delete(1);
-		m_asyncStream.Close("C2CharacterServerClient.cpp", 0x181, true);
+		m_asyncStream.Close("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclient.cpp", 0x181, true);
 		m_ProcessStep(3);
 		break;
 	case 3:
@@ -195,7 +199,7 @@ void C2CharacterServerClient::ProcessCleanUp()
 		{
 			if (m_ProcessStep.m_Time + 10000 >= timeGetTime())
 				break;
-			NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClient.cpp", 0x195,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclient.cpp", 0x195,
 				"IOCP\xBF\xA1 \xC0\xA7\xC0\xD3\xB5\xC8 \xC0\xDB\xBE\xF7\xC0\xCC \xB8\xB6\xB9\xAB\xB8\xAE \xB5\xC7\xC1\xF6 "
 				"\xBE\xCA\xBE\xD2\xB4\xD9(%d)",
 				m_asyncStream.GetIOCPoperationCnt());
@@ -229,7 +233,7 @@ void C2CharacterServerClient::MessageProcess()
 		std::tr1::get<1>(message) == N3MSGID(N3Object::SteamObject, C2StreamObject::MSG_DISCONNECT))
 	{
 		if (m_ProcessStep() == 1)
-			this->AddDisconnectReqCnt("Client\\CharacterServerClient\\C2CharacterServerClient.cpp", 272);
+			this->AddDisconnectReqCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclient.cpp", 272);
 	}
 }
 
