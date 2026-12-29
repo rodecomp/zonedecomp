@@ -4834,8 +4834,9 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 		else
 		{
 			IVItItem* arrow = m_pcitemInventoryMgr.GetEquipedArrow();
-			if (arrow == NULL || arrow->GetCount() < 1)
-				result = 0;
+			if (arrow != NULL && arrow->GetCount() >= 1)
+				return 1;
+			result = 0;
 		}
 		break;
 	case SKID_GS_INCREASING:
@@ -12387,7 +12388,8 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 		return;
 	}
 
-	const RANDOM_COMBINE_ITEM* const items = (const RANDOM_COMBINE_ITEM*)(in_pPacket + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
+	const RANDOM_COMBINE_ITEM* sourceItem = (const RANDOM_COMBINE_ITEM*)(in_pPacket + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
+	const RANDOM_COMBINE_ITEM* consumeItem = sourceItem;
 	const int itemCount = itemsLength / (int)sizeof(RANDOM_COMBINE_ITEM);
 	if (itemCount == 0)
 	{
@@ -12418,13 +12420,12 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 		return;
 	}
 
-	const RANDOM_COMBINE_ITEM* sourceItem = items;
 	for (int i = 0; i < itemCount; ++i, ++sourceItem)
 	{
 		const unsigned short index = sourceItem->index;
 		const unsigned short count = sourceItem->count;
 		IVItItem* const item = m_pcitemInventoryMgr.SearchItem(BODY, index);
-		if (item == NULL || item->m_count <= 0)
+		if (item == NULL || item->GetCount() <= 0)
 		{
 			ackPacket.result = 3;
 			Send(sizeof(ackPacket), (char*)&ackPacket);
@@ -12443,7 +12444,7 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 			Send(sizeof(ackPacket), (char*)&ackPacket);
 			return;
 		}
-		if (item->m_count < count || m_pcitemInventoryMgr.IsSwapEquipItem(index, true))
+		if (item->GetCount() < count || m_pcitemInventoryMgr.IsSwapEquipItem(index, true))
 		{
 			ackPacket.result = 5;
 			Send(sizeof(ackPacket), (char*)&ackPacket);
@@ -12458,7 +12459,7 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 		}
 	}
 
-	const int maxItemSize = (short)(m_pcitemInventoryMgr.m_BodyItemExtendSize + 100);
+	const int maxItemSize = GetBodyMaxItemSize();
 	if (maxItemSize <= m_pcitemInventoryMgr.GetBodyItemSize())
 	{
 		PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0x624, 0xff };
@@ -12474,9 +12475,9 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 	}
 
 	const CLapineDdukddakBoxMgr::lcPick pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
-	const unsigned short refiningLevel = pick.m_Refine;
-	const int newCount = pick.m_Count;
 	const int newITID = pick.m_ITID;
+	const int newCount = pick.m_Count;
+	const unsigned short refiningLevel = pick.m_Refine;
 	if (newITID == 0)
 	{
 		ackPacket.result = 10;
@@ -12486,12 +12487,15 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 
 	{
 		std::vector<CImitationInventory::lcItem> newItems;
-		CImitationInventory::lcItem imitationItem = { newITID, newCount, 0, 0, 0 };
+		CImitationInventory::lcItem imitationItem = { 0 };
+		imitationItem.ITID = newITID;
+		imitationItem.Count = newCount;
 		const int inventoryType = g_itpMgr.GetInventoryItemType(newITID);
 		if (inventoryType == 3 || inventoryType == 8)
 			imitationItem.UniqueID = CUIDGenerator::GetObj()->Get();
 		newItems.push_back(imitationItem);
-		switch (CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(), m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, newItems).GetResult())
+		const int maxCount = m_pcitemInventoryMgr.m_BodyItemExtendSize + 100;
+		switch (CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(), maxCount, newItems).GetResult())
 		{
 		case CImitationInventory::RESULT_OK:
 			break;
@@ -12512,11 +12516,11 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 		}
 	}
 
-	const RANDOM_COMBINE_ITEM* consumeItem = items;
 	for (int i = 0; i < itemCount; ++i, ++consumeItem)
 	{
-		const int count = consumeItem->count;
-		IVItItem* const item = m_pcitemInventoryMgr.SearchItem(BODY, consumeItem->index);
+		const unsigned short index = consumeItem->index;
+		const unsigned short count = consumeItem->count;
+		IVItItem* const item = m_pcitemInventoryMgr.SearchItem(BODY, index);
 		if (item == NULL)
 		{
 			ackPacket.result = 3;
@@ -12565,7 +12569,7 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 	}
 	m_pcitemInventoryMgr.NotifyAckAddItemToBody(PICKUP_SUCCEED, newItem);
 	m_pcitemInventoryMgr.RefreshItemWeight();
-	AEGIS_ADDITEMLOG(0x3a, this, NULL, added, 0, added->m_count, 0, "", 0);
+	AEGIS_ADDITEMLOG(0x3a, this, NULL, added, 0, added->GetCount(), 0, "", 0);
 	Send(sizeof(ackPacket), (char*)&ackPacket);
 }
 
@@ -12612,7 +12616,8 @@ void CPC::OnLapineUpgrade(int in_Length, const char* in_pPacket)
 		return;
 	}
 	const unsigned short refiningLevel = item->GetRefiningLevel();
-	if (refiningLevel < CLapineUpgradeBoxMgr::GetObj()->GetNeedRefine(boxITID))
+	const unsigned short needRefine = CLapineUpgradeBoxMgr::GetObj()->GetNeedRefine(boxITID);
+	if (refiningLevel < needRefine)
 	{
 		ackPacket.result = 8;
 		Send(sizeof(ackPacket), (char*)&ackPacket);
@@ -12629,20 +12634,23 @@ void CPC::OnLapineUpgrade(int in_Length, const char* in_pPacket)
 	if (CLapineUpgradeBoxMgr::GetObj()->IsNoCard(boxITID) == true)
 	{
 		CITP* const itp = g_itpMgr.GetITP(item->m_ID);
-		if (itp == NULL)
+		if (itp != NULL)
+		{
+			for (int slot = 3; slot + 1 > itp->GetMaxSlot(); --slot)
+			{
+				if (item->m_slotInfo.info[slot] != 0)
+				{
+					ackPacket.result = 12;
+					Send(sizeof(ackPacket), (char*)&ackPacket);
+					return;
+				}
+			}
+		}
+		else
 		{
 			ackPacket.result = 12;
 			Send(sizeof(ackPacket), (char*)&ackPacket);
 			return;
-		}
-		for (int slot = 3; slot >= itp->GetMaxSlot(); --slot)
-		{
-			if (item->m_slotInfo.info[slot] != 0)
-			{
-				ackPacket.result = 12;
-				Send(sizeof(ackPacket), (char*)&ackPacket);
-				return;
-			}
 		}
 	}
 
@@ -12651,8 +12659,7 @@ void CPC::OnLapineUpgrade(int in_Length, const char* in_pPacket)
 	const bool isSuccess = CLapineUpgradeBoxMgr::GetObj()->IsSuccess(boxITID);
 	if (isSuccess)
 	{
-		PACKET_ZC_RANDOM_UPGRADE_ITEM packet;
-		memset(&packet.randomOption, 0, sizeof(packet.randomOption));
+		PACKET_ZC_RANDOM_UPGRADE_ITEM packet = { 0 };
 		packet.PacketType = 0xab9;
 		packet.index = index;
 		const std::pair<int, std::string> pick = CLapineUpgradeBoxMgr::GetObj()->PickSuccess(boxITID);
@@ -12696,28 +12703,33 @@ void CPC::OnLapineUpgrade(int in_Length, const char* in_pPacket)
 		}
 
 		std::vector<CImitationInventory::lcItem> newItems;
-		CImitationInventory::lcItem imitationItem = { failureITID, failureCount, 0, 0, 0 };
+		CImitationInventory::lcItem imitationItem = { 0 };
+		imitationItem.ITID = failureITID;
+		imitationItem.Count = failureCount;
 		const int inventoryType = g_itpMgr.GetInventoryItemType(failureITID);
 		if (inventoryType == 3 || inventoryType == 8)
 			imitationItem.UniqueID = CUIDGenerator::GetObj()->Get();
 		newItems.push_back(imitationItem);
-		switch (CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(), m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, newItems).GetResult())
+		const int maxCount = m_pcitemInventoryMgr.m_BodyItemExtendSize + 100;
+		const int result = CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(), maxCount, newItems).GetResult();
+		if (result != CImitationInventory::RESULT_OK)
 		{
-		case CImitationInventory::RESULT_OK:
-			break;
-		case CImitationInventory::RESULT_WEIGHT:
+			switch (result)
 			{
-				PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xa4e, 0xff };
-				Send(sizeof(packet), (char*)&packet);
+			case CImitationInventory::RESULT_WEIGHT:
+				{
+					PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xa4e, 0xff };
+					Send(sizeof(packet), (char*)&packet);
+				}
+			case CImitationInventory::RESULT_PLACE:
+			case CImitationInventory::RESULT_RUNE_COUNT:
+			case CImitationInventory::RESULT_COUNT:
+				{
+					PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xa4d, 0xff };
+					Send(sizeof(packet), (char*)&packet);
+				}
+				break;
 			}
-		case CImitationInventory::RESULT_PLACE:
-		case CImitationInventory::RESULT_RUNE_COUNT:
-		case CImitationInventory::RESULT_COUNT:
-			{
-				PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xa4d, 0xff };
-				Send(sizeof(packet), (char*)&packet);
-			}
-			break;
 		}
 	}
 
