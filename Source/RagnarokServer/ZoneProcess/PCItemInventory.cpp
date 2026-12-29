@@ -354,7 +354,7 @@ CARItemPtr CPCItemInventory::Remove(short index, short count)
 			CARItemPtr item = *iter;
 			const short itemIndex = item->GetIndex();
 			const ITEMID ITID = item->GetID();
-			if (itemIndex != index)
+			if (index != itemIndex)
 				continue;
 
 			if (count == item->GetCount())
@@ -378,18 +378,20 @@ CARItemPtr CPCItemInventory::Remove(short index, short count)
 				return newItem;
 			}
 
-			m_owner->m_owner->AddErrorCnt("PCItemInventory.cpp", 604, 1, timeGetTime());
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventory.cpp", 606,
+			CPC* const pc = m_owner->m_owner;
+			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 604, 1, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 606,
 				"Item_Remove_Error(1) AID(%d), CallIndex(%d), ItemIndex(%d), ItemID(%d), Count(%d)",
 				m_owner->m_owner->GetAccountID(), index, item->GetIndex(), ITID, count);
 			return CARItemPtr();
 		}
 	}
-	m_owner->m_owner->AddErrorCnt("PCItemInventory.cpp", 615, 1, timeGetTime());
-	NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventory.cpp", 616,
+	CPC* const pc = m_owner->m_owner;
+	pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 615, 1, timeGetTime());
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 616,
 		"Item_Remove_Error(2) AID(%d), CallIndex(%d), Count(%d)",
 		m_owner->m_owner != NULL ? m_owner->m_owner->GetAccountID() : 0, index, count);
-	return NULL;
+	return CARItemPtr(NULL);
 }
 
 // OFFSET: 0x005328DE
@@ -504,11 +506,11 @@ void CPCItemInventory::GetAllEquipedItemInfoWithBinaryFormat3(std::vector<unsign
 		IVItItem* item = *iter;
 		if (item == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventory.cpp", 1157, "found m_itemData container is NULL AID(%d) GID(%d) num=%d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1157, "found m_itemData container is NULL AID(%d) GID(%d) num=%d",
 				pc->GetAccountID(), pc->GetCharacterID(), m_itemData.size());
-			pc->AddErrorCnt("PCItemInventory.cpp", 1161, 4, timeGetTime());
+			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1161, 4, timeGetTime());
 			return;
-}
+		}
 
 		if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 			continue;
@@ -516,35 +518,33 @@ void CPCItemInventory::GetAllEquipedItemInfoWithBinaryFormat3(std::vector<unsign
 		CITP* itp = g_itpMgr.GetITP(item->m_ID);
 		if (itp == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventory.cpp", 1173, "found itp is NULL itid(%d), AID(%d) GID(%d)",
-				item->m_ID, pc->GetAccountID(), pc->GetCharacterID());
-			pc->AddErrorCnt("PCItemInventory.cpp", 1177, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1173, "found itp is NULL itid(%d), AID(%d) GID(%d)",
+				item->GetID(), pc->GetAccountID(), pc->GetCharacterID());
+			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1177, 4, timeGetTime());
 			return;
 		}
 
 		IVItEquipItem* equipItem = static_cast<IVItEquipItem*>(item);
 		EQUIPMENTITEM_EXTRAINFO_V5 NotifyItem = { 0 };
-		NotifyItem.IsFavorite = item->m_isFavorite;
-		NotifyItem.RandomOptionCount = 0;
-		memset(NotifyItem.RandomOption, 0, sizeof(NotifyItem.RandomOption));
-		if (item->HasRandomOption())
-			memcpy(NotifyItem.RandomOption, item->m_randomOption, sizeof(NotifyItem.RandomOption));
 		NotifyItem.wItemSpriteNumber = itp->GetClass();
 		NotifyItem.ITID = item->m_ID;
-		NotifyItem.IsDamaged = equipItem->m_isDamaged;
-		NotifyItem.IsIdentified = item->m_isIdentified;
-		NotifyItem.RefiningLevel = equipItem->GetRefiningLevel();
+		NotifyItem.RefiningLevel = item->GetRefiningLevel();
 		NotifyItem.type = (unsigned char)itp->GetType();
 		NotifyItem.index = item->m_index;
-		NotifyItem.WearState = equipItem->m_wearState;
+		NotifyItem.WearState = item->GetWearState();
 		NotifyItem.slot = item->m_slotInfo;
 		NotifyItem.HireExpireDate = item->m_hire_expire_date;
 		NotifyItem.bindOnEquipType = 0;
+		NotifyItem.IsFavorite = item->m_isFavorite;
+		NotifyItem.IsDamaged = equipItem->m_isDamaged;
+		NotifyItem.IsIdentified = item->m_isIdentified;
+		if (item->HasRandomOption())
+			memcpy(NotifyItem.RandomOption, item->m_randomOption, sizeof(NotifyItem.RandomOption));
 		if (!itp->IsApparel())
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventory.cpp", 1237, "found itp is NULL itid(%d), AID(%d) GID(%d)",
-				item->m_ID, pc->GetAccountID(), pc->GetCharacterID());
-			pc->AddErrorCnt("PCItemInventory.cpp", 1241, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1237, "found itp is NULL itid(%d), AID(%d) GID(%d)",
+				item->GetID(), pc->GetAccountID(), pc->GetCharacterID());
+			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1241, 4, timeGetTime());
 			return;
 		}
 		Request reqJob;
@@ -557,7 +557,7 @@ void CPCItemInventory::GetAllEquipedItemInfoWithBinaryFormat3(std::vector<unsign
 		io_vecBuffer.insert(io_vecBuffer.end(), (unsigned char*)&NotifyItem,
 			(unsigned char*)&NotifyItem + sizeof(NotifyItem));
 	}
-	}
+}
 
 // OFFSET: 0x00532CBF
 // FUNCTION: fn_06457
