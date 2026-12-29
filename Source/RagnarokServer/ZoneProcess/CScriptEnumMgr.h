@@ -17,8 +17,8 @@ public:
 	int Get(const char* in_Name) const;  // 0x43ba93: -1 if there is no such name
 
 private:
-	CScriptEnumMgr() { m_bOK = true; }  // 0x43b8db
-	virtual ~CScriptEnumMgr() {}
+	CScriptEnumMgr();
+	virtual ~CScriptEnumMgr();
 
 private:
 	static CScriptEnumMgr* m_cpSelf;  // 0x976868

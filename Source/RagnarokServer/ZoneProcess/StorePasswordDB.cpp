@@ -9,15 +9,21 @@
 CStorePasswordDB* CStorePasswordDB::m_cpSelf = NULL;
 
 
+// OFFSET: 0x0043BC4C
+// FUNCTION: fn_01867
 CStorePasswordDB::CStorePasswordDB()
 {
 	m_bOK = true;
 }
 
+// OFFSET: 0x0043BC59
+// FUNCTION: fn_01868
 CStorePasswordDB::~CStorePasswordDB()
 {
 }
 
+// OFFSET: 0x0043BC82
+// FUNCTION: fn_01870
 bool CStorePasswordDB::CreateInstance()
 {
 	if (m_cpSelf != NULL)
@@ -36,6 +42,8 @@ bool CStorePasswordDB::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0043BCEC
+// FUNCTION: fn_01871
 void CStorePasswordDB::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
