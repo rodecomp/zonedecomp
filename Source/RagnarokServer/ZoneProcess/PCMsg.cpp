@@ -1306,7 +1306,6 @@ void CPC::RK_ReqMakingItem(MAKABLEITEM_INFO* info)
 	int rawID = GetInstantVar(CInstantVar::RK_MAKE_RAWRUNESTONEID);
 	if (rawID == 0)
 		return;
-	int id = info->ITID;
 #pragma pack(push, 1)
 	struct
 	{
@@ -1316,56 +1315,56 @@ void CPC::RK_ReqMakingItem(MAKABLEITEM_INFO* info)
 	} p;
 #pragma pack(pop)
 	p.header = 0x18f;
-	p.itemID = id;
+	p.itemID = info->ITID;
 	int level = m_pcSkill.GetSkillLevel(SKID_RK_RUNEMASTERY, 0);
-	int i;
-	for (i = 1; i <= level; i++)
+	for (int i = 1; i <= level; i++)
 	{
-		if (g_runeItemInfo.GetMakableRuneItemByLevel(i) == id)
-			break;
-	}
-	if (i > level)
-		return;
-	std::list<CRuneItemInfo::RUNE_MATERIAL>* mats = g_runeItemInfo.GetRuneMaterial(id);
-	if (!mats)
-		return;
-	for (std::list<CRuneItemInfo::RUNE_MATERIAL>::iterator m = mats->begin(); m != mats->end(); ++m)
-	{
-		if (GetItemCount((ITEMID)m->ITID) < m->count)
+		int id = g_runeItemInfo.GetMakableRuneItemByLevel(i);
+		if (id == info->ITID)
+		{
+		std::list<CRuneItemInfo::RUNE_MATERIAL>* mats = g_runeItemInfo.GetRuneMaterial(info->ITID);
+		if (!mats)
 			return;
-	}
-	int count = g_runeItemInfo.GetMakableRuneItemRandomCount(level);
-	if (GetItemCount(id) + count > g_runeItemInfo.GetRuneItemMaxCount(id))
-	{
-		short err[2];
-		err[0] = 0x291;
-		err[1] = 0x61b;
-		Send(4, (const char*)err);
+		for (std::list<CRuneItemInfo::RUNE_MATERIAL>::iterator m = mats->begin(); m != mats->end(); ++m)
+		{
+			if (GetItemCount((ITEMID)m->ITID) < m->count)
+				return;
+		}
+		int count = g_runeItemInfo.GetMakableRuneItemRandomCount(level);
+		if (GetItemCount(info->ITID) + count > g_runeItemInfo.GetRuneItemMaxCount(info->ITID))
+		{
+			short err[2];
+			err[0] = 0x291;
+			err[1] = 0x61b;
+			Send(4, (const char*)err);
+			return;
+		}
+		int levelPercent = g_runeItemInfo.GetMakeSuccessPercentByLevel(level);
+		int rawPercent = g_runeItemInfo.GetRawRuneSuccessPercent(rawID);
+		int rankPercent = g_runeItemInfo.GetRuneRankSuccessPercent(info->ITID);
+		int bonus = GetDexValue() / 30 + GetLukValue() / 10 + m_characterInfo.joblevel / 10;
+		for (std::list<CRuneItemInfo::RUNE_MATERIAL>::iterator m = mats->begin(); m != mats->end(); ++m)
+			ConsumeItem((ITEMID)m->ITID, m->count, 0, 0);
+		const int percent = levelPercent + bonus + rawPercent + rankPercent;
+		const int random = GetServerRandom(0, 20000) % 100;
+		TestTrace(this, "RK_ReqMakingItem, Percent = %d, Random = %d", percent, random);
+		if (random < percent)
+		{
+			OnAddItem(info->ITID, 0, count, 0, false, 2);
+			p.result = 2;
+			Send(sizeof(p), (const char*)&p);
+			MulticastEffect(5);
+		}
+		else
+		{
+			p.result = 3;
+			Send(sizeof(p), (const char*)&p);
+			MulticastEffect(6);
+		}
+		SetInstantVar(CInstantVar::RK_MAKE_RAWRUNESTONEID, 0);
 		return;
+		}
 	}
-	int levelPercent = g_runeItemInfo.GetMakeSuccessPercentByLevel(level);
-	int rawPercent = g_runeItemInfo.GetRawRuneSuccessPercent(rawID);
-	int rankPercent = g_runeItemInfo.GetRuneRankSuccessPercent(id);
-	int bonus = GetDexValue() / 30 + GetLukValue() / 10 + m_characterInfo.joblevel / 10;
-	for (std::list<CRuneItemInfo::RUNE_MATERIAL>::iterator m = mats->begin(); m != mats->end(); ++m)
-		ConsumeItem((ITEMID)m->ITID, m->count, 0, 0);
-	const int percent = levelPercent + bonus + rawPercent + rankPercent;
-	const int random = GetServerRandom(0, 20000) % 100;
-	TestTrace(this, "RK_ReqMakingItem, Percent = %d, Random = %d", percent, random);
-	if (random < percent)
-	{
-		OnAddItem(id, 0, count, 0, false, 2);
-		p.result = 2;
-		Send(sizeof(p), (const char*)&p);
-		MulticastEffect(5);
-	}
-	else
-	{
-		p.result = 3;
-		Send(sizeof(p), (const char*)&p);
-		MulticastEffect(6);
-	}
-	SetInstantVar(CInstantVar::RK_MAKE_RAWRUNESTONEID, 0);
 }
 
 void SendPacket_ZC_NOTIFY_ACT(CCharacter*, unsigned long src, unsigned long dst, unsigned long tick, int, int, int,
