@@ -2,6 +2,8 @@
 #include "ITPMgr.h"  // first: ODBC.h brings winsock2.h before windows.h
 #include "CRecycleARItemMgr.h"
 
+// OFFSET: 0x00703468
+// FUNCTION: fn_19356
 CARItemPtr::CARItemPtr() : m_pItem(NULL)
 {
 }
@@ -180,6 +182,8 @@ bool CRecycleARItemMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00704CE2
+// FUNCTION: fn_19430
 void CRecycleARItemMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -225,6 +229,8 @@ std::string CRecycleARItemMgr::GetName() const
 	return "CRecycleARItemMgr";
 }
 
+// OFFSET: 0x00704DAC
+// FUNCTION: fn_19433
 int CRecycleARItemMgr::GetFreeCount() const
 {
 	if (this == NULL)
@@ -232,6 +238,8 @@ int CRecycleARItemMgr::GetFreeCount() const
 	return m_FreeCount;
 }
 
+// OFFSET: 0x00704DBA
+// FUNCTION: fn_19434
 int CRecycleARItemMgr::GetTotalCount() const
 {
 	if (this == NULL)
