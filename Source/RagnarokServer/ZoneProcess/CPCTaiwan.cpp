@@ -51,7 +51,8 @@ struct PACKET_ZC_SE_PC_BUY_CASHITEM_RESULT  // 0x849
 
 const int BARGAIN_SALE_TAB = 8;
 
-// 0x42da06
+// OFFSET: 0x0042DA06
+// FUNCTION: fn_01447
 void SendBuyResult(CPC* in_pPC, const int in_CashPoint, const int in_Point, const short in_Result)
 {
 	PACKET_ZC_SE_PC_BUY_CASHITEM_RESULT packet = { 0 };
@@ -63,7 +64,8 @@ void SendBuyResult(CPC* in_pPC, const int in_CashPoint, const int in_Point, cons
 }
 
 // 0x42cfcb: what the list has of the bargain sales is on sale and still there
-bool CheckBargainSales(CPC* in_pPC, const std::vector<CASH_BUY_ITEM>& in_List)
+// INLINED
+__forceinline bool CheckBargainSales(CPC* in_pPC, const std::vector<CASH_BUY_ITEM>& in_List)
 {
 	for (std::vector<CASH_BUY_ITEM>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
@@ -93,7 +95,8 @@ struct lcUnlockCashPoint
 };
 
 // one piece; in_LogPrice goes to the cash shop's log
-void GiveItem(CPC* in_pPC, const __int64 in_PurchaseID, const int in_ITID, const int in_LogPrice, const int in_ItemLogPrice,
+// INLINED
+__forceinline void GiveItem(CPC* in_pPC, const __int64 in_PurchaseID, const int in_ITID, const int in_LogPrice, const int in_ItemLogPrice,
 	const int in_Line)
 {
 	IVItItem* const item = in_pPC->m_pcitemInventoryMgr.BuyCashPointItem(in_ITID);
@@ -142,7 +145,6 @@ void CPC::InsertCashPointItem(ITEMID in_ITID, short in_Count, int in_Cash, int i
 	AsyncSaveBodyItem();
 }
 
-// 0x42d31b: in_UsePoint of the price are paid with points, the rest with cash
 void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& in_List, int in_UsePoint)
 {
 	lcUnlockCashPoint unlock((char*)&m_packetHandler);
