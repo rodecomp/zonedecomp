@@ -17,7 +17,7 @@ public:
 
 	// OFFSET: 0x004DF240
 	// FUNCTION: fn_05161
-	bool IsExist(int in_State) const { return m_List.find(in_State) != m_List.end(); }  // 0x4df240
+	bool IsExist(int in_State) const { return m_List.end() != m_List.find(in_State); }  // 0x4df240
 	// OFFSET: 0x005A5117
 	// FUNCTION: fn_09125
 	std::set<int> GetList() const { return m_List; }  // 0x5a5117

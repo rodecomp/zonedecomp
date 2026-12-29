@@ -17,7 +17,7 @@
 #include "ITZMsg.h"
 #include "ZoneEnums.h"
 #include "PC.h"
-#include "../shared/SectionLog.h"
+#include "SectionLog.h"
 #include "AegisChanges.h"
 #include "ScriptFunc.h"
 extern int g_EventLog;
@@ -158,7 +158,7 @@ void CScriptEventHandler::OnMsg(unsigned long msg, PARAMVALUE par1, PARAMVALUE p
 			else
 			{
 				std::string key("$case");
-				m_varMap->data[key] = par1;
+				m_varMap->data[std::move(key)] = par1;
 			}
 		}
 		break;

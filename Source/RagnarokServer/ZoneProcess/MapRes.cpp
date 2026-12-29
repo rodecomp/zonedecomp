@@ -771,7 +771,7 @@ void CMapRes::CArlimi_Check::Process(unsigned long in_MapID)
 	if (m_Queue.size() == 0)
 		return;
 
-	unsigned long aid = *m_Queue.begin();
+	unsigned long aid = m_Queue.front();
 	m_Queue.pop_front();
 	CCharacter* character = CCharacterMgr::GetObj()->FindCharacter(aid, 0);
 	if (character != NULL)
@@ -784,12 +784,12 @@ void CMapRes::CArlimi_Check::Process(unsigned long in_MapID)
 			if (found == m_Map.end())
 				return;
 			std::vector<unsigned long>& list = found->second;
-			if (list.begin() == list.end())
+			if (list.empty())
 				return;
-			unsigned long index = *list.begin();
+			unsigned long index = list.front();
 			list.erase(list.begin());
 			CQuestArlimiMgr::GetObj()->Process((CPC*)character, index);
-			if (list.begin() == list.end())
+			if (list.empty())
 				m_Map.erase(found);
 			else
 				m_Queue.push_back(aid);

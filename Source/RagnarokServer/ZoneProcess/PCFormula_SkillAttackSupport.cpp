@@ -1,6 +1,6 @@
 // PCFormula_SkillAttackSupport.obj: a player's skill attack steps (base build PDB, formula48 #246). No Gravity source;
 // written from the base build's code. The friend in CActor and CPC lets it reach their non-public damage helpers.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ITP.h"
 #include "GameNames.h"
 #include "PC.h"
@@ -178,7 +178,7 @@ static bool IsPlusPropertyDamageSkill(int in_SKID, bool in_isPlus)
 int CPCFormula_SkillAttackSupport::GetSkillAttackDamage(CCharacter* target, int percent, int hitPercent, int& property,
 	int type, int isRangeAttack, SKILLATTACK_MSG* msg)  // 0x57ffbb
 {
-	if (msg->msgtype == 0)
+	if (0 == msg->msgtype)
 		return GetFormulaSkillAttackDamage(target, percent, hitPercent, property, type, isRangeAttack, msg);
 	return GetGivenSkillAttackDamage(target, percent, hitPercent, property, type, isRangeAttack, msg);
 }

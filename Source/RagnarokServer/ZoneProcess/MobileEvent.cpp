@@ -196,14 +196,14 @@ bool CMobileEvent::GetMEventZeny(int in_Index, int& out_Money)
 
 // OFFSET: 0x005337CA
 // FUNCTION: fn_06489
-bool CMobileEvent::GetMEventItem(const int in_Index, int& out_ItemID, short& out_Count)
+bool CMobileEvent::GetMEventItem(int in_Index, int& out_ItemID, short& out_Count)
 {
-	int index = in_Index - 1;
-	if (index < 0 || (unsigned int)index >= m_itemList.size())
+	--in_Index;
+	if (in_Index < 0 || (unsigned int)in_Index >= m_itemList.size())
 		return false;
 
-	out_ItemID = m_itemList[index].ItemID;
-	out_Count = m_itemList[index].ItemCount;
+	out_ItemID = m_itemList[in_Index].ItemID;
+	out_Count = m_itemList[in_Index].ItemCount;
 	return true;
 }
 

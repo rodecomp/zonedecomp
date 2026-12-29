@@ -358,10 +358,10 @@ int SK_MS_MAGNUM::OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, 
 	case SM_USE_SKILL:
 	{
 		MSG_TYPE4_FIVEDWORD data;
-		data.data4 = par3;
 		data.data1 = (skLevel + 5) * 20;
 		data.data2 = data.data1 - 50;
 		data.data3 = 0;
+		data.data4 = par3;
 		data.data5 = skLevel;
 		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_OPERSKILL_TOSELF22_2_MER, receiver, targetID, (int)&data, MSGpar::CVar());
 		break;
