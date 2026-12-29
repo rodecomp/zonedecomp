@@ -571,7 +571,7 @@ int SK_HVAN_CAPRICE::OnMsg(CCharacter* sender, unsigned short receiver, int MsgI
 	case SM_USE_SKILL:
 	{
 		unsigned short tbl[4] = { 19, 14, 20, 90 };
-		MSG_TYPE4_FIVEDWORD data;
+		MSG_TYPE4_FIVEDWORD data = { 0 };
 		data.data1 = tbl[GetServerRandom(0, 3)];
 		data.data2 = 0;
 		data.data3 = skLevel;

@@ -1,6 +1,6 @@
 // PCFormula_CommonSupport.obj: the formula helpers a player's physical and magic formulas share (base build PDB).
 // Logic checked against the cut (formula48, #246); LTCG passes most arguments in registers and drops unused ones.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "PCFormula_CommonSupport.h"
@@ -640,21 +640,25 @@ bool CPCFormula_CommonSupport::Check_DIMENSION(int& damage)
 {
 	if (m_pc->GetEffective(EFST_DIMENSION2, 0) == 0 || damage <= 0)
 		return false;
-	const int second = m_pc->GetEffective(EFST_DIMENSION2, 1);
-	if (second > 0)
+	if (m_pc->GetEffective(EFST_DIMENSION2, 1) > 0)
 	{
-		if (second - damage > 0)
-			m_pc->UpdateEffective(EFST_DIMENSION2, -damage, 1);
-		else
+		const int second = m_pc->GetEffective(EFST_DIMENSION2, 1);
+		if (second - damage <= 0)
 		{
 			m_pc->UpdateEffective(EFST_DIMENSION2, -second, 1);
 			SendDimension(m_pc);
 		}
+		else
+			m_pc->UpdateEffective(EFST_DIMENSION2, -damage, 1);
 	}
-	else if (m_pc->GetEffective(EFST_DIMENSION2, 0) - damage > 0)
-		m_pc->UpdateEffective(EFST_DIMENSION2, -damage, 0);
 	else
-		m_pc->ResetEffective(EFST_DIMENSION2, 0);
+	{
+		const int first = m_pc->GetEffective(EFST_DIMENSION2, 0);
+		if (first - damage <= 0)
+			m_pc->ResetEffective(EFST_DIMENSION2, 0);
+		else
+			m_pc->UpdateEffective(EFST_DIMENSION2, -damage, 0);
+	}
 	damage = 0;
 	return true;
 }

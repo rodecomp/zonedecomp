@@ -152,7 +152,9 @@ int CNpc::GetLocalVarIdx(char* name)
 // FUNCTION: fn_20740
 bool CNpc::SetLocalVarName(int idx, const char* name)
 {
-	if (strlen(name) > 100 || (unsigned int)idx > 15)
+	if (strlen(name) > 100)
+		return false;
+	if (idx < 0 || idx > 15)
 		return false;
 	strcpy(m_ParamName[idx], name);
 	return true;
