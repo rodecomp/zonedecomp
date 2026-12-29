@@ -2,7 +2,7 @@
 // 0x6ab27a-0x6ab5b6, 0x6ae643-0x6ae82c, 0x68ad00-0x68af70.
 #include "NODBCSession.h"
 #include "N3MessageMgr.h"
-#include "N3SyncObject.h"
+#include "NSystemAsb6.h"
 #include "NCriticalErrorLog.h"
 #include <algorithm>
 #include <new>
@@ -318,7 +318,7 @@ void NODBCSessionMgr::DestroyInstance()
 // FUNCTION: fn_22386
 bool NODBCSessionMgr::Start()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	if (m_cpThread->Start() == false)
 		return false;
 	return true;
@@ -328,7 +328,7 @@ bool NODBCSessionMgr::Start()
 // FUNCTION: fn_22387
 void NODBCSessionMgr::Stop()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	m_cpThread->Stop();
 }
 
@@ -344,7 +344,7 @@ void NODBCSessionMgr::Receive(const unsigned int in_Msg, const unsigned int in_w
 std::pair<bool, std::string> NODBCSessionMgr::AddSession(const std::string in_Name, const std::string in_ConnectionStr,
 	const unsigned int in_Count)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	const std::pair<SESSIONMAP::iterator, bool> inserted
 		= m_SessionMap.insert(std::make_pair(in_Name, lcSession(in_Name, in_ConnectionStr, in_Count)));
 	if (inserted.second == false)
@@ -415,7 +415,7 @@ void NODBCSessionMgr::ProcessMessage()
 // FUNCTION: fn_22382
 NODBCSessionObject* NODBCSessionMgr::GetSession(const std::string in_Name)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	SESSIONMAP::iterator found = m_SessionMap.find(in_Name);
 	if (found == m_SessionMap.end())
 		return NULL;
@@ -449,7 +449,7 @@ NODBCSessionObject* NODBCSessionMgr::GetSession(const std::string in_Name)
 // FUNCTION: fn_22383
 void NODBCSessionMgr::ReturnSession(NODBCSessionObject* in_cpSession)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	if (in_cpSession == NULL)
 		return;
 	SESSIONMAP::iterator found = m_SessionMap.find(in_cpSession->GetName());
