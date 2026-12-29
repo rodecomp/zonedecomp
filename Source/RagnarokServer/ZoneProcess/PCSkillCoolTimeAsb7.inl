@@ -123,14 +123,15 @@ void CPCSkill::GetSkill3rdDBFormat(CSaveAllADBWork::CSkill3rdData& out_Data)
 {
 	for (std::map<unsigned short, PC_SKILL_INFO>::iterator it = m_skill.begin(); it != m_skill.end(); ++it)
 	{
+		const PC_SKILL_INFO& info = it->second;
 		const unsigned short SKID = it->first;
 		CSkillTypeInfo* typeInfo = g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID);
 		if (typeInfo == NULL)
 			continue;
 		if (!g_skillTypeInfoMgr.IsAvailableJob(m_pc->m_characterInfo.job, SKID) && !typeInfo->IsEventSkill())
 			continue;
-		if (it->second.bDBupdateWhenLogout == true)
-			out_Data.m_List.push_back(CSaveAllADBWork::CSkill3rdData::tagSkill(it->first, it->second.level, it->second.Data));
+		if (info.bDBupdateWhenLogout == true)
+			out_Data.m_List.push_back(CSaveAllADBWork::CSkill3rdData::tagSkill(it->first, info.level, info.Data));
 	}
 	const unsigned long now = timeGetTime();
 	for (std::map<int, SKILL_COOLTIME>::const_iterator it = m_coolTimes.m_list.begin(); it != m_coolTimes.m_list.end(); ++it)
