@@ -213,13 +213,15 @@ void CPC::AM_ReqMakingHomun()
 	}
 }
 
+// OFFSET: 0x004B7387
+// FUNCTION: fn_04537
 void CPC::ReqItemRepair(const REPAIRITEM_INFO& info)
 {
 	const int isOperator = GetEffective(EFST_BS_REPAIRWEAPON_OPERATOR, 0);
 	unsigned long aid = m_pcSkill.m_weaponMasterAID;
 	if (!isOperator)  // no list was sent
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PC2_2(2).CPP", 4694,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc2_2(2).cpp", 4694,
 			"AID[ %d ] have been failed repairing for no EFST_BS_REPAIRWEAPON_OPERATOR with AID[ %d ]", GetAccountID(),
 			aid);
 		return;
