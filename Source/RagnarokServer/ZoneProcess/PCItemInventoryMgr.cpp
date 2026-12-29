@@ -6474,7 +6474,7 @@ void CPCItemInventoryMgr::GN_MIX_COOKING_operation(int in_ProductItemID)
 		InstanceCGenetic3rd2SkillDataMgr()->GetMixCookingBook().find(in_ProductItemID);
 	if (bookIter == InstanceCGenetic3rd2SkillDataMgr()->GetMixCookingBook().end())
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 16228, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16228, 4, timeGetTime());
 		return;
 	}
 	const CGenetic3rd2SkillDataMgrStuff::lcMixCookingRecipe& recipe = bookIter->second;
@@ -6484,7 +6484,7 @@ void CPCItemInventoryMgr::GN_MIX_COOKING_operation(int in_ProductItemID)
 		IVItItem* item = SearchItemByID(0, (ITEMID)matIter->m_ID);
 		if (item == NULL || item->GetCount() < matIter->m_Cnt * MaterialMultiplyFactor)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 16238, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16238, 4, timeGetTime());
 			return;
 		}
 	}
@@ -6515,17 +6515,18 @@ void CPCItemInventoryMgr::GN_MIX_COOKING_operation(int in_ProductItemID)
 			ProductMultiplyFactor = 5;
 	}
 
-	if (GetBodyItemWeightByPercent() >= 90
-		|| GetBodyItemWeight()
-			+ (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * recipe.m_Product.m_Cnt * ProductMultiplyFactor
-			>= m_owner->GetBodyMaxItemWeight())
+	const int productWeight = (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * recipe.m_Product.m_Cnt * ProductMultiplyFactor;
+	if (GetBodyItemWeightByPercent() < 90 && m_owner->GetBodyMaxItemWeight() > productWeight + GetBodyItemWeight())
+	{
+		if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + 1)
+		{
+			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_MIX_COOKING, MSI_SKILL_INVENTORY_KINDCNT_OVER);
+			return;
+		}
+	}
+	else
 	{
 		SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_MIX_COOKING, MSI_SKILL_INVENTORY_WEIGHT_OVER);
-		return;
-	}
-	if (m_owner->GetBodyMaxItemSize() <= m_exchangeItem.GetSize() + m_equipedItem.GetSize() + m_bodyItem.GetSize() + 1)
-	{
-		SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_MIX_COOKING, MSI_SKILL_INVENTORY_KINDCNT_OVER);
 		return;
 	}
 	for (std::vector<CGenetic3rd2SkillDataMgrStuff::lcItem>::const_iterator matIter = recipe.m_Materials.begin();
@@ -6572,7 +6573,7 @@ void CPCItemInventoryMgr::GN_MAKEBOMB_operation(int in_ProductItemID)
 		InstanceCGenetic3rd2SkillDataMgr()->GetBombBook().find(in_ProductItemID);
 	if (bookIter == InstanceCGenetic3rd2SkillDataMgr()->GetBombBook().end())
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 16348, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16348, 4, timeGetTime());
 		return;
 	}
 	const CGenetic3rd2SkillDataMgrStuff::lcBombRecipe& recipe = bookIter->second;
@@ -6582,7 +6583,7 @@ void CPCItemInventoryMgr::GN_MAKEBOMB_operation(int in_ProductItemID)
 		IVItItem* item = SearchItemByID(0, (ITEMID)matIter->m_ID);
 		if (item == NULL || item->GetCount() < matIter->m_Cnt * MaterialMultiplyFactor)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 16358, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16358, 4, timeGetTime());
 			return;
 		}
 	}
@@ -6615,18 +6616,18 @@ void CPCItemInventoryMgr::GN_MAKEBOMB_operation(int in_ProductItemID)
 
 	if (ProductMultiplyFactor > 0)
 	{
-		if (GetBodyItemWeightByPercent() >= 90
-			|| GetBodyItemWeight()
-				+ (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * recipe.m_Product.m_Cnt
-					* ProductMultiplyFactor
-				>= m_owner->GetBodyMaxItemWeight())
+		const int productWeight = (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * recipe.m_Product.m_Cnt * ProductMultiplyFactor;
+		if (GetBodyItemWeightByPercent() < 90 && m_owner->GetBodyMaxItemWeight() > productWeight + GetBodyItemWeight())
+		{
+			if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + 1)
+			{
+				SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_MAKEBOMB, MSI_SKILL_INVENTORY_KINDCNT_OVER);
+				return;
+			}
+		}
+		else
 		{
 			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_MAKEBOMB, MSI_SKILL_INVENTORY_WEIGHT_OVER);
-			return;
-		}
-		if (m_owner->GetBodyMaxItemSize() <= m_exchangeItem.GetSize() + m_equipedItem.GetSize() + m_bodyItem.GetSize() + 1)
-		{
-			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_MAKEBOMB, MSI_SKILL_INVENTORY_KINDCNT_OVER);
 			return;
 		}
 	}
@@ -6656,7 +6657,7 @@ void CPCItemInventoryMgr::GN_S_PHARMACY_operation(int in_ProductItemID)
 		InstanceCGenetic3rd2SkillDataMgr()->GetPharmacyBook().find(in_ProductItemID);
 	if (bookIter == InstanceCGenetic3rd2SkillDataMgr()->GetPharmacyBook().end())
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 16456, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16456, 4, timeGetTime());
 		return;
 	}
 	const CGenetic3rd2SkillDataMgrStuff::lcPharmacyRecipe& recipe = bookIter->second;
@@ -6666,7 +6667,7 @@ void CPCItemInventoryMgr::GN_S_PHARMACY_operation(int in_ProductItemID)
 		IVItItem* item = SearchItemByID(0, (ITEMID)matIter->m_ID);
 		if (item == NULL || item->GetCount() < matIter->m_Cnt)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 16466, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16466, 4, timeGetTime());
 			return;
 		}
 	}
@@ -6686,9 +6687,10 @@ void CPCItemInventoryMgr::GN_S_PHARMACY_operation(int in_ProductItemID)
 	int rand_instruct = GetServerRandom(30, 150);
 	rand_instruct = myDex / 2 + myLuk + myInt + myJobLevel + myLevel + (lvlLearningPotion - 20) * 5 + rand_instruct
 		+ GetServerRandom(6, 10) * lvlFullProtection;
-	rand_instruct -= recipe.m_DifficultFactor
+	const int standardFactor = recipe.m_DifficultFactor
 		+ static_cast<SK_GN_S_PHARMACY*>(cpSK_GN_S_PHARMACY)->GetStandardManufactureFactor(GN_S_PHARMACY_Level);
 	int ProductCnt = static_cast<SK_GN_S_PHARMACY*>(cpSK_GN_S_PHARMACY)->GetProductCnt(GN_S_PHARMACY_Level);
+	rand_instruct -= standardFactor;
 	if (rand_instruct < 400)
 	{
 		if (rand_instruct >= 300)
@@ -6703,17 +6705,18 @@ void CPCItemInventoryMgr::GN_S_PHARMACY_operation(int in_ProductItemID)
 
 	if (ProductCnt > 0)
 	{
-		if (GetBodyItemWeightByPercent() >= 90
-			|| GetBodyItemWeight()
-				+ (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * ProductCnt
-				>= m_owner->GetBodyMaxItemWeight())
+		const int productWeight = (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * ProductCnt;
+		if (GetBodyItemWeightByPercent() < 90 && m_owner->GetBodyMaxItemWeight() > productWeight + GetBodyItemWeight())
+		{
+			if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + 1)
+			{
+				SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_S_PHARMACY, MSI_SKILL_INVENTORY_KINDCNT_OVER);
+				return;
+			}
+		}
+		else
 		{
 			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_S_PHARMACY, MSI_SKILL_INVENTORY_WEIGHT_OVER);
-			return;
-		}
-		if (m_owner->GetBodyMaxItemSize() <= m_exchangeItem.GetSize() + m_equipedItem.GetSize() + m_bodyItem.GetSize() + 1)
-		{
-			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_S_PHARMACY, MSI_SKILL_INVENTORY_KINDCNT_OVER);
 			return;
 		}
 	}
