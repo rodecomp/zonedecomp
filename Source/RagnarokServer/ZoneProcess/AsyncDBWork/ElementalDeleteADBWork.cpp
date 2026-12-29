@@ -24,7 +24,7 @@ bool CElementalDeleteADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	switch (this->Delete(in_ODBCCtrl))
 	{
 	case RETURN_SUCCESS:
-		return true;
+		break;
 	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_ELEMENTAL_DELETE;
 		return false;
@@ -32,6 +32,8 @@ bool CElementalDeleteADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		m_Result = RESULT_ERROR_ELEMENTAL_DELETE;
 		return true;
 	}
+
+	return true;
 }
 
 // OFFSET: 0x006D6CC9
