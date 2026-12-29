@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <algorithm>
 #include <list>
 #include <map>
 #include <new>
@@ -20,7 +21,6 @@
 #include "MapRes.h"
 #include "MapResScheduler.h"
 #include "MobTombInfo.h"
-#include "AegisStl.h"
 #include "NpcMgr.h"
 #include "NpcObj.h"
 #include "NpcSvr.h"
@@ -32,8 +32,6 @@ int GetServerRandom(int in_Min, int in_Max);
 
 // CMapRes::m_MobTombList (+0x75c)
 #define MobTombList(in_cpMapRes) (static_cast<CMapRes*>(in_cpMapRes)->m_MobTombList)
-
-
 
 // OFFSET: 0x0056885A
 // FUNCTION: fn_07467
@@ -56,23 +54,25 @@ inline void NpcSvrNpcInfo::SetDefault()
 	npcType = 0;
 }
 
-inline void CMapRes::AddMobTombInfo(unsigned long in_AID, short in_Hour, short in_Min, const std::string& in_PCName,
+// OFFSET: 0x00567BEB
+// FUNCTION: fn_07442
+void CMapRes::AddMobTombInfo(unsigned long in_AID, short in_Hour, short in_Min, const std::string& in_PCName,
 	const std::string& in_MobName)
 {
-	MobTombList(this).insert(AEGIS_MAKE_PAIR(unsigned long, stMobTombInfo)(in_AID, stMobTombInfo(in_Hour, in_Min, in_PCName, in_MobName)));
+	MobTombList(this).insert(std::make_pair(in_AID, stMobTombInfo(in_Hour, in_Min, in_PCName, in_MobName)));
 }
 
 // the account ID of a script NPC while its NPC is made: given back unless the NPC is kept
 class CStaticNPCAID
 {
 public:
-	CStaticNPCAID() : m_aid(CStaticNPCAIDGenerator::GetObj()->Alloc()) {}
+	// INLINED
+	CStaticNPCAID(const int in_AID) : m_aid(in_AID) {}
 	// OFFSET: 0x00567568
 	// FUNCTION: fn_07427
 	virtual ~CStaticNPCAID() { CStaticNPCAIDGenerator::GetObj()->Free(m_aid); }
 	int m_aid;
 };
-
 
 // OFFSET: 0x00567F67
 // FUNCTION: fn_07449
@@ -156,9 +156,11 @@ class CTask_CreateMobTomb : public MapResScheduler::CTask
 {
 public:
 	virtual ~CTask_CreateMobTomb() {}
+	// OFFSET: 0x00567695
+	// FUNCTION: fn_07432
 	virtual bool operator()(CMapRes* in_cpMapRes)
 	{
-		CStaticNPCAID aid;
+		CStaticNPCAID aid(CStaticNPCAIDGenerator::GetObj()->Alloc());
 		if (aid.m_aid != 0)
 		{
 			CNpc* npc = g_npcSvr.m_staticNpcMgr.Add(aid.m_aid);
@@ -185,12 +187,12 @@ public:
 				pkt.xPos = (short)(info.x + info.dx);
 				pkt.yPos = (short)(info.y + info.dy);
 				pkt.spriteType = (short)info.sprite;
-				pkt.direction = (char)info.direction;
+				pkt.direction = 0;
 				pkt.RegenMinTime = info.regenMin;
 				pkt.RegenMaxTime = info.regenMax;
 				pkt.RegenType = info.regenType;
-				pkt.xSize = (unsigned char)info.w;
-				pkt.ySize = (unsigned char)info.h;
+				pkt.xSize = 0;
+				pkt.ySize = 0;
 				pkt.force = false;
 				_snprintf_s(pkt.NPCName, sizeof(pkt.NPCName), _TRUNCATE, "%s", info.name.c_str());
 				_snprintf_s(pkt.mapName, sizeof(pkt.mapName), _TRUNCATE, "%s", info.zone.c_str());
@@ -198,9 +200,11 @@ public:
 				{
 					g_npcSvr.AddNpcName(info.name);
 					in_cpMapRes->AddMobTombInfo(aid.m_aid, m_Hour, m_Min, m_PCName, m_MobName);
-					std::tr1::shared_ptr<MapResScheduler::CTask> task(
-						new (std::nothrow) CTask_CheckMobRespawn(m_MobAID, aid.m_aid));
-					in_cpMapRes->InsertSchedule(task);
+					{
+						std::tr1::shared_ptr<MapResScheduler::CTask> task(
+							new (std::nothrow) CTask_CheckMobRespawn(m_MobAID, aid.m_aid));
+						in_cpMapRes->InsertSchedule(task);
+					}
 					aid.m_aid = 0;
 				}
 				else
@@ -230,7 +234,6 @@ private:
 	std::string m_MobName;  // +0x34
 };
 }
-
 
 // OFFSET: 0x005671DF
 // FUNCTION: fn_07418
@@ -262,28 +265,36 @@ const unsigned long TASK_CALLED_MONSTER = 0x6b;  // name ours
 
 // each second (0x56793c): a monster that a player's skill called leaves when that player is away, dead or on another
 // map, or when its time is over
-class CTask_CALLED_MONSTER : public ActorScheduler::CTask
+class CTask_DisapearCheck : public ActorScheduler::CTask
 {
 public:
-	CTask_CALLED_MONSTER() : CTask(TASK_CALLED_MONSTER, timeGetTime() + 1000) { Sleep(0); }  // 0x568045
-	virtual ~CTask_CALLED_MONSTER() {}
+	// INLINED
+	CTask_DisapearCheck() : CTask(TASK_CALLED_MONSTER, timeGetTime() + 1000) { Sleep(0); }
+	// INLINED
+	__forceinline virtual ~CTask_DisapearCheck() { Sleep(0); }
 
+	// OFFSET: 0x0056793C
+	// FUNCTION: fn_07433
 	virtual bool operator()(CActor* in_cpActor)
 	{
-		if (in_cpActor->GetType() != NPC_MOB_TYPE)
-			return true;
-		CNpcMob* npc = static_cast<CNpcMob*>(in_cpActor);
-		bool isOver = npc->m_lifeTime != 0 && npc->m_lifeTime < timeGetTime();
-		if (npc->m_creatorPCAID != 0)
+		if (in_cpActor->GetType() == NPC_MOB_TYPE)
 		{
-			CCharacter* creator = CCharacterMgr::GetObj()->FindCharacter(npc->m_creatorPCAID, PC_TYPE);
-			if (creator == NULL || creator->GetState() == CHARACTER_STATE_DEAD || creator->GetMapRes() != npc->GetMapRes())
-				isOver = true;
-		}
-		if (isOver)
-		{
-			CCharacterMgr::GetObj()->SendMsg(NULL, npc, CM_DISAPPEAR, 2, 0, 0, MSGpar::CVar());
-			return true;
+			CNpcMob* npc = static_cast<CNpcMob*>(in_cpActor);
+			if (npc->GetMyCreatorPCAID() != 0)
+			{
+				CCharacter* creator = CCharacterMgr::GetObj()->FindCharacter(npc->GetMyCreatorPCAID(), PC_TYPE);
+				if (creator == NULL || creator->GetState() == CHARACTER_STATE_DEAD || creator->GetMapRes() != npc->GetMapRes())
+				{
+					CCharacterMgr::GetObj()->SendMsg(NULL, npc, CM_DISAPPEAR, 2, 0, 0, MSGpar::CVar());
+					return true;
+				}
+			}
+			const unsigned long lifeTime = npc->m_lifeTime;
+			if (lifeTime != 0 && lifeTime < timeGetTime())
+			{
+				CCharacterMgr::GetObj()->SendMsg(NULL, npc, CM_DISAPPEAR, 2, 0, 0, MSGpar::CVar());
+				return true;
+			}
 		}
 		m_Time += 1000;
 		return false;
@@ -305,9 +316,9 @@ void CNpcMob::Init()
 {
 	CNPC::Init();
 	m_lifeTime = m_creatorPCAID = 0;
-	std::tr1::shared_ptr<ActorScheduler::CTask> task(new (std::nothrow) CTask_CALLED_MONSTER());
-	InsertSchedule(task);
+	InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new (std::nothrow) CTask_DisapearCheck()));
 }
+
 // OFFSET: 0x00568442
 // FUNCTION: fn_07457
 void CNpcMob::OnProcess()
@@ -574,8 +585,7 @@ void CNpcMob::UpdateBossInfo()
 		CCharacter* pc = CCharacterMgr::GetObj()->FindCharacter(*iter, 0);
 		if (pc == NULL)
 		{
-			// the original (0x4ed801) drops what erase returns and goes on with the freed node, which can stop the zone: not copied
-			iter = m_bossInfo.pcList.erase(iter);
+			m_bossInfo.pcList.erase(iter);
 		}
 		else
 		{
@@ -695,16 +705,28 @@ void CNpcMob::Reset()
 // FUNCTION: fn_07464
 void CNpcMob::ResetEffectiveByDispel()
 {
-	std::map<int, EFFECTIVE_INFO>& list = m_effectiveList;
-	for (std::map<int, EFFECTIVE_INFO>::iterator iter = list.begin(); iter != list.end(); ++iter)
+	// GLOBAL: gl_03503
+	static const int exceptionList[] = { EFST_BLADESTOP };
+	// GLOBAL: gl_03504
+	static const int targetList[] = { EFST_SKE };
+	// GLOBAL: gl_03505
+	static const std::set<int> exceptions(exceptionList, exceptionList + 1);
+	// GLOBAL: gl_03506
+	static const std::set<int> targets(targetList, targetList + 1);
+	std::for_each(m_effectiveList.begin(), m_effectiveList.end(), [this](const std::pair<const int, EFFECTIVE_INFO>& in_Effect)
 	{
-		int id = iter->first;
-		if (id < 100 && id != EFST_BLADESTOP)  // 0x82d3b8
+		const int id = in_Effect.first;
+		if (id < 100)
+		{
+			if (exceptions.find(id) == exceptions.end())
+				ResetEffective(id, 0);
+		}
+		else if (targets.find(id) != targets.end())
+		{
 			ResetEffective(id, 0);
-		else if (id == 160)
-			ResetEffective(EFST_SKE, 0);
-	}
-	ResetAllEffective(1);  // name of the reason: the states that a Dispel ends
+		}
+	});
+	ResetAllEffective(1);
 }
 
 // OFFSET: 0x00567F52
