@@ -266,28 +266,29 @@ void CStylingShopMgr::BuyStyle(CPC* in_pPC, unsigned short in_HeadPalette, unsig
 	for (int i = 0; i < STYLE_COUNT; ++i)
 	{
 		int styleType = i;
-		short shopID;
+		short selectedID;
 		switch (i)
 		{
 		case STYLE_HEADPALETTE:
-			shopID = in_HeadPalette;
+			selectedID = in_HeadPalette;
 			break;
 		case STYLE_HEAD:
 			if (GetPureJob(in_pPC->m_characterInfo.job) == JOB_DORAM)
 				styleType = STYLE_HEAD_DORAM;
-			shopID = in_Head;
+			selectedID = in_Head;
 			break;
 		case STYLE_BODYPALETTE:
 			if (GetPureJob(in_pPC->m_characterInfo.job) == JOB_DORAM)
 				styleType = STYLE_BODYPALETTE_DORAM;
-			shopID = in_BodyPalette;
+			selectedID = in_BodyPalette;
 			break;
-		case STYLE_COSTUME_TOP: shopID = in_CostumeTop; break;
-		case STYLE_COSTUME_MID: shopID = in_CostumeMid; break;
-		case STYLE_COSTUME_BOTTOM: shopID = in_CostumeBottom; break;
-		case STYLE_BODY: shopID = in_Body; break;
+		case STYLE_COSTUME_TOP: selectedID = in_CostumeTop; break;
+		case STYLE_COSTUME_MID: selectedID = in_CostumeMid; break;
+		case STYLE_COSTUME_BOTTOM: selectedID = in_CostumeBottom; break;
+		case STYLE_BODY: selectedID = in_Body; break;
 		default: continue;
 		}
+		const int shopID = selectedID;
 		if (shopID <= 0)
 			continue;
 		const int varID = GetVarID(styleType);
@@ -306,7 +307,7 @@ void CStylingShopMgr::BuyStyle(CPC* in_pPC, unsigned short in_HeadPalette, unsig
 		}
 		if (IsCostumeVar(varID))
 		{
-			if (in_pPC->IsCurrentEquipItemID(GetCostumeLocation(styleType), info->m_Value))
+			if (in_pPC->IsCurrentEquipItemID(GetCostumeLocation(styleType), info->m_Value) == true)
 				continue;
 		}
 		else
@@ -325,6 +326,8 @@ void CStylingShopMgr::BuyStyle(CPC* in_pPC, unsigned short in_HeadPalette, unsig
 		styles.push_back(*info);
 	}
 
+	// OFFSET: 0x00720C14
+	// FUNCTION: fn_20091
 	std::for_each(styles.begin(), styles.end(), [&in_pPC, &packet](const lcStylingInfo in_Info)  // 0x720c14
 	{
 		if (in_Info.m_MaterialType == MATERIAL_ZENY)
