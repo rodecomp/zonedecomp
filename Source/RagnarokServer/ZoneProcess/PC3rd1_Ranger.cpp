@@ -417,7 +417,8 @@ void CPC::RA_CLUSTERBOMB_OnTouched(CCharacter* in_cpTarget, unsigned long in_Obj
 	const int intValue = this->GetIntValue();
 	int atk = (int)((dex * in_Level + intValue * 5) * (CLEVEL / 100.0 + 1.5));
 	const float& f3 = (float)(m_pcSkill.GetSkillLevel(SKID_RA_RESEARCHTRAP, 0) * 20 / 50.0);
-	int dmg = (int)(atk * f3) + this->GetInstantVar((CInstantVar::enumVAR)0xd);
+	int dmg = (int)(atk * f3);
+	dmg += this->GetInstantVar((CInstantVar::enumVAR)0xd);
 
 	RA_CLUSTERBOMBoperation operation(this);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(m_mapRes, in_xPos, in_yPos, 3), operation);
