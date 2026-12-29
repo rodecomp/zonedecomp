@@ -1,13 +1,14 @@
 // CRefiningMgr and CRefiningUIMgr (ASB7, see the header).
-#include "../../shared/AegisChanges.h"
-#include "../ITP.h"
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "AegisChanges.h"
+#include "ITP.h"
+#include "PC.h"
 #include "CRefiningMgr.h"
 
-#include "../CZoneProcessConfigMgr.h"
-#include "../ITPMgr.h"
+#include "CVarLenPacketPtr.h"
+#include "CZoneProcessConfigMgr.h"
+#include "ITPMgr.h"
 #include "CRefiningPercentage.h"
-#include "../../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 #include <new>
 #include <stdarg.h>
 #include <stdio.h>
@@ -16,6 +17,7 @@
 
 extern CITPMgr g_itpMgr;
 
+// GLOBAL: gl_01997
 CRefiningMgr* CRefiningMgr::m_cpSelf = NULL;
 
 // what a function that a script calls gives back; the text is made after the flag has been pushed
@@ -222,10 +224,9 @@ CRefiningUIMgr::lcBroadcast CRefiningUIMgr::GetBroadcast(unsigned char in_Refine
 	return lcBroadcast(m_BroadcastSuccess[in_RefineLevel], m_BroadcastFail[in_RefineLevel]);
 }
 
-// 0: not refined here, 1: weapon, 2: armour, 3: shadow weapon, 4: other shadow equipment
 // OFFSET: 0x00713FA7
 // FUNCTION: fn_19833
-int CRefiningUIMgr::GetEquipType(int in_Location)
+int CRefiningUIMgr::GetEquipType(unsigned int in_Location)
 {
 	switch (in_Location)
 	{
@@ -274,41 +275,45 @@ int CRefiningUIMgr::GetBlacksmithBlessingCount(int in_RefineLevel, int in_Locati
 	return 0;
 }
 
+// OFFSET: 0x00714044
+// FUNCTION: fn_19834
 CRefiningUIMgr::lcRefiningInfo CRefiningUIMgr::GetRefiningInfo(int in_Location, unsigned char in_ItemLevel,
 	unsigned char in_RefineLevel, int in_MaterialID) const
 {
-	// ASB7 doesn't check that the item level was found
 	const std::vector<material>& materials = m_Material.find(in_ItemLevel)->second;
 	const int type = GetEquipType(in_Location);
 	for (std::vector<material>::const_iterator iter = materials.begin(); iter != materials.end(); ++iter)
 	{
-		if (iter->m_EquipType.find(type) == iter->m_EquipType.end())
+		if (iter->m_EquipType.end() == iter->m_EquipType.find(type))
 			continue;
-		if (in_RefineLevel < iter->m_MinRefine || iter->m_MaxRefine < in_RefineLevel)
+		if (iter->m_MinRefine > in_RefineLevel || iter->m_MaxRefine < in_RefineLevel)
 			continue;
 		if ((int)iter->m_ItemID != in_MaterialID)
 			continue;
 
 		int downLevel = 0;
-		if (iter->m_DownRate != 0 && rand() % 100 < iter->m_DownRate)
+		if (iter->m_DownRate > 0 && rand() % 100 < iter->m_DownRate)
 			downLevel = iter->m_DownLevel;
 		const bool isEvent = CZoneProcessConfigMgr::GetObj()->IsRefiningEvent();
-		lcRefiningInfo info;
-		info.m_Percent = CRefiningPercentage::GetObj()->GetPercent(in_ItemLevel, in_RefineLevel, iter->m_bAdvanced);
-		info.m_Price = isEvent ? iter->m_EventPrice : iter->m_Price;
-		info.m_DownLevel = downLevel;
-		return info;
+		const int percent = CRefiningPercentage::GetObj()->GetPercent(in_ItemLevel, in_RefineLevel, iter->m_bAdvanced);
+		const unsigned int& price = isEvent ? iter->m_EventPrice : iter->m_Price;
+		return lcRefiningInfo(price, downLevel, percent);
 	}
-	const lcRefiningInfo none = { -1, -1, -1 };
-	return none;
+	return lcRefiningInfo(-1, -1, -1);
 }
 
+// OFFSET: 0x00714342
+// FUNCTION: fn_19837
 void CRefiningUIMgr::SendMaterialList(CPC* in_pPC, int in_Location, short in_Index, unsigned char in_ItemLevel,
 	unsigned char in_RefineLevel) const
 {
 	std::map<unsigned char, std::vector<material> >::const_iterator found = m_Material.find(in_ItemLevel);
 	if (found == m_Material.end())
 		return;
+
+	CVarLenPacketPtr<PACKET_ZC_REFINING_MATERIAL_LIST, sizeof(PACKET_ZC_REFINING_MATERIAL_LIST)> packet;
+	packet->PacketType = 0xaa2;
+	packet->index = in_Index;
 
 	const int type = GetEquipType(in_Location);
 	if (type == 0)
@@ -322,26 +327,21 @@ void CRefiningUIMgr::SendMaterialList(CPC* in_pPC, int in_Location, short in_Ind
 		return;
 	}
 
-	std::vector<char> buf(sizeof(PACKET_ZC_REFINING_MATERIAL_LIST));
-	const std::vector<material>& materials = found->second;
-	for (std::vector<material>::const_iterator iter = materials.begin(); iter != materials.end(); ++iter)
+	for (std::vector<material>::const_iterator iter = found->second.begin(); iter != found->second.end(); ++iter)
 	{
-		if (iter->m_EquipType.find(type) == iter->m_EquipType.end())
+		if (iter->m_EquipType.end() == iter->m_EquipType.find(type))
 			continue;
-		if (in_RefineLevel < iter->m_MinRefine || iter->m_MaxRefine < in_RefineLevel)
+		if (iter->m_MinRefine > in_RefineLevel || iter->m_MaxRefine < in_RefineLevel)
 			continue;
 		REFINING_MATERIAL_INFO info;
 		info.itemID = iter->m_ItemID;
 		info.zeny = CZoneProcessConfigMgr::GetObj()->IsRefiningEvent() ? iter->m_EventPrice : iter->m_Price;
 		info.percent = (unsigned char)CRefiningPercentage::GetObj()->GetPercent(in_ItemLevel, in_RefineLevel,
 			iter->m_bAdvanced);
-		buf.insert(buf.end(), (const char*)&info, (const char*)(&info + 1));
+		packet.add((unsigned char*)&info, sizeof(info));
 	}
-	PACKET_ZC_REFINING_MATERIAL_LIST* packet = (PACKET_ZC_REFINING_MATERIAL_LIST*)&buf[0];
-	packet->PacketType = 0xaa2;
-	packet->index = in_Index;
 	packet->blacksmithBlessing = (unsigned char)GetBlacksmithBlessingCount(in_RefineLevel, in_Location);
-	packet->PacketLength = (short)buf.size();
+	packet->PacketLength = (short)packet.size();
 	in_pPC->Send(packet->PacketLength, (const char*)packet);
 }
 
@@ -395,6 +395,8 @@ bool CRefiningMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00712B7A
+// FUNCTION: fn_19794
 void CRefiningMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

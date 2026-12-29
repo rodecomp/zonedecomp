@@ -3,7 +3,7 @@
 // strings); the others are ours.
 // PCItemInventoryMgrRefiningAsb7.inc does the refining itself.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <map>
 #include <set>
@@ -55,6 +55,8 @@ public:
 		int m_Price;
 		int m_DownLevel;
 		int m_Percent;
+
+		lcRefiningInfo(int in_Price, int in_DownLevel, int in_Percent) : m_Price(in_Price), m_DownLevel(in_DownLevel), m_Percent(in_Percent) {}
 	};
 	struct lcBroadcast
 	{
@@ -80,7 +82,7 @@ public:
 	void SendMaterialList(CPC* in_pPC, int in_Location, short in_Index, unsigned char in_ItemLevel,
 		unsigned char in_RefineLevel) const;  // 0x714342
 	int GetBlacksmithBlessingCount(int in_RefineLevel, int in_Location) const;  // 0x713f5d
-	static int GetEquipType(int in_Location);  // 0x713fa7
+	static int GetEquipType(unsigned int in_Location);
 
 private:
 	std::string m_File;  // +0x4
