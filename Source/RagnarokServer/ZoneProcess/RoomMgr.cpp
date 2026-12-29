@@ -146,14 +146,15 @@ unsigned char CRoomMgr::EnterRoom(unsigned long roomID, const char* name, unsign
 		return result;
 	}
 	char buf[0x400];
-	RoomEnterReplyPacket outpacket;
-	outpacket.header = 0xdb;
-	outpacket.roomID = roomID;
-	outpacket.length = 8;
+	RoomEnterReplyPacket packet;
+	RoomEnterReplyPacket* outpacket = &packet;
+	outpacket->header = 0xdb;
+	outpacket->roomID = roomID;
+	outpacket->length = 8;
 	int count = 0;
 	g_roomMgr.GetRoomMembers(count, buf, sizeof(buf), roomID);
-	outpacket.length += (short)count;
-	InstanceCCharacterMgr()->SendMsg(NULL, AID, CM_SEND_PACKET, 8, (int)&outpacket, 0, MSGpar::CVar());
+	outpacket->length += (short)count;
+	InstanceCCharacterMgr()->SendMsg(NULL, AID, CM_SEND_PACKET, 8, (int)outpacket, 0, MSGpar::CVar());
 	InstanceCCharacterMgr()->SendMsg(NULL, AID, CM_SEND_PACKET, count, (int)buf, 0, MSGpar::CVar());
 	return 3;
 }
