@@ -487,14 +487,16 @@ void CISvrIOPacketHandler::OnIZ_ENTRY_QUEUE_MOVE_ROOM(const PACKET_IZ_ENTRY_QUEU
 	}
 }
 
+// FOLDED: fn_16016
 void CISvrIOPacketHandler::OnIZ_LOBBY_MOVE_ROOM(const PACKET_IZ_LOBBY_MOVE_ROOM& in_packet)
 {
 	CPC* pc = CCharacterMgr::GetObj()->FindPCByGID(in_packet.GID);
-	if (pc == NULL)
-		return;
-	MAPMOVE_MSG msg = {0};
-	msg.Set(in_packet.mapName, (unsigned short)in_packet.xPos, (unsigned short)in_packet.yPos, pc->GetAccountID());
-	CCharacterMgr::GetObj()->SendMsg(NULL, pc, CM_MAPMOVE, (int)&msg, 3, 0, MSGpar::CVar());
+	if (pc != NULL)
+	{
+		MAPMOVE_MSG msg = {0};
+		msg.Set(in_packet.mapName, (unsigned short)in_packet.xPos, (unsigned short)in_packet.yPos, pc->GetAccountID());
+		CCharacterMgr::GetObj()->SendMsg(NULL, pc, CM_MAPMOVE, (int)&msg, 3, 0, MSGpar::CVar());
+	}
 }
 
 
@@ -772,7 +774,7 @@ int CISvrIOPacketHandler::DispatchPacket(short in_Header, int in_Length)
 		int ret = m_recvQueue->GetData(in_Length, m_PacketBuffer);
 		if (ret == -1)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("ISvrIOPacketHandler.cpp", 1688,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\isvriopackethandler.cpp", 1688,
 				"Error m_recvQueue->GetData Size = %d, QSize = %d, FSize = %d", ret, m_recvQueue->GetSize(),
 				m_recvQueue->GetFreeSize());
 			m_recvQueue->Reset();

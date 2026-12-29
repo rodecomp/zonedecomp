@@ -984,8 +984,8 @@ public:
 	void Add(const unsigned long in_GID, const unsigned long in_AID)
 	{
 		ENTRY_QUEUE_APPLY_ID id;
-		id.GID = in_GID;
 		id.AID = in_AID;
+		id.GID = in_GID;
 		m_buf.insert(m_buf.end(), (unsigned char*)&id, (unsigned char*)(&id + 1));
 	}
 
