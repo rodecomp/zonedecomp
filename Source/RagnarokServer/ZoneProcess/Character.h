@@ -50,6 +50,16 @@ inline COMMAND_QUEUE::COMMAND_QUEUE()
 	par7 = MSGpar::CVar();
 }
 
+class CCommandQueueList : public std::list<COMMAND_QUEUE>
+{
+public:
+	// INLINED
+	CCommandQueueList() {}
+	// OFFSET: 0x00684E7C
+	// FUNCTION: fn_16139
+	~CCommandQueueList() { clear(); }
+};
+
 // ASB6 0x6538f4 to 0x653b1f (class names from its RTTI, member names ours): functions by effect state, called with the
 // character when a hit has taken its HP (CPC::DispatchCommand 0x441341, CNPCStateUpdater::DispatchInput 0x50b4a8)
 class NTriggerSet
@@ -311,7 +321,7 @@ public:
 	CInstantVar m_InstantVar;  // +0x2fc
 	CHARACTER_PROPERTY_INFO m_characterPInfo;  // +0x310
 	int m_type;  // +0x328
-	std::list<COMMAND_QUEUE> m_commandQueue;  // +0x32c
+	CCommandQueueList m_commandQueue;  // +0x32c
 	CNeighborCache m_neighborCache;  // +0x338
 	CMapRes* m_mapRes;  // +0x370
 	std::vector<CCharacter*>* m_sectionList;  // +0x374

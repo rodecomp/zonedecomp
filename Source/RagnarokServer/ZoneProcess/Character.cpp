@@ -142,8 +142,12 @@ CCharacter::~CCharacter()
 CTriggerSetAttackedIn::CTriggerSetAttackedIn()
 {
 }
+
+// OFFSET: 0x00722969
+// FUNCTION: fn_20168
 CTriggerSetAttackedIn::~CTriggerSetAttackedIn()
 {
+	m_List.clear();
 }
 
 void CTriggerSetAttackedIn::Add(const int in_ID, FUNC in_Func)
@@ -209,12 +213,13 @@ void CCharacter::Init()
 {
 	m_mapRes = NULL;
 	SetSectionList(NULL);
-	m_characterPInfo.bodyState = BODYSTATE_NORMAL;
-	m_characterPInfo.healthState = 0;
-	m_characterPInfo.effectState = 0;
-	m_characterPInfo.armor = 0;
-	m_characterPInfo.currentProperty = 0;
-	m_characterPInfo.attack = 0;
+	CHARACTER_PROPERTY_INFO& info = m_characterPInfo;
+	info.bodyState = BODYSTATE_NORMAL;
+	info.healthState = 0;
+	info.effectState = 0;
+	info.armor = 0;
+	info.currentProperty = 0;
+	info.attack = 0;
 	for (std::list<COMMAND_QUEUE>::iterator iter = m_commandQueue.begin(); iter != m_commandQueue.end(); ++iter)
 		iter->executionTime = 0;
 	m_InstantVar.Init();

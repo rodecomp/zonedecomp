@@ -158,6 +158,10 @@ public:
 		return iter != m_Variables.end() ? iter->second : 0;
 	}
 
+	// OFFSET: 0x00684859
+	// FUNCTION: fn_16114
 	CInstantVar() {}
+	// OFFSET: 0x00685607
+	// FUNCTION: fn_16141
 	virtual ~CInstantVar() {}
 };
