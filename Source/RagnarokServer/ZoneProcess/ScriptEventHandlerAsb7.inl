@@ -207,13 +207,12 @@ bool CScriptEventHandler::FuncClairvoyance(int in_isOn)
 	return true;
 }
 
-// ASB7 0x6b9145
 // OFFSET: 0x006B9145
 // FUNCTION: fn_17335
 bool CScriptEventHandler::FuncGetItemClass(int in_ITID, TokenData& out_ret)
 {
-	CITP* itp = g_itpMgr.GetITP(in_ITID);
-	out_ret = itp != NULL ? itp->GetClass() : 0;
+	CITP* itp = g_itpMgr.FindITP(in_ITID);
+	out_ret.Set(itp != NULL ? itp->GetClass() : 0);
 	return true;
 }
 
