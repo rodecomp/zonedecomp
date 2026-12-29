@@ -72,6 +72,8 @@ bool CPCTemporaryWriteMail::IsValid() const
 	return true;
 }
 
+// OFFSET: 0x00436FB3
+// FUNCTION: fn_01710
 std::vector<CARItemPtr> CPCTemporaryWriteMail::Take()
 {
 	std::vector<CARItemPtr> items;
