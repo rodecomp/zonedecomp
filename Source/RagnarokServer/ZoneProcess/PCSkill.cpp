@@ -1466,33 +1466,32 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 	if (in_List.empty())
 		return false;
 
-	const unsigned short category = (unsigned short)CPC::GetCategorySecondJob(m_pc->m_characterInfo.job);
+	CPC* const pc = m_pc;
+	const short category = (short)CPC::GetCategorySecondJob(pc->m_characterInfo.job);
 	const int AID = m_pc->GetAccountID();
 	const int GID = m_pc->GetCharacterID();
 
 	for (std::vector<CLogonPermitADBWork::CSkill3rdData::tagSkill>::iterator it = in_List.begin(); it != in_List.end(); ++it)
 	{
-		const unsigned short SKID = (unsigned short)it->ID;
-
 		PC_SKILL_INFO info;
 		info.level = it->Level;
-		info.type = 0;
 		info.isInDB = true;
 		info.Data = it->Data;
+		info.type = 0;
 
-		switch (SKID)
+		switch (it->ID)
 		{
 		case SKID_NV_TRICKDEAD:
 			if (category == 0)
-				AddSkill(SKID, &info, NULL, false);
+				AddSkill((unsigned short)it->ID, &info, NULL, false);
 			else
-				Skill3rd::Delete(AID, GID, SKID , 3);
+				Skill3rd::Delete(AID, GID, it->ID, 3);
 			break;
 		case SKID_SM_MOVINGRECOVERY:
 			if (category == 1 || category == 7 || category == 0xe)
-				AddSkill(SKID, &info, NULL, false);
+				AddSkill((unsigned short)it->ID, &info, NULL, false);
 			else
-				Skill3rd::Delete(AID, GID, SKID , 3);
+				Skill3rd::Delete(AID, GID, it->ID, 3);
 			break;
 		case SKID_WE_CALLALLFAMILY:
 		case SKID_WE_ONEFOREVER:
@@ -1504,18 +1503,18 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 			{
 				if (info.level < 1)
 					info.level = 1;
-				AddSkill(SKID, &info, NULL, false);
+				AddSkill((unsigned short)it->ID, &info, NULL, false);
 			}
 			break;
 		default:
-			AddSkill(SKID, &info, NULL, false);
+			AddSkill((unsigned short)it->ID, &info, NULL, false);
 			break;
 		}
 	}
 
-	int sppoint = 0;
+	int sppoint;
 	m_pc->GetParameterValue(VAR_SPPOINT, sppoint);
-	int skillPointTotal = 0;
+	int skillPointTotal;
 	m_pc->GetParameterValue(VAR_JOBLEVEL, skillPointTotal);
 
 	if (category == 0xfce && (*CMakerRankMgr::GetObj()).GetMakerPower(m_pc->m_characterInfo.characterID, 2) == 1 && m_pc->m_characterInfo.clevel >= 0x5a)
@@ -1544,9 +1543,9 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 	case 4:
 		if (GetSkill(SKID_AL_TELEPORT, 0) == NULL)
 		{
+			const int n = skillPointTotal - sppoint - GetTotalFirstJobSkillLevel() - 1;
 			PC_SKILL_INFO info;
 			info.type = 0;
-			const int n = skillPointTotal - sppoint - GetTotalFirstJobSkillLevel() - 1;
 			info.level = ((unsigned int)n <= 2) ? n : 0;
 			AddSkill(SKID_AL_TELEPORT, &info, NULL, true);
 		}
@@ -1602,24 +1601,25 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 	}
 
 	// 0x70aa55: a Summoner always has this one
-	if (GetPureJob(m_pc->m_characterInfo.job) == JT_DO_SUMMONER && GetSkill(SKID_SR_FLASHCOMBO_ATK_STEP4, 0) == NULL)
+	if (GetPureJob(pc->m_characterInfo.job) == JT_DO_SUMMONER && GetSkill(SKID_SR_FLASHCOMBO_ATK_STEP4, 0) == NULL)
 	{
 		PC_SKILL_INFO info;
 		info.level = 1;
 		info.type = 0;
 		AddSkill(SKID_SR_FLASHCOMBO_ATK_STEP4, &info, NULL, true);
 	}
-	std::map<unsigned short, std::map<unsigned short, int> >* available = g_skillTypeInfoMgr.GetAllAvailableSkill(m_pc->m_characterInfo.job);
+	std::map<unsigned short, std::map<unsigned short, int> >* available = g_skillTypeInfoMgr.GetAllAvailableSkill(pc->m_characterInfo.job);
 	if (available != NULL)
 	{
 		for (std::map<unsigned short, std::map<unsigned short, int> >::iterator it = available->begin(); it != available->end(); ++it)
 		{
-			if (GetSkill(it->first, 0) != NULL)
+			const unsigned short SKID = it->first;
+			if (GetSkill(SKID, 0) != NULL)
 				continue;
 			PC_SKILL_INFO info;
 			info.type = 0;
 			info.level = 0;
-			AddSkill(it->first, &info, NULL, true);
+			AddSkill(SKID, &info, NULL, true);
 		}
 	}
 
@@ -2109,9 +2109,8 @@ int CPCSkill::GetPassiveSkillPlusAttackPower(CITP* in_cpWeapon, CCharacter* in_c
 		result = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_AM_AXEMASTERY, SM_GET_PLUSATTPOWER, GetSkillLevel(SKID_AM_AXEMASTERY, 0), 0, 0 , MSGpar::CVar());
 		// fall through: two-handed swords also get the sword mastery
 	case WEAPONTYPE_SHORTSWORD:
-		result += g_skillTypeInfoMgr.SendMsg(m_pc, SKID_SM_SWORD, SM_GET_PLUSATTPOWER, GetSkillLevel(SKID_SM_SWORD, 0), 0, 0 , MSGpar::CVar())
-			+ m_pc->GetEffective(EFST_GN_TRAINING_SWORD, 1)
-			;
+		result += g_skillTypeInfoMgr.SendMsg(m_pc, SKID_SM_SWORD, SM_GET_PLUSATTPOWER, GetSkillLevel(SKID_SM_SWORD, 0), 0, 0 , MSGpar::CVar());
+		result += m_pc->GetEffective(EFST_GN_TRAINING_SWORD, 1);
 		break;
 	case WEAPONTYPE_SPEAR:
 	case WEAPONTYPE_TWOHANDSPEAR:
@@ -2128,9 +2127,8 @@ int CPCSkill::GetPassiveSkillPlusAttackPower(CITP* in_cpWeapon, CCharacter* in_c
 		break;
 	case WEAPONTYPE_MACE:
 	case WEAPONTYPE_TWOHANDMACE:
-		result = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_PR_MACEMASTERY, SM_GET_PLUSATTPOWER, GetSkillLevel(SKID_PR_MACEMASTERY, 0), 0, 0 , MSGpar::CVar())
-			+ SK_NC_TRAININGAXE::GetPlusATKamount(m_pc, type)
-			;
+		result = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_PR_MACEMASTERY, SM_GET_PLUSATTPOWER, GetSkillLevel(SKID_PR_MACEMASTERY, 0), 0, 0 , MSGpar::CVar());
+		result += SK_NC_TRAININGAXE::GetPlusATKamount(m_pc, type);
 		break;
 	case WEAPONTYPE_CATARRH:
 		result = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_AS_KATAR, SM_GET_PLUSATTPOWER, GetSkillLevel(SKID_AS_KATAR, 0), 0, 0 , MSGpar::CVar());
@@ -2146,9 +2144,8 @@ int CPCSkill::GetPassiveSkillPlusAttackPower(CITP* in_cpWeapon, CCharacter* in_c
 		break;
 	case WEAPONTYPE_AXE:
 	case WEAPONTYPE_TWOHANDAXE:
-		result = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_AM_AXEMASTERY, SM_GET_PLUSATTPOWER, GetSkillLevel(SKID_AM_AXEMASTERY, 0), 0, 0 , MSGpar::CVar())
-			+ SK_NC_TRAININGAXE::GetPlusATKamount(m_pc, type)
-			;
+		result = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_AM_AXEMASTERY, SM_GET_PLUSATTPOWER, GetSkillLevel(SKID_AM_AXEMASTERY, 0), 0, 0 , MSGpar::CVar());
+		result += SK_NC_TRAININGAXE::GetPlusATKamount(m_pc, type);
 		break;
 	}
 	result += g_skillTypeInfoMgr.SendMsg(m_pc, SKID_BS_WEAPONRESEARCH, SM_GETINFO_SKILL, m_pc->m_pcSkill.GetSkillLevel(SKID_BS_WEAPONRESEARCH, 0), 0, 0, MSGpar::CVar());
