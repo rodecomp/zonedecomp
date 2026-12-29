@@ -3,7 +3,7 @@
 #include "CSummonMonsterOnDeathMgr.h"
 
 #include "MonParameterMgr.h"
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 #include <new>
 #include <stdarg.h>
 #include <stdio.h>
@@ -74,6 +74,8 @@ bool CSummonMonsterOnDeathMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x005356DE
+// FUNCTION: fn_06565
 void CSummonMonsterOnDeathMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -127,8 +129,7 @@ bool CSummonMonsterOnDeathMgr::LoadLuaFile()
 // FUNCTION: fn_06567
 void CSummonMonsterOnDeathMgr::Insert(int in_Job, int in_SummonJob, unsigned char in_Count)
 {
-	lcSummon summon = { in_SummonJob, in_Count };
-	m_Table[in_Job].push_back(summon);
+	m_Table[in_Job].push_back(lcSummon(in_SummonJob, in_Count));
 }
 
 // OFFSET: 0x00535796

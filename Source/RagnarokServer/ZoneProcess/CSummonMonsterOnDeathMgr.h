@@ -14,6 +14,9 @@ public:
 	{
 		int job;
 		unsigned char count;
+
+		// INLINED
+		lcSummon(int in_Job, unsigned char in_Count) : job(in_Job), count(in_Count) {}
 	};
 
 	static bool CreateInstance();  // 0x535688
@@ -26,6 +29,8 @@ public:
 
 private:
 	CSummonMonsterOnDeathMgr();  // 0x5355e7
+	// OFFSET: 0x0053561A
+	// FUNCTION: fn_06562
 	virtual ~CSummonMonsterOnDeathMgr() {}
 	bool LoadLuaFile();  // 0x5357c0
 
