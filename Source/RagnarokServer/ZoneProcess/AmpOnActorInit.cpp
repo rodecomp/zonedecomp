@@ -56,7 +56,7 @@ struct AegisAoaiIServer { short PacketType; unsigned long AID; unsigned long GID
 #pragma pack(pop)
 
 #define g_characterMgr (*InstanceCCharacterMgr())
-static const char* const g_aoaiFile = "Player\\AmpOnActorInit.cpp";
+#define g_aoaiFile "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\amponactorinit.cpp"
 
 namespace {  // the base build's name is in an anonymous namespace
 // OFFSET: 0x00702BD4
@@ -218,30 +218,6 @@ __declspec(noinline) void EXCEPTION_StepFunc_End_CallHomun(CPC* pc)
 }
 }  // namespace
 
-static void CheckAttendance(CPC* pc)
-{
-	const int today = CCheckAttendanceMgr::GetToday();
-	const int lastDate = pc->m_attendanceDate;
-	if (pc->m_attendanceCount != 0 && !CCheckAttendanceMgr::GetObj()->IsInPeriod(lastDate))
-	{
-		pc->m_attendanceCount = 0;
-		const unsigned int waitID = CAsyncWorkMgr::GetObj()->RequestCheckAttendanceUpdate(pc->GetAccountID(), pc->m_attendanceDate,
-			pc->m_attendanceCount, false);
-		if (waitID != 0)
-			pc->SetEffective(EFST_NOACTION_WAIT, 40000, waitID, timeGetTime(), 0, 0);
-	}
-	if (CCheckAttendanceMgr::GetObj()->IsInPeriod(today) && today > lastDate
-		&& pc->m_attendanceCount < CCheckAttendanceMgr::MAX_COUNT)
-	{
-		PACKET_ZC_OPEN_UI_V2 packet;
-		SecureZeroMemory(&packet, sizeof(packet));
-		packet.PacketType = 0xae2;
-		packet.type = 7;
-		packet.data = pc->m_attendanceCount * 10;
-		pc->Send(sizeof(packet), (const char*)&packet);
-	}
-}
-
 // OFFSET: 0x00702C1D
 // FUNCTION: fn_19349
 bool CAmpOnActorInit::StepFunc_End()
@@ -297,11 +273,11 @@ bool CAmpOnActorInit::StepFunc_End()
 	}
 	if (m_pc->m_mapRes != NULL && m_pc->m_mapRes->IsAgit() == true)
 	{
-		if (!((CAgitMapRes*)m_pc->m_mapRes)->IsAigitMapInit(m_pc->GetAccountID()))
+		if (!((CAgitMapRes*)m_pc->GetMapRes())->IsAigitMapInit(m_pc->GetAccountID()))
 			m_pc->m_pcClientUpdater.ReStart(0);
 	}
-	if (m_pc->m_mapRes)
-		m_pc->m_mapRes->Insert_QuestArlimiCheck(m_pc->GetAccountID());
+	if (m_pc->GetMapRes())
+		m_pc->GetMapRes()->Insert_QuestArlimiCheck(m_pc->GetAccountID());
 	// the first count of the unread mails; the effect's end asks for the next one
 	if (m_pc->GetEffective(EFST_GET_CNT_UNREAD_RODEX_CHARDB, 0) == 0)
 		TIME_EVENT_NOTIFY::CTimeEventNotifyMgr::GetObj()->AddEvent(1000, TIME_EVENT_NOTIFY::EVENT_UNREAD_MAIL, m_pc->GetAccountID(), 0, 0, 0, 0);
@@ -314,8 +290,31 @@ bool CAmpOnActorInit::StepFunc_End()
 	}
 	else if (m_pc->m_bWorldEntrance)
 		m_pc->ResetEffective(EFST_GET_CNT_UNREAD_RODEX_GLOBALDB, 0);
-	if (m_pc->m_bWorldEntrance)
-		CheckAttendance(m_pc);
+	if (m_pc->m_bWorldEntrance == true)
+	{
+		SYSTEMTIME now = { 0 };
+		GetLocalTime(&now);
+		const int today = (now.wYear * 100 + now.wMonth) * 100 + now.wDay;
+		const int lastDate = m_pc->m_attendanceDate;
+		if (m_pc->m_attendanceCount != 0 && !CCheckAttendanceMgr::GetObj()->IsInPeriod(lastDate))
+		{
+			m_pc->m_attendanceCount = 0;
+			const unsigned int waitID = CAsyncWorkMgr::GetObj()->RequestCheckAttendanceUpdate(m_pc->GetAccountID(), m_pc->m_attendanceDate,
+				m_pc->m_attendanceCount, false);
+			if (waitID != 0)
+				m_pc->SetEffective(EFST_NOACTION_WAIT, 40000, waitID, timeGetTime(), 0, 0);
+		}
+		if (CCheckAttendanceMgr::GetObj()->IsInPeriod(today) == true && today > lastDate
+			&& m_pc->m_attendanceCount < CCheckAttendanceMgr::MAX_COUNT)
+		{
+			PACKET_ZC_OPEN_UI_V2 packet;
+			SecureZeroMemory(&packet, sizeof(packet));
+			packet.PacketType = 0xae2;
+			packet.type = 7;
+			packet.data = m_pc->m_attendanceCount * 10;
+			m_pc->Send(sizeof(packet), (const char*)&packet);
+		}
+	}
 	m_pc->m_bWorldEntrance = false;
 	PACKET_ZI_REQ_USER_CLANINFO packet = { 0 };  // CClanSystem::AckUserClanInfo takes the answer
 	packet.PacketType = HEADER_ZI_REQ_USER_CLANINFO;
