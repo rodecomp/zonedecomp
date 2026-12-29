@@ -12,6 +12,8 @@ namespace
 {
 // Whether a quest item count meets the proviso's comparison (0 equal, 1 different, 2 more than, 3 less than, 4 at
 // least, 5 at most; with a second bound the first is the lower one)
+// OFFSET: 0x0073871D
+// FUNCTION: fn_20772
 bool CheckQuestItemList(const CQuestProviso2::TPROVISO::tagItemInfo& in_Info, int in_Count)
 {
 	switch (in_Info.cmptype)
@@ -32,9 +34,7 @@ bool CheckQuestItemList(const CQuestProviso2::TPROVISO::tagItemInfo& in_Info, in
 		}
 		else
 		{
-			if (in_Info.cmp1 >= in_Count)
-				return false;
-			if (in_Count < in_Info.cmp2)
+			if (in_Info.cmp1 < in_Count && in_Count < in_Info.cmp2)
 				return true;
 		}
 		break;
@@ -50,9 +50,7 @@ bool CheckQuestItemList(const CQuestProviso2::TPROVISO::tagItemInfo& in_Info, in
 		}
 		else
 		{
-			if (in_Info.cmp1 > in_Count)
-				return false;
-			if (in_Count <= in_Info.cmp2)
+			if (in_Info.cmp1 <= in_Count && in_Count <= in_Info.cmp2)
 				return true;
 		}
 		break;
@@ -90,6 +88,8 @@ bool CQuestArlimiMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00738810
+// FUNCTION: fn_20774
 void CQuestArlimiMgr::DestroyInstance()
 {
 	if (m_pSelf != 0)
