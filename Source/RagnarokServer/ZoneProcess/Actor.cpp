@@ -101,7 +101,16 @@ void CActor::RemoveEffectTarget(unsigned long in_EfstID, unsigned long in_AID)
 {
 	std::map<unsigned long, std::set<unsigned long> >::iterator iter = m_effectTargets.find(in_EfstID);
 	if (iter != m_effectTargets.end())
-		iter->second.erase(in_AID);
+	{
+		for (std::set<unsigned long>::iterator it = iter->second.begin(); it != iter->second.end(); ++it)
+		{
+			if (*it == in_AID)
+			{
+				iter->second.erase(it);
+				return;
+			}
+		}
+	}
 }
 
 // OFFSET: 0x0056B615
@@ -1852,6 +1861,8 @@ public:
 			return 0;
 		}
 		CStateDBTime() : m_now(timeGetTime()) {}
+		// OFFSET: 0x0056B267
+		// FUNCTION: fn_07549
 		virtual ~CStateDBTime() {}
 private:
 		unsigned long m_now;
