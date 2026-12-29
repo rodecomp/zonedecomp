@@ -1,7 +1,6 @@
 // CItemPackageScript (ItemPackageScript.cpp): see ItemPackageScript.h.
 #include "AegisChanges.h"
 #include "ItemPackageScript.h"
-#include "../shared/CompareText.h"
 #include "FTLexicalAnaysis.h"
 #include "ITPMgr.h"
 #include "NeoPackageItem.h"
@@ -21,6 +20,8 @@ CItemPackageScript::CItemPackageScript() : m_bOK(true)
 {
 }
 
+// OFFSET: 0x006A3621
+// FUNCTION: fn_17051
 CItemPackageScript::~CItemPackageScript()
 {
 }
@@ -125,7 +126,7 @@ CItemPackageScript::ANAYSISRET CItemPackageScript::Anaysis(std::string in_strFil
 			return ANAYSISRET(ANAYSISRET::CODE_SUCCESS, token);
 		if (token.GetType() != CFTToken::SYMBOL)
 			return ANAYSISRET(ANAYSISRET::CODE_ERROR_SYNTAX, token);
-		if (CompareText(token.GetSTRING(), "PACKAGE") != 0)
+		if (!(token.GetSTRING() == "PACKAGE"))
 			return ANAYSISRET(ANAYSISRET::CODE_ERROR_SYNTAX, token);
 
 		if (!lex.GetToken(token))
@@ -144,8 +145,15 @@ CItemPackageScript::ANAYSISRET CItemPackageScript::Anaysis(std::string in_strFil
 }
 
 // FOLDED: fn_01820
-__declspec(noinline) CItemPackageScript::IPBox::IPBox() : m_rate(1), m_mode(MODE_NONE) {}
+__declspec(noinline) CItemPackageScript::IPBox::IPBox()
+{
+	m_mode = MODE_NONE;
+	m_items.clear();
+	m_rate = 1;
+}
 
+// OFFSET: 0x006A4200
+// FUNCTION: fn_17056
 CItemPackageScript::ANAYSISRET CItemPackageScript::Anaysis_Package(const int in_ITID, CFTLexicalAnaysis& in_lex)
 {
 	CFTToken token;
@@ -166,17 +174,19 @@ CItemPackageScript::ANAYSISRET CItemPackageScript::Anaysis_Package(const int in_
 		if (token.GetType() != CFTToken::SYMBOL)
 			return ANAYSISRET(ANAYSISRET::CODE_ERROR_SYNTAX, token);
 
-		if (CompareText(token.GetSTRING(), "MUST") == 0)
+		if (token.GetSTRING() == "MUST")
 		{
 			ANAYSISRET ret = this->Anaysis_Box_Must(package, in_lex);
 			if (ret.Code != ANAYSISRET::CODE_SUCCESS)
 				return ret;
+			continue;
 		}
-		else if (CompareText(token.GetSTRING(), "RANDOM") == 0)
+		else if (token.GetSTRING() == "RANDOM")
 		{
 			ANAYSISRET ret = this->Anaysis_Box_Random(package, in_lex);
 			if (ret.Code != ANAYSISRET::CODE_SUCCESS)
 				return ret;
+			continue;
 		}
 	}
 
