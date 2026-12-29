@@ -2,7 +2,7 @@
 // cast conditions, the spell book table and a few splash attack callbacks (base build PDB). The cpSK_WL_X globals, the
 // skills' Init and OnMsg (other units).
 
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include <math.h>
 #include <stdlib.h>
@@ -59,7 +59,6 @@
 using SKcastingTMvarStuff::CIdentity;
 using SKcastingTMvarStuff::IDENTITY_SKILL;
 
-
 void SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(CPC* const in_cpPlayer, int in_SKID, int in_ITID, int in_Count);
 void SendPacket_ZC_NOTIFY_ACT(CCharacter* in_cpCharacter, unsigned long in_Src, unsigned long in_Dst,
 	unsigned long in_Tick, int in_A, int in_B, int in_C, short in_D, unsigned char in_E, int in_F);
@@ -68,6 +67,8 @@ void SendPacket_ZC_NOTIFY_ACT(CCharacter* in_cpCharacter, unsigned long in_Src, 
 
 namespace
 {
+// OFFSET: 0x0066C9AD
+// FUNCTION: fn_15429
 int MakeSpellBookTbl(int in_SKID, int in_Point)
 {
 	return (in_SKID << 16) ^ (in_Point & 0xffff);
@@ -473,12 +474,16 @@ int SK_WL_RADIUS::GetReduceSpellFixedCastingPercent(int in_SKLevel) const
 
 // ---- Stasis ----
 
+// OFFSET: 0x0066C665
+// FUNCTION: fn_15418
 int SK_WL_STASIS::GetStaticLifeTimeByLevel(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* StaticLifeTimeByLevelTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
 	return (StaticLifeTimeByLevelTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066B522
+// FUNCTION: fn_15380
 int SK_WL_STASIS::GetApplyRange(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ApplyRangeTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
@@ -794,7 +799,7 @@ int SK_WL_EARTHSTRAIN::GetDirection(const CMyPoint& in_Pos, const CMyPoint& in_T
 	// slope |dy / dx| (dy alone when dx is 0) against 1/3 and 3.0: shallow means east/west, steep north/south
 	int dx = in_Target.x() - in_Pos.x();
 	int dy = in_Target.y() - in_Pos.y();
-	float slope = (float)fabs(dy / (dx != 0 ? (double)dx : 1.0));
+	float slope = (float)fabs(dy / (dx != 0 ? (float)dx : 1.0));
 	if (slope <= 1.0 / 3.0)
 	{
 		if (dx > 0)
@@ -810,8 +815,14 @@ int SK_WL_EARTHSTRAIN::GetDirection(const CMyPoint& in_Pos, const CMyPoint& in_T
 			return 4;
 	}
 	if (abs(dx) > abs(dy))
-		return dx >= 0 ? 6 : 2;
-	return dy > 0 ? 0 : 4;
+	{
+		if (dx < 0)
+			return 2;
+		return 6;
+	}
+	if (dy > 0)
+		return 0;
+	return 4;
 }
 
 // OFFSET: 0x0066CA28
@@ -897,13 +908,17 @@ int SK_WL_FROSTMISTY::GetDamageRange(int in_SKLevel) const
 	return (DamageRangeTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066B712
+// FUNCTION: fn_15384
 int SK_WL_FROSTMISTY::GetContinueAtkCnt(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ContinueAtkCntTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10028);
 	return (ContinueAtkCntTbl)->value.GetValue(in_SKLevel - 1);
 }
 
-bool SK_WL_FROSTMISTY::OperationSplashAttack(int in_SKLevel, CCharacter* in_cpTarget, CCharacter* in_cpCaster,
+// OFFSET: 0x0066CE87
+// FUNCTION: fn_15435
+bool SK_WL_FROSTMISTY::OperationSplashAttack(int in_SKLevel, CCharacter* in_cpCaster, CCharacter* in_cpTarget,
 	SKILLATTACK_MSG& io_Msg)
 {
 	static SK_WL_FROSTMISTY* cpSK_WL_FROSTMISTY = (SK_WL_FROSTMISTY*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_FROSTMISTY);
@@ -1101,12 +1116,16 @@ int SK_WL_RECOGNIZEDSPELL::OnMsg(CCharacter* sender, unsigned short SKID, int Ms
 	return 0;
 }
 
+// OFFSET: 0x0066B61A
+// FUNCTION: fn_15382
 int SK_WL_HELLINFERNO::GetBURNNINGSuccessPermil(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* BURNNINGSuccessPermilTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
 	return (BURNNINGSuccessPermilTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066B59E
+// FUNCTION: fn_15381
 int SK_WL_HELLINFERNO::GetBURNNINGLifeTM(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* BURNNINGLifeTMTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
