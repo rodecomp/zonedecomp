@@ -725,15 +725,17 @@ public:
 		if (in_cpActor->IsTarget(m_cpPlayer, 0) && in_cpActor != m_cpPlayer)
 			const_cast<std::vector<CActor*>&>(m_Targets).push_back(in_cpActor);
 	}
+	// OFFSET: 0x005865C1
+	// FUNCTION: fn_08268
 	void final(const int in_Level, const int in_xPos, const int in_yPos, const int in_Damage) const
 	{
 		if (m_Targets.empty())
 			return;
 		SKILLATTACK_MSG msg;
+		msg.actionType = ACTION_SPLASH;
 		msg.SKID = SKID_EL_CIRCLE_OF_FIRE;
 		msg.m_SKLevel = -1;
 		msg.skLevel = in_Level;
-		msg.actionType = ACTION_SPLASH;
 		msg.m_Cell1 = (short)in_xPos;
 		msg.m_Cell2 = (short)in_yPos;
 		msg.m_HitCount = 1;
