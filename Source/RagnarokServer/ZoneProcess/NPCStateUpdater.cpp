@@ -10,7 +10,7 @@
 // part 1: ctor .. CreateItemOnPosition (cut offsets 0 to 0x1a4c)
 
 void CopyEquipItemSlotInfo(EQUIPSLOTINFO* out_Slot, EQUIPSLOTINFO* in_Slot);  // ZoneProcessStuff.cpp, no source
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 namespace
 {
 const int NPC1_EFFECTSTATE_BURROW = 2;
@@ -1149,7 +1149,7 @@ CItem* CNPCStateUpdater::CreateItemOnPosition(ITEMID itmID, int count, std::stri
 #include "SkillID.h"
 #include "ZoneScript.h"
 #include "ZoneProcessStuff.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include "PCPacketHandlerPackets.h"
 
 void CopyEquipItemSlotInfo(EQUIPSLOTINFO* out_Slot, EQUIPSLOTINFO* in_Slot);  // ZoneProcessStuff.cpp, no source
@@ -1199,8 +1199,8 @@ void CNPCStateUpdater::DropItem(unsigned long killer , int in_unknown1, int in_u
 	}
 	m_npc->m_npcUpdater.GetPickableSortList(&sortedList);
 	CPC* const killerPC = (CPC*)CCharacterMgr::GetObj()->FindCharacter(killer, 0);
-	// 0x560885: a monster with attribute 0x80 and one with a parent leave only their own drops
-	const bool isExtraDrop = (m_npc->m_characterInfo.attr & 0x80) == 0;
+	const unsigned long attr = m_npc->m_characterInfo.attr;
+	const bool isExtraDrop = !(attr & 0x80);
 	if (killerPC != NULL && m_npc->m_myParentAID == 0 && isExtraDrop)
 	{
 		CPCBattle& pcBattle = killerPC->m_pcBattle;
@@ -1282,15 +1282,9 @@ void CNPCStateUpdater::DropItem(unsigned long killer , int in_unknown1, int in_u
 			chance = levelPercent * chance / 100;
 		if (chance < 9000)
 		{
-			chance *= dropLevelRatio;
-			if (chance > 9000)
-				chance = 9000;
+			chance = min(chance * dropLevelRatio, 9000);
 			if (cashItemPlusDrop != 0)
-			{
-				chance += cashItemPlusDrop * rate / 100;
-				if (chance > 9000)
-					chance = 9000;
-			}
+				chance = min(chance + cashItemPlusDrop * rate / 100, 9000);
 		}
 		if (srand <= chance)
 		{
