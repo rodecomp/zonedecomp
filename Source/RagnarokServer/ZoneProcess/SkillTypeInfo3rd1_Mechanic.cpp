@@ -150,6 +150,8 @@ bool SK_NC_MADOGEAR::IsTarget(int in_SKID)
 	return true;
 }
 
+// OFFSET: 0x00668B1F
+// FUNCTION: fn_15299
 bool SK_NC_MADOGEAR::IsSkillUseable(int in_SKID)
 {
 	static std::set<int> enableSkill = InitUseableMadogearSkillTBL();
@@ -1102,6 +1104,8 @@ int SK_NC_HOVERING::GetLifeTM(int in_SKLevel) const
 	return (LifeTMTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x006671B5
+// FUNCTION: fn_15253
 int SK_NC_SELFDESTRUCTION::GetApplyRadiusRange(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ApplyRadiusRangeTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
@@ -1236,6 +1240,8 @@ int SK_NC_AXETORNADO::GetReduceHPamount(int in_SKLevel) const
 	return (ReduceHPamountTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00666FC5
+// FUNCTION: fn_15249
 int SK_NC_AXETORNADO::GetApplyRadiusRange(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ApplyRadiusRangeTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);

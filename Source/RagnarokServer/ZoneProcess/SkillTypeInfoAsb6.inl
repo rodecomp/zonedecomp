@@ -805,6 +805,8 @@ int SK_NPC_COMET::GetATKPercentByStep(int in_SKLevel, int in_Step) const
 	return this->GetATKPercent4(in_SKLevel);
 }
 
+// OFFSET: 0x005FF11B
+// FUNCTION: fn_12242
 int SK_NPC_ICEMINE::GetATKRate(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ATKRateTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
@@ -1235,12 +1237,16 @@ int SK_NC_MAGMA_ERUPTION::GetInstallATKPercent(int in_SKLevel) const
 	return (InstallATKPercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066773F
+// FUNCTION: fn_15264
 int SK_NC_MAGMA_ERUPTION::GetDamageValue(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* DamageValueTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
 	return (DamageValueTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x006673A5
+// FUNCTION: fn_15257
 int SK_NC_MAGMA_ERUPTION::GetSuccessPercent(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* SuccessPercentTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10028);
@@ -1419,6 +1425,8 @@ int SK_RL_MASS_SPIRAL::GetNeedCoinCount(int in_SKLevel) const
 	return (NeedCoinCountTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00468793
+// FUNCTION: fn_03023
 int SK_RL_MASS_SPIRAL::GetBleedingPercent(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* BleedingPercentTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
@@ -1621,6 +1629,8 @@ int SK_RL_D_TAIL::GetApplyRange(int in_SKLevel) const
 	return (ApplyRangeTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0046888B
+// FUNCTION: fn_03025
 int SK_RL_FIRE_RAIN::GetNeedCoinCount(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* NeedCoinCountTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
@@ -1691,12 +1701,17 @@ int SK_RL_SLUGSHOT::GetReduceHitPercent(int in_SKLevel) const
 	return (ReduceHitPercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00467405
+// FUNCTION: fn_02983
 int SK_RL_HAMMER_OF_GOD::GetSplashRange(int in_SKLevel) const
 {
+	// GLOBAL: gl_03863
 	static STRUCT_SK_INTVALUE* SplashRangeTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
 	return (SplashRangeTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00468A7B
+// FUNCTION: fn_03029
 int SK_RL_HAMMER_OF_GOD::GetStunTM(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* StunTMTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10028);

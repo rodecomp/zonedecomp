@@ -2000,18 +2000,24 @@ int SK_NPC_WIDESIREN::GetLifeTM(int in_SKLevel)
 	return (LifeTMTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x005FF023
+// FUNCTION: fn_12240
 int SK_NPC_DISSONANCE::GetDamage(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* DamageTbl = (STRUCT_SK_INTVALUE*)GetInfo(10009);
 	return (DamageTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x005FF197
+// FUNCTION: fn_12243
 int SK_NPC_UGLYDANCE::GetDamage(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* DamageTbl = (STRUCT_SK_INTVALUE*)GetInfo(10009);
 	return (DamageTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x005FFCBE
+// FUNCTION: fn_12266
 int SK_NPC_ASSASSINCROSS::GetPercentASP_UP(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ASP_UPTbl = (STRUCT_SK_INTVALUE*)GetInfo(10009);
