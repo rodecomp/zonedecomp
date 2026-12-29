@@ -18,6 +18,8 @@ N2SyncObject::~N2SyncObject()
 
 namespace NSYSTEM
 {
+// OFFSET: 0x0076EB4A
+// FUNCTION: fn_22500
 NSyncObject::NSyncObject(CRITICAL_SECTION& in_CS) : m_CS(in_CS)
 {
 	EnterCriticalSection(&m_CS);
