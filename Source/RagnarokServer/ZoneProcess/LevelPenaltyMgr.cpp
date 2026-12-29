@@ -6,7 +6,7 @@
 #include "LevelPenaltyMgr.h"
 #include "NPC.h"
 #include "ZoneEnums.h"
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CLevelPenaltyMgr* CLevelPenaltyMgr::m_cpSelf = NULL;
 
@@ -23,6 +23,8 @@ CLevelPenaltyMgr::CLevelPenaltyMgr()
 		m_bOK = true;
 }
 
+// OFFSET: 0x005A257D
+// FUNCTION: fn_09011
 CLevelPenaltyMgr::~CLevelPenaltyMgr()
 {
 }
@@ -63,6 +65,8 @@ bool CLevelPenaltyMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x005A2678
+// FUNCTION: fn_09015
 void CLevelPenaltyMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -83,13 +87,12 @@ float CLevelPenaltyMgr::GetExpRatio(int in_Level, CCharacter* in_cpTarget) const
 
 	int targetLevel = 0;
 	in_cpTarget->GetParameterValue(VAR_CLEVEL, targetLevel);
-	int levelDiff = targetLevel - in_Level;
-	double percent;
+	double ratio;
 	if (static_cast<CNPC*>(in_cpTarget)->m_characterInfo.attr & NPC_ATTR_MVP)
-		percent = m_MvpExpTbl[GetTblIdx(levelDiff)];
+		ratio = m_MvpExpTbl[GetTblIdx(targetLevel - in_Level)] / 100.0;
 	else
-		percent = m_ExpTbl[GetTblIdx(levelDiff)];
-	return static_cast<float>(percent / 100.0);
+		ratio = m_ExpTbl[GetTblIdx(targetLevel - in_Level)] / 100.0;
+	return static_cast<float>(ratio);
 }
 
 // OFFSET: 0x005A271F
@@ -120,34 +123,33 @@ bool CLevelPenaltyMgr::LoadTbl(const char* in_TblName, int* out_Tbl)
 		return false;
 	}
 
-	lua_State* L = luaState;
-	if (luaL_loadfile(L, "LevelPenalty.lua") != 0)
+	if (luaL_loadfile(luaState, "LevelPenalty.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "SvrScriptAppMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "SvrScriptAppMgr", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "SvrScriptAppMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "SvrScriptAppMgr", MB_OK);
 		return false;
 	}
 
-	lua_getfield(L, LUA_GLOBALSINDEX, in_TblName);
-	if (lua_type(L, -1) != LUA_TTABLE)
+	lua_getfield(luaState, LUA_GLOBALSINDEX, in_TblName);
+	if (lua_type(luaState, -1) != LUA_TTABLE)
 		return false;
 
 	bool result = true;
 
 	// [0]: the default for every level difference
-	lua_pushinteger(L, 0);
-	lua_gettable(L, -2);
-	switch (lua_type(L, -1))
+	lua_pushinteger(luaState, 0);
+	lua_gettable(luaState, -2);
+	switch (lua_type(luaState, -1))
 	{
 	case LUA_TNIL:
 		break;
 	case LUA_TNUMBER:
 		{
-			int value = lua_tointeger(L, -1);
+			int value = lua_tointeger(luaState, -1);
 			for (int i = 0; i < TBL_SIZE; ++i)
 				out_Tbl[i] = value;
 		}
@@ -156,20 +158,20 @@ bool CLevelPenaltyMgr::LoadTbl(const char* in_TblName, int* out_Tbl)
 		result = false;
 		break;
 	}
-	lua_pop(L, 1);
+	lua_pop(luaState, 1);
 
 	// [-1] .. [-40]: from that difference down
 	for (int levelDiff = -1; levelDiff >= MIN_LEVEL_DIFF; --levelDiff)
 	{
-		lua_pushinteger(L, levelDiff);
-		lua_gettable(L, -2);
-		switch (lua_type(L, -1))
+		lua_pushinteger(luaState, levelDiff);
+		lua_gettable(luaState, -2);
+		switch (lua_type(luaState, -1))
 		{
 		case LUA_TNIL:
 			break;
 		case LUA_TNUMBER:
 			{
-				int value = lua_tointeger(L, -1);
+				int value = lua_tointeger(luaState, -1);
 				for (int i = levelDiff; i >= MIN_LEVEL_DIFF; --i)
 					out_Tbl[GetTblIdx(i)] = value;
 			}
@@ -178,21 +180,21 @@ bool CLevelPenaltyMgr::LoadTbl(const char* in_TblName, int* out_Tbl)
 			result = false;
 			break;
 		}
-		lua_pop(L, 1);
+		lua_pop(luaState, 1);
 	}
 
 	// [1] .. [40]: from that difference up
 	for (int levelDiff = 1; levelDiff <= MAX_LEVEL_DIFF; ++levelDiff)
 	{
-		lua_pushinteger(L, levelDiff);
-		lua_gettable(L, -2);
-		switch (lua_type(L, -1))
+		lua_pushinteger(luaState, levelDiff);
+		lua_gettable(luaState, -2);
+		switch (lua_type(luaState, -1))
 		{
 		case LUA_TNIL:
 			break;
 		case LUA_TNUMBER:
 			{
-				int value = lua_tointeger(L, -1);
+				int value = lua_tointeger(luaState, -1);
 				for (int i = levelDiff; i <= MAX_LEVEL_DIFF; ++i)
 					out_Tbl[GetTblIdx(i)] = value;
 			}
@@ -201,9 +203,9 @@ bool CLevelPenaltyMgr::LoadTbl(const char* in_TblName, int* out_Tbl)
 			result = false;
 			break;
 		}
-		lua_pop(L, 1);
+		lua_pop(luaState, 1);
 	}
 
-	lua_pop(L, 1);
+	lua_pop(luaState, 1);
 	return result;
 }
