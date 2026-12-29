@@ -140,6 +140,7 @@ class	CCompiler : public CScriptHandler {
 	public:
 		// the names LoadEnum read and their numbers, +0x250 (the first of a name counts)
 		const map<string, int>&	GetEnumMap() const { return m_enumMap; }
+		void	GetEnumMap(map<string, int> &enumMap) const;
 
 	private:
 		map<string, int>	m_enumMap;

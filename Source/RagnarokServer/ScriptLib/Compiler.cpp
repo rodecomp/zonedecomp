@@ -1,6 +1,4 @@
 #include	"compiler.h"
-#include	"../shared/CompareText.h"
-#include "../shared/AegisChanges.h"
 #include	<stdarg.h>
 
 #pragma warning ( disable : 4996 )
@@ -27,6 +25,13 @@ void	CCompiler :: Error(char *str, ...)
 		_snprintf_s(temp, sizeof(temp), _TRUNCATE, "%s, %s", m_fileName, buf);
 		m_globalErrorFunc(temp);
 	}
+}
+
+// OFFSET: 0x0074EC98
+// FUNCTION: fn_21624
+void	CCompiler :: GetEnumMap(map<string, int> &enumMap) const
+{
+	enumMap = m_enumMap;
 }
 
 // OFFSET: 0x0074EFB7
@@ -79,7 +84,7 @@ bool	CCompiler :: LoadEnum(const char *fName, int verDate)
 
 	if (verDate != 0) 
     {
-		fscanf(fp, "%d\n", &date);
+		fscanf_s(fp, "%d\n", &date);
 		if (date != verDate) 
         {
 			//return false;	 2008.02.26 changed to ignore the date: the check failed often on overseas versions (scriptdata\enum_v2.sc etc.)
@@ -97,7 +102,7 @@ bool	CCompiler :: LoadEnum(const char *fName, int verDate)
 		else if (line[0] == '#') 
         {
 			char chk;
-			sscanf(line, "%c %d", &chk, &iter);
+			sscanf_s(line, "%c %d", &chk, (unsigned)sizeof(chk), &iter);
 		} 
         else 
         {
@@ -107,11 +112,11 @@ bool	CCompiler :: LoadEnum(const char *fName, int verDate)
             int count = wordQ.size();
 			for (int i=0; i<count; i++) 
             {
-				if (CompareText(wordQ[i].substr(2), "//") == 0) break;
+				if (wordQ[i].substr(2) == "//") break;
 				char	num[STR_MAXLEN];
 				sprintf_s(num, sizeof(num), "%d\n", iter);
 				m_tokenMap->Set(wordQ[i].c_str(), TOKENTYPE_DEFINE, 1, num);
-				m_enumMap.insert(make_pair(wordQ[i], atoi(num)));
+				m_enumMap.insert(pair<const string, int>(wordQ[i].c_str(), atoi(num)));
 //				Trace("%s %d", wordQ[i].c_str(), iter);
 				iter++;
 			}
@@ -209,6 +214,8 @@ void	CCompiler :: Release()
 	m_gotoInfo.erase(m_gotoInfo.begin(), m_gotoInfo.end());
 }
 
+// OFFSET: 0x0074F1D6
+// FUNCTION: fn_21633
 void	CCompiler :: SetGlobalErrorFunc(GLOBAL_ERROR_FUNC func)
 {
 	m_globalErrorFunc = func;
@@ -248,4 +255,5 @@ CCompiler :: CCompiler()
 // FUNCTION: fn_21622
 CCompiler :: ~CCompiler() 
 {
+	m_enumMap.clear();
 }
