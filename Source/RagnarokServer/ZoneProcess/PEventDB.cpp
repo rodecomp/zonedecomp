@@ -8,11 +8,15 @@
 
 CPEventDB* CPEventDB::m_cpSelf = NULL;
 
+// OFFSET: 0x00438C8F
+// FUNCTION: fn_01774
 CPEventDB::CPEventDB()
 {
 	m_bOK = true;
 }
 
+// OFFSET: 0x00438C9C
+// FUNCTION: fn_01775
 CPEventDB::~CPEventDB()
 {
 }

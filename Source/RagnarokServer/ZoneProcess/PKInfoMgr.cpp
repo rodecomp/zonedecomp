@@ -8,11 +8,15 @@
 
 CPKInfoMgr* CPKInfoMgr::m_cpSelf = NULL;
 
+// OFFSET: 0x004390A0
+// FUNCTION: fn_01782
 CPKInfoMgr::CPKInfoMgr()
 {
 	m_bOK = true;
 }
 
+// OFFSET: 0x004390AD
+// FUNCTION: fn_01783
 CPKInfoMgr::~CPKInfoMgr()
 {
 }
