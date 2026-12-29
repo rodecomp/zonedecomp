@@ -24,7 +24,6 @@
 #include "PCPacketHandler.h"
 #include "PCPacketHandlerPackets.h"
 
-
 // The base ATK modifiers by skill: the table is a function-local static, filled once (the base build's anonymous
 // namespace classes, vtable slot 0 is the call operator).
 namespace
@@ -92,6 +91,8 @@ public:
 		return tbl;
 	}
 
+	// OFFSET: 0x0057EB1B
+	// FUNCTION: fn_08021
 	std::pair<int, bool> ModifyPhysicsBaseATKPower(int skill, CPC* pc, CCharacter* target, int atk, int percent)
 	{
 		static ModifierMap Tbl = GetModifierTbl();
@@ -314,6 +315,8 @@ void CPCFormula_PhysicsSupport::PostWork_AfterActionAttack(int motion, int arrow
 
 // ASB6 0x52ac03: Double Attack without a bow or gun; with one, Fear Breeze first, then Chain Action, which the state
 // E_CHAIN gives to every weapon. A chained shot costs two bullets and readies Quick Draw for two seconds.
+// OFFSET: 0x0057D691
+// FUNCTION: fn_08004
 bool CPCFormula_PhysicsSupport::GetActionAttackCount(short& count, int& arrows, unsigned long targetAID)
 {
 	count = 1;
@@ -631,17 +634,17 @@ int CPCFormula_PhysicsSupport::GetPhysicsAtkerSKValue(CCharacter* target, int a,
 	if (v != 0)
 		sum += g_skillTypeInfoMgr.SendMsg(NULL, SKID_GS_GATLINGFEVER, 0xe, v, 1, 0, MSGpar::CVar());
 	if ((b & 4) && m_pc->m_pcBattle.m_optionInfo.damagePercent_CRI[1] != 0)
-		res = (a + sum) * m_pc->m_pcBattle.m_optionInfo.damagePercent_CRI[1] / 100;
-	CActorFormula_CommonSupport().Check_AddRangeAttackDamageTARGET(m_pc, skill, d, sum + a, res);
+		res += (res + sum + a) * m_pc->m_pcBattle.m_optionInfo.damagePercent_CRI[1] / 100;
+	Check_AddRangeAttackDamageTARGET(m_pc, skill, d, sum + a, res);
 	int partyLevel = m_pc->m_pcSkill.GetSkillLevel(SKID_TK_POWER, 0);
 	if (partyLevel != 0)
 	{
 		int others = m_pc->GetPartyMemberCountInMyMap() - 1;
 		if (others > 0)
-			res += (sum + res + a) * others * partyLevel * 2 / 100;
+			res += (res + sum + a) * others * partyLevel * 2 / 100;
 	}
 	int percent = m_pc->m_pcSkill.GetPassiveSkillPlusMeleeAttackPowerbyPercent(weapon, target, skill);
-	return (percent - 100) * (sum + res + a) / 100 + sum + res;
+	return (percent - 100) * (res + sum + a) / 100 + res + sum;
 }
 
 // No skill ignores the weapon property in this build (base: xor al, al; ret). The name is the public one at that
@@ -652,8 +655,33 @@ bool IsIgnoreWeaponProperty(int skill)
 {
 	switch (skill)  // 0x57ea5e
 	{
-	case SKID_MC_CARTREVOLUTION: case SKID_AM_DEMONSTRATION: case SKID_CR_SHIELDBOOMERANG: case SKID_MO_EXTREMITYFIST: case SKID_BA_DISSONANCE: case SKID_NJ_ISSEN: case SKID_NC_ARMSCANNON: case SKID_GN_CARTCANNON: case SKID_RL_D_TAIL:
-	case SKID_RL_SLUGSHOT: case SKID_RL_HAMMER_OF_GOD: case SKID_SJ_NOVAEXPLOSING: case SKID_KO_BAKURETSU:
+	case SKID_MC_CARTREVOLUTION:
+		return true;
+	case SKID_AM_DEMONSTRATION:
+		return true;
+	case SKID_CR_SHIELDBOOMERANG:
+		return true;
+	case SKID_MO_EXTREMITYFIST:
+		return true;
+	case SKID_BA_DISSONANCE:
+		return true;
+	case SKID_NJ_ISSEN:
+		return true;
+	case SKID_NC_ARMSCANNON:
+		return true;
+	case SKID_GN_REMODELING_CART:
+		return false;
+	case SKID_GN_CARTCANNON:
+		return true;
+	case SKID_RL_D_TAIL:
+		return true;
+	case SKID_RL_SLUGSHOT:
+		return true;
+	case SKID_RL_HAMMER_OF_GOD:
+		return true;
+	case SKID_SJ_NOVAEXPLOSING:
+		return true;
+	case SKID_KO_BAKURETSU:
 		return true;
 	}
 	return false;
@@ -866,6 +894,8 @@ bool CPCFormula_PhysicsSupport::ProcessActionAttackCounter(CCharacter* target, i
 }
 
 // Rolls a LUK-based chance to raise a skill level (job 11 skill 0x81, job 0xfd8 skill 0x8c3).
+// OFFSET: 0x0057F04E
+// FUNCTION: fn_08027
 void CPCFormula_PhysicsSupport::MotivateSkillByActionAttack(CCharacter* target)
 {
 	if (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == JT_HUNTER && (m_pc->GetEffectState() & EFFECTSTATE_BIRD))
@@ -880,8 +910,7 @@ void CPCFormula_PhysicsSupport::MotivateSkillByActionAttack(CCharacter* target)
 				{
 					int jobLevel = 0;
 					m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
-					jobLevel = (jobLevel - 1) / 10 + 1;
-					level = min(level, max(0, jobLevel));
+					level = min(level, max(0, (jobLevel - 1) / 10 + 1));
 				}
 				m_pc->m_pcSkill.UpdateSkillType(0x81, 3, level);
 				InstanceCCharacterMgr()->SendMsg(m_pc, m_pc, CM_USE_SKILL, 0x81, target->GetAccountID(), level, MSGpar::CVar());
@@ -982,13 +1011,17 @@ void CPCFormula_PhysicsSupport::Check_AssassinWeapon(CCharacter* target, int& a,
 // skill hits as magic: low word the skill, high word the multiplier, effect value 1 a percent bonus). A critical
 // single hit sets the packet's action to 10 (the critical motion).
 // a critical hit: ASB7 also with more than one hit (0x57d863), the older builds only with one
+// OFFSET: 0x0057D863
+// FUNCTION: fn_08005
 int CPCFormula_PhysicsSupport::GetActionAttackDamage(CCharacter* target, int isRange, PACKET_ZC_NOTIFY_ACT3* packet)
 {
 	int damage = 0;
 	int critical = isRange ? m_pc->m_pcBattle.m_optionInfo.plusCRI_RANGE : 0;
-	int atkPercent = isRange == 0 ? m_pc->m_fvarshistory_NearPhysicsAtkPercent.m_Value : 0;
+	int atkPercent = 0;
+	if (isRange == 0)
+		atkPercent = m_pc->m_fvarshistory_NearPhysicsAtkPercent.m_Value;
 	if (m_pc->GetEffective(EFST_AUTOCOUNTER, 0)) {
-		if (m_pc->IsCritical(target, m_pc->m_pcproperty->m_propertys.criticalSuccess + critical) && true) {
+		if (m_pc->IsCritical(target, m_pc->m_pcproperty->m_propertys.criticalSuccess + critical)) {
 			damage = m_pc->GetAttackFinalDamage(target, 2, PROPERTY_NOTHING, atkPercent + 100, 100, 4, isRange, 0, 0);
 			packet->action = ACTION_ATTACK_CRITICAL;
 		} else {
@@ -996,7 +1029,7 @@ int CPCFormula_PhysicsSupport::GetActionAttackDamage(CCharacter* target, int isR
 		}
 		m_pc->ResetEffective(EFST_AUTOCOUNTER, 0);
 	} else if (m_pc->GetEffective(EFST_STAR2, 0)) {
-		if (m_pc->IsCritical(target, m_pc->m_pcproperty->m_propertys.criticalSuccess + critical) && true) {
+		if (m_pc->IsCritical(target, m_pc->m_pcproperty->m_propertys.criticalSuccess + critical)) {
 			damage = m_pc->GetAttackFinalDamage(target, 2, PROPERTY_NOTHING, atkPercent + 100, 100, 4, isRange, 0, 0);
 			packet->action = ACTION_ATTACK_CRITICAL;
 		} else {
@@ -1013,7 +1046,7 @@ int CPCFormula_PhysicsSupport::GetActionAttackDamage(CCharacter* target, int isR
 			command.commandID = ATTACKED_IN;
 			command.executionTime = timeGetTime() + 500;
 			command.sender = m_pc->GetAccountID();
-			command.par1 = maxHp / (target->GetType() != PC_TYPE ? 50 : 13);
+			command.par1 = target->GetType() == PC_TYPE ? maxHp / 13 : maxHp / 50;
 			command.par2 = 1;
 			m_pc->InsertCommand(&command);
 		}
@@ -1021,15 +1054,14 @@ int CPCFormula_PhysicsSupport::GetActionAttackDamage(CCharacter* target, int isR
 		int stored = m_pc->GetEffective(EFST_SPELLFIST, 2);
 		int skill = stored & 0xffff;
 		unsigned int multiplier = (stored >> 16) & 0xffff;
-		if (skill == 0 || multiplier == 0)
-			return damage;
-		int property = g_skillTypeInfoMgr.GetProperty((unsigned short)skill);
-		int bonus = m_pc->GetEffective(EFST_SPELLFIST, 1);
-		int magic = m_pc->GetMagicAttackFinalDamage(target, 100, 100, (unsigned short)skill, property);
-		magic += m_pc->GetPlusPropertyDamage(target, g_skillTypeInfoMgr.GetProperty((unsigned short)skill), magic);
-		if (magic < 0)
-			magic = 0;
-		damage = (multiplier * 100 + bonus) * magic / 100;
+		if (skill != 0 && multiplier != 0)
+		{
+			int property = g_skillTypeInfoMgr.GetProperty((unsigned short)skill);
+			int bonus = m_pc->GetEffective(EFST_SPELLFIST, 1);
+			int magic = m_pc->GetMagicAttackFinalDamage(target, 100, 100, (unsigned short)skill, property);
+			magic += m_pc->GetPlusPropertyDamage(target, g_skillTypeInfoMgr.GetProperty((unsigned short)skill), magic);
+			damage = (multiplier * 100 + bonus) * max(0, magic) / 100;
+		}
 	} else {
 		int hitPercent = 0;
 		if (packet->count >= 2)
@@ -1040,7 +1072,7 @@ int CPCFormula_PhysicsSupport::GetActionAttackDamage(CCharacter* target, int isR
 			m_pc->SetHandicapState(HEALTH_POISON, target, 500, packet->attackMT, 0, 0, 0);
 			atkPercent += m_pc->m_pcSkill.GetSkillLevel(SKID_AS_POISONREACT, 0) * 30;
 		}
-		if (m_pc->IsCritical(target, m_pc->m_pcproperty->m_propertys.criticalSuccess + critical) && true) {
+		if (m_pc->IsCritical(target, m_pc->m_pcproperty->m_propertys.criticalSuccess + critical)) {
 			damage = m_pc->GetAttackFinalDamage(target, 2, PROPERTY_NOTHING, atkPercent + 100, 100, 4, isRange, 0, 0);
 			packet->action = ACTION_ATTACK_CRITICAL;
 		} else {
