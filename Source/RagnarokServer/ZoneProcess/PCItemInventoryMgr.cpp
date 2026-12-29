@@ -225,7 +225,7 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 		if (type != 0)
 			return NULL;
 		IVItItem* tItem = m_bodyItem.SearchItemByID(ITID, false);
-		if (tItem != NULL && MORE_THAN_30000(item->GetCount() + tItem->GetCount()))
+		if (tItem != NULL && MORE_THAN_30000(tItem->GetCount() + item->GetCount()))
 		{
 			NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 			return NULL;
@@ -253,21 +253,24 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 			return NULL;
 		}
 		IVItItem* added;
-		if (m_owner->GetBodyMaxItemSize() <= m_exchangeItem.GetSize() + m_equipedItem.GetSize() + m_bodyItem.GetSize())
+		if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize())
 		{
 			IVItItem* tItem = m_bodyItem.SearchItem(ITID, ITGID, item->GetUniqueIdentityNumV2());
-			if (tItem != NULL && (tItem->GetType() == INVENTORYITEMTYPE_NORMALITEM
-				|| tItem->GetType() == INVENTORYITEMTYPE_NORMALARROWITEM))
+			if (tItem != NULL)
 			{
-				if (MORE_THAN_30000(item->GetCount() + tItem->GetCount()))
+				const int tItemType = tItem->GetType();
+				if (tItemType == INVENTORYITEMTYPE_NORMALITEM || tItemType == INVENTORYITEMTYPE_NORMALARROWITEM)
 				{
+					if (!MORE_THAN_30000(tItem->GetCount() + item->GetCount()))
+					{
+						added = m_bodyItem.Add(item, 0, 1);
+						if (IsClientNotified != 0)
+							NotifyAckAddItemToBody(PICKUP_SUCCEED, item);
+						return added;
+					}
 					NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 					return NULL;
 				}
-				added = m_bodyItem.Add(item, 0, 1);
-				if (IsClientNotified != 0)
-					NotifyAckAddItemToBody(PICKUP_SUCCEED, item);
-				return added;
 			}
 			NotifyAckAddItemToBody(PICKUP_OVERCOUNT, NULL);
 			return NULL;
@@ -275,7 +278,7 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 		IVItItem* tItem = m_bodyItem.SearchItem(ITID, ITGID, item->GetUniqueIdentityNumV2());
 		if (tItem != NULL)
 		{
-			if (MORE_THAN_30000(item->GetCount() + tItem->GetCount()))
+			if (MORE_THAN_30000(tItem->GetCount() + item->GetCount()))
 			{
 				NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 				return NULL;
@@ -285,7 +288,7 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 		else if (ITType == TYPE_ARROW || ITType == TYPE_AMMO || ITType == TYPE_THROWWEAPON || ITType == TYPE_CANNONBALL)
 		{
 			IVItItem* arrow = GetEquipedArrow();
-			if (arrow != NULL && arrow->GetID() == ITID && MORE_THAN_30000(item->GetCount() + arrow->GetCount()))
+			if (arrow != NULL && ITID == arrow->GetID() && MORE_THAN_30000(arrow->GetCount() + item->GetCount()))
 			{
 				NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 				return NULL;
@@ -313,25 +316,28 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 		if (m_cartItem.GetSize() >= 100)
 		{
 			IVItItem* tItem = m_cartItem.SearchItem(ITID, ITGID, item->GetUniqueIdentityNumV2());
-			if (tItem != NULL && (tItem->GetType() == INVENTORYITEMTYPE_NORMALITEM
-				|| tItem->GetType() == INVENTORYITEMTYPE_NORMALARROWITEM))
+			if (tItem != NULL)
 			{
-				if (MORE_THAN_30000(item->GetCount() + tItem->GetCount()))
+				const int tItemType = tItem->GetType();
+				if (tItemType == INVENTORYITEMTYPE_NORMALITEM || tItemType == INVENTORYITEMTYPE_NORMALARROWITEM)
 				{
+					if (!MORE_THAN_30000(tItem->GetCount() + item->GetCount()))
+					{
+						added = m_cartItem.Add(item, 0, 1);
+						if (IsClientNotified != 0)
+							NotifyAckAddItemToCart(0, item);
+						NotifyCartItemCountInfo();
+						return added;
+					}
 					NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 					return NULL;
 				}
-				added = m_cartItem.Add(item, 0, 1);
-				if (IsClientNotified != 0)
-					NotifyAckAddItemToCart(0, item);
-				NotifyCartItemCountInfo();
-				return added;
 			}
 			NotifyAckAddItemToCart(1, NULL);
 			return NULL;
 		}
 		IVItItem* tItem = m_cartItem.SearchItem(ITID, ITGID, item->GetUniqueIdentityNumV2());
-		if (tItem != NULL && MORE_THAN_30000(item->GetCount() + tItem->GetCount()))
+		if (tItem != NULL && MORE_THAN_30000(tItem->GetCount() + item->GetCount()))
 		{
 			NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 			return NULL;
@@ -359,26 +365,29 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 		if (bOver == true)
 		{
 			IVItItem* tItem = m_storeItem.SearchItem(ITID, ITGID, item->GetUniqueIdentityNumV2());
-			if (tItem != NULL && (tItem->GetType() == INVENTORYITEMTYPE_NORMALITEM
-				|| tItem->GetType() == INVENTORYITEMTYPE_NORMALARROWITEM))
+			if (tItem != NULL)
 			{
-				if (MORE_THAN_30000(item->GetCount() + tItem->GetCount()))
+				const int tItemType = tItem->GetType();
+				if (tItemType == INVENTORYITEMTYPE_NORMALITEM || tItemType == INVENTORYITEMTYPE_NORMALARROWITEM)
 				{
+					if (!MORE_THAN_30000(tItem->GetCount() + item->GetCount()))
+					{
+						added = m_storeItem.Add(item, 0, 1);
+						if (IsClientNotified != 0)
+						{
+							NotifyAckAddItemToStore(item);
+							NotifyStoreItemCountInfo(type);
+						}
+						return added;
+					}
 					NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 					return NULL;
 				}
-				added = m_storeItem.Add(item, 0, 1);
-				if (IsClientNotified != 0)
-				{
-					NotifyAckAddItemToStore(item);
-					NotifyStoreItemCountInfo(type);
-				}
-				return added;
 			}
 			return NULL;
 		}
 		IVItItem* tItem = m_storeItem.SearchItem(ITID, ITGID, item->GetUniqueIdentityNumV2());
-		if (tItem != NULL && MORE_THAN_30000(item->GetCount() + tItem->GetCount()))
+		if (tItem != NULL && MORE_THAN_30000(tItem->GetCount() + item->GetCount()))
 		{
 			NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 			return NULL;
@@ -407,16 +416,23 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 		}
 		return m_exchangeItem.Add(item, 0, 1);
 	case 4:
-		if (ITType == TYPE_ARROW || ITType == TYPE_AMMO || ITType == TYPE_THROWWEAPON || ITType == TYPE_CANNONBALL)
+		switch (ITType)
+		{
+		case TYPE_ARROW:
+		case TYPE_AMMO:
+		case TYPE_THROWWEAPON:
+		case TYPE_CANNONBALL:
 		{
 			IVItItem* arrow = GetEquipedArrow();
-			if (arrow != NULL && arrow->GetID() == ITID)
+			if (arrow != NULL && ITID == arrow->GetID())
 			{
 				arrow->m_count += item->GetCount();
 				m_equipedItem.PlusWeight(weight);
 				RefreshItemWeight();
 				return arrow;
 			}
+			break;
+		}
 		}
 		if (m_equipedItem.IsEquipable(desPos, item, 0) == 0)
 			return NULL;
@@ -6331,14 +6347,15 @@ void CPCItemInventoryMgr::ChangeMaterial(const std::vector<std::pair<int, int> >
 	for (std::vector<std::pair<int, int> >::const_iterator iter = in_MaterialList.begin(); iter != in_MaterialList.end();
 		++iter)
 	{
-		int ItemCnt = iter->second;
-		IVItItem* cpItem = m_bodyItem.SearchItemByIndex((short)iter->first);
+		const int ItemIdx = iter->first;
+		const int ItemCnt = iter->second;
+		IVItItem* cpItem = m_bodyItem.SearchItemByIndex((short)ItemIdx);
 		if (cpItem == NULL || cpItem->GetCount() < ItemCnt)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 16014, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16014, 4, timeGetTime());
 			return;
 		}
-		if (IsSwapEquipItem((unsigned short)iter->first, true))
+		if (IsSwapEquipItem((unsigned short)ItemIdx, true))
 			return;
 		if (cpItem->m_isIdentified == false)
 		{
@@ -6367,13 +6384,14 @@ void CPCItemInventoryMgr::ChangeMaterial(const std::vector<std::pair<int, int> >
 		for (std::vector<std::pair<int, int> >::const_iterator iter = in_MaterialList.begin();
 			iter != in_MaterialList.end(); ++iter)
 		{
-			int ItemCnt = iter->second;
+			const int ItemIdx = iter->first;
+			const int ItemCnt = iter->second;
 			CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CChangeMaterialLogDB"));
 			CChangeMaterialLogDB* materialLogDB = static_cast<CChangeMaterialLogDB*>(logWork.get());
-			if (materialLogDB != NULL && ImportantMaterialItem && materialLogDB->SetChangeMaterialLog(2, m_owner, m_bodyItem.SearchItemByIndex((short)iter->first), ItemCnt))
+			if (materialLogDB != NULL && ImportantMaterialItem && materialLogDB->SetChangeMaterialLog(2, m_owner, m_bodyItem.SearchItemByIndex((short)ItemIdx), ItemCnt))
 				CAdvancedDBLogMgr::GetObj()->Request(logWork);
-			DeleteItem(0, (short)iter->first, (short)ItemCnt);
-			m_owner->NotifyDeleteItemFromBody((unsigned short)iter->first, (short)ItemCnt, 3);
+			DeleteItem(0, (short)ItemIdx, (short)ItemCnt);
+			m_owner->NotifyDeleteItemFromBody((unsigned short)ItemIdx, (short)ItemCnt, 3);
 		}
 		RefreshItemWeight();
 		SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_CHANGEMATERIAL, MSI_SKILL_FAIL_MATERIAL_DESTROY);
@@ -6391,12 +6409,12 @@ void CPCItemInventoryMgr::ChangeMaterial(const std::vector<std::pair<int, int> >
 			if (g_importantItem.IsImportantItem(iter->m_ID))
 				ImportantProductItem = true;
 		}
-		if (GetBodyItemWeightByPercent() >= 90 || m_owner->m_pcitemInventoryMgr.GetBodyItemWeight() + ProductWeight >= m_owner->GetBodyMaxItemWeight())
+		if (GetBodyItemWeightByPercent() >= 90 || m_owner->GetBodyMaxItemWeight() <= m_owner->m_pcitemInventoryMgr.GetBodyItemWeight() + ProductWeight)
 		{
 			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_CHANGEMATERIAL, MSI_SKILL_INVENTORY_WEIGHT_OVER);
 			break;
 		}
-		if (m_owner->GetBodyMaxItemSize() <= m_exchangeItem.GetSize() + m_equipedItem.GetSize() + m_bodyItem.GetSize() + ProductKindCnt)
+		if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + ProductKindCnt)
 		{
 			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_CHANGEMATERIAL, MSI_SKILL_INVENTORY_KINDCNT_OVER);
 			break;
@@ -6410,13 +6428,14 @@ void CPCItemInventoryMgr::ChangeMaterial(const std::vector<std::pair<int, int> >
 		for (std::vector<std::pair<int, int> >::const_iterator iter = in_MaterialList.begin();
 			iter != in_MaterialList.end(); ++iter)
 		{
-			int ItemCnt = iter->second;
+			const int ItemIdx = iter->first;
+			const int ItemCnt = iter->second;
 			CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CChangeMaterialLogDB"));
 			CChangeMaterialLogDB* materialLogDB = static_cast<CChangeMaterialLogDB*>(logWork.get());
-			if (materialLogDB != NULL && (ImportantMaterialItem || ImportantProductItem) && materialLogDB->SetChangeMaterialLog(2, m_owner, m_bodyItem.SearchItemByIndex((short)iter->first), ItemCnt))
+			if (materialLogDB != NULL && (ImportantMaterialItem || ImportantProductItem) && materialLogDB->SetChangeMaterialLog(2, m_owner, m_bodyItem.SearchItemByIndex((short)ItemIdx), ItemCnt))
 				CAdvancedDBLogMgr::GetObj()->Request(logWork);
-			DeleteItem(0, (short)iter->first, (short)ItemCnt);
-			m_owner->NotifyDeleteItemFromBody((unsigned short)iter->first, (short)ItemCnt, 3);
+			DeleteItem(0, (short)ItemIdx, (short)ItemCnt);
+			m_owner->NotifyDeleteItemFromBody((unsigned short)ItemIdx, (short)ItemCnt, 3);
 		}
 		for (std::vector<CChangeMaterialMgrStuff::lcItem>::iterator iter = ret.second.begin(); iter != ret.second.end();
 			++iter)
@@ -7108,6 +7127,8 @@ static __forceinline void P6_SendMsgOwner(CPC* in_owner, const void* in_pPacket,
 	CCharacterMgr::GetObj()->SendMsg(NULL, in_owner->GetAccountID(), CM_SEND_PACKET, in_Len, (int)in_pPacket, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x004FF035
+// FUNCTION: fn_05659
 void CPCItemInventoryMgr::OpenBuyingStore(const PACKET_CZ_REQ_OPEN_BUYING_STORE* pPacketInfo,
 	std::vector<const PRODUCTINFO_IN_BUYING_STORE*>& vList)
 {
