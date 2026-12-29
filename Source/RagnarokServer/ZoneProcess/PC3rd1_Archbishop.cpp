@@ -586,7 +586,8 @@ CActor::SKILL_RETURN CPC::AB_ADORAMUS(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	const int skLevel = in_Data.skLevel;
 	const PARAMVALUE x = in_cpTarget->GetParameterValue64(VAR_CURXPOS);
 	const PARAMVALUE y = in_cpTarget->GetParameterValue64(VAR_CURYPOS);
-	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(m_mapRes, (int)x, (int)y, cpAB_ADORAMUS->GetVAL4(skLevel)),
+	CMapRes* const mapRes = m_mapRes;
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(mapRes, (int)x, (int)y, cpAB_ADORAMUS->GetVAL4(skLevel)),
 		AB_ADORAMUS_Operation(this, in_Data.skLevel, cpAB_ADORAMUS->GetDECAGILifeTM(skLevel), cpAB_ADORAMUS->GetBLINDLifeTM(skLevel),
 			cpAB_ADORAMUS->GetDECAGIAmount(skLevel), (int)x, (int)y));
 	return SKILL_RETURN_SUCCESS;
