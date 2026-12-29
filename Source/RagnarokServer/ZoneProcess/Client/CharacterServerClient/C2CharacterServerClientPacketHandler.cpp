@@ -1,26 +1,27 @@
 // C2CharacterServerClientPacketHandler (Client\CharacterServerClient\C2CharacterServerClientPacketHandler.cpp, base
 // build PDB; line numbers from the base build's log calls).
-#include "../../../shared/AegisChanges.h"
-#include "../../../../common/packet.h"
+#include "AegisChanges.h"
 #include "stdafx.h"
 #include "C2CharacterServerClientPacketHandler.h"
-#include "../../PACKET_HZ_PERSONAL_INFORMATION_TW.h"
-#include "../../../../common/PacketLengthExMgr.h"
-#include "../../CharacterMgr.h"
-#include "../../CDumpAnalysisHelper.h"
-#include "../../CPCFriendClass.h"
-#include "../../PCStuff.h"
-#include "../../PC.h"
-#include "../../../NetLib/PacketQueue.h"
-#include "../../C2CharacterServerClient.h"
-#include "../../HSvrIOPacketHandlerPackets.h"
+#include "PACKET_HZ_PERSONAL_INFORMATION_TW.h"
+#include "CharacterMgr.h"
+#include "CDumpAnalysisHelper.h"
+#include "CPCFriendClass.h"
+#include "PCStuff.h"
+#include "PC.h"
+#include "C2CharacterServerClient.h"
+#include "HSvrIOPacketHandlerPackets.h"
+#include "ExpParameter.h"
+#include "PacketLengthExMgr.h"
 #include "NCriticalErrorLog.h"
 #include <malloc.h>
 #include <mmsystem.h>
 
 // the last packet cut from the queue (the log of an unknown packet names it); LTCG put them in CIL, next to the
 // C2 clients' m_cpSelf, and this unit is their only user
+// GLOBAL: gl_03489
 int oldHeader;
+// GLOBAL: gl_03490
 int oldLen;
 
 // OFFSET: 0x0074A2A0
@@ -50,7 +51,7 @@ int C2CharacterServerClientPacketHandler::OnProcess()
 		short header = 0;
 		m_recvQueue->PeekData(2, (char*)&header);
 		std::pair<CPacketLengthExMgr::enumFixedPacketRet, int> ret = g_packetLenMapEx.IsFixedPacket(header);
-		int length;
+		unsigned short length;
 		if (ret.first == CPacketLengthExMgr::FIXED)
 		{
 			length = (unsigned short)ret.second;
@@ -79,7 +80,7 @@ int C2CharacterServerClientPacketHandler::OnProcess()
 			return 0;
 		}
 
-		if ((unsigned short)length == 0 || (unsigned short)length >= 0x800)
+		if (length == 0 || length >= 0x800)
 		{
 			NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
 				0xcc, "OnProcess PacketSize error %d", (unsigned short)length);
@@ -87,7 +88,7 @@ int C2CharacterServerClientPacketHandler::OnProcess()
 				"Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp", 0xcd);
 			return 0;
 		}
-		unsigned short packetSize = (unsigned short)length;
+		unsigned short packetSize = length;
 		if (queueSize < packetSize)
 			return -1;
 
