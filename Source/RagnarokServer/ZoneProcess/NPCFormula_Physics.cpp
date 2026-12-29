@@ -236,8 +236,10 @@ int CNPC::GetDefencePoint()
 		def = def * 50 / 100;
 	if (GetEffective(EFST_NOEQUIPSHIELD, 0) != 0)
 		def += def * -15 / 100;
-	int value = (int)((double)m_fvarm_Item_DEF_INC_Percent() / 100.0 * def + (m_fvars_Item_DEF_INC_Amount() + def)
-		- (double)m_fvarm_Item_DEF_DEC_Percent() / 100.0 * def);
+	const int incPercent = m_fvarm_Item_DEF_INC_Percent();
+	const int amount = m_fvars_Item_DEF_INC_Amount() + def;
+	const int decPercent = m_fvarm_Item_DEF_DEC_Percent();
+	int value = (int)(incPercent / 100.0 * def + amount - decPercent / 100.0 * def);
 	return (int)GetModifiedValueByEnemySize(value);
 }
 
@@ -428,9 +430,7 @@ void CNPC::ApplyExtraDEF(int& value, CCharacter* target)
 		int total = (short)static_cast<CPC*>(target)->m_characterInfo.classInfo[y * 3 + 2] + race;
 		percent -= total;
 	}
-	if (percent < -100)
-		percent = -100;
-	value += percent * value / 100;
+	value += value * max(-100, percent) / 100;
 }
 
 // atk1 80..120% (the maximum under EFST 0x1a), the buff, the item ATK factors
