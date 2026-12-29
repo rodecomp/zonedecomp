@@ -16617,6 +16617,7 @@ void CPC::ReductionPredelay(int& io_delay)
 // OFFSET: 0x0047CEAA
 // FUNCTION: fn_03701
 CPC::CPC()
+	: m_unknown81d(false)
 {
 	m_dwErrorCount = 0;
 	m_type = 0;
