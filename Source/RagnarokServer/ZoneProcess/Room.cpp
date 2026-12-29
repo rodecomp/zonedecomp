@@ -3,14 +3,11 @@
 #include "PC.h"  // before the others: winsock2.h
 #include "Room.h"
 #include "ZoneEnums.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "CharacterMgr.h"
 #include "Character.h"
 #include <algorithm>
 #include <string.h>
-
-
-
 
 #pragma pack(push, 1)
 struct RoomEnterPacket  // ZC_ENTER_ROOM's entry (0xdc)
@@ -107,6 +104,8 @@ int CRoom::InsertMember(const char* name, unsigned long AID, unsigned long Role)
 	return 1;
 }
 
+// OFFSET: 0x005A3287
+// FUNCTION: fn_09044
 int CRoom::IsCorrectPasswd(const char* passwd)
 {
 	return strncmp(m_password, passwd, 8) == 0;
@@ -443,12 +442,16 @@ void CRoom::SetRoomID(unsigned long roomID)
 	m_roomID = roomID;
 }
 
+// OFFSET: 0x005A3539
+// FUNCTION: fn_09049
 void CRoom::SetLevel(int low, int high)
 {
 	m_arenaInfo.lowLevel = low;
 	m_arenaInfo.highLevel = high;
 }
 
+// OFFSET: 0x005A3529
+// FUNCTION: fn_09048
 void CRoom::SetFee(int zeny)
 {
 	m_arenaInfo.fee = zeny;
@@ -461,6 +464,8 @@ int CRoom::GetFee()
 	return m_arenaInfo.fee;
 }
 
+// OFFSET: 0x005A2C55
+// FUNCTION: fn_09027
 void CRoom::AddExJob(int job)
 {
 	m_arenaInfo.m_exJob.push_back(job);
@@ -509,7 +514,8 @@ void CRoom::UpdateFullRoomAchievement()
 {
 	for (std::vector<MEMBER_DATA>::iterator it = m_members.begin(); it != m_members.end(); ++it)
 	{
-		CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(it->AID, 0);
+		MEMBER_DATA member = *it;
+		CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(member.AID, 0);
 		if (pc != NULL)
 			UpdateAchievement(pc, ACHEVENT_FULL_CHATROOM, 1);
 	}
