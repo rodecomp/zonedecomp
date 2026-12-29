@@ -108,11 +108,13 @@ __forceinline bool Box_CanHave(CPC* const in_pPC, const int in_ITID, const int i
 }
 
 // ASB7 0x5169bd: may the player have more places? The client then asks again with 0xb16 or closes with 0xb19
+// OFFSET: 0x005169BD
+// FUNCTION: fn_05992
 void CPCPacketHandler::OnAskExtendBodyItemSize(const short&)
 {
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x72d1, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x72d1, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
@@ -123,7 +125,8 @@ void CPCPacketHandler::OnAskExtendBodyItemSize(const short&)
 		m_pc->Send(sizeof(packet), (char*)&packet);
 		return;
 	}
-	if (m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize == 100)
+	const short extendSize = m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize;
+	if (extendSize == 100)
 	{
 		PACKET_ZC_ACK_EXTEND_BODYITEM_SIZE packet = { 0xb15, 4, 0 };
 		m_pc->Send(sizeof(packet), (char*)&packet);

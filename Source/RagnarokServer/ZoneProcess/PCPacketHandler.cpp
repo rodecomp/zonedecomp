@@ -1050,10 +1050,13 @@ struct PACKET_ZC_EQUIPWIN_MICROSCOPE
 	short robe;
 	short headpalette;
 	short bodypalette;
+	short bodyStyle;
 	unsigned char sex;
 };
 #pragma pack(pop)
 
+// OFFSET: 0x005137F8
+// FUNCTION: fn_05928
 void CPCPacketHandler::OnCZ_EQUIPWIN_MICROSCOPE(const PACKET_CZ_EQUIPWIN_MICROSCOPE& in_packet)
 {
 	CPC *target = (CPC *)CCharacterMgr::m_cpSelf->FindCharacter(in_packet.AID, 0);
@@ -1069,25 +1072,22 @@ void CPCPacketHandler::OnCZ_EQUIPWIN_MICROSCOPE(const PACKET_CZ_EQUIPWIN_MICROSC
 	}
 	if (m_pc->m_mapRes != target->m_mapRes)
 		return;
-	// 0x5137f8: 0xb03, with the body style before the sex
-	std::vector<unsigned char> buf(0x2f);
-	unsigned char *p = &buf[0];
-	*(short *)p = 0xb03;
-	memcpy_s(p + 4, 0x18, target->m_characterInfo.characterName, 0x18);
-	*(short *)(p + 0x1c) = target->m_characterInfo.job;
-	*(short *)(p + 0x1e) = target->m_characterInfo.head;
-	*(short *)(p + 0x20) = target->m_characterInfo.accessory;
-	*(short *)(p + 0x22) = target->m_characterInfo.accessory2;
-	*(short *)(p + 0x24) = target->m_characterInfo.accessory3;
-	*(short *)(p + 0x26) = target->m_characterInfo.robe;
-	*(short *)(p + 0x28) = target->m_characterInfo.headpalette;
-	*(short *)(p + 0x2a) = target->m_characterInfo.bodypalette;
-	*(short *)(p + 0x2c) = target->m_characterInfo.bodyStyle;
-	p[0x2e] = target->m_characterInfo.sex;
-	target->m_pcitemInventoryMgr.m_equipedItem.GetAllEquipedItemInfoWithBinaryFormat3(buf );
-	short length = (short)(buf.end() - buf.begin());
-	*(short *)(&buf[0] + 2) = length;
-	m_pc->Send(length, (char *)&buf[0]);
+	CVarLenPacketPtr<PACKET_ZC_EQUIPWIN_MICROSCOPE, 38500> packet;
+	packet->PacketType = 0xb03;
+	memcpy_s(packet->characterName, 0x18, target->m_characterInfo.characterName, 0x18);
+	packet->job = target->m_characterInfo.job;
+	packet->head = target->m_characterInfo.head;
+	packet->accessory = target->m_characterInfo.accessory;
+	packet->accessory2 = target->m_characterInfo.accessory2;
+	packet->accessory3 = target->m_characterInfo.accessory3;
+	packet->robe = target->m_characterInfo.robe;
+	packet->headpalette = target->m_characterInfo.headpalette;
+	packet->bodypalette = target->m_characterInfo.bodypalette;
+	packet->bodyStyle = target->m_characterInfo.bodyStyle;
+	packet->sex = target->m_characterInfo.sex;
+	target->m_pcitemInventoryMgr.m_equipedItem.GetAllEquipedItemInfoWithBinaryFormat3(packet.GetVector());
+	packet->Length = (short)packet.size();
+	m_pc->Send(packet->Length, packet);
 }
 
 // ---- OnCZ_ITEMLISTWIN_RES
@@ -1190,6 +1190,8 @@ inline void CPCPacketHandler::OnCZ_SKILL_SELECT_RESPONSE(const PACKET_CZ_SKILL_S
 
 // ---- OnCZ_CONFIG (written)
 // 0x51335a
+// OFFSET: 0x0051335A
+// FUNCTION: fn_05924
 void CPCPacketHandler::OnCZ_CONFIG(const PACKET_CZ_CONFIG& in_packet)
 {
 	switch (in_packet.Config)
@@ -2865,10 +2867,12 @@ void CPCPacketHandler::OnChat(const PACKET_CZ_REQUEST_CHAT* in_pPacket)
 }
 
 // ---- OnChatParty (draft: 1)
+// OFFSET: 0x00514AB8
+// FUNCTION: fn_05959
 void CPCPacketHandler::OnChatParty(const char* in_pPacket)  // 0x514ab8
 {
 #pragma pack(push, 1)
-	struct PACKET_ZI_CHAT_PARTY7 { short PacketType; short PacketLength; unsigned long AID; unsigned long groupID; char text[1]; };
+	struct PACKET_ZI_CHAT_PARTY7 { short PacketType; unsigned short PacketLength; unsigned long AID; unsigned long groupID; char text[1]; };
 #pragma pack(pop)
 	if (m_pc->IsItPossible(0x26) != 0)
 	{
@@ -2878,22 +2882,21 @@ void CPCPacketHandler::OnChatParty(const char* in_pPacket)  // 0x514ab8
 	if (m_pc->IsBadGuy() != 0 || m_pc->m_characterInfo.GroupID == 0)
 		return;
 	const int textLen = *(const unsigned short*)(in_pPacket + 2) - 4;
+	const char* const text = in_pPacket + 4;
 	if (textLen > 361)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 7316, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 7316, 4, timeGetTime());
 		return;
 	}
-	if (textLen < 0)
-		return;
 	const int size = textLen + 12;
 	PACKET_ZI_CHAT_PARTY7* packet = (PACKET_ZI_CHAT_PARTY7*)_malloca(size);
 	if (packet == NULL)
 		return;
 	packet->PacketType = HEADER_ZI_CHAT_PARTY;
-	packet->PacketLength = (short)size;
+	packet->PacketLength = (unsigned short)size;
 	packet->AID = m_pc->GetAccountID();
 	packet->groupID = m_pc->m_characterInfo.GroupID;
-	memcpy_s(packet->text, textLen, in_pPacket + 4, textLen);
+	memcpy_s(packet->text, textLen, text, textLen);
 	g_characterMgr.SendToIServer(packet->PacketLength, (char*)packet);
 	_freea(packet);
 }
@@ -6627,10 +6630,12 @@ void CPCPacketHandler::OnGuildNotice()
 }
 
 // ---- OnGuildChat (draft: 1)
+// OFFSET: 0x00513B9F
+// FUNCTION: fn_05933
 void CPCPacketHandler::OnGuildChat(const char* in_pPacket)  // 0x513b9f
 {
 #pragma pack(push, 1)
-	struct PACKET_ZI_GUILD_CHAT7 { short PacketType; short PacketLength; int GDID; char text[1]; };
+	struct PACKET_ZI_GUILD_CHAT7 { short PacketType; unsigned short PacketLength; int GDID; char text[1]; };
 #pragma pack(pop)
 	int GDID = 0;
 	m_pc->GetParameterValue(VAR_GDID, GDID);
@@ -6642,16 +6647,17 @@ void CPCPacketHandler::OnGuildChat(const char* in_pPacket)  // 0x513b9f
 		return;
 	}
 	const int textLen = *(const unsigned short*)(in_pPacket + 2) - 4;
-	if (textLen > 361 || textLen < 0)
+	const char* const text = in_pPacket + 4;
+	if (textLen > 361)
 		return;
 	const int size = textLen + 8;
 	PACKET_ZI_GUILD_CHAT7* packet = (PACKET_ZI_GUILD_CHAT7*)_malloca(size);
 	if (packet == NULL)
 		return;
 	packet->PacketType = HEADER_ZI_GUILD_CHAT;
-	packet->PacketLength = (short)size;
+	packet->PacketLength = (unsigned short)size;
 	packet->GDID = GDID;
-	memcpy_s(packet->text, size - 8, in_pPacket + 4, textLen);
+	memcpy_s(packet->text, size - 8, text, textLen);
 	g_characterMgr.SendToIServer(packet->PacketLength, (char*)packet);
 	_freea(packet);
 }

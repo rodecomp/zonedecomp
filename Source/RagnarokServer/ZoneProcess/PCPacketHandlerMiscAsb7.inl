@@ -379,6 +379,8 @@ void CPCPacketHandler::OnTakeOffCosplay()
 }
 
 // ASB7 0x5180cd (0xa01): another bar of the hotkeys is on top
+// OFFSET: 0x005180CD
+// FUNCTION: fn_06009
 void CPCPacketHandler::OnShortcutKeyRotate(const char* in_pPacket)
 {
 	m_pc->m_isChangeShortCutKey = 1;
@@ -555,11 +557,13 @@ struct PACKET_CALL_DYNAMICNPC  // 0xa16, name ours
 #pragma pack(pop)
 
 // calls a dynamic NPC by its call name (0x5136c8)
+// OFFSET: 0x005136C8
+// FUNCTION: fn_05927
 void CPCPacketHandler::OnCallDynamicNpc(const PACKET_CALL_DYNAMICNPC& in_packet)
 {
+	PACKET_DYNAMICNPC_RESULT packet;
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 || m_pc->GetEffective(EFST_NOACTION, 0) != 0)
 	{
-		PACKET_DYNAMICNPC_RESULT packet;
 		packet.PacketType = 0xa17;
 		packet.result = 1;
 		m_pc->Send(sizeof(packet), (const char*)&packet);
@@ -568,7 +572,6 @@ void CPCPacketHandler::OnCallDynamicNpc(const PACKET_CALL_DYNAMICNPC& in_packet)
 	char callName[25] = { 0 };
 	_snprintf_s(callName, sizeof(callName), _TRUNCATE, "%s", in_packet.name);
 	const std::pair<bool, std::string> npcName = CDynamicNpcMgr::GetObj()->GetNpcName(callName);
-	PACKET_DYNAMICNPC_RESULT packet;
 	if (!npcName.first)
 	{
 		packet.PacketType = 0xa17;

@@ -28,9 +28,13 @@ struct PACKET_ZC_ACK_REQNAMEALL_TITLE  // 0xa30: a player's names; ASB7 sends it
 static_assert(sizeof(PACKET_ZC_ACK_REQNAMEALL_TITLE) == 106, "packet 0xa30");
 
 // 0x5158e9: the title of an achievement whose rewards are taken; all in sight see the new name
+// OFFSET: 0x005158E9
+// FUNCTION: fn_05974
 void CPCPacketHandler::OnChangeTitle(const PACKET_CZ_ACHIEVEMENT& in_Packet)
 {
-	PACKET_ZC_CHANGE_TITLE ack = { 0xa2f, 0, in_Packet.ID };
+	PACKET_ZC_CHANGE_TITLE ack;
+	ack.PacketType = 0xa2f;
+	ack.titleID = in_Packet.ID;
 	if (in_Packet.ID != 0)
 	{
 		const int achievementID = CAchievementMgr::GetObj()->GetTitleAchievementID(in_Packet.ID);
@@ -42,10 +46,9 @@ void CPCPacketHandler::OnChangeTitle(const PACKET_CZ_ACHIEVEMENT& in_Packet)
 		}
 	}
 	m_pc->m_characterInfo.titleID = in_Packet.ID;
+	ack.result = 0;
 	m_pc->Send(sizeof(ack), (char*)&ack);
 
-	if (m_pc->m_mapRes == NULL)  // ours
-		return;
 	int xPos = 0, yPos = 0;
 	NEIGHBORHOOD_SECTION sections = {};
 	m_pc->GetParameterValue(VAR_CURXPOS, xPos);
@@ -55,8 +58,7 @@ void CPCPacketHandler::OnChangeTitle(const PACKET_CZ_ACHIEVEMENT& in_Packet)
 	m_pc->GetParameterValue(VAR_GDID, guildID);
 	const int clanID = m_pc->GetEffective(EFST_CLAN_INFO, 0);
 
-	PACKET_ZC_ACK_REQNAMEALL_TITLE name = { 0 };
-	name.PacketType = 0xa30;
+	PACKET_ZC_ACK_REQNAMEALL_TITLE name = { 0xa30 };
 	name.AID = m_pc->GetAccountID();
 	name.titleID = m_pc->m_characterInfo.titleID;
 	memcpy_s(name.CName, sizeof(name.CName), m_pc->m_characterInfo.characterName, sizeof(name.CName));

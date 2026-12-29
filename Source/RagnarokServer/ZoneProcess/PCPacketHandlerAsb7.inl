@@ -4,6 +4,7 @@
 #include "CheckAttendance/CAsyncWorkCheckAttendanceUpdate.h"
 #include "CheckAttendance/CCheckAttendanceMgr.h"
 #include "CheckAttendance/PACKET_ZC_CHECK_ATTENDANCE.h"
+#include "CListPacket.h"
 #include "CStoreAssistant.h"
 #include "MapRes.h"
 #include "MacroDetector/CMacroDetectorMgr.h"
@@ -63,25 +64,27 @@ struct PACKET_ZC_ASSISTANT_OPEN_RESULT  // 0xa81, name ours
 }
 
 // CZ 0xa7f, ASB7 0x515fa0: too many goods are refused only while one of the two values is 0, as in the target
+// OFFSET: 0x00515FA0
+// FUNCTION: fn_05980
 void CPCPacketHandler::OnOpenAssistantVending(char* in_pPacket, int in_Length)
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x702e, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x702e, 4, timeGetTime());
 		return;
 	}
 	const int length = in_Length - static_cast<int>(sizeof(PACKET_CZ_OPEN_ASSISTANT_VENDING));
 	if (length <= 0 || length % sizeof(STORE_ASSISTANT_OFFER) != 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x7038, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x7038, 4, timeGetTime());
 		return;
 	}
-	const int count = length / sizeof(STORE_ASSISTANT_OFFER);
 	const int maxCount = m_pc->GetInstantVar((CInstantVar::enumVAR)0x6b);
 	const int expiry = m_pc->GetInstantVar((CInstantVar::enumVAR)0x7d);
+	const int count = length / sizeof(STORE_ASSISTANT_OFFER);
 	if ((maxCount == 0 || expiry == 0) && maxCount < count)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x7044, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x7044, 4, timeGetTime());
 		return;
 	}
 	PACKET_CZ_OPEN_ASSISTANT_VENDING* const packet = reinterpret_cast<PACKET_CZ_OPEN_ASSISTANT_VENDING*>(in_pPacket);
