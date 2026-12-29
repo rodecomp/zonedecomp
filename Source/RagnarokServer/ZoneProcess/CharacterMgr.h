@@ -43,6 +43,8 @@ class CBroadCastFunc
 {
 public:
 	virtual void operator()(CPC* in_cpPC) = 0;
+	// OFFSET: 0x0067E675
+	// FUNCTION: fn_15974
 	virtual ~CBroadCastFunc() {}
 };
 

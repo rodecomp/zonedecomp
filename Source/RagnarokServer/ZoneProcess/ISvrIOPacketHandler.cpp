@@ -1801,6 +1801,8 @@ class lcBroadCastEDD : public CBroadCastFunc
 {
 public:
 	virtual void operator()(CPC* in_cpPC) { PERSONAL_INFO::SendPacket_PACKET_ZC_PERSONAL_INFOMATION(in_cpPC); }
+	// OFFSET: 0x0067E6E1
+	// FUNCTION: fn_15977
 	virtual ~lcBroadCastEDD() {}
 };
 }
