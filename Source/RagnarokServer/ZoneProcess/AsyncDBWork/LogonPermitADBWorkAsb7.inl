@@ -86,7 +86,7 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_LoadCoolTime(NODBCCtrl& i
 	return RETURN_SUCCESS;
 }
 
-#include "../QuestHuntIdent.h"
+#include "QuestHuntIdent.h"
 
 // 0x6dbb60. A hunt's target without the byte that says what kind of number it is gets the quest's own number and the
 // hunt's place instead (the byte is the low one of the upper half)

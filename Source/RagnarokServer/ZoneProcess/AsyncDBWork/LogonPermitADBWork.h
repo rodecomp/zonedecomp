@@ -10,9 +10,9 @@
 #include "Effect3rd.h"
 #include "HomunDataStuff.h"
 #include "ElementalStuff.h"
-#include "../HOMUN_DBINFO.h"
-#include "../PCBattleMercenary.h"
-#include "../Achievement/CPCAchievementMgr.h"  // ASB7
+#include "HOMUN_DBINFO.h"
+#include "PCBattleMercenary.h"
+#include "Achievement/CPCAchievementMgr.h"  // ASB7
 
 template <class T> class CObjectRecycleMgr;
 
@@ -88,6 +88,10 @@ public:
 	int m_Scale;
 	ElementalStuff::ESummaryData m_SummaryData;
 	std::vector<Effect3rd::tagEffect3rdDBFmt> m_EfstList;
+
+	// OFFSET: 0x006D857B
+	// FUNCTION: fn_18360
+	~CElementalData() {}
 };
 }
 
@@ -118,6 +122,9 @@ public:
 		// OFFSET: 0x006D82FF
 		// FUNCTION: fn_18349
 		CSkill3rdData() { Init(); }
+		// OFFSET: 0x006D8798
+		// FUNCTION: fn_18365
+		~CSkill3rdData() {}
 		void Init() { m_List.clear(); m_CoolTime.clear(); }
 		int GetTotalFirstJobSkillLevel(int in_Job);
 		int GetTotalSecondJobSkillLevel(int in_Job);
@@ -215,6 +222,8 @@ public:
 		// OFFSET: 0x006D8118
 		// FUNCTION: fn_18345
 		CHomunLogonData() {}
+		// OFFSET: 0x006D85BA
+		// FUNCTION: fn_18361
 		virtual ~CHomunLogonData() {}
 	};
 
@@ -376,6 +385,8 @@ public:
 		int m_Count;
 
 		CCheckAttendance() : m_Date(0), m_Count(0) {}
+		// OFFSET: 0x006D8574
+		// FUNCTION: fn_18359
 		virtual ~CCheckAttendance() {}
 	};
 	class CUserConfigData  // Gravity's name (RTTI); the members' are ours
@@ -384,6 +395,8 @@ public:
 		int m_ShortCutKeyRotate;  // the shortcut bar that is on top
 		unsigned char m_ShortCutKeyData[0x10a];
 
+		// OFFSET: 0x006D87EE
+		// FUNCTION: fn_18366
 		virtual ~CUserConfigData() {}
 	};
 	class CAchievementData  // name ours
@@ -391,6 +404,9 @@ public:
 	public:
 		std::vector<tagAchievement> m_List;
 
+		// OFFSET: 0x006D8538
+		// FUNCTION: fn_18358
+		~CAchievementData() {}
 		void Init() { m_List.clear(); }
 	};
 	class CSwapEquipItemData  // name ours

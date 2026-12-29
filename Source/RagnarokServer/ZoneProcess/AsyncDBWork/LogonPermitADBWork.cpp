@@ -6,12 +6,12 @@
 #include "CDateTime.h"
 #include "NCriticalErrorLog.h"
 #include "ZLib.h"
-#include "../PCSkill.h"
+#include "PCSkill.h"
 #include "ChangeJobADBWork.h"
 #include <time.h>
 #include "ODBCV2Handler.h"
 #include "AegisChanges.h"
-#include "../../../common/JobNames.h"
+#include "SkillTypeInfo.h"
 
 // OFFSET: 0x006D949D
 // FUNCTION: fn_18382
@@ -70,6 +70,8 @@ void CLogonPermitADBWork::Init(const unsigned long in_AID, const unsigned long i
 	m_CheckAttendance.m_Date = 0;
 }
 
+// OFFSET: 0x006D9352
+// FUNCTION: fn_18379
 int CLogonPermitADBWork::CSkill3rdData::GetTotalFirstJobSkillLevel(int in_Job)
 {
 	int sum = 0;
@@ -81,6 +83,8 @@ int CLogonPermitADBWork::CSkill3rdData::GetTotalFirstJobSkillLevel(int in_Job)
 	return sum;
 }
 
+// OFFSET: 0x006D9384
+// FUNCTION: fn_18380
 int CLogonPermitADBWork::CSkill3rdData::GetTotalSecondJobSkillLevel(int in_Job)
 {
 	int sum = 0;
@@ -208,6 +212,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_InsertAll(NODBCCtrl& in_O
 	return RETURN_SUCCESS;
 }
 
+// OFFSET: 0x006D91DE
+// FUNCTION: fn_18377
 std::pair<bool, bool> CLogonPermitADBWork::ExecQuery_Homun(NODBCCtrl& in_ODBCCtrl)
 {
 	NAsyncDBWork::enumRETURN ret = LoadHomunData(in_ODBCCtrl);
@@ -994,6 +1000,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadBattleFieldInfo(NODBCCtrl& in_
 
 namespace
 {
+// OFFSET: 0x006DA86F
+// FUNCTION: fn_18395
 NAsyncDBWork::enumRETURN LoadElementalData(NODBCCtrl& in_ODBCCtrl, unsigned long in_GID, CLogonPermitADBWork::CElementalData& out_data)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
@@ -1066,6 +1074,8 @@ NAsyncDBWork::enumRETURN LoadElementalData_Effect(NODBCCtrl& in_ODBCCtrl, unsign
 
 namespace
 {
+// OFFSET: 0x006D93B6
+// FUNCTION: fn_18381
 NAsyncDBWork::enumRETURN GetcharName(NODBCCtrl& in_ODBCCtrl, unsigned long in_GID, char* out_name)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
@@ -1204,19 +1214,17 @@ NAsyncDBWork::enumRETURN LoadShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 }
 }  // namespace
 
-// a guess: the two loads share one return value in the base build
-inline NAsyncDBWork::enumRETURN LoadElementalData_All(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
+// OFFSET: 0x006D918C
+// FUNCTION: fn_18376
+std::pair<bool, bool> LoadElementalData_All(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
 	CLogonPermitADBWork::CElementalData& out_data)
 {
-	const NAsyncDBWork::enumRETURN ret = LoadElementalData(in_ODBCCtrl, in_GID, out_data);
-	switch (ret)
-	{
-	case NAsyncDBWork::RETURN_SUCCESS:
-		break;
-	default:
-		return ret;
-	}
-	return LoadElementalData_Effect(in_ODBCCtrl, in_GID, out_data);
+	NAsyncDBWork::enumRETURN ret = LoadElementalData(in_ODBCCtrl, in_GID, out_data);
+	if (ret == NAsyncDBWork::RETURN_SUCCESS)
+		ret = LoadElementalData_Effect(in_ODBCCtrl, in_GID, out_data);
+	if (ret == NAsyncDBWork::RETURN_SUCCESS)
+		return std::make_pair(true, false);
+	return std::make_pair(false, ret == NAsyncDBWork::RETURN_ERROR_ODBC);
 }
 
 // OFFSET: 0x006D8CF6
@@ -1442,15 +1450,15 @@ bool CLogonPermitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	}
 
 	unsigned long GID = m_GID;
-	ret = LoadElementalData(in_ODBCCtrl, GID, m_Elemental);
+	std::pair<bool, bool> Elemental = LoadElementalData_All(in_ODBCCtrl, GID, m_Elemental);
+	if (!Elemental.first)
+	{
+		m_Result = RESULT_ERROR_LOAD_ELEMENTAL;
+		return !Elemental.second;
+	}
+	ret = LoadShortCutKey(in_ODBCCtrl, m_GID, m_UserConfigData.m_ShortCutKeyRotate, (unsigned char*)m_UserConfigData.m_ShortCutKeyData);
 	if (ret == RETURN_SUCCESS)
 	{
-		ret = LoadElementalData_Effect(in_ODBCCtrl, GID, m_Elemental);
-		if (ret == RETURN_SUCCESS)
-		{
-			ret = LoadShortCutKey(in_ODBCCtrl, m_GID, m_UserConfigData.m_ShortCutKeyRotate, (unsigned char*)m_UserConfigData.m_ShortCutKeyData);
-			if (ret == RETURN_SUCCESS)
-			{
 				ret = DeleteExpiredRodex(in_ODBCCtrl);
 				if (ret != RETURN_SUCCESS)
 				{
@@ -1476,9 +1484,5 @@ bool CLogonPermitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 			}
 			m_Result = RESULT_ERROR_LOAD_USERCONFIGDATA;
 			return ret != RETURN_ERROR_ODBC;
-		}
-	}
-	m_Result = RESULT_ERROR_LOAD_ELEMENTAL;
-	return ret != RETURN_ERROR_ODBC;
 }
 
