@@ -1,7 +1,7 @@
 // PC3rd1_RuneKnight.obj: the Rune Knight's Enchant Blade, Hundred Spear, Dragon Breath, Millennium Shield, Crush
 // Strike, Refresh and Stone Hard Skin (base build PDB). OnThirdJobSkillOperateToCharacter calls them.
 // The file name is part of the name of the anonymous-namespace classes (a hash of it).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "SkillID.h"
@@ -231,12 +231,15 @@ CActor::SKILL_RETURN CPC::RK_REFRESH(const MSG_TYPE_SKILLDATA& in_Data)
 	return SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x004BF78D
+// FUNCTION: fn_04653
 CActor::SKILL_RETURN CPC::RK_STONEHARDSKIN(MSG_TYPE_SKILLDATA* in_pData)
 {
 	static SK_RK_STONEHARDSKIN* pRK_STONEHARDSKIN = (SK_RK_STONEHARDSKIN*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RK_STONEHARDSKIN);
 	this->UpdateParameterValue(VAR_HP, (int)m_HPAmount * -20 / 100);
 	STRUCT_SK_INTVALUE* info = (STRUCT_SK_INTVALUE*)pRK_STONEHARDSKIN->GetInfo(0x2719);
-	int runeLevel = (short)m_pcSkill.GetSkillLevel(SKID_RK_RUNEMASTERY, 0);
-	this->SetEffective(EFST_STONEHARDSKIN, (info)->value.GetValue(in_pData->skLevel - 1), 1, runeLevel * (m_characterInfo.joblevel) / 4, 0, 1);
+	const int time = info->value.GetValue(in_pData->skLevel - 1);
+	const int runeLevel = (short)m_pcSkill.GetSkillLevel(SKID_RK_RUNEMASTERY, 0);
+	this->SetEffective(EFST_STONEHARDSKIN, time, 1, m_characterInfo.joblevel * runeLevel / 4, 0, 1);
 	return SKILL_RETURN_SUCCESS;
 }

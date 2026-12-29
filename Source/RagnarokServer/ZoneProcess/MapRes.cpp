@@ -469,13 +469,17 @@ int CMapRes::IsWaterCell(int xPos, int yPos)
 	return (GetTileInfo(xPos, yPos) & 4) == 4;
 }
 
+// OFFSET: 0x0069A056
+// FUNCTION: fn_16763
 int CMapRes::IsExsistCells(int x, int y, int range, unsigned long flag)
 {
-	for (int i = -4; i <= 4; i++)
+	for (int i = -range; i <= range; i++)
 	{
-		for (int j = -4; j <= 4; j++)
+		for (int j = -range; j <= range; j++)
 		{
-			if (GetTileInfo(x + i, y + j) & 1)
+			if ((flag & 1) && (GetTileInfo(x + i, y + j) & 1))
+				return 1;
+			if ((flag & 2) && (GetTileInfo(x + i, y + j) & 2))
 				return 1;
 		}
 	}
