@@ -1646,6 +1646,8 @@ struct HW_NAPALMVULCANoperation : public SkillStuff::OperationCharacter_BT
 			return;
 		m_List.push_back(in_cpTarget);
 	}
+	// OFFSET: 0x004B1FAD
+	// FUNCTION: fn_04518
 	void final(int in_Level, int in_ATKPercent, int in_HitCount) const
 	{
 		if (m_List.empty())
