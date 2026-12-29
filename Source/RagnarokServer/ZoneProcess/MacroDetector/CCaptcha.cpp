@@ -1,6 +1,6 @@
 // CCaptcha: the bytes of a macro detector's picture (ASB7). The target calls all of these, so they stand in a file of
 // their own.
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "CMacroDetectorMgr.h"
 
 // OFFSET: 0x006FC054
@@ -22,6 +22,8 @@ const char* CCaptcha::GetData() const
 	return m_Data.size() == 0 ? NULL : &m_Data[0];
 }
 
+// OFFSET: 0x006FC0F5
+// FUNCTION: fn_19135
 const char* CCaptcha::GetData(int in_Offset) const
 {
 	if (in_Offset >= m_Data.size())

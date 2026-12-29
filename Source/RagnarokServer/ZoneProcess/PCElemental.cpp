@@ -122,6 +122,8 @@ std::map<int, std::map<int, int> > GetElementalSpriteTbl()
 	return Tbl;
 }
 
+// OFFSET: 0x0058B2BB
+// FUNCTION: fn_08353
 int GetElementalSpriteID(const ElementalStuff::enumKind in_Kind, const ElementalStuff::enumScale in_Scale)
 {
 	static std::map<int, std::map<int, int> > Tbl = GetElementalSpriteTbl();

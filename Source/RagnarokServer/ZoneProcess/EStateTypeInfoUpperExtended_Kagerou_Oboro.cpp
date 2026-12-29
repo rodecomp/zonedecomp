@@ -143,6 +143,8 @@ std::vector<ApplyVaues> SetApplySpVaues()
 }
 
 // GENSOU: the HP and SP change by the percent of each left and its parity
+// OFFSET: 0x005FE20E
+// FUNCTION: fn_12212
 std::pair<int, int> ApplyValues_HP_SP(int in_HP, int in_SP, int in_MaxHP, int in_MaxSP, int in_AddPercent)
 {
 	static std::vector<ApplyVaues> List_Hp = SetApplyHpVaues();
