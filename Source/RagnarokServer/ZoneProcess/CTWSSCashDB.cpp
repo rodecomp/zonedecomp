@@ -1,4 +1,3 @@
-// CTWSSCashDB (ASB7, see the header).
 #include "stdafx.h"
 #include "CTWSSCashDB.h"
 
@@ -9,10 +8,14 @@
 
 CTWSSCashDB* CTWSSCashDB::m_cpSelf = NULL;
 
-CTWSSCashDB::CTWSSCashDB() : m_bOK(true)  // 0x43c4e5
+// OFFSET: 0x0043C4E5
+// FUNCTION: fn_01881
+CTWSSCashDB::CTWSSCashDB() : m_bOK(true)
 {
 }
 
+// OFFSET: 0x0043C4F2
+// FUNCTION: fn_01882
 CTWSSCashDB::~CTWSSCashDB()
 {
 }
