@@ -115,11 +115,11 @@ void CItem::Init(CITP* itp, ITEM_INFO* itemInfo)
 	memcpy_s(m_itemInfo.name, 24, itp->m_name, 24);
 	memcpy_s(m_itemInfo.DropMonsterName, 24, itemInfo->DropMonsterName, 24);
 	m_itemInfo.hasOption = itemInfo->hasOption;
-	memcpy(m_itemInfo.option, itemInfo->option, sizeof(m_itemInfo.option));
+	*(ITEM_RANDOM_OPTIONS*)m_itemInfo.option = *(const ITEM_RANDOM_OPTIONS*)itemInfo->option;
 	m_neighborCache.Init();
-	m_pickupList.clear();
+	m_pickupList.erase(m_pickupList.begin(), m_pickupList.end());
 
-	NEIGHBORHOOD_SECTION result = { 0 };
+	NEIGHBORHOOD_SECTION result = { NULL, NULL, NULL, NULL };
 	m_mapRes->m_sectionMgr.GetNeighborhoodSections(m_itemInfo.xPos, m_itemInfo.yPos, 18, &result);
 	for (int i = 0; i < 4; ++i)
 	{
@@ -205,13 +205,13 @@ void CItem::NotifyUpdateInfo(CPC* pc)
 		PACKET_ZC_ITEM_ENTRY7 packet;
 		packet.PacketType = HEADER_ZC_ITEM_ENTRY;
 		packet.ITAID = m_AID;
-		packet.ITID = m_itemInfo.ITID;
 		packet.IsIdentified = m_itemInfo.IsIdentified;
 		packet.xPos = (short)m_itemInfo.xPos;
 		packet.yPos = (short)m_itemInfo.yPos;
-		packet.count = m_itemInfo.count;
 		packet.subX = m_itemInfo.subX;
 		packet.subY = m_itemInfo.subY;
+		packet.count = m_itemInfo.count;
+		packet.ITID = m_itemInfo.ITID;
 		pc->Send(sizeof(packet), (char*)&packet);
 		break;
 	}
@@ -220,13 +220,13 @@ void CItem::NotifyUpdateInfo(CPC* pc)
 		PACKET_ZC_ITEM_FALL_ENTRY7 packet;
 		packet.PacketType = HEADER_ZC_ITEM_FALL_ENTRY;
 		packet.ITAID = m_AID;
-		packet.ITID = m_itemInfo.ITID;
 		packet.IsIdentified = m_itemInfo.IsIdentified;
 		packet.xPos = (short)m_itemInfo.xPos;
 		packet.yPos = (short)m_itemInfo.yPos;
 		packet.subX = m_itemInfo.subX;
 		packet.subY = m_itemInfo.subY;
 		packet.count = m_itemInfo.count;
+		packet.ITID = m_itemInfo.ITID;
 		pc->Send(sizeof(packet), (char*)&packet);
 		break;
 	}
