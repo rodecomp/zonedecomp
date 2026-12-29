@@ -297,7 +297,7 @@ void CNpcHomun::SaveHomunData()
 		CHomunDataSaveADBWork* work = new (std::nothrow) CHomunDataSaveADBWork(owner->GetAccountID(), owner->GetCharacterID());
 		if (work != NULL)
 		{
-			owner->m_pcBattle.m_Homun.GetHomunDBFmt(owner->m_pcBattle.GetMyHomun(), work->m_HomunData);
+			owner->m_pcBattle.GetHomunDBFmt(work->m_HomunData);
 			if (!NAsyncDBMgr::GetObj()->RequestWork(work))
 				delete work;
 		}
@@ -933,6 +933,8 @@ namespace
 class MH_MAGMA_FLOWSplashOperation : public SkillStuff::Operation_BT
 {
 public:
+	// OFFSET: 0x0058FCE2
+	// FUNCTION: fn_08486
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor == m_self)
@@ -982,6 +984,8 @@ namespace
 class MH_XENO_SLASHEROperation : public SkillStuff::Operation_BT
 {
 public:
+	// OFFSET: 0x0058FD59
+	// FUNCTION: fn_08487
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (m_self == in_cpActor)
@@ -1027,6 +1031,8 @@ namespace {
 // the summoned legion monster: after the delay it receives message 0x55
 class CTask_MH_SUMMON_LEGION : public ActorScheduler::CTask {
 public:
+	// OFFSET: 0x0058FCC2
+	// FUNCTION: fn_08485
 	virtual bool operator()(CActor* in_cpActor) {
 		CCharacterMgr::GetObj()->SendMsg(NULL, in_cpActor, CM_DISAPPEAR, 0, 0, 0, MSGpar::CVar());
 		return true;
