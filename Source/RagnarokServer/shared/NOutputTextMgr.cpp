@@ -17,8 +17,16 @@ NOutputTextMgr::NOutputTextMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x00754AAD
+// FUNCTION: fn_21818
 NOutputTextMgr::~NOutputTextMgr()
 {
+	for (std::map<unsigned int, std::vector<char> >::iterator iter = m_Note.begin(); iter != m_Note.end(); ++iter)
+	{
+		std::vector<char>& text = iter->second;
+		text.clear();
+	}
+	m_Note.clear();
 	DeleteCriticalSection(&m_CS);
 }
 
