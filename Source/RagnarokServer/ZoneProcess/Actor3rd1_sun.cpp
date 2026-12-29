@@ -1,8 +1,8 @@
 // Actor3rd1_sun.obj: CActor's Rune Knight and Guillotine Cross skills that are not in Actor3rd1_RuneKnight.obj (base
 // build PDB): Death Bound and its reflection, Dragon Howling, Giant Growth, Cloaking Exceed, Phantom Menace, the
 // Electric Shocker tick and the poisoned-weapon state. Logic read from the cut. elem51.
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
+#include "AegisChanges.h"
+#include "ExpParameter.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "CharacterMgr.h"
@@ -14,10 +14,74 @@
 #include "SKILLATTACK_MSG.h"
 #include "ZoneEnums.h"
 #include "PACKET_ZC_NOTIFY_SKILL2.h"
+#include "SkillOperationAsb7.h"
+#include "Skills/SkillTypeInfoAsb7.h"
 #include "Skills/SK_GC_CLOAKINGEXCEED.h"
 #include "Skills/SK_GC_PHANTOMMENACE.h"
 #include <mmsystem.h>
 
+namespace
+{
+struct NPC_WIDECRITICALWOUNDoperation : public SkillStuff::OperationCharacter_BT
+{
+	CActor* m_cpActor;
+	int m_Level;
+	int m_Percent;
+	int m_Seconds;
+
+	void operator()(CCharacter* in_cpTarget) const
+	{
+		if (m_cpActor == in_cpTarget)
+			return;
+		int monsterClass = 0;
+		in_cpTarget->GetParameterValue(VAR_CLASS, monsterClass);
+		if (monsterClass == 1)
+			return;
+		if (in_cpTarget->IsTarget(m_cpActor, m_cpActor->GetType() == NPC_MOB_TYPE ? 8 : 0) == 0)
+			return;
+		in_cpTarget->SetEffective(EFST_CRITICALWOUND, m_Seconds * 1000, m_Percent, 0, 0, 0);
+	}
+};
+}
+
+// OFFSET: 0x0056F8F2
+// FUNCTION: fn_07651
+CActor::SKILL_RETURN CActor::NPC_WIDECRITICALWOUND(int in_Level, CCharacter* in_cpTarget)
+{
+	// GLOBAL: gl_03578
+	static SK_NPC_WIDECRITICALWOUND* cpSK_NPC_WIDECRITICALWOUND = static_cast<SK_NPC_WIDECRITICALWOUND*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_WIDECRITICALWOUND));
+	const int range = cpSK_NPC_WIDECRITICALWOUND->GetVAL3(in_Level);
+	int xPos = 0;
+	int yPos = 0;
+	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
+	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
+	{
+		const std::vector<CCharacter*> targets = SkillStuff::GetNeighborCharacterList(m_mapRes, xPos, yPos, range);
+		NPC_WIDECRITICALWOUNDoperation op;
+		op.m_Seconds = cpSK_NPC_WIDECRITICALWOUND->GetVAL2(in_Level);
+		op.m_Percent = cpSK_NPC_WIDECRITICALWOUND->GetVAL1(in_Level);
+		op.m_cpActor = this;
+		op.m_Level = in_Level;
+		SkillStuff::ForEachActor(targets, op);
+	}
+	int attackMT;
+	GetParameterValue(VAR_ATTACKMT, attackMT);
+	PACKET_ZC_NOTIFY_SKILL2 packet;
+	packet.PacketType = HEADER_ZC_NOTIFY_SKILL2;
+	packet.SKID = SKID_NPC_WIDECRITICALWOUND;
+	packet.AID = GetAccountID();
+	packet.targetID = in_cpTarget->GetAccountID();
+	packet.startTime = timeGetTime();
+	packet.attackMT = attackMT;
+	packet.level = (short)in_Level;
+	packet.count = 1;
+	packet.attackedMT = 0;
+	packet.damage = -30000;
+	packet.action = ACTION_SKILL;
+	CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, sizeof(packet), (int)&packet, 0,
+		MSGpar::CVar());
+	return SKILL_RETURN_SUCCESS;
+}
 
 // OFFSET: 0x0056FB1C
 // FUNCTION: fn_07653
@@ -110,12 +174,10 @@ CActor::SKILL_RETURN CActor::RK_DRAGONHOWLING(MSG_TYPE_SKILLDATA* in_Data)
 	int yPos;
 	GetParameterValue(VAR_CURYPOS, yPos);
 	const int rangeTbl[5] = { 3, 4, 5, 6, 7 };
-	MSG_TYPE2_THREEDWORD msg(0, 0, 0);
-	msg.data1 = SKID_RK_DRAGONHOWLING;
-	msg.data2 = in_Data->skLevel;
 	int range = rangeTbl[in_Data->skLevel - 1];
 	const STRUCT_SK_INTVALUE* timeTbl = (const STRUCT_SK_INTVALUE*)skillTypeInfo->GetInfo(10009);
 	Broadcast_ZC_NOTIFY_SKILL2(GetAccountID(), SKID_RK_DRAGONHOWLING, in_Data->skLevel);
+	MSG_TYPE2_THREEDWORD msg(SKID_RK_DRAGONHOWLING, in_Data->skLevel, 0);
 	SplashAttack((timeTbl)->value.GetValue(in_Data->skLevel - 1), (short)xPos, (short)yPos, 0, range, range, GetAccountID(), &msg, 0, 1);
 	return SKILL_RETURN_SUCCESS;
 }
@@ -126,7 +188,8 @@ CActor::SKILL_RETURN CActor::RK_GIANTGROWTH(MSG_TYPE_SKILLDATA* in_Data)
 {
 	static CSkillTypeInfo2* skillTypeInfo = (CSkillTypeInfo2*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RK_GIANTGROWTH);
 	const STRUCT_SK_INTVALUE* timeTbl = (const STRUCT_SK_INTVALUE*)skillTypeInfo->GetInfo(10009);
-	SetEffective(EFST_GIANTGROWTH, (timeTbl)->value.GetValue(in_Data->skLevel - 1), 1, 0, 0, 0);
+	const int time = timeTbl->value.GetValue(in_Data->skLevel - 1);
+	SetEffective(EFST_GIANTGROWTH, time, 1, 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 

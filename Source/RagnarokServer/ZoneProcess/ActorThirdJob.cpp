@@ -1,6 +1,6 @@
 // ActorThirdJob.obj: CActor's third job skill dispatch, knock back and the skill notice (base build PDB).
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
+#include "AegisChanges.h"
+#include "ExpParameter.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "CharacterMgr.h"
@@ -22,53 +22,6 @@ const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPo
 
 #include "SkillOperationAsb7.h"
 #include "Skills/SkillTypeInfoAsb7.h"
-namespace
-{
-// 0x56f62e, the name is ours: Critical Wound for everybody around the target but the bosses
-struct NPC_WIDECRITICALWOUNDoperation : public SkillStuff::OperationCharacter_BT
-{
-	CActor* m_cpActor;
-	int m_Level;
-	int m_Percent;
-	int m_Seconds;
-
-	void operator()(CCharacter* in_cpTarget) const
-	{
-		if (m_cpActor == in_cpTarget)
-			return;
-		int monsterClass = 0;
-		in_cpTarget->GetParameterValue(VAR_CLASS, monsterClass);
-		if (monsterClass == 1)
-			return;
-		if (in_cpTarget->IsTarget(m_cpActor, m_cpActor->GetType() == NPC_MOB_TYPE ? 8 : 0) == 0)
-			return;
-		in_cpTarget->SetEffective(EFST_CRITICALWOUND, m_Seconds * 1000, m_Percent, 0, 0, 0);
-	}
-};
-}
-
-// 0x56f8f2
-CActor::SKILL_RETURN CActor::NPC_WIDECRITICALWOUND(int in_Level, CCharacter* in_cpTarget)
-{
-	static SK_NPC_WIDECRITICALWOUND* cpSK_NPC_WIDECRITICALWOUND = static_cast<SK_NPC_WIDECRITICALWOUND*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_WIDECRITICALWOUND));
-	const int range = cpSK_NPC_WIDECRITICALWOUND->GetVAL3(in_Level);
-	int xPos = 0;
-	int yPos = 0;
-	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
-	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
-	{
-		const std::vector<CCharacter*> targets = SkillStuff::GetNeighborCharacterList(m_mapRes, xPos, yPos, range);
-		NPC_WIDECRITICALWOUNDoperation op;
-		op.m_Seconds = cpSK_NPC_WIDECRITICALWOUND->GetVAL2(in_Level);
-		op.m_Percent = cpSK_NPC_WIDECRITICALWOUND->GetVAL1(in_Level);
-		op.m_cpActor = this;
-		op.m_Level = in_Level;
-		SkillStuff::ForEachActor(targets, op);
-	}
-	Broadcast_ZC_NOTIFY_SKILL2(in_cpTarget->GetAccountID(), SKID_NPC_WIDECRITICALWOUND, in_Level);
-	return SKILL_RETURN_SUCCESS;
-}
-
 CActor::SKILL_RETURN CActor::Actor_ThirdJobSkillAttackToCharacter(unsigned short in_SKID, CCharacter* in_Target,
 	MSG_TYPE_SKILLDATA* in_Data, SKILLATTACK_MSG* in_Msg)
 {
