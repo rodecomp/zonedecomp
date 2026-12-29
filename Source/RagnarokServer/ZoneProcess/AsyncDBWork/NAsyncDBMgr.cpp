@@ -3,7 +3,7 @@
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
 #include "NAsyncDBWork.h"  // first: its stdafx.h includes winsock2.h before windows.h
 #include "NAsyncDBMgr.h"
-#include "../CDumpAnalysisHelper.h"
+#include "CDumpAnalysisHelper.h"
 #include "NAsyncDBThread.h"
 #include "NAsyncDBRequestCircularQueue.h"
 #include "NAsyncDBResponseCircularQueue.h"
@@ -42,19 +42,19 @@
 #include "InsertQuestDBWork.h"
 #include "EraseQuestDBWork.h"
 #include "UpdateQuestDBWork.h"
-#include "../ObjectRecycleMgr.h"
-#include "../PC.h"
-#include "../CharacterMgr.h"
-#include "../CharacterNameDictionary.h"
-#include "../PartyBookingSystemMgr.h"
-#include "../AmpLogonPermit.h"
-#include "../MSGpar.h"
-#include "../GVar.h"
-#include "../CZoneProcessLocalConfigMgr.h"
-#include "../CUnhandledExceptionZsvrLog.h"
-#include "../SkillID.h"
+#include "ObjectRecycleMgr.h"
+#include "PC.h"
+#include "CharacterMgr.h"
+#include "CharacterNameDictionary.h"
+#include "PartyBookingSystemMgr.h"
+#include "AmpLogonPermit.h"
+#include "MSGpar.h"
+#include "GVar.h"
+#include "CZoneProcessLocalConfigMgr.h"
+#include "CUnhandledExceptionZsvrLog.h"
+#include "SkillID.h"
 #include "ZoneEnums.h"
-#include "../../shared/NCriticalErrorLog.h"
+#include "NCriticalErrorLog.h"
 #include "AegisChanges.h"
 #include <new>
 #include <stdio.h>
@@ -192,6 +192,8 @@ bool NAsyncDBMgr::CreateInstance(const std::string in_ODBCConnectionStr)
 	return true;
 }
 
+// OFFSET: 0x006CF3C1
+// FUNCTION: fn_18073
 void NAsyncDBMgr::DestoryInstance()
 {
 	if (NULL != m_cpSelf)
@@ -851,6 +853,8 @@ namespace
 
 	public:
 		lcLogonPermitADBWorkPtr(CLogonPermitADBWork* in_cpWork) : m_cpWork(in_cpWork) {}
+		// OFFSET: 0x006CEDCD
+		// FUNCTION: fn_18065
 		~lcLogonPermitADBWorkPtr()
 		{
 			if (NULL != m_cpWork)
@@ -978,8 +982,8 @@ void NAsyncDBMgr::ProcessDBWork_SAVE_STORE(CSaveStoreADBWork* const in_cpWork)
 		cpPC->m_pcitemInventoryMgr.m_storeItem.Reset();
 }
 
-#include "../../shared/ServerInfo.h"
-#include "../CDumpAnalysisHelper.h"
+#include "ServerInfo.h"
+#include "CDumpAnalysisHelper.h"
 #include "GuildStorageADBWorks.inl"
 #include "BargainSaleADBWorks.inl"
 #include "BankingAnswers.inl"
@@ -1237,4 +1241,21 @@ void NAsyncDBMgr::ProcessDBWork_LoadWaprInfoDBWork(CLoadWarpInfoADBWork* const i
 	if (SkillLevel > 0)
 		CCharacterMgr::GetObj()->SendMsg(NULL, cpPC, CM_SKILL_SG_KNOWLEDGE, SKID_SG_KNOWLEDGE, 0, SkillLevel,
 			MSGpar::CVar());
+}
+
+namespace
+{
+// OFFSET: 0x006CEB92
+// FUNCTION: fn_18061
+CTask_SendSchedulerGuildStorageLog::CTask_SendSchedulerGuildStorageLog(const std::vector<GUILDSTORAGE_LOG_INFO> in_List)
+	: CTask(115, timeGetTime()), m_Unknown(0), m_List(in_List)
+{
+}
+
+// OFFSET: 0x006CECE8
+// FUNCTION: fn_18063
+CTask_SendSchedulerGuildStorageLog::~CTask_SendSchedulerGuildStorageLog()
+{
+}
+
 }

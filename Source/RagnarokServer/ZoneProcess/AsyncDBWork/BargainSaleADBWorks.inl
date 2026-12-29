@@ -9,6 +9,8 @@ CBargainSaleItemInsertADBWork::CBargainSaleItemInsertADBWork()
 {
 }
 
+// OFFSET: 0x006C50FE
+// FUNCTION: fn_17792
 CBargainSaleItemInsertADBWork::~CBargainSaleItemInsertADBWork()
 {
 }
@@ -61,6 +63,8 @@ CBargainSaleItemUpdateADBWork::CBargainSaleItemUpdateADBWork()
 {
 }
 
+// OFFSET: 0x006C54FF
+// FUNCTION: fn_17801
 CBargainSaleItemUpdateADBWork::~CBargainSaleItemUpdateADBWork()
 {
 }
@@ -111,6 +115,8 @@ CBargainSaleItemDeleteADBWork::CBargainSaleItemDeleteADBWork()
 {
 }
 
+// OFFSET: 0x006C4BC2
+// FUNCTION: fn_17779
 CBargainSaleItemDeleteADBWork::~CBargainSaleItemDeleteADBWork()
 {
 }
@@ -217,6 +223,8 @@ CBargainSaleItemSelectADBWork::CBargainSaleItemSelectADBWork()
 {
 }
 
+// OFFSET: 0x006C531C
+// FUNCTION: fn_17797
 CBargainSaleItemSelectADBWork::~CBargainSaleItemSelectADBWork()
 {
 }

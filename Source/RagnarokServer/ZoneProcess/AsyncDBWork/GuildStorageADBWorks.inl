@@ -2,7 +2,7 @@
 #include "NCriticalErrorLog.h"
 #include "ZLib.h"
 #include <time.h>
-#include "../ActorScheduler.h"
+#include "ActorScheduler.h"
 
 // OFFSET: 0x006CD428
 // FUNCTION: fn_18010
@@ -12,6 +12,8 @@ CLoadGuildStoreADBWork::CLoadGuildStoreADBWork()
 	SecureZeroMemory(m_Data, sizeof(m_Data));
 }
 
+// OFFSET: 0x006CD47A
+// FUNCTION: fn_18011
 CLoadGuildStoreADBWork::~CLoadGuildStoreADBWork()
 {
 }
@@ -109,6 +111,8 @@ CGuildStoreUpdateItemADBWork::CGuildStoreUpdateItemADBWork()
 	m_ItemDBFmtBuffer.Init();  // ASB6 and ASB7 never set m_Result here: only the query does
 }
 
+// OFFSET: 0x006CC66E
+// FUNCTION: fn_17990
 CGuildStoreUpdateItemADBWork::~CGuildStoreUpdateItemADBWork()
 {
 }
@@ -118,12 +122,12 @@ CGuildStoreUpdateItemADBWork::~CGuildStoreUpdateItemADBWork()
 void CGuildStoreUpdateItemADBWork::Init(const unsigned long in_AID, const int in_GDID, const unsigned long in_GID,
 	const bool in_bAfterCloseStore, const bool in_bTimeOver)
 {
+	this->NAsyncDBWork::Init(in_AID);
+	m_GDID = in_GDID;
 	m_GID = in_GID;
 	m_bTimeOver = in_bTimeOver;
-	this->NAsyncDBWork::Init(in_AID);
-	m_AID = in_AID;
-	m_GDID = in_GDID;
 	m_bAfterCloseStore = in_bAfterCloseStore;
+	m_AID = in_AID;
 	m_ItemDBFmtBuffer.Init();
 }
 
@@ -184,6 +188,8 @@ CInsertGuildStorageLogADBWork::CInsertGuildStorageLogADBWork()
 	SecureZeroMemory(m_CharName, sizeof(m_CharName));
 }
 
+// OFFSET: 0x006CC2B8
+// FUNCTION: fn_17985
 CInsertGuildStorageLogADBWork::~CInsertGuildStorageLogADBWork()
 {
 }
@@ -256,6 +262,8 @@ CSelectGuildStorageLogADBWork::CSelectGuildStorageLogADBWork()
 {
 }
 
+// OFFSET: 0x006CDE39
+// FUNCTION: fn_18033
 CSelectGuildStorageLogADBWork::~CSelectGuildStorageLogADBWork()
 {
 }
@@ -265,9 +273,9 @@ CSelectGuildStorageLogADBWork::~CSelectGuildStorageLogADBWork()
 void CSelectGuildStorageLogADBWork::Init(const unsigned long in_AID, const int in_GDID, const int in_Param2)
 {
 	this->NAsyncDBWork::Init(in_AID);
+	m_GDID = in_GDID;
 	m_Param2 = in_Param2;
 	m_AID = in_AID;
-	m_GDID = in_GDID;
 	m_List.clear();
 }
 
@@ -343,69 +351,11 @@ private:
 	std::vector<GUILDSTORAGE_LOG_INFO> m_List;  // +0x10
 
 public:
-	CTask_SendSchedulerGuildStorageLog(const std::vector<GUILDSTORAGE_LOG_INFO> in_List)
-		: CTask(115, timeGetTime()), m_Unknown(0), m_List(in_List)
-	{
-	}
-	virtual ~CTask_SendSchedulerGuildStorageLog() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		PACKET_ZC_ACK_GUILDSTORAGE_LOG header = { 0 };
-		header.PacketType = 0x9da;
-		if (m_List.empty())
-		{
-			header.PacketLength = sizeof(header);
-			header.result = 2;
-			in_cpActor->Send(sizeof(header), (char*)&header);
-		}
-		else
-		{
-			std::vector<char> buf;
-			buf.insert(buf.end(), (char*)&header, (char*)&header + sizeof(header));
-			if (m_List.size() >= 30)
-			{
-				for (int i = 0; i < 30; ++i)
-				{
-					const GUILDSTORAGE_LOG_INFO info = m_List.back();
-					buf.insert(buf.end(), (char*)&info, (char*)&info + sizeof(info));
-					m_List.pop_back();
-				}
-				PACKET_ZC_ACK_GUILDSTORAGE_LOG* packet = (PACKET_ZC_ACK_GUILDSTORAGE_LOG*)&buf[0];
-				packet->count = 30;
-				packet->PacketLength = (short)buf.size();
-				if (m_List.size() == 0)
-				{
-					packet->result = 1;
-					in_cpActor->Send(packet->PacketLength, (char*)packet);
-				}
-				else
-				{
-					packet->result = 0;
-					in_cpActor->Send(packet->PacketLength, (char*)packet);
-					m_Time = timeGetTime() + 100;
-					return false;
-				}
-			}
-			else
-			{
-				// the rest goes out in the list's order, not from its end
-				for (std::vector<GUILDSTORAGE_LOG_INFO>::iterator it = m_List.begin(); it != m_List.end(); ++it)
-				{
-					const GUILDSTORAGE_LOG_INFO info = *it;
-					buf.insert(buf.end(), (char*)&info, (char*)&info + sizeof(info));
-				}
-				PACKET_ZC_ACK_GUILDSTORAGE_LOG* packet = (PACKET_ZC_ACK_GUILDSTORAGE_LOG*)&buf[0];
-				packet->result = 1;
-				packet->count = (short)m_List.size();
-				packet->PacketLength = (short)buf.size();
-				in_cpActor->Send(packet->PacketLength, (char*)packet);
-				m_List.clear();
-			}
-		}
-		return true;
-	}
+	CTask_SendSchedulerGuildStorageLog(const std::vector<GUILDSTORAGE_LOG_INFO> in_List);
+	virtual ~CTask_SendSchedulerGuildStorageLog();
+	virtual bool operator()(CActor* in_cpActor);
 };
+
 }
 
 // OFFSET: 0x006D0CF8
