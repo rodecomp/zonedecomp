@@ -413,7 +413,6 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 	if (ti != NULL)
 	{
 		PC_SKILL_INFO* old = GetSkill(in_SKID, 0);
-	const int askedLevel = in_Level;
 	if (in_Flag != 2 && old != NULL && old->type == 4)  // 0x7071c1
 		{
 			// an imitated skill gives way to the item's one
@@ -447,25 +446,12 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			}
 		}
 
-		if (ti->GetMaxLevel() < in_Level)
-			in_Level = ti->GetMaxLevel();
+		const int level = ti->GetMaxLevel() < in_Level ? ti->GetMaxLevel() : in_Level;
 		PC_SKILL_INFO info;
-		info.orgDispLevel = in_Level;
-		info.disposableLevel = in_Level;
 		info.type = static_cast<int>(in_Flag);
+		info.orgDispLevel = level;
+		info.disposableLevel = level;
 		info.skillUseType = static_cast<short>(in_Count);
-		if (in_Flag == 1)
-		{
-			DYNAMIC_SKILLINFO dynamic;
-			dynamic.SKID = in_SKID;
-			dynamic.orgDispLevel = in_Level;
-			m_dynamicSkill.push_back(dynamic);
-		}
-
-		SKILLINFO skillInfo;
-		skillInfo.SKID = in_SKID;
-		skillInfo.level = static_cast<short>(in_Level);
-		memcpy_s(skillInfo.skillName, sizeof(skillInfo.skillName), ti->GetName(), sizeof(skillInfo.skillName));
 
 		old = GetSkill(in_SKID, 0);
 		if (old != NULL)
@@ -476,39 +462,41 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			info.isInDB = old->isInDB;
 			if (in_Flag == 1)
 			{
-				if (old->level > in_Level)
-				{
-					skillInfo.level = static_cast<short>(old->level);
+				if (old->level > level)
 					info.disposableLevel = old->level;
-				}
-				else if (old->disposableLevel > in_Level)
-				{
-					skillInfo.level = static_cast<short>(old->disposableLevel);
+				else if (old->disposableLevel > level)
 					info.disposableLevel = old->disposableLevel;
-				}
 			}
 		}
 		if (in_Flag == 1)
+		{
 			info.count++;
-	if (in_Flag == 2)
-		skillInfo.level = static_cast<short>(info.disposableLevel);
-	else if (in_Flag == 1 && info.typeBefore == 2)
-		skillInfo.level = static_cast<short>(in_Level);
-	else
-		skillInfo.level = static_cast<short>(old != NULL && old->level != 0 && old->level > askedLevel ? old->level : askedLevel);
+			DYNAMIC_SKILLINFO dynamic;
+			dynamic.SKID = in_SKID;
+			dynamic.orgDispLevel = level;
+			m_dynamicSkill.push_back(dynamic);
+		}
 
+		SKILLINFO skillInfo = { 0 };
+		skillInfo.SKID = in_SKID;
+		if (in_Flag == 2)
+			skillInfo.level = static_cast<short>(info.disposableLevel);
+		else if (in_Flag == 1 && info.typeBefore == 2)
+			skillInfo.level = static_cast<short>(level);
+		else if (old != NULL && old->level != 0)
+			skillInfo.level = static_cast<short>(old->level > in_Level ? old->level : in_Level);
+		else
+			skillInfo.level = static_cast<short>(in_Level);
 		skillInfo.spcost = static_cast<short>(ti->GetSPCost(skillInfo.level));
 		skillInfo.upgradable = false;
 		// the item server's count doubles as the skill's target type; -1 keeps the table's
 		skillInfo.type = (in_Count != -1) ? in_Count : ti->GetType();
+		memcpy_s(skillInfo.skillName, sizeof(skillInfo.skillName), ti->GetName(), sizeof(skillInfo.skillName));
 		skillInfo.attackRange = static_cast<short>(ti->GetAttackRange(skillInfo.level));
 		if (P1_IsPlusAttRangeSkill(in_SKID))
 			skillInfo.attackRange += static_cast<short>(m_pc->m_characterInfo.plusAttRange);
 
-		if (in_Flag == 1)
-			AddSkill(in_SKID, &info, &skillInfo, false);
-		else
-			AddSkill(in_SKID, &info, &skillInfo, true);
+		AddSkill(in_SKID, &info, &skillInfo, in_Flag != 1);
 	const unsigned long endTime = m_coolTimes.GetEndTime(in_SKID);
 	if (endTime != 0)
 	{
