@@ -4263,11 +4263,12 @@ bool CNpcEvent::FuncGetArenaEventSize(TokenData& ret)
 class CStaticNPCAID
 {
 public:
-	CStaticNPCAID() : m_aid(CStaticNPCAIDGenerator::GetObj()->Alloc()) {}
+	// INLINED
+	CStaticNPCAID(const int in_AID) : m_aid(in_AID) {}
+	// INLINED
 	virtual ~CStaticNPCAID() { CStaticNPCAIDGenerator::GetObj()->Free(m_aid); }
 	int m_aid;
 };
-
 
 // OFFSET: 0x00730F4B
 // FUNCTION: fn_20556
@@ -4298,8 +4299,10 @@ CAgitMapRes* CNpcEvent::GetAgit(char* name)
 		char mapName[256] = { 0 };
 		SetMapName(mapName , sizeof(mapName), name);
 		mapRes = InstanceCMapResMgr()->GetMapRes(mapName);
+		if (mapRes == NULL)
+			return NULL;
 	}
-	if (mapRes != NULL && mapRes->IsAgit() == true)
+	if (mapRes->IsAgit() == true)
 		return (CAgitMapRes*)mapRes;
 	return NULL;
 }

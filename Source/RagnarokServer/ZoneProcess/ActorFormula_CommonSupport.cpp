@@ -394,13 +394,13 @@ bool CActorFormula_CommonSupport::Check_PARRYING(CCharacter* target, int& damage
 			if (m_actor->GetType() == PC_TYPE)
 			{
 				CPC* pc = (CPC*)m_actor;
-				pc->NotifyUseSkill(SKID_LK_PARRYING, target->GetAccountID(), pc->GetAccountID(), 1, true);
+				pc->NotifyUseSkill(SKID_LK_PARRYING, target->GetAccountID(), m_actor->GetAccountID(), 1, true);
 				pc->SetAttackLastTime(timeGetTime());
 			}
 			else
 			{
 				CNPC* npc = (CNPC*)m_actor;
-				npc->NotifyUseSkill(SKID_MS_PARRYING, target->GetAccountID(), npc->GetAccountID(), 1, true);
+				npc->NotifyUseSkill(SKID_MS_PARRYING, target->GetAccountID(), m_actor->GetAccountID(), 1, true);
 			}
 			return true;
 		}

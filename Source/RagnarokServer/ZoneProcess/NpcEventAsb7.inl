@@ -1034,20 +1034,23 @@ bool CNpcEvent::GlobalFunc(int func, ParmQ& parm, TokenData& ret)  // 0x7342cb
 
 namespace
 {
-inline char ToSmallLetter(unsigned char c)
+// INLINED
+inline int ToSmallLetter(unsigned char c)
 {
-	return c >= 'A' && c <= 'Z' ? c + 0x20 : c;
+	return c >= 'A' && c <= 'Z' ? (unsigned char)(c + 0x20) : c;
 }
 }
 
+// OFFSET: 0x00734161
+// FUNCTION: fn_20672
 std::string GetMapFileName(std::string in_name)
 {
 	size_t pos = in_name.find_first_not_of(" ", 0);
 	if (pos != std::string::npos)
-		in_name = in_name.substr(pos);
+		in_name = std::string(in_name, pos, std::string::npos);
 	pos = in_name.find_last_not_of(" ", std::string::npos);
 	if (pos != std::string::npos)
-		in_name = in_name.substr(0, pos + 1);
+		in_name = std::string(in_name, 0, pos + 1);
 	std::transform(in_name.begin(), in_name.end(), in_name.begin(), ToSmallLetter);
 	return in_name + std::string(".gat");
 }
@@ -1058,12 +1061,12 @@ unsigned long CNpcEvent::FuncNpc2(NpcSvrNpcInfo* info, bool)  // 0x730cc4
 {
 	const std::string mapName = GetMapFileName(info->zone);
 	// an NPC that players can call is a template on every zone server
-	if (CMapInfoMgr::GetObj()->GetServerID(mapName) != GetLocalServerID() && !CDynamicNpcMgr::GetObj()->IsDynamic(info->name))
+	if (GetLocalServerID() != CMapInfoMgr::GetObj()->GetServerID(mapName) && !CDynamicNpcMgr::GetObj()->IsDynamic(info->name))
 	{
 		m_curInitNpc = 0;
 		return 1;
 	}
-	CStaticNPCAID aid;
+	CStaticNPCAID aid(CStaticNPCAIDGenerator::GetObj()->Alloc());
 	if (aid.m_aid == 0)
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 5056, "FuncNpc: npc over aid\n");
@@ -1081,7 +1084,7 @@ unsigned long CNpcEvent::FuncNpc2(NpcSvrNpcInfo* info, bool)  // 0x730cc4
 	npc->SetInfo(aid.m_aid, info);
 	npc->m_OnInit = true;
 	m_curInitNpc = aid.m_aid;
-	if (CMapInfoMgr::GetObj()->GetServerID(mapName) == GetLocalServerID())
+	if (GetLocalServerID() == CMapInfoMgr::GetObj()->GetServerID(mapName))
 	{
 		if (AddNpc(aid.m_aid, mapName, info) == NULL)
 		{
@@ -1108,14 +1111,15 @@ bool CNpcEvent::FuncMDungeon_Npc(NpcSvrNpcInfo* info, bool)  // 0x72fb97
 	info->name = npcName.GetStr();
 	TokenData mapName;
 	FuncMDungeon_MapName(info->zone.c_str(), mapName);
-	info->zone = GetMapFileName(mapName.GetStr());
-	CStaticNPCAID aid;
+	const char* zone = mapName.GetStr();
+	info->zone = GetMapFileName(zone);
+	CStaticNPCAID aid(CStaticNPCAIDGenerator::GetObj()->Alloc());
 	if (aid.m_aid == 0)
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 0x2154, "Mdun - FuncNpc: npc over aid\n");
 		return false;
 	}
-	if (CMapInfoMgr::GetObj()->GetServerID(info->zone) != GetLocalServerID())
+	if (GetLocalServerID() != CMapInfoMgr::GetObj()->GetServerID(info->zone))
 	{
 		m_curInitNpc = 0;
 		return true;
