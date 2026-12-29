@@ -15,6 +15,8 @@ CNpcMgr::CNpcMgr()
 {
 }
 
+// OFFSET: 0x007364C7
+// FUNCTION: fn_20722
 CNpcMgr::~CNpcMgr()
 {
 	Clear();

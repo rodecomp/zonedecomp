@@ -20,7 +20,7 @@
 #include "Instant_Map/InstantMapTrace.h"
 #include "NpcObj.h"
 #include "NpcMgr.h"
-#include "../shared/SectionLog.h"
+#include "SectionLog.h"
 #include "AgitMapRes.h"
 #include "SiegeTimeAsb6.h"
 #include "MapResMgr.h"
@@ -56,7 +56,7 @@
 #include "TimeList.h"
 #include "CStaticNPCAIDGenerator.h"
 #include "CMapInfoMgr.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "NCriticalErrorLog.h"
 #define g_characterMgr (*CCharacterMgr::GetObj())
 #include "ZoneProcessStuff.h"
 #include "SkillTypeInfo.h"
@@ -5584,8 +5584,8 @@ bool CNpcEvent::FuncWideMobSkillUse2(MSG_TYPE7_EIGHTWORD* par)
 }
 
 
-#include "../shared/NCriticalErrorLog.h"
-#include "../shared/Guild.h"
+#include "NCriticalErrorLog.h"
+#include "Guild.h"
 #include "QuestArlimiMgr.h"
 #include "BattleFieldMapRes.h"
 #include "UIDGenerator.h"
@@ -6378,6 +6378,8 @@ bool CNpcEvent::SetQuestHomunType(int questID, int evolution)
 
 namespace
 {
+	// OFFSET: 0x00733FAD
+	// FUNCTION: fn_20669
 	std::map<std::string, unsigned char> GetCmpList()
 	{
 		std::map<std::string, unsigned char> cmpList;
