@@ -873,6 +873,8 @@ void CNPC::PropertyWalk(int in_SKID, int in_SKLevel)
 }
 
 // 0x55642e: the next cell of an Electric Walk or a Fire Walk
+// OFFSET: 0x0055642E
+// FUNCTION: fn_07247
 void CNPC::PropertyWalkCell(int in_xPos, int in_yPos)
 {
 	static SK_NPC_ELECTRICWALK* cpSK_NPC_ELECTRICWALK = static_cast<SK_NPC_ELECTRICWALK*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_ELECTRICWALK));

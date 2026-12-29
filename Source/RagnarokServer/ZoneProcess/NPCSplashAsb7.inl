@@ -317,12 +317,14 @@ short CNPC::SplashAttack(__int64 in_Damage, short in_X, short in_Y, int in_IsPus
 	return 0;
 }
 
+// OFFSET: 0x0055CE53
+// FUNCTION: fn_07275
 void CNPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, int in_SKID, int in_SKLevel, int in_Range, int in_HitCount)
 {
 	PosInfo pushed = { 0 };
 	PosInfo pos;
-	const int yPos = m_pathInfo.m_moveInfo.yPos;
 	const int xPos = m_pathInfo.m_moveInfo.xPos;
+	const int yPos = m_pathInfo.m_moveInfo.yPos;
 	PosInfo src;
 	src.x = xPos;
 	src.y = yPos;
@@ -368,8 +370,9 @@ void CNPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, in
 	}
 
 	SKILLATTACK_MSG msg;
-	for (CCharacter* target : targets)
+	for (std::vector<CCharacter*>::iterator iter = targets.begin(); iter != targets.end(); ++iter)
 	{
+		CCharacter* target = *iter;
 		msg.SKID = in_SKID;
 		msg.targetAID = target->GetAccountID();
 		msg.m_SKLevel = -1;
@@ -447,8 +450,8 @@ void CNPC::SPAttackSkillToCharacter(int in_SKID, int in_TargetAID, int in_Par)
 	default:
 	{
 		SKILLATTACK_MSG msg;
-		msg.targetAID = in_TargetAID;
 		msg.SKID = in_SKID;
+		msg.targetAID = in_TargetAID;
 		msg.m_SKLevel = data->data5;
 		msg.skLevel = data->data5;
 		msg.actionType = ACTION_SKILL;

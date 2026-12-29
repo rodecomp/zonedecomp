@@ -103,6 +103,8 @@ int CNPC::GetFireWallNeighborCells(short x, short y, int toX, int toY, int *out)
 	}
 }
 
+// OFFSET: 0x005503CF
+// FUNCTION: fn_07162
 void GetIceWallNeighborCells(short x, short y, int toX, int toY, int half, PosInfo *out)
 {
 	float slope;
@@ -1292,6 +1294,8 @@ static __forceinline int AegisNpcDirection(int dx, int dy)
 }
 
 // MO_EXTREMITYFIST: the target takes the skill hit, then is pushed 3 cells away from the NPC.
+// OFFSET: 0x00550972
+// FUNCTION: fn_07169
 void CNPC::MO_EXTREMITYFIST(CCharacter* target, SKILLATTACK_MSG* msg)
 {
 	int level = GetAttackPoint(target, 0x10f, 0);

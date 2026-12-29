@@ -1176,10 +1176,13 @@ void CNPC::DANCINGBLADE_ATK(CCharacter* target, const SKILLATTACK_MSG& in_Msg, c
 }
 
 // 0x50654f
+// OFFSET: 0x00551C67
+// FUNCTION: fn_07184
 void CNPC::DARKPIERCING(CCharacter* target, const SKILLATTACK_MSG& in_Msg)
 {  CNPC* const npc = this;
 	static SK_NPC_DARKPIERCING* cpSK_NPC_DARKPIERCING = static_cast<SK_NPC_DARKPIERCING*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_DARKPIERCING));
-	PACKET_ZC_USESKILL_ACK packet = { 0 };
+	PACKET_ZC_USESKILL_ACK packet;
+	memset(&packet, 0, sizeof(packet));
 	packet.PacketType = HEADER_ZC_USESKILL_ACK;
 	packet.property = PROPERTY_NOTHING;
 	packet.SKID = SKID_NPC_DARKPIERCING;
@@ -1209,6 +1212,8 @@ void CNPC::MAXPAIN(int in_SKLevel)
 }
 
 // 0x5066be
+// OFFSET: 0x00553C0E
+// FUNCTION: fn_07210
 void CNPC::MAXPAIN_ATK(int in_Damage)
 {  CNPC* const npc = this;
 	std::vector<CActor*> actorList;  // never filled, as in ASB6
@@ -1269,6 +1274,8 @@ void CNPC::HELLBURNING(int in_LifeTM)
 }
 
 // 0x50686e
+// OFFSET: 0x00552BC9
+// FUNCTION: fn_07196
 void CNPC::HELLBURNING_Touch(CCharacter* target)
 {  CNPC* const npc = this;
 	// Keep the accessor here: with no call through it the linker folds the manager's `this` away in SearchSkillTypeInfo
