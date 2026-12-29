@@ -35,7 +35,8 @@ CLogDBWorkPtr::~CLogDBWorkPtr()
 {
 	if (m_pReference != NULL)
 	{
-		if (InterlockedDecrement(&m_pReference->m_Count) == 0)
+		const LONG count = InterlockedDecrement(&m_pReference->m_Count);
+		if (count == 0)
 		{
 			delete m_pReference;
 			m_pReference = NULL;
