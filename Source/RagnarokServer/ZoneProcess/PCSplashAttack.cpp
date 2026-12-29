@@ -246,7 +246,11 @@ void CPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, int
 	if (m_mapRes == NULL)
 		return;
 	PosInfo pushed = { 0 };
-	NEIGHBORHOOD_SECTION sections = { 0 };
+	NEIGHBORHOOD_SECTION sections;
+	sections.section[0] = NULL;
+	sections.section[1] = NULL;
+	sections.section[2] = NULL;
+	sections.section[3] = NULL;
 	PosInfo pos;
 	PosInfo src;
 	src.x = m_pathInfo.m_moveInfo.xPos;
@@ -277,14 +281,15 @@ void CPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, int
 			}
 		}
 	}
-	for (CCharacter* target : targets)
+	for (std::vector<CCharacter*>::iterator iter = targets.begin(); iter != targets.end(); ++iter)
 	{
+		CCharacter* target = *iter;
 		SKILLATTACK_MSG msg;
 		msg.SKID = in_SKID;
 		msg.targetAID = target->GetAccountID();
-		msg.m_SKLevel = 1;
 		msg.skLevel = in_SKLevel;
 		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = 1;
 		msg.m_HitCount = in_HitCount;
 		if (in_IsPush == 1)
 		{
@@ -410,8 +415,8 @@ int CPC::SplashAttack2(int in_Damage, PosInfo in_To, int in_bPush, int in_Dist, 
 	from.y = in_cpFrom ? in_cpFrom->y : m_pathInfo.m_moveInfo.yPos;
 	int skid = in_cpSkillInfo->data1;
 	int level = in_cpSkillInfo->data2;
-	std::vector<CCharacter*> pushList;
 	int hitCount = 0;
+	std::vector<CCharacter*> pushList;
 	std::vector<lcMySplashCH> list = GetSplashAttackCHList(this, skid, from, in_To, in_Dist, in_Range);
 	for (std::vector<lcMySplashCH>::iterator it = list.begin(); it != list.end(); ++it)
 	{
@@ -419,18 +424,18 @@ int CPC::SplashAttack2(int in_Damage, PosInfo in_To, int in_bPush, int in_Dist, 
 		SKILLATTACK_MSG msg;
 		msg.targetAID = ch->GetAccountID();
 		msg.SKID = (unsigned short)skid;
+		msg.m_SKLevel = (short)level;
+		msg.skLevel = (short)level;
+		msg.actionType = ACTION_SPLASH;
 		msg.m_HitCount = (short)in_HitCount;
 		msg.m_Cell1 = (short)from.x;
 		msg.m_Cell2 = (short)from.y;
-		msg.m_SKLevel = (short)level;
-		msg.actionType = ACTION_SPLASH;
-		msg.skLevel = (short)level;
 		int dmg = in_Damage;
 		if (skid == SKID_KN_BRANDISHSPEAR)  // ASB7: 0x525ef4: three hits that share the damage, from the level and STR, the same for each row
 		{
-			msg.m_Flag = 1;
+			dmg = (GetStrValue() + (msg.m_SKLevel + 4) * 20) * 5;
 			msg.m_HitCount = 3;
-			dmg = ((msg.m_SKLevel + 4) * 20 + GetStrValue()) * 5;
+			msg.m_Flag = 1;
 		}
 		else if (skid == SKID_LG_OVERBRAND_BRANDISH)
 			msg.m_SKLevel = -1;

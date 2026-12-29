@@ -1,6 +1,6 @@
 // NPCFormula_Physics.obj: an NPC's physical attack, hit, flee and defence numbers (base build PDB), and
 // ProcessRevengeEnemy, an NPC's normal attack. PCFormula_Physics.cpp is the player sibling.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include <set>
 #include "PC.h"
@@ -290,6 +290,7 @@ short CNPC::GetAttSucPercent()
 namespace
 {
 // ASB6 0x523db6 and 0x523e0f (names ours): the skills a boss never misses with
+// FOLDED: fn_07086
 std::set<int> GetBossSureHitSkillTable()
 {
 	std::set<int> table;
@@ -297,8 +298,11 @@ std::set<int> GetBossSureHitSkillTable()
 	return table;
 }
 
+// OFFSET: 0x00578135
+// FUNCTION: fn_07892
 bool IsBossSureHitSkill(int in_SKID)
 {
+	// GLOBAL: gl_03635
 	static const std::set<int> table = GetBossSureHitSkillTable();
 	return table.find(in_SKID) != table.end();
 }
@@ -341,8 +345,8 @@ short CNPC::GetAttackSuccessPercent(CCharacter* in_cpTarget, int in_A, int in_B,
 		value *= 2;
 	formula.ModifyPhysicsAttackHITPercent(in_cpTarget, in_B, value, in_A);
 	if (value < 5)
-		return 5;
-	if (value > 95)
+		value = 5;
+	else if (value > 95)
 		value = 95;
 	return value;
 }
