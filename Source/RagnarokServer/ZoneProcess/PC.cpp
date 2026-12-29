@@ -282,9 +282,12 @@ bool IsBaby(short in_Job)
 // FUNCTION: fn_03937
 inline int GetMaxStatusValue(short in_Job)
 {
-	// ASB7 0x488e1d, its table at 0x488ea9
-	if ((unsigned short)(in_Job - JT_RUNE_KNIGHT) <= JT_MADOGEAR_B - JT_RUNE_KNIGHT)
-		return (unsigned short)(in_Job - JT_RUNE_KNIGHT_B) > JT_SHADOW_CHASER_B - JT_RUNE_KNIGHT_B ? 130 : 117;
+	if (in_Job >= JT_RUNE_KNIGHT && in_Job <= JT_MADOGEAR_B)
+	{
+		if (in_Job >= JT_RUNE_KNIGHT_B && in_Job <= JT_SHADOW_CHASER_B)
+			return 117;
+		return 130;
+	}
 	switch (in_Job)
 	{
 	case JT_SUPERNOVICE2:
@@ -295,14 +298,10 @@ inline int GetMaxStatusValue(short in_Job)
 	case JT_KAGEROU_B:
 	case JT_OBORO_B:
 	case JT_REBELLION_B:
-	case JT_STAR_EMPEROR_B:
-	case JT_SOUL_REAPER_B:
 		return 108;
 	case JT_KAGEROU:
 	case JT_OBORO:
 	case JT_REBELLION:
-	case JT_STAR_EMPEROR:
-	case JT_SOUL_REAPER:
 		return 130;
 	case JT_NINJA_B:
 	case JT_TAEKWON_B:
@@ -311,7 +310,13 @@ inline int GetMaxStatusValue(short in_Job)
 	case JT_GUNSLINGER_B:
 		return 99;
 	}
-	return IsBaby(in_Job) ? 80 : 99;
+	if (in_Job >= JT_STAR_EMPEROR_B && in_Job <= JT_SOUL_REAPER_B)
+		return 108;
+	if (in_Job >= JT_STAR_EMPEROR && in_Job <= JT_SOUL_REAPER_B)
+		return 130;
+	if (IsBaby(in_Job))
+		return 80;
+	return 99;
 }
 
 // CPC's layout (base build PDB)
@@ -1876,39 +1881,71 @@ void CPC::PingSend()
 // FUNCTION: fn_03883
 int CPC::GetBodyMaxItemWeight()
 {
-	int weight = m_pcSkill.GetPlusItemWeight() + 20000 + m_characterInfo.Str * 300;
-	switch (GetPureJob(m_characterInfo.job))  // 0x48793b: the babies carry as much as the others
+	int bonus = 0;
+	switch (GetPureJob(m_characterInfo.job))
 	{
-	case JT_STAR_EMPEROR: case JT_SOUL_REAPER:
-	case JT_REBELLION:  // rebellion
-	case JT_SWORDMAN: case JT_MERCHANT: case JT_KNIGHT: case JT_CRUSADER: case JT_GUNSLINGER:
-	case JT_SWORDMAN_H: case JT_MERCHANT_H: case JT_KNIGHT_H: case JT_CRUSADER_H: case JT_TAEKWON: case JT_STAR: case JT_SHADOW_CHASER: case JT_SHADOW_CHASER_H:
-		return weight + 8000;
-	case JT_ARCHER: case JT_PRIEST: case JT_MONK: case JT_NINJA:
-	case JT_ARCHER_H: case JT_PRIEST_H: case JT_MONK_H:
-	case JT_KAGEROU: case JT_OBORO:
-		return weight + 6000;
-	case JT_HUNTER: case JT_BARD: case JT_DANCER:
-	case JT_HUNTER_H: case JT_BARD_H: case JT_DANCER_H:
-		return weight + 7000;
-	case JT_ACOLYTE: case JT_THIEF: case JT_WIZARD: case JT_ASSASSIN: case JT_SAGE: case JT_ROGUE:
-	case JT_ACOLYTE_H: case JT_THIEF_H: case JT_WIZARD_H: case JT_ASSASSIN_H: case JT_SAGE_H: case JT_ROGUE_H: case JT_LINKER:
-		return weight + 4000;
+	case JT_HUNTER:
+	case JT_BARD:
+	case JT_DANCER:
+		bonus = 7000;
+		break;
 	case JT_MAGICIAN:
-	case JT_MAGICIAN_H:
-		return weight + 2000;
-	case JT_BLACKSMITH: case JT_ALCHEMIST: case JT_BLACKSMITH_H: case JT_ALCHEMIST_H:
-	case JT_WARLOCK: case JT_ARCHBISHOP: case JT_WARLOCK_H: case JT_ARCHBISHOP_H: case JT_SORCERER: case JT_SURA:
-	case JT_SORCERER_H: case JT_SURA_H:
-		return weight + 10000;
-	case JT_RUNE_KNIGHT: case JT_RUNE_KNIGHT_H: case JT_ROYAL_GUARD: case JT_ROYAL_GUARD_H:
-		return weight + 15000;
-	case JT_RANGER: case JT_GUILLOTINE_CROSS: case JT_RANGER_H: case JT_GUILLOTINE_CROSS_H: case JT_MINSTREL: case JT_WANDERER: case JT_GENETIC: case JT_MINSTREL_H: case JT_WANDERER_H: case JT_GENETIC_H:
-		return weight + 12000;
-	case JT_MECHANIC: case JT_MECHANIC_H:
-		return weight + 18000;
+		bonus = 2000;
+		break;
+	case JT_BLACKSMITH:
+	case JT_ALCHEMIST:
+	case JT_WARLOCK:
+	case JT_ARCHBISHOP:
+	case JT_SORCERER:
+	case JT_SURA:
+		bonus = 10000;
+		break;
+	case JT_ACOLYTE:
+	case JT_THIEF:
+	case JT_WIZARD:
+	case JT_ASSASSIN:
+	case JT_SAGE:
+	case JT_ROGUE:
+	case JT_LINKER:
+		bonus = 4000;
+		break;
+	case JT_RUNE_KNIGHT:
+	case JT_ROYAL_GUARD:
+		bonus = 15000;
+		break;
+	case JT_MECHANIC:
+		bonus = 18000;
+		break;
+	case JT_RANGER:
+	case JT_GUILLOTINE_CROSS:
+	case JT_MINSTREL:
+	case JT_WANDERER:
+	case JT_GENETIC:
+		bonus = 12000;
+		break;
+	case JT_SWORDMAN:
+	case JT_MERCHANT:
+	case JT_KNIGHT:
+	case JT_CRUSADER:
+	case JT_GUNSLINGER:
+	case JT_TAEKWON:
+	case JT_STAR:
+	case JT_SHADOW_CHASER:
+	case JT_REBELLION:
+	case JT_STAR_EMPEROR:
+	case JT_SOUL_REAPER:
+		bonus = 8000;
+		break;
+	case JT_ARCHER:
+	case JT_PRIEST:
+	case JT_MONK:
+	case JT_NINJA:
+	case JT_KAGEROU:
+	case JT_OBORO:
+		bonus = 6000;
+		break;
 	}
-	return weight;
+	return m_characterInfo.Str * 300 + 20000 + m_pcSkill.GetPlusItemWeight() + bonus;
 }
 
 // OFFSET: 0x00487AB8
@@ -9905,8 +9942,8 @@ int CPC::IsRightForm(int in_SKID, int in_xPos, int in_yPos, int in_SPCost)
 					other->GetParameterValue(VAR_STATE, state);
 					if (state == 6 && abs(in_xPos - xPos) <= 1 && abs(in_yPos - yPos) <= 1)
 					{
-						if (in_SPCost == 0)
-							return other->m_pcSkill.GetSkillLevel(SKID_RG_GANGSTER, 0) >= 1;
+						if (in_SPCost == 0 && other->m_pcSkill.GetSkillLevel(SKID_RG_GANGSTER, 0) < 1)
+							return 0;
 						return 1;
 					}
 				}
@@ -10652,19 +10689,22 @@ void CPC::ReqExchangeItem(unsigned long in_AID)
 	{
 		short PacketType;
 		unsigned char result;
-	} ack;
+	};
 	struct PACKET_ZC_REQ_EXCHANGE_ITEM2
 	{
 		short PacketType;
 		char name[24];
 		unsigned long GID;
 		short level;
-	} request;
+	};
 #pragma pack(pop)
 	CPC* other = m_neighborCache.FindPC(in_AID);
 	if (other == NULL || other == this)
 	{
+		PACKET_ZC_ACK_EXCHANGE_ITEM ack;
+		ack.PacketType = HEADER_ZC_ACK_EXCHANGE_ITEM;
 		ack.result = 1;
+		Send(sizeof(ack), (char*)&ack);
 	}
 	else
 	{
@@ -10699,13 +10739,19 @@ void CPC::ReqExchangeItem(unsigned long in_AID)
 		}
 		if (!IsMyArea(other, 2))
 		{
+			PACKET_ZC_ACK_EXCHANGE_ITEM ack;
+			ack.PacketType = HEADER_ZC_ACK_EXCHANGE_ITEM;
 			ack.result = 0;
+			Send(sizeof(ack), (char*)&ack);
 		}
 		else if (other->m_exchangeItemInfo.AID != 0 || !other->IsItemMovable()
 			|| other->GetBodyMaxItemWeight() < other->GetBodyItemWeight()
 			|| GetBodyMaxItemWeight() < GetBodyItemWeight())
 		{
+			PACKET_ZC_ACK_EXCHANGE_ITEM ack;
+			ack.PacketType = HEADER_ZC_ACK_EXCHANGE_ITEM;
 			ack.result = 2;
+			Send(sizeof(ack), (char*)&ack);
 		}
 		else
 		{
@@ -10741,6 +10787,7 @@ void CPC::ReqExchangeItem(unsigned long in_AID)
 				return;
 			if (m_pcitemInventoryMgr.m_BuyingStore.m_isStoreOpen != 0 || other->m_pcitemInventoryMgr.m_BuyingStore.m_isStoreOpen != 0)
 				return;
+			PACKET_ZC_REQ_EXCHANGE_ITEM2 request;
 			request.PacketType = HEADER_ZC_REQ_EXCHANGE_ITEM2;
 			request.GID = m_characterInfo.characterID;
 			request.level = m_characterInfo.clevel;
@@ -10751,8 +10798,6 @@ void CPC::ReqExchangeItem(unsigned long in_AID)
 			return;
 		}
 	}
-	ack.PacketType = HEADER_ZC_ACK_EXCHANGE_ITEM;
-	Send(sizeof(ack), (char*)&ack);
 }
 
 // OFFSET: 0x0048D479
