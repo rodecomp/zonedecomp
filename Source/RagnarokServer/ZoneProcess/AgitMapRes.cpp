@@ -168,9 +168,9 @@ int CAgitMapRes::OpenHour_SiegeMode(short in_type, unsigned long in_hour)
 // FUNCTION: fn_16619
 CAgitMapRes::CAgitMapRes(int in_mapType) : CMapRes(in_mapType)
 {
+	m_guildID = 0;
 	m_economy = 1;
 	m_defense = 1;
-	m_guildID = 0;
 	m_triggerE = 0;
 	m_triggerD = 0;
 	m_payTime = 0;

@@ -1,5 +1,5 @@
 // PCFormula_MagicSupport.obj: a player's magic damage formula steps (base build PDB).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "PCFormula_MagicSupport.h"
@@ -41,9 +41,12 @@ int CPCFormula_MagicSupport::GetMagicItemPower()
 // FUNCTION: fn_07954
 void CPCFormula_MagicSupport::ModifyMagicBaseATKPower(int& power)
 {
-	unsigned int effect = m_pc->GetEffective(EFST_MAGICPOWER, 0);
+	const int effect = m_pc->GetEffective(EFST_MAGICPOWER, 0);
 	if (effect != 0 && (effect & 0xffffff00) != 0)
-		power = (int)(((m_pc->GetEffective(EFST_MAGICPOWER, 0) & 0xff) + 100) * power) / 100;
+	{
+		const int basePower = power;
+		power = basePower * ((m_pc->GetEffective(EFST_MAGICPOWER, 0) & 0xff) + 100) / 100;
+	}
 }
 
 #define PC_JOB_MAGIC_BONUS(pc) (((CPC*)(pc))->m_pcBattle.m_magicDamagePercent_MON[1])
@@ -54,8 +57,9 @@ int CPCFormula_MagicSupport::GetMagicAtkerSTDValue(CCharacter* target, int value
 {
 	int bonus = 0;
 	int out = 0;
-	int base = m_pc->GetEffective(EFST_PLUSMAGICPOWER, 0) + m_pc->m_characterInfo.extAttMPower;
-	base += m_pc->m_pcSkill.GetNumOfSouls() * 3;  // 0x57b5f8: the Soul Reaper's souls
+	int basePower = m_pc->GetEffective(EFST_PLUSMAGICPOWER, 0);
+	basePower += m_pc->m_characterInfo.extAttMPower + m_pc->m_pcSkill.GetNumOfSouls() * 3;
+	const int& base = basePower;
 	if (m_pc->m_characterInfo.extMagicAtkPercent != 0)
 		bonus = (value + base) * m_pc->m_characterInfo.extMagicAtkPercent / 100;
 	int scale = 0;
@@ -63,20 +67,19 @@ int CPCFormula_MagicSupport::GetMagicAtkerSTDValue(CCharacter* target, int value
 	const int scalePercent = m_pc->m_fvarind_AttackMDamagePercent_Scale(scale);
 	if (scalePercent != 0)
 		bonus += (base + bonus + value) * scalePercent / 100;
-	std::map<unsigned short, int>& jobBonus = m_pc->m_pcBattle.m_magicDamagePercent_MON[1];
-	if (!jobBonus.empty())
+	if (m_pc->m_pcBattle.m_magicDamagePercent_MON[1].size() > 0)
 	{
 		int job;
 		target->GetParameterValue(VAR_JOB, job);
-		std::map<unsigned short, int>::iterator it = jobBonus.find((unsigned short)job);
-		if (it != jobBonus.end())
+		std::map<unsigned short, int>::iterator it = m_pc->m_pcBattle.m_magicDamagePercent_MON[1].find((unsigned short)job);
+		if (it != m_pc->m_pcBattle.m_magicDamagePercent_MON[1].end())
 			bonus += (base + bonus + value) * it->second / 100;
 	}
 	int targetProperty = 0;
 	target->GetParameterValue(VAR_CURRENTSTATE, targetProperty);
-	bonus += (bonus + base + value) *
-		m_pc->m_fvarind_AttackMDamagePercent_Property(targetProperty % 10) / 100;
-	CActorFormula_CommonSupport::Check_SPIDERWEB(target, base + bonus + value, out, a);
+	targetProperty = targetProperty % 10;
+	bonus += (base + bonus + value) * m_pc->m_fvarind_AttackMDamagePercent_Property(targetProperty) / 100;
+	CActorFormula_CommonSupport::Check_SPIDERWEB(target, out + bonus + base + value, out, a);
 	return out + bonus + base;
 }
 
