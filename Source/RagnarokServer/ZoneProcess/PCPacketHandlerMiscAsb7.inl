@@ -502,9 +502,12 @@ bool CPCPacketHandler::DispatchPacketMisc(short in_Header, int in_Length)
 	case 0xaf8: case 0xb0f: case 0xb10: case 0xb11: case 0xb12: case 0xb1c: case 0xb23: case 0xb24: case 0xb28: case 0xb2c:
 	case 0xb34: case 0xb35: case 0xb4a: case 0xb4c: case 0xb4f: case 0xb51: case 0xb53: case 0xb57: case 0xb58: case 0xb59:
 	case 0xb5b: case 0xb5c: case 0xb66:
-	case 0xa35: case 0xa46: case 0xa48: case 0xa49: case 0xa77: case 0xa8b: case 0xa8e: case 0xaa1: case 0xaa3: case 0xaa4:
+	case 0xa46: case 0xa48: case 0xa49: case 0xa77: case 0xa8b: case 0xa8e: case 0xaa1: case 0xaa3: case 0xaa4:
 	case 0xae8: case 0xafc:
 		break;
+	case 0xa35:
+		OnReqOneClickItemIdentify();
+		return true;
 	default:
 		return false;
 	}
@@ -516,7 +519,6 @@ bool CPCPacketHandler::DispatchPacketMisc(short in_Header, int in_Length)
 	switch (in_Header)
 	{
 	case 0xaaf: OnPacketAAF(data); break;
-	case 0xa35: m_pc->UseMagnifier(*(const short*)(data + 2)); break;
 	case 0xa46: OnStyleChange_0xa46(*(const PACKET_CZ_REQ_STYLE_CHANGE*)data); break;
 	case 0xafc: OnStyleChange(*(const PACKET_CZ_REQ_STYLE_CHANGE*)data); break;
 	case 0xa48: m_pc->m_isStylingShopOpen = false; break;

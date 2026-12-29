@@ -76,7 +76,7 @@ private:
 	void OnActorInit();
 	void OnCZ_CONTACTNPC(const PACKET_CZ_CONTACTNPC&);
 	void OnReqName(unsigned long);
-	void OnWhisper(int);
+	void OnWhisper(const char* in_pPacket);
 	void OnChangeDir(short, unsigned char);
 	void OnDisconnectCharacter();
 	void OnDisconnectAllCharacter();
@@ -220,7 +220,7 @@ private:
 	void OnAckReqAddFriends();
 	void OnReqStatus();
 	void OnReqMakerRanking(short, int);
-	void OnReqKSY(int);
+	void OnReqKSY();
 	void OnLessEffect();
 	void OnAckGameGuard();
 	void OnRequestMoveToOwner();
@@ -320,6 +320,16 @@ private:
 	void OnCZ_REQ_CHANGECART(const PACKET_CZ_REQ_CHANGECART&);
 	void OnCZ_REQ_MERGE_ITEM(int, const char*);
 	void OnCZ_CANCEL_MERGE_ITEM();
+	void OnCZ_GPK_AUTH(const char* in_pPacket);
+	void OnCZ_GPK_DYNCODE_RELOAD(const short& in_packet);
+	void OnCZ_INVENTORY_TAB(const struct PACKET_CZ_INVENTORY_TAB& in_packet);
+	void OnCZ_REQ_CLOSE_BANKING(const struct PACKET_CZ_REQ_BANKING_AID& in_packet);
+	void OnCZ_CLOSE_GUILDSTORE(const short& in_packet);
+	void OnCZ_REQ_RANKING(const struct PACKET_CZ_REQ_RANKING& in_packet);
+	void OnCZ_MOVE_ITEM_FROM_BODY_TO_GUILDSTORE(const PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE& in_packet);
+	void OnCZ_MOVE_ITEM_FROM_CART_TO_GUILDSTORE(const PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE& in_packet);
+	void OnCZ_MOVE_ITEM_FROM_GUILDSTORE_TO_BODY(const PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE& in_packet);
+	void OnReqOneClickItemIdentify();
 	// PCPacketHandlerAsb7.inc, names ours
 	bool DispatchPacketAsb7(short in_Header, int in_Length);
 	void OnCheckAttendance();

@@ -138,13 +138,16 @@ bool CPCPacketHandler::DispatchPacketBanking(short in_Header, int in_Length)
 		OnBankingCheck((const PACKET_CZ_REQ_BANKING_AID&)packet);
 		return true;
 	case HEADER_CZ_REQ_OPEN_BANKING:  // 0x51698c
-	case HEADER_CZ_REQ_CLOSE_BANKING:  // 0x515cb6
 		m_recvQueue->GetData(6, (char*)&packet);
 		if (m_pc->GetAccountID() == packet.AID)
 		{
-			short reply[2] = { in_Header == HEADER_CZ_REQ_OPEN_BANKING ? HEADER_ZC_ACK_OPEN_BANKING : HEADER_ZC_ACK_CLOSE_BANKING, 0 };
+			short reply[2] = { HEADER_ZC_ACK_OPEN_BANKING, 0 };
 			m_pc->Send(sizeof(reply), (char*)reply);
 		}
+		return true;
+	case HEADER_CZ_REQ_CLOSE_BANKING:
+		m_recvQueue->GetData(6, (char*)&packet);
+		OnCZ_REQ_CLOSE_BANKING((const PACKET_CZ_REQ_BANKING_AID&)packet);
 		return true;
 	}
 	return false;
