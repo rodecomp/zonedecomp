@@ -138,52 +138,54 @@ void CPCItemInventory::Clear()
 // FUNCTION: fn_06439
 IVItItem* CPCItemInventory::Add(CARItemPtr item, int par1, int isIndexChangable)
 {
-	if (item.get() == NULL)
-		return NULL;
-	if (0 >= item->GetCount())
-		return NULL;
-	const unsigned long type = item->GetType();
-	const ITEMID ITID = item->GetID();
-	const int weight = g_itpMgr.GetItemWeight(ITID) * item->GetCount();
-	const unsigned long makerGID = item->GetMakerGID();
-	const __int64 UID = item->GetUniqueIdentityNumV2();
-	switch (type)
+	IVItItem* result = NULL;
+	if (item.get() != NULL && 0 < item->GetCount())
 	{
-	case INVENTORYITEMTYPE_ITEM:
-	case INVENTORYITEMTYPE_NORMALITEM:
-	case INVENTORYITEMTYPE_NORMALARROWITEM:
-	case INVENTORYITEMTYPE_EQUIPITEM:
-	case INVENTORYITEMTYPE_QUESTITEM:
-	case INVENTORYITEMTYPE_CASHPOINTITEM:
-		break;
-	default:
-		return NULL;
-	}
-	this->SendNotifyQuest();
-	if (type == INVENTORYITEMTYPE_NORMALITEM || type == INVENTORYITEMTYPE_NORMALARROWITEM || type == INVENTORYITEMTYPE_QUESTITEM)
-	{
-		if (this->IsAlreadyExist(item.get()))
+		const unsigned long type = item->GetType();
+		const ITEMID ITID = item->GetID();
+		const int weight = g_itpMgr.GetItemWeight(ITID) * item->GetCount();
+		const unsigned long makerGID = item->GetMakerGID();
+		const __int64 UID = item->GetUniqueIdentityNumV2();
+		switch (type)
 		{
-			IVItItem* const existItem = this->SearchItem(ITID, makerGID, UID);
-			if (existItem != NULL)
+		case INVENTORYITEMTYPE_ITEM:
+		case INVENTORYITEMTYPE_NORMALITEM:
+		case INVENTORYITEMTYPE_NORMALARROWITEM:
+		case INVENTORYITEMTYPE_EQUIPITEM:
+		case INVENTORYITEMTYPE_QUESTITEM:
+		case INVENTORYITEMTYPE_CASHPOINTITEM:
+			break;
+		default:
+			return result;
+		}
+		this->SendNotifyQuest();
+		if (type == INVENTORYITEMTYPE_NORMALITEM || type == INVENTORYITEMTYPE_NORMALARROWITEM || type == INVENTORYITEMTYPE_QUESTITEM)
+		{
+			if (this->IsAlreadyExist(item.get()))
 			{
-				existItem->SetCount(existItem->GetCount() + item->GetCount());
-				m_weight += weight;
-				item->SetIndex(existItem->GetIndex());
-				return existItem;
+				IVItItem* const existItem = this->SearchItem(ITID, makerGID, UID);
+				if (existItem != NULL)
+				{
+					result = existItem;
+					existItem->SetCount(existItem->GetCount() + item->GetCount());
+					m_weight += weight;
+					item->SetIndex(existItem->GetIndex());
+					return result;
+				}
 			}
 		}
+		m_weight += weight;
+		if (isIndexChangable)
+			item->SetIndex(++m_indexIncrement);
+		if (type == INVENTORYITEMTYPE_EQUIPITEM || type == INVENTORYITEMTYPE_CASHPOINTITEM)
+		{
+			if (0 == UID)
+				item->SetUniqueIdentityNumV2(CUIDGenerator::GetObj()->Get());
+		}
+		m_itemData.push_back(item);
+		result = item.get();
 	}
-	m_weight += weight;
-	if (isIndexChangable)
-		item->SetIndex(++m_indexIncrement);
-	if (type == INVENTORYITEMTYPE_EQUIPITEM || type == INVENTORYITEMTYPE_CASHPOINTITEM)
-	{
-		if (0 == UID)
-			item->SetUniqueIdentityNumV2(CUIDGenerator::GetObj()->Get());
-	}
-	m_itemData.push_back(item);
-	return item.get();
+	return result;
 }
 
 // OFFSET: 0x005328B6
