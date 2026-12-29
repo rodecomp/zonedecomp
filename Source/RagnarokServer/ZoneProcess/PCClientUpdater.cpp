@@ -1680,9 +1680,10 @@ int CPCClientUpdater::MapMove(const char* mapName, short xPos, short yPos, unsig
 	if (oldMapRes != NULL && oldMapRes->IsBattleField())
 		static_cast<CBattleFieldMapRes*>(oldMapRes)->DeleteAliveMember(m_pc->GetCampID(), m_pc->GetAccountID());
 	SetSendable(1);
-	if (m_pc->GetGDID() != 0)
+	const int GDID = m_pc->m_characterInfo.GuildID;
+	if (GDID != 0)
 	{
-		CZGuildInfo* guild = (CZGuildInfo*)g_ZGuildMgr.SearchGuild(m_pc->GetGDID());
+		CZGuildInfo* guild = (CZGuildInfo*)g_ZGuildMgr.SearchGuild(GDID);
 		if (guild != NULL)
 		{
 			if (guild->GetLevel() >= 50 || guild->GetExp() >= INT_MAX)
