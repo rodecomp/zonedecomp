@@ -54,6 +54,8 @@ bool CQuestEventMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0070FFB2
+// FUNCTION: fn_24747
 void CQuestEventMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
