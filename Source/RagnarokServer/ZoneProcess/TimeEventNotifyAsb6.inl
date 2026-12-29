@@ -261,16 +261,6 @@ void CTimeEventNotifyMgr::AddEvent(unsigned int in_Delay, unsigned short in_Even
 	m_RequestQueue.Write(timeGetTime() + in_Delay, in_EventID, in_Param0, in_Param1, in_Param2, in_Param3, in_Param4);
 }
 
-void CTimeEventNotifyMgr::AddLevelUpRecovery(unsigned int in_AID)
-{
-	static const unsigned int s_wearPlaces[] = {
-		0x1, 0x10, 0x20, 0x2, 0x4, 0x40, 0x8, 0x80, 0x100, 0x200, 0x8000, 0x10000, 0x20000, 0x40000, 0x80000, 0x100000, 0x200000
-	};
-	for (int i = 0; i < sizeof(s_wearPlaces) / sizeof(s_wearPlaces[0]); ++i)
-		AddEvent(100, EVENT_LEVELUP_ITEM, in_AID, s_wearPlaces[i]);
-	m_RequestQueue.Write(timeGetTime() + 200, EVENT_LEVELUP_RECOVERY, in_AID, 0, 0, 0, 0);
-}
-
 // OFFSET: 0x00721D66
 // FUNCTION: fn_20129
 bool CTimeEventNotifyMgr::IsUniqueEvent(unsigned short in_EventID)

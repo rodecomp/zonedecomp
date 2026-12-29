@@ -143,7 +143,7 @@ namespace TIME_EVENT_NOTIFY
 		void AddEvent(unsigned int in_Delay, unsigned short in_EventID, unsigned int in_Param0 = 0, unsigned int in_Param1 = 0,
 			unsigned int in_Param2 = 0, unsigned int in_Param3 = 0, unsigned int in_Param4 = 0);  // 0x721c7a
 		// HP and SP are filled once more 200 ms after a level-up (0x4ee11e)
-		void AddLevelUpRecovery(unsigned int in_AID);
+		static void AddLevelUpRecovery(unsigned int in_AID, bool in_Recover);
 
 	private:
 		friend class CTimeEventThread;

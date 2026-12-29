@@ -13,6 +13,31 @@
 // part 1 (inv40): EncodeSrcDst ... MapMove_OtherServer (everything before MapMove)
 
 
+// OFFSET: 0x004EE11E
+// FUNCTION: fn_05409
+void TIME_EVENT_NOTIFY::CTimeEventNotifyMgr::AddLevelUpRecovery(unsigned int in_AID, bool in_Recover)
+{
+	GetObj()->AddEvent(100, 1, in_AID, 1, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 16, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 32, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 2, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 4, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 64, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 8, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 128, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 256, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 512, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 32768, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 65536, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 131072, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 262144, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 524288, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 1048576, 0, 0, 0);
+	GetObj()->AddEvent(100, 1, in_AID, 2097152, 0, 0, 0);
+	if (in_Recover)
+		GetObj()->AddEvent(200, 2, in_AID, 0, 0, 0, 0);
+}
+
 CPCClientUpdater::CPCClientUpdater()
 	: m_HPBar(-1)
 {
@@ -49,6 +74,13 @@ void CPCClientUpdater::SetCharacterID(int id)
 unsigned long CPCClientUpdater::GetAccountID()
 {
 	return m_pc->m_characterInfo.accountID;
+}
+
+// OFFSET: 0x004EA845
+// FUNCTION: fn_05364
+int CPCClientUpdater::GetAuthCode()
+{
+	return m_pc->m_characterInfo.AuthCode;
 }
 
 // OFFSET: 0x004EA84F
@@ -678,7 +710,7 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 				}
 				UpdateAchievement(m_pc, ACHEVENT_LEVEL_UP, 1, m_pc->m_characterInfo.clevel);  // 0x4ec901
 				UpdateAchievement(m_pc, ACHEVENT_JOB_AND_LEVEL_CHECK, 1, m_pc->m_characterInfo.job, m_pc->m_characterInfo.clevel);
-				TIME_EVENT_NOTIFY::CTimeEventNotifyMgr::GetObj()->AddLevelUpRecovery(m_pc->GetAccountID());
+				TIME_EVENT_NOTIFY::CTimeEventNotifyMgr::AddLevelUpRecovery(m_pc->GetAccountID(), true);
 				m_pc->NotifyLevelToParty();
 			}
 		}
@@ -1785,6 +1817,8 @@ void CPCClientUpdater::IncreaseJobPoint(short level)
 	NotifyParameter(VAR_POINT, m_pc->m_characterInfo.jobpoint);
 }
 
+// OFFSET: 0x004EAD1B
+// FUNCTION: fn_05375
 void CPCClientUpdater::IncreaseSkillPoint(short)
 {
 	m_pc->m_characterInfo.sppoint++;
@@ -2069,6 +2103,8 @@ void CPCClientUpdater::OnCloseDialog(int par1)
 	m_pc->Send(6, (char*)&outpacket);
 }
 
+// OFFSET: 0x004EE314
+// FUNCTION: fn_05411
 void CPCClientUpdater::OnNavigationActive(int par1, int par2, __int64 par3)
 {
 	PACKET_ZC_NAVIGATION_ACTIVE outpacket = { 0 };
@@ -2679,23 +2715,29 @@ void CPCClientUpdater::NotifyForceOfVanguardInfo(CPC* other, short state)
 	}
 }
 
-// 0x4ece0d, name ours: one packet for Millennium Shield, Force of Vanguard and the Dimension state together
+// OFFSET: 0x004ECE0D
+// FUNCTION: fn_05392
 void CPCClientUpdater::NotifyShieldInfo(CPC* other)
 {
-	int num = (int)m_pc->m_pcSkill.m_millenniumShieldList.size();
-	if (num <= 0)
-		num = (int)m_pc->m_pcSkill.m_forceOfVanguard.size();
-	if (num <= 0)
-	{
-		if (m_pc->GetEffective(EFST_DIMENSION2, 0) <= 0)
-			return;
-		num = m_pc->GetEffective(EFST_DIMENSION2, 1) > 0 ? 2 : 1;
-	}
 	PACKET_ZC_MILLENNIUMSHIELD outpacket;
-	outpacket.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
-	outpacket.AID = m_pc->GetAccountID();
-	outpacket.num = (short)num;
-	outpacket.state = 0;
+	int millennium = (int)m_pc->m_pcSkill.m_millenniumShieldList.size();
+	int vanguard = (int)m_pc->m_pcSkill.m_forceOfVanguard.size();
+	if (millennium < 1 && vanguard < 1)
+	{
+		if (m_pc->GetEffective(EFST_DIMENSION2, 0) < 1)
+			return;
+		outpacket.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
+		outpacket.state = 0;
+		outpacket.AID = m_pc->GetAccountID();
+		outpacket.num = (short)(m_pc->GetEffective(EFST_DIMENSION2, 1) > 0 ? 2 : 1);
+	}
+	else
+	{
+		outpacket.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
+		outpacket.AID = m_pc->GetAccountID();
+		outpacket.num = (short)(millennium > 0 ? millennium : vanguard);
+		outpacket.state = 0;
+	}
 	other->Send(10, (char*)&outpacket);
 }
 

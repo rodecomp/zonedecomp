@@ -43,6 +43,7 @@ public:
 	void OnDead(unsigned long in_KillerAID);  // PCClientUpdater.cpp, no source  // PCClientUpdater.cpp, no source
 	void PCDataMoveToPVP();
 	unsigned long GetAccountID();
+	int GetAuthCode();
 	unsigned long GetCharacterID();
 	void SetParameterPointValue();
 	void NotifyParameter(unsigned short in_VarID, __int64 in_Count);
