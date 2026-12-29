@@ -244,7 +244,7 @@ public:
 	{
 		unsigned short count = 0;
 		for (int i = 0; i < MAX_ITEM_RANDOM_OPTION; ++i)
-			if (m_randomOption[i].index != 0)
+			if (0 != m_randomOption[i].index)
 				++count;
 		return count;
 	}
