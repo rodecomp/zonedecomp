@@ -97,8 +97,11 @@ bool CSkillScriptHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 		m_skillTypeInfo->SetType(parm[0].GetNum());
 		return true;
 	case 0x2714:
-		m_skillTypeInfo->SetMaxLevel(parm[0].GetNum() > 10 ? 10 : parm[0].GetNum());
+	{
+		const int level = parm[0].GetNum();
+		m_skillTypeInfo->SetMaxLevel(level > 10 ? 10 : level);
 		return true;
+	}
 	case 0x2715:
 		m_skillTypeInfo->SetPattern(parm[0].GetNum());
 		return true;
