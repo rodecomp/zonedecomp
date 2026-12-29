@@ -565,6 +565,12 @@ int SK_AB_EXPIATIO::GetIgnoreDEFPercent(int in_SKLevel) const
 	return (IgnoreDEFPercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// FOLDED: fn_02895
+int SK_AB_EXPIATIO::GetIgnoreMDEFPercent(int in_SKLevel) const
+{
+	return this->GetData(0x272c, in_SKLevel);
+}
+
 // OFFSET: 0x00664AE0
 // FUNCTION: fn_15167
 int SK_AB_LAUDAAGNUS::GetDeBuffApplyPercent(int in_SKLevel) const
