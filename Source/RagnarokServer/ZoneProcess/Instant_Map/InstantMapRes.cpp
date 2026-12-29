@@ -11,6 +11,8 @@ CInstantMapRes::CInstantMapRes(int mapType)
 	m_bOK = true;
 }
 
+// OFFSET: 0x0073AC6A
+// FUNCTION: fn_20842
 CInstantMapRes::~CInstantMapRes()
 {
 }
