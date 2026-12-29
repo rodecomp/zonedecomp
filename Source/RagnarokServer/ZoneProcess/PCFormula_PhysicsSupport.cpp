@@ -942,6 +942,22 @@ void CPCFormula_PhysicsSupport::MotivateSkillByActionAttack(CCharacter* target)
 	}
 }
 
+// OFFSET: 0x0057D181
+// FUNCTION: fn_07999
+void CPCFormula_PhysicsSupport::Check_ALL_LIGHTGUARD(CCharacter* target, int& damage, LEFTDAMAGE& leftDamage)
+{
+	const int percent = target->GetEffective(EFST_ALL_LIGHTGUARD, 0);
+	if (percent <= 0 || target->GetEffective(EFST_ALL_LIGHTGUARD_DELAY, 0) != 0)
+		return;
+	const int pause = target->GetEffective(EFST_ALL_LIGHTGUARD, 1);
+	int maxHP = 0;
+	target->GetParameterValue(VAR_MAXHP, maxHP);
+	const int limit = (int)max(1.0, maxHP * percent / 100.0);
+	damage = (std::min)(damage, limit);
+	leftDamage = (std::min)(leftDamage, limit);
+	target->SetEffective(EFST_ALL_LIGHTGUARD_DELAY, pause, 1, 0, 0, 0);
+}
+
 // Left-hand shield check shared by the dual-wield damage helpers: returns true when the left hand holds a shield (ITP type 5).
 static __forceinline bool AegisHasLeftHandShield(CPC* pc)
 {

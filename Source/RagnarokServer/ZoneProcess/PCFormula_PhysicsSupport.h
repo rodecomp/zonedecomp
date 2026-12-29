@@ -28,6 +28,7 @@ public:
 	bool ProcessActionAttackCounter(CCharacter* target, int a, int b);
 	bool SetActionAttackStartTime(unsigned long& time);
 	void MotivateSkillByActionAttack(CCharacter* target);
+	void Check_ALL_LIGHTGUARD(CCharacter* target, int& damage, LEFTDAMAGE& leftDamage);
 	void Check_AssassinWeapon(CCharacter* target, int& damage, LEFTDAMAGE& count);
 	void Check_Kagerou_OboroWeapon(CCharacter* target, int& damage, LEFTDAMAGE& count);
 	void InsertActionImplicitAttackCommandQueue(CCharacter* target, int a, int b, int c, bool d);
