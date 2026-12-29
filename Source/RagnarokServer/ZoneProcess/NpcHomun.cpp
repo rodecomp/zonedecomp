@@ -1764,6 +1764,7 @@ void CNpcHomun::OPSkillToSelf(int in_SKID, int in_Level, int in_Par)
 	if (owner == NULL)
 		return;
 	int ok = 0;
+	SKILL_RETURN result = SKILL_RETURN_FAIL;
 	switch (in_SKID)
 	{
 	case SKID_HLIF_HEAL:
@@ -1797,47 +1798,49 @@ void CNpcHomun::OPSkillToSelf(int in_SKID, int in_Level, int in_Par)
 		ok = SK_VAN_Explosion(owner, msg);
 		break;
 	case SKID_MH_OVERED_BOOST:
-		ok = MH_OVERED_BOOST(owner, level) == SKILL_RETURN_SUCCESS;
+		result = MH_OVERED_BOOST(owner, level);
 		break;
 	case SKID_MH_LIGHT_OF_REGENE:
-		ok = MH_LIGHT_OF_REGENE(owner, level) == SKILL_RETURN_SUCCESS;
+		result = MH_LIGHT_OF_REGENE(owner, level);
 		break;
 	case SKID_MH_STYLE_CHANGE:
-		ok = MH_STYLE_CHANGE() == SKILL_RETURN_SUCCESS;
+		result = MH_STYLE_CHANGE();
 		break;
 	case SKID_MH_SILVERVEIN_RUSH:
-		ok = MH_SILVERVEIN_RUSH(level) == SKILL_RETURN_SUCCESS;
+		result = MH_SILVERVEIN_RUSH(level);
 		break;
 	case SKID_MH_MIDNIGHT_FRENZY:
-		ok = MH_MIDNIGHT_FRENZY(level) == SKILL_RETURN_SUCCESS;
+		result = MH_MIDNIGHT_FRENZY(level);
 		break;
 	case SKID_MH_GOLDENE_FERSE:
-		ok = MH_GOLDENE_FERSE(level) == SKILL_RETURN_SUCCESS;
+		result = MH_GOLDENE_FERSE(level);
 		break;
 	case SKID_MH_STEINWAND:
-		ok = MH_STEINWAND(level) == SKILL_RETURN_SUCCESS;
+		result = MH_STEINWAND(level);
 		break;
 	case SKID_MH_ANGRIFFS_MODUS:
-		ok = MH_ANGRIFFS_MODUS(level) == SKILL_RETURN_SUCCESS;
+		result = MH_ANGRIFFS_MODUS(level);
 		break;
 	case SKID_MH_MAGMA_FLOW:
-		ok = MH_MAGMA_FLOW(level) == SKILL_RETURN_SUCCESS;
+		result = MH_MAGMA_FLOW(level);
 		break;
 	case SKID_MH_GRANITIC_ARMOR:
-		ok = MH_GRANITIC_ARMOR(level) == SKILL_RETURN_SUCCESS;
+		result = MH_GRANITIC_ARMOR(level);
 		break;
 	case SKID_MH_PYROCLASTIC:
-		ok = MH_PYROCLASTIC(level) == SKILL_RETURN_SUCCESS;
+		result = MH_PYROCLASTIC(level);
 		break;
 	case SKID_MH_CBC:
-		ok = MH_CBC(level) == SKILL_RETURN_SUCCESS;
+		result = MH_CBC(level);
 		break;
 	case SKID_MH_EQC:
-		ok = MH_EQC(level) == SKILL_RETURN_SUCCESS;
+		result = MH_EQC(level);
 		break;
 	default:
 		return;
 	}
+	if (result == SKILL_RETURN_SUCCESS)
+		ok = 1;
 	if (!ok)
 		return;
 	UpdateParameterValue(VAR_SP, -spCost);
