@@ -80,11 +80,11 @@ struct Asb7NpcSkills  // CNPC's friend
 			if (m_cpNPC == in_cpTarget || !in_cpTarget->IsActor())
 				return;
 			int property = PROPERTY_NOTHING;
-			CActor* actor = static_cast<CActor*>(in_cpTarget);
-			actor->GetParameterValue(VAR_PROPERTY, property);
-			if (property % 10 == 5 || (actor->GetHealthState() & (HEALTHSTATE_POISON | HEALTHSTATE_HEAVYPOISON)) == 0 || actor->IsTarget(m_cpNPC, 0) == 0)
+			CCharacter* cpTarget = in_cpTarget;
+			cpTarget->GetParameterValue(VAR_PROPERTY, property);
+			if (property % 10 == 5 || (static_cast<CActor*>(in_cpTarget)->GetHealthState() & (HEALTHSTATE_POISON | HEALTHSTATE_HEAVYPOISON)) == 0 || in_cpTarget->IsTarget(m_cpNPC, 0) == 0)
 				return;
-			m_List.push_back(actor);
+			m_List.push_back(cpTarget);
 		}
 
 		// OFFSET: 0x0055F3B7
