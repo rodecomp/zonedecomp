@@ -39,64 +39,68 @@ int CPEventDB::GetPointEvent(unsigned long AID, int& Point)
 // FUNCTION: fn_01777
 bool CPEventDB::AddPointEvent(unsigned long AID, int addPoint)
 {
-	if (addPoint <= 0)
-		return false;
-
-	bool result = false;
-	NODBCSessionHandler Handler(DBNAME::global);
-	int nRet = 0;
-	SQLINTEGER cbInt = 0;
-	Handler.BindParameter(1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &nRet, 0, &cbInt);
-	Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &AID, 0, &cbInt);
-	Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &addPoint, 0, &cbInt);
-
-	SQLRETURN ret = Handler.ExecDirect("{call AddEventPoint(?, ?, ?)}");
-	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
+	if (addPoint > 0)
 	{
-		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpeventdb.cpp", 105, NULL);
-		Handler.Disconnect();
-	}
-	else
-	{
-		do
-			ret = Handler.MoreResults();
-		while (ret != SQL_NO_DATA && ret != SQL_ERROR);
+		NODBCSessionHandler Handler(DBNAME::global);
+		bool result = false;
+		int nRet = 0;
+		SQLINTEGER cbInt = 0;
+		Handler.BindParameter(1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &nRet, 0, &cbInt);
+		Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &AID, 0, &cbInt);
+		Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &addPoint, 0, &cbInt);
 
-		result = nRet == 1;
+		SQLRETURN ret = Handler.ExecDirect("{call AddEventPoint(?, ?, ?)}");
+		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
+		{
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpeventdb.cpp", 105, NULL);
+			Handler.Disconnect();
+		}
+		else
+		{
+			do
+				ret = Handler.MoreResults();
+			while (ret != SQL_NO_DATA && ret != SQL_ERROR);
+
+			result = nRet == 1;
+		}
+
+		return result;
 	}
 
-	return result;
+	return false;
 }
 
 // OFFSET: 0x00438E5C
 // FUNCTION: fn_01779
 bool CPEventDB::DelPointEvent(unsigned long AID, int delPoint)
 {
-	if (delPoint <= 0)
-		return false;
-
-	bool result = false;
-	NODBCSessionHandler Handler(DBNAME::global);
-	int nRet = 0;
-	SQLINTEGER cbInt = 0;
-	Handler.BindParameter(1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &nRet, 0, &cbInt);
-	Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &AID, 0, &cbInt);
-	Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &delPoint, 0, &cbInt);
-
-	SQLRETURN ret = Handler.ExecDirect("{call DelEventPoint(?,?,?)}");
-	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
+	if (delPoint > 0)
 	{
-		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpeventdb.cpp", 138, NULL);
-		Handler.Disconnect();
-	}
-	else
-	{
-		do
-			ret = Handler.MoreResults();
-		while (ret != SQL_NO_DATA && ret != SQL_ERROR);
+		NODBCSessionHandler Handler(DBNAME::global);
+		bool result = false;
+		int nRet = 0;
+		SQLINTEGER cbInt = 0;
+		Handler.BindParameter(1, SQL_PARAM_OUTPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &nRet, 0, &cbInt);
+		Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &AID, 0, &cbInt);
+		Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &delPoint, 0, &cbInt);
 
-		result = nRet == 1;
+		SQLRETURN ret = Handler.ExecDirect("{call DelEventPoint(?,?,?)}");
+		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
+		{
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpeventdb.cpp", 138, NULL);
+			Handler.Disconnect();
+		}
+		else
+		{
+			do
+				ret = Handler.MoreResults();
+			while (ret != SQL_NO_DATA && ret != SQL_ERROR);
+
+			result = nRet == 1;
+		}
+
+		return result;
 	}
 
-	return result;
+	return false;
 }

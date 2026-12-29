@@ -48,6 +48,7 @@ int GetInt(const CVar in_Var)
 	return value;
 }
 
+// FOLDED: fn_01105
 bool GetBool(const CVar in_Var)
 {
 	const std::vector<unsigned char> data = NDataTransferMgr::GetObj()->Get(in_Var);
@@ -113,14 +114,7 @@ bool IsSC_STRIPACCESSARY_BlockClientNotify(const CVar in_Var)
 CHARS GetChars(const CVar in_Var)
 {
 	const std::vector<unsigned char> data = NDataTransferMgr::GetObj()->Get(in_Var);
-	tagCHARS value;
-	if (data.size() == sizeof(value))
-		value = *(const tagCHARS*)&data[0];
-	else
-	{
-		value.first = 0;
-		value.second = 0;
-	}
+	const tagCHARS value = data.size() == sizeof(tagCHARS) ? *(const tagCHARS*)&data[0] : tagCHARS{ 0, 0 };
 	return value;
 }
 
