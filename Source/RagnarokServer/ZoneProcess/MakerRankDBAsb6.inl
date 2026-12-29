@@ -4,7 +4,7 @@
 
 // OFFSET: 0x0074C4D8
 // FUNCTION: fn_21498
-bool CMakerRankDB::UpdateMakerRank(unsigned long GID, char* charName, int type, int point)
+bool CMakerRankMgr::UpdateMakerRank(unsigned long GID, char* charName, int type, int point)
 {
 	NODBCSessionHandler Handler(DBNAME::character);
 	SQLINTEGER cbChar = SQL_NTS;
@@ -31,7 +31,7 @@ bool CMakerRankDB::UpdateMakerRank(unsigned long GID, char* charName, int type, 
 // One row per ranking, type and points (21 rows at most).
 // OFFSET: 0x0074BF68
 // FUNCTION: fn_21494
-void CMakerRankDB::GetRankings(unsigned long GID, std::map<int, int>& out_points)
+void CMakerRankMgr::GetMakerRank(unsigned long GID, std::map<int, int>& out_points)
 {
 	NODBCSessionHandler Handler(DBNAME::character);
 	SQLINTEGER cbInt = 0;

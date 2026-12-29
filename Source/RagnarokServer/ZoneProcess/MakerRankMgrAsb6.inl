@@ -113,7 +113,7 @@ void CMakerRankMgr::UpdateMakerRank(CPC* pc, int type, int point)
 	// only the last ranking's points can go below zero
 	const int total = type == 3 ? pc->m_makerRankPoint[type] + add : __max(0, pc->m_makerRankPoint[type] + add);
 
-	if (g_makerRankDB.UpdateMakerRank(pc->GetCharacterID(), pc->m_characterInfo.characterName, type, total) != true)
+	if (UpdateMakerRank(pc->GetCharacterID(), pc->m_characterInfo.characterName, type, total) != true)
 		return;
 	pc->m_makerRankPoint[type] = total;
 
@@ -138,11 +138,6 @@ void CMakerRankMgr::UpdateMakerRank(CPC* pc, int type, int point)
 	packet.point = total;
 	strncpy_s(packet.charname, sizeof(packet.charname), pc->m_characterInfo.characterName, _TRUNCATE);
 	CCharacterMgr::GetObj()->SendToIServer(sizeof(packet), (const char*)&packet);
-}
-
-void CMakerRankMgr::GetMakerRank(unsigned long GID, std::map<int, int>& out_points)
-{
-	g_makerRankDB.GetRankings(GID, out_points);
 }
 
 // OFFSET: 0x0074BD7B

@@ -61,6 +61,8 @@ public:
 	void SetMakerRankList(const PACKET_IZ_NOTIFY_MAKERRANK& in_packet);  // 0x67cd28
 	int GetRankFromTop10(unsigned long GID, int type);  // 0x67d2c8
 private:
+	bool UpdateMakerRank(unsigned long GID, char* charName, int type, int point);
+
 	std::map<int, MAKER_RANKING_LIST> m_rankings;
 };
 

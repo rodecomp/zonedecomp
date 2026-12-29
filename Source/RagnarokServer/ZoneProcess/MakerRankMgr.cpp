@@ -9,6 +9,4 @@
 #include "PC.h"
 #include "ExpParameter.h"
 
-extern CMakerRankDB g_makerRankDB;
-
 #include "MakerRankMgrAsb6.inl"
