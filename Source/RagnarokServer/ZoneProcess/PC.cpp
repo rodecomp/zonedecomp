@@ -10970,8 +10970,8 @@ void CPC::AckReqExchangeItem(unsigned char in_Result)
 	other->Send(sizeof(packet), (char*)&packet);
 	packet.GID = other->GetCharacterID();
 	m_exchangeItemInfo.isExchanging = true;
-	other->m_exchangeItemInfo.isExchanging = true;
 	packet.level = other->m_characterInfo.clevel;
+	other->m_exchangeItemInfo.isExchanging = true;
 	Send(sizeof(packet), (char*)&packet);
 }
 
