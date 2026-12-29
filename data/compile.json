@@ -743,6 +743,7 @@
   "Source/RagnarokServer/shared/NOutputTextMgr.cpp": 7,
   "Source/RagnarokServer/shared/NRecvPacketHistory.cpp": 0,
   "Source/RagnarokServer/shared/NRecycleObject.cpp": 0,
+  "Source/RagnarokServer/shared/NStringCrypt.cpp": 7,
   "Source/RagnarokServer/shared/NTraceLog.cpp": 7,
   "Source/RagnarokServer/shared/ODBC.cpp": 7,
   "Source/RagnarokServer/shared/ODBCV2.cpp": 7,

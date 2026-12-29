@@ -1,6 +1,3 @@
-// ASB6 only (AEGIS_ASB6): NStringCrypt (its RTTI name; ASB6 0x68b186-0x68b428). A text is written with the characters of
-// the key: each letter as three digits of the base "key length - 1", the first digits first, after an exclusive or with
-// the low byte of a pseudo random number (CStringModulatorPseudoRandom).
 #pragma once
 #include <string>
 #include <vector>
@@ -10,7 +7,7 @@ namespace
 class CStringModulatorPseudoRandom
 {
 private:
-	unsigned long m_Random;  // names ours
+	unsigned long m_Random;
 	const unsigned long m_Multiplier;
 	const unsigned long m_Increment;
 
@@ -30,15 +27,15 @@ public:
 class NStringCrypt
 {
 private:
-	const unsigned long m_Seed;  // +0x4; names ours
+	const unsigned long m_Seed;
 	const unsigned long m_Multiplier;
 	const unsigned long m_Increment;
-	const std::string m_Key;  // +0x10
+	const std::string m_Key;
 
 public:
 	NStringCrypt(const std::string in_Key);
+	NStringCrypt(const unsigned long in_Seed, const unsigned long in_Multiplier, const unsigned long in_Increment, const std::string in_Key);
 	virtual ~NStringCrypt();
 
-	// false and "radix error" when the length is not a multiple of three. Characters outside the key are left out
 	std::pair<bool, std::string> Decrypt(const std::string in_Text) const;
 };
