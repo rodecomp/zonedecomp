@@ -678,9 +678,6 @@ void CNpcEvt::OnMsgFromNPCServer(unsigned long senderAID, unsigned long receiver
 	if (msg == 0)
 		return;
 	switch (msg->GetMsgID()) {
-	case NPC2ZMSG_ADDSKILL:
-		AddSkill(msg);
-		return;
 	case NPC2ZMSG_SETARENAEVENTSIZE:
 		CNpcEvtTrace("NPC2ZMSG_SETARENAEVENTSIZE%d\n", msg->par1);
 		m_arenaEventSize = msg->par1;
@@ -813,25 +810,12 @@ void CNpcEvt::OnMsgFromNPCServer(unsigned long senderAID, unsigned long receiver
 		OnMenu(senderAID, msg->par1, msg->par2);
 		return;
 	case NPC2ZMSG_TRADERCMD:
-		if (msg->par1 == 0)
+		if (msg->par1 != 0) {
+			if (msg->par1 == 2)
+				AddMarketItem((int)msg->par2, (int)msg->par3, (int)msg->par4, (int)msg->par5);
+		}
+		else
 			AddTradeItem((int)msg->par2, (int)msg->par3);
-		else if (msg->par1 == 2)  // 0x549fba
-			AddMarketItem((int)msg->par2, (int)msg->par3, (int)msg->par4, (int)msg->par5);
-		return;
-	case 0x58:
-		OnTradeBuy(senderAID, (int)msg->par1);
-		return;
-	case 0x59:
-		OnTradeSell(senderAID);
-		return;
-	case 0x5a:
-		OnMarketOpen(CCharacterMgr::GetObj()->FindCharacter(senderAID, PC_TYPE), (int)msg->par1);
-		return;
-	case 0x5c:
-		OnSeparateCard(senderAID, msg, par1);
-		return;
-	case 0x5e:
-		ClearTradeItem((int)msg->par1);
 		return;
 	case NPC2ZMSG_SHOWDIGIT:
 		OnShowDigit(senderAID, msg->par1);
@@ -868,10 +852,10 @@ void CNpcEvt::OnMsgFromNPCServer(unsigned long senderAID, unsigned long receiver
 		OnMyMobSkillUse(  msg);
 		return;
 	case NPC2ZMSG_WIDEMOB_SKILLUSE:
-		OnWideMobSkillUse(senderAID, msg, par1, par2);
+		OnWideMobSkillUse(receiverAID, msg, par1, par2);
 		return;
 	case NPC2ZMSG_WIDEMOB_SKILLUSE2:
-		OnWideMobSkillUse2(senderAID, msg);
+		OnWideMobSkillUse2(receiverAID, msg);
 		return;
 	case NPC2ZMSG_GETITEMSOCKET:
 		OnGetItemSocket(senderAID, msg, par1);
@@ -881,6 +865,24 @@ void CNpcEvt::OnMsgFromNPCServer(unsigned long senderAID, unsigned long receiver
 		return;
 	case NPC2ZMSG_MOBTOMBCLICK:
 		MobTombClick(senderAID);
+		return;
+	case 0x5e:
+		ClearTradeItem((int)msg->par1);
+		return;
+	case 0x58:
+		OnTradeBuy(senderAID, (int)msg->par1);
+		return;
+	case 0x59:
+		OnTradeSell(senderAID);
+		return;
+	case 0x5a:
+	{
+		CCharacter* pc = CCharacterMgr::GetObj()->FindCharacter(senderAID, PC_TYPE);
+		OnMarketOpen(pc, (int)msg->par1);
+		return;
+	}
+	case 0x5c:
+		OnSeparateCard(senderAID, msg, par1);
 		return;
 	default:
 		return;
