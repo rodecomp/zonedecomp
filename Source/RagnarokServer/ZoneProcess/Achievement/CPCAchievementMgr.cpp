@@ -218,7 +218,9 @@ bool CPCAchievement::AddCount(const int in_Index, const int in_Count, const int 
 {
 	if (in_Index >= 0 && in_Index < MAX_COUNT)
 	{
-		m_Count[in_Index] = (std::min)(m_Count[in_Index] + in_Count, in_Target);
+		m_Count[in_Index] += in_Count;
+		if (in_Target < m_Count[in_Index])
+			m_Count[in_Index] = in_Target;
 		if (in_Target == m_Count[in_Index])
 			return true;
 	}
