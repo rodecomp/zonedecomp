@@ -1478,6 +1478,15 @@ inline int P2_MercenaryWorkStep(CPC* in_cpPC)
 	return (int)in_cpPC->m_pcBattle.m_Mercenary.GetWorkStep();
 }
 
+// INLINED
+static __forceinline void P2_SendMsgValue(CPC* in_owner, P2_PACKET_ZC_MSG_VALUE& in_packet, short in_msg, int in_value)
+{
+	in_packet.PacketType = HEADER_ZC_MSG_VALUE;
+	in_packet.msg = in_msg;
+	in_packet.value = in_value;
+	in_owner->Send(sizeof(in_packet), (char*)&in_packet);
+}
+
 // OFFSET: 0x004FE63E
 // FUNCTION: fn_05656
 bool OnUseItem_STONE_OF_CURSA(CPC* const in_cpOwner, int in_ItemID)
@@ -1689,10 +1698,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		if (effectiveInfo == NULL)
 			return;
 		const int seconds = __max(1, (int)(effectiveInfo->time - timeGetTime()) / 1000);
-		packet.PacketType = HEADER_ZC_MSG_VALUE;
-		packet.msg = MSI_ITEM_REUSE_LIMIT_SECOND;
-		packet.value = seconds;
-		m_owner->Send(8, (char*)&packet);
+		P2_SendMsgValue(m_owner, packet, MSI_ITEM_REUSE_LIMIT_SECOND, seconds);
 		return;
 	}
 	if (!CPCPreventDuplicateUseEfstItemMgr::GetObj()->IsPossible(m_owner, ITID))  // 0x4fd235
@@ -1748,7 +1754,10 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 			m_owner->GetModifiedHealAmount(amount);
 			m_owner->m_HPAmount += amount;
 			if ((int)m_owner->m_HPAmount > m_owner->GetMaxHP())
-				m_owner->m_HPAmount = m_owner->GetMaxHP();
+			{
+				const __int64 maxAmount = m_owner->GetMaxHP();
+				m_owner->m_HPAmount = maxAmount;
+			}
 			m_owner->NotifyParameter(VAR_HP, (int)m_owner->m_HPAmount);
 		}
 		if (heal->m_maxSp == 0)
@@ -1770,7 +1779,10 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 			m_owner->GetModifiedSPHealAmount(amount);
 			m_owner->m_SPAmount += amount;
 			if ((int)m_owner->m_SPAmount > m_owner->GetMaxSP())
-				m_owner->m_SPAmount = m_owner->GetMaxSP();
+			{
+				const __int64 maxAmount = m_owner->GetMaxSP();
+				m_owner->m_SPAmount = maxAmount;
+			}
 			m_owner->NotifyParameter(VAR_SP, (int)m_owner->m_SPAmount);
 		}
 		m_owner->HealStatus(itp->GetStatus());
@@ -1844,20 +1856,14 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 			P2_PACKET_ZC_MSG_VALUE guildPacket;
 			if (m_owner->m_characterInfo.m_nCharNameChangeCnt > 0)
 			{
-				changePacket.PacketType = HEADER_ZC_MSG_VALUE;
-				changePacket.msg = MSI_CHARNAME_CHANGE_DUPLICATE;
-				changePacket.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
-				m_owner->Send(8, (char*)&changePacket);
+				P2_SendMsgValue(m_owner, changePacket, MSI_CHARNAME_CHANGE_DUPLICATE, m_owner->m_characterInfo.m_nCharNameChangeCnt);
 				outpacket.result = false;
 				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 				return;
 			}
 			if (m_owner->GetGDID() != 0)
 			{
-				guildPacket.PacketType = HEADER_ZC_MSG_VALUE;
-				guildPacket.msg = MSI_CHARNAME_CHANGE_FILED_GUILDMEMBER;
-				guildPacket.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
-				m_owner->Send(8, (char*)&guildPacket);
+				P2_SendMsgValue(m_owner, guildPacket, MSI_CHARNAME_CHANGE_FILED_GUILDMEMBER, m_owner->m_characterInfo.m_nCharNameChangeCnt);
 				outpacket.result = false;
 				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 				return;
@@ -1869,10 +1875,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 				if (var != 0)
 				{
 					P2_PACKET_ZC_MSG_VALUE packet;
-					packet.PacketType = HEADER_ZC_MSG_VALUE;
-					packet.msg = MSI_CHARNAME_CHANGE_FILED_PARTYMEMBER;
-					packet.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
-					m_owner->Send(8, (char*)&packet);
+					P2_SendMsgValue(m_owner, packet, MSI_CHARNAME_CHANGE_FILED_PARTYMEMBER, m_owner->m_characterInfo.m_nCharNameChangeCnt);
 					outpacket.result = false;
 					m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 					return;
@@ -1884,10 +1887,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 			if (m_owner->m_characterInfo.m_nChrSlotChangeCnt > 0)
 			{
 				P2_PACKET_ZC_MSG_VALUE packet;
-				packet.PacketType = HEADER_ZC_MSG_VALUE;
-				packet.msg = MSI_CHARSLOT_CHANGE_DUPLICATE;
-				packet.value = m_owner->m_characterInfo.m_nChrSlotChangeCnt;
-				m_owner->Send(8, (char*)&packet);
+				P2_SendMsgValue(m_owner, packet, MSI_CHARSLOT_CHANGE_DUPLICATE, m_owner->m_characterInfo.m_nChrSlotChangeCnt);
 				outpacket.result = false;
 				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 				return;
@@ -1939,8 +1939,8 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		case 0x283:
 			if (m_owner->GetEffective(EFST_GROOMY, 0) != 0)
 			{
-				m_owner->SendZCMsg(MSI_NOTUSE_GROOMY);
 				result = 0;
+				m_owner->SendZCMsg(MSI_NOTUSE_GROOMY);
 			}
 			break;
 		case 0x25c:
@@ -1948,8 +1948,8 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		case 0x2f4d:
 			if (m_owner->IsItPossible(6) == 0)
 			{
-				m_owner->SendZCMsg(MSI_CALLMONSTER_FAIL_AREA);
 				result = 0;
+				m_owner->SendZCMsg(MSI_CALLMONSTER_FAIL_AREA);
 			}
 			break;
 		case 0x2a6:
@@ -3595,6 +3595,7 @@ void CPCItemInventoryMgr::PurchaseItemFromMCStore(unsigned long targetAID, int c
 		m_owner->Send(sizeof(packet), (char*)&packet);
 		return;
 	}
+	P3_MCSTORE_BUY_ENTRY content;
 	unsigned long sumOfTotal = 0;
 	__int64 sumOfTax = 0;
 	__int64 sumOfReceived = 0;  // what the seller gets
@@ -3604,7 +3605,6 @@ void CPCItemInventoryMgr::PurchaseItemFromMCStore(unsigned long targetAID, int c
 		do
 		{
 			CPCMCStoreItemIV& mcStore = other->m_pcitemInventoryMgr.m_mcStoreItem;
-			P3_MCSTORE_BUY_ENTRY content;
 			memcpy_s(&content, sizeof(content), buf + begin - 4, sizeof(content));
 			begin += 4;
 			packet.index = content.index;
@@ -6801,9 +6801,9 @@ void CPCItemInventoryMgr::GN_S_PHARMACY_operation(int in_ProductItemID)
 	static CSkillTypeInfo* cpSK_GN_S_PHARMACY = g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GN_S_PHARMACY);
 
 	int GN_S_PHARMACY_Level = m_owner->GetInstantVar(CInstantVar::GN_S_PHARMACY_SPELL_LEVEL);
-	CGenetic3rd2SkillDataMgr::PHARMACY_BOOK::const_iterator bookIter =
-		InstanceCGenetic3rd2SkillDataMgr()->GetPharmacyBook().find(in_ProductItemID);
-	if (bookIter == InstanceCGenetic3rd2SkillDataMgr()->GetPharmacyBook().end())
+	const CGenetic3rd2SkillDataMgr::PHARMACY_BOOK& book = InstanceCGenetic3rd2SkillDataMgr()->GetPharmacyBook();
+	CGenetic3rd2SkillDataMgr::PHARMACY_BOOK::const_iterator bookIter = book.find(in_ProductItemID);
+	if (bookIter == book.end())
 	{
 		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16456, 4, timeGetTime());
 		return;
@@ -6820,23 +6820,24 @@ void CPCItemInventoryMgr::GN_S_PHARMACY_operation(int in_ProductItemID)
 		}
 	}
 
-	int myInt = 0;
-	int myLuk = 0;
-	int myDex = 0;
 	int myLevel = 0;
 	int myJobLevel = 0;
+	int myDex = 0;
+	int myInt = 0;
+	int myLuk = 0;
 	m_owner->GetParameterValue(VAR_INT, myInt);
 	m_owner->GetParameterValue(VAR_LUK, myLuk);
 	m_owner->GetParameterValue(VAR_DEX, myDex);
 	m_owner->GetParameterValue(VAR_CLEVEL, myLevel);
 	m_owner->GetParameterValue(VAR_JOBLEVEL, myJobLevel);
-	int lvlLearningPotion = m_owner->m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0);
-	int lvlFullProtection = m_owner->m_pcSkill.GetSkillLevel(SKID_CR_FULLPROTECTION, 0);
-	int rand_instruct = GetServerRandom(30, 150);
-	rand_instruct = myDex / 2 + myLuk + myInt + myJobLevel + myLevel + (lvlLearningPotion - 20) * 5 + rand_instruct
-		+ GetServerRandom(6, 10) * lvlFullProtection;
-	const int standardFactor = recipe.m_DifficultFactor
-		+ static_cast<SK_GN_S_PHARMACY*>(cpSK_GN_S_PHARMACY)->GetStandardManufactureFactor(GN_S_PHARMACY_Level);
+	int lvlLearningPotion = m_owner->GetSkillLevel(SKID_AM_LEARNINGPOTION, 0);
+	int lvlFullProtection = m_owner->GetSkillLevel(SKID_CR_FULLPROTECTION, 0);
+	const int randBase = GetServerRandom(30, 150);
+	const int randProtection = GetServerRandom(6, 10);
+	const int learning = (lvlLearningPotion - 20) * 5;
+	int rand_instruct = learning + randBase + randProtection * lvlFullProtection + myDex / 2 + myLuk + myInt + myJobLevel + myLevel;
+	const int manufactureFactor = static_cast<SK_GN_S_PHARMACY*>(cpSK_GN_S_PHARMACY)->GetStandardManufactureFactor(GN_S_PHARMACY_Level);
+	const int standardFactor = recipe.m_DifficultFactor + manufactureFactor;
 	int ProductCnt = static_cast<SK_GN_S_PHARMACY*>(cpSK_GN_S_PHARMACY)->GetProductCnt(GN_S_PHARMACY_Level);
 	rand_instruct -= standardFactor;
 	if (rand_instruct < 400)
@@ -6856,7 +6857,7 @@ void CPCItemInventoryMgr::GN_S_PHARMACY_operation(int in_ProductItemID)
 		const int productWeight = (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * ProductCnt;
 		if (GetBodyItemWeightByPercent() < 90 && m_owner->GetBodyMaxItemWeight() > productWeight + GetBodyItemWeight())
 		{
-			if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + 1)
+			if (m_owner->GetBodyMaxItemSize() <= m_exchangeItem.GetSize() + m_equipedItem.GetSize() + m_bodyItem.GetSize() + 1)
 			{
 				SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_S_PHARMACY, MSI_SKILL_INVENTORY_KINDCNT_OVER);
 				return;
@@ -6996,6 +6997,7 @@ int CPCItemInventoryMgr::ConsumePackageItem(int ITID, int type, unsigned long)
 	int AddItemType = (type == 0x12) ? 9 : 8;
 	NEO_PACKAGEITEM::CPseudoRandom random = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->GetRandom();
 	std::vector<NEO_PACKAGEITEM::ProvideItem> list = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UnPack_PackageItem(ITID, random);
+	int result = 3;
 	if (IsUnPackItem(list))
 	{
 		for (std::vector<NEO_PACKAGEITEM::ProvideItem>::iterator it = list.begin(); it != list.end(); ++it)
@@ -7023,9 +7025,9 @@ int CPCItemInventoryMgr::ConsumePackageItem(int ITID, int type, unsigned long)
 			NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UpdatePackageItem(ITID, list);
 			NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->SetRandom(random);
 		}
-		return 0;
+		result = 0;
 	}
-	return 3;
+	return result;
 }
 
 // OFFSET: 0x004FE71E
