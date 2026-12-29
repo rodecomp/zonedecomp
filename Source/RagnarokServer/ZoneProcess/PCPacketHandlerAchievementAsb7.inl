@@ -38,7 +38,13 @@ void CPCPacketHandler::OnChangeTitle(const PACKET_CZ_ACHIEVEMENT& in_Packet)
 	if (in_Packet.ID != 0)
 	{
 		const int achievementID = CAchievementMgr::GetObj()->GetTitleAchievementID(in_Packet.ID);
-		if (achievementID < 0 || !m_pc->m_achievementMgr.IsRewarded(achievementID))
+		if (achievementID < 0)
+		{
+			ack.result = 1;
+			m_pc->Send(sizeof(ack), (char*)&ack);
+			return;
+		}
+		if (!m_pc->m_achievementMgr.IsRewarded(achievementID))
 		{
 			ack.result = 1;
 			m_pc->Send(sizeof(ack), (char*)&ack);
@@ -49,16 +55,19 @@ void CPCPacketHandler::OnChangeTitle(const PACKET_CZ_ACHIEVEMENT& in_Packet)
 	ack.result = 0;
 	m_pc->Send(sizeof(ack), (char*)&ack);
 
-	int xPos = 0, yPos = 0;
-	NEIGHBORHOOD_SECTION sections = {};
+	int xPos = 0;
+	NEIGHBORHOOD_SECTION sections = { NULL, NULL, NULL, NULL };
+	int yPos = 0;
 	m_pc->GetParameterValue(VAR_CURXPOS, xPos);
 	m_pc->GetParameterValue(VAR_CURYPOS, yPos);
-	m_pc->m_mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, 0x12, &sections);
+	CSectionMgr& sectionMgr = m_pc->m_mapRes->m_sectionMgr;
+	sectionMgr.GetNeighborhoodSections(xPos, yPos, 0x12, &sections);
 	int guildID = 0;
 	m_pc->GetParameterValue(VAR_GDID, guildID);
 	const int clanID = m_pc->GetEffective(EFST_CLAN_INFO, 0);
 
-	PACKET_ZC_ACK_REQNAMEALL_TITLE name = { 0xa30 };
+	PACKET_ZC_ACK_REQNAMEALL_TITLE name = { 0 };
+	name.PacketType = 0xa30;
 	name.AID = m_pc->GetAccountID();
 	name.titleID = m_pc->m_characterInfo.titleID;
 	memcpy_s(name.CName, sizeof(name.CName), m_pc->m_characterInfo.characterName, sizeof(name.CName));
@@ -85,12 +94,16 @@ void CPCPacketHandler::OnChangeTitle(const PACKET_CZ_ACHIEVEMENT& in_Packet)
 	}
 	for (int i = 0; i < 4; ++i)
 	{
-		if (sections.section[i] == NULL)
+		std::vector<CCharacter*>* const section = sections.section[i];
+		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator iter = sections.section[i]->begin(); iter != sections.section[i]->end(); ++iter)
+		for (std::vector<CCharacter*>::iterator iter = section->begin(); iter != section->end(); ++iter)
 		{
-			if (*iter != NULL && (*iter)->GetType() == PC_TYPE && m_pc->IsMyArea(*iter, 0x12) == 1)
-				(*iter)->Send(sizeof(name), (char*)&name);
+			CCharacter* const character = *iter;
+			if (character == NULL)
+				continue;
+			if (character->GetType() == PC_TYPE && m_pc->IsMyArea(character, 0x12) == 1)
+				character->Send(sizeof(name), (char*)&name);
 		}
 	}
 }

@@ -1110,9 +1110,11 @@ void CPCPacketHandler::OnCZ_ITEMLISTWIN_RES(const unsigned char* in_pPacket, int
 		return;
 	}
 	const int count = listLength / 4;
+	struct ITEM { short ITID; short count; };
+	const ITEM* const list = (const ITEM*)(in_pPacket + 12);
 	std::vector<std::pair<int, int> > items;
 	for (int i = 0; i < count; i++)
-		items.push_back(std::pair<int, int>(*(short *)(in_pPacket + 0xc + i * 4), *(short *)(in_pPacket + 0xe + i * 4)));
+		items.push_back(std::pair<int, int>(list[i].ITID, list[i].count));
 	switch (*(int *)(in_pPacket + 4))
 	{
 	case 0:
@@ -2871,8 +2873,12 @@ void CPCPacketHandler::OnChat(const PACKET_CZ_REQUEST_CHAT* in_pPacket)
 	for (std::vector<ClientCache *>::iterator it = list.begin(); it != list.end(); ++it)
 	{
 		CPC *pc = g_characterMgr.FindCharacterByIndex((*it)->AID, 0);
-		if (pc != 0 && m_pc->m_pcClientUpdater.IsMyArea(pc, 9) != 0 && pc->GetRoomID() == m_pc->GetRoomID())
-			g_characterMgr.SendMsg(m_pc, pc, CM_CHAT, notify->PacketLength, (int)buf, 0, MSGpar::CVar());
+		if (pc != 0 && m_pc->m_pcClientUpdater.IsMyArea(pc, 9) != 0)
+		{
+			const int roomID = pc->GetRoomID();
+			if (m_pc->GetRoomID() == roomID)
+				g_characterMgr.SendMsg(m_pc, pc, CM_CHAT, notify->PacketLength, (int)buf, 0, MSGpar::CVar());
+		}
 	}
 }
 
@@ -5260,7 +5266,8 @@ void CPCPacketHandler::OnUseSkill_Merce(unsigned short in_SKID, short in_Level, 
 		homun->OnEmotion(ET_THINK);
 		return;
 	}
-	const int range = info->GetAttackRange(in_Level) + InstanceCBigMonster()->GetRadius(target);
+	int range = info->GetAttackRange(in_Level);
+	range += InstanceCBigMonster()->GetRadius(target);
 	if (homun->IsMyArea(target, range) == 0)
 		return;
 	int spCost = homun->GetSPcostForSkill(in_SKID, level, 0, info);
@@ -5291,10 +5298,10 @@ void CPCPacketHandler::OnUseSkill_Merce(unsigned short in_SKID, short in_Level, 
 		ack.PacketType = HEADER_ZC_USESKILL_ACK;
 		ack.property = info->GetProperty();
 		ack.SKID = in_SKID;
-		ack.xPos = 0;
-		ack.yPos = 0;
 		ack.delayTime = delay;
 		ack.targetID = in_TargetID;
+		ack.xPos = 0;
+		ack.yPos = 0;
 		ack.AID = homun->GetAccountID();
 		homun->MultiCast((char *)&ack, 24);
 		homun->SetSpellCasting(in_SKID);
@@ -5478,8 +5485,27 @@ void CPCPacketHandler::OnReqOpenMCStore2(int len)
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x367f, 4, timeGetTime() - 4000);
 		return;
 	}
-	if (m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen || m_pc->m_isGuildStoreOpen || m_pc->m_isStylingShopOpen == true
-		|| m_pc->GetOpenWindows(CPC::OPENWINDOW_EXTEND_BODYITEM) > 0)
+	if (m_pc->IsMailWriting())
+	{
+		struct { short PacketType; unsigned char result; } ack;
+		m_pc->ResetEffective(EFST_STOP, 0);
+		m_pc->m_lockCounter--;
+		ack.PacketType = 0xa28;
+		ack.result = 1;
+		m_pc->Send(3, (char *)&ack);
+		return;
+	}
+	if (m_pc->m_isLapineBoxOpen || m_pc->m_isGuildStoreOpen || m_pc->m_isStylingShopOpen == true)
+	{
+		struct { short PacketType; unsigned char result; } ack;
+		m_pc->ResetEffective(EFST_STOP, 0);
+		m_pc->m_lockCounter--;
+		ack.PacketType = 0xa28;
+		ack.result = 1;
+		m_pc->Send(3, (char *)&ack);
+		return;
+	}
+	if (m_pc->GetOpenWindows(CPC::OPENWINDOW_EXTEND_BODYITEM) > 0)
 	{
 		struct { short PacketType; unsigned char result; } ack;
 		m_pc->ResetEffective(EFST_STOP, 0);
@@ -8077,11 +8103,11 @@ void CPCPacketHandler::OnMercenary_UseSkill(unsigned short in_SKID, short in_Lev
 		PACKET_ZC_USESKILL_ACK ack;
 		ack.PacketType = HEADER_ZC_USESKILL_ACK;
 		ack.property = info->GetProperty();
+		ack.SKID = in_SKID;
 		ack.delayTime = castTime;
 		ack.targetID = in_TargetID;
 		ack.xPos = 0;
 		ack.yPos = 0;
-		ack.SKID = in_SKID;
 		ack.AID = merc->GetAccountID();
 		merc->MultiCast((char *)&ack, 0x18);
 		merc->SetSpellCasting(in_SKID);
@@ -9588,7 +9614,7 @@ void CPCPacketHandler::OnMarketClose()
 // FUNCTION: fn_06171
 void CPCPacketHandler::OnMarketPurchase(const char* in_pPacket, int in_length)
 {
-	if (m_pc->m_isValid == 0)
+	if (!m_pc->IsValid())
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x68e7, 4, timeGetTime());
 		return;
@@ -9621,8 +9647,8 @@ void CPCPacketHandler::OnMarketPurchase(const char* in_pPacket, int in_length)
 	unsigned int count = (unsigned int)(in_length - 4) / sizeof(ITEM);
 	if (in_length != (int)(count * sizeof(ITEM)) + 4)
 		return;
-	const ITEM* items = (const ITEM*)(in_pPacket + 4);
 	std::vector<ITEM> marketItems;
+	const ITEM* const items = (const ITEM*)(in_pPacket + 4);
 	marketItems.insert(marketItems.end(), items, items + count);
 	PurchaseMarketItem(m_pc, marketItems);
 }
