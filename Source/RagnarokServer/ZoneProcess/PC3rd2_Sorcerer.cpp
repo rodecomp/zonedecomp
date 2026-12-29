@@ -692,6 +692,8 @@ CActor::SKILL_RETURN CPC::SO_PROPERTYWALK(const MSG_TYPE_SKILLDATA& in_Data, int
 	return (SKILL_RETURN)3;
 }
 
+// OFFSET: 0x004D1D66
+// FUNCTION: fn_04911
 void CPC::SO_PROPERTYWALK_InstallActor(int in_xPos, int in_yPos)
 {
 	std::vector<CSkill*> skillList;
@@ -938,6 +940,8 @@ CActor::SKILL_RETURN CPC::SO_POISON_BUSTER(CCharacter* in_cpTarget, const MSG_TY
 	return SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x004D2331
+// FUNCTION: fn_04916
 CActor::SKILL_RETURN CPC::SO_STRIKING(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_SO_STRIKING* cpSK_SO_STRIKING = (SK_SO_STRIKING*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SO_STRIKING);
