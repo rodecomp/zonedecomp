@@ -1,7 +1,7 @@
 // CAsyncStreamRecycleMgr (ASB7, see the header).
 #include "CAsyncStreamRecycleMgr.h"
 
-#include "../NetLib/AsyncStream.h"
+#include "Client/C2StreamObject.h"
 #include "StlWipe.h"
 #include <new>
 
@@ -16,6 +16,8 @@ CAsyncStreamRecycleMgr::CAsyncStreamRecycleMgr(const int in_MaxCount) : m_MaxCou
 	m_bOK = true;
 }
 
+// OFFSET: 0x0041D541
+// FUNCTION: fn_00859
 CAsyncStreamRecycleMgr::~CAsyncStreamRecycleMgr()
 {
 	WipeFirst(m_All);
@@ -30,10 +32,7 @@ bool CAsyncStreamRecycleMgr::Add()
 	EnterCriticalSection(&m_cs);
 	CAsyncStream* stream = new(std::nothrow) CAsyncStream();
 	if (stream == NULL)
-	{
-		LeaveCriticalSection(&m_cs);  // ours: the target goes with the lock held (0x41d699)
 		return false;
-	}
 	m_All[stream] = STATE_FREE;
 	m_Free.push_back(stream);
 	LeaveCriticalSection(&m_cs);
@@ -58,6 +57,8 @@ bool CAsyncStreamRecycleMgr::CreateInstance(const int in_MaxCount)
 	return true;
 }
 
+// OFFSET: 0x0041D741
+// FUNCTION: fn_00865
 void CAsyncStreamRecycleMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
