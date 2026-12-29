@@ -869,6 +869,66 @@ int CPCPacketHandler::OnProcess()
 	return OnReadPacket();
 }
 
+// OFFSET: 0x0051B8B7
+// FUNCTION: fn_06083
+int CPCPacketHandler::OnReadPacket()
+{
+	const int size = m_recvQueue->GetSize();
+	if (size < 2)
+		return -1;
+	unsigned short header = 0;
+	m_recvQueue->PeekData(2, (char*)&header);
+	header ^= m_pc->m_packetHeaderKey.Get();
+	const std::pair<CPacketLengthExMgr::enumFixedPacketRet, int> ret = g_packetLenMapEx.IsFixedPacket(header);
+	unsigned short packetSize;
+	if (ret.first == CPacketLengthExMgr::FIXED)
+	{
+		packetSize = (unsigned short)ret.second;
+	}
+	else if (ret.first == CPacketLengthExMgr::VARIABLE)
+	{
+		if (m_recvQueue->GetSize() < 4)
+			return -1;
+		unsigned long word = 0;
+		m_recvQueue->PeekData(4, (char*)&word);
+		packetSize = HIWORD(word);
+		if (packetSize < ret.second)
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 1348,
+				"variable packet size minimum guarantee. header(%d) packetSize(%d) min(%d) AID(%d),GID(%d)",
+				header, packetSize, ret.second, m_pc->GetAccountID(), m_pc->GetCharacterID());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 1354, 4, timeGetTime());
+			return 0;
+		}
+	}
+	else
+	{
+		if (m_pc->GetErrorCount() < 4)
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x558, "unknown packet receive header(%d) AID(%d) GID(%d)",
+				header, m_pc->GetAccountID(), m_pc->GetCharacterID());
+		return 0;
+	}
+	if (packetSize < 3000)
+	{
+		if (size >= packetSize)
+		{
+			if (header == 0x112 && m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
+				return -1;
+			m_pc->m_characterInfo.recvBytes += packetSize;
+			const int result = DispatchPacket(header, packetSize);
+			if (result != -1)
+				return result;
+			m_pc->m_packetHeaderKey.Next();
+		}
+	}
+	else
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 1376, "Packet Size %d OnProcess", packetSize);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 1377, 4, timeGetTime());
+		return 0;
+	}
+	return -1;
+}
 
 // ---- OnCZ_PARTY_JOIN_REQ
 #pragma pack(push, 1)
@@ -2748,14 +2808,16 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 }
 #pragma pack(pop)
 
+// OFFSET: 0x00518D1A
+// FUNCTION: fn_06027
 void CPCPacketHandler::OnChat(const PACKET_CZ_REQUEST_CHAT* in_pPacket)
 {
 	char buf[8 + 0x169];
 	int chatLen = in_pPacket->PacketLength;
 	if (in_pPacket->PacketLength <= 4 || in_pPacket->PacketLength > 0x169)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x1c2f, "chat length invalid(%d)", chatLen);
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x1c30, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1c2f, "chat length invalid(%d)", chatLen);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1c30, 4, timeGetTime());
 		return;
 	}
 	const char *msg = (const char *)in_pPacket + 4;
@@ -2776,14 +2838,14 @@ void CPCPacketHandler::OnChat(const PACKET_CZ_REQUEST_CHAT* in_pPacket)
 	int nameLen = strlen(m_pc->m_characterInfo.characterName);
 	if (textLen <= nameLen)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x1c47, "Name Length Invalid len(%d) nameLen(%d)", textLen, nameLen);
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x1c48, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1c47, "Name Length Invalid len(%d) nameLen(%d)", textLen, nameLen);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1c48, 4, timeGetTime());
 		return;
 	}
 	if (strncmp(m_pc->m_characterInfo.characterName, msg, nameLen) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x1c4d, "not matched packet and character name");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x1c4e, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1c4d, "not matched packet and character name");
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1c4e, 4, timeGetTime());
 		return;
 	}
 	memcpy_s(buf + 8, 0x169, msg, textLen);
