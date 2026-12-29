@@ -230,7 +230,6 @@ void UnderPaint(HDC hdc, int in_X, int in_Y)  // 0x691180
 		return;
 
 	char buf[256] = {0};
-	int x = in_X;
 	int y = in_Y;
 	{
 		int hour = 0;
@@ -246,45 +245,46 @@ void UnderPaint(HDC hdc, int in_X, int in_Y)  // 0x691180
 		const COLORREF oldColor = GetTextColor(hdc);
 		SetTextColor(hdc, RGB(180, 30, 12));
 		y += 32;
-		TextOutA(hdc, x, y, buf, strlen(buf));
+		TextOutA(hdc, in_X, y, buf, strlen(buf));
 		SetTextColor(hdc, oldColor);
 	}
-	CCharacterMgr* characterMgr = CCharacterMgr::GetObj();
-	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "User Cnt: %d / %d : ( Valid(%d) + Dis(%d) + Enter(%d) )",
-		characterMgr->GetCurPlayChar(), InstanceCZoneProcessLocalConfigMgr()->GetMaxCharacterCount(),
-		characterMgr->GetCurValidPlayChar(), characterMgr->GetCurDisconnectCountPlayChar(),
-		characterMgr->GetCurPlayChar() - characterMgr->GetCurValidPlayChar() - characterMgr->GetCurDisconnectCountPlayChar());
-	TextOutA(hdc, x + 85, y, buf, strlen(buf));
 
+	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "User Cnt: %d / %d : ( Valid(%d) + Dis(%d) + Enter(%d) )",
+		CCharacterMgr::GetObj()->GetCurPlayChar(), InstanceCZoneProcessLocalConfigMgr()->GetMaxCharacterCount(),
+		CCharacterMgr::GetObj()->GetCurValidPlayChar(), CCharacterMgr::GetObj()->GetCurDisconnectCountPlayChar(),
+		CCharacterMgr::GetObj()->GetCurPlayChar() - CCharacterMgr::GetObj()->GetCurValidPlayChar() - CCharacterMgr::GetObj()->GetCurDisconnectCountPlayChar());
+	TextOutA(hdc, in_X + 85, y, buf, strlen(buf));
+
+	int line = y;
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "NPC Cnt: %d (visible + hidden)", CCharacterMgr::GetObj()->GetNPCCount());
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "Map Object(Chracter) Cnt: %d (hidden not inclusive) ", InstanceCMapResMgr()->GetTotalSectionSize());
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "Skill Object Cnt: %d/%d     ,      Item Object Cnt: %d/%d",
 		CCharacterMgr::GetObj()->GetSkillObjCnt(), CCharacterMgr::GetObj()->GetSkillObjCapacity(),
 		CCharacterMgr::GetObj()->GetItemObjCnt(), CCharacterMgr::GetObj()->GetItemObjCapacity());
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "recycle Item nor+arrow+equip+quest+cash+moeny : %d total. / %d free.",
 		CRecycleARItemMgr::GetObj()->GetTotalCount(), CRecycleARItemMgr::GetObj()->GetFreeCount());
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "DB Log Cnt: %d/%d  ", CAdvancedDBLogMgr::GetObj()->GetRequestCount(), CAdvancedDBLogMgr::MAX_REQUEST);
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "Guild Count:%d Max Size:%d", g_ZGuildMgr.GetGuildSize(), g_ZGuildMgr.GetMaxSize());
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "Zone Login - Inter Login : %d , Zone-Inter Login Error : %d ", g_ZoneInterLoginValue, g_ZoneInterLoginError);
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "Zone ProcessTime / Max ProcessTime  : %d / %d ", (int)g_ProcessTime, (int)g_MaxProcessTime);
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 
 	_snprintf_s(buf, sizeof(buf), _TRUNCATE, "Auth Inter(%d) Char(%d)", C2InterServerClient::GetObj()->m_bAuthenticated, C2CharacterServerClient::GetObj()->m_bAuthenticated);
-	TextOutA(hdc, x, y += 16, buf, strlen(buf));
+	TextOutA(hdc, in_X, line += 16, buf, strlen(buf));
 }
 
 // OFFSET: 0x00690F42
@@ -559,7 +559,7 @@ static std::pair<bool, std::string> InitSiegeTime()
 		if (szTime[0] != 0 && period != 0)
 		{
 			if (!CSiegeMgr::GetObj()->Set(1, szTime, period))
-				return std::pair<bool, std::string>(false, "SiegeTime setup failed");
+				return std::make_pair(false, "SiegeTime setup failed");
 		}
 	}
 	{
@@ -569,7 +569,7 @@ static std::pair<bool, std::string> InitSiegeTime()
 		if (szTime[0] != 0 && period != 0)
 		{
 			if (!CSiegeMgr::GetObj()->Set(2, szTime, period))
-				return std::pair<bool, std::string>(false, "SiegeTime_V15 setup failed");
+				return std::make_pair(false, "SiegeTime_V15 setup failed");
 			g_siegeV15On = 1;
 		}
 	}
@@ -580,10 +580,10 @@ static std::pair<bool, std::string> InitSiegeTime()
 		if (szTime[0] != 0 && period != 0)
 		{
 			if (!CSiegeMgr::GetObj()->Set(3, szTime, period))
-				return std::pair<bool, std::string>(false, "SIEGE_LOWLEVEL setup failed");
+				return std::make_pair(false, "SIEGE_LOWLEVEL setup failed");
 		}
 	}
-	return std::pair<bool, std::string>(true, "good");
+	return std::make_pair(true, "good");
 }
 
 // Reads RO.inf. The order of the reads follows the base build; the unlabelled ETC/ENCRYPT read's result is dropped.
