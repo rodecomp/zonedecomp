@@ -18,8 +18,8 @@ std::pair<bool, std::string> CMapInfoMgr::LoadMapInfo()
 		return std::make_pair(false, std::string("ExecDirect:") + Query);
 	}
 
-	char MapName[24] = { 0 };
 	int MapID = 0;
+	char MapName[24] = { 0 };
 	int ZSID = 0;
 	int type = 0;
 	SQLINTEGER cbInt = 0;
