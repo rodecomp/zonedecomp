@@ -17,6 +17,8 @@ CTWSSCashDB::~CTWSSCashDB()
 {
 }
 
+// OFFSET: 0x0043C51B
+// FUNCTION: fn_01884
 bool CTWSSCashDB::CreateInstance()
 {
 	if (m_cpSelf != NULL)
@@ -33,6 +35,8 @@ bool CTWSSCashDB::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0043C585
+// FUNCTION: fn_01885
 void CTWSSCashDB::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
