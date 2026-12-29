@@ -1,15 +1,15 @@
 // CPCAchievementMgr, CPCAchievement (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CPCAchievementMgr.h"
 
 #include "CAchievementMgr.h"
 #include "CUpdateAchievementADBWork.h"
-#include "../ActorScheduler.h"
-#include "../AsyncDBWork/NAsyncWork.h"
-#include "../CInstantVar.h"
-#include "../CVarLenPacketPtr.h"
-#include "../Rodex/CRodexMgr.h"
-#include "../ZoneProcessStuff.h"
+#include "ActorScheduler.h"
+#include "AsyncDBWork/NAsyncWork.h"
+#include "CInstantVar.h"
+#include "CVarLenPacketPtr.h"
+#include "Rodex/CRodexMgr.h"
+#include "ZoneProcessStuff.h"
 #include "ZoneEnums.h"
 #include <algorithm>
 #include <new>
@@ -68,7 +68,7 @@ public:
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		CPC* const pc = static_cast<CPC*>(in_cpActor);
-		if (!pc->m_isValid)
+		if (!pc->IsValid())
 			return false;
 		if (m_List.size() <= m_Next)
 			return true;
@@ -79,7 +79,7 @@ public:
 		CVarLenPacketPtr<PACKET_ZC_ACHIEVEMENT_LIST, MAX_ENTRY * sizeof(PACKET_ZC_ACHIEVEMENT_ENTRY)> packet;
 		int count = 0;
 		packet->PacketType = 0xa23;
-		for (std::vector<ACHIEVEMENT_DATA>::const_iterator iter = m_List.begin() + m_Next; iter != m_List.end(); ++iter)
+		for (std::vector<ACHIEVEMENT_DATA>::const_iterator iter = m_List.begin() + m_Next; iter != m_List.end(); ++iter, ++count)
 		{
 			if (count >= MAX_ENTRY)
 				break;
@@ -90,7 +90,6 @@ public:
 			entry.completeTime = iter->CompleteTime;
 			memcpy_s(entry.count, sizeof(entry.count), iter->Count, sizeof(iter->Count));
 			packet.add((unsigned char*)&entry, sizeof(entry));
-			++count;
 		}
 		packet->score = score;
 		packet->count = count;

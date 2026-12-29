@@ -688,15 +688,14 @@ void CPCQuestEvent::SendHuntingQuest(bool in_isAll, unsigned long in_questID)
 			for (std::list<QUEST_HUNT_IDENT_U>::iterator k = keys.begin(); k != keys.end(); ++k)
 			{
 				CHuntInfo* h = m_huntMgr.Get(*k);
-				if (h)
-				{
-					PACKET_QUEST_HUNT_PROGRESS e = {0};
-					e.questID = h->GetQuestID();
-					e.mobGID = h->GetMobGID();
-					e.maxCount = (unsigned short)h->GetMaxCount();
-					e.count = (short)h->GetCount();
-					packet.add((unsigned char*)&e, sizeof(e));
-				}
+				if (h == NULL)
+					continue;
+				PACKET_QUEST_HUNT_PROGRESS e = {0};
+				e.questID = h->GetQuestID();
+				e.mobGID = h->GetMobGID();
+				e.maxCount = (unsigned short)h->GetMaxCount();
+				e.count = (short)h->GetCount();
+				packet.add((unsigned char*)&e, sizeof(e));
 			}
 		}
 	}
@@ -714,15 +713,14 @@ void CPCQuestEvent::SendHuntingQuest(bool in_isAll, unsigned long in_questID)
 		for (std::list<QUEST_HUNT_IDENT_U>::iterator k = keys.begin(); k != keys.end(); ++k)
 		{
 			CHuntInfo* h = m_huntMgr.Get(*k);
-			if (h)
-			{
-				PACKET_QUEST_HUNT_PROGRESS e = {0};
-				e.questID = h->GetQuestID();
-				e.mobGID = h->GetMobGID();
-				e.maxCount = (unsigned short)h->GetMaxCount();
-				e.count = (short)h->GetCount();
-				packet.add((unsigned char*)&e, sizeof(e));
-			}
+			if (h == NULL)
+				continue;
+			PACKET_QUEST_HUNT_PROGRESS e = {0};
+			e.questID = h->GetQuestID();
+			e.mobGID = h->GetMobGID();
+			e.maxCount = (unsigned short)h->GetMaxCount();
+			e.count = (short)h->GetCount();
+			packet.add((unsigned char*)&e, sizeof(e));
 		}
 	}
 	const unsigned int length = packet.GetVector().size();

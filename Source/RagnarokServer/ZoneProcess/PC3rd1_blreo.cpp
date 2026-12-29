@@ -34,6 +34,26 @@ struct SUMMONED_BALL_VALUE
 	unsigned int unused : 22;
 };
 
+union SUMMONED_BALL
+{
+	int value;
+	SUMMONED_BALL_VALUE bits;
+
+	// INLINED
+	SUMMONED_BALL(int in_Kind, int in_Level, int in_LifeSupportSP)
+	{
+		bits.kind = in_Kind;
+		bits.level = in_Level;
+		bits.lifeSupportSP = in_LifeSupportSP;
+		bits.unused = 0;
+	}
+	// INLINED
+	int GetValue() const
+	{
+		return value;
+	}
+};
+
 // OFFSET: 0x004BAB6F
 // FUNCTION: fn_04585
 CActor::SKILL_RETURN CPC::AB_ANCILLA(const MSG_TYPE_SKILLDATA& in_Data)
@@ -157,12 +177,8 @@ CActor::SKILL_RETURN CPC::WL_SUMMONFB(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	}
 
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	SUMMONED_BALL_VALUE ball;
-	ball.kind = 0;
-	ball.lifeSupportSP = cpSK_WL_SUMMONFB->GetLifeSupportSPCost(in_Data.skLevel);
-	ball.level = in_Data.skLevel;
-	ball.unused = 0;
-	this->SetEffective(efst, cpSK_WL_SUMMONFB->GetLifeTM(in_Data.skLevel), *(int*)&ball, 0, 0, 0);
+	const SUMMONED_BALL ball(0, in_Data.skLevel, cpSK_WL_SUMMONFB->GetLifeSupportSPCost(in_Data.skLevel));
+	this->SetEffective(efst, cpSK_WL_SUMMONFB->GetLifeTM(in_Data.skLevel), ball.GetValue(), 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 
@@ -181,12 +197,8 @@ CActor::SKILL_RETURN CPC::WL_SUMMONBL(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	}
 
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	SUMMONED_BALL_VALUE ball;
-	ball.kind = 1;
-	ball.lifeSupportSP = cpSK_WL_SUMMONBL->GetLifeSupportSPCost(in_Data.skLevel);
-	ball.level = in_Data.skLevel;
-	ball.unused = 0;
-	this->SetEffective(efst, cpSK_WL_SUMMONBL->GetLifeTM(in_Data.skLevel), *(int*)&ball, 0, 0, 0);
+	const SUMMONED_BALL ball(1, in_Data.skLevel, cpSK_WL_SUMMONBL->GetLifeSupportSPCost(in_Data.skLevel));
+	this->SetEffective(efst, cpSK_WL_SUMMONBL->GetLifeTM(in_Data.skLevel), ball.GetValue(), 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 
@@ -205,12 +217,8 @@ CActor::SKILL_RETURN CPC::WL_SUMMONWB(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	}
 
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	SUMMONED_BALL_VALUE ball;
-	ball.kind = 2;
-	ball.lifeSupportSP = cpSK_WL_SUMMONWB->GetLifeSupportSPCost(in_Data.skLevel);
-	ball.level = in_Data.skLevel;
-	ball.unused = 0;
-	this->SetEffective(efst, cpSK_WL_SUMMONWB->GetLifeTM(in_Data.skLevel), *(int*)&ball, 0, 0, 0);
+	const SUMMONED_BALL ball(2, in_Data.skLevel, cpSK_WL_SUMMONWB->GetLifeSupportSPCost(in_Data.skLevel));
+	this->SetEffective(efst, cpSK_WL_SUMMONWB->GetLifeTM(in_Data.skLevel), ball.GetValue(), 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 
@@ -229,12 +237,8 @@ CActor::SKILL_RETURN CPC::WL_SUMMONSTONE(CCharacter* in_cpTarget, const MSG_TYPE
 	}
 
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	SUMMONED_BALL_VALUE ball;
-	ball.kind = 3;
-	ball.lifeSupportSP = cpSK_WL_SUMMONSTONE->GetLifeSupportSPCost(in_Data.skLevel);
-	ball.level = in_Data.skLevel;
-	ball.unused = 0;
-	this->SetEffective(efst, cpSK_WL_SUMMONSTONE->GetLifeTM(in_Data.skLevel), *(int*)&ball, 0, 0, 0);
+	const SUMMONED_BALL ball(3, in_Data.skLevel, cpSK_WL_SUMMONSTONE->GetLifeSupportSPCost(in_Data.skLevel));
+	this->SetEffective(efst, cpSK_WL_SUMMONSTONE->GetLifeTM(in_Data.skLevel), ball.GetValue(), 0, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
 

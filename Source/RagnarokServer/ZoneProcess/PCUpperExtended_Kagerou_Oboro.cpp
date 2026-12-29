@@ -1,6 +1,6 @@
 // PCUpperExtended_Kagerou_Oboro.obj: the Kagerou/Oboro skill handlers (CPCFriendClass statics) and the helpers in this unit's
 // anonymous namespace. The base build's PDB names every function.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #if _MSC_VER < 1600
 #include <math.h>  // fabs: VC2010 gets it with the STL headers
@@ -388,13 +388,13 @@ struct KO_MUCHANAGEoperation : public SkillStuff::Operation_BT
 				msg.par1 /= 2;
 			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, 100, 100, false);
 		}
-	// OFFSET: 0x0052D375
-	// FUNCTION: fn_06325
 	}
 	explicit KO_MUCHANAGEoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 };
 }  // namespace
 
+// OFFSET: 0x0052D375
+// FUNCTION: fn_06325
 CActor::SKILL_RETURN CPCFriendClass::KO_MUCHANAGE(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KO_MUCHANAGE* cpSK_KO_MUCHANAGE = (SK_KO_MUCHANAGE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KO_MUCHANAGE);
@@ -411,9 +411,11 @@ CActor::SKILL_RETURN CPCFriendClass::KO_MUCHANAGE(CPC* in_cpPlayer, const MSG_TY
 	in_cpPlayer->GetParameterValue(VAR_LUK, p2);
 	// 0x52d375
 	int chance = (int)((10.0 - 1.0 / (p1 + p2 < 1 ? 1 : p1 + p2) * 500.0) * (in_Data.skLevel + 5));
-	double thrown = r * zeny / 100.0;
-	if (in_cpPlayer->m_pcSkill.GetSkillLevel(SKID_NJ_TOBIDOUGU, 0) <= 0)
-		thrown *= 0.5;
+	double thrown = 0;
+	if (0 < in_cpPlayer->m_pcSkill.GetSkillLevel(SKID_NJ_TOBIDOUGU, 0))
+		thrown = r * zeny / 100.0;
+	else
+		thrown = r * zeny / 100.0 * 0.5;
 	operation.final(in_Data.skLevel, (int)thrown, chance, in_Data.xPos, in_Data.yPos);
 	return CActor::SKILL_RETURN_SUCCESS;
 }

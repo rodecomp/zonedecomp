@@ -176,43 +176,36 @@ __declspec(noinline) void OnThrow_II_PINE_BOMB(CActor* in_cpFirst, CActor* in_cp
 	sections.section[3] = NULL;
 	mapRes->m_sectionMgr.GetNeighborhoodSections(x, y, 2, &sections);
 	int count = 0;
-	int i = 0;
-	while (i < 4)
+	for (int i = 0; i < 4; ++i)
 	{
 		std::vector<CCharacter*>* list = sections.section[i];
-		if (list != NULL)
+		if (list == NULL)
+			continue;
+		for (std::vector<CCharacter*>::iterator iter = list->begin(); iter != list->end(); ++iter)
 		{
-			std::vector<CCharacter*>::iterator iter = list->begin();
-			while (iter != list->end())
-			{
-				CCharacter* target = *iter;
-				if (target != NULL && target->IsActor() && in_cpFirst != target)
-				{
-					int tx = 0;
-					int ty = 0;
-					target->GetParameterValue(VAR_CURXPOS, tx);
-					target->GetParameterValue(VAR_CURYPOS, ty);
-					if (abs(x - tx) <= 2 && abs(y - ty) <= 2 && target->IsTarget(in_cpFirst, 0))
-					{
-						COMMAND_QUEUE command;
-						++count;
-						command.commandID = USE_AUTOSPELL_IN;
-						command.executionTime = timeGetTime() + 100 * count;
-						command.sender = in_cpFirst->GetAccountID();
-						command.par1 = 0x9c2;
-						command.par2 = target->GetAccountID();
-						command.par3 = 1;
-						command.par4 = 0;
-						command.par5 = 0;
-						command.par6 = 0;
-						command.par7 = MSGpar::PutInts(damage, 0x33cf);
-						in_cpFirst->InsertCommand(&command);
-					}
-				}
-				++iter;
-			}
+			CCharacter* target = *iter;
+			if (target == NULL || !target->IsActor() || in_cpFirst == target)
+				continue;
+			int tx = 0;
+			int ty = 0;
+			target->GetParameterValue(VAR_CURXPOS, tx);
+			target->GetParameterValue(VAR_CURYPOS, ty);
+			if (abs(x - tx) > 2 || abs(y - ty) > 2 || !target->IsTarget(in_cpFirst, 0))
+				continue;
+			COMMAND_QUEUE command;
+			++count;
+			command.commandID = USE_AUTOSPELL_IN;
+			command.executionTime = timeGetTime() + 100 * count;
+			command.sender = in_cpFirst->GetAccountID();
+			command.par1 = 0x9c2;
+			command.par2 = target->GetAccountID();
+			command.par3 = 1;
+			command.par4 = 0;
+			command.par5 = 0;
+			command.par6 = 0;
+			command.par7 = MSGpar::PutInts(damage, 0x33cf);
+			in_cpFirst->InsertCommand(&command);
 		}
-		++i;
 	}
 }
 
