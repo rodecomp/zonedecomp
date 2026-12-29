@@ -760,6 +760,8 @@ void CZGuildInfo::NotifyEmblem()
 namespace
 {
 // 0x42ccdb: at most the buffer's size, the closing 0 included
+// OFFSET: 0x0042CCDB
+// FUNCTION: fn_01432
 void CopyText(char* out_pText, const int in_Size, const std::string& in_Text)
 {
 	memcpy_s(out_pText, in_Size, in_Text.c_str(), min(in_Size, static_cast<int>(in_Text.length() + 1)));
