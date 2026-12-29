@@ -72,7 +72,8 @@ bool NODBCSessionObject::Create()
 // FUNCTION: fn_22075
 static std::string HidePassword(std::string in_Text)
 {
-	return std::regex_replace(in_Text, std::regex("PWD=.*?;"), std::string("PWD=XXX;"));
+	const std::regex password("PWD=.*?;");
+	return std::regex_replace(in_Text, password, std::string("PWD=XXX;"));
 }
 
 // OFFSET: 0x0077B768
