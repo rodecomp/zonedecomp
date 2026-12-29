@@ -313,9 +313,6 @@ bool CCharSkill::PreApplySkill(CCharacter* in_cpSrc, CCharacter* in_cpTarget, SK
 		if (!PreApply_NPC_WIDESIGHT(in_cpSrc, in_cpTarget, in_pMsg ))
 			return false;
 		break;
-	case SKID_NPC_MAGICMIRROR:
-		SetEffective_SKILLTYPEINFO2(in_cpTarget, in_pMsg->SKID, 0x11b, in_pMsg->skLevel);
-		return false;
 	case SKID_NPC_SLOWCAST:
 		if (!PreApply_NPC_SLOWCAST(in_cpSrc, in_cpTarget, in_pMsg ))
 			return false;
@@ -324,6 +321,9 @@ bool CCharSkill::PreApplySkill(CCharacter* in_cpSrc, CCharacter* in_cpTarget, SK
 		if (!PreApply_NPC_EXPULSION(in_cpSrc, in_cpTarget, in_pMsg ))
 			return false;
 		break;
+	case SKID_NPC_MAGICMIRROR:
+		SetEffective_SKILLTYPEINFO2(in_cpTarget, in_pMsg->SKID, 0x11b, in_pMsg->skLevel);
+		return false;
 	case SKID_NPC_STONESKIN:
 		PreApply_NPC_STONESKIN(in_cpTarget, in_pMsg->skLevel);  // 0x47545d
 		return false;

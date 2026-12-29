@@ -63,6 +63,16 @@ struct P1_SKILLINFO_LIST_HEADER  // ZC_SKILLINFO_LIST (0x10f)
 
 namespace
 {
+union SKILLDATA
+{
+	int value;
+	struct
+	{
+		int SKID : 16;
+		int level : 8;
+	};
+};
+
 // the plus attack range bonus applies to these skills (Arrow Shower, Double Strafe, Charge Arrow, Blitz Beat, Spear
 // Stab-like range skills): the decompile lists 0x2f, 0x2e, 499, 0x81, 0x94
 __forceinline bool P1_IsPlusAttRangeSkill(unsigned short in_SKID)
@@ -1640,37 +1650,34 @@ static bool IsFirstJobNotNovice(int in_Job)
 // FUNCTION: fn_19571
 bool CPCSkill::LoadSkill3rd_Correction()
 {
-	CPC* pc = m_pc;
-	int total;
-	int maxPoint;
-
-	if ((unsigned short)(pc->m_characterInfo.job - 0xfd6) <= 0x3a)
+	if ((unsigned short)(m_pc->m_characterInfo.job - 0xfd6) <= 0x3a)
 	{
 		PC_SKILL_INFO* firstJobLv = GetSkill(SKID_SYS_FIRSTJOBLV, 0);
 		PC_SKILL_INFO* secondJobLv = GetSkill(SKID_SYS_SECONDJOBLV, 0);
 		if (firstJobLv != NULL && secondJobLv != NULL)
 		{
-			total = GetTotalFirstJobSkillLevel();
-			total += GetTotalSecondJobSkillLevel();
-			total += GetTotalThirdJobSkillLevel();
-			const int firstLv = firstJobLv->Data;
+			const int total = GetTotalFirstJobSkillLevel() + GetTotalSecondJobSkillLevel() + GetTotalThirdJobSkillLevel();
+			const int jobLv = m_pc->m_characterInfo.joblevel;
 			const int secondLv = secondJobLv->Data;
-			maxPoint = firstLv + secondLv + pc->m_characterInfo.joblevel - 3;
-			if (total <= maxPoint)
+			const int firstLv = firstJobLv->Data;
+			const int maxPoint = secondLv + (firstLv - 3) + jobLv;
+			if (maxPoint >= total)
 			{
-				if (pc->m_characterInfo.sppoint == maxPoint - total)
-					return true;
-				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd3d,
-					"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d) mysppoint(%d)",
-					pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(),
-					firstLv, secondLv, pc->m_characterInfo.joblevel, (int)pc->m_characterInfo.sppoint);
+				if (m_pc->m_characterInfo.sppoint != maxPoint - total)
+				{
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd3d,
+						"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d) mysppoint(%d)",
+						m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstLv, secondLv, jobLv, m_pc->m_characterInfo.sppoint);
+					m_pc->m_characterInfo.sppoint = (short)(maxPoint - total);
+					if (m_pc->m_characterInfo.sppoint < 0)
+						m_pc->m_characterInfo.sppoint = 0;
+				}
 			}
 			else
 			{
 				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd4d,
 					"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d)",
-					pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(),
-					firstLv, secondLv, pc->m_characterInfo.joblevel);
+					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstLv, secondLv, jobLv);
 				return false;
 			}
 		}
@@ -1680,130 +1687,136 @@ bool CPCSkill::LoadSkill3rd_Correction()
 			return false;
 		}
 	}
-	else
+	else if (IsSecondJob(m_pc->m_characterInfo.job))
 	{
-		const int job = pc->m_characterInfo.job;
-		if (IsSecondJob(job))
+		PC_SKILL_INFO* firstJobLv = GetSkill(SKID_SYS_FIRSTJOBLV, 0);
+		if (firstJobLv != NULL)
 		{
-			PC_SKILL_INFO* firstJobLv = GetSkill(SKID_SYS_FIRSTJOBLV, 0);
-			if (firstJobLv != NULL)
+			const int total = GetTotalFirstJobSkillLevel() + GetTotalSecondJobSkillLevel();
+			const int jobLv = m_pc->m_characterInfo.joblevel;
+			const int firstLv = firstJobLv->Data;
+			const int maxPoint = firstLv - 2 + jobLv;
+			if (maxPoint >= total)
 			{
-				total = GetTotalFirstJobSkillLevel();
-				total += GetTotalSecondJobSkillLevel();
-				const int firstLv = firstJobLv->Data;
-				maxPoint = firstLv + pc->m_characterInfo.joblevel - 2;
-				if (total <= maxPoint)
+				if (m_pc->m_characterInfo.sppoint != maxPoint - total)
 				{
-					if (pc->m_characterInfo.sppoint == maxPoint - total)
-						return true;
 					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd68,
 						"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),FirstJobLv(%d),JobLv(%d) mysppoint(%d)",
-						pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), firstLv,
-						pc->m_characterInfo.joblevel, (int)pc->m_characterInfo.sppoint);
-				}
-				else
-				{
-					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd75,
-						"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),FirstJobLv(%d),JobLv(%d)",
-						pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), firstLv, pc->m_characterInfo.joblevel);
-					return false;
+						m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), firstLv, jobLv, m_pc->m_characterInfo.sppoint);
+					m_pc->m_characterInfo.sppoint = (short)(maxPoint - total);
+					if (m_pc->m_characterInfo.sppoint < 0)
+						m_pc->m_characterInfo.sppoint = 0;
 				}
 			}
 			else
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd7f, "error found");
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd75,
+					"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),FirstJobLv(%d),JobLv(%d)",
+					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), firstLv, jobLv);
 				return false;
 			}
 		}
 		else
 		{
-			if (IsFirstJobNotNovice(job))
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd7f, "error found");
+			return false;
+		}
+	}
+	else if (IsFirstJobNotNovice(m_pc->m_characterInfo.job))
+	{
+		const int total = GetTotalFirstJobSkillLevel();
+		const int jobLv = m_pc->m_characterInfo.joblevel;
+		const int maxPoint = jobLv - 1;
+		if (maxPoint >= total)
+		{
+			if (m_pc->m_characterInfo.sppoint != maxPoint - total)
 			{
-				total = GetTotalFirstJobSkillLevel();
-				maxPoint = pc->m_characterInfo.joblevel - 1;
-				if (total <= maxPoint)
-				{
-					if (pc->m_characterInfo.sppoint == maxPoint - total)
-						return true;
-					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd8d,
-						"sk point mismatch GID(%d) FirstJobSKlv(%d),JobLv(%d),mysppoint(%d)",
-						pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), pc->m_characterInfo.joblevel, (int)pc->m_characterInfo.sppoint);
-				}
-				else
-				{
-					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd9a,
-						"sk point mismatch GID(%d) FirstJobSKlv(%d),JobLv(%d)",
-						pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), pc->m_characterInfo.joblevel);
-					return false;
-				}
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd8d,
+					"sk point mismatch GID(%d) FirstJobSKlv(%d),JobLv(%d),mysppoint(%d)",
+					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), jobLv, m_pc->m_characterInfo.sppoint);
+				m_pc->m_characterInfo.sppoint = (short)(maxPoint - total);
+				if (m_pc->m_characterInfo.sppoint < 0)
+					m_pc->m_characterInfo.sppoint = 0;
 			}
-			else if (pc->m_characterInfo.job >= JT_STAR_EMPEROR && pc->m_characterInfo.job <= JT_SOUL_REAPER_B)  // 0x70a341: the Star Emperor and the Soul Reaper
+		}
+		else
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd9a,
+				"sk point mismatch GID(%d) FirstJobSKlv(%d),JobLv(%d)",
+				m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), jobLv);
+			return false;
+		}
+	}
+	else if (m_pc->m_characterInfo.job >= JT_STAR_EMPEROR && m_pc->m_characterInfo.job <= JT_SOUL_REAPER_B)
+	{
+		PC_SKILL_INFO* firstJobLv = GetSkill(SKID_SYS_FIRSTJOBLV, 0);
+		PC_SKILL_INFO* secondJobLv = GetSkill(SKID_SYS_SECONDJOBLV, 0);
+		if (firstJobLv != NULL && secondJobLv != NULL)
+		{
+			const int total = GetTotalFirstJobSkillLevel() + GetTotalSecondJobSkillLevel() + GetTotalThirdJobSkillLevel();
+			const int jobLv = m_pc->m_characterInfo.joblevel;
+			const int secondLv = secondJobLv->Data;
+			const int firstLv = firstJobLv->Data;
+			const int maxPoint = secondLv + (firstLv - 3) + jobLv;
+			if (maxPoint < total)
 			{
-				PC_SKILL_INFO* firstJobLv = GetSkill(SKID_SYS_FIRSTJOBLV, 0);
-				PC_SKILL_INFO* secondJobLv = GetSkill(SKID_SYS_SECONDJOBLV, 0);
-				if (firstJobLv == NULL || secondJobLv == NULL)
-				{
-					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xda9, "error found");
-					return false;
-				}
-				total = GetTotalFirstJobSkillLevel() + GetTotalSecondJobSkillLevel() + GetTotalThirdJobSkillLevel();
-				const int jobLv = pc->m_characterInfo.joblevel;
-				const int secondLv = secondJobLv->Data;
-				const int firstLv = firstJobLv->Data;
-				maxPoint = secondLv + (firstLv - 3) + jobLv;
-				if (maxPoint < total)
-				{
-					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdb1,
-						"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d)",
-						m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(),
-						firstLv, secondLv, jobLv);
-					return false;
-				}
-				if (pc->m_characterInfo.sppoint == maxPoint - total)
-					return true;
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdb1,
+					"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d)",
+					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstLv, secondLv, jobLv);
+				return false;
+			}
+			if (m_pc->m_characterInfo.sppoint != maxPoint - total)
+			{
 				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdbf,
-					"2ndUpperExtended sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d) mysppoint(%d)",
-					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(),
-					firstLv, secondLv, jobLv, (int)pc->m_characterInfo.sppoint);
+						"2ndUpperExtended sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d) mysppoint(%d)",
+						m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstLv, secondLv, jobLv, m_pc->m_characterInfo.sppoint);
+				m_pc->m_characterInfo.sppoint = (short)(maxPoint - total);
+				if (m_pc->m_characterInfo.sppoint < 0)
+					m_pc->m_characterInfo.sppoint = 0;
+			}
+		}
+		else
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xda9, "error found");
+			return false;
+		}
+	}
+	else
+	{
+		PC_SKILL_INFO* basic = GetSkill(SKID_NV_BASIC, 0);
+		if (basic != NULL)
+		{
+			const int total = basic->level;
+			const int jobLv = m_pc->m_characterInfo.joblevel;
+			const int maxPoint = jobLv - 1;
+			if (maxPoint >= total)
+			{
+				if (m_pc->m_characterInfo.sppoint != maxPoint - total)
+				{
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xddb,
+						"sk point mismatch GID(%d) BASIC SKILL (%d),JobLv(%d),mysppoint(%d)",
+						m_pc->GetCharacterID(), total, jobLv, m_pc->m_characterInfo.sppoint);
+					m_pc->m_characterInfo.sppoint = (short)(maxPoint - total);
+					if (m_pc->m_characterInfo.sppoint < 0)
+						m_pc->m_characterInfo.sppoint = 0;
+				}
 			}
 			else
 			{
-				PC_SKILL_INFO* basic = GetSkill(SKID_NV_BASIC, 0);
-				if (basic != NULL)
-				{
-					total = basic->level;
-					maxPoint = pc->m_characterInfo.joblevel - 1;
-					if (total <= maxPoint)
-					{
-						if (pc->m_characterInfo.sppoint == maxPoint - total)
-							return true;
-						NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xddb,
-							"sk point mismatch GID(%d) BASIC SKILL (%d),JobLv(%d),mysppoint(%d)",
-							pc->GetCharacterID(), total, pc->m_characterInfo.joblevel, (int)pc->m_characterInfo.sppoint);
-					}
-					else
-					{
-						basic->level = 0;
-						m_pc->m_characterInfo.sppoint = (short)(m_pc->m_characterInfo.joblevel - 1);
-						CPC* p = m_pc;
-						NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdea,
-							"sk point mismatch GID(%d) BASIC SKILL (%d),JobLv(%d)",
-							p->GetCharacterID(), basic->level, p->m_characterInfo.joblevel);
-						return true;
-					}
-				}
-				else
-				{
-					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdf4, "error found");
-					return false;
-				}
+				basic->level = 0;
+				m_pc->m_characterInfo.sppoint = (short)(m_pc->m_characterInfo.joblevel - 1);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdea,
+					"sk point mismatch GID(%d) BASIC SKILL (%d),JobLv(%d)",
+					m_pc->GetCharacterID(), basic->level, m_pc->m_characterInfo.joblevel);
 			}
+		}
+		else
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdf4, "error found");
+			return false;
 		}
 	}
 
-	m_pc->m_characterInfo.sppoint = (short)(maxPoint - total);
-	if (m_pc->m_characterInfo.sppoint < 0)
-		m_pc->m_characterInfo.sppoint = 0;
 	return true;
 }
 
