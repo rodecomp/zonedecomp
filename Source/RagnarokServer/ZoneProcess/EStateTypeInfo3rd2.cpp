@@ -107,6 +107,8 @@ class CTask_COLD : public ActorScheduler::CTask
 {
 public:
 	const int m_LoopTime;
+	// OFFSET: 0x005AD53E
+	// FUNCTION: fn_09449
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int maxHP = 0;
@@ -217,6 +219,8 @@ public:
 	const unsigned long m_SkillAID;
 	int m_Damage;
 	const unsigned long m_SpellPlayerAID;
+	// OFFSET: 0x005ADA70
+	// FUNCTION: fn_09456
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		if (CCharacterMgr::GetObj()->FindCharacter(m_SkillAID, 3) == NULL)
@@ -247,6 +251,8 @@ public:
 		m_Time += 1000;
 		return false;
 	}
+	// OFFSET: 0x005AD4DF
+	// FUNCTION: fn_09448
 	CTask_GN_THORNS_TRAP(const unsigned long in_SkillAID, const unsigned long in_SpellPlayerAID, const int in_Damage)
 		: CTask(23, timeGetTime()), m_SkillAID(in_SkillAID), m_Damage(in_Damage), m_SpellPlayerAID(in_SpellPlayerAID)
 	{
@@ -261,6 +267,8 @@ public:
 	const int m_Damage;
 	const int m_HPSuckerPercent;
 	const unsigned long m_SpellPlayerAID;
+	// OFFSET: 0x005AD6B8
+	// FUNCTION: fn_09452
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		CPC* spellPlayer = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_SpellPlayerAID, PC_TYPE);
@@ -307,6 +315,8 @@ public:
 		in_cpActor->UpdateEffectiveTime(464, 0);
 		return true;
 	}
+	// OFFSET: 0x005AD480
+	// FUNCTION: fn_09447
 	CTask_GN_BLOOD_SUCKER(const unsigned long in_SpellPlayerAID, const int in_Damage, const int in_HPSuckerPercent)
 		: CTask(24, timeGetTime()), m_Damage(in_Damage), m_HPSuckerPercent(in_HPSuckerPercent),
 		  m_SpellPlayerAID(in_SpellPlayerAID)
@@ -356,6 +366,8 @@ public:
 	const int m_BURNNINGpercent;
 	const int m_BURNNINGLifeTM;
 	const unsigned long m_SKAID;
+	// OFFSET: 0x005AD8AB
+	// FUNCTION: fn_09453
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		CSkill* skill = (CSkill*)CCharacterMgr::GetObj()->FindCharacter(m_SKAID, 3);
@@ -394,6 +406,8 @@ public:
 class CTask_GN_FIRE_EXPANSION_TEAR_GAS_EFFECT1 : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005AD9A1
+	// FUNCTION: fn_09454
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		if (in_cpActor->GetType() == PC_TYPE)
@@ -413,6 +427,8 @@ public:
 class CTask_GN_FIRE_EXPANSION_TEAR_GAS_EFFECT2 : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005AD9E3
+	// FUNCTION: fn_09455
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		if (in_cpActor->GetType() == NPC_MOB_TYPE && ((CNPC*)in_cpActor)->IsMustDamageOne(0, 0))
@@ -439,6 +455,8 @@ class CTask_LG_REFLECTDAMAGE : public ActorScheduler::CTask
 public:
 	const int m_LoopTime;
 	int m_ReduceSPValue;
+	// OFFSET: 0x005ADB93
+	// FUNCTION: fn_09457
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		in_cpActor->UpdateParameterValue(VAR_SP, -m_ReduceSPValue);
@@ -465,6 +483,8 @@ class CTask_FORCEOFVANGUARD : public ActorScheduler::CTask
 public:
 	const int m_LoopTime;
 	int m_ReduceSPValue;
+	// OFFSET: 0x005AD5E3
+	// FUNCTION: fn_09450
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		in_cpActor->UpdateParameterValue(VAR_SP, -m_ReduceSPValue);
