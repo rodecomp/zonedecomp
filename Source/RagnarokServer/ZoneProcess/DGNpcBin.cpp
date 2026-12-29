@@ -8,6 +8,8 @@ CDGNpcBin::CDGNpcBin()
 {
 }
 
+// OFFSET: 0x00692976
+// FUNCTION: fn_16500
 CDGNpcBin::~CDGNpcBin()
 {
 }

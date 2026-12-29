@@ -30,7 +30,7 @@
 #include "ZoneSkillGroupUniqueIDGenerator.h"
 #include "Skill.h"
 #include "PACKET_ZC_NOTIFY_ACT2.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "Skills/SK_NPC_STONESKIN.h"
 #include "Skills/SK_NPC_ANTIMAGIC.h"
 
@@ -430,6 +430,8 @@ bool CCharSkill::PostApply_ASC_METEORASSAULT(CCharacter* in_cpSrc, CCharacter* i
 	return true;
 }
 
+// OFFSET: 0x00475EB3
+// FUNCTION: fn_03416
 bool CCharSkill::PreApply_NPC_EARTHQUAKE(CCharacter* in_cpSrc, CCharacter* in_cpTarget, SKILLATTACK_MSG* in_pMsg,
 	const int in_pInfo)
 {

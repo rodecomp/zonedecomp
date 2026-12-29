@@ -1,19 +1,21 @@
 // CAsyncWorkCheckAttendanceUpdate (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "CAsyncWorkCheckAttendanceUpdate.h"
 
 #include "CCheckAttendanceMgr.h"
 #include "PACKET_ZC_CHECK_ATTENDANCE.h"
-#include "../CharacterMgr.h"
+#include "CharacterMgr.h"
 #include "ZoneEnums.h"
-#include "../ZoneProcessStuff.h"
-#include "../Rodex/CRodexMgr.h"
-#include "../../shared/NCriticalErrorLog.h"
-#include "../../shared/NODBCSession.h"
+#include "ZoneProcessStuff.h"
+#include "Rodex/CRodexMgr.h"
+#include "NCriticalErrorLog.h"
+#include "NODBCSession.h"
 #include <stdio.h>
 
 static const char* const g_File = "CheckAttendance\\CAsyncWorkCheckAttendanceUpdate.cpp";
 
+// OFFSET: 0x006E5CE8
+// FUNCTION: fn_18723
 CAsyncWorkCheckAttendanceUpdate::~CAsyncWorkCheckAttendanceUpdate()
 {
 }

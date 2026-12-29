@@ -9,6 +9,8 @@ CFSMState::CFSMState()
 	memset(m_table, 0, sizeof(m_table));
 }
 
+// OFFSET: 0x0053C149
+// FUNCTION: fn_06592
 CFSMState::~CFSMState()
 {
 	Destroy();

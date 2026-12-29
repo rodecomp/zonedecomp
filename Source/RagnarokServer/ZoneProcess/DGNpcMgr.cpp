@@ -13,6 +13,8 @@ CDGNpcMgr::CDGNpcMgr()
 	this->Clear();
 }
 
+// OFFSET: 0x00692A78
+// FUNCTION: fn_16504
 CDGNpcMgr::~CDGNpcMgr()
 {
 	this->Clear();

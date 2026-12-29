@@ -16,6 +16,8 @@ CIMWTWork_LoadMap::CIMWTWork_LoadMap(const int in_MapID, const std::string in_Ma
 	m_bOK = true;
 }
 
+// OFFSET: 0x00739649
+// FUNCTION: fn_20800
 CIMWTWork_LoadMap::~CIMWTWork_LoadMap()
 {
 }

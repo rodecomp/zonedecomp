@@ -2,7 +2,7 @@
 // Renovatio, Adoramus, Invisibility, the shield spells, Prestige, Banding, Earth Drive, Inspiration, Raising Dragon,
 // Lightning Walk, the Gentle Touches, riding, Soul Link and others. Timed effects are tasks in the actor's scheduler
 // (anonymous namespace).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ScriptFunc.h"
 #include "GameNames.h"
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
@@ -43,7 +43,7 @@
 #include "PCStuff.h"
 #include "Skill.h"
 #include "ZoneSkillGroupUniqueIDGenerator.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "EStateTypeInfoAsb6.h"
 #include "CPCFriendClass.h"
 #include "PCProperty.h"
@@ -987,6 +987,8 @@ struct DeleteSkillInfo
 };
 
 // the skills a soul link gave each second job category (removed when the link ends)
+// OFFSET: 0x005A5167
+// FUNCTION: fn_09127
 std::multimap<int, DeleteSkillInfo> InitDeleteSkillInfo()
 {
 	std::multimap<int, DeleteSkillInfo> list;

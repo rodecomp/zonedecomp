@@ -19,6 +19,8 @@ CGlobalVarDB::~CGlobalVarDB()
 {
 }
 
+// OFFSET: 0x0042DE89
+// FUNCTION: fn_01467
 bool CGlobalVarDB::CreateInstance()
 {
 	if (m_cpSelf != NULL)
