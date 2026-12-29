@@ -43,8 +43,8 @@ struct PACKET_ZC_SKILL_ENTRY5  // 0x9ca
 #pragma pack(pop)
 #include "ZoneSkillGroupUniqueIDGenerator.h"
 #include "ActorScheduler.h"
-#include "../shared/NCriticalErrorLog.h"
-#include "../../common/packet.h"
+#include "NCriticalErrorLog.h"
+#include "ExpParameter.h"
 #include "NpcMob.h"
 #include "ITP.h"
 #include "IVItItem.h"
@@ -114,6 +114,8 @@ void CSkill::SetAccountID(unsigned long AID) { m_AID = AID; }
 // FUNCTION: fn_19873
 unsigned short CSkill::GetSKID() { return m_SKID; }
 
+// OFFSET: 0x00719771
+// FUNCTION: fn_19907
 void CSkill::SetSKID(unsigned short in_SKID) { m_SKID = in_SKID; }
 
 // OFFSET: 0x0071646F
@@ -518,6 +520,8 @@ void CSkill::SetTalkBoxcontents(char* in_Contents)
 		UpdateNeighborhood();
 }
 
+// OFFSET: 0x00716468
+// FUNCTION: fn_19874
 char* CSkill::GetTalkBoxcontents() { return m_talkBoxContents; }
 
 // OFFSET: 0x00715DFE
@@ -895,18 +899,29 @@ void CSkill::ProcessCollision()
 	targets.clear();
 }
 
+namespace
+{
+class CCommandQueue : public CCommandQueueList
+{
+public:
+	void DisableCommand(unsigned long in_CommandID);
+};
+
+// FOLDED: fn_01338
+void CCommandQueue::DisableCommand(unsigned long in_CommandID)
+{
+	for (iterator iter = begin(); iter != end(); ++iter)
+	{
+		if (iter->commandID == in_CommandID)
+			iter->executionTime = 0;
+	}
+}
+}
+
 // FOLDED: fn_01339
 void CSkill::DisableCommand(unsigned long commandID)
 {
-	// an original bug: a match doesn't advance, so the loop never ends
-	std::list<COMMAND_QUEUE>::iterator it = m_commandQueue.begin();
-	while (it != m_commandQueue.end())
-	{
-		if (it->commandID == commandID)
-			it->executionTime = 0;
-		else
-			++it;
-	}
+	static_cast<CCommandQueue&>(m_commandQueue).DisableCommand(commandID);
 }
 
 // OFFSET: 0x007155C8
@@ -985,6 +1000,8 @@ void CSkill::ModifyDamage(int&, int, int, CCharacter*, unsigned short)
 {
 }
 
+// OFFSET: 0x0071719A
+// FUNCTION: fn_19886
 void CSkill::ModifyDamage_ATKED(CCharacter* attacker, int& damage, int isRangeAttack, int type, int property, int skill)
 {
 	if (m_jobByte == 0xda)
@@ -1069,32 +1086,34 @@ int CSkill::GetParameterValue(unsigned short id, int& value)
 	case VAR_MAXHP:
 	case VAR_HP:
 		value = m_unk3b8;
-		return 1;
+		break;
 	case VAR_JOB:
 		value = m_jobByte;
-		return 1;
+		break;
 	case VAR_CURXPOS:
 		value = m_xPos;
-		return 1;
+		break;
 	case VAR_CURYPOS:
 		value = m_yPos;
-		return 1;
+		break;
 	case VAR_MAPID:
 		value = m_mapProp;
-		return 1;
+		break;
 	case VAR_STATE:
 		value = m_state;
-		return 1;
+		break;
 	case VAR_MOVEREQTIME:
 		value = m_unk3b4;
-		return 1;
+		break;
 	default:
 		value = 0;
 		return 0;
 	case VAR_CURRENTSTATE:
 		value = 20;
-		return 1;
+		break;
 	}
+
+	return 1;
 }
 
 #pragma pack(push, 1)
@@ -1997,7 +2016,7 @@ void CSkill::OnProcess_WM_SEVERE_RAINSTORM()
 // damage is from the creator's parameters 0x11, 0xb and 0x37 and the level, the splash is the type's range.
 // OFFSET: 0x0071849F
 // FUNCTION: fn_19895
-inline void CSkill::OnProcess_SC_FEINTBOMB()
+void CSkill::OnProcess_SC_FEINTBOMB()
 {
 	const unsigned long now = timeGetTime();
 	if (m_expireTime <= now)
@@ -2007,7 +2026,7 @@ inline void CSkill::OnProcess_SC_FEINTBOMB()
 	SetExpireTime(0);
 	if (m_master->GetType() != PC_TYPE)
 		return;
-	CCharacter* master = m_master;
+	CActor* const master = static_cast<CActor*>(m_master);
 	static const SK_SC_FEINTBOMB* cpSK_SC_FEINTBOMB = (const SK_SC_FEINTBOMB*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SC_FEINTBOMB);
 	int a = 0, b = 0, c = 0;
 	m_master->GetParameterValue(VAR_DEX, a);
@@ -2015,8 +2034,7 @@ inline void CSkill::OnProcess_SC_FEINTBOMB()
 	m_master->GetParameterValue(VAR_JOBLEVEL, c);
 	const int dmg = (int)((m_level + 1) * (a * 0.5) * (c / 10.0) * (b / 120.0));
 	const int range = cpSK_SC_FEINTBOMB->GetSplashAtkRange(m_level);
-	MSG_TYPE2_THREEDWORD info(m_SKID, m_level, 0);  // SplashAttack reads all three
-	static_cast<CActor*>(master)->SplashAttack(dmg, (short)m_xPos, (short)m_yPos, 0, range, range, master->GetAccountID(), &info, 100, 1);
+	master->SplashAttack(dmg, (short)m_xPos, (short)m_yPos, 0, range, range, master->GetAccountID(), &MSG_TYPE2_THREEDWORD(m_SKID, m_level, 0), 100, 1);
 }
 
 // the base build's CSkill is 0x478 bytes
@@ -2200,19 +2218,17 @@ public:
 		int firstY = 0;
 		if (m_step >= 0)
 		{
-			const int index = m_dir + m_step;
-			firstX = m_posX + SK_GN_WALLOFTHORN::GetInstallOffsetPosX(Wrap(index));
-			firstY = m_posY + SK_GN_WALLOFTHORN::GetInstallOffsetPosY(Wrap(index));
-			CSkill* const cell = CCharacterMgr::GetObj()->GetSkillWithSKGroupUniqueID(firstX, firstY, m_unk1c, pc->m_mapRes);
+			firstX = m_posX + SK_GN_WALLOFTHORN::GetInstallOffsetPosX(Wrap(m_dir + m_step));
+			firstY = m_posY + SK_GN_WALLOFTHORN::GetInstallOffsetPosY(Wrap(m_dir + m_step));
+			CSkill* const cell = CCharacterMgr::GetObj()->GetSkillWithSKGroupUniqueID(firstX, firstY, m_unk1c, pc->GetMapRes());
 			if (cell != NULL)
 			{
 				cell->SetExpireTime(0);
-				CPCSkill& pcSkill = pc->m_pcSkill;
 				if (m_unk38 < 0)
-					m_unk38 = pcSkill.GetFireWallIndex();
-				CCharacterMgr::GetObj()->CreateSkill2(m_unk3c, firstX, firstY, pc->m_mapRes, 0x7f, pc->GetAccountID(),
+					m_unk38 = pc->m_pcSkill.GetFireWallIndex();
+				CCharacterMgr::GetObj()->CreateSkill2(m_unk3c, firstX, firstY, pc->GetMapRes(), 0x7f, pc->GetAccountID(),
 					timeGetTime() + m_unk30, (short)m_unk34, SKID_MG_FIREWALL, m_unk34 + 4, m_unk38, 0, -1);
-				pcSkill.SetFireWallCount(m_unk38, 1);
+				pc->m_pcSkill.SetFireWallCount(m_unk38, 1);
 				++m_step;
 			}
 			else
@@ -2220,21 +2236,19 @@ public:
 		}
 		if (m_unk28 >= 0 && m_count >= 2)
 		{
-			const int index = m_dir - m_unk28;
-			const int x = m_posX + SK_GN_WALLOFTHORN::GetInstallOffsetPosX(Wrap(index));
-			const int y = m_posY + SK_GN_WALLOFTHORN::GetInstallOffsetPosY(Wrap(index));
+			const int x = m_posX + SK_GN_WALLOFTHORN::GetInstallOffsetPosX(Wrap(m_dir - m_unk28));
+			const int y = m_posY + SK_GN_WALLOFTHORN::GetInstallOffsetPosY(Wrap(m_dir - m_unk28));
 			if (firstX != x || firstY != y)
 			{
-				CSkill* const cell = CCharacterMgr::GetObj()->GetSkillWithSKGroupUniqueID(x, y, m_unk1c, pc->m_mapRes);
+				CSkill* const cell = CCharacterMgr::GetObj()->GetSkillWithSKGroupUniqueID(x, y, m_unk1c, pc->GetMapRes());
 				if (cell != NULL)
 				{
 					cell->SetExpireTime(0);
-					CPCSkill& pcSkill = pc->m_pcSkill;
 					if (m_unk38 < 0)
-						m_unk38 = pcSkill.GetFireWallIndex();
-					CCharacterMgr::GetObj()->CreateSkill2(m_unk3c, x, y, pc->m_mapRes, 0x7f, pc->GetAccountID(),
+						m_unk38 = pc->m_pcSkill.GetFireWallIndex();
+					CCharacterMgr::GetObj()->CreateSkill2(m_unk3c, x, y, pc->GetMapRes(), 0x7f, pc->GetAccountID(),
 						timeGetTime() + m_unk30, (short)m_unk34, SKID_MG_FIREWALL, m_unk34 + 4, m_unk38, 0, -1);
-					pcSkill.SetFireWallCount(m_unk38, 1);
+					pc->m_pcSkill.SetFireWallCount(m_unk38, 1);
 					++m_unk28;
 				}
 				else
@@ -2261,6 +2275,7 @@ private:
 			return in_Index - 16;
 		return in_Index;
 	}
+
 public:
 	CTask_GN_WALLOFTHORN(unsigned long in_SkillAID, unsigned long in_MasterAID) : CTask(25, timeGetTime())
 	{

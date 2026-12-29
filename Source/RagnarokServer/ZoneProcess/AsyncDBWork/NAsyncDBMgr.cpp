@@ -1270,6 +1270,7 @@ bool CTask_SendSchedulerGuildStorageLog::operator()(CActor* in_cpActor)
 		header.PacketLength = sizeof(header);
 		header.result = 2;
 		in_cpActor->Send(sizeof(header), (char*)&header);
+		return true;
 	}
 	else
 	{
@@ -1313,7 +1314,7 @@ bool CTask_SendSchedulerGuildStorageLog::operator()(CActor* in_cpActor)
 			in_cpActor->Send(packet->PacketLength, (char*)packet);
 			m_List.clear();
 		}
+		return true;
 	}
-	return true;
 }
 }
