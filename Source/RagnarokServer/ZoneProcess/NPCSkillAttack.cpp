@@ -2378,6 +2378,14 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		SetEffective(EFST_ENDURE_MDEF, data->data1, 1, 0, 0, 0);
 		UpdateParameterValue(VAR_DAMAGENOMOTIONTIME, data->data1 + timeGetTime());
 		break;
+	case SKID_MS_BERSERK:
+		if (GetEffective(EFST_BERSERK, 0) > 0)
+			return;
+		UpdateParameterValue(VAR_SP, -m_characterInfo.sp);
+		SetEffective(EFST_BERSERK, 9999, 200, 0, 0, 0);
+		SetEffective(EFST_ENDURE, 9999, 1, 0, 0, 0);
+		SetEffective(EFST_ENDURE_MDEF, 9999, 1, 0, 0, 0);
+		break;
 	case SKID_MG_SIGHT:
 	case SKID_MER_SIGHT:
 		m_characterTimeInfo.SightRange = data->data2;
@@ -2444,9 +2452,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		OnMoveStop(m_pathInfo.m_moveInfo.xPos - dx * i, m_pathInfo.m_moveInfo.yPos - dy * i, 1, false);
 #undef dx
 #undef dy
-		int motion = 900;
-		if (GetAttackMotionTime() <= 900)
-			motion = GetAttackMotionTime();
+		const int motion = GetAttackMotionTime() > 900 ? 900 : GetAttackMotionTime();
 		m_npcSkill.m_fsmReleaseTime = timeGetTime() + motion;
 		return;
 	}
@@ -2483,11 +2489,11 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		unsigned long owner = m_characterInfo.accountID;
 		if (GetMyCreatorPCAID() != 0 && m_mapRes != NULL && IsItPossible(0) == 0)
 			owner = GetMyCreatorPCAID();
+		MSG_TYPE1_TWODWORD skillInfo;
+		skillInfo.data1 = SKID_NPC_SELFDESTRUCTION;
+		skillInfo.data2 = data->data5;
 		if (msgLevel == 2)
 		{
-			MSG_TYPE1_TWODWORD skillInfo;
-			skillInfo.data1 = SKID_NPC_SELFDESTRUCTION;
-			skillInfo.data2 = data->data5;
 			PosInfo pos;
 			pos.x = m_pathInfo.m_moveInfo.xPos;
 			pos.y = m_pathInfo.m_moveInfo.yPos;
@@ -2502,13 +2508,13 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 				&splash, data->data1, 1);
 		}
 		if (GetEnemyAID() != 0)
-		{
 			OnDead(GetEnemyAID());
-			return;
+		else
+		{
+			m_npcUpdater.GiveExpToPC();
+			m_npcStateUpdater.DropItem(0);
+			OnDead(0);
 		}
-		m_npcUpdater.GiveExpToPC();
-		m_npcStateUpdater.DropItem(0);
-		OnDead(0);
 		return;
 	}
 	case SKID_NPC_SUICIDE:
@@ -2519,16 +2525,16 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		Metamorphosis(g_zoneScript.GetMetamorphosis(m_characterInfo.job));
 		NotifyUseSkill((unsigned short)SKID, b, m_characterInfo.accountID, (int)data->data5, true);
 		goto fsmDelay;
-	case SKID_NPC_PROVOCATION:
-		SetEffective(EFST_NOACTION, 3000, 2, 0, 0, 0);
-		break;
 	case SKID_NPC_SMOKING:
 		CCharacterMgr::GetObj()->SendMsg(this, this, CM_TIME_BODYSTATE, 0, 0, 0 , MSGpar::CVar());
 		CCharacterMgr::GetObj()->SendMsg(this, this, CM_TIME_HEALTHSTATE, 0, 0, 0 , MSGpar::CVar());
 		SetEffective(EFST_NOACTION, 10000, 3, 0, 0, 0);
 		break;
+	case SKID_NPC_PROVOCATION:
+		SetEffective(EFST_NOACTION, 3000, 2, 0, 0, 0);
+		break;
 	case SKID_NPC_SUMMONSLAVE:
-		SummonMonster(g_zoneScript.GetSummonSlaveList(m_characterInfo.job), SKID_NPC_SUMMONSLAVE, 1, 1);
+		SummonMonster(&static_cast<const CZoneScript&>(g_zoneScript).GetSummonSlaveList(m_characterInfo.job), SKID_NPC_SUMMONSLAVE, 1, 1);
 		goto fsmDelay;
 	case SKID_WZ_SIGHTRASHER:
 	{
@@ -2566,7 +2572,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		goto fsmDelay;
 	}
 	case SKID_NPC_SUMMONMONSTER:
-		SummonMonster(g_zoneScript.GetSummonSlaveList(m_characterInfo.job), SKID_NPC_SUMMONSLAVE, 0, 0);
+		SummonMonster(&static_cast<const CZoneScript&>(g_zoneScript).GetSummonSlaveList(m_characterInfo.job), SKID_NPC_SUMMONSLAVE, 0, 0);
 		goto fsmDelay;
 	case SKID_WZ_FROSTNOVA:
 	{
@@ -2916,14 +2922,6 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		break;
 	case SKID_MS_PARRYING:
 		SetEffective(EFST_PARRYING, data->data2, data->data1, 0, 0, 0);
-		break;
-	case SKID_MS_BERSERK:
-		if (GetEffective(EFST_BERSERK, 0) > 0)
-			return;
-		UpdateParameterValue(VAR_SP, -m_characterInfo.sp);
-		SetEffective(EFST_BERSERK, 9999, 200, 0, 0, 0);
-		SetEffective(EFST_ENDURE, 9999, 1, 0, 0, 0);
-		SetEffective(EFST_ENDURE_MDEF, 9999, 1, 0, 0, 0);
 		break;
 	case SKID_ML_DEFENDER:
 		OpSKToSelf_SKID_ML_DEFENDER(msgLevel);

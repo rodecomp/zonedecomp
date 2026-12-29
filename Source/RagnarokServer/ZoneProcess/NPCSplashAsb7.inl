@@ -403,13 +403,14 @@ void CNPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, in
 void CNPC::SPAttackSkillToCharacter(int in_SKID, int in_TargetAID, int in_Par)
 {
 	const MSG_TYPE4_FIVEDWORD* data = (const MSG_TYPE4_FIVEDWORD*)in_Par;
+	const unsigned short skillID = (unsigned short)in_SKID;
 	CCharacter* target = CCharacterMgr::GetObj()->FastFindCharacter(in_TargetAID);
 	if (target == NULL)
 		return;
 	PosInfo pos;
 	target->GetParameterValue(VAR_CURXPOS, pos.x);
 	target->GetParameterValue(VAR_CURYPOS, pos.y);
-	NotifyMissSkill(in_SKID, in_TargetAID, GetAccountID(), -30000);
+	NotifyMissSkill(skillID, in_TargetAID, GetAccountID(), -30000);
 	MSG_TYPE1_TWODWORD skillInfo;
 	skillInfo.data1 = in_SKID;
 	skillInfo.data2 = data->data5;
@@ -450,7 +451,7 @@ void CNPC::SPAttackSkillToCharacter(int in_SKID, int in_TargetAID, int in_Par)
 	default:
 	{
 		SKILLATTACK_MSG msg;
-		msg.SKID = in_SKID;
+		msg.SKID = skillID;
 		msg.targetAID = in_TargetAID;
 		msg.m_SKLevel = data->data5;
 		msg.skLevel = data->data5;
