@@ -278,6 +278,8 @@ int GetStoreTaxRate(const __int64 in_Price)
 	return 5;
 }
 
+// OFFSET: 0x004A3265
+// FUNCTION: fn_04437
 CActor::SKILL_RETURN StoreAssistant::UseVendingSkill(CPC* in_pPC, const MSG_TYPE_SKILLDATA& in_SkillData)
 {
 	ASSISTANT_SKILL(ALL_ASSISTANT_VENDING);
@@ -289,7 +291,7 @@ CActor::SKILL_RETURN StoreAssistant::UseVendingSkill(CPC* in_pPC, const MSG_TYPE
 	CVarLenPacketPtr<PACKET_ZC_ASSISTANT_VENDING_OPEN, 5> packet;
 	packet->PacketType = 0xa7e;
 	packet->maxCount = static_cast<unsigned char>(cpSK_ALL_ASSISTANT_VENDING->GetVAL1(in_SkillData.skLevel));
-	if (!indexList.empty())
+	if (indexList.size() != 0)
 		packet.add(reinterpret_cast<unsigned char*>(&indexList[0]), static_cast<int>(indexList.size() * sizeof(unsigned short)));
 	packet->PacketLength = static_cast<short>(packet.size());
 	in_pPC->Send(packet->PacketLength, packet);
