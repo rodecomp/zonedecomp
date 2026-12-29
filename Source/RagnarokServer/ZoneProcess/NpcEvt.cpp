@@ -1033,6 +1033,8 @@ void CNpcEvt::OnWarpWaitingPCTOARENA(CMsg *msg)
 	}
 }
 
+// OFFSET: 0x0054AAF8
+// FUNCTION: fn_07023
 void CNpcEvt::OnWarpAllPCInTheMap(CMsg *msg)
 {
 	if (msg == 0 || msg->par1 >= 16)
