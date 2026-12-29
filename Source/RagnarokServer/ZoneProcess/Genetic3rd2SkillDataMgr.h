@@ -76,6 +76,9 @@ public:
 		: lcRecipe(in_Materials, in_Product), m_Manual(in_Manual), m_DifficultFactor(in_DifficultFactor)
 	{
 	}
+
+	// OFFSET: 0x0059C86F
+	// FUNCTION: fn_08835
 	~lcBombRecipe() {}
 };
 

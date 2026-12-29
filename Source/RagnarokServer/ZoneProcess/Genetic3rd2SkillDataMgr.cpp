@@ -10,7 +10,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 using CGenetic3rd2SkillDataMgrStuff::lcItem;
 using CGenetic3rd2SkillDataMgrStuff::lcPharmacyRecipe;
@@ -49,7 +49,8 @@ CGenetic3rd2SkillDataMgr::~CGenetic3rd2SkillDataMgr()
 
 namespace
 {
-// an item table {ITID, name, count} at in_Index
+// OFFSET: 0x0059CE74
+// FUNCTION: fn_08843
 std::pair<lcItem, std::string> ReadItem(lua_State* L, const int in_Index)
 {
 	lua_pushinteger(L, 1);
@@ -213,6 +214,8 @@ extern "C" int Genetic3rd2SkillData_LuaGlueFunc_InsertMixCookingCompensationMemo
 	return 2;
 }
 
+// OFFSET: 0x0059D087
+// FUNCTION: fn_08849
 extern "C" int Genetic3rd2SkillData_LuaGlueFunc_InsertBombRecipe(lua_State* L)
 {
 	if (lua_type(L, -4) != LUA_TTABLE)
@@ -401,11 +404,10 @@ extern "C" int Genetic3rd2SkillData_LuaGlueFunc_InsertPharmacyRecipe(lua_State* 
 // FUNCTION: fn_08838
 bool CGenetic3rd2SkillDataMgr::Init()
 {
-	NLuaState luaState;
-	if (!luaState.isOK())
+	NLuaState L;
+	if (!L.isOK())
 		return false;
 
-	lua_State* L = luaState;
 	luaL_openlibs(L);
 
 	struct
@@ -508,6 +510,8 @@ bool CGenetic3rd2SkillDataMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0059C937
+// FUNCTION: fn_08837
 void CGenetic3rd2SkillDataMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -535,10 +539,14 @@ std::pair<bool, std::string> CGenetic3rd2SkillDataMgr::InsertBombRecipe(const lc
 	return std::make_pair(true, "");
 }
 
+// OFFSET: 0x0059CD7E
+// FUNCTION: fn_08842
 std::pair<bool, std::string> CGenetic3rd2SkillDataMgr::InsertPharmacyRecipe(const lcItem& in_Manual,
 	const std::vector<lcItem>& in_Materials, const lcItem& in_Product, const int in_DifficultFactor)
 {
-	if (m_PharmacyBook.find(in_Product.m_ID) != m_PharmacyBook.end())
+	std::map<int, lcPharmacyRecipe>::iterator iter;
+	iter = m_PharmacyBook.find(in_Product.m_ID);
+	if (iter != m_PharmacyBook.end())
 		return std::make_pair(false, "double pharmacy recipe found");
 
 	std::pair<std::map<int, lcPharmacyRecipe>::iterator, bool> insertRet = m_PharmacyBook.insert(std::make_pair(in_Product.m_ID,
