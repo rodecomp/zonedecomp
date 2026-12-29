@@ -65,6 +65,8 @@ bool N2IDAllocator::CreateInstance(void)
 }
 
 
+// OFFSET: 0x0077E98D
+// FUNCTION: fn_24750
 void N2IDAllocator::DestoryInstance(void)
 {
 	assert(NULL != m_cpSelf);

@@ -14,7 +14,7 @@ int CPetDB::Delete(int dbkey)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPetDB.cpp", 148, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpetdb.cpp", 148, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -45,19 +45,14 @@ bool CPetDB::Insert_WithGID(PET_PROPERTY* pInfo, unsigned long GID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPetDB.cpp", 177, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpetdb.cpp", 177, NULL);
 			Handler.Disconnect();
 		}
 		return false;
 	}
 
-	for (;;)
+	for (ret = Handler.MoreResults(); SQL_NO_DATA != ret; ret = Handler.MoreResults())
 	{
-		SQLRETURN more = Handler.MoreResults();
-		if (SQL_NO_DATA == more)
-			break;
-
-		// (sic) the query's result again, not MoreResults'
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 			break;
 	}
@@ -79,7 +74,7 @@ bool CPetDB::Get_WithGID(PET_PROPERTY* pInfo, unsigned long& GID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPetDB.cpp", 205, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpetdb.cpp", 205, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -102,7 +97,7 @@ bool CPetDB::Get_WithGID(PET_PROPERTY* pInfo, unsigned long& GID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPetDB.cpp", 228, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpetdb.cpp", 228, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -133,7 +128,7 @@ bool CPetDB::Update_WithGID(PET_PROPERTY* pInfo, unsigned long GID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPetDB.cpp", 258, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpetdb.cpp", 258, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -156,7 +151,7 @@ bool CPetDB::UpdateGID(int dbkey, unsigned long GID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPetDB.cpp", 280, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpetdb.cpp", 280, NULL);
 			Handler.Disconnect();
 		}
 		return false;
