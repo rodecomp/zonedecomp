@@ -188,6 +188,8 @@ public:
 class CTask_EL_COST : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005825E9
+	// FUNCTION: fn_08123
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		if (in_cpActor->GetType() == PC_TYPE)
@@ -287,6 +289,8 @@ private:
 class CTask_EL_AQUAPLAY : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582413
+	// FUNCTION: fn_08118
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -309,6 +313,8 @@ private:
 class CTask_EL_COOLER : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x0058258B
+	// FUNCTION: fn_08122
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -331,6 +337,8 @@ private:
 class CTask_EL_CHILLY_AIR : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005824CF
+	// FUNCTION: fn_08120
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -353,6 +361,8 @@ private:
 class CTask_EL_GUST : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582713
+	// FUNCTION: fn_08126
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -375,6 +385,8 @@ private:
 class CTask_EL_BLAST : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582471
+	// FUNCTION: fn_08119
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -441,6 +453,8 @@ private:
 class CTask_EL_CURSED_SOIL : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582657
+	// FUNCTION: fn_08124
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -485,6 +499,8 @@ private:
 class CTask_EL_CIRCLE_OF_FIRE : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x0058252D
+	// FUNCTION: fn_08121
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -507,6 +523,8 @@ private:
 class CTask_EL_FIRE_CLOAK : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005826B5
+	// FUNCTION: fn_08125
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -680,6 +698,8 @@ public:
 	CPC* const m_cpPlayer;
 	CNpcElemental* const m_cpElemental;
 	std::vector<CActor*> m_Targets;
+	// OFFSET: 0x005823E2
+	// FUNCTION: fn_08117
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_cpPlayer, 0) && in_cpActor != m_cpPlayer)
