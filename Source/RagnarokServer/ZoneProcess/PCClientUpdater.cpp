@@ -4,7 +4,7 @@
 #include "AegisChanges.h"
 #include "GameNames.h"
 #include "PCClientUpdaterIncludes.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 
 
 #include "CStoreAssistant.h"
@@ -58,11 +58,15 @@ unsigned long CPCClientUpdater::GetCharacterID()
 	return m_pc->m_characterInfo.characterID;
 }
 
+// OFFSET: 0x004EF11E
+// FUNCTION: fn_05428
 void CPCClientUpdater::SetAccountName(const char* name)
 {
 	memcpy_s(m_pc->m_characterInfo.accountName, 24, name, 24);
 }
 
+// OFFSET: 0x004EF163
+// FUNCTION: fn_05431
 void CPCClientUpdater::SetCharacterName(const char* name)
 {
 	memcpy_s(m_pc->m_characterInfo.characterName, 24, name, 24);
@@ -1992,6 +1996,8 @@ void CPCClientUpdater::NotifyBan(unsigned long in_errorCode, int in_type)
 	}
 }
 
+// OFFSET: 0x004EDD00
+// FUNCTION: fn_05404
 void CPCClientUpdater::OnClearDialog(int par1)
 {
 	PACKET_ZC_CLEAR_DIALOG outpacket = { 0 };
@@ -2031,6 +2037,8 @@ void CPCClientUpdater::OnDialog2(unsigned long in_npcAID, __int64 in_msg, int in
 		_freea(buffer);
 }
 
+// OFFSET: 0x004EE482
+// FUNCTION: fn_05416
 void CPCClientUpdater::OnWaitDialog(int par1)
 {
 	PACKET_ZC_WAIT_DIALOG outpacket;
@@ -2050,6 +2058,8 @@ void CPCClientUpdater::OnWaitDialog2(int in_type, int in_npcAID)
 	m_pc->Send(7, (char*)&outpacket);
 }
 
+// OFFSET: 0x004EDD26
+// FUNCTION: fn_05405
 void CPCClientUpdater::OnCloseDialog(int par1)
 {
 	PACKET_ZC_CLOSE_DIALOG outpacket;
@@ -2100,6 +2110,8 @@ void CPCClientUpdater::OnProgress(unsigned long color, unsigned long time)
 	m_pc->Send(10, (char*)&packet);
 }
 
+// OFFSET: 0x004EE3C8
+// FUNCTION: fn_05412
 void CPCClientUpdater::OnPorgressCancel()
 {
 	PACKET_ZC_PROGRESS_CANCEL packet;
@@ -2107,6 +2119,8 @@ void CPCClientUpdater::OnPorgressCancel()
 	m_pc->Send(2, (char*)&packet);
 }
 
+// OFFSET: 0x004EE430
+// FUNCTION: fn_05414
 void CPCClientUpdater::OnUserCount(int par1)
 {
 	PACKET_ZC_USER_COUNT outpacket;
@@ -2308,6 +2322,8 @@ __forceinline void EncodePosDirInline(int in_X, int in_Y, int in_Dir, unsigned c
 }
 
 // 0x4ee8ec
+// OFFSET: 0x004EE8EC
+// FUNCTION: fn_05424
 void SendPacket_ZC_NOTIFY_MOVEENTRY8(CPC* in_pToPlayer, CPC* in_pNewPlayer)
 {
 	std::string CharName(in_pNewPlayer->m_characterInfo.characterName);
@@ -2385,6 +2401,8 @@ void SendPacket_ZC_NOTIFY_MOVEENTRY8(CPC* in_pToPlayer, CPC* in_pNewPlayer)
 }
 
 // 0x4eebff
+// OFFSET: 0x004EEBFF
+// FUNCTION: fn_05425
 void SendPacket_ZC_NOTIFY_NEWENTRY6(CPC* in_pToPlayer, CPC* in_pNewPlayer, unsigned long in_AID, int in_effectState,
 	bool in_isPKModeON, unsigned long in_GUID, short in_GEmblemVer)
 {
@@ -2443,6 +2461,8 @@ void SendPacket_ZC_NOTIFY_NEWENTRY6(CPC* in_pToPlayer, CPC* in_pNewPlayer, unsig
 }
 
 // 0x4eee78
+// OFFSET: 0x004EEE78
+// FUNCTION: fn_05426
 void SendPacket_ZC_NOTIFY_STANDENTRY7(CPC* in_pToPlayer, CPC* in_pNewPlayer, unsigned char in_state,
 	unsigned long in_GUID, short in_GEmblemVer)
 {
