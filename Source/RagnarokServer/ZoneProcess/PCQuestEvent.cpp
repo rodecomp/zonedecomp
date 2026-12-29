@@ -1,9 +1,9 @@
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
 // CPCQuestEvent: a player's quest log (hunting and timed missions, completion, the quest lists sent to the client).
 // Logic checked against the cut; the quest packets are built here as packed structs (no packet header has them).
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
+#include "AegisChanges.h"
 #include "PC.h"  // first: winsock2.h before windows.h
+#include "ExpParameter.h"
 #include "CPCQuestEvent.h"
 #include "QuestEventInfo.h"
 #include "CRecycleQuestEventObjectMgr.h"
@@ -15,7 +15,6 @@
 #include "CVarLenPacketPtr.h"
 #include "CMonParameterFlagger.h"
 #include "MonParameterMgr.h"
-#include <mmsystem.h>
 #include <new>
 #include <map>
 #include <list>
@@ -124,6 +123,8 @@ class lcMyQuestData
 {
 public:
 	lcMyQuestData() { memset(&info, 0, sizeof(info)); }
+	// OFFSET: 0x006BC107
+	// FUNCTION: fn_17471
 	virtual ~lcMyQuestData() {}
 
 	ALL_QUEST_LIST2_INFO info;
@@ -133,6 +134,8 @@ public:
 class CTask_SchedulerSendAllQuest : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x006BC14C
+	// FUNCTION: fn_17472
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		if (m_AllQuestDataList.size() <= m_SendCompleteCnt)
@@ -162,6 +165,8 @@ public:
 		m_AllQuestDataList.swap(io_list);
 		m_Time = timeGetTime();
 	}
+	// OFFSET: 0x006BBFD7
+	// FUNCTION: fn_17467
 	virtual ~CTask_SchedulerSendAllQuest() {}
 
 	std::vector<lcMyQuestData> m_AllQuestDataList;
@@ -777,11 +782,12 @@ bool CPCQuestEvent::SendQuest(unsigned int in_questID, CQuestEventInfo* in_info)
 	}
 	return false;
 }
+
 // OFFSET: 0x006BE941
 // FUNCTION: fn_17539
 __int64 MakeQuestHuntIdent(unsigned long questID, int index)
 {
-	return ((__int64)(unsigned char)(index + 1) << 32) | questID;
+	return ((unsigned __int64)((index + 1) & 0xff) << 32) | questID;
 }
 
 // OFFSET: 0x006BD1CC
