@@ -199,9 +199,7 @@ void CMakerRankMgr::SendRanking(CPC* pc, int type)
 	packet.PacketType = HEADER_ZC_ACK_RANKING;
 	packet.type = (short)type;
 	std::vector<MAKER_RANKING> list = iter->second.list;
-	int count = 10;
-	if (list.size() < 10)
-		count = list.size();
+	const int count = __min(list.size(), 10);
 	for (int i = 0; i < count; ++i)
 	{
 		if (list[i].GID == 0)

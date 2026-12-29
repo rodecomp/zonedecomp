@@ -182,8 +182,8 @@ CActor::SKILL_RETURN CActor::RK_DRAGONHOWLING(MSG_TYPE_SKILLDATA* in_Data)
 	int range = rangeTbl[in_Data->skLevel - 1];
 	const STRUCT_SK_INTVALUE* timeTbl = (const STRUCT_SK_INTVALUE*)skillTypeInfo->GetInfo(10009);
 	Broadcast_ZC_NOTIFY_SKILL2(GetAccountID(), SKID_RK_DRAGONHOWLING, in_Data->skLevel);
-	MSG_TYPE2_THREEDWORD msg(SKID_RK_DRAGONHOWLING, in_Data->skLevel, 0);
-	SplashAttack((timeTbl)->value.GetValue(in_Data->skLevel - 1), (short)xPos, (short)yPos, 0, range, range, GetAccountID(), &msg, 0, 1);
+	SplashAttack(timeTbl->value.GetValue(in_Data->skLevel - 1), (short)xPos, (short)yPos, 0, range, range, GetAccountID(),
+		&MSG_TYPE2_THREEDWORD(SKID_RK_DRAGONHOWLING, in_Data->skLevel, 0), 0, 1);
 	return SKILL_RETURN_SUCCESS;
 }
 
