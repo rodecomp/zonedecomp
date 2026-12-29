@@ -593,6 +593,8 @@ int LuaGlueFunc_IsServiceMap(lua_State* L)
 	return lua_yield(L, 1);
 }
 
+// OFFSET: 0x0073D7F8
+// FUNCTION: fn_20951
 int LuaGlueFunc_PutMob(lua_State* L)
 {
 	const char* map = lua_tolstring(L, 1, 0);
@@ -605,7 +607,7 @@ int LuaGlueFunc_PutMob(lua_State* L)
 	int regenMax = lua_tointeger(L, 8);
 	int regenType = lua_tointeger(L, 9);
 	const char* npcName = lua_tolstring(L, 10, 0);
-	bool boss = lua_toboolean(L, 11) != 0;
+	const int isBoss = lua_toboolean(L, 11);
 	const char* script = lua_tolstring(L, 12, 0);
 
 	int jobID = g_monParameter.GetJobID(std::string(mobName));
@@ -616,7 +618,7 @@ int LuaGlueFunc_PutMob(lua_State* L)
 		return lua_yield(L, 2);
 	}
 	std::string mapName = map + std::string(".gat");
-	if (CMapInfoMgr::GetObj()->GetServerID(std::string(mapName.c_str())) != GetLocalServerID())
+	if (GetLocalServerID() != CMapInfoMgr::GetObj()->GetServerID(std::string(mapName.c_str())))
 	{
 		lua_pushboolean(L, 1);
 		return lua_yield(L, 1);
@@ -633,8 +635,7 @@ int LuaGlueFunc_PutMob(lua_State* L)
 		lua_pushstring(L, "height is minus value");
 		return lua_yield(L, 2);
 	}
-	std::string name;
-	name.assign("");
+	std::string name = "";
 	const char* defName = g_monParameter.GetMonsterName(jobID);
 	if (defName != NULL)
 		name.assign(defName);
@@ -647,46 +648,48 @@ int LuaGlueFunc_PutMob(lua_State* L)
 		return lua_yield(L, 2);
 	}
 
-	PACKET_NZ_NEWNPC packet;
-	memset(&packet.xPos, 0, 0x43);
-	packet.xPos = (short)x;
-	packet.yPos = (short)y;
+	PACKET_NZ_NEWNPC packet = { 0 };
+	packet.xSize = (unsigned char)width;
+	packet.ySize = (unsigned char)height;
 	packet.spriteType = (short)jobID;
 	packet.RegenMinTime = regenMin;
 	packet.RegenMaxTime = regenMax;
 	packet.RegenType = regenType;
+	packet.force = false;
 	packet.npcType = 0x27;
 	packet.direction = 0;
-	packet.xSize = (unsigned char)width;
-	packet.ySize = (unsigned char)height;
-	packet.force = false;
-	packet.isDynamic = false;
-	memcpy_s(packet.mapName, sizeof(packet.mapName), mapName.c_str(), 16);  // as base: a 16 byte name is not an error
-	strncpy_s(packet.NPCName, sizeof(packet.NPCName), name.c_str(), 23);
-	packet.NAID = CStaticNPCAIDGenerator::GetObj()->Alloc();
-	CStaticNPCAID aid(packet.NAID);
-	if (packet.NAID != 0)
+	memcpy_s(packet.mapName, sizeof(packet.mapName), mapName.c_str(), sizeof(packet.mapName));
+	const unsigned int nameLength = min(name.size(), sizeof(packet.NPCName) - 1);
+	memcpy_s(packet.NPCName, sizeof(packet.NPCName), name.c_str(), nameLength);
+	packet.NPCName[nameLength] = 0;
 	{
-		CNPC* npc = g_characterMgr.AddNPC(&packet, 0, 0);
-		if (npc != NULL)
+		const int AID = CStaticNPCAIDGenerator::GetObj()->Alloc();
+		CStaticNPCAID staticAID(AID);
+		if (AID != 0)
 		{
-			aid.m_aid = 0;  // the NPC owns the AID now (base zeroes the holder here)
-			if (npc->GetType() == NPC_MOB_TYPE)
+			packet.NAID = AID;
+			packet.xPos = (short)x;
+			packet.yPos = (short)y;
+			CNPC* npc = CCharacterMgr::GetObj()->AddNPC(&packet, 0, 0);
+			if (npc != NULL)
 			{
-				NLuaMonsterAIMgr* mgr = NLuaMonsterAIMgr::GetObj();
-				int app = mgr->CreateApp(npc->GetAccountID(), std::string(script), false);
-				if (app == 0)
+				staticAID.m_aid = 0;
+				if (npc->GetType() == NPC_MOB_TYPE)
 				{
-					g_characterMgr.Free(npc);
-					lua_pushboolean(L, 0);
-					lua_pushstring(L, "server script create error");
-					return lua_yield(L, 2);
+					const int app = NLuaMonsterAIMgr::GetObj()->CreateApp(npc->GetAccountID(), std::string(script), false);
+					if (app == 0)
+					{
+						CCharacterMgr::GetObj()->Free(npc);
+						lua_pushboolean(L, 0);
+						lua_pushstring(L, "server script create error");
+						return lua_yield(L, 2);
+					}
+					AegisSvc46Glue::SetAIApp(npc, app);
 				}
-				AegisSvc46Glue::SetAIApp(npc, app);
+				g_npcSvr.AddNpcName(packet.NPCName);
+				if (isBoss != 0)
+					CCharacterMgr::GetObj()->RegisterBossInMap(npc);
 			}
-			g_npcSvr.AddNpcName(packet.NPCName);
-			if (boss)
-				g_characterMgr.RegisterBossInMap(npc);
 		}
 	}
 	lua_pushboolean(L, 1);
