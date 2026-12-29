@@ -1409,11 +1409,10 @@ void RL_S_STORM_Operation::final(int in_SKLevel, int in_xPos, int in_yPos, int i
 			target->GetParameterValue(VAR_CLEVEL, targetLevel);
 			target->GetParameterValue(VAR_AGI, targetAgi);
 			m_cpPC->GetParameterValue(VAR_DEX, dex);
-			const int base = in_SKLevel * 5;
 			const int dexBonus = (dex - 100) / 4;
 			const int agiBonus = (targetAgi - 100) / 4;
-			const int percent = max(0, dexBonus) - max(0, agiBonus) - targetLevel / 10 + base;
-			if (GetServerRandom(0, 20000) % 100 < max(base, percent))
+			const int percent = max(in_SKLevel * 5, max(0, dexBonus) - max(0, agiBonus) - targetLevel / 10 + in_SKLevel * 5);
+			if (GetServerRandom(0, 20000) % 100 < percent)
 			{
 				CCharacterMgr::GetObj()->SendMsg(NULL, target, CM_DAMAGE_EQUIPMENT, 0x100, 0, 0, MSGpar::CVar());
 			}
