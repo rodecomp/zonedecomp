@@ -4,6 +4,7 @@
 #include "CListPacket.h"
 #include "JobCodeForItem.h"
 #include "TimeEventNotify.h"
+#include <set>
 
 namespace
 {
@@ -375,7 +376,7 @@ void CPCItemInventoryMgr::SwapEquip(const unsigned short in_index)
 {
 	if (m_swapEquipTime + SWAP_DELAY > timeGetTime())
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4d48, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4d48, 4, timeGetTime());
 		return;
 	}
 	if (m_owner->GetState() == CHARACTER_STATE_DEAD || 0 != m_owner->GetBodyState() || m_owner->m_pcSkill.GetSpellCastingSKID() != 0
@@ -386,13 +387,13 @@ void CPCItemInventoryMgr::SwapEquip(const unsigned short in_index)
 	if (worn != NULL)
 	{
 		SWAPLIST wear = GetSwapEquips(worn->GetWearState());  // what goes on the player
-		SWAPLIST takeOff;
+		std::set<std::pair<unsigned long, unsigned short> > takeOff;
 		std::for_each(wear.begin(), wear.end(), [this, &takeOff](const std::pair<const unsigned long, unsigned short>& in_item)
 		{
 			const WORNLIST list = m_equipedItem.GetEquipedItems(in_item.first);
 			takeOff.insert(list.begin(), list.end());
 		});
-		std::for_each(takeOff.begin(), takeOff.end(), [this](const std::pair<const unsigned long, unsigned short>& in_item)
+		std::for_each(takeOff.begin(), takeOff.end(), [this](const std::pair<unsigned long, unsigned short>& in_item)
 		{
 			TakeOffEquip(in_item.first);
 			AddSwapEquip(in_item.first, in_item.second, true, true);
@@ -404,7 +405,7 @@ void CPCItemInventoryMgr::SwapEquip(const unsigned short in_index)
 	{
 		if (m_swapEquip.empty())
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4d75, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4d75, 4, timeGetTime());
 			return;
 		}
 		for (SWAPLIST::iterator found = m_swapEquip.begin(); found != m_swapEquip.end(); ++found)
@@ -427,7 +428,7 @@ void CPCItemInventoryMgr::SwapEquip(const unsigned short in_index)
 				wear.insert(SWAPLIST::value_type(found->first, found->second));
 			for (const auto& item : wear)
 				m_owner->WearEquip(item.second, item.first);
-			return;
+			break;
 		}
 	}
 }
