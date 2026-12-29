@@ -383,7 +383,7 @@ void CPCProperty::UpdateAttackMotionTime()
 	item = m_pc->GetEquipItem(LOCATION_LARM);
 	if (item != NULL)
 		leftWeapon = g_itpMgr.GetITP(item->GetID());
-	float firstASPD;
+	double firstASPD;
 
 	if (rightWeapon != NULL && rightWeapon->IsRangeWeapon())
 	{
@@ -391,7 +391,7 @@ void CPCProperty::UpdateAttackMotionTime()
 		int shieldMT = (leftWeapon != NULL && !leftWeapon->IsWeapon()) ? g_charMTInfo.GetAttackMT(myJob, 100) : 0;
 		int myAGI = __max(1, m_pc->GetAgiValue());
 		int myDEX = __max(1, m_pc->GetDexValue());
-		firstASPD = (float)((194 - shieldMT - WeaponASPD)
+		firstASPD = ((194 - shieldMT - WeaponASPD)
 			+ sqrt((myAGI / 1.09) * sqrt((float)myAGI) / sqrt(myAGI / 220.0) + myDEX * 0.25) / 7.0 * 6.0 * __min(1.0, WeaponASPD / 50.0));
 	}
 	else if (leftWeapon != NULL && leftWeapon->IsWeapon() && !(rightWeapon != NULL && rightWeapon->IsBothHandWeapon()))
@@ -400,7 +400,7 @@ void CPCProperty::UpdateAttackMotionTime()
 		int LeftHandWeaponASPD = g_charMTInfo.GetAttackMT(myJob, leftWeapon->GetClass());
 		int myAGI = __max(1, m_pc->GetAgiValue());
 		int myDEX = __max(1, m_pc->GetDexValue());
-		firstASPD = (float)((194.0 - (LeftHandWeaponASPD * 0.25 + RightHandWeaponASPD))
+		firstASPD = ((194.0 - (LeftHandWeaponASPD * 0.25 + RightHandWeaponASPD))
 			+ sqrt((myAGI / 1.09) * sqrt((float)myAGI) / sqrt(myAGI / 220.0) + myDEX * 0.25) / 10.0 * 9.0);
 	}
 	else
@@ -409,13 +409,13 @@ void CPCProperty::UpdateAttackMotionTime()
 		int shieldMT = (leftWeapon != NULL && !leftWeapon->IsWeapon()) ? g_charMTInfo.GetAttackMT(myJob, 100) : 0;
 		int myAGI = __max(1, m_pc->GetAgiValue());
 		int myDEX = __max(1, m_pc->GetDexValue());
-		firstASPD = (float)((194 - shieldMT - WeaponASPD)
+		firstASPD = ((194 - shieldMT - WeaponASPD)
 			+ sqrt((myAGI / 1.08) * sqrt((float)myAGI) / sqrt(myAGI / 220.0) + myDEX * 0.25) / 7.0 * 6.0 * __min(1.0, WeaponASPD / 50.0));
 	}
 
 	int haste = this->GetAttackMotionTime_STD();
-	float secondASPD = (float)((AEGIS_F7(200.0) - firstASPD) * (haste / 100.0));
-	secondASPD = secondASPD + firstASPD;
+	const float baseASPD = (float)firstASPD;
+	const float secondASPD = baseASPD + (float)((200.0f - baseASPD) * (haste / 100.0));
 	m_propertys.attackMotionTime
 		= (200 - (int)ModifyAttackMotionTime(m_pc, m_pc->m_characterInfo.clevel, secondASPD)) * 10;
 }
