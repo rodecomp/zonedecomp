@@ -929,6 +929,8 @@ CActor::SKILL_RETURN CPC::NC_AXEBOOMERANG(CCharacter* in_cpTarget, const MSG_TYP
 }
 
 
+// OFFSET: 0x004C07E5
+// FUNCTION: fn_04671
 CActor::SKILL_RETURN CPC::NC_AXETORNADO(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_NC_AXETORNADO* cpSK_NC_AXETORNADO = (SK_NC_AXETORNADO*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NC_AXETORNADO);
@@ -945,11 +947,9 @@ CActor::SKILL_RETURN CPC::NC_AXETORNADO(const MSG_TYPE_SKILLDATA& in_Data)
 	int yPos = 0;
 	this->GetParameterValue(VAR_CURXPOS, xPos);
 	this->GetParameterValue(VAR_CURYPOS, yPos);
-	MSG_TYPE2_THREEDWORD data(0, 0, 0);
-	data.data1 = in_Data.SKID;
-	data.data2 = in_Data.skLevel;
 	int range = cpSK_NC_AXETORNADO->GetApplyRadiusRange(in_Data.skLevel);
 	this->Broadcast_ZC_NOTIFY_SKILL2(this->GetAccountID(), (unsigned short)in_Data.SKID, in_Data.skLevel);
+	MSG_TYPE2_THREEDWORD data(in_Data.SKID, in_Data.skLevel, 0);
 	this->SplashAttack(percent, (short)xPos, (short)yPos, 0, range, 2, this->GetAccountID(), &data, percent * 3 / 4, 1);
 	return SKILL_RETURN_SUCCESS;
 }
@@ -981,20 +981,19 @@ CActor::SKILL_RETURN CPC::NC_DISJOINT(CCharacter* in_cpTarget, const MSG_TYPE_SK
 }
 
 
+// OFFSET: 0x004C123B
+// FUNCTION: fn_04681
 CActor::SKILL_RETURN CPC::NC_SELFDESTRUCTION(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_NC_SELFDESTRUCTION* cpSK_NC_SELFDESTRUCTION = (SK_NC_SELFDESTRUCTION*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NC_SELFDESTRUCTION);
 	int sp = this->GetSP();
 	this->ReduceSPByUseSkill(sp);
 	this->ConsumeItemByUseSkill(6146, 3, true);
-	int mainframe = m_pcSkill.GetSkillLevel(SKID_NC_MAINFRAME, 0) + 8;
-	int damage = (int)((double)(mainframe * (this->GetVitValue() + sp) * ((CPC*)(this))->m_characterInfo.clevel * (in_Data.skLevel + 1)) / 100.0
-		+ (int)m_HPAmount);
-	MSG_TYPE2_THREEDWORD data(0, 0, 0);
-	data.data1 = in_Data.SKID;
-	data.data2 = in_Data.skLevel;
+	int damage = (int)((int)m_HPAmount + (m_pcSkill.GetSkillLevel(SKID_NC_MAINFRAME, 0) + 8) * (this->GetVitValue() + sp)
+		* (m_characterInfo.clevel * (in_Data.skLevel + 1)) / 100.0);
 	int range = cpSK_NC_SELFDESTRUCTION->GetApplyRadiusRange(in_Data.skLevel);
 	this->Broadcast_ZC_NOTIFY_SKILL2(this->GetAccountID(), (unsigned short)in_Data.SKID, in_Data.skLevel);
+	MSG_TYPE2_THREEDWORD data(in_Data.SKID, in_Data.skLevel, 0);
 	this->SplashAttack(damage, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 0, range, range,
 		this->GetAccountID(), &data, 0, 1);
 	this->ResetEffectState(EFFECTSTATE_MADOGEAR);
