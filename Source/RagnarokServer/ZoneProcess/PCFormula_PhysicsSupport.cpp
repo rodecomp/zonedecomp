@@ -633,9 +633,10 @@ int CPCFormula_PhysicsSupport::GetPhysicsFinalATKPower(CCharacter* target, int a
 int CPCFormula_PhysicsSupport::GetPhysicsAtkerSKValue(CCharacter* target, int a, int b, int c, unsigned short skill,
 	short level, int d)
 {
+	int sum = 0;
 	int res = 0;
 	CITP* weapon = m_pc->GetITPEquipedWeapon();
-	int sum = m_pc->m_pcSkill.GetPassiveSkillPlusAttackPower(m_pc->GetITPEquipedWeapon(), target, skill);
+	sum += m_pc->m_pcSkill.GetPassiveSkillPlusAttackPower(m_pc->GetITPEquipedWeapon(), target, skill);
 	sum += m_pc->GetEffective(EFST_IMPOSITIO, 0);
 	sum += m_pc->m_pcSkill.GetNumOfSpirits() * 3;  // 0x57de68: three other bonuses are gone
 	if (skill == SKID_RA_WUGDASH)
