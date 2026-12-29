@@ -952,17 +952,20 @@ int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 	switch (type)
 	{
 	case 0:
+	{
 		if (m_noGuardian >= 8)
 			return 0;
 		npc->UpdateParameterValue(VAR_GDID, m_guildID);
-		if (npc->m_characterInfo.job != JT_ARCHER_GUARDIAN && npc->m_characterInfo.job != JT_KNIGHT_GUARDIAN && npc->m_characterInfo.job != JT_SOLDIER_GUARDIAN)
-			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\agitmapres.cpp", 918, "[AGIT] This isn't a GUARDIAN JOB TYPE, NpcJobType(%d), noGuradian(%d)", npc->m_characterInfo.job, m_noGuardian);
+		const int job = npc->m_characterInfo.job;
+		if (job != JT_ARCHER_GUARDIAN && job != JT_KNIGHT_GUARDIAN && job != JT_SOLDIER_GUARDIAN)
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\agitmapres.cpp", 918, "[AGIT] This isn't a GUARDIAN JOB TYPE, NpcJobType(%d), noGuradian(%d)", job, m_noGuardian);
 		m_guardianArray[m_noGuardian] = npc;
 		npc->OnChangeDefense(m_defense, 1);
 		if (m_visibleG[m_noGuardian] == 0)
 			*isRegistered = 0;
 		++m_noGuardian;
 		return 1;
+	}
 	case 1:
 		if (m_npcArray[0] != 0)
 			return 0;
@@ -980,9 +983,9 @@ int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 		}
 		if (CSiegeMgr::GetObj()->IsSiege(m_siegeTimeVersion) == true)
 		{
-			CSiegeMgr* siegeMgr = CSiegeMgr::GetObj();
 			m_createCount = 1;
 			*isRegistered = 1;
+			CSiegeMgr* siegeMgr = CSiegeMgr::GetObj();
 			Schedule(siegeMgr->GetSeconds(m_siegeTimeVersion) + siegeMgr->GetNext(m_siegeTimeVersion), 4);
 			m_isPKTime = 1;
 		}
@@ -990,13 +993,12 @@ int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 		{
 			m_createCount = 0;
 			*isRegistered = 0;
-			int life;
-			if (CSiegeMgr::GetObj()->IsExist(m_siegeTimeVersion) != true)  // 0x697501
-				break;
-			Schedule(CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion), 3);
-			life = CInstantMapConfiguration::GetObj()->GetExpectMaximumLifeMinute();
-			Schedule(CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion) - life, 7);
-			break;  // base still sets the guild id on the NPC here
+			if (CSiegeMgr::GetObj()->IsExist(m_siegeTimeVersion) == true)
+			{
+				Schedule(CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion), 3);
+				const int life = CInstantMapConfiguration::GetObj()->GetExpectMaximumLifeMinute();
+				Schedule(CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion) - life, 7);
+			}
 		}
 		break;
 	case 3:
