@@ -10,7 +10,7 @@
 #include <new>
 #include <vector>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 using SKcastingTMvarStuff::CApply;
 
@@ -27,6 +27,8 @@ public:
 class CSpecializeApply : public CApply
 {
 public:
+	// OFFSET: 0x0053412B
+	// FUNCTION: fn_06511
 	virtual bool operator()(const int in_SKID) const
 	{
 		return std::find(m_Skills.begin(), m_Skills.end(), in_SKID) != m_Skills.end();
@@ -40,15 +42,21 @@ private:
 class CWL_RADIUSApply : public CApply
 {
 public:
+	// OFFSET: 0x0053414F
+	// FUNCTION: fn_06512
 	virtual bool operator()(const int in_SKID) const { return g_skillTypeInfoMgr.IsWarlockSkill(in_SKID); }
 };
 
 class CRK_DEATHBOUNDApply : public CApply
 {
 public:
+	// OFFSET: 0x0053411D
+	// FUNCTION: fn_06510
 	virtual bool operator()(const int in_SKID) const { return in_SKID == SKID_AL_TELEPORT; }
 };
 
+// OFFSET: 0x005343C7
+// FUNCTION: fn_06521
 int GetLuaTableMaxn(NLuaState& in_Lua, std::string in_TableName)
 {
 	lua_gettop(in_Lua);  // 0x5343de, answer not used
@@ -84,6 +92,8 @@ CSKCastingApplyObjMgr::CSKCastingApplyObjMgr()
 		m_bOK = true;
 }
 
+// OFFSET: 0x005340D1
+// FUNCTION: fn_06509
 CSKCastingApplyObjMgr::~CSKCastingApplyObjMgr()
 {
 }
@@ -106,6 +116,8 @@ bool CSKCastingApplyObjMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00534378
+// FUNCTION: fn_06519
 void CSKCastingApplyObjMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
