@@ -176,7 +176,6 @@ struct PACKET_POSITION
 };
 #pragma pack(pop)
 
-
 // OFFSET: 0x00693911
 // FUNCTION: fn_16536
 CZGuildInfo::CZGuildInfo()
@@ -321,12 +320,12 @@ void CZGuildInfo::DisOrganizeGuild(char* packet)
 // FUNCTION: fn_16548
 void CZGuildInfo::GetGuildPosition(char* packet, unsigned short size)
 {
-	GUILD_POSITION_ENTRY* entries = (GUILD_POSITION_ENTRY*)(packet + 12);
+	const GUILD_POSITION_ENTRY* const entries = (GUILD_POSITION_ENTRY*)(packet + 12);
+	GUILD_POSITION_ENTRY* entry = (GUILD_POSITION_ENTRY*)(packet + 12);
 	const int count = (size - 12) / sizeof(GUILD_POSITION_ENTRY);
 	if (count <= 0)
 		return;
 	std::vector<int> changed;
-	GUILD_POSITION_ENTRY* entry = entries;
 	for (int i = 1; i <= count; ++i)
 	{
 		const int join = entry->rights & 1;
@@ -514,7 +513,6 @@ void CZGuildInfo::OnGetMemberFrag(char* packet)
 		AddGuildMInfo(info);
 	}
 }
-
 
 // FOLDED: fn_01372
 void CZGuildInfo::OnZenyUpdateAll(char*)
