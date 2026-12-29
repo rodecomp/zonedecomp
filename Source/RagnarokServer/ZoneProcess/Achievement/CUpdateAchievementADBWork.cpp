@@ -10,8 +10,6 @@
 #include <string>
 #include <time.h>
 
-static const char* const g_File = "AsyncDBWork\\CUpdateAchievementADBWork.cpp";
-
 // OFFSET: 0x006CD9CC
 // FUNCTION: fn_18023
 CUpdateAchievementADBWork::~CUpdateAchievementADBWork()
@@ -41,8 +39,8 @@ void CUpdateAchievementADBWork::Init(const unsigned long in_AID, const unsigned 
 	m_Key = in_AID;
 	m_AID = in_AID;
 	m_GID = in_GID;
-	m_Data = in_Data;
 	m_Result = 1;
+	memcpy_s(&m_Data, sizeof(m_Data), &in_Data, sizeof(in_Data));
 }
 
 // OFFSET: 0x006CDACF
@@ -57,7 +55,7 @@ bool CUpdateAchievementADBWork::Operate()
 		when.GetNowTime();  // not completed yet: the time of the save
 	TIMESTAMP_STRUCT completeTime = when;
 	std::string query = "{call usp_update_achievement(?,?,";
-	SQLUSMALLINT column = 1;
+	int column = 1;
 	Handler.BindParameter(column++, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &m_GID, 0, &cbInt);
 	Handler.BindParameter(column++, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &m_Data.ID, 0, &cbInt);
 	for (int i = 0; i < CPCAchievement::MAX_COUNT; ++i)
@@ -74,10 +72,12 @@ bool CUpdateAchievementADBWork::Operate()
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		m_Result = 1;
-		Handler.OutputErrorString(g_File, 0x4c, NULL);
-		return false;
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cupdateachievementadbwork.cpp", 0x4c, NULL);
 	}
-	m_Result = 0;
+	else
+	{
+		m_Result = 0;
+	}
 	return false;
 }
 
@@ -87,5 +87,5 @@ void CUpdateAchievementADBWork::Answer()
 {
 	CPC* const pc = CCharacterMgr::GetObj()->FindPCByGID(m_GID);
 	if (pc != NULL && m_Result != 0)
-		pc->AddErrorCnt(g_File, 0x5e, 4, timeGetTime());
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cupdateachievementadbwork.cpp", 0x5e, 4, timeGetTime());
 }
