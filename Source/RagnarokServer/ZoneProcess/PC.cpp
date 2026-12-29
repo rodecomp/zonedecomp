@@ -8719,7 +8719,7 @@ public:
 		msg.msgtype = 1;
 		msg.actionType = ACTION_SPLASH;
 		msg.targetAID = in_cpActor->GetAccountID();
-		msg.par1 = CActorFormula_CommonSupport::ApplySkillDamagePercent(m_cpPlayer, in_cpActor, 0x7b, m_Damage);
+		msg.par1 = (__int64)((double)(m_Damage * CActorFormula_CommonSupport(m_cpPlayer).GetFinalDamageATKPercent_AfterApplyTargetMDEF(in_cpActor, 0x7b)) / 100.0);
 		static_cast<CActor*>(m_cpPlayer)->SkillAttack(&msg, 100, 100, 0);
 	}
 	HT_TRAPSPLASHoperation(CPC* in_cpPlayer, int in_SKID, int in_SKLevel, __int64 in_Damage, int in_xPos, int in_yPos)
