@@ -240,12 +240,12 @@ public:
 	bool HasRandomOption() const { return 0 != m_randomOption[0].index; }
 	// OFFSET: 0x0048B175
 	// FUNCTION: fn_03963
-	unsigned short GetRandomOptionCount() const  // 0x48b175, name ours: up to the last option in use
+	unsigned short GetRandomOptionCount() const
 	{
 		unsigned short count = 0;
 		for (int i = 0; i < MAX_ITEM_RANDOM_OPTION; ++i)
 			if (m_randomOption[i].index != 0)
-				count = (unsigned short)(i + 1);
+				++count;
 		return count;
 	}
 	void SaveItem(CItemDBFmtBuffer& out_Buffer, const bool in_bType);  // 0x7238bf
