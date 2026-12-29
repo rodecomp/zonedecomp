@@ -239,19 +239,19 @@ void CPC::SplashImplicitAttack(int in_Percent, short in_x, short in_y, int in_Ra
 }
 
 // The push splash: the damage to every target on the cells of an area and a push away from its center
+// OFFSET: 0x005261FF
+// FUNCTION: fn_06270
 void CPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, int in_SKID, int in_SKLevel, int in_Range, int in_HitCount)
 {
 	if (m_mapRes == NULL)
 		return;
 	PosInfo pushed = { 0 };
-	PosInfo pos;
-	const int yPos = m_pathInfo.m_moveInfo.yPos;
-	const int xPos = m_pathInfo.m_moveInfo.xPos;
-	PosInfo src;
-	src.x = xPos;
-	src.y = yPos;
 	NEIGHBORHOOD_SECTION sections = { 0 };
-	m_mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, in_Range, &sections);
+	PosInfo pos;
+	PosInfo src;
+	src.x = m_pathInfo.m_moveInfo.xPos;
+	src.y = m_pathInfo.m_moveInfo.yPos;
+	m_mapRes->m_sectionMgr.GetNeighborhoodSections(src.x, src.y, in_Range, &sections);
 	PosInfo cells[9];
 	memset(cells, 0, sizeof(cells));
 	GetSplashCells2(src, in_Dest, in_Range, cells);
@@ -296,8 +296,8 @@ void CPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, int
 		}
 		else
 		{
-			msg.m_Cell1 = xPos;
-			msg.m_Cell2 = yPos;
+			msg.m_Cell1 = src.x;
+			msg.m_Cell2 = src.y;
 		}
 		if (SkillAttack(&msg, in_Damage, 100, false) != 0 && in_IsPush == 1 && IsItPossible(0x1d) == 0)
 			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, pushed.x, pushed.y, 1, MSGpar::CVar());
@@ -397,23 +397,17 @@ void CPC::CollideSplashAttack(int in_Damage, CCharacter* in_cpSrc, CCharacter* i
 }
 
 // The skill's damage to every target in the splash area; a push skill also moves the targets away from the source.
+// OFFSET: 0x00525DDD
+// FUNCTION: fn_06269
 int CPC::SplashAttack2(int in_Damage, PosInfo in_To, int in_bPush, int in_Dist, int in_Range,
 	MSG_TYPE1_TWODWORD* in_cpSkillInfo, int in_HitCount, int in_Rate, PosInfo* in_cpFrom)
 {
 	if (!m_mapRes)
 		return 0;
 	PosInfo from;
-	if (in_cpFrom)
-	{
-		from.x = in_cpFrom->x;
-		from.y = in_cpFrom->y;
-	}
-	else
-	{
-		from.x = m_pathInfo.m_moveInfo.xPos;
-		from.y = m_pathInfo.m_moveInfo.yPos;
-	}
 	from.isCheckPos = 0;
+	from.x = in_cpFrom ? in_cpFrom->x : m_pathInfo.m_moveInfo.xPos;
+	from.y = in_cpFrom ? in_cpFrom->y : m_pathInfo.m_moveInfo.yPos;
 	int skid = in_cpSkillInfo->data1;
 	int level = in_cpSkillInfo->data2;
 	std::vector<CCharacter*> pushList;
@@ -445,12 +439,18 @@ int CPC::SplashAttack2(int in_Damage, PosInfo in_To, int in_bPush, int in_Dist, 
 			++hitCount;
 			if (in_bPush == 1 && !IsItPossible(0x1d) && CheckLG_OVERBRAND_BRANDISH(skid, ch))
 				pushList.push_back(ch);
-			if (skid == SKID_RK_WINDCUTTER)
+			switch (skid)
+			{
+			case SKID_RK_WINDCUTTER:
 				SK_RK_WINDCUTTER::ApplyFEAR(this, ch, level);
-			else if (skid == SKID_NC_FLAMELAUNCHER)
+				break;
+			case SKID_NC_FLAMELAUNCHER:
 				SK_NC_FLAMELAUNCHER::OperationATKSuccess(this, level, ch);
-			else
+				break;
+			default:
 				GetCharSkill()->PostApplySkill(this, ch, &msg, 0);
+				break;
+			}
 		}
 	}
 	if (!pushList.empty())
@@ -465,16 +465,10 @@ int CPC::SplashAttack2(int in_Damage, PosInfo in_To, int in_bPush, int in_Dist, 
 		for (std::vector<CCharacter*>::iterator it = pushList.begin(); it != pushList.end(); ++it)
 		{
 			CCharacter* ch = *it;
-			PosInfo pos;
-			pos.x = 0;  // the base clears pos before the getters
-			pos.y = 0;
-			pos.isCheckPos = 0;
+			PosInfo pos = { 0 };
+			PosInfo result = { 0 };
 			ch->GetParameterValue(VAR_CURXPOS, pos.x);
 			ch->GetParameterValue(VAR_CURYPOS, pos.y);
-			PosInfo result;
-			result.x = 0;
-			result.y = 0;
-			result.isCheckPos = 0;
 			GetPushedPosition(from, pos, dist, result);
 			CCharacterMgr::GetObj()->SendMsg(this, ch, CM_KNOCKBACK, result.x, result.y, 1, MSGpar::CVar());
 			if (skid == SKID_LG_OVERBRAND_BRANDISH)
@@ -484,8 +478,8 @@ int CPC::SplashAttack2(int in_Damage, PosInfo in_To, int in_bPush, int in_Dist, 
 				{
 					COMMAND_QUEUE cmd;
 					cmd.commandID = USE_AUTOSPELL_IN;
-					cmd.executionTime = GetAttackMotionTime() + timeGetTime();
 					cmd.sender = GetAccountID();
+					cmd.executionTime = GetAttackMotionTime() + timeGetTime();
 					cmd.par1 = 0x9d8;
 					cmd.par2 = ch->GetAccountID();
 					cmd.par3 = level;
