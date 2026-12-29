@@ -28,13 +28,14 @@ void CIMWTWork_LoadMap::Run()
 {
 	if (!m_cpInstantMapRes->Load(m_MapName.c_str(), m_MapID, m_MapType))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\IMWTWork_LoadMap.cpp", 37,
+		NCriticalErrorLog::GetObj()->WriteFmt(
+			"d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\imwtwork_loadmap.cpp", 37,
 			"instnat map = mapfile loading error %s", m_MapName.c_str());
 		m_Result = RESULT_ERROR;
-		return;
 	}
-
-	m_cpInstantMapRes->m_sectionMgr.Init(m_cpInstantMapRes->m_mapName, m_cpInstantMapRes->m_width,
-		m_cpInstantMapRes->m_height, 40, m_cpInstantMapRes);
-	m_Result = RESULT_SUCCESS;
+	else
+	{
+		m_cpInstantMapRes->SectionMgrInit();
+		m_Result = RESULT_SUCCESS;
+	}
 }
