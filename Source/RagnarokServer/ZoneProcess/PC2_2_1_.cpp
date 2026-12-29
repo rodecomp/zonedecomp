@@ -829,20 +829,20 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 	case SKID_CR_GRANDCROSS:
 		if (m_characterInfo.magicImmune != 0)
 		{
-			failReason = USESKILL_FAIL;
 			result = 0;
+			failReason = USESKILL_FAIL;
 		}
 		break;
 	case SKID_CR_PROVIDENCE:
 		if (target == NULL || target->GetType() != PC_TYPE)
 		{
-			failReason = USESKILL_FAIL;
 			result = 0;
+			failReason = USESKILL_FAIL;
 		}
 		else if (CPC::GetCategorySecondJob(((CPC*)target)->m_characterInfo.job) == 14)
 		{
-			failReason = USESKILL_FAIL;
 			result = 0;
+			failReason = USESKILL_FAIL;
 		}
 		break;
 	case SKID_CR_SPEARQUICKEN:
@@ -850,8 +850,8 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 			result = 0;
 		else if (!IsRightWeaponItemClass(4, 5, 0x18))
 		{
-			failReason = USESKILL_FAIL_THIS_WEAPON;
 			result = 0;
+			failReason = USESKILL_FAIL_THIS_WEAPON;
 		}
 		break;
 	case SKID_CR_DEVOTION:
@@ -877,22 +877,22 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 			}
 			if ((int)m_devotionList.size() >= level)
 			{
-				failReason = USESKILL_FAIL;
 				result = 0;
+				failReason = USESKILL_FAIL;
 			}
 		}
 		break;
 	case SKID_MO_CALLSPIRITS:
 		if (GetCategoryThirdJob(m_characterInfo.job) == JT_SOUL_REAPER)
 		{
-			failReason = USESKILL_FAIL;
 			result = 0;
+			failReason = USESKILL_FAIL;
 			break;
 		}
 		if (m_pcSkill.GetNumOfSpirits() >= GetEnableMaxNumSpirits(level))
 		{
-			failReason = USESKILL_FAIL;
 			result = 0;
+			failReason = USESKILL_FAIL;
 		}
 		break;
 	case SKID_MO_COMBOFINISH:
@@ -940,7 +940,7 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 			const short spirits = m_pcSkill.GetNumOfSpirits();
 			if (GetEffective(EFST_EXPLOSIONSPIRITS, 0) == 0)
 				result = 0;
-			else if (spirits < 5)
+			else if (5 > spirits)
 			{
 				if (spirits < 1)
 					result = 0;
@@ -961,8 +961,8 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 				result = 0;
 			else if (weapon->GetClass() != WEAPONTYPE_TWOHANDSWORD)
 			{
-				failReason = USESKILL_FAIL_THIS_WEAPON;
 				result = 0;
+				failReason = USESKILL_FAIL_THIS_WEAPON;
 			}
 		}
 		break;
@@ -974,8 +974,8 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 			else if (weapon->GetClass() != WEAPONTYPE_SPEAR && weapon->GetClass() != WEAPONTYPE_TWOHANDSPEAR && weapon->GetClass() != WEAPONTYPE_SWORD
 				&& weapon->GetClass() != WEAPONTYPE_TWOHANDSWORD)
 			{
-				failReason = USESKILL_FAIL_THIS_WEAPON;
 				result = 0;
+				failReason = USESKILL_FAIL_THIS_WEAPON;
 			}
 		}
 		break;
@@ -986,16 +986,16 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 				result = 0;
 			else if (weapon->GetClass() != WEAPONTYPE_SPEAR && weapon->GetClass() != WEAPONTYPE_TWOHANDSPEAR)
 			{
-				failReason = USESKILL_FAIL_THIS_WEAPON;
 				result = 0;
+				failReason = USESKILL_FAIL_THIS_WEAPON;
 			}
 		}
 		break;
 	case SKID_LK_HEADCRUSH:
 		if (target == NULL)
 		{
-			failReason = USESKILL_FAIL;
 			result = 0;
+			failReason = USESKILL_FAIL;
 		}
 		else
 		{
@@ -1012,17 +1012,17 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 	case SKID_GS_GLITTERING:
 		if (GetCategoryThirdJob(m_characterInfo.job) == JT_SOUL_REAPER)
 		{
-			failReason = USESKILL_FAIL;
 			result = 0;
+			failReason = USESKILL_FAIL;
 		}
 		break;
 	case 445: case 447: case 448: case 449: case 450: case 451: case 452: case 453: case 454: case 455: case 456: case 457:
 	case 458: case 460: case 461: case 494: case 574: case 575:
-		if (target->GetEffective(EFST_SOULSHADOW, 0) != 0 || target->GetEffective(EFST_SOULFAIRY, 0) != 0
-			|| target->GetEffective(EFST_SOULFALCON, 0) != 0 || target->GetEffective(EFST_SOULGOLEM, 0) != 0)
+		if (target->GetEffective(EFST_SOULGOLEM, 0) != 0 || target->GetEffective(EFST_SOULSHADOW, 0) != 0
+			|| target->GetEffective(EFST_SOULFALCON, 0) != 0 || target->GetEffective(EFST_SOULFAIRY, 0) != 0)
 		{
-			failReason = USESKILL_FAIL_CONDITION;
 			result = 0;
+			failReason = USESKILL_FAIL_CONDITION;
 		}
 		break;
 	case SKID_HP_BASILICA:
@@ -1104,16 +1104,16 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 			IVItEquipItem* shield = m_pcitemInventoryMgr.GetEquipedItem(LOCATION_LARM);
 			if (shield == NULL)
 			{
-				failReason = USESKILL_FAIL;
 				result = 0;
+				failReason = USESKILL_FAIL;
 			}
 			else
 			{
 				CITP* itp = g_itpMgr.GetITP(shield->GetID());
 				if (itp == NULL || itp->GetType() != TYPE_ARMOR)
 				{
-					failReason = USESKILL_FAIL_THIS_WEAPON;
 					result = 0;
+					failReason = USESKILL_FAIL_THIS_WEAPON;
 				}
 			}
 		}
@@ -1130,8 +1130,8 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 	case SKID_KN_CHARGEATK:
 		if (target == NULL)
 		{
-			failReason = USESKILL_FAIL;
 			result = 0;
+			failReason = USESKILL_FAIL;
 		}
 		else
 		{
