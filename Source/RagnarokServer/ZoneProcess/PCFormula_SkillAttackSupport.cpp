@@ -216,6 +216,8 @@ int CPCFormula_SkillAttackSupport::GetFormulaSkillAttackDamage(CCharacter* targe
 	return damage;
 }
 
+// OFFSET: 0x0057FDA7
+// FUNCTION: fn_08042
 int CPCFormula_SkillAttackSupport::GetGivenSkillAttackDamage(CCharacter* target, int percent, int hitPercent, int& property,
 	int type, int isRangeAttack, SKILLATTACK_MSG* msg)
 {
@@ -230,7 +232,7 @@ int CPCFormula_SkillAttackSupport::GetGivenSkillAttackDamage(CCharacter* target,
 		Check_SPIDERWEB(target, damage, web, property);
 		damage += web;
 	}
-	if (msg->SKID == SKID_HW_MAGICCRASHER || msg->SKID == SKID_LK_SPIRALPIERCE)
+	if (SKID_HW_MAGICCRASHER == msg->SKID || SKID_LK_SPIRALPIERCE == msg->SKID)
 	{
 		damage += m_pc->GetRefiningAttPower(2);
 		property = m_pc->GetWeaponProperty(2, 0);
