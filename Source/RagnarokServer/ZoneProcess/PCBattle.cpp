@@ -2612,8 +2612,8 @@ int CPCBattle::SK_BS_Greed(MSG_TYPE4_FIVEDWORD* in_msg)
 // FUNCTION: fn_05181
 void CPCBattle::SK_PR_Redemtio(int in_SP)
 {
-	__int64 minExp = g_expParameter.GetNextExp(m_pc->m_characterInfo.clevel, m_pc->m_characterInfo.job) / 100;
-	if (m_pc->m_characterInfo.exp < minExp)
+	__int64 nextExp = g_expParameter.GetNextExp(m_pc->m_characterInfo.clevel, m_pc->m_characterInfo.job);
+	if (m_pc->m_characterInfo.exp < nextExp / 100)
 		return;
 
 	m_pc->UpdateParameterValue(VAR_SP, in_SP);  // 0x4e3f1c: the cost is added, not taken (the original has it so)
@@ -3014,20 +3014,19 @@ int CPCBattle::SK_GS_Desperado(MSG_TYPE4_FIVEDWORD* in_msg)
 		return 0;
 
 	const int msgRange = (int)in_msg->data1;
+	const int msgSP = (int)in_msg->data4;
 	const int msgLevel = (int)in_msg->data5;
-	m_pc->UpdateParameterValue(VAR_SP, -(int) in_msg->data4);
+	m_pc->UpdateParameterValue(VAR_SP, -msgSP);
 	m_pc->ConsumeEquipedArrow((unsigned short)in_msg->data3);
 	unsigned int groupID = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-	for (int i = 0; i < in_msg->data3; )
+	for (int i = 0; i < in_msg->data3; ++i)
 	{
-		++i;
-		int range = msgRange;
 		CSkill* skill =
 		CCharacterMgr::GetObj()->CreateSkill2(groupID,
-			GetServerRandom(0, 20000) % range - range / 2 + m_pc->m_pathInfo.m_moveInfo.xPos,
-			GetServerRandom(0, 20000) % range - range / 2 + m_pc->m_pathInfo.m_moveInfo.yPos,
+			GetServerRandom(0, 20000) % msgRange - msgRange / 2 + m_pc->m_pathInfo.m_moveInfo.xPos,
+			GetServerRandom(0, 20000) % msgRange - msgRange / 2 + m_pc->m_pathInfo.m_moveInfo.yPos,
 			mapRes, 134, m_pc->m_characterInfo.accountID, timeGetTime() + 10000, (short)msgLevel,
-			SKID_GS_DESPERADO, i, 0, 0, -1);
+			SKID_GS_DESPERADO, i + 1, 0, 0, -1);
 		if (skill != NULL)
 		{
 			const int bonus = m_pc->GetEffective(EFST_FALLEN_ANGEL, 0);
@@ -3092,9 +3091,8 @@ int CPCBattle::SK_NJ_Syuriken(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* in_a
 
 	arrowATK += g_skillTypeInfoMgr.SendMsg(NULL, SKID_NJ_TOBIDOUGU, SM_GETINFO_SKILL,
 		m_pc->m_pcSkill.GetSkillLevel(SKID_NJ_TOBIDOUGU, 0), 0, 0, MSGpar::CVar());
-	// 0x4e79c1: the attack first, the sum with the skill's damage in 64 bits
-	__int64 damage = m_pc->GetNormalAttackPower(in_target, 1, SKID_NJ_SYURIKEN, 0, 0, 1) + arrowATK;
-	damage -= m_pc->GetModifiedTargetTotalDEF(in_target);
+	const __int64 atk = m_pc->GetNormalAttackPower(in_target, 1, SKID_NJ_SYURIKEN, 0, 0, 1) + arrowATK;
+	const __int64 damage = atk - m_pc->GetModifiedTargetTotalDEF(in_target);
 	in_attack->par1 = damage + in_msg->data1;
 	in_attack->msgtype = 1;
 	return m_pc->SkillAttack(in_attack, 100, 100, false);
@@ -3117,12 +3115,11 @@ int CPCBattle::SK_NJ_Kunai(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* in_atta
 		}
 	}
 
-	__int64 damage = (m_pc->GetNormalAttackPower(in_target, 1, SKID_NJ_KUNAI, in_attack->skLevel, 0, 1) + arrowATK)
-		* in_msg->data1 / 100;
+	__int64 damage = (m_pc->GetNormalAttackPower(in_target, 2, 1, SKID_NJ_KUNAI, in_attack->skLevel, 0, true) + arrowATK) * in_msg->data1 / 100;
 	damage -= m_pc->GetModifiedTargetTotalDEF(in_target);
+	in_attack->par1 = damage;
 	in_attack->msgtype = 1;
 	in_attack->Property = (char)property;
-	in_attack->par1 = damage;
 	return m_pc->SkillAttack_Manual(in_attack, 100, 100);
 }
 
@@ -4891,14 +4888,14 @@ int CPCBattle::GetSKCastingTM(CSkillTypeInfo* in_cpSkillTypeInfo, short in_level
 	short level = in_level;
 	if (in_cpSkillTypeInfo->GetFlag() & 8)  // the cast time grows with the distance
 	{
-		const CHostPathInfo& pathInfo = m_pc->m_pathInfo;
+		const MOVEINFO& moveInfo = m_pc->m_pathInfo.m_moveInfo;
 		if (in_cpSkillTypeInfo->GetType() != SKILLTYPE_TOGROUND)
 		{
 			in_cpTarget->GetParameterValue(VAR_CURXPOS, in_xPos);  // VAR_CURXPOS
 			in_cpTarget->GetParameterValue(VAR_CURYPOS, in_yPos);  // VAR_CURYPOS
 		}
-		float square = (float)((pathInfo.GetXPos() - in_xPos) * (pathInfo.GetXPos() - in_xPos)
-			+ (pathInfo.GetYPos() - in_yPos) * (pathInfo.GetYPos() - in_yPos));
+		float square = (float)((moveInfo.xPos - in_xPos) * (moveInfo.xPos - in_xPos)
+			+ (moveInfo.yPos - in_yPos) * (moveInfo.yPos - in_yPos));
 		int distance = (int)sqrt(square);
 		if (distance <= 3)
 			level = 1;
@@ -4921,6 +4918,8 @@ int CPCBattle::GetSKCastingTM(CSkillTypeInfo* in_cpSkillTypeInfo, short in_level
 
 	switch (SKID)
 	{
+	case SKID_MO_FINGEROFFENSIVE:
+		break;
 	case SKID_MO_EXTREMITYFIST:
 	{
 		int combo = m_pc->GetEffective(EFST_COMBOATTACK, 0);
@@ -6161,12 +6160,12 @@ void CPCBattle::SetSkillActivate(unsigned long in_ItemID, unsigned long in_SKID,
 	std::map<unsigned long, std::list<SKILL_ACTIVE> >::iterator iter = m_skillActiveInfo.skillActiveList.find(in_SKID);
 	if (iter == m_skillActiveInfo.skillActiveList.end())
 	{
-	SKILL_ACTIVE info;
-	info.itemID = in_ItemID;
-	info.SKID = in_SKID;
-	info.percent = in_Percent;
-	info.time = in_Time;
-	info.count = 1;
+		SKILL_ACTIVE info;
+		info.itemID = in_ItemID;
+		info.SKID = in_SKID;
+		info.percent = in_Percent;
+		info.time = in_Time;
+		info.count = 1;
 		std::list<SKILL_ACTIVE> infoList;
 		infoList.push_back(info);
 		m_skillActiveInfo.skillActiveList[in_SKID] = infoList;
@@ -6176,9 +6175,10 @@ void CPCBattle::SetSkillActivate(unsigned long in_ItemID, unsigned long in_SKID,
 		std::list<SKILL_ACTIVE>& infoList = iter->second;
 		for (std::list<SKILL_ACTIVE>::iterator active = infoList.begin(); active != infoList.end(); ++active)
 		{
-			if (active->itemID == in_ItemID && active->SKID == in_SKID && active->percent == in_Percent && active->time == in_Time)
+			SKILL_ACTIVE& skill = *active;
+			if (skill.itemID == in_ItemID && skill.SKID == in_SKID && skill.percent == in_Percent && skill.time == in_Time)
 			{
-				++active->count;
+				++skill.count;
 				return;
 			}
 		}
@@ -6471,6 +6471,7 @@ int CPCBattle::GetSoulLinkSKCastingTM(unsigned short in_SKID, short in_Level, in
 	const int soulLink = m_pc->GetEffective(EFST_SOULLINK, 0);
 	if (soulLink == 0)
 		return 0;
+
 	switch (soulLink)
 	{
 	case 9:
@@ -6485,38 +6486,34 @@ int CPCBattle::GetSoulLinkSKCastingTM(unsigned short in_SKID, short in_Level, in
 				return in_CastTime / 2;
 			break;
 		}
+	case 19:
+		if (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == JT_BARD)
+		{
+			switch (in_SKID)
+			{
+			case SKID_DC_HUMMING:
+			case SKID_DC_DONTFORGETME:
+			case SKID_DC_FORTUNEKISS:
+			case SKID_DC_SERVICEFORYOU:
+				return in_CastTime / 2;
+			}
+		}
+		else
+		{
+			switch (in_SKID)
+			{
+			case SKID_BA_WHISTLE:
+			case SKID_BA_ASSASSINCROSS:
+			case SKID_BA_POEMBRAGI:
+			case SKID_BA_APPLEIDUN:
+				return in_CastTime / 2;
+			}
+		}
 		break;
 	case 12:
 		if (in_SKID == SKID_AS_SONICBLOW)
 			return in_CastTime;
-		return 0;
-	case 19:
 		break;
-	default:
-		return 0;
-	}
-
-	if (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == JT_BARD)
-	{
-		switch (in_SKID)
-		{
-		case SKID_DC_HUMMING:
-		case SKID_DC_DONTFORGETME:
-		case SKID_DC_FORTUNEKISS:
-		case SKID_DC_SERVICEFORYOU:
-			return in_CastTime / 2;
-		}
-	}
-	else
-	{
-		switch (in_SKID)
-		{
-		case SKID_BA_WHISTLE:
-		case SKID_BA_ASSASSINCROSS:
-		case SKID_BA_POEMBRAGI:
-		case SKID_BA_APPLEIDUN:
-			return in_CastTime / 2;
-		}
 	}
 	return 0;
 }
