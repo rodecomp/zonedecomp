@@ -468,6 +468,8 @@ CARItemPtr CPCItemInventoryMgr::Remove(unsigned long where, short index, short c
 	return CARItemPtr(NULL);
 }
 
+// OFFSET: 0x004F55D8
+// FUNCTION: fn_05566
 unsigned long CPCItemInventoryMgr::GetEquipLocationbyIndex(int index)
 {
 	IVItItem* item = m_equipedItem.SearchItemByIndex((short)index);
@@ -475,6 +477,8 @@ unsigned long CPCItemInventoryMgr::GetEquipLocationbyIndex(int index)
 }
 
 // 0x4f55b8
+// OFFSET: 0x004F55B8
+// FUNCTION: fn_05565
 ITEMID CPCItemInventoryMgr::GetEquipITIDbyIndex(int index)
 {
 	IVItItem* item = m_equipedItem.SearchItemByIndex((short)index);
@@ -1440,6 +1444,8 @@ inline int P2_MercenaryWorkStep(CPC* in_cpPC)
 	return (int)in_cpPC->m_pcBattle.m_Mercenary.GetWorkStep();
 }
 
+// OFFSET: 0x004FE63E
+// FUNCTION: fn_05656
 bool OnUseItem_STONE_OF_CURSA(CPC* const in_cpOwner, int in_ItemID)
 {
 	if (in_ItemID == 0x3158)
@@ -4414,6 +4420,8 @@ int CPCItemInventoryMgr::OnNotifyMakingElementalList()
 
 namespace {
 
+// OFFSET: 0x00502DA7
+// FUNCTION: fn_05691
 bool SearchBodyItems(CPCBodyItemIV& in_BdoyItem, const CCookingSystem::_StuffList& in_ItemsList)
 {
 	CCookingSystem::_StuffList::const_iterator it = in_ItemsList.begin();
@@ -4971,11 +4979,15 @@ void CPCItemInventoryMgr::DownGradeRefiningLevel(unsigned long loc, int Down)
 	}
 }
 
+// OFFSET: 0x004F4332
+// FUNCTION: fn_05543
 void CPCItemInventoryMgr::DeadPenaltyInEquip(int percent)
 {
 	m_equipedItem.DeadPenalty(percent);  // LTCG reads the only caller's g_deadEquipItemPenalty here
 }
 
+// OFFSET: 0x004F5D6B
+// FUNCTION: fn_05591
 void CPCItemInventoryMgr::InsertEmpeliumItem(ITEMID ITID)
 {
 	m_tempItemInventory.push_back(ITID);
@@ -6074,6 +6086,8 @@ namespace
 		const int m_Type;
 		const int m_WaitID;
 	public:
+		// OFFSET: 0x004F18E5
+		// FUNCTION: fn_05506
 		CTask_SendItemList(const int in_Type, const int in_WaitID, const std::vector<unsigned char>& in_NormalList,
 			const std::vector<unsigned char>& in_EquipList)
 			: CTask(136, timeGetTime()), m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0),
@@ -6290,6 +6304,8 @@ bool CPCItemInventoryMgr::Check_PetNameModified(int dbkey, EQUIPSLOTINFO* slotIn
 	return false;
 }
 
+// OFFSET: 0x0050392C
+// FUNCTION: fn_05707
 void CPCItemInventoryMgr::SetItemPartyInMap(int npcAID, int ITID, int count)
 {
 	UpdateBodyItemCount(ITID, count, 9, false);
@@ -6755,6 +6771,8 @@ short CPCItemInventoryMgr::GetEquipeditemLocation(short in_Index)
 	return loc;
 }
 
+// OFFSET: 0x004F627A
+// FUNCTION: fn_05603
 bool CPCItemInventoryMgr::IsPossibleTradeItem(ITEMID in_ITID)
 {
 	return g_BuyingStoreItemList.IsPossibleTradeItem(in_ITID);
@@ -7397,6 +7415,8 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 
 namespace {
 // result 0: merged (the index and count of the merged item), 1: not possible, 2: more than 30000
+// OFFSET: 0x00503846
+// FUNCTION: fn_05703
 void SendZC_ACK_MERGE_ITEM(CPC& in_pc, int in_Result, unsigned short in_itemIndex, unsigned short in_itemCount)
 {
 #pragma pack(push, 1)
