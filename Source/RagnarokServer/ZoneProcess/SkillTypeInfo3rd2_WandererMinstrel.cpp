@@ -1009,7 +1009,7 @@ void SK_WM_REVERBERATION::OperationWM_REVERBERATION(CPC* pc, unsigned int skillA
 	static CSkillTypeInfo* cpSK_WM_REVERBERATION = g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WM_REVERBERATION);
 
 	CSkill* skill = (CSkill*)CCharacterMgr::GetObj()->FindCharacter(skillAID, 3);
-	if (skill == NULL || skill->m_mapRes == NULL)
+	if (skill == NULL || skill->GetMapRes() == NULL)
 		return;
 	const int x = skill->GetxPos();
 	const int y = skill->GetyPos();

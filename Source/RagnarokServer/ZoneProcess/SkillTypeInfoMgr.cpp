@@ -56,12 +56,14 @@ void CSkillTypeInfoMgr::Init()
 	{
 		MessageBoxA(NULL, FuncResultText(skillTree), "CSkillTypeInfoMgr::Init", MB_OK);
 		ExitProcess(0);
+		return;
 	}
 	const FUNC_RESULT thirdJobTree = LoadSkillTree(g_pathData.SetFileName("SkillTree_ThirdJob.txt"));
 	if (std::get<0>(thirdJobTree) != true)
 	{
 		MessageBoxA(NULL, FuncResultText(thirdJobTree), "CSkillTypeInfoMgr::Init", MB_OK);
 		ExitProcess(0);
+		return;
 	}
 	if (!LoadGDSkillTree())
 		ExitProcess(0);
@@ -78,6 +80,7 @@ void CSkillTypeInfoMgr::Init()
 	{
 		MessageBoxA(NULL, "SC_AUTOSHADOWSPELL error!! Check fileName", "SC_AUTOSHADOWSPELL", MB_OK);
 		ExitProcess(0);
+		return;
 	}
 	autoShadowSpell->LoadAllowSkillListFile();
 }

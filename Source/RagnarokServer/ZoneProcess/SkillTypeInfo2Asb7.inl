@@ -91,23 +91,14 @@ STRUCT_SK* CSkillTypeInfo2::GetInfo(unsigned long tokenType) const
 		return iter->second;
 	if (0x2711 == tokenType || 0x2712 == tokenType || 0x2716 == tokenType)
 		return NULL;
-	switch (tokenType)
-	{
-	case 0x2719:
-	case 0x271a:
-	case 0x272c:
-	case 0x272d:
-	case 0x272e:
-	case 0x272f:
+	if (0x2718 < tokenType && (tokenType <= 0x271a || (0x272c <= tokenType && tokenType <= 0x272f)))
 	{
 		static STRUCT_SK_INTVALUE defaultINTVALUE("unknown");
 		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0xbb, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return &defaultINTVALUE;
 	}
-	default:
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0xd0, "[SkillTypeInfo]  %s", GetSkillName().c_str());
-		return NULL;
-	}
+	NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0xd0, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+	return NULL;
 }
 
 // OFFSET: 0x0071BC93

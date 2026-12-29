@@ -663,7 +663,8 @@ namespace
 					NMemoryHelper Helper(Buffer, BufferSize);
 					P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
 					const int MaxSize = 50 * ITEMLIST_NORMAL_SIZE;
-					const int Left = m_NormalList.size() - m_Pos;
+					const int Total = m_NormalList.size();
+					const int Left = Total - m_Pos;
 					const int Size = Left > MaxSize ? MaxSize : Left;
 					Packet->PacketType = 0xb09;
 					Packet->type = ITEMLIST_BODY;
@@ -690,7 +691,8 @@ namespace
 					NMemoryHelper Helper(Buffer, BufferSize);
 					P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
 					const int MaxSize = 50 * ITEMLIST_EQUIP_SIZE;
-					const int Left = m_EquipList.size() - m_Pos;
+					const int Total = m_EquipList.size();
+					const int Left = Total - m_Pos;
 					const int Size = Left > MaxSize ? MaxSize : Left;
 					Packet->PacketType = 0xb0a;
 					Packet->type = ITEMLIST_BODY;
