@@ -1900,6 +1900,39 @@ void CPC::Send(int in_Len, const char* in_Buf)
 	m_asyncStream->Send(in_Len, in_Buf);
 }
 
+// OFFSET: 0x0049E7EB
+// FUNCTION: fn_04290
+void CPC::SendShieldInfo()
+{
+	const int shieldCount = (int)m_pcSkill.m_millenniumShieldList.size();
+	const int vanguardCount = (int)m_pcSkill.m_forceOfVanguard.size();
+#pragma pack(push, 1)
+	struct
+	{
+		short PacketType;
+		unsigned long AID;
+		short num;
+		short state;
+	} packet;
+#pragma pack(pop)
+	if (shieldCount <= 0 && vanguardCount <= 0)
+	{
+		if (GetEffective(EFST_DIMENSION2, 0) <= 0)
+			return;
+		packet.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
+		packet.AID = m_characterInfo.accountID;
+		packet.num = GetEffective(EFST_DIMENSION2, 1) > 0 ? 2 : 1;
+	}
+	else
+	{
+		packet.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
+		packet.AID = m_characterInfo.accountID;
+		packet.num = (short)(shieldCount > 0 ? shieldCount : vanguardCount);
+	}
+	packet.state = 0;
+	Send(sizeof(packet), (char*)&packet);
+}
+
 // 0x49e78b
 // OFFSET: 0x0049E78B
 // FUNCTION: fn_04288

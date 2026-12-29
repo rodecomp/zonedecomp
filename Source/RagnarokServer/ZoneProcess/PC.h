@@ -1082,6 +1082,7 @@ private:
 	void StartCapture(int);
 	void TryCaptureMonster(unsigned long);
 	void TryCollection(unsigned long in_AID);  // CollectionAsb6.inc
+	void SendShieldInfo();
 	void SendTryCollection(bool in_Success);
 public:
 	bool StartCollection(ITEMID in_ITID);  // CollectionAsb6.inc
