@@ -2081,15 +2081,13 @@ bool CNpcHomun::GetInvincibleTimeInfo(int in_SKID)
 // FUNCTION: fn_08402
 short CNpcHomun::GetJobType()
 {
-	short job = m_characterInfo.job;
+	const short job = m_characterInfo.job;
+	const short& type = job;
 	if (IsMutationType())
-		return job;
-	if (job < 0x1779)
-		return (job - 0x1771) % 4 + 0x1771;
-	return (job - 0x1779) % 4 + 0x1779;
-	if (job < 0x1779)
-		return (job - 0x1771) % 4 + 0x1771;
-	return (job - 0x1779) % 4 + 0x1779;
+		return type;
+	if (type < 0x1779)
+		return (type - 0x1771) % 4 + 0x1771;
+	return (type - 0x1779) % 4 + 0x1779;
 }
 
 // OFFSET: 0x0058E1C8

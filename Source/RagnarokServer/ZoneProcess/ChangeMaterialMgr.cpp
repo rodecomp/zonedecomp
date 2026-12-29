@@ -259,25 +259,27 @@ void CChangeMaterialMgr::PriceTest() const
 			int matSum = 0;
 			for (std::vector<lcItem>::const_iterator it = rit->m_Materials.begin(); it != rit->m_Materials.end(); ++it)
 			{
-				CITP* itp = g_itpMgr.GetITP((ITEMID)it->m_ID);
+				const lcItem& item = *it;
+				CITP* itp = g_itpMgr.GetITP((ITEMID)item.m_ID);
 				if (!itp)
 					continue;
 				char buf[0x104] = { 0 };
-				sprintf_s(buf, sizeof(buf), "%sx%d(%d) ", itp->m_name, it->GetCount(), it->GetCount() * itp->GetPrice());
+				sprintf_s(buf, sizeof(buf), "%sx%d(%d) ", itp->m_name, item.GetCount(), itp->GetPrice() * item.GetCount());
 				matStr += std::string(buf);
-				matSum += it->GetCount() * itp->GetPrice();
+				matSum += itp->GetPrice() * item.GetCount();
 			}
 			std::string prodStr = "";
 			int prodSum = 0;
 			for (std::vector<lcProduct>::const_iterator it = rit->m_Products.begin(); it != rit->m_Products.end(); ++it)
 			{
-				CITP* itp = g_itpMgr.GetITP((ITEMID)it->m_ID);
+				const lcProduct& item = *it;
+				CITP* itp = g_itpMgr.GetITP((ITEMID)item.m_ID);
 				if (!itp)
 					continue;
 				char buf[0x104] = { 0 };
-				sprintf_s(buf, sizeof(buf), "%sx%d(%d) ", itp->m_name, it->GetCount(), it->GetCount() * itp->GetPrice());
+				sprintf_s(buf, sizeof(buf), "%sx%d(%d) ", itp->m_name, item.GetCount(), itp->GetPrice() * item.GetCount());
 				prodStr += std::string(buf);
-				prodSum += it->GetCount() * itp->GetPrice();
+				prodSum += itp->GetPrice() * item.GetCount();
 			}
 			char buf2[0x104] = { 0 };
 			sprintf_s(buf2, sizeof(buf2), "%7d %2s %7d", matSum, matSum <= prodSum ? "<=" : ">", prodSum);

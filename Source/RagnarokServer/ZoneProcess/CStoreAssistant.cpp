@@ -1044,6 +1044,8 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 		short index;
 		short count;
 		int price;
+		// INLINED
+		ACCEPTED(const short in_Index, const short in_Count, const int in_Price) { index = in_Index; price = in_Price; count = in_Count; }
 	};
 	std::vector<ACCEPTED> acceptedList;
 	for (std::vector<STORE_ASSISTANT_SELL>::iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
@@ -1072,11 +1074,7 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 			SendFailedTradeToSeller()(in_pPC, 5, 0);
 			return;
 		}
-		ACCEPTED accepted;
-		accepted.index = iter->index;
-		accepted.count = iter->count;
-		accepted.price = wanted.second;
-		acceptedList.push_back(accepted);
+		acceptedList.push_back(ACCEPTED(iter->index, iter->count, wanted.second));
 	}
 
 	NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::UPDATE_ASSISTANT_BUYING);
@@ -1088,9 +1086,9 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 		return;
 	}
 
-	std::vector<STORE_ASSISTANT_ITEM> boughtList;
 	totalPrice = 0;
 	totalTax = 0;
+	std::vector<STORE_ASSISTANT_ITEM> boughtList;
 	for (std::vector<ACCEPTED>::const_iterator iter = acceptedList.begin(); iter != acceptedList.end(); ++iter)
 	{
 		CARItemPtr item = in_pPC->m_pcitemInventoryMgr.Remove(0, iter->index, iter->count);
@@ -1104,15 +1102,15 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 		packet.zeny = iter->price;
 		in_pPC->Send(sizeof(packet), reinterpret_cast<const char*>(&packet));
 		const int amount = iter->count * iter->price;
-		totalPrice += amount;
-		const short count = iter->count;
-		const __int64 tax = CStoreAssistantTax()(iter->price) * count;
+		const __int64 price = amount;
+		const __int64 tax = CStoreAssistantTax()(iter->price) * iter->count;
+		totalPrice += price;
 		totalTax += tax;
 
 		const BUYING_LIST::iterator wanted = m_Store.m_BuyingList.find(item->GetID());
 		if (wanted != m_Store.m_BuyingList.end())
 		{
-			wanted->second.count -= count;
+			wanted->second.count -= iter->count;
 			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateBuyingStore(GetMapID(), wanted->second.SSI_ID, wanted->second.count);
 			if (0 >= wanted->second.count)
 				m_Store.m_BuyingList.erase(wanted);
