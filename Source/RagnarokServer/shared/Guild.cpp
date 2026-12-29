@@ -1,5 +1,3 @@
-// CGuild: the lobby server's copy (shared/Guild.cpp) fixed back to the base build: experience clamped to INT_MAX, the
-// buffers copied with memcpy_s, members found by GID, no dismiss times.
 #include "AegisChanges.h"
 #include	"stdafx.h"
 #include	"Guild.h"
