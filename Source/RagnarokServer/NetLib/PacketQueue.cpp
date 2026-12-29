@@ -1,9 +1,6 @@
-#include "../shared/AegisChanges.h"
 #include	"StdAfx.h"
 #include	"PacketQueue.h"
-#include	"NSyncObject.h"
-
-
+#include	"MemoryMgr.h"
 
 // OFFSET: 0x0074CE23
 // FUNCTION: fn_21534
@@ -47,7 +44,6 @@ void	CPacketQueue :: Init(int capacity)
 	LeaveCriticalSection(&m_cs);
 }
 
-
 //------------------------------
 // Empties the queue.
 //------------------------------
@@ -62,23 +58,20 @@ void	CPacketQueue :: Reset()
 	LeaveCriticalSection(&m_cs);
 }
 
-
 // FOLDED: fn_01712
 int		CPacketQueue :: GetSize()
 {
 	return m_size;
 }
 
-
 // OFFSET: 0x0074D0F4
 // FUNCTION: fn_21543
 int		CPacketQueue :: resetANDinsert(const int in_len, const char* in_src)
 {
-	NSyncObject sync(m_cs);
+	N3SyncObject sync(m_cs);
 	this->Reset();
 	return this->InsertData(in_len, in_src);
 }
-
 
 //----------------------------------------------------------
 // InsertData: appends len bytes of src to the queue.
@@ -90,7 +83,6 @@ int		CPacketQueue :: InsertData(int len, const char *src)
 {
 	EnterCriticalSection(&m_cs);
 
-
     if (m_size + len > m_capacity)
     {
     	LeaveCriticalSection(&m_cs);
@@ -101,7 +93,7 @@ int		CPacketQueue :: InsertData(int len, const char *src)
     int space = m_capacity - m_rear;
     if (len <= space)
     {
-        memcpy(m_buf + m_rear, src, len);
+        memcpy_s(m_buf + m_rear, len, src, len);
 
         m_rear += len;
         if (m_rear >= m_capacity)
@@ -110,8 +102,8 @@ int		CPacketQueue :: InsertData(int len, const char *src)
 	}
     else
     {
-        memcpy(m_buf + m_rear, src        , space      );  // 1st
-        memcpy(m_buf + 0     , src + space, len - space);  // 2nd
+        memcpy_s(m_buf + m_rear, space, src, space);
+        memcpy_s(m_buf, len - space, src + space, len - space);
 
         m_rear = len - space;
 	}
@@ -137,21 +129,20 @@ int		CPacketQueue :: GetData(int len, char *dst)
 	}
     m_size -= len;
     if (m_front + len <= m_capacity)  {
-        memcpy(dst, m_buf + m_front, len);
+        memcpy_s(dst, len, m_buf + m_front, len);
         m_front += len;
         if (m_front >= m_capacity)
             m_front -= m_capacity;
     } else {
         int     part = m_capacity - m_front;
-        memcpy(dst       , m_buf + m_front, part);
-        memcpy(dst + part, m_buf          , len-part);
+        memcpy_s(dst, part, m_buf + m_front, part);
+        memcpy_s(dst + part, len-part, m_buf, len-part);
         m_front = len-part;
     }
 
     LeaveCriticalSection(&m_cs);
 	return	len;
 }
-
 
 //--------------------------------------------------
 // PeekData: copies len bytes from the queue's front to dst
@@ -164,11 +155,11 @@ void	CPacketQueue :: PeekData(int len, char *dst)
 	EnterCriticalSection(&m_cs);
 
     if (m_front + len <= m_capacity)  {
-        memcpy(dst, m_buf + m_front, len);
+        memcpy_s(dst, len, m_buf + m_front, len);
     } else {
         int     part = m_capacity - m_front;
-        memcpy(dst       , m_buf + m_front, part);
-        memcpy(dst + part, m_buf          , len-part);
+        memcpy_s(dst, part, m_buf + m_front, part);
+        memcpy_s(dst + part, len-part, m_buf, len-part);
     }
 
     LeaveCriticalSection(&m_cs);
