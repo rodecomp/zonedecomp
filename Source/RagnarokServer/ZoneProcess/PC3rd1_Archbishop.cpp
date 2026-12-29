@@ -308,6 +308,8 @@ public:
 	{
 		const_cast<AB_PRAEFATIOoperation*>(this)->m_members.push_back(in_cpActor);
 	}
+	// OFFSET: 0x004BAA7E
+	// FUNCTION: fn_04584
 	void operation(const CPC* in_cpPC, int in_Level, int in_LifeTime, int in_DefenceNum, int in_DefencePercent)
 	{
 		int count = (int)m_members.size();
@@ -661,6 +663,8 @@ public:
 				const_cast<AB_CHEALoperation*>(this)->m_members.push_back((CCharacter*)in_cpActor);
 		}
 	}
+	// OFFSET: 0x004BA876
+	// FUNCTION: fn_04583
 	void operation(CPC* in_cpPC, int in_Level) const
 	{
 		int count = (int)m_members.size();
