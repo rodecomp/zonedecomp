@@ -113,13 +113,13 @@ void CActor::RK_DEATHBOUND_REFLECT(CCharacter* attacker, int& damage, LEFTDAMAGE
 
 	if (attackerDir != myDir[0] && attackerDir != myDir[1] && attackerDir != myDir[2])
 	{
-		int percent = GetEffective(EFST_DEATHBOUND, 1);
-		int reflectDamage = damage * percent / 100;
-		int reflectLeftDamage = leftDamage * percent / 100;
+		const int percent = GetEffective(EFST_DEATHBOUND, 1);
+		const int reflectDamage = damage * percent / 100;
+		const int reflectLeftDamage = leftDamage * percent / 100;
 		int attackerDamage = reflectDamage * 70 / 100;
 		if (attackerDamage <= 1)
 			attackerDamage = 1;
-		const int totalDamage = attackerDamage + reflectLeftDamage * 70 / 100;
+		int attackerLeftDamage = reflectLeftDamage * 70 / 100;
 
 		int attackMT = 0;
 		int attackedMT = 0;
@@ -134,7 +134,7 @@ void CActor::RK_DEATHBOUND_REFLECT(CCharacter* attacker, int& damage, LEFTDAMAGE
 		packet.startTime = timeGetTime();
 		packet.attackMT = attackMT;
 		packet.attackedMT = attackedMT;
-		packet.damage = totalDamage;
+		packet.damage = attackerDamage + attackerLeftDamage;
 		packet.level = 1;
 		packet.count = 1;
 		packet.action = ACTION_SKILL;
@@ -147,7 +147,7 @@ void CActor::RK_DEATHBOUND_REFLECT(CCharacter* attacker, int& damage, LEFTDAMAGE
 		command.commandID = ATTACKED_IN;  // the attack's damage
 		command.executionTime = timeGetTime() + attackMT;
 		command.sender = GetAccountID();
-		command.par1 = totalDamage;
+		command.par1 = attackerDamage + attackerLeftDamage;
 		command.par2 = 1;
 		attacker->InsertCommand(&command);
 

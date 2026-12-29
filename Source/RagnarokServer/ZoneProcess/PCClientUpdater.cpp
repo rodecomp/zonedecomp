@@ -354,10 +354,10 @@ void CPCClientUpdater::NotifyMoveToNeighborCharacter()
 	m_pc->m_mapRes->GetNeighborhoodSections(m_pc->m_pathInfo.m_moveInfo.xPos, m_pc->m_pathInfo.m_moveInfo.yPos, 18, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
-		std::vector<CCharacter*>* list = sections.section[i];
-		if (list == NULL)
+		if (sections.section[i] == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator iter = list->begin(); iter != list->end(); ++iter)
+		std::vector<CCharacter*>& list = *sections.section[i];
+		for (std::vector<CCharacter*>::iterator iter = list.begin(); iter != list.end(); ++iter)
 		{
 			CCharacter* const character = *iter;
 			if (character == NULL)

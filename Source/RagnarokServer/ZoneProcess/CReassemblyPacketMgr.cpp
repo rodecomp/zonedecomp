@@ -112,6 +112,11 @@ std::vector<std::pair<int, int> > GetPacketList()
 	return packets;
 }
 
+struct PACKET_HEADER
+{
+	/* 0000 */ short PacketType;
+};
+
 class CTask_ReassemblyPacket_AUTH : public ActorScheduler::CTask
 {
 public:
@@ -121,6 +126,8 @@ public:
 	virtual bool operator()(CActor* in_cpActor);  // 0x70e5f7
 };
 
+// OFFSET: 0x0070E5F7
+// FUNCTION: fn_19674
 bool CTask_ReassemblyPacket_AUTH::operator()(CActor* in_cpActor)
 {
 	if (in_cpActor->GetErrorCount() >= MAX_ERROR_TOLERANCE)
@@ -130,6 +137,7 @@ bool CTask_ReassemblyPacket_AUTH::operator()(CActor* in_cpActor)
 
 	CPC* const pc = static_cast<CPC*>(in_cpActor);
 	CReassemblyPacketAuth& auth = pc->m_ReassemblyPacketAuth;
+	PACKET_HEADER resendPacket;
 	if (auth.m_SendCount <= 0)
 	{
 		const DWORD now = timeGetTime();
@@ -141,8 +149,10 @@ bool CTask_ReassemblyPacket_AUTH::operator()(CActor* in_cpActor)
 		}
 		// every player gets the same packet, another one every two hours
 		static const std::vector<std::pair<int, int> > packets = GetPacketList();
-		const std::pair<int, int> ids = packets[time(NULL) / 7200 % packets.size()];
-		short packet = static_cast<short>(ids.first);
+		const int index = time(NULL) / 7200;
+		const std::pair<int, int> ids = packets[index % packets.size()];
+		PACKET_HEADER packet;
+		packet.PacketType = static_cast<short>(ids.first);
 		if (pc->Send2((const unsigned char*)&packet, sizeof(packet)))
 		{
 			auth.m_LastTime = now;
@@ -153,15 +163,15 @@ bool CTask_ReassemblyPacket_AUTH::operator()(CActor* in_cpActor)
 	}
 	else if (auth.m_SendCount >= 3)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CReassemblyPacketAuth.cpp", 0xf4,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\protect\\reassemblypacket\\creassemblypacketauth.cpp", 0xf4,
 			"[ReassemblyPacket] Resend Cnt Over  AID(%d) GID(%d) Name(%s)", pc->GetAccountID(), pc->GetCharacterID(), pc->GetNamePtr());
-		pc->AddErrorCnt("CReassemblyPacketAuth.cpp", 0xf8, 4, timeGetTime());
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\protect\\reassemblypacket\\creassemblypacketauth.cpp", 0xf8, 4, timeGetTime());
 		return true;
 	}
 	else
 	{
-		short packet = static_cast<short>(auth.m_SentPacketID);
-		pc->ForceSend(sizeof(packet), (char*)&packet);
+		resendPacket.PacketType = static_cast<short>(auth.m_SentPacketID);
+		pc->ForceSend(sizeof(resendPacket), (char*)&resendPacket);
 		++auth.m_SendCount;
 	}
 	m_Time = timeGetTime() + CReassemblyPacketMgr::GetObj()->GetResendTime();

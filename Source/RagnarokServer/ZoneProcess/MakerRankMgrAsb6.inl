@@ -117,12 +117,14 @@ void CMakerRankMgr::UpdateMakerRank(CPC* pc, int type, int point)
 		return;
 	pc->m_makerRankPoint[type] = total;
 
-	PACKET_ZC_UPDATE_RANKING_POINT ack = {0};
-	ack.PacketType = HEADER_ZC_UPDATE_RANKING_POINT;
-	ack.type = (short)type;
-	ack.Point = add;
-	ack.TotalPoint = total;
-	pc->Send(sizeof(ack), (char*)&ack);
+	{
+		PACKET_ZC_UPDATE_RANKING_POINT ack = {0};
+		ack.PacketType = HEADER_ZC_UPDATE_RANKING_POINT;
+		ack.type = (short)type;
+		ack.Point = add;
+		ack.TotalPoint = total;
+		pc->Send(sizeof(ack), (char*)&ack);
+	}
 
 	// the inter server hears of a player who is in the list already, and of one with more points than the tenth
 	std::vector<MAKER_RANKING>& list = iter->second.list;

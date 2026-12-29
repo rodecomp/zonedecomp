@@ -340,16 +340,16 @@ void CClanSystem::SendClanInfo(CPC* in_cpPC, const ClanInfo& in_Info)
 	strcpy_s(packet->MasterName, sizeof(packet->MasterName), in_Info.m_MasterName.c_str());
 	strcpy_s(packet->MapName, sizeof(packet->MapName), in_Info.m_MapName.c_str());
 	char* name = reinterpret_cast<char*>(packet + 1);
-	for (const std::string& clanName : in_Info.m_AllyClanName)
+	std::for_each(in_Info.m_AllyClanName.begin(), in_Info.m_AllyClanName.end(), [&name](const std::string& in_Name)
 	{
-		strcpy_s(name, 24, clanName.c_str());
+		strcpy_s(name, 24, in_Name.c_str());
 		name += 24;
-	}
-	for (const std::string& clanName : in_Info.m_AntagonistClanName)
+	});
+	std::for_each(in_Info.m_AntagonistClanName.begin(), in_Info.m_AntagonistClanName.end(), [&name](const std::string& in_Name)
 	{
-		strcpy_s(name, 24, clanName.c_str());
+		strcpy_s(name, 24, in_Name.c_str());
 		name += 24;
-	}
+	});
 	in_cpPC->Send(packet->PacketLength, (const char*)packet);
 	_freea(packet);
 }

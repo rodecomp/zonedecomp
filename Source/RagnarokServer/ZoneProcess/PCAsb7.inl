@@ -275,8 +275,8 @@ void CPC::ChangeBabyToAdult(bool in_isGift)
 // FUNCTION: fn_03981
 std::pair<int, int> CPC::GetStatusLowerRefund(unsigned short in_StatusID, int in_Count) const
 {
-	int point = 0;
 	unsigned int value = 0;
+	int count = in_Count;
 	switch (in_StatusID)
 	{
 	case VAR_STR: value = m_characterInfo.Str; break;
@@ -286,11 +286,12 @@ std::pair<int, int> CPC::GetStatusLowerRefund(unsigned short in_StatusID, int in
 	case VAR_DEX: value = m_characterInfo.Dex; break;
 	case VAR_LUK: value = m_characterInfo.Luk; break;
 	}
+	int point = 0;
 	if (value > 1)
 	{
-		if ((int)value <= in_Count)
-			in_Count = value - 1;
-		for (int i = 1; i <= in_Count; ++i)
+		if ((int)value <= count)
+			count = value - 1;
+		for (int i = 1; i <= count; ++i)
 		{
 			--value;
 			point += GetStatusUpgradeCostImpl(value);

@@ -11,6 +11,12 @@
 
 extern CItemLog g_itemLog;  // ItemLog.cpp
 
+// INLINED
+static inline CPC* GetItemOwner(const CPCItemInventoryMgr* in_pMgr)
+{
+	return in_pMgr->m_owner;
+}
+
 // OFFSET: 0x0043713B
 // FUNCTION: fn_01712
 int CPCTemporaryWriteMail::GetSize() const
@@ -84,7 +90,7 @@ std::vector<CARItemPtr> CPCTemporaryWriteMail::Take()
 			continue;
 		CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
 		CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
-		if (itemLogDB != NULL && itemLogDB->SetItemLog(ITEMLOG_MAIL_SEND, m_owner->m_owner, NULL, item, 0, item->m_count,
+		if (itemLogDB != NULL && itemLogDB->SetItemLog(ITEMLOG_MAIL_SEND, GetItemOwner(m_owner), NULL, item, 0, item->GetCount(),
 			0, 0, "", 0))
 			CAdvancedDBLogMgr::GetObj()->Request(logWork);
 		items.push_back(item);
@@ -163,7 +169,7 @@ void CPCTemporaryReadMail::MoveToBody(const __int64 in_mailID)
 	for (std::vector<CARItemPtr>::const_iterator iter = m_itemData.begin(); iter != m_itemData.end(); ++iter)
 	{
 		if (m_owner->Add(*iter, 0, 0, 1, 0) != NULL)
-			AEGIS_ADDITEMLOG(ITEMLOG_MAIL_RECEIVE, m_owner->m_owner, NULL, *iter, 0, (*iter)->GetCount(), in_mailID, "", 0);
+			AEGIS_ADDITEMLOG(ITEMLOG_MAIL_RECEIVE, GetItemOwner(m_owner), NULL, *iter, 0, (*iter)->GetCount(), in_mailID, "", 0);
 	}
 	CPCItemInventory::Clear();
 }
