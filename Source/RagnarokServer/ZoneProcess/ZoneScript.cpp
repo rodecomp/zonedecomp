@@ -25,6 +25,8 @@ CSummonMobBySkillTable g_summonMobBySkillTable;
 
 
 
+// OFFSET: 0x00470FFF
+// FUNCTION: fn_03318
 CZoneScript::CZoneScript()
 {
 }
