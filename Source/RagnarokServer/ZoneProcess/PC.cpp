@@ -3206,6 +3206,8 @@ PARAMVALUE CPC::GetEfst_PlusExp(unsigned short in_Type, PARAMVALUE in_Exp)
 	return 0;
 }
 
+// OFFSET: 0x00489AA1
+// FUNCTION: fn_03949
 int CPC::GetParameterValue(unsigned short id, int& value)
 {
 	switch (id)
@@ -3331,7 +3333,7 @@ int CPC::GetParameterValue(unsigned short id, int& value)
 	case VAR_FREEZING: value = GetBodyState() == BODYSTATE_FREEZING; return 1;
 	case VAR_STUN: value = GetBodyState() == BODYSTATE_STUN; return 1;
 	case VAR_SLEEP: value = GetBodyState() == BODYSTATE_SLEEP; return 1;
-	case VAR_UNDEAD: value = IsRightProperty(PROPERTY_UNDEAD) ? 1 : 0; return 1;
+	case VAR_UNDEAD: value = IsRightProperty(PROPERTY_UNDEAD) != 0; return 1;
 	case VAR_HEALTHSTATENORMAL: value = GetHealthState() == 0; return 1;
 	case VAR_POISON: value = GetHealthState() & HEALTHSTATE_POISON; return 1;
 	case VAR_CURSE: value = ((unsigned int)GetHealthState() >> 1) & 1; return 1;
@@ -5367,6 +5369,8 @@ int CPC::GetOldTrapCountFromSkillID(int in_SKID)
 }
 
 std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_xPos, int in_yPos, int in_toX, int in_toY);  // CharacterMgr.cpp
+// OFFSET: 0x004945F0
+// FUNCTION: fn_04162
 void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 {
 	MSG_TYPE5_SIXDWORD* data = (MSG_TYPE5_SIXDWORD*)in_Par;
@@ -5383,7 +5387,6 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	case SKID_MG_FIREWALL:
 	{
 		UpdateParameterValue(VAR_SP, -msgSP);
-		int count = 0;
 		int index = m_pcSkill.GetFireWallIndex();
 		const std::pair<int, std::vector<std::pair<short, short> > > wallCells = GetFireWallCells(m_pathInfo.m_moveInfo.xPos,
 			m_pathInfo.m_moveInfo.yPos, msgX, msgY);
@@ -5391,19 +5394,6 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 			timeGetTime() + data->data4, (short)msgLevel, 18, msgLevel + 4, index, 1, wallCells.second, (char)wallCells.first, 0);
 		if (wall != NULL)
 			m_pcSkill.SetFireWallCount(index, (int)wall->m_groupCells.size());
-		break;
-		int cells[10];
-		int cellCount = GetFireWallNeighborCells((short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, msgX, msgY, cells);
-		unsigned int groupID = NEW_SKILL_GROUP();
-		if (g_characterMgr.CreateSkill2(groupID, msgX, msgY, m_mapRes, 127, m_characterInfo.accountID, timeGetTime() + data->data4, (short)msgLevel, SKID_MG_FIREWALL, msgLevel + 4, index, 0, -1) != NULL)
-			count = 1;
-		cellCount *= 2;
-		for (int i = 0; i < cellCount; i += 2)
-		{
-			if (g_characterMgr.CreateSkill2(groupID, cells[i], cells[i + 1], m_mapRes, 127, m_characterInfo.accountID, timeGetTime() + data->data4, (short)msgLevel, SKID_MG_FIREWALL, msgLevel + 4, index, 0, -1) != NULL)
-				count++;
-		}
-		m_pcSkill.SetFireWallCount(index, count);
 		break;
 	}
 	case SKID_MG_THUNDERSTORM:
@@ -5460,7 +5450,7 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	{
 		if (m_pcSkill.m_warpCount >= 3 || GetCountInArea(msgX, msgY, 0, 1, 1, 0) > 0
 			|| g_characterMgr.GetSkill(SKID_WE_CALLPARTNER, msgX, msgY, m_mapRes) != NULL
-			|| CPCFriendClass::IsWarpNPCAround(msgX, msgY, 3, m_mapRes)
+			|| CPCFriendClass::IsWarpNPCAround(msgX, msgY, 3, m_mapRes) == true
 			)
 		{
 			SkillUseAck(SKID_AL_WARP, 0, false, USESKILL_FAIL);
@@ -5537,9 +5527,7 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		for (int i = 0; i < data->data3; )
 		{
 			++i;
-			int dy = GetServerRandom(0, 20000) % 7 - 3;
-			int dx = GetServerRandom(0, 20000) % 7 - 3;
-			g_characterMgr.CreateSkill2(groupID, msgX + dx, msgY + dy, m_mapRes, 134, m_characterInfo.accountID, timeGetTime() + 10000, (short)msgLevel, SKID_WZ_METEOR, i, 0, 0, -1);
+			g_characterMgr.CreateSkill2(groupID, msgX + GetServerRandom(0, 20000) % 7 - 3, msgY + GetServerRandom(0, 20000) % 7 - 3, m_mapRes, 134, m_characterInfo.accountID, timeGetTime() + 10000, (short)msgLevel, SKID_WZ_METEOR, i, 0, 0, -1);
 		}
 		OWN_POSTDELAY((msgLevel / 2 + 2) * 1000);
 		break;
@@ -5630,9 +5618,9 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 			SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL);
 			return;
 		}
-				int count = GetOldTrapCountFromSkillID(in_SKID);
+		int count = GetOldTrapCountFromSkillID(in_SKID);
 		int itemID = 1065;
-		if (ConsumeItemForSkill(1065, count) != 1)
+		if (count <= 0 || ConsumeItemForSkill(1065, count) != 1)
 		{
 			itemID = 7940;
 			if (m_pcSkill.GetSkillLevel(SKID_RA_RESEARCHTRAP, 0) == 0 || ConsumeItemForSkill(7940, 1) != 1)
@@ -5643,7 +5631,7 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 			count = 1;
 		}
 		UpdateParameterValue(VAR_SP, -msgSP);
-		unsigned char job;
+		int job = 0;
 		switch (in_SKID)
 		{
 		case SKID_HT_SKIDTRAP: job = JT_TRAP_SKIDTRAP; break;
@@ -5656,10 +5644,10 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		case SKID_HT_BLASTMINE: job = JT_TRAP_BLASTMINE; break;
 		case SKID_HT_CLAYMORETRAP: job = JT_TRAP_CLAYMORETRAP; break;
 		}
-		int time = data->data4;
+		int time = (int)data->data4;
 		int percent = m_mapRes->GetPropertyTrapDurationPercent(in_SKID);
 		if (percent != 100)
-			time = percent * data->data4 / 100;
+			time = percent * time / 100;
 		CSkill* skill = g_characterMgr.CreateSkill2(NEW_SKILL_GROUP(), msgX, msgY, m_mapRes, job, m_characterInfo.accountID, timeGetTime() + time, (short)msgLevel, (unsigned short)in_SKID, 3500, 0, 0, -1);
 		if (skill != NULL)
 		{
@@ -5670,15 +5658,17 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	}
 	case SKID_HT_TALKIEBOX:
 	{
+		int count = GetOldTrapCountFromSkillID(SKID_HT_TALKIEBOX);
 		int itemID = 1065;
-		if (ConsumeItemForSkill(1065, 1) != 1)
+		if (count <= 0 || ConsumeItemForSkill(1065, 1) != 1)
 		{
-			itemID = 7940;
 			if (m_pcSkill.GetSkillLevel(SKID_RA_RESEARCHTRAP, 0) == 0 || ConsumeItemForSkill(7940, 1) != 1)
 			{
 				SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(this, SKID_HT_TALKIEBOX, 1065, 1);
 				return;
 			}
+			count = 1;
+			itemID = 7940;
 		}
 		UpdateParameterValue(VAR_SP, -msgSP);
 		CSkill* skill = g_characterMgr.CreateSkill2(NEW_SKILL_GROUP(), msgX, msgY, m_mapRes, 153, m_characterInfo.accountID, timeGetTime() + data->data3, (short)msgLevel, SKID_HT_TALKIEBOX, 1, 0, 0, -1);
@@ -5686,7 +5676,7 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		{
 			skill->SetTalkBoxcontents(m_pcSkill.GetTalkBoxcontents());
 			skill->SetInstantVar((CInstantVar::enumVAR)18, itemID);
-			skill->SetInstantVar(CInstantVar::USED_TRAP_ITEMCOUNT, 1);
+			skill->SetInstantVar(CInstantVar::USED_TRAP_ITEMCOUNT, count);
 		}
 		break;
 	}
@@ -10542,14 +10532,14 @@ void CPC::CGivenEfstList::Add(int in_EfstID, CCharacter* in_pTarget)
 	push_back(std::make_pair(in_EfstID, in_pTarget));
 }
 
+// OFFSET: 0x0049C9E5
+// FUNCTION: fn_04248
 void CPC::CGivenEfstList::Remove(int in_EfstID, CCharacter* in_pTarget)
 {
-	if (empty())
-		return;
 	iterator it = begin();
 	for (; it != end(); ++it)
 	{
-		if (it->first == in_EfstID && it->second == in_pTarget)
+		if (in_EfstID == it->first && in_pTarget == it->second)
 			break;
 	}
 	if (it != end())
@@ -14054,6 +14044,8 @@ void CPC::AddExchangeItem(short index, int count)
 #include "Skills/SK_RA_SENSITIVEKEEN.h"
 
 
+// OFFSET: 0x00485325
+// FUNCTION: fn_03840
 void CPC::DetectHidingCharacter(int range, SKILLATTACK_MSG* msg, int plusAttPower, int xPos, int yPos)
 {
 	const std::vector<CCharacter*> list = SkillStuff::GetNeighborCharacterList(m_mapRes, m_pathInfo.m_moveInfo.xPos + xPos, m_pathInfo.m_moveInfo.yPos + yPos, range);
