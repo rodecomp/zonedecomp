@@ -5,14 +5,13 @@
 // function in the base build, ICF).
 #include "MonParameterMgr.h"  // first: ODBC.h before windows.h
 #include "AegisChanges.h"
-#include "../../common/JobNames.h"
 #include "MonParameterTable.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
 #include "MobTable.h"
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 namespace
 {
@@ -91,41 +90,42 @@ extern "C" int CMonsterParameterTable_SetTable(lua_State* L)
 
 namespace
 {
+// OFFSET: 0x0044D74F
+// FUNCTION: fn_02465
 bool SetTableFromLuaFile()
 {
 	NLuaState luaState;
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "settable", CMonsterParameterTable_SetTable);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "settable", CMonsterParameterTable_SetTable);
 
-	if (luaL_loadfile(L, "NPCIdentitySvr.lua") != 0)
+	if (luaL_loadfile(luaState, "NPCIdentitySvr.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), __FUNCTION__, MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), __FUNCTION__, MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), __FUNCTION__, MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), __FUNCTION__, MB_OK);
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), __FUNCTION__, MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), __FUNCTION__, MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "second return value is not string...", __FUNCTION__, MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
-		std::string msg = std::string("error found unknown :") + std::string(lua_tostring(L, -1));
+		std::string msg = std::string("error found unknown :") + std::string(lua_tostring(luaState, -1));
 		MessageBoxA(NULL, msg.c_str(), __FUNCTION__, MB_OK);
 		return false;
 	}
