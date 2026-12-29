@@ -126,6 +126,8 @@ int CNPCFormula_PhysicsSupport::GetPhysicsTargetSTDValue(CCharacter* target, int
 	return result;
 }
 
+// OFFSET: 0x005787A1
+// FUNCTION: fn_07898
 int CNPCFormula_PhysicsSupport::GetPhysicsAtkerSKValue(CCharacter* target, int value, unsigned short skill, int a)
 {
 	return m_npc->GetEffective(EFST_IMPOSITIO, 0);  // EFST_IMPOSITIO
