@@ -28,7 +28,7 @@ INTS GetInts(const CVar in_Var)
 	const std::vector<unsigned char> data = NDataTransferMgr::GetObj()->Get(in_Var);
 	tagINTS value;
 	if (data.size() == sizeof(value))
-		value = *(const tagINTS*)&data[0];
+		memcpy(&value, &data[0], sizeof(value));
 	else
 	{
 		value.first = 0;
