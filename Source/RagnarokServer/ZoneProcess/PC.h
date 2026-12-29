@@ -945,7 +945,7 @@ private:
 	void OnHPPlus(int, int, int);
 	void OnSPPlus(int, int, int);
 	int GetOldTrapCountFromSkillID(int in_SKID);
-	void OnReqSeCashTabCode(int in_TabCode) {}  // empty: folded at 0x512d8e with CCharacter::DisableCommand; name ours
+	void OnReqSeCashTabCode(int in_TabCode);
 	void OnUseSkill(int, int, int, int , int);
 	void OnUseGroundSkill(int in_SKID, int in_xPos, int in_yPos, int in_Level, int in_Par, int in_Dir);
 	void ActSkillToChar_SpATK(int, int, int);

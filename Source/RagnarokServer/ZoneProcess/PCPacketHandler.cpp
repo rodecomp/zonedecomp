@@ -8892,7 +8892,7 @@ void CPCPacketHandler::OnCZReqSeCashTabCode()
 {
 	struct { short PacketType; short tabCode; } packet = {0};
 	m_recvQueue->GetData(4, (char *)&packet);
-	m_pc->OnReqSeCashTabCode(packet.tabCode);
+	m_pc->OnReqSeCashTabCode(*(int*)&packet.tabCode);
 }
 #pragma pack(pop)
 

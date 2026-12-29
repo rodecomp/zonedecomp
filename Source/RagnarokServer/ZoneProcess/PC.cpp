@@ -2104,6 +2104,11 @@ void CPC::OnOpenDialogWriteStr(unsigned long in_NAID)
 	Send(sizeof(packet), (char*)&packet);
 }
 
+// FOLDED: fn_01372
+void CPC::OnReqSeCashTabCode(int in_TabCode)
+{
+}
+
 // FOLDED: fn_00632
 void CPC::OnUnknownMsg43(int, __int64)
 {
