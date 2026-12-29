@@ -12,11 +12,12 @@ NStringCrypt::~NStringCrypt()
 {
 }
 
-// 0x68b24b
+// OFFSET: 0x0075B97D
+// FUNCTION: fn_22138
 std::pair<bool, std::string> NStringCrypt::Decrypt(const std::string in_Text) const
 {
 	if (in_Text.size() % 3 != 0)
-		return std::pair<bool, std::string>(false, "radix error");
+		return std::make_pair(false, "radix error");
 
 	CStringModulatorPseudoRandom modulator(m_Seed, m_Multiplier, m_Increment);
 	std::vector<int> digits;
@@ -26,16 +27,19 @@ std::pair<bool, std::string> NStringCrypt::Decrypt(const std::string in_Text) co
 		{
 			if (m_Key[i] == *iter)
 			{
-				digits.push_back(i);
+				digits.push_back(static_cast<int>(i));
 				break;
 			}
 		}
 	}
 
 	std::string text;
-	const unsigned int count = digits.size() / 3;
 	const int radix = m_Key.size() - 1;
+	const unsigned int count = digits.size() / 3;
 	for (unsigned int i = 0; i < count; ++i)
-		text += (char)(((digits[i * 3] * radix + digits[i * 3 + 1]) * radix + digits[i * 3 + 2]) ^ modulator.Get());
+	{
+		const int value = ((digits[i * 3] * radix + digits[i * 3 + 1]) * radix + digits[i * 3 + 2]) ^ modulator.Get();
+		text += (char)value;
+	}
 	return std::make_pair(true, text);
 }
