@@ -16,7 +16,7 @@
 #include "NPC.h"
 #include "CSummonMonsterOnDeathMgr.h"
 #include "CCountSummonMgr.h"
-#include "../shared/CompareText.h"
+#include "CompareText.h"
 #include "PACKET_ZC_NOTIFY_ACT2.h"
 #include "ITEM_INFO.h"
 #include "UIDGenerator.h"
@@ -43,13 +43,13 @@
 #include "ZoneEnums.h"
 #include "EStateTypeInfoMgr.h"
 #include "EStateTypeInfo.h"
-#include "../NetLib/AsyncStream.h"
+#include "Client/C2StreamObject.h"
 #include "MonParameterMgr.h"
 #include "FSMMgr.h"
 #include "MapResMgr.h"
 #include "BattleFieldMapRes.h"
 #include "Skill.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "ITZMsg.h"
 #include "StackDumpLog.h"
 #include "Skills/SK_WL_MARSHOFABYSS.h"
@@ -65,7 +65,7 @@ std::vector<int> GetMyHealthStateList(const int in_HealthState);  // other unit
 }
 int GetIndexFromBitFlag(int in_Flag);  // StdAfx.cpp
 #include "PACKET_NZ_NEWNPC.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "NCriticalErrorLog.h"
 #include "CInstantVar.h"
 #include "fatsovector.h"
 #include <algorithm>
@@ -278,6 +278,8 @@ short CNPC::GetCurrentState()
 	return (short)m_characterPInfo.currentProperty;
 }
 
+// OFFSET: 0x00543D8E
+// FUNCTION: fn_06834
 void CNPC::SetCurrentState(short state)
 {
 	m_characterPInfo.currentProperty = state;
@@ -512,6 +514,8 @@ int CNPC::IsSameGuild(int guildID)
 	return guild->FindAllyGuild(guildID);
 }
 
+// OFFSET: 0x0053FE84
+// FUNCTION: fn_06751
 ITEMID CNPC::GetLostItem(int in_Percent, CCharacter* const in_cpTaker)
 {
 	return m_npcStateUpdater.GetLostItem(in_Percent, in_cpTaker);
@@ -2255,6 +2259,8 @@ void CNPC::CheckCommandQueue()
 
 namespace
 {
+// OFFSET: 0x0053F860
+// FUNCTION: fn_06732
 std::pair<int, int> EXCEPTION_IsTarget_CheckHomunOwner(CNPC* in_cpNPC, CCharacter* in_cpTarget, unsigned long in_Flag)
 {
 	if (in_cpNPC->m_myParentAID != 0)
@@ -3143,6 +3149,8 @@ void CNPC::OnCM_MODIFY_SKILLCOUNT(CCharacter* ch)
 }
 
 // OnUseGroundSkill: the skill object does it
+// OFFSET: 0x00542A42
+// FUNCTION: fn_06815
 void CNPC::OnUseGroundSkill(int skill, int in_xPos, int in_yPos, int a, int b)
 {
 	m_npcSkill.OnUseGroundSkill(skill, in_xPos, in_yPos, a, b);
