@@ -360,6 +360,8 @@ int SK_KG_KYOMU::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, con
 	return 1;
 }
 
+// OFFSET: 0x0067D440
+// FUNCTION: fn_15938
 bool SK_KG_KYOMU::IsSuccessCastingSkill(int in_SKLevel) const
 {
 	return GetServerRandom(0, 20000) % 100 < in_SKLevel * 5 ? true : false;
@@ -503,6 +505,8 @@ int SK_KO_MUCHANAGE::GetCostZeny(int in_SKLevel) const
 	return (GetCostZeny)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0067C5C8
+// FUNCTION: fn_15903
 int SK_KO_MUCHANAGE::GetApplyRadiusRange(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ApplyRadiusRange = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
@@ -597,12 +601,16 @@ int SK_KO_IZAYOI::GetContinuousTM(int in_SKLevel) const
 	return (ContinuousTMTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0067C454
+// FUNCTION: fn_15900
 int SK_KG_KAGEHUMI::GetApplyRadius(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ApplyRadius = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
 	return (ApplyRadius)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0067C6C0
+// FUNCTION: fn_15905
 int SK_KG_KAGEHUMI::GetContinuousTM(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ContinuousTMTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
