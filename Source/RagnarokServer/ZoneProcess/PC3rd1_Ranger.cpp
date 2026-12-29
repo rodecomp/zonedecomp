@@ -91,6 +91,8 @@ struct PACKET_ZC_NOTIFY_SKILL
 // RA_ELECTRICSHOCKER: the shock slows what it touches (the reduction grows with the target's Dex and Int)
 struct RA_ELECTRICSHOCKERoperation : public SkillStuff::Operation_BT
 {
+	// OFFSET: 0x004BD352
+	// FUNCTION: fn_04622
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if ((CActor*)m_cpCaster == in_cpActor || !in_cpActor->IsTarget(m_cpCaster, 6))
@@ -154,12 +156,16 @@ RA_TRAP_OPERATION(RA_VERDURETRAP, 4)
 
 struct RA_CLUSTERBOMBoperation : public SkillStuff::Operation_BT
 {
+	// OFFSET: 0x004BD2D5
+	// FUNCTION: fn_04620
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor != (CActor*)m_cpCaster && in_cpActor->IsTarget(m_cpCaster, 6))
 			const_cast<std::vector<CActor*>&>(m_Targets).push_back(in_cpActor);
 	}
 	__forceinline explicit RA_CLUSTERBOMBoperation(CPC* in_cpCaster) : m_cpCaster(in_cpCaster) {}
+	// OFFSET: 0x004BED90
+	// FUNCTION: fn_04645
 	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_Percent, int in_BaseDamage) const
 	{
 		SKILLATTACK_MSG info;
@@ -363,6 +369,8 @@ void CPC::RA_ELECTRICSHOCKER_OnTouched(CCharacter* in_cpTarget, unsigned long in
 // OFFSET: 0x004BE6A7
 // FUNCTION: fn_04639
 RA_TRAP_ONTOUCHED(RA_MAGENTATRAP_OnTouched, RA_MAGENTATRAP)
+// OFFSET: 0x004BDADA
+// FUNCTION: fn_04630
 RA_TRAP_ONTOUCHED(RA_COBALTTRAP_OnTouched, RA_COBALTTRAP)
 // OFFSET: 0x004BE90F
 // FUNCTION: fn_04641
