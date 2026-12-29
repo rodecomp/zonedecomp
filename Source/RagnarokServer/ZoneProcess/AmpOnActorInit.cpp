@@ -226,7 +226,7 @@ bool CAmpOnActorInit::StepFunc_End()
 		m_pc->ResetEffective(EFST_ENDURE, 0);
 	m_pc->m_pcClientUpdater.NotifyParameter(VAR_SPEED, m_pc->GetSpeed());
 	m_pc->m_pcClientUpdater.NotifySpiritsInfo(m_pc);
-	m_pc->m_pcClientUpdater.NotifyShieldInfo(m_pc);  // 0x702c83
+	m_pc->SendShieldInfo();
 	if (m_pc->GetEffective(EFST_BDPLAYING, 0))
 		m_pc->m_pcSkill.SetPosPlayingSkill(m_pc->m_pathInfo.m_moveInfo.xPos, m_pc->m_pathInfo.m_moveInfo.yPos);
 	if (m_pc->GetEffective(EFST_SG_WARM, 0))

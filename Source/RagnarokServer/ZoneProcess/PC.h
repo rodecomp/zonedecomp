@@ -377,6 +377,7 @@ public:
 	// --- end splash52 additions ---
 	// --- svc45 additions ---
 	friend class CAmpLogonPermit;  // the log-on fills the character and calls its private loaders
+	friend class CAmpOnActorInit;
 	// --- end formula46 additions ---
 	// --- formula48 additions ---
 	friend class CNPCFormula_PhysicsSupport;  // calls CPC's private handlers and m_packetHandler (NPCFormula_PhysicsSupport.cpp)
