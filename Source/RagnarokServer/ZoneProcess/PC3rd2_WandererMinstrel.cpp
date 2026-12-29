@@ -501,6 +501,23 @@ CActor::SKILL_RETURN CPC::WM_LULLABY_DEEPSLEEP(const MSG_TYPE_SKILLDATA& in_Data
 	return SKILL_RETURN_SUCCESS;
 }
 
+// FOLDED: fn_05002
+CActor::SKILL_RETURN CPC::WM_REVERBERATION_MELEE(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, int in_Percent)
+{
+	SKILLATTACK_MSG msg;
+	msg.SKID = in_Msg.SKID;
+	msg.targetAID = in_Msg.targetAID;
+	msg.m_HitCount = 1;
+	msg.m_SKLevel = in_Msg.skLevel;
+	msg.skLevel = in_Msg.skLevel;
+	msg.m_Cell1 = in_Msg.m_Cell1;
+	msg.m_Cell2 = in_Msg.m_Cell2;
+	msg.actionType = ACTION_SKILL;
+	if (static_cast<CActor*>(this)->SkillAttack(&msg, in_Percent, 100, true))
+		return SKILL_RETURN_SUCCESS;
+	return SKILL_RETURN_FAIL;
+}
+
 // OFFSET: 0x004D7E35
 // FUNCTION: fn_05002
 CActor::SKILL_RETURN CPC::WM_REVERBERATION_MAGIC(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, int in_Percent)

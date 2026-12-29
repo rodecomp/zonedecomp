@@ -323,7 +323,7 @@ void CPC::OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_Target
 		result = LG_OVERBRAND_PLUSATK(target, in_pMsg, &am);
 		break;
 	case SKID_WM_REVERBERATION_MELEE:
-		result = WM_REVERBERATION_MAGIC(target, *in_pMsg, am, MSGpar::GetInt(in_Var));
+		result = WM_REVERBERATION_MELEE(target, *in_pMsg, am, MSGpar::GetInt(in_Var));
 		break;
 	case SKID_WM_REVERBERATION_MAGIC:
 		result = WM_REVERBERATION_MAGIC(target, *in_pMsg, am, MSGpar::GetInt(in_Var));

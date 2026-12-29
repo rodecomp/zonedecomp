@@ -1501,6 +1501,7 @@ public:
 	SKILL_RETURN WM_METALICSOUND(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg);
 	SKILL_RETURN WM_REVERBERATION(const MSG_TYPE_SKILLDATA& in_Data);
 	void WM_REVERBERATION_OnTouched(CCharacter*, int, int);  // PC3rd2_WandererMinstrel.cpp
+	SKILL_RETURN WM_REVERBERATION_MELEE(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, int in_Percent);
 	SKILL_RETURN WM_REVERBERATION_MAGIC(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, int in_Percent);
 	SKILL_RETURN WM_SEVERE_RAINSTORM_MELEE(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, int in_Percent);
 	SKILL_RETURN WM_DOMINION_IMPULSE(const MSG_TYPE_SKILLDATA& in_Data);
