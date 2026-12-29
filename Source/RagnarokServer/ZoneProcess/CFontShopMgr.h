@@ -13,6 +13,7 @@ class CFontShopMgr
 	void ErrorMessageBox(const char* in_Format, ...);
 	std::string GetTokenInfoStr(N2FTAToken& in_Token, N2FTAFile& in_File);
 	bool GetFTAToken(N2FTALexicalAnalyzer& in_Lex, N2FTALexicalAnalyzer::FTARet& in_Ret, N2FTAToken::enumTYPE in_Type);
+	bool PeekFTAToken(N2FTALexicalAnalyzer& in_Lex, N2FTALexicalAnalyzer::FTARet& in_Ret, N2FTAToken::enumTYPE in_Type);
 	bool Anaysis(std::string in_FileName);
 	bool Create();
 public:

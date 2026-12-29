@@ -79,6 +79,8 @@ bool CFontShopMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0073C22D
+// FUNCTION: fn_20903
 void CFontShopMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -115,10 +117,23 @@ std::string CFontShopMgr::GetTokenInfoStr(N2FTAToken& in_Token, N2FTAFile& in_Fi
 	return buffer;
 }
 
+// FOLDED: fn_16952
 bool CFontShopMgr::GetFTAToken(N2FTALexicalAnalyzer& in_Lex, N2FTALexicalAnalyzer::FTARet& in_Ret,
 	N2FTAToken::enumTYPE in_Type)
 {
 	in_Ret = in_Lex.GetToken();
+	if (in_Ret.GetResult() != N2FTALexicalAnalyzer::FTARet::RETURNCODE_SUCCESS)
+		return false;
+	if (in_Ret.GetToken().GetType() != in_Type)
+		return false;
+	return true;
+}
+
+// FOLDED: fn_16960
+bool CFontShopMgr::PeekFTAToken(N2FTALexicalAnalyzer& in_Lex, N2FTALexicalAnalyzer::FTARet& in_Ret,
+	N2FTAToken::enumTYPE in_Type)
+{
+	in_Ret = in_Lex.ViewToken();
 	if (in_Ret.GetResult() != N2FTALexicalAnalyzer::FTARet::RETURNCODE_SUCCESS)
 		return false;
 	if (in_Ret.GetToken().GetType() != in_Type)
@@ -145,13 +160,8 @@ bool CFontShopMgr::Anaysis(std::string in_FileName)
 	N2FTALexicalAnalyzer::FTARet ret;
 	for (;;)
 	{
-		ret = lex.ViewToken();
-		if (ret.GetResult() == N2FTALexicalAnalyzer::FTARet::RETURNCODE_SUCCESS)
-		{
-			const bool hasToken = ret.GetToken().GetType() != N2FTAToken::TYPE_EOF;
-			if (!hasToken)
-				return true;
-		}
+		if (true == PeekFTAToken(lex, ret, N2FTAToken::TYPE_EOF))
+			return true;
 		if (!GetFTAToken(lex, ret, N2FTAToken::TYPE_NUMBER))
 			break;
 		int font = ret.GetToken().GetValue();
@@ -173,24 +183,24 @@ bool CFontShopMgr::Anaysis(std::string in_FileName)
 		CITP* itp = g_itpMgr.GetITP(itemID);
 		if (itp == NULL || strcmp(itp->m_name, itemName.c_str()) != 0)
 			break;
-		if (!m_FontListMap.insert(std::make_pair(itemID, (unsigned long)font)).second)
+		if (!m_FontListMap.insert(std::make_pair(itemID, font)).second)
 			break;
-		if (!m_Font2ITIDMap.insert(std::make_pair(font, (unsigned long)itemID)).second)
+		if (!m_Font2ITIDMap.insert(std::make_pair(font, itemID)).second)
 			break;
 	}
 	ErrorMessageBox("syntax error \n %s", GetTokenInfoStr(ret.GetToken(), file).c_str());
 	return false;
 }
 
+// OFFSET: 0x0073C0FA
+// FUNCTION: fn_20900
 bool CFontShopMgr::Change(CPC* in_cpPlayer, int in_Item)
 {
 	std::map<int, int>::iterator it = m_FontListMap.find(in_Item);
 	if (it == m_FontListMap.end())
 		return false;
-	short font = (short)it->second;
-	if (in_cpPlayer->m_characterInfo.font == font)
-		font = 0;
-	in_cpPlayer->m_characterInfo.font = font;
+	const short font = (short)it->second;
+	in_cpPlayer->m_characterInfo.font = in_cpPlayer->m_characterInfo.font == font ? 0 : font;
 	PACKET_ZC_FONT packet = { 0 };
 	packet.PacketType = HEADER_ZC_FONT;
 	packet.AID = in_cpPlayer->GetAccountID();
