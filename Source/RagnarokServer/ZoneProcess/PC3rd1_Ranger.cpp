@@ -1,7 +1,7 @@
 // PC3rd1_Ranger.obj: the Ranger's trap skills, Cluster Bomb, Wug Strike, Detonator and Camouflage, with the traps' touch
 // handlers and their operation functors (base build PDB). The skill pointers are function-local statics, as the base
 // build has them.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "ActorFormula_CommonSupport.h"
@@ -40,7 +40,7 @@
 #include "Skills/SK_RA_WUGSTRIKE.h"
 #include "Skills/SK_RA_CAMOUFLAGE.h"
 #include "Skills/SK_RA_DETONATOR.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <list>
@@ -139,9 +139,17 @@ struct RA_ELECTRICSHOCKERoperation : public SkillStuff::Operation_BT
 		CCharacter* m_cpCaster;                                                                                            \
 	};
 
+// OFFSET: 0x004BD3F0
+// FUNCTION: fn_04623
 RA_TRAP_OPERATION(RA_MAGENTATRAP, 3)
+// OFFSET: 0x004BD302
+// FUNCTION: fn_04621
 RA_TRAP_OPERATION(RA_COBALTTRAP, 1)
+// OFFSET: 0x004BD440
+// FUNCTION: fn_04624
 RA_TRAP_OPERATION(RA_MAIZETRAP, 2)
+// OFFSET: 0x004BD490
+// FUNCTION: fn_04625
 RA_TRAP_OPERATION(RA_VERDURETRAP, 4)
 
 struct RA_CLUSTERBOMBoperation : public SkillStuff::Operation_BT
@@ -352,9 +360,15 @@ void CPC::RA_ELECTRICSHOCKER_OnTouched(CCharacter* in_cpTarget, unsigned long in
 		CCharacterMgr::GetObj()->SendMsg(this, in_ObjID, AEGIS_CM(0x6e, CM_SKILL_EXPIRETIME), 0x5dc, 0, 0, MSGpar::CVar());                               \
 	}
 
+// OFFSET: 0x004BE6A7
+// FUNCTION: fn_04639
 RA_TRAP_ONTOUCHED(RA_MAGENTATRAP_OnTouched, RA_MAGENTATRAP)
 RA_TRAP_ONTOUCHED(RA_COBALTTRAP_OnTouched, RA_COBALTTRAP)
+// OFFSET: 0x004BE90F
+// FUNCTION: fn_04641
 RA_TRAP_ONTOUCHED(RA_MAIZETRAP_OnTouched, RA_MAIZETRAP)
+// OFFSET: 0x004BEB77
+// FUNCTION: fn_04643
 RA_TRAP_ONTOUCHED(RA_VERDURETRAP_OnTouched, RA_VERDURETRAP)
 
 #define AEGIS_TRAPINFO(NAME, SKID, LEVEL) MSG_TYPE2_THREEDWORD NAME(SKID, LEVEL, 0)  // SplashAttack reads all three
