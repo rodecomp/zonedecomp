@@ -1,25 +1,44 @@
 // The homunculus and family works of ASB7 (see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "FamilyHomunADBWorks.h"
 
-#include "../CharacterMgr.h"
-#include "../HomunLog.h"
-#include "../NpcHomun.h"
-#include "../../shared/NCriticalErrorLog.h"
-#include "../../shared/NODBCSession.h"
+#include "CharacterMgr.h"
+#include "HomunLog.h"
+#include "NpcHomun.h"
+#include "NCriticalErrorLog.h"
+#include "NODBCSession.h"
 
 #include "AdvancedDBLog/LogDBWorks.h"
+#include <algorithm>
+#include <vector>
 
 namespace
 {
 enum { RESULT_OK = 0, RESULT_FAILED = 1 };
 
-bool IsHomunJob(const int in_Job)  // 0x6ccb90, the list 0x6cca8f
+// OFFSET: 0x006CCA8F
+// FUNCTION: fn_17997
+std::vector<int> GetHoumunJobList()
 {
-	return (in_Job >= 6048 && in_Job <= 6052) || (in_Job >= 6001 && in_Job <= 6016);
+	const int jobs[] = { 6048, 6049, 6050, 6051, 6052, 6001, 6002, 6003, 6004, 6005, 6006, 6007, 6008, 6009, 6010, 6011,
+		6012, 6013, 6014, 6015, 6016 };
+	std::vector<int> jobList;
+	jobList.insert(jobList.end(), jobs, jobs + _countof(jobs));
+	return jobList;
+}
+
+// OFFSET: 0x006CCB90
+// FUNCTION: fn_18000
+bool IsHomunJob(const int in_Job)
+{
+	// GLOBAL: gl_03464
+	static const std::vector<int> jobList = GetHoumunJobList();
+	return jobList.end() != std::find(jobList.begin(), jobList.end(), in_Job);
 }
 }
 
+// OFFSET: 0x006CCA28
+// FUNCTION: fn_17995
 CInsertHomunADBWork::~CInsertHomunADBWork()
 {
 }
@@ -45,6 +64,8 @@ void CInsertHomunADBWork::Reset()
 	SecureZeroMemory(&m_Info, sizeof(m_Info));
 }
 
+// OFFSET: 0x006CCB16
+// FUNCTION: fn_17998
 void CInsertHomunADBWork::Init(const unsigned long in_AID, const unsigned long in_GID, const HOMUN_DBINFO* in_pInfo)
 {
 	m_Key = in_AID;
@@ -59,7 +80,8 @@ bool CInsertHomunADBWork::Operate()
 {
 	if (!IsHomunJob(m_Info.job))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CInsertHomunADBWork.cpp", 0x64, "%s GID(%d) Job(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinserthomunadbwork.cpp",
+			0x64, "%s GID(%d) Job(%d)",
 			"CInsertHomunADBWork::query", m_GID, m_Info.job);
 		return false;
 	}
@@ -95,7 +117,7 @@ bool CInsertHomunADBWork::Operate()
 		"{call usp_homun_insert_info_2(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("CInsertHomunADBWork.cpp", 0xa8, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinserthomunadbwork.cpp", 0xa8, NULL);
 		m_Result = RESULT_FAILED;
 	}
 	else
@@ -112,14 +134,16 @@ void CInsertHomunADBWork::Answer()
 		return;
 	if (m_Result != RESULT_OK)
 	{
-		pc->AddErrorCnt("CInsertHomunADBWork.cpp", 0xb9, 4, timeGetTime());
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinserthomunadbwork.cpp",
+			0xb9, 4, timeGetTime());
 		return;
 	}
 	pc->m_pcBattle.SetHomunDBInfo(&m_Info);
 	CNpcHomun* const homun = pc->m_pcBattle.GetMyHomun();
 	if (homun == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CInsertHomunADBWork.cpp", 0xc1, "%s GID(%d) Job(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinserthomunadbwork.cpp",
+			0xc1, "%s GID(%d) Job(%d)",
 			"CInsertHomunADBWork::expost", m_GID, m_Info.job);
 		return;
 	}
@@ -132,6 +156,8 @@ void CInsertHomunADBWork::Answer()
 	}
 }
 
+// OFFSET: 0x006CE2D0
+// FUNCTION: fn_18043
 CUpdateHomunADBWork::~CUpdateHomunADBWork()
 {
 }
@@ -200,7 +226,7 @@ bool CUpdateHomunADBWork::Operate()
 		"{call usp_homun_update_info_2(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("CUpdateHomunADBWork.cpp", 0x72, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cupdatehomunadbwork.cpp", 0x72, NULL);
 		m_Result = RESULT_FAILED;
 	}
 	else
@@ -208,6 +234,8 @@ bool CUpdateHomunADBWork::Operate()
 	return false;
 }
 
+// OFFSET: 0x006C8BC7
+// FUNCTION: fn_17895
 CDeleteHomunADBWork::~CDeleteHomunADBWork()
 {
 }
@@ -248,7 +276,8 @@ bool CDeleteHomunADBWork::Operate()
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		if (SQL_NO_DATA != ret)
-			Handler.OutputErrorString("CDeleteHomunADBWork.cpp", 0x37, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cdeletehomunadbwork.cpp",
+				0x37, NULL);
 		m_Result = RESULT_FAILED;
 	}
 	else
@@ -256,6 +285,8 @@ bool CDeleteHomunADBWork::Operate()
 	return false;
 }
 
+// OFFSET: 0x006CD7E4
+// FUNCTION: fn_18016
 CNewDeleteFamilyADBWork::~CNewDeleteFamilyADBWork()
 {
 }
@@ -303,7 +334,8 @@ bool CNewDeleteFamilyADBWork::Operate()
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		m_Result = RESULT_FAILED;
-		Handler.OutputErrorString("CNewDeleteFamilyADBWork.cpp", 0x3d, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cnewdeletefamilyadbwork.cpp",
+			0x3d, NULL);
 	}
 	else
 		m_Result = RESULT_OK;
