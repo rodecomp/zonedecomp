@@ -220,11 +220,11 @@ CActor::SKILL_RETURN CPCFriendClass::KO_SETSUDAN(CPC* in_cpPlayer, CCharacter* i
 
 namespace
 {
-struct KO_BAKURETSUoperation : public SkillStuff::Operation_BT
+struct KO_BAKURETSUoperation : public SkillStuff::OperationCharacter_BT
 {
 	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_list;
-	virtual void operator()(CActor* in_cpActor) const
+	mutable std::vector<CCharacter*> m_list;
+	virtual void operator()(CCharacter* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_cpPC, 0) && in_cpActor != m_cpPC && ((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
 			m_list.push_back(in_cpActor);
@@ -244,9 +244,9 @@ struct KO_BAKURETSUoperation : public SkillStuff::Operation_BT
 		msg.m_Cell2 = (short)in_y;
 		msg.Property = 0;
 		msg.srcAID = m_cpPC->GetAccountID();  // 0x52e061: with a source the damage lands at once (InsertSkillAttackCommandQueue)
-		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
+		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
-			CCharacter* t = (CCharacter*)*it;
+			CCharacter* t = *it;
 			int attack = m_cpPC->GetNormalAttackPower(t, 1, SKID_KO_BAKURETSU, (unsigned short)in_SKLevel, 0, 1);
 			double tmp = (double)(attack * in_Percent) / 100.0;
 			msg.par1 = (__int64)(tmp - (double)m_cpPC->GetModifiedTargetTotalDEF(t));
@@ -277,8 +277,8 @@ CActor::SKILL_RETURN CPCFriendClass::KO_BAKURETSU(CPC* in_cpPlayer, const MSG_TY
 	short lvl = in_cpPlayer->m_pcSkill.GetSkillLevel(SKID_NJ_TOBIDOUGU, 0);
 	int damage = (int)((float)(((v / 4 + atk) * in_Data.skLevel) * (lvl * 0.4f) * ((double)in_cpPlayer->m_characterInfo.clevel / 120.0)) + in_cpPlayer->m_characterInfo.joblevel * 10);
 	KO_BAKURETSUoperation operation(in_cpPlayer);
-	SkillStuff::ForEachActor(SkillStuff::AsActors(SkillStuff::GetNeighborCharacterList(in_cpPlayer->GetMapRes(), in_Data.xPos, in_Data.yPos,
-		cpSK_KO_BAKURETSU->GetApplyRadiusRange(in_Data.skLevel))), operation);
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPlayer->GetMapRes(), in_Data.xPos, in_Data.yPos,
+		cpSK_KO_BAKURETSU->GetApplyRadiusRange(in_Data.skLevel)), operation);
 	operation.final(in_Data.skLevel, damage, itp->GetProperty(), in_Data.xPos, in_Data.yPos);
 	return CActor::SKILL_RETURN_SUCCESS;
 }

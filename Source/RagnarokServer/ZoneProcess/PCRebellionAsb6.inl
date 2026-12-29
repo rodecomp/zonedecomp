@@ -460,13 +460,13 @@ CActor::SKILL_RETURN CPCFriendClass::RL_C_MARKER(CPC* in_cpPC, CCharacter* in_cp
 namespace
 {
 // ASB6 0x42851c, 0x426c7d
-struct RL_FIREDANCE_Operation : public SkillStuff::Operation_BT
+struct RL_FIREDANCE_Operation : public SkillStuff::OperationCharacter_BT
 {
 	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
+	mutable std::vector<CCharacter*> m_List;
 
 	explicit RL_FIREDANCE_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
+	virtual void operator()(CCharacter* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor && ((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
 			m_List.push_back(in_cpActor);
@@ -487,7 +487,7 @@ struct RL_FIREDANCE_Operation : public SkillStuff::Operation_BT
 		msg.srcAID = m_cpPC->GetAccountID();
 		msg.m_Cell1 = (short)in_xPos;
 		msg.m_Cell2 = (short)in_yPos;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
 		{
 			msg.targetAID = (*iter)->GetAccountID();
 			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
@@ -505,7 +505,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FIREDANCE(CPC* in_cpPC , CCharacter* in_
 	in_cpPC->NotifyUseSkill(SKID_RL_FIREDANCE, in_cpPC->GetAccountID(), in_cpPC->GetAccountID(), in_Data.skLevel, true);
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
 	RL_FIREDANCE_Operation op(in_cpPC);
-	SkillStuff::ForEachActor(SkillStuff::AsActors(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_RL_FIREDANCE->GetSplashRange(in_Data.skLevel))), op);
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_RL_FIREDANCE->GetSplashRange(in_Data.skLevel)), op);
 	op.final(in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, in_Data.skLevel);
 	in_cpPC->m_pcBattle.CheckConsumedArrow(in_cpPC->ConsumeEquipedArrow(cpSK_RL_FIREDANCE->GetNeedBulletCount(in_Data.skLevel)));
 	return CActor::SKILL_RETURN_SUCCESS;

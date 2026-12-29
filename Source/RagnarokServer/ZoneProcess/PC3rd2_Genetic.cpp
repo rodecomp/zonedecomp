@@ -462,11 +462,11 @@ public:
 	virtual ~CTask_GN_CRAZYWEED() {}
 };
 
-struct GN_CRAZYWEED_ATKoperation : public SkillStuff::Operation_BT
+struct GN_CRAZYWEED_ATKoperation : public SkillStuff::OperationCharacter_BT
 {
 	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_list;
-	virtual void operator()(CActor* in_cpActor) const
+	mutable std::vector<CCharacter*> m_list;
+	virtual void operator()(CCharacter* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_cpPC, 0) && in_cpActor != m_cpPC && ((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
 			m_list.push_back(in_cpActor);
@@ -482,7 +482,7 @@ struct GN_CRAZYWEED_ATKoperation : public SkillStuff::Operation_BT
 		msg.m_Cell1 = (short)in_xPos;
 		msg.m_Cell2 = (short)in_yPos;
 		msg.m_HitCount = 1;
-		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
+		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
 			msg.targetAID = (*it)->GetAccountID();
 			m_cpPC->SkillAttack_Manual(&msg, in_Percent, 100);
@@ -511,7 +511,7 @@ CActor::SKILL_RETURN CPC::GN_CRAZYWEED_ATK(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_GN_CRAZYWEED_ATK* cpSK_GN_CRAZYWEED_ATK = (SK_GN_CRAZYWEED_ATK*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GN_CRAZYWEED_ATK);
 	GN_CRAZYWEED_ATKoperation op(this);
-	SkillStuff::ForEachActor(SkillStuff::AsActors(SkillStuff::GetNeighborCharacterList(m_mapRes, in_Data.xPos, in_Data.yPos, 2)), op);
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, in_Data.xPos, in_Data.yPos, 2), op);
 	op.final(in_Data.skLevel, in_Data.xPos, in_Data.yPos, cpSK_GN_CRAZYWEED_ATK->GetATKPercent(in_Data.skLevel));
 	CMyRect rect(in_Data.xPos - 2, in_Data.yPos - 2, 5, 5);
 	NEIGHBORHOOD_SECTION sections;

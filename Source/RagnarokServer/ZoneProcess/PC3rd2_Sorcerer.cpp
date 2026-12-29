@@ -1001,10 +1001,10 @@ public:
 	CPC* m_cpPC;
 	std::vector<CActor*> m_list;
 };
-class SO_EARTHGRAVEoperation : public SkillStuff::Operation_BT
+class SO_EARTHGRAVEoperation : public SkillStuff::OperationCharacter_BT
 {
 public:
-	virtual void operator()(CActor* in_cpActor) const
+	virtual void operator()(CCharacter* in_cpActor) const
 	{
 		if (in_cpActor == m_cpPC)
 			return;
@@ -1014,7 +1014,7 @@ public:
 			return;
 		if (!((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
 			return;
-		const_cast<std::vector<CActor*>&>(m_list).push_back(in_cpActor);
+		const_cast<std::vector<CCharacter*>&>(m_list).push_back(in_cpActor);
 	}
 	SO_EARTHGRAVEoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 	void final(int in_Level, int in_X, int in_Y, int in_Damage, int in_Bleed) const
@@ -1029,16 +1029,16 @@ public:
 		msg.m_HitCount = 3;
 		msg.m_Flag = 1;
 		int time = in_Level * 3000 + 5000;
-		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
+		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
-			CActor* actor = *it;
+			CActor* actor = static_cast<CActor*>(*it);
 			msg.targetAID = actor->GetAccountID();
 			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_Damage, 100, false))
 				m_cpPC->SetHandicapState(HEALTH_BLOODING, actor, in_Bleed, m_cpPC->GetAttackMotionTime(), time, 0, 1);
 		}
 	}
 	CPC* m_cpPC;
-	std::vector<CActor*> m_list;
+	std::vector<CCharacter*> m_list;
 };
 }
 
@@ -1165,7 +1165,7 @@ CActor::SKILL_RETURN CPC::SO_EARTHGRAVE(const MSG_TYPE_SKILLDATA& in_Data)
 	this->NotifyGroundSkillUsing((unsigned short)in_Data.SKID, (short)in_Data.skLevel, (short)in_Data.xPos,
 		(short)in_Data.yPos, timeGetTime());
 	SO_EARTHGRAVEoperation operation(this);
-	SkillStuff::ForEachActor(SkillStuff::AsActors(SkillStuff::GetNeighborCharacterList(m_mapRes, in_Data.xPos, in_Data.yPos, cp->GetApplyRadiusRange(in_Data.skLevel))), operation);
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, in_Data.xPos, in_Data.yPos, cp->GetApplyRadiusRange(in_Data.skLevel)), operation);
 	const short lv = m_pcSkill.GetSkillLevel(SKID_SA_SEISMICWEAPON, 0);
 	const int insignia = this->GetEffective(EFST_EARTH_INSIGNIA, 0);
 	const double base = insignia == 3 ? 0x19 : 0;

@@ -605,12 +605,14 @@ bool IsOn_SA_LANDPROTECTOR(CCharacter* in_cpCharacter);
 
 namespace
 {
-struct WL_COMEToperation : public SkillStuff::Operation_BT
+struct WL_COMEToperation : public SkillStuff::OperationCharacter_BT
 {
 	CPC* pc;
-	std::vector<CActor*> targets;
+	std::vector<CCharacter*> targets;
 	// collector: the actors the caster may hit
-	virtual void operator()(CActor* actor) const
+	// OFFSET: 0x004C28B1
+	// FUNCTION: fn_04703
+	virtual void operator()(CCharacter* actor) const
 	{
 		if (actor == (CActor*)pc || actor->IsTarget(pc, 0) == 0)
 			return;
@@ -627,9 +629,9 @@ struct WL_COMEToperation : public SkillStuff::Operation_BT
 	}
 	void process(int skLevel, int px, int py, int a1, int a2, int a3, int a4)
 	{
-		for (std::vector<CActor*>::iterator it = targets.begin(); it != targets.end(); ++it)
+		for (std::vector<CCharacter*>::iterator it = targets.begin(); it != targets.end(); ++it)
 		{
-			CActor* t = *it;
+			CActor* t = static_cast<CActor*>(*it);
 			SKILLATTACK_MSG m;
 			m.SKID = SKID_WL_COMET;
 			m.targetAID = t->GetAccountID();
@@ -670,7 +672,7 @@ CActor::SKILL_RETURN CPC::WL_COMET(const MSG_TYPE_SKILLDATA& in_Data)
 	int y = in_Data.yPos;
 	WL_COMEToperation op(this);
 	{
-		SkillStuff::ForEachActor(SkillStuff::AsActors(SkillStuff::GetNeighborCharacterList(this->GetMapRes(), x, y, 9)), op);
+		SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(this->GetMapRes(), x, y, 9), op);
 	}
 	CPC* helper = cpSK_WL_COMET->GetHelper(this, (short)cpSK_WL_COMET->GetSPCost((short)in_Data.skLevel) / 2);
 	if (helper == 0)
