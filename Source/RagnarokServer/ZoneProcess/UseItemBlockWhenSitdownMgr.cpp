@@ -6,7 +6,7 @@
 #include <new>
 #include <string>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CUseItemBlockWhenSitdownMgr* CUseItemBlockWhenSitdownMgr::m_cpSelf = NULL;
 
@@ -127,6 +127,8 @@ bool CUseItemBlockWhenSitdownMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x005A4189
+// FUNCTION: fn_09094
 void CUseItemBlockWhenSitdownMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

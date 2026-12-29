@@ -19,6 +19,8 @@ CStatpointPerLevel::CStatpointPerLevel()
 {
 }
 
+// OFFSET: 0x0046E6D6
+// FUNCTION: fn_03228
 CStatpointPerLevel::~CStatpointPerLevel()
 {
 }
