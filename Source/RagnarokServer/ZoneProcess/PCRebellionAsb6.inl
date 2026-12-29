@@ -729,9 +729,10 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FIRE_RAIN(CPC* in_cpPC, const MSG_TYPE_S
 	int yPos = in_cpPC->m_pathInfo.m_moveInfo.yPos;
 	const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 	int direction = cpSK_RL_FIRE_RAIN->GetDirection(CMyPoint(xPos, yPos), CMyPoint(in_Data.xPos, in_Data.yPos));
-	int percent = RL_VALUE(RL_FIRE_RAIN, GetNeedCoinCount, 0x2719, in_Data.skLevel);
 	bool isDestroy = false;
-	if (GetServerRandom(0, 20000) % 100 < percent)
+	const int percent = RL_VALUE(RL_FIRE_RAIN, GetNeedCoinCount, 0x2719, in_Data.skLevel);
+	const int random = GetServerRandom(0, 20000) % 100;
+	if (random < percent)
 		isDestroy = true;
 	int created = 0;
 	switch (direction)

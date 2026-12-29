@@ -143,16 +143,22 @@ CActor::SKILL_RETURN CPCFriendClass::WE_ONEFOREVER(CPC* in_cpPC, CCharacter* in_
 	if (in_cpTarget->GetType() != PC_TYPE)
 		return CActor::SKILL_RETURN_FAIL;
 	CPC* target = static_cast<CPC*>(in_cpTarget);
-	if (!target->IsDeadState() || in_cpPC->m_marriageInfo.partnerGID == 0)
+	if (!target->IsDeadState())
+		return CActor::SKILL_RETURN_FAIL;
+	if (in_cpPC->m_marriageInfo.partnerGID == 0)
 		return CActor::SKILL_RETURN_FAIL;
 	if (in_cpPC->m_familyInfo.familyIndex > 0)
 	{
-		if (in_cpPC->m_familyInfo.baby == in_cpPC->GetCharacterID()
-			|| target->m_familyInfo.familyIndex != in_cpPC->m_familyInfo.familyIndex)
+		if (in_cpPC->m_familyInfo.baby == in_cpPC->GetCharacterID())
+			return CActor::SKILL_RETURN_FAIL;
+		if (target->m_familyInfo.familyIndex != in_cpPC->m_familyInfo.familyIndex)
 			return CActor::SKILL_RETURN_FAIL;
 	}
-	else if (target->GetCharacterID() != in_cpPC->m_marriageInfo.partnerGID)
-		return CActor::SKILL_RETURN_FAIL;
+	else
+	{
+		if (target->GetCharacterID() != in_cpPC->m_marriageInfo.partnerGID)
+			return CActor::SKILL_RETURN_FAIL;
+	}
 	if (target->IsRightProperty(PROPERTY_UNDEAD) != 0)
 		return CActor::SKILL_RETURN_FAIL;
 	CCharacterMgr::GetObj()->SendMsg(in_cpPC, target, CM_RESURRECTION, 30, 0, 0, MSGpar::CVar());  // 0x4a4137
