@@ -6187,6 +6187,8 @@ namespace
 	};
 }
 
+// OFFSET: 0x004F3667
+// FUNCTION: fn_05529
 void CPCItemInventoryMgr::UpdateAchievementOnStoreOpen()
 {
 	m_storeItem.UpdateAchievementOnOpen(m_owner->m_achievementMgr);

@@ -2,10 +2,10 @@
 #include "TimeEventNotify.h"
 #include "MacroDetector/CMacroDetectorMgr.h"  // ASB7
 #include "Rodex/CRodexMgr.h"  // ASB7
-#include "../shared/N3MessageMgr.h"
-#include "../shared/NMessageMgr.h"
+#include "N3MessageMgr.h"
+#include "NMessageMgr.h"
 typedef NMessageMgr WORKMESSAGEMGR;
-#include "../shared/N3SyncObject.h"
+#include "N3SyncObject.h"
 
 namespace TIME_EVENT_NOTIFY
 {
@@ -214,6 +214,8 @@ bool CTimeEventNotifyMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00721C01
+// FUNCTION: fn_20122
 void CTimeEventNotifyMgr::DestroyInstance()
 {
 	if (m_pSelf != NULL)
