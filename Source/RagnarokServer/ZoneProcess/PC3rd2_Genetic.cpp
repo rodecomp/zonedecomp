@@ -1,8 +1,8 @@
 // PC3rd2_Genetic.obj: the Geneticist skills of CPC, and the helpers they share (CMyRect::IsMyPoint / IsIntersection,
 // SendPacket_ZC_MSG_SKILL, myKnockback). The base build's PDB names every function.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ScriptFunc.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include "GameNames.h"
 #include <vector>
 #include "PC.h"
@@ -54,9 +54,6 @@
 #include "SkillTypeInfo2.h"
 #include "ZoneSkillGroupUniqueIDGenerator.h"
 #include "ZoneScript.h"
-#include <mmsystem.h>
-
-
 
 // --- gen52 additions --- (PCBattle.cpp, in no header)
 void SendPacket_ZC_NOTIFY_ACT(CCharacter* in_cpCharacter, unsigned long in_Src, unsigned long in_Dst, unsigned long in_Tick,
@@ -88,7 +85,6 @@ struct AegisGenBackDir
 static const AegisGenBackDir backDirTbl[8] = {
 	{ 4, 0, -1 }, { 5, 1, -1 }, { 6, 1, 0 }, { 7, 1, 1 }, { 0, 0, 1 }, { 1, -1, 1 }, { 2, -1, 0 }, { 3, -1, -1 },
 };
-
 
 // OFFSET: 0x004A3CF2
 // FUNCTION: fn_04452
@@ -333,7 +329,6 @@ void CPC::GN_THORNS_TRAP_OnTouched(CCharacter* in_cpTarget, int in_SKLevel, int 
 	}
 }
 
-
 // OFFSET: 0x004C59C8
 // FUNCTION: fn_04743
 CActor::SKILL_RETURN CPC::GN_BLOOD_SUCKER(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg)
@@ -361,7 +356,6 @@ CActor::SKILL_RETURN CPC::GN_SPORE_EXPLOSION(CCharacter* in_cpTarget, const MSG_
 	in_cpTarget->SetEffective(EFST_SPORE_EXPLOSION, cpSK_GN_SPORE_EXPLOSION->GetExplosionDelayTM(in_Data.skLevel), in_Data.skLevel, this->GetAccountID(), (radius << 16) ^ (v & 0xffff), 0);
 	return SKILL_RETURN_SUCCESS;
 }
-
 
 // OFFSET: 0x004C818F
 // FUNCTION: fn_04776
@@ -1165,64 +1159,75 @@ CActor::SKILL_RETURN CPC::GN_SLINGITEM(CCharacter* in_cpTarget, const MSG_TYPE_S
 CActor::SKILL_RETURN CPC::GN_SLINGITEM_RANGEMELEEATK(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, int in_Percent)
 {
 	const MSGpar::INTS sling = MSGpar::GetInts(in_Percent);
+	const int percent = sling.first;
+	const int itemID = sling.second;
 	SKILLATTACK_MSG msg;
 	msg.SKID = SKID_GN_SLINGITEM_RANGEMELEEATK;
 	msg.targetAID = in_cpTarget->GetAccountID();
+	msg.m_HitCount = 1;
 	msg.actionType = ACTION_SKILL;
 	msg.m_SKLevel = in_Msg.skLevel;
 	msg.skLevel = in_Msg.skLevel;
 	msg.m_Cell1 = in_Msg.m_Cell1;
 	msg.m_Cell2 = in_Msg.m_Cell2;
-	msg.m_HitCount = 1;
-	if (!static_cast<CActor*>(this)->SkillAttack(&msg, sling.first, 100, true))
-		return SKILL_RETURN_FAIL;
-	if (sling.second == 0x33d0)
+	CActor::SKILL_RETURN result;
+	if (static_cast<CActor*>(this)->SkillAttack(&msg, percent, 100, true))
 	{
-		int dex = 0;
-		int level = 0;
-		int jobLevel = 0;
-		int targetLevel = 0;
-		int targetAgi = 0;
-		int targetLuk = 0;
-		GetParameterValue(VAR_DEX, dex);
-		GetParameterValue(VAR_CLEVEL, level);
-		GetParameterValue(VAR_JOBLEVEL, jobLevel);
-		in_cpTarget->GetParameterValue(VAR_CLEVEL, targetLevel);
-		in_cpTarget->GetParameterValue(VAR_AGI, targetAgi);
-		in_cpTarget->GetParameterValue(VAR_LUK, targetLuk);
-		int chance = dex / 6 - targetAgi / 4 - targetLuk / 5 - targetLevel + jobLevel + level;
-		if (chance < 7)
-			chance = 7;
-		if (GetServerRandom(0, 20000) % 100 < chance)
-			in_cpTarget->SetEffective(EFST_BANANA_BOMB_SITDOWN_POSTDELAY, 1000, (jobLevel / 4) * 1000, 0, 0, 0);
-		in_cpTarget->SetEffective(EFST_BANANA_BOMB, 77000, 1, 0, 0, 0);
+		if (itemID == 0x33d0)
+		{
+			int dex = 0;
+			int level = 0;
+			int jobLevel = 0;
+			GetParameterValue(VAR_DEX, dex);
+			GetParameterValue(VAR_CLEVEL, level);
+			GetParameterValue(VAR_JOBLEVEL, jobLevel);
+			int targetLevel = 0;
+			int targetAgi = 0;
+			int targetLuk = 0;
+			in_cpTarget->GetParameterValue(VAR_CLEVEL, targetLevel);
+			in_cpTarget->GetParameterValue(VAR_AGI, targetAgi);
+			in_cpTarget->GetParameterValue(VAR_LUK, targetLuk);
+			int chance = dex / 6 - targetAgi / 4 - targetLuk / 5 - targetLevel + jobLevel + level;
+			if (chance < 7)
+				chance = 7;
+			if (GetServerRandom(0, 20000) % 100 < chance)
+				in_cpTarget->SetEffective(EFST_BANANA_BOMB_SITDOWN_POSTDELAY, 1000, (jobLevel / 4) * 1000, 0, 0, 0);
+			in_cpTarget->SetEffective(EFST_BANANA_BOMB, 77000, 1, 0, 0, 0);
+		}
+		if (itemID == 0x33cd)
+		{
+			int level = 0;
+			int jobLevel = 0;
+			GetParameterValue(VAR_CLEVEL, level);
+			GetParameterValue(VAR_JOBLEVEL, jobLevel);
+			{
+				CITZMsg command(0, SF_Condition);
+				command.m_pad0 = 3;
+				command.m_statusID = jobLevel / 3;
+				command.m_amount = (jobLevel / 2 + 5) * 10;
+				CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &command);
+			}
+			{
+				CITZMsg command(0, SF_Condition);
+				command.m_pad0 = 0xc;
+				command.m_statusID = jobLevel / 3 + level / 4;
+				command.m_amount = (jobLevel / 2 + 3) * 10;
+				CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &command);
+			}
+		}
+		if (itemID == 0x33ce)
+		{
+			int level = 0;
+			int jobLevel = 0;
+			GetParameterValue(VAR_CLEVEL, level);
+			GetParameterValue(VAR_JOBLEVEL, jobLevel);
+			in_cpTarget->SetEffective(EFST_MELON_BOMB, (level / 4) * 1000, 1, -20 - jobLevel, -10 - jobLevel / 2, 0);
+		}
+		result = SKILL_RETURN_SUCCESS;
 	}
-	if (sling.second == 0x33cd)
+	else
 	{
-		int level = 0;
-		int jobLevel = 0;
-		GetParameterValue(VAR_CLEVEL, level);
-		GetParameterValue(VAR_JOBLEVEL, jobLevel);
-		CITZMsg first(0, 0);
-		first.m_pad0 = 3;
-		first.m_statusID = jobLevel / 3;
-		first.m_amount = (jobLevel / 2 + 5) * 10;
-		first.m_command = SF_Condition;
-		CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &first);
-		CITZMsg second(0, 0);
-		second.m_pad0 = 0xc;
-		second.m_statusID = jobLevel / 3 + level / 4;
-		second.m_amount = (jobLevel / 2 + 3) * 10;
-		second.m_command = SF_Condition;
-		CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &second);
+		result = SKILL_RETURN_FAIL;
 	}
-	if (sling.second == 0x33ce)
-	{
-		int level = 0;
-		int jobLevel = 0;
-		GetParameterValue(VAR_CLEVEL, level);
-		GetParameterValue(VAR_JOBLEVEL, jobLevel);
-		in_cpTarget->SetEffective(EFST_MELON_BOMB, (level / 4) * 1000, 1, -20 - jobLevel, -10 - jobLevel / 2, 0);
-	}
-	return SKILL_RETURN_SUCCESS;
+	return result;
 }

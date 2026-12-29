@@ -6,12 +6,10 @@
 #include "PCClientUpdaterIncludes.h"
 #include "PartyBookingPacket.h"
 
-
 #include "CStoreAssistant.h"
 #include "TimeEventNotify.h"
 #include "MapTypeProperty.h"
 // part 1 (inv40): EncodeSrcDst ... MapMove_OtherServer (everything before MapMove)
-
 
 // OFFSET: 0x004EE11E
 // FUNCTION: fn_05409
@@ -288,7 +286,6 @@ void CPCClientUpdater::NotifyStopMove(bool isStop)
 		m_pc->MultiCast((char*)&outpacket, sizeof(outpacket));
 	}
 }
-
 
 // OFFSET: 0x004EC1C8
 // FUNCTION: fn_05389
@@ -600,26 +597,12 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 		int expOption;
 	};
 #pragma pack(pop)
-	PACKET_ZC_LONGPAR_CHANGE outpacket;
-	if (in_VarID != VAR_EXP && in_VarID != VAR_JOBEXP && in_VarID != VAR_MAXEXP && in_VarID != VAR_MAXJOBEXP)
-	{
-#pragma pack(push, 1)
-		struct PACKET_ZC_LONGPAR_CHANGE_INT
-		{
-			short PacketType;
-			unsigned short varID;
-			int amount;
-		};
-#pragma pack(pop)
-		PACKET_ZC_LONGPAR_CHANGE_INT packet = { 0xb1, in_VarID, (int)in_Count };
-		m_pc->Send(sizeof(packet), (const char*)&packet);
-		return;
-	}
-	outpacket.PacketType = 0xacb;
-	outpacket.varID = in_VarID;
-	outpacket.amount = in_Count;
 	if (in_VarID == VAR_EXP)
 	{
+		PACKET_ZC_LONGPAR_CHANGE outpacket;
+		outpacket.PacketType = 0xacb;
+		outpacket.varID = VAR_EXP;
+		outpacket.amount = in_Count;
 		PARAMVALUE nextExp = g_expParameter.GetNextExp(m_pc->m_characterInfo.clevel, m_pc->m_characterInfo.job);
 		if (nextExp != 0 && nextExp <= in_Count)
 		{
@@ -651,13 +634,17 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 				int point;
 				m_pc->GetParameterValue(VAR_POINT, point);
 				{
+					const int strength = m_pc->m_characterInfo.Str;
+					const int agility = m_pc->m_characterInfo.Agi;
+					const int vitality = m_pc->m_characterInfo.Vit;
+					const int intelligence = m_pc->m_characterInfo.Int;
+					const int dexterity = m_pc->m_characterInfo.Dex;
+					const int luck = m_pc->m_characterInfo.Luk;
 					CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CStatusLogDB"));
 					CStatusLogDB* statusLogDB = static_cast<CStatusLogDB*>(logWork.get());
 					if (statusLogDB != NULL)
 					{
-						statusLogDB->SetStatusLog(m_pc, m_pc->m_characterInfo.Str, m_pc->m_characterInfo.Agi,
-							m_pc->m_characterInfo.Vit, m_pc->m_characterInfo.Int, m_pc->m_characterInfo.Dex,
-								m_pc->m_characterInfo.Luk, point);
+						statusLogDB->SetStatusLog(m_pc, strength, agility, vitality, intelligence, dexterity, luck, point);
 						CAdvancedDBLogMgr::GetObj()->Request(logWork);
 					}
 				}
@@ -666,7 +653,8 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 				outpacket.amount = m_pc->m_characterInfo.exp;
 				NotifyLongParameter(VAR_MAXEXP, g_expParameter.GetNextExp(m_pc->m_characterInfo.clevel, m_pc->m_characterInfo.job));
 				m_pc->CheckEquipItemUsableLevel();
-				if (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == JT_SUPERNOVICE)
+				const short& job = m_pc->m_characterInfo.job;
+				if (CPC::GetCategorySecondJob(job) == JT_SUPERNOVICE)
 				{
 					m_pc->MulticastEffect(7);
 					CCharacterMgr::GetObj()->SendMsg(m_pc, m_pc, CM_SETEFFECTIVE, EFST_KYRIE, 120000, 11, MSGpar::CVar());
@@ -676,7 +664,7 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 					CCharacterMgr::GetObj()->SendMsg(m_pc, m_pc, CM_SETEFFECTIVE, EFST_GLORIA, 120000, 30, MSGpar::CVar());
 					CCharacterMgr::GetObj()->SendMsg(m_pc, m_pc, CM_SETEFFECTIVE, EFST_SUFFRAGIUM, 120000, 45, MSGpar::CVar());
 				}
-				else if (m_pc->m_characterInfo.job >= JT_TAEKWON && m_pc->m_characterInfo.job <= JT_LINKER)
+				else if (job >= JT_TAEKWON && job <= JT_LINKER)
 				{
 					m_pc->MulticastEffect(9);
 					CCharacterMgr::GetObj()->SendMsg(m_pc, m_pc, CM_BLESSING_FROM_ACOLYTE, EFST_BLESSING, 600000, 20, MSGpar::CVar());  // 0x4ec7ae
@@ -688,8 +676,8 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 					m_pc->MulticastEffect(0);
 				}
 				PACKET_ZI_LEVELUP levelup;
+				levelup.PacketLength = sizeof(levelup);
 				levelup.PacketType = HEADER_ZI_CHAR_LEVEL_UP;
-				levelup.PacketLength = 12;
 				levelup.AID = m_pc->GetAccountID();
 				levelup.GID = GetCharacterID();
 				CCharacterMgr::GetObj()->SendToIServer(12, (const char*)&levelup);
@@ -714,9 +702,14 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 				m_pc->NotifyLevelToParty();
 			}
 		}
+		m_pc->ForceSend(sizeof(outpacket), (char*)&outpacket);
 	}
 	else if (in_VarID == VAR_JOBEXP)
 	{
+		PACKET_ZC_LONGPAR_CHANGE outpacket;
+		outpacket.PacketType = 0xacb;
+		outpacket.varID = VAR_JOBEXP;
+		outpacket.amount = in_Count;
 		PARAMVALUE nextExp = g_expParameter.GetNextJobExp(m_pc->m_characterInfo.joblevel, m_pc->m_characterInfo.job);
 		if (nextExp != 0 && nextExp <= in_Count)
 		{
@@ -765,21 +758,57 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 				m_pc->m_plusStatusByJob.Luk = plus->Luk;
 				m_pc->m_plusStatusByJob.Agi = plus->Agi;
 				m_pc->m_plusStatusByJob.Vit = plus->Vit;
-				NotifyParameter(VAR_DEX, m_pc->GetDexValue());
-				NotifyParameter(VAR_STR, m_pc->GetStrValue());
-				NotifyParameter(VAR_INT, m_pc->GetIntValue());
-				NotifyParameter(VAR_LUK, m_pc->GetLukValue());
-				NotifyParameter(VAR_AGI, m_pc->GetAgiValue());
-				NotifyParameter(VAR_VIT, m_pc->GetVitValue());
+				NotifyParameter(VAR_DEX, 0);
+				NotifyParameter(VAR_STR, 0);
+				NotifyParameter(VAR_INT, 0);
+				NotifyParameter(VAR_LUK, 0);
+				NotifyParameter(VAR_AGI, 0);
+				NotifyParameter(VAR_VIT, 0);
 				NotifyLongParameter(VAR_MAXEXP, g_expParameter.GetNextExp(m_pc->m_characterInfo.clevel, m_pc->m_characterInfo.job));
-				m_pc->MulticastEffect(m_pc->m_characterInfo.joblevel > 50 ? 8 : 1);
+				if (m_pc->m_characterInfo.joblevel > 50)
+					m_pc->MulticastEffect(8);
+				else
+					m_pc->MulticastEffect(1);
 				if (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == JT_STAR)
 					m_pc->OnSgDevil(0, 0, m_pc->m_pcSkill.GetSkillLevel(SKID_SG_DEVIL, 0));
 				UpdateAchievement(m_pc, ACHEVENT_JOB_LEVEL_UP, 1, m_pc->m_characterInfo.joblevel);  // 0x4ecda1
 			}
 		}
+		m_pc->ForceSend(sizeof(outpacket), (char*)&outpacket);
 	}
-	m_pc->ForceSend(sizeof(outpacket), (char*)&outpacket);  // 0x4ec2ea: sent while the player loads a map too
+	else
+	{
+		switch (in_VarID)
+		{
+		case VAR_MAXEXP:
+		case VAR_MAXJOBEXP:
+		{
+			PACKET_ZC_LONGPAR_CHANGE outpacket;
+			outpacket.PacketType = 0xacb;
+			outpacket.varID = in_VarID;
+			outpacket.amount = in_Count;
+			m_pc->ForceSend(sizeof(outpacket), (char*)&outpacket);
+			break;
+		}
+		default:
+		{
+#pragma pack(push, 1)
+			struct PACKET_ZC_LONGPAR_CHANGE_INT
+			{
+				short PacketType;
+				unsigned short varID;
+				int amount;
+			};
+#pragma pack(pop)
+			PACKET_ZC_LONGPAR_CHANGE_INT outpacket;
+			outpacket.PacketType = 0xb1;
+			outpacket.varID = in_VarID;
+			outpacket.amount = (int)in_Count;
+			m_pc->Send(sizeof(outpacket), (const char*)&outpacket);
+			break;
+		}
+		}
+	}
 }
 
 // OFFSET: 0x004ED839
@@ -2560,7 +2589,6 @@ void SendPacket_ZC_NOTIFY_STANDENTRY7(CPC* in_pToPlayer, CPC* in_pNewPlayer, uns
 
 }
 
-
 // the emblem version of the player's guild; the ID of a guild that is gone becomes 0
 // OFFSET: 0x004ED8F5
 // FUNCTION: fn_05402
@@ -2750,19 +2778,45 @@ void CPCClientUpdater::NotifyOptionalInfo(CPC* other, int in_type)
 	if (m_pc->m_devotionList.size() != 0)
 		m_pc->NotifyDevotionList();
 	NotifyBattleFieldCampInfo(other);
-	if (m_pc->IsToldPlayer(other->GetAccountID()))
+	if (m_pc->IsToldPlayer(other->GetAccountID()) == true)
 		return;
 	m_pc->AddToldPlayer(other->GetAccountID());
 	NotifyShieldInfo(other);
-	NotifySpiritsInfo(other);
-
+	if (0 < m_pc->m_pcSkill.GetNumOfSpirits())
+	{
+		PACKET_ZC_SPIRITS outpacket;
+		outpacket.PacketType = HEADER_ZC_SPIRITS;
+		outpacket.AID = m_pc->GetAccountID();
+		outpacket.num = (short)m_pc->m_pcSkill.m_spiritsTime.size();
+		other->Send(sizeof(outpacket), (char*)&outpacket);
+	}
+	if (0 < m_pc->m_pcSkill.GetNumOfCharms())
+	{
+		PACKET_ZC_SPIRITS_ATTRIBUTE outpacket = { 0 };
+		outpacket.PacketType = HEADER_ZC_SPIRITS_ATTRIBUTE;
+		outpacket.AID = m_pc->GetAccountID();
+		outpacket.SpritsType = (short)m_pc->m_pcSkill.GetSpiritsType();
+		outpacket.Num = (short)m_pc->m_pcSkill.m_charmsTime.size();
+		other->Send(sizeof(outpacket), (char*)&outpacket);
+	}
+	if (m_pc->m_pcSkill.GetNumOfSouls() > 0)
+	{
+		PACKET_ZC_SPIRITS outpacket = { 0 };
+		outpacket.PacketType = HEADER_ZC_SPIRITS;
+		outpacket.AID = m_pc->GetAccountID();
+		outpacket.num = (short)m_pc->m_pcSkill.GetNumOfSouls();
+		other->Send(sizeof(outpacket), (char*)&outpacket);
+	}
 	std::map<int, EFFECTIVE_INFO>& effectiveList = m_pc->m_effectiveList;
 	std::map<int, EFFECTIVE_INFO>::iterator it;
 	for (it = effectiveList.begin(); it != effectiveList.end(); ++it)
 	{
 		int efstID = it->first;
 		ESTATE* estate = EStateTypeInfoMgr::GetObj()->GetPtr(efstID);
-		if (estate != NULL && estate->m_isActorAppearance && it->second.time > 0 && it->second.val[0] > 0)
+		if (estate == NULL)
+			continue;
+		const bool isActorAppearance = estate->m_isActorAppearance;
+		if (isActorAppearance && it->second.time > 0 && it->second.val[0] > 0)
 		{
 			PACKET_ZC_MSG_STATE_CHANGE3 outpacket;
 			outpacket.PacketType = HEADER_ZC_MSG_STATE_CHANGE2;
