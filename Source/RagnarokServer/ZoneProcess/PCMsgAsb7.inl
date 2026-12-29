@@ -1,3 +1,5 @@
+// OFFSET: 0x005052DD
+// FUNCTION: fn_05736
 int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, int par1, int par2, int par3 , MSGpar::CVar par4)
 {
 	switch (msgID)
@@ -17,31 +19,31 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 	{
 		if (m_AsyncMonopolyProcessPtr.get() != NULL)  // ASB6 0x4b901c
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 2195,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 2195,
 				"AID:%d , REFUSE CM_MAPMOVE (nullptr != m_AsyncMonopolyProcessPtr.get())", GetAccountID());
 			return 0;
 		}
 		if (m_isValid == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 0x89a, "[0000]****** AID=%d GID=%d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 0x89a, "[0000]****** AID=%d GID=%d",
 				GetAccountID(), GetCharacterID());
 			return 0;
 		}
 		if (GetEffective(EFST_NOACTION_WAIT, 0) != 0)  // EFST_NOACTION_WAIT
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 0x89e,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 0x89e,
 				"[0000]****** [EFST_NOACTION_WAIT] AID=%d GID=%d", GetAccountID(), GetCharacterID());
 			return 0;
 		}
 		if (GetSectionList() == NULL)  // ASB6 0x4b90c6: it has already left its section
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 2214, "duplicate mapmove received AID=%d GID=%d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 2214, "duplicate mapmove received AID=%d GID=%d",
 				GetAccountID(), GetCharacterID());
 			return 0;
 		}
 		if (GetEffective(EFST_MACRO_DETECTOR_ANSWER_WAITING, 0) != 0)  // EFST_MACRO_DETECTOR_ANSWER_WAITING
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 0x8ae, "[0000]****** [MACRO_DETECTOR] AID=%d GID=%d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 0x8ae, "[0000]****** [MACRO_DETECTOR] AID=%d GID=%d",
 				GetAccountID(), GetCharacterID());
 			return 0;
 		}
@@ -321,7 +323,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 	case CM_SPATTACKSKILL_TOCHARACTER:
 		if (m_mapRes == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 0xa5e, "MapRes == NULL, %s, SKILL(%d)",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 0xa5e, "MapRes == NULL, %s, SKILL(%d)",
 				m_characterInfo.characterName, par1);
 			return 0;
 		}
@@ -680,7 +682,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 	case CM_ATTSKILL_TOCHAR22_1:
 		if (m_mapRes == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 0xc2c, "MapRes == NULL, %s, SKILL(%d)",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 0xc2c, "MapRes == NULL, %s, SKILL(%d)",
 				m_characterInfo.characterName, par1);
 			return 0;
 		}
@@ -689,7 +691,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 	case CM_SPATTSKILL_TOCHAR22_1:
 		if (m_mapRes == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 0xc35, "MapRes == NULL, %s, SKILL(%d)",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 0xc35, "MapRes == NULL, %s, SKILL(%d)",
 				m_characterInfo.characterName, par1);
 			return 0;
 		}
@@ -698,7 +700,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 	case CM_OPERSKILL_TOCHAR22_1:
 		if (m_mapRes == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 0xc3e, "MapRes == NULL, %s, SKILL(%d)",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 0xc3e, "MapRes == NULL, %s, SKILL(%d)",
 				m_characterInfo.characterName, par1);
 			return 0;
 		}
@@ -707,7 +709,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 	case CM_OPERSKILL_TOSELF22_1:
 		if (m_mapRes == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCMsg.cpp", 0xc47, "MapRes == NULL, %s, SKILL(%d)",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 0xc47, "MapRes == NULL, %s, SKILL(%d)",
 				m_characterInfo.characterName, par1);
 			return 0;
 		}
@@ -886,7 +888,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 		OnOpenDialogWriteStr(par1);
 		return 0;
 	case CM_BAN:
-		AddErrorCnt("PCMsg.cpp", 3401, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcmsg.cpp", 3401, 4, timeGetTime());
 		return 0;
 	case CM_UPDATE_SKILL_LIMIT_CNT:
 		m_pcSkill.SetLimitedSkill(par1, par2);
