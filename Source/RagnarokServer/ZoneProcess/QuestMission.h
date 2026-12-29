@@ -20,7 +20,16 @@ struct TDATA_HUNT
 
 	// OFFSET: 0x006BBD93
 	// FUNCTION: fn_17460
-	TDATA_HUNT() : huntIdent(0), mobIdent(0), minLevel(0), maxLevel(0), flag(0), max_huntCount(0) {}
+	TDATA_HUNT()
+	{
+		huntIdent = 0;
+		mobIdent = 0;
+		mobName = "";
+		minLevel = 0;
+		maxLevel = 0;
+		flag = 0;
+		max_huntCount = 0;
+	}
 	bool HasOption() const { return flag != 0 || minLevel != 0 || maxLevel != 0; }  // ours
 };
 
