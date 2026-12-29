@@ -598,6 +598,8 @@ namespace
 		int m_Pos;
 		int m_Step;
 	public:
+		// OFFSET: 0x00700F18
+		// FUNCTION: fn_19315
 		CLogonSendTask_ItemList(const std::vector<unsigned char>& in_NormalList, const std::vector<unsigned char>& in_EquipList)
 			: m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0)
 		{
