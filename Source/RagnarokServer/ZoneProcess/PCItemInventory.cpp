@@ -97,6 +97,12 @@ struct EQUIPMENTITEM_EXTRAINFO_V5
 };
 #pragma pack(pop)
 
+// INLINED
+static inline CARItemPtr EmptyItemPtr()
+{
+	return CARItemPtr(NULL);
+}
+
 // OFFSET: 0x00531F98
 // FUNCTION: fn_06436
 CPCItemInventory::CPCItemInventory() : m_owner(NULL)
@@ -391,7 +397,7 @@ CARItemPtr CPCItemInventory::Remove(short index, short count)
 	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 616,
 		"Item_Remove_Error(2) AID(%d), CallIndex(%d), Count(%d)",
 		m_owner->m_owner != NULL ? m_owner->m_owner->GetAccountID() : 0, index, count);
-	return CARItemPtr(NULL);
+	return EmptyItemPtr();
 }
 
 // OFFSET: 0x005328DE
@@ -413,12 +419,6 @@ void CPCItemInventory::GetAllItemWithDBFormat(CItemDBFmtBuffer& io_ItemDBFmtBuff
 		if (item != NULL && (int)item->m_ID > 0)
 			item->SaveItem(io_ItemDBFmtBuffer, in_bSetItemType);
 	}
-}
-
-// INLINED
-static inline CARItemPtr EmptyItemPtr()
-{
-	return CARItemPtr(NULL);
 }
 
 // OFFSET: 0x005327EB
@@ -535,11 +535,14 @@ void CPCItemInventory::GetAllEquipedItemInfoWithBinaryFormat3(std::vector<unsign
 		NotifyItem.slot = item->m_slotInfo;
 		NotifyItem.HireExpireDate = item->m_hire_expire_date;
 		NotifyItem.bindOnEquipType = 0;
-		NotifyItem.IsFavorite = item->m_isFavorite;
-		NotifyItem.IsDamaged = equipItem->m_isDamaged;
-		NotifyItem.IsIdentified = item->m_isIdentified;
+		const bool isFavorite = item->m_isFavorite;
+		const bool isDamaged = equipItem->m_isDamaged;
+		const bool isIdentified = item->m_isIdentified;
+		NotifyItem.IsIdentified = isIdentified;
+		NotifyItem.IsDamaged = isDamaged;
+		NotifyItem.IsFavorite = isFavorite;
 		if (item->HasRandomOption())
-			memcpy(NotifyItem.RandomOption, item->m_randomOption, sizeof(NotifyItem.RandomOption));
+			*(ITEM_RANDOM_OPTIONS*)NotifyItem.RandomOption = *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption;
 		if (!itp->IsApparel())
 		{
 			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1237, "found itp is NULL itid(%d), AID(%d) GID(%d)",
