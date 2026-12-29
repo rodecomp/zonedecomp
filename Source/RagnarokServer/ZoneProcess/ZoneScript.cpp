@@ -864,6 +864,8 @@ CMatchTable::CMatchTable()
 {
 }
 
+// OFFSET: 0x004713B4
+// FUNCTION: fn_03330
 CMatchTable::~CMatchTable()
 {
 	while (!m_table.empty())
