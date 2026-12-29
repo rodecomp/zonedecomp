@@ -31,10 +31,7 @@ namespace
 	class lcPhysicsBaseATKPowerModifier
 	{
 public:
-		virtual std::pair<int, bool> operator()(CPC* pc, CCharacter* target, int atk, int percent) const
-		{
-			return std::make_pair(atk, false);
-		}
+		virtual std::pair<int, bool> operator()(CPC* pc, CCharacter* target, int atk, int percent) const;
 		lcPhysicsBaseATKPowerModifier() {}
 		virtual ~lcPhysicsBaseATKPowerModifier() {}
 	};
@@ -42,12 +39,7 @@ public:
 	class lcPhysicsBaseATKPowerModifier_WUGATTACK : public lcPhysicsBaseATKPowerModifier
 	{
 public:
-		virtual std::pair<int, bool> operator()(CPC* pc, CCharacter* target, int atk, int percent) const
-		{
-			int level = pc->m_pcSkill.GetSkillLevel(SKID_RA_TOOTHOFWUG, 0);
-			int plus = level > 0 ? SK_RA_TOOTHOFWUG::GetPlusATKAmount(level) : 0;
-			return std::make_pair((plus + atk) * percent / 100, true);
-		}
+		virtual std::pair<int, bool> operator()(CPC* pc, CCharacter* target, int atk, int percent) const;
 		lcPhysicsBaseATKPowerModifier_WUGATTACK() {}
 		~lcPhysicsBaseATKPowerModifier_WUGATTACK() {}
 	};
@@ -55,22 +47,43 @@ public:
 	class lcPhysicsBaseATKPowerModifier_LK_SPIRALPIERCE : public lcPhysicsBaseATKPowerModifier
 	{
 public:
-		virtual std::pair<int, bool> operator()(CPC* pc, CCharacter* target, int atk, int percent) const
-		{
-			int value = (int)(atk * 0.7);
-			CITP* weapon = pc->GetITPEquipedWeapon();
-			if (weapon != NULL)
-				value = (int)((weapon->m_weight / 10) * 0.7 + value);
-			int scale = target->GetScale();
-			if (scale == 1)  // 0x57d031: 115 % against middle size, 130 % against small, 100 % against large
-				value = (int)(value * 0x73 / 100.0);
-			else if (scale == 0)
-				value = (int)(value * 0x82 / 100.0);
-			return std::make_pair(value, false);
-		}
+		virtual std::pair<int, bool> operator()(CPC* pc, CCharacter* target, int atk, int percent) const;
 		lcPhysicsBaseATKPowerModifier_LK_SPIRALPIERCE() {}
 		~lcPhysicsBaseATKPowerModifier_LK_SPIRALPIERCE() {}
 	};
+
+
+// OFFSET: 0x0057CFC8
+// FUNCTION: fn_07993
+std::pair<int, bool> lcPhysicsBaseATKPowerModifier::operator()(CPC* pc, CCharacter* target, int atk, int percent) const
+{
+	return std::make_pair(atk, false);
+}
+
+// OFFSET: 0x0057D067
+// FUNCTION: fn_07995
+std::pair<int, bool> lcPhysicsBaseATKPowerModifier_WUGATTACK::operator()(CPC* pc, CCharacter* target, int atk, int percent) const
+{
+	int level = pc->m_pcSkill.GetSkillLevel(SKID_RA_TOOTHOFWUG, 0);
+	int plus = level > 0 ? SK_RA_TOOTHOFWUG::GetPlusATKAmount(level) : 0;
+	return std::make_pair((plus + atk) * percent / 100, true);
+}
+
+// OFFSET: 0x0057CFDB
+// FUNCTION: fn_07994
+std::pair<int, bool> lcPhysicsBaseATKPowerModifier_LK_SPIRALPIERCE::operator()(CPC* pc, CCharacter* target, int atk, int percent) const
+{
+	int value = (int)(atk * 0.7);
+	CITP* weapon = pc->GetITPEquipedWeapon();
+	if (weapon != NULL)
+		value = (int)((weapon->m_weight / 10) * 0.7 + value);
+	int scale = target->GetScale();
+	if (scale == 1)
+		value = (int)(value * 0x73 / 100.0);
+	else if (scale == 0)
+		value = (int)(value * 0x82 / 100.0);
+	return std::make_pair(value, false);
+}
 
 	typedef std::map<int, std::tr1::shared_ptr<lcPhysicsBaseATKPowerModifier> > ModifierMap;
 
@@ -443,6 +456,8 @@ void CPCFormula_PhysicsSupport::ModifyPhysicsFinalATKPower_AfterApplyTargetDEF(C
 
 namespace
 {
+// OFFSET: 0x0057D5CC
+// FUNCTION: fn_08002
 std::pair<bool, int> EXCEPTION_GetPhysicsItemPower_WUGATTACK(CPC* pc, CCharacter* target, unsigned short skill, int power)
 {
 	if (!g_skillTypeInfoMgr.IsSkillCategory(skill, 10))
