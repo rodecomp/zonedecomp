@@ -368,6 +368,8 @@ inline int GetMaxStatusValue(short in_Job)
 
 
 // CPCBattle's destructor sits in PC.obj in the base build: the members' destructors only
+// OFFSET: 0x0047E0C3
+// FUNCTION: fn_03738
 CPCBattle::~CPCBattle()
 {
 }
@@ -6443,6 +6445,8 @@ unsigned short GetEFSTFoodByParam(unsigned short in_Param, int in_Type)
 	return 0;
 }
 
+// OFFSET: 0x0047F2A4
+// FUNCTION: fn_03760
 void CPC::ActSkillToChar_SpATK(int in_SKID, int in_TargetAID, int in_Par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)in_Par;
@@ -6475,9 +6479,7 @@ void CPC::ActSkillToChar_SpATK(int in_SKID, int in_TargetAID, int in_Par)
 	case SKID_SM_MAGNUM:
 	{
 		UpdateParameterValue(VAR_HP, -g_skillTypeInfoMgr.SendMsg(NULL, SKID_SM_MAGNUM, SM_GETINFO_SKILL, msg.m_SKLevel, 0, 0, MSGpar::CVar()));
-		MSG_TYPE2_THREEDWORD info;
-		info.data1 = msg.SKID;
-		info.data2 = msg.m_SKLevel;
+		MSG_TYPE2_THREEDWORD info(msg.SKID, msg.m_SKLevel, 0);
 		result += SplashAttack(data->data1, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 2,
 			1, m_characterInfo.accountID, &info, data->data2, 1);
 		break;
@@ -6487,13 +6489,13 @@ void CPC::ActSkillToChar_SpATK(int in_SKID, int in_TargetAID, int in_Par)
 		CITP* weapon = GetITPEquipedWeapon();
 		if (weapon == NULL)
 		{
-			SkillUseAck(SKID_KN_BRANDISHSPEAR, 0, false, USESKILL_FAIL_THIS_WEAPON);
+			SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL_THIS_WEAPON);
 			break;
 		}
 		int weaponClass = weapon->GetClass();
 		if (weaponClass != WEAPONTYPE_SPEAR && weaponClass != WEAPONTYPE_TWOHANDSPEAR)
 		{
-			SkillUseAck(SKID_KN_BRANDISHSPEAR, 0, false, USESKILL_FAIL_THIS_WEAPON);
+			SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL_THIS_WEAPON);
 			break;
 		}
 		MSG_TYPE1_TWODWORD two;
@@ -6510,18 +6512,14 @@ void CPC::ActSkillToChar_SpATK(int in_SKID, int in_TargetAID, int in_Par)
 	}
 	case SKID_AS_GRIMTOOTH:
 	{
-		MSG_TYPE2_THREEDWORD info;
-		info.data1 = msg.SKID;
-		info.data2 = msg.m_SKLevel;
+		MSG_TYPE2_THREEDWORD info(msg.SKID, msg.m_SKLevel, 0);
 		result += SplashAttack(data->data1, (short)pos.x, (short)pos.y, 0, 1, 1, m_characterInfo.accountID, &info,
 			data->data2, 1);
 		break;
 	}
 	case SKID_MC_CARTREVOLUTION:
 	{
-		MSG_TYPE2_THREEDWORD info;
-		info.data1 = msg.SKID;
-		info.data2 = msg.m_SKLevel;
+		MSG_TYPE2_THREEDWORD info(msg.SKID, msg.m_SKLevel, 0);
 		result += SplashAttack(data->data1, (short)pos.x, (short)pos.y, 1, 1, 1, m_characterInfo.accountID, &info,
 			data->data1, 1);
 		break;
@@ -6529,16 +6527,16 @@ void CPC::ActSkillToChar_SpATK(int in_SKID, int in_TargetAID, int in_Par)
 	case SKID_NJ_KAMAITACHI:
 	{
 		ConsumeItem(7523, 1, NULL, 0);
-		data->data1 += (m_pcSkill.m_spiritsType == 4 ? (int)m_pcSkill.m_charmsTime.size() : 0) * 10;
+		const int percent = (int)data->data1 + (m_pcSkill.m_spiritsType == 4 ? (int)m_pcSkill.m_charmsTime.size() : 0) * 10;
 		MSG_TYPE1_TWODWORD two;
 		two.data1 = 542;
 		two.data2 = msg.m_SKLevel;
-		if (!SplashAttack2(data->data1, pos, 0, 1, data->data2, &two, 1, 100, NULL))
+		if (!SplashAttack2(percent, pos, 0, 1, data->data2, &two, 1, 100, NULL))
 		{
 			msg.par1 = 0;
 			msg.msgtype = 0;
 			msg.actionType = ACTION_SPLASH;
-			result += SkillAttack(&msg, data->data1, 100, 0);
+			result += SkillAttack(&msg, percent, 100, 0);
 		}
 		else
 			++result;
@@ -8000,6 +7998,8 @@ struct PACKET_ZC_USE_ITEM_ACK2
 };
 #pragma pack(pop)
 
+// OFFSET: 0x0048F84D
+// FUNCTION: fn_04074
 void CPC::ModifyExpByDeathPenalty(PARAMVALUE& io_Exp, PARAMVALUE& io_JobExp)
 {
 	PARAMVALUE exp = m_characterInfo.exp;
@@ -11255,6 +11255,8 @@ struct PACKET_ZI_ADD_MEMBER_TO_GROUP2_INFO  // the group member the inter server
 };
 #pragma pack(pop)
 
+// OFFSET: 0x00491C23
+// FUNCTION: fn_04121
 void CPC::OnCM_ADD_MEMBER_TO_GROUP(int in_Length, int in_Data)
 {
 	PACKET_ZI_ADD_MEMBER_TO_GROUP2_INFO* info = (PACKET_ZI_ADD_MEMBER_TO_GROUP2_INFO*)in_Data;
@@ -12143,6 +12145,8 @@ void CPC::AsyncSaveGuildStore(bool in_bAfterCloseStore)
 }
 
 // ASB6 0x45af06: in_Action 1 put in, 0 taken out
+// OFFSET: 0x00480327
+// FUNCTION: fn_03776
 void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 {
 	if (m_pcitemInventoryMgr.IsStoreOpen() == 1)
@@ -13288,6 +13292,8 @@ void SendZCMsgText(CPC* in_pPC, unsigned short in_msg, int in_color, const char*
 }
 
 // 0x486c95: members are called by AID and GID; one who has switched calls off stays, and the master is told
+// OFFSET: 0x00486C95
+// FUNCTION: fn_03855
 bool CPC::GD_EMERGENCYCALL(CZGuildInfo* in_cpGuild)
 {
 	if (m_mapRes == NULL || !m_mapRes->IsAgit())
@@ -13297,7 +13303,7 @@ bool CPC::GD_EMERGENCYCALL(CZGuildInfo* in_cpGuild)
 	if (g_isGuildEmergencyCall == 0)
 		return false;
 	GD_EMERGENCYCALLPos pos(m_mapRes, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos);
-	if (pos.IsNearGuardian())  // 0x486d16
+	if (pos.IsNearGuardian() == true)  // 0x486d16
 		return false;
 	for (std::vector<GUILDMINFO*>::iterator it = in_cpGuild->m_guildMInfo.begin(); it != in_cpGuild->m_guildMInfo.end(); ++it)
 	{
@@ -13308,7 +13314,7 @@ bool CPC::GD_EMERGENCYCALL(CZGuildInfo* in_cpGuild)
 		if (memberPC != NULL)
 		{
 			memberPC->CloseGuildStore(false);
-			if (memberPC->m_characterInfo.bCallConfig)
+			if (memberPC->m_characterInfo.bCallConfig == true)
 			{
 				SendZCMsgText(this, 0xb92, 0xff, memberPC->m_characterInfo.characterName);
 				continue;
@@ -13321,38 +13327,42 @@ bool CPC::GD_EMERGENCYCALL(CZGuildInfo* in_cpGuild)
 	return true;
 }
 
+// OFFSET: 0x004907D2
+// FUNCTION: fn_04105
 void CPC::OPSkillToGuild(int SKID, int target, int par)
 {
 	MSG_TYPE4_FIVEDWORD* msg = (MSG_TYPE4_FIVEDWORD*)par;
 	if (m_mapRes == NULL)
 		return;
+	const int skLevel = msg->data5;
 	CZGuildInfo* guild = static_cast<CZGuildInfo*>(g_ZGuildMgr.SearchGuild(m_characterInfo.GuildID));
 	if (guild == NULL)
 		return;
-	if (SKID == SKID_GD_EMERGENCYCALL)
+	switch (SKID)
 	{
+	case SKID_GD_EMERGENCYCALL:
 		if (!GD_EMERGENCYCALL(guild))
 			return;
-	}
-	else if (SKID == SKID_GD_ITEMEMERGENCYCALL)
+		break;
+	case SKID_GD_DEVELOPMENT:
+		break;
+	case SKID_GD_ITEMEMERGENCYCALL:
 	{
 		if (g_isGuildEmergencyCall == 0)
 			return;
-		if (m_mapRes->IsAgit() && lcIsBlockedBeforeSiege(this))  // 0x490835
+		if (m_mapRes != NULL && m_mapRes->IsAgit() == true && lcIsBlockedBeforeSiege(this))  // 0x490835
 			return;
 		int maxCount[4] = { 0, 7, 12, 20 };
 		int count = 0;
-		timeGetTime();
 		std::list<std::pair<unsigned long, unsigned long> > names;  // AID and GID
-		for (std::vector<GUILDMINFO*>::iterator it = guild->m_guildMInfo.begin(); it != guild->m_guildMInfo.end(); ++it)
+		for (GUILDMINFO* member : guild->m_guildMInfo)
 		{
-			GUILDMINFO* member = *it;
 			if (member->status == 1 && member->AID != m_characterInfo.accountID && member->GID != m_characterInfo.characterID)
 				names.push_back(std::pair<unsigned long, unsigned long>(member->AID, member->GID));
 		}
-		bool isRandom = names.size() > (unsigned int)maxCount[msg->data5];
+		bool isRandom = names.size() > (unsigned int)maxCount[skLevel];
 		std::list<std::pair<unsigned long, unsigned long> >::iterator it = names.begin();
-		while (names.size() != 0 && count < maxCount[msg->data5])
+		while (names.size() != 0 && count < maxCount[skLevel])
 		{
 			if (it == names.end())
 			{
@@ -13371,11 +13381,12 @@ void CPC::OPSkillToGuild(int SKID, int target, int par)
 			++count;
 			it = names.erase(it);
 		}
-	}
-	if (SKID == SKID_GD_ITEMEMERGENCYCALL)
 		SetEffective(EFST_GDSKILL_POSTDELAY, 300000, 1, 0, 0, 0);
-	NotifyUseSkill(SKID, target, m_characterInfo.accountID, msg->data5, true);
-	BeginSkillPostDelay(SKID, msg->data5);
+		break;
+	}
+	}
+	NotifyUseSkill(SKID, target, m_characterInfo.accountID, skLevel, true);
+	BeginSkillPostDelay(SKID, skLevel);
 }
 
 // OFFSET: 0x00490A73
@@ -15135,6 +15146,8 @@ int CPC::GetModifiedTargetItemDEF(CCharacter* in_cpTarget)
 	return def;
 }
 
+// OFFSET: 0x00488FB2
+// FUNCTION: fn_03940
 int CPC::GetModifiedTargetItemMDEF(CCharacter* in_cpTarget)
 {
 	if (in_cpTarget == NULL)
