@@ -395,6 +395,18 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Delete_LowerVer(NODBCCtrl
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_LowerVer(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
+	union SKILLDATA
+	{
+		int value;
+		struct
+		{
+			short SKID;
+			char level;
+			char reserved;
+		};
+		SKILLDATA() : SKID(0), level(0), reserved(0) {}
+		SKILLDATA(int in_SKID, int in_Level) : SKID(in_SKID), level(in_Level), reserved(0) {}
+	};
 	unsigned char Buffer[0x100] = {0};
 	SQLINTEGER cbInt = 0;
 	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&m_GID, 0, &cbInt);
@@ -409,36 +421,36 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_LowerVer(NODBCCtrl& 
 	Handler.BindCol(1, SQL_C_BINARY, Buffer, sizeof(Buffer), &cbBuffer);
 	switch (Handler.Fetch())
 	{
-	case SQL_SUCCESS:
-	case SQL_SUCCESS_WITH_INFO:
-		break;
 	case SQL_NO_DATA:
 		return RETURN_NO_DATA;
-	default:
-		return RETURN_ERROR;
-	}
-
-	if (cbBuffer == SQL_NULL_DATA)
-		return RETURN_NO_DATA;
-	if (cbBuffer < 4 || cbBuffer % 4 != 0)
-		return RETURN_ERROR;
-
-	int Count = cbBuffer / 4;
-	for (int i = 0; i < Count; ++i)
+	case SQL_SUCCESS:
+	case SQL_SUCCESS_WITH_INFO:
 	{
-		CSkill3rdData::tagSkill Skill(*reinterpret_cast<short*>(&Buffer[i * 4]), *reinterpret_cast<short*>(&Buffer[i * 4 + 2]),  0);
-		m_Skill3rdData.m_List.push_back(Skill);
-	}
+		if (cbBuffer == SQL_NULL_DATA)
+			return RETURN_NO_DATA;
+		if (cbBuffer < 4 || cbBuffer % 4 != 0)
+			return RETURN_ERROR;
 
-	if (m_Skill3rdData.m_List.empty())
-		return RETURN_NO_DATA;
-	{
-		int job = m_CharacterInfo.m_data.job;
-		if (IsSecondJob(job))
+		int Count = cbBuffer / 4;
+		for (int i = 0; i < Count; ++i)
 		{
-			int sppoint = m_CharacterInfo.m_data.sppoint;
-			int joblevel = m_CharacterInfo.m_data.joblevel;
-			CSkill3rdData::tagSkill Skill(0x2774, 0, sppoint - joblevel + m_Skill3rdData.GetTotalSecondJobSkillLevel(job) + m_Skill3rdData.GetTotalFirstJobSkillLevel(job) + 2);
+			CSkill3rdData::tagSkill Skill;
+			Skill.ID = *reinterpret_cast<short*>(&Buffer[i * 4]);
+			Skill.Level = *reinterpret_cast<short*>(&Buffer[i * 4 + 2]);
+			Skill.Data = 0;
+			m_Skill3rdData.m_List.push_back(Skill);
+		}
+
+		if (m_Skill3rdData.m_List.empty())
+			return RETURN_NO_DATA;
+
+		if (IsSecondJob(m_CharacterInfo.m_data.job))
+		{
+			const int joblevel = m_CharacterInfo.m_data.joblevel;
+			const short sppoint = m_CharacterInfo.m_data.sppoint;
+			const int total = m_Skill3rdData.GetTotalSecondJobSkillLevel(m_CharacterInfo.m_data.job) + m_Skill3rdData.GetTotalFirstJobSkillLevel(m_CharacterInfo.m_data.job);
+			const int data = sppoint - joblevel + 2 + total;
+			CSkill3rdData::tagSkill Skill(0x2774, 0, data);
 			m_Skill3rdData.m_List.push_back(Skill);
 		}
 
@@ -450,18 +462,21 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_LowerVer(NODBCCtrl& 
 				switch (Skill3rd_Load_WarpInfo(in_ODBCCtrl, m_GID, Info))
 				{
 				case RETURN_SUCCESS:
-					it->Data = (Info.Warp[1].x & 0xff) << 16 | static_cast<unsigned short>(Info.Warp[0].x);
+					it->Data = SKILLDATA(Info.Warp[0].x, Info.Warp[1].x).value;
 					break;
 				case RETURN_ERROR:
 					return RETURN_ERROR;
 				case RETURN_NO_DATA:
-					it->Data = 0;
+					it->Data = SKILLDATA().value;
 					break;
 				}
 			}
 		}
+
+		return RETURN_SUCCESS;
 	}
-	return RETURN_SUCCESS;
+	}
+	return RETURN_ERROR;
 }
 
 // OFFSET: 0x006DC7DD
