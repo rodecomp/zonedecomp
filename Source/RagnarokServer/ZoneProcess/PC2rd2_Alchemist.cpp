@@ -8,6 +8,8 @@
 
 void SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(CPC* const in_cpPlayer, int in_SKID, int in_ITID, int in_Count);
 
+// OFFSET: 0x004B7CCC
+// FUNCTION: fn_04541
 int CPC::AM_CALLHOMUN(int in_SPCost, const __int64 in_Level)
 {
 	short callable = m_pcBattle.IsCallableHomun();
@@ -23,8 +25,8 @@ int CPC::AM_CALLHOMUN(int in_SPCost, const __int64 in_Level)
 		unsigned long monsterID = GetServerRandom(1, 8) + 6000;
 		CNPC* homun = CallMonster(monsterID, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos,
 			m_characterInfo.mapName, g_monParameter.GetMonsterName(monsterID), GetAccountID(), GetCharacterID(), 34);
-		if (homun != 0)
-		{
+		if (homun == 0)
+			return 0;
 		UpdateParameterValue(VAR_SP, -in_SPCost);
 		static_cast<CNpcHomun*>(homun)->InitProperty();
 		homun->SetSpeed(GetSpeed());
@@ -39,9 +41,8 @@ int CPC::AM_CALLHOMUN(int in_SPCost, const __int64 in_Level)
 				CAsyncWorkMgr::GetObj()->Request(work);
 			}
 		}
-		UpdateAchievement(this, ACHEVENT_CREATOR, 1);  // 0x4b7e38
+		UpdateAchievement(this, ACHEVENT_CREATOR, 1);
 		return 1;
-		}
 	}
 	else
 	{

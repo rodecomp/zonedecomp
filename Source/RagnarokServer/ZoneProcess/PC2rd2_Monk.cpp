@@ -150,6 +150,8 @@ int CPC::MO_EXTREMITYFIST(CCharacter* in_cpTarget, int in_SKLevel, int in_HitCou
 }
 
 // 0x4b840c: the SP only when the way is free; the player looks where the client says
+// OFFSET: 0x004B840C
+// FUNCTION: fn_04546
 void CPC::MO_BODYRELOCATION(int in_SPCost, int in_xPos, int in_yPos, int in_Dir)
 {
 	if (!m_mapRes->IsDirectPath2(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, in_xPos, in_yPos, 1))
@@ -158,13 +160,15 @@ void CPC::MO_BODYRELOCATION(int in_SPCost, int in_xPos, int in_yPos, int in_Dir)
 		return;
 	}
 	ReduceSPByUseSkill(in_SPCost);
-	if ((unsigned int)in_Dir > 7)
+	if ((unsigned int)in_Dir < 8)
 	{
-		AddErrorCnt("PC2rd2_Monk.cpp", 397, 4, timeGetTime());
-		return;
+		OnMoveFast(in_xPos, in_yPos, in_Dir);
+		SetEffective(EFST_NOT_EXTREMITYFIST, 2000, 1, 0, 0, 0);
+		if (GetEffective(EFST_EXPLOSIONSPIRITS, 0) == 0)
+			m_pcSkill.MinusSpirits(1);
 	}
-	OnMoveFast(in_xPos, in_yPos, in_Dir);
-	SetEffective(EFST_NOT_EXTREMITYFIST, 2000, 1, 0, 0, 0);
-	if (GetEffective(EFST_EXPLOSIONSPIRITS, 0) == 0)
-		m_pcSkill.MinusSpirits(1);
+	else
+	{
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc2rd2_monk.cpp", 397, 4, timeGetTime());
+	}
 }
