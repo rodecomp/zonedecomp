@@ -735,6 +735,17 @@ SummonMobList* CZoneScript::GetSummonSlaveList(unsigned long id)
 	return NULL;
 }
 
+// OFFSET: 0x00471AC9
+// FUNCTION: fn_03349
+SummonMobList CZoneScript::GetSummonSlaveList(unsigned long id) const
+{
+	std::map<unsigned long, SummonMobList>::const_iterator it = m_summonSlaveInfo.find(id);
+	if (it != m_summonSlaveInfo.end())
+		return it->second;
+	SummonMobList info;
+	return info;
+}
+
 // File: monster name, then the monster names it summons, then the count (a number ends the entry).
 // logic read from the base build's code; found stays set once a count was read (it is not reset per entry).
 // OFFSET: 0x00473CCD

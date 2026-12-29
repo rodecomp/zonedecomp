@@ -86,6 +86,7 @@ public:
 	SummonMobList* GetMetamorphosis(unsigned long id);
 	void LoadSummonSlaveInfo();
 	SummonMobList* GetSummonSlaveList(unsigned long id);
+	SummonMobList GetSummonSlaveList(unsigned long id) const;
 	void LoadSummonMobInfo(const char* fileName, std::map<unsigned long, SummonMobList>& table);
 	void LoadAbracadabraInfo();
 	unsigned short GetSkillByAbracadabra(short index, class CMapRes* in_cpMapRes, int in_ObjectType) const;
