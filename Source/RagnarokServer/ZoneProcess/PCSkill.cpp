@@ -1174,24 +1174,25 @@ void CPCSkill::ApplyPassiveSkill(unsigned short in_SKID, unsigned short in_Level
 		PC_SKILL_INFO* plagiarism = GetSkill(SKID_RG_PLAGIARISM, 0);
 		if (plagiarism == NULL)
 			break;
-		int copied = plagiarism->Data;
+		SKILLDATA data;
+		data.value = plagiarism->Data;
 		if (in_Level > 0)
 		{
-			if (static_cast<short>(copied) == 0)
+			if (data.SKID == 0)
 				break;
-			int copiedLevel = (copied << 8) >> 24;  // bits 16 to 23, signed
-			if (copiedLevel == 0)
+			if (data.level == 0)
 				break;
-			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_SKILL_ADDIMITATION3rd, static_cast<short>(copied), copiedLevel, 0xe1, MSGpar::CVar());
+			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_SKILL_ADDIMITATION3rd, data.SKID, data.level, 0xe1, MSGpar::CVar());
 		}
 		else
 		{
-			PC_SKILL_INFO* copiedSkill = GetSkill(static_cast<unsigned short>(copied), 0);
+			PC_SKILL_INFO* copiedSkill = GetSkill(static_cast<unsigned short>(data.value), 0);
 			if (copiedSkill == NULL || copiedSkill->type != 4)
 				break;
-			DeleteSkill(static_cast<unsigned short>(copied), 0);
-			NotifySkillInfoDelete(static_cast<short>(copied));
-			plagiarism->Data = 0;
+			DeleteSkill(static_cast<unsigned short>(data.value), 0);
+			NotifySkillInfoDelete(data.SKID);
+			SKILLDATA empty = { 0 };
+			plagiarism->Data = empty.value;
 			plagiarism->bDBupdateWhenLogout = true;
 		}
 		break;
