@@ -77,6 +77,8 @@
 namespace {
 
 // The elemental spirit casts a defensive or passive skill: no SP means a refusal, otherwise a queued command.
+// OFFSET: 0x004CE589
+// FUNCTION: fn_04867
 void ELEMENTAL_AGNI_DEFENSIVE_SMALL(CNpcElemental* npc)
 {
 	static SK_EL_CIRCLE_OF_FIRE* cpSK_EL_CIRCLE_OF_FIRE = (SK_EL_CIRCLE_OF_FIRE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_CIRCLE_OF_FIRE);
@@ -96,6 +98,8 @@ void ELEMENTAL_AGNI_DEFENSIVE_SMALL(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CE488
+// FUNCTION: fn_04866
 void ELEMENTAL_AGNI_DEFENSIVE_MEDIUM(CNpcElemental* npc)
 {
 	static SK_EL_FIRE_CLOAK* cpSK_EL_FIRE_CLOAK = (SK_EL_FIRE_CLOAK*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_FIRE_CLOAK);
@@ -115,6 +119,8 @@ void ELEMENTAL_AGNI_DEFENSIVE_MEDIUM(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CE387
+// FUNCTION: fn_04865
 void ELEMENTAL_AGNI_DEFENSIVE_BIG(CNpcElemental* npc)
 {
 	static SK_EL_FIRE_MANTLE* cpSK_EL_FIRE_MANTLE = (SK_EL_FIRE_MANTLE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_FIRE_MANTLE);
@@ -134,6 +140,8 @@ void ELEMENTAL_AGNI_DEFENSIVE_BIG(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CEB8F
+// FUNCTION: fn_04873
 void ELEMENTAL_AQUA_DEFENSIVE_SMALL(CNpcElemental* npc)
 {
 	static SK_EL_WATER_SCREEN* cpSK_EL_WATER_SCREEN = (SK_EL_WATER_SCREEN*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_WATER_SCREEN);
@@ -153,6 +161,8 @@ void ELEMENTAL_AQUA_DEFENSIVE_SMALL(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CEA8E
+// FUNCTION: fn_04872
 void ELEMENTAL_AQUA_DEFENSIVE_MEDIUM(CNpcElemental* npc)
 {
 	static SK_EL_WATER_DROP* cpSK_EL_WATER_DROP = (SK_EL_WATER_DROP*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_WATER_DROP);
@@ -172,6 +182,8 @@ void ELEMENTAL_AQUA_DEFENSIVE_MEDIUM(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CE98D
+// FUNCTION: fn_04871
 void ELEMENTAL_AQUA_DEFENSIVE_BIG(CNpcElemental* npc)
 {
 	static SK_EL_WATER_BARRIER* cpSK_EL_WATER_BARRIER = (SK_EL_WATER_BARRIER*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_WATER_BARRIER);
@@ -313,6 +325,8 @@ void ELEMENTAL_TERA_DEFENSIVE_BIG(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CE88C
+// FUNCTION: fn_04870
 void ELEMENTAL_AGNI_PASSIVE_SMALL(CNpcElemental* npc)
 {
 	static SK_EL_PYROTECHNIC* cpSK_EL_PYROTECHNIC = (SK_EL_PYROTECHNIC*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_PYROTECHNIC);
@@ -332,6 +346,8 @@ void ELEMENTAL_AGNI_PASSIVE_SMALL(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CE78B
+// FUNCTION: fn_04869
 void ELEMENTAL_AGNI_PASSIVE_MEDIUM(CNpcElemental* npc)
 {
 	static SK_EL_HEATER* cpSK_EL_HEATER = (SK_EL_HEATER*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_HEATER);
@@ -351,6 +367,8 @@ void ELEMENTAL_AGNI_PASSIVE_MEDIUM(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CE68A
+// FUNCTION: fn_04868
 void ELEMENTAL_AGNI_PASSIVE_BIG(CNpcElemental* npc)
 {
 	static SK_EL_TROPIC* cpSK_EL_TROPIC = (SK_EL_TROPIC*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_TROPIC);
@@ -408,6 +426,8 @@ void ELEMENTAL_AQUA_PASSIVE_MEDIUM(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CEC90
+// FUNCTION: fn_04874
 void ELEMENTAL_AQUA_PASSIVE_BIG(CNpcElemental* npc)
 {
 	static SK_EL_CHILLY_AIR* cpSK_EL_CHILLY_AIR = (SK_EL_CHILLY_AIR*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_CHILLY_AIR);
