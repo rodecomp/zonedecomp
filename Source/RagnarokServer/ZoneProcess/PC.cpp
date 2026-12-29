@@ -5827,7 +5827,7 @@ void CPC::ChangeJob(int in_Job)
 {
 	if (m_characterInfo.sppoint != 0)
 		return;
-	if (!((in_Job >= 0 && in_Job <= 20) || (unsigned int)(in_Job - 4001) <= 299 || (in_Job >= 23 && in_Job <= 25)))
+	if (!((in_Job >= 0 && in_Job <= 20) || (unsigned int)(in_Job - 4001) <= 299 || (unsigned int)(in_Job - 23) <= 2))
 		return;
 
 	switch (m_characterInfo.job)
@@ -5912,22 +5912,22 @@ void CPC::ChangeJob(int in_Job)
 		if (in_Job != JT_ASSASSIN && in_Job != JT_ROGUE)
 			return;
 		break;
-	case JT_GUNSLINGER:
-		if (in_Job != JT_REBELLION)
-			return;
-		break;
 	case JT_NINJA:
 		switch (m_characterInfo.sex)
 		{
-		case 0:
-			if (in_Job != JT_OBORO)
-				return;
-			break;
 		case 1:
 			if (in_Job != JT_KAGEROU)
 				return;
 			break;
+		case 0:
+			if (in_Job != JT_OBORO)
+				return;
+			break;
 		}
+		break;
+	case JT_GUNSLINGER:
+		if (in_Job != JT_REBELLION)
+			return;
 		break;
 	case JT_KNIGHT_H:
 		if (in_Job != JT_RUNE_KNIGHT_H)
@@ -5995,72 +5995,6 @@ void CPC::ChangeJob(int in_Job)
 		else
 			return;
 		break;
-	case JT_NINJA_B:
-		if (in_Job != (m_characterInfo.sex == 1 ? JT_KAGEROU : JT_OBORO))
-			return;
-		in_Job += 12;
-		break;
-	case JT_TAEKWON_B:
-		if (in_Job == JT_STAR)
-			in_Job = JT_STAR_B;
-		else if (in_Job == JT_LINKER)
-			in_Job = JT_LINKER_B;
-		if (in_Job != JT_STAR_B && in_Job != JT_LINKER_B)
-			return;
-		break;
-	case JT_STAR_B:
-		if (in_Job == JT_STAR_EMPEROR)
-			in_Job = JT_STAR_EMPEROR_B;
-		if (in_Job != JT_STAR_EMPEROR_B)
-			return;
-		break;
-	case JT_LINKER_B:
-		if (in_Job == JT_SOUL_REAPER)
-			in_Job = JT_SOUL_REAPER_B;
-		if (in_Job != JT_SOUL_REAPER_B)
-			return;
-		break;
-	case JT_GUNSLINGER_B:
-		if (in_Job == JT_REBELLION)
-			in_Job = JT_REBELLION_B;
-		if (in_Job != JT_REBELLION_B)
-			return;
-		break;
-	case JT_STAR:
-		if (in_Job != JT_STAR_EMPEROR)
-			return;
-		break;
-	case JT_LINKER:
-		if (in_Job != JT_SOUL_REAPER)
-			return;
-		break;
-	case JT_RUNE_KNIGHT_H: if (in_Job != JT_DRAGON_KNIGHT) return; break;
-	case JT_WARLOCK_H: if (in_Job != JT_ARCH_MAGE) return; break;
-	case JT_RANGER_H: if (in_Job != JT_WINDHAWK) return; break;
-	case JT_ARCHBISHOP_H: if (in_Job != JT_CARDINAL) return; break;
-	case JT_MECHANIC_H: if (in_Job != JT_MEISTER) return; break;
-	case JT_GUILLOTINE_CROSS_H: if (in_Job != JT_SHADOW_CROSS) return; break;
-	case JT_ROYAL_GUARD_H: if (in_Job != JT_IMPERIAL_GUARD) return; break;
-	case JT_SORCERER_H: if (in_Job != JT_ELEMENTAL_MASTER) return; break;
-	case JT_MINSTREL_H: if (in_Job != JT_TROUBADOUR) return; break;
-	case JT_WANDERER_H: if (in_Job != JT_TROUVERE) return; break;
-	case JT_SURA_H: if (in_Job != JT_INQUISITOR) return; break;
-	case JT_GENETIC_H: if (in_Job != JT_BIOLO) return; break;
-	case JT_SHADOW_CHASER_H: if (in_Job != JT_ABYSS_CHASER) return; break;
-	case JT_RUNE_KNIGHT:
-	case JT_WARLOCK:
-	case JT_RANGER:
-	case JT_ARCHBISHOP:
-	case JT_MECHANIC:
-	case JT_GUILLOTINE_CROSS:
-	case JT_ROYAL_GUARD:
-	case JT_SORCERER:
-	case JT_MINSTREL:
-	case JT_WANDERER:
-	case JT_SURA:
-	case JT_GENETIC:
-	case JT_SHADOW_CHASER:
-		return;
 	case JT_SWORDMAN_B:
 		if (in_Job != JT_KNIGHT && in_Job != JT_CRUSADER)
 			return;
@@ -6092,6 +6026,9 @@ void CPC::ChangeJob(int in_Job)
 		in_Job += 4023;
 		break;
 	case JT_SUPERNOVICE_B:
+		if (in_Job == JT_SUPERNOVICE2)
+			in_Job = JT_SUPERNOVICE2_B;
+	case JT_SUPERNOVICE2_B:
 		if (in_Job == JT_SUPERNOVICE2)
 			in_Job = JT_SUPERNOVICE2_B;
 		if (in_Job != JT_SUPERNOVICE2_B)
@@ -6175,38 +6112,129 @@ void CPC::ChangeJob(int in_Job)
 		if (in_Job != JT_GENETIC_B)
 			return;
 		break;
-	case JT_SUPERNOVICE2_B:
-		if (in_Job == JT_SUPERNOVICE2)
-			in_Job = JT_SUPERNOVICE2_B;
-		if (in_Job != JT_SUPERNOVICE2_B)
+	case JT_NINJA_B:
+		if (in_Job != (m_characterInfo.sex == 1 ? JT_KAGEROU : JT_OBORO))
+			return;
+		if (in_Job == JT_KAGEROU)
+			in_Job = JT_KAGEROU_B;
+		else if (in_Job == JT_OBORO)
+			in_Job = JT_OBORO_B;
+		break;
+	case JT_TAEKWON_B:
+		if (in_Job == JT_STAR)
+			in_Job = JT_STAR_B;
+		else if (in_Job == JT_LINKER)
+			in_Job = JT_LINKER_B;
+		if (in_Job != JT_STAR_B && in_Job != JT_LINKER_B)
 			return;
 		break;
+	case JT_GUNSLINGER_B:
+		if (in_Job == JT_REBELLION)
+			in_Job = JT_REBELLION_B;
+		if (in_Job != JT_REBELLION_B)
+			return;
+		break;
+	case JT_STAR:
+		if (in_Job != JT_STAR_EMPEROR)
+			return;
+		break;
+	case JT_STAR_B:
+		if (in_Job == JT_STAR_EMPEROR)
+			in_Job = JT_STAR_EMPEROR_B;
+		if (in_Job != JT_STAR_EMPEROR_B)
+			return;
+		break;
+	case JT_LINKER:
+		if (in_Job != JT_SOUL_REAPER)
+			return;
+		break;
+	case JT_LINKER_B:
+		if (in_Job == JT_SOUL_REAPER)
+			in_Job = JT_SOUL_REAPER_B;
+		if (in_Job != JT_SOUL_REAPER_B)
+			return;
+		break;
+	case JT_RUNE_KNIGHT_H:
+		if (in_Job != JT_DRAGON_KNIGHT)
+			return;
+		break;
+	case JT_WARLOCK_H:
+		if (in_Job != JT_ARCH_MAGE)
+			return;
+		break;
+	case JT_RANGER_H:
+		if (in_Job != JT_WINDHAWK)
+			return;
+		break;
+	case JT_ARCHBISHOP_H:
+		if (in_Job != JT_CARDINAL)
+			return;
+		break;
+	case JT_MECHANIC_H:
+		if (in_Job != JT_MEISTER)
+			return;
+		break;
+	case JT_GUILLOTINE_CROSS_H:
+		if (in_Job != JT_SHADOW_CROSS)
+			return;
+		break;
+	case JT_ROYAL_GUARD_H:
+		if (in_Job != JT_IMPERIAL_GUARD)
+			return;
+		break;
+	case JT_SORCERER_H:
+		if (in_Job != JT_ELEMENTAL_MASTER)
+			return;
+		break;
+	case JT_MINSTREL_H:
+		if (in_Job != JT_TROUBADOUR)
+			return;
+		break;
+	case JT_WANDERER_H:
+		if (in_Job != JT_TROUVERE)
+			return;
+		break;
+	case JT_SURA_H:
+		if (in_Job != JT_INQUISITOR)
+			return;
+		break;
+	case JT_GENETIC_H:
+		if (in_Job != JT_BIOLO)
+			return;
+		break;
+	case JT_SHADOW_CHASER_H:
+		if (in_Job != JT_ABYSS_CHASER)
+			return;
+		break;
+	case JT_RUNE_KNIGHT:
+	case JT_WARLOCK:
+	case JT_RANGER:
+	case JT_ARCHBISHOP:
+	case JT_MECHANIC:
+	case JT_GUILLOTINE_CROSS:
+	case JT_ROYAL_GUARD:
+	case JT_SORCERER:
+	case JT_MINSTREL:
+	case JT_WANDERER:
+	case JT_SURA:
+	case JT_GENETIC:
+	case JT_SHADOW_CHASER:
+		return;
 	}
 
 	ResetEffective(EFST_ALL_RIDING, 0);
 	m_pcitemInventoryMgr.ResetSwapEquip();  // 0x481b94
 	NAsyncDBWork* work;
 	if (in_Job == JT_NOVICE_H)
-	{
 		work = new (std::nothrow) CTranscendentJobADBWork(GetAccountID(), GetCharacterID());
-		if (work == NULL)
-			return;
-		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
-		{
-			delete work;
-			return;
-		}
-	}
 	else
-	{
 		work = new (std::nothrow) CChangeJobADBWork(GetAccountID(), GetCharacterID(), in_Job, m_characterInfo.joblevel);
-		if (work == NULL)
-			return;
-		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
-		{
-			delete work;
-			return;
-		}
+	if (work == NULL)
+		return;
+	if (!NAsyncDBMgr::GetObj()->RequestWork(work))
+	{
+		delete work;
+		return;
 	}
 	SetEffective(EFST_NOACTION_WAIT, 40000, work->GetIdentity(), work->GetType(), timeGetTime(), 0);
 }
