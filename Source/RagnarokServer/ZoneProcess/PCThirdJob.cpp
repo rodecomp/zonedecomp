@@ -988,7 +988,7 @@ void CPC::OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_Targe
 	case SKID_ECL_SADAGUI: result = CPCFriendClass::ECL_SADAGUI(this, target, *in_pMsg); break;
 	case SKID_ECL_SEQUOIADUST: result = CPCFriendClass::ECL_SEQUOIADUST(this, target, *in_pMsg); break;
 	case SKID_RA_UNLIMIT: result = CPCFriendClass::RA_UNLIMIT(this, *in_pMsg); break;
-	case SKID_RK_LUXANIMA: result = CPCFriendClass::RK_LUXANIMA(this, *in_pMsg); break;
+	case SKID_RK_LUXANIMA: result = CPCFriendClass::RK_LUXANIMA(this); break;
 	case SKID_WM_FRIGG_SONG: result = CPCFriendClass::WM_FRIGG_SONG(this, *in_pMsg); break;
 	case SKID_SO_ELEMENTAL_SHIELD: result = CPCFriendClass::SO_ELEMENTAL_SHIELD(this, *in_pMsg); break;
 	case SKID_SC_ESCAPE: result = CPCFriendClass::SC_ESCAPE(this, *in_pMsg); break;
@@ -1533,4 +1533,36 @@ void ForceTransferOperation::operator()(CActor* in_cpActor) const
 	move.type = 0;
 	CCharacterMgr::GetObj()->SendMsg(NULL, in_cpActor, CM_MAPMOVE, (int)&move, 3, 0, MSGpar::CVar());
 }
+}
+
+// OFFSET: 0x00452FA1
+// FUNCTION: fn_02608
+CActor::SKILL_RETURN CPCFriendClass::RK_LUXANIMA(CPC* in_cpPC)
+{
+	in_cpPC->NotifyUseSkill(SKID_RK_LUXANIMA, in_cpPC->m_characterInfo.accountID, in_cpPC->m_characterInfo.accountID, 1, true);
+	std::vector<int> runes;
+	if (in_cpPC->m_pcSkill.IsMillenniumShield())
+		runes.push_back(1);
+	if (in_cpPC->GetEffective(EFST_REFRESH, 0) != 0)
+		runes.push_back(318);
+	if (in_cpPC->GetEffective(EFST_GIANTGROWTH, 0) != 0)
+		runes.push_back(319);
+	if (in_cpPC->GetEffective(EFST_STONEHARDSKIN, 0) != 0)
+		runes.push_back(320);
+	if (in_cpPC->GetEffective(EFST_VITALITYACTIVATION, 0) != 0)
+		runes.push_back(321);
+	if (in_cpPC->GetEffective(EFST_ABUNDANCE, 0) != 0)
+		runes.push_back(323);
+	if (runes.empty())
+		return CActor::SKILL_RETURN_FAIL;
+	if (runes.size() > 1)
+		std::random_shuffle(runes.begin(), runes.end());
+	if (runes[0] == 1)
+		in_cpPC->m_pcSkill.ResetMillenniumShield();
+	else
+		in_cpPC->ResetEffective(runes[0], 0);
+	RK_LUXANIMA_Operation op(in_cpPC);
+	SkillStuff::PartyOperation(in_cpPC, 3, op, false);
+	op.final(runes[0], 60000);
+	return CActor::SKILL_RETURN_SUCCESS;
 }

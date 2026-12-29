@@ -771,39 +771,6 @@ struct RK_LUXANIMA_Operation : public SkillStuff::Operation_BT
 };
 }  // namespace
 
-// ASB6 0x42484a: gives one of the caster's runes to the party and loses it
-// OFFSET: 0x00452FA1
-// FUNCTION: fn_02608
-CActor::SKILL_RETURN CPCFriendClass::RK_LUXANIMA(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
-{
-	in_cpPC->NotifyUseSkill(SKID_RK_LUXANIMA, in_cpPC->m_characterInfo.accountID, in_cpPC->m_characterInfo.accountID, 1, true);
-	std::vector<int> runes;
-	if (in_cpPC->m_pcSkill.IsMillenniumShield())
-		runes.push_back(1);
-	if (in_cpPC->GetEffective(EFST_REFRESH, 0) != 0)
-		runes.push_back(318);
-	if (in_cpPC->GetEffective(EFST_GIANTGROWTH, 0) != 0)
-		runes.push_back(319);
-	if (in_cpPC->GetEffective(EFST_STONEHARDSKIN, 0) != 0)
-		runes.push_back(320);
-	if (in_cpPC->GetEffective(EFST_VITALITYACTIVATION, 0) != 0)
-		runes.push_back(321);
-	if (in_cpPC->GetEffective(EFST_ABUNDANCE, 0) != 0)
-		runes.push_back(323);
-	if (runes.empty())
-		return CActor::SKILL_RETURN_FAIL;
-	if (runes.size() > 1)
-		std::random_shuffle(runes.begin(), runes.end());
-	if (runes[0] == 1)
-		in_cpPC->m_pcSkill.ResetMillenniumShield();
-	else
-		in_cpPC->ResetEffective(runes[0], 0);
-	RK_LUXANIMA_Operation op(in_cpPC);
-	SkillStuff::PartyOperation(in_cpPC, 3, op, false);
-	op.final(runes[0], 60000);
-	return CActor::SKILL_RETURN_SUCCESS;
-}
-
 // ASB6 0x424a57: the rune in_Rune of the caster on a party member
 // OFFSET: 0x00453177
 // FUNCTION: fn_02609

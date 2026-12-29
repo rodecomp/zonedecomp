@@ -90,7 +90,7 @@ public:
 	static CActor::SKILL_RETURN SR_FLASHCOMBO(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data);
 	static CActor::SKILL_RETURN RA_UNLIMIT(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data);
 	static CActor::SKILL_RETURN RK_DRAGONBREATH_WATER(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data);
-	static CActor::SKILL_RETURN RK_LUXANIMA(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data);
+	static CActor::SKILL_RETURN RK_LUXANIMA(CPC* in_cpPC);
 	static CActor::SKILL_RETURN NC_MAGMA_ERUPTION(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data);
 	static CActor::SKILL_RETURN WM_FRIGG_SONG(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data);
 	static CActor::SKILL_RETURN SO_ELEMENTAL_SHIELD(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data);
