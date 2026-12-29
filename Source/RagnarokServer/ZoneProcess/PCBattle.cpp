@@ -953,6 +953,8 @@ void CPCBattle::OPSkillToCharacter_AL_HEAL(int in_SKID, int in_SKLevel, int in_S
 // 2005's skills set their own delay after use; the later zones do it for all of them (BeginSkillPostDelay)
 #define OWN_POSTDELAY(time)
 
+// OFFSET: 0x004DFE82
+// FUNCTION: fn_05177
 void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)par;
@@ -980,7 +982,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 	}
 	int job;
 	target->GetParameterValue(VAR_JOB, job);
-	if (job == JT_EMPELIUM)  // the Emperium
+	if (job == JT_EMPELIUM)
 		return;
 	int monsterClass;
 	target->GetParameterValue(VAR_CLASS, monsterClass);
@@ -997,7 +999,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 	{
 	case SKID_MG_STONECURSE:
 	{
-		if (!target->IsTarget(m_pc, 0))
+		if (!target->IsTarget(pc, 0))
 			break;
 		int useGem = (msgSP != 0);
 		if (m_pc->GetEffective(EFST_AUTOSPELL, 0) == SKID_MG_STONECURSE && msgSP < g_skillTypeInfoMgr.GetSkillSPCost(SKID_MG_STONECURSE, msgLevel))
@@ -1023,7 +1025,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 	}
 	case SKID_AL_HEAL:
 	case SKID_AB_HIGHNESSHEAL:
-		OPSkillToCharacter_AL_HEAL(SKID, msgLevel, msgSP, data, targetAID, 0, targetType, target);
+		OPSkillToCharacter_AL_HEAL(SKID, msgLevel, msgSP, data, targetAID, job, targetType, target);
 		return;
 	case SKID_TF_STEAL:
 	{
@@ -1057,8 +1059,8 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		int hp;
 		target->GetParameterValue(VAR_HP, hp);
 		CNPC* npc = (CNPC*)target;
-		int mdef = npc->m_characterInfo.mdef;
-		short def = npc->m_characterInfo.def;
+		const short def = npc->m_characterInfo.def;
+		const int mdef = npc->m_characterInfo.mdef;
 		int race;
 		target->GetParameterValue(VAR_RACE, race);
 		int property;
@@ -1075,7 +1077,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		packet.raceType = (short)race;
 		packet.def = def;
 		packet.size = (short)size;
-		packet.propertyTable[0] = (GetPlusPower(property, 1) < 0 ? 0 : GetPlusPower(property, 1));  // 0x4e0dca
+		packet.propertyTable[0] = (GetPlusPower(property, 1) < 0 ? 0 : GetPlusPower(property, 1));
 		packet.propertyTable[1] = (GetPlusPower(property, 2) < 0 ? 0 : GetPlusPower(property, 2));
 		packet.propertyTable[2] = (GetPlusPower(property, 3) < 0 ? 0 : GetPlusPower(property, 3));
 		packet.propertyTable[3] = (GetPlusPower(property, 4) < 0 ? 0 : GetPlusPower(property, 4));
@@ -1095,8 +1097,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 				member->Send(sizeof(packet), (const char*)&packet);
 		}
 		m_pc->Send(sizeof(packet), (const char*)&packet);
-		// debug trace (base bytes: a cdecl call to the empty ICF-folded function the cut names CGuildMgr::Init;
-		// TraceN is the known member of that fold, battle80 inference)
 		const int atkPoint = npc->GetAttackPoint(NULL, 0, 0);
 		const int matkPoint = (int)target->GetParameterValue64(188);
 		const int def2 = (int)target->GetParameterValue64(VAR_STATUSDEFPOWER);
@@ -1132,69 +1132,71 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		packet.PacketType = HEADER_ZC_STARSKILL;
 		packet.star = (unsigned char)(msgLevel - 1);
 		std::deque<WARP_POSITION>& hateList = m_pc->m_pcSkill.m_warpInfo;
-		if (hateList[msgLevel - 1].xPos != 0)
+		if (hateList[msgLevel - 1].xPos == 0)
 		{
-			packet.monsterID = hateList[msgLevel - 1].xPos;
-			if (packet.monsterID >= 31 && packet.monsterID <= 4000)  // the monsters begin after 30 in ASB6
+			if (msgLevel == 1)
 			{
-				if (g_monParameter.GetMonsterName(packet.monsterID) == NULL)
-				{
-					NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 1840, "[SG_HATE] cannot find monster name by monsterID ( %d )", packet.monsterID);
+				if (size == 0)
+					isEnable = true;
+			}
+			else if (msgLevel == 2)
+			{
+				if (size == 1 && maxHP >= 6000)
+					isEnable = true;
+			}
+			else if (msgLevel == 3)
+			{
+				if (size == 2 && maxHP >= 20000)
+					isEnable = true;
+			}
+			if (target->GetType() == PC_TYPE)
+			{
+				if (targetJob == JT_NOVICE)
 					break;
-				}
-				memcpy_s(packet.mapName, 24, g_monParameter.GetMonsterName(packet.monsterID), 16);
-				packet.mapName[15] = 0;
+				hateList[msgLevel - 1].xPos = (short)targetJob;
+				packet.monsterID = targetJob;
+				packet.mapName[0] = 0;
 			}
 			else
 			{
-				packet.mapName[0] = 0;
+				if (isEnable != true)
+					break;
+				hateList[msgLevel - 1].xPos = (short)targetJob;
+				packet.monsterID = targetJob;
+				const char* monsterName = g_monParameter.GetMonsterName(targetJob);
+				if (monsterName == NULL)
+				{
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 1808, "[SG_HATE] cannot find monster name by job ( %d )", targetJob);
+					break;
+				}
+				memcpy_s(packet.mapName, 24, monsterName, 16);
+				packet.mapName[15] = 0;
 			}
-			packet.result = 11;
+			packet.result = 10;
 			m_pc->Send(sizeof(packet), (const char*)&packet);
-			m_pc->NotifyUseSkill(SKID_SG_HATE, targetAID, pc->m_characterInfo.accountID, (unsigned short)msgLevel, false);
-			return;
+			result = 1;
+			break;
 		}
-		if (msgLevel == 1)
+		packet.monsterID = hateList[msgLevel - 1].xPos;
+		if (packet.monsterID >= 31 && packet.monsterID <= 4000)
 		{
-			if (size == 0)
-				isEnable = true;
-		}
-		else if (msgLevel == 2)
-		{
-			if (size == 1 && maxHP >= 6000)
-				isEnable = true;
-		}
-		else if (msgLevel == 3)
-		{
-			if (size == 2 && maxHP >= 20000)
-				isEnable = true;
-		}
-		if (target->GetType() == PC_TYPE)
-		{
-			if (targetJob == JT_NOVICE)
+			const char* monsterName = g_monParameter.GetMonsterName(packet.monsterID);
+			if (monsterName == NULL)
+			{
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 1840, "[SG_HATE] cannot find monster name by monsterID ( %d )", packet.monsterID);
 				break;
-			hateList[msgLevel - 1].xPos = (short)targetJob;
-			packet.monsterID = targetJob;
-			packet.mapName[0] = 0;
+			}
+			memcpy_s(packet.mapName, 24, monsterName, 16);
+			packet.mapName[15] = 0;
 		}
 		else
 		{
-			if (isEnable != true)
-				break;
-			hateList[msgLevel - 1].xPos = (short)targetJob;
-			packet.monsterID = targetJob;
-			if (g_monParameter.GetMonsterName(targetJob) == NULL)
-			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 1808, "[SG_HATE] cannot find monster name by job ( %d )", targetJob);
-				break;
-			}
-			memcpy_s(packet.mapName, 24, g_monParameter.GetMonsterName(targetJob), 16);
-			packet.mapName[15] = 0;
+			packet.mapName[0] = 0;
 		}
-		packet.result = 10;
+		packet.result = 11;
 		m_pc->Send(sizeof(packet), (const char*)&packet);
-		result = 1;
-		break;
+		m_pc->NotifyUseSkill(SKID_SG_HATE, targetAID, pc->m_characterInfo.accountID, (unsigned short)msgLevel, false);
+		return;
 	}
 	case SKID_SM_PROVOKE:
 	case SKID_SM_SELFPROVOKE:
@@ -1247,10 +1249,9 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		int isBoss;
 		target->GetParameterValue(VAR_CLASS, isBoss);
 		if (isBoss == 1)
-			((CNPC*)target)->SetEffective(EFST_SWOO, (int)(data->data2 / 5.0), data->data3, 0, 0, 0);
+			((CNPC*)target)->SetEffective(EFST_SWOO, (int)(data->data2 / 5.0f), data->data3, 0, 0, 0);
 		else
 			((CNPC*)target)->SetEffective(EFST_SWOO, data->data2, data->data3, 0, 0, 0);
-		OWN_POSTDELAY(500);
 		result = 1;
 		break;
 	}
@@ -1265,7 +1266,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		((CNPC*)target)->SetATKPercentInfo(SKID_SL_SKE, data->data2, 300);
 		((CNPC*)target)->SetDEFPercentInfo(SKID_SL_SKE, data->data2, -50);
 		m_pc->SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
-		OWN_POSTDELAY(500);
 		result = 1;
 		break;
 	case SKID_SL_SKA:
@@ -1276,7 +1276,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			break;
 		}
 		((CNPC*)target)->SetEffective(EFST_STEELBODY, data->data2, 1, 0, 0, 0);
-		OWN_POSTDELAY(500);
 		result = 1;
 		break;
 	case SKID_GS_FLING:
@@ -1339,21 +1338,18 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			g_characterMgr.SendMsg(m_pc, target, CM_AGI_CHANGE, msgLevel + 2, data->data1, SKID_AL_INCAGI , MSGpar::CVar());
 			g_characterMgr.SendMsg(m_pc, target, CM_SETEFFECTIVE, EFST_INC_AGI, data->data1, msgLevel , MSGpar::CVar());
 		}
-		OWN_POSTDELAY(1000);
 		isPostDelay = true;
 		result = 1;
 		break;
 	case SKID_AL_DECAGI:
 	{
-		if (!target->IsTarget(m_pc, 1))
+		if (!target->IsTarget(pc, 1))
 			break;
 		if (target->GetEffectState() & EFFECTSTATE_MADOGEAR)
 			break;
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
-		int percent = m_pc->GetIntValue() / 5 + m_pc->m_characterInfo.clevel / 5 + msgLevel * 3 + 50;
-		int resist;
-		target->GetParameterValue(VAR_MAGICITEMDEFPOWER, resist);
-		percent -= resist;
+		int percent = m_pc->GetIntValue() / 5 + pc->m_characterInfo.clevel / 5 + msgLevel * 3 + 50;
+		percent -= (int)target->GetParameterValue64(VAR_MAGICITEMDEFPOWER);
 		unsigned long time = data->data2;
 		if (target->GetType() == PC_TYPE)
 			time /= 2;
@@ -1376,7 +1372,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			g_characterMgr.SendMsg(m_pc, target, CM_AGI_CHANGE, data->data1, time, SKID_AL_DECAGI , MSGpar::CVar());
 			g_characterMgr.SendMsg(m_pc, target, CM_SETEFFECTIVE, EFST_DEC_AGI, time, msgLevel , MSGpar::CVar());
 		}
-		OWN_POSTDELAY(1000);
 		result = 1;
 		break;
 	}
@@ -1391,14 +1386,13 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 	case SKID_AL_CURE:
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
 		g_characterMgr.SendMsg(m_pc, target, CM_CURE_FROM_ACOLYTE, 0, 0, 0 , MSGpar::CVar());
-		OWN_POSTDELAY(1000);
 		result = 1;
 		break;
 	case SKID_ALL_RESURRECTION:
 	{
-		if (target == m_pc)
+		if (target == pc)
 			break;
-		int skillType = m_pc->m_pcSkill.GetSkillType(SKID_ALL_RESURRECTION);
+		int skillType = pc->m_pcSkill.GetSkillType(SKID_ALL_RESURRECTION);
 		if (skillType == -1)
 			return;
 		if (skillType == 0 || skillType == 4)
@@ -1430,7 +1424,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			int maxHP;
 			target->GetParameterValue(VAR_MAXHP, maxHP);
 			int bonus = m_pc->GetLukValue() + m_pc->GetIntValue() + msg.m_SKLevel * 20 + pc->m_characterInfo.clevel;
-			int percent = (int)((AEGIS_F7(1.0) - (float)hp / maxHP) * AEGIS_F7(200.0) + bonus);
+			int percent = (int)((1.0f - (float)hp / maxHP) * 200.0f + bonus);
 			int damage;
 			if (percent > GetServerRandom(0, 20000) % 1000 && isBoss != 1)
 			{
@@ -1456,7 +1450,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			data->data1 = 100;
 		}
 		g_characterMgr.SendMsg(m_pc, target, CM_RESURRECTION, data->data1, 0, 0 , MSGpar::CVar());
-		OWN_POSTDELAY((msgLevel - 1) * 1000);
 		result = 1;
 		break;
 	}
@@ -1475,7 +1468,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		if (!m_pc->ConsumeItemForSkill(523, 1))
 			break;
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
-		OWN_POSTDELAY(2000);
 		int race;
 		target->GetParameterValue(VAR_RACE, race);
 		if (!target->IsRightProperty(PROPERTY_UNDEAD) && race != RACETYPE_DEVIL)
@@ -1523,13 +1515,12 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			m_pc->SetHandicapState(HEALTH_SILENCE, target, 1000, 1000, data->data2, 0, 0);
 		}
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
-		OWN_POSTDELAY(3000);
 		result = 1;
 		break;
 	}
 	case SKID_PR_LEXAETERNA:
 	{
-		if (!target->IsTarget(m_pc, 0))
+		if (!target->IsTarget(pc, 0))
 			break;
 		int monsterType;
 		target->GetParameterValue(VAR_BODYSTATE, monsterType);
@@ -1537,7 +1528,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			break;
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
 		g_characterMgr.SendMsg(m_pc, target, CM_SETEFFECTIVE, EFST_LEXAETERNA, 9999, 1 , MSGpar::CVar());
-		OWN_POSTDELAY(3000);
 		result = 1;
 		break;
 	}
@@ -1557,12 +1547,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
 		CCharacter* trapped = CCharacterMgr::GetObj()->FastFindCharacter(trap->m_targetAID);
 		if (trapped != NULL)
-		{
-			int ankleSnare = EFST_ANKLESNARE;
-			ankleSnare = trapped->GetEffective(ankleSnare, 0);
-			if (ankleSnare != 0)
-				trapped->UpdateParameterValue(VAR_RESETEFFECTIVE, EFST_ANKLESNARE);
-		}
+			trapped->ResetEffective(EFST_ANKLESNARE, 0);
 		if (SKID == SKID_HT_REMOVETRAP)
 		{
 			if (trap->m_trapState == TRAP_DESTROY)
@@ -1575,7 +1560,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			if (count > 0)
 				m_pc->OnAddItem(itemID, 0, count, 0, false, 2);
 			else
-				NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 2363, "[HT_REMOVETRAP] trapItemID(%d) needTrapCount(%d)", itemID, count);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 2363, "[HT_REMOVETRAP] trapItemID(%d) needTrapCount(%d)", itemID, count);
 		}
 		else
 		{
@@ -1596,7 +1581,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			g_characterMgr.SendMsg(m_pc, target, CM_TIME_BODYSTATE, 0, 0, 0 , MSGpar::CVar());
 		}
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
-		OWN_POSTDELAY(2000);
 		target->ResetEffective(EFST_NETHERWORLD, 0);
 		if (target->IsActor())
 			m_pc->ResetHandicapState((CActor*)target, HANDICAPSTATE_NORECOVER);
@@ -1615,14 +1599,13 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			target->GetParameterValue(VAR_MAXHP, maxHP);
 			g_characterMgr.SendMsg(m_pc, target, CM_SETEFFECTIVE, EFST_BARRIER, data->data3, (int)((__int64)data->data2 * maxHP / 100), MSGpar::CVar());
 		}
-		OWN_POSTDELAY(2000);
 		m_pc->BeginSkillPostDelay(SKID_PR_KYRIE, msgLevel);
 		CheckSkillSpecialOption(SKID_PR_KYRIE, target, 0, 0);
 		return;
 	}
 	case SKID_AS_SPLASHER:
 	{
-		if (!m_pc->m_pcSkill.IsEndPostdelaySkill(SKID_AS_SPLASHER))
+		if (!pc->m_pcSkill.IsEndPostdelaySkill(SKID_AS_SPLASHER))
 			break;
 		int hp;
 		target->GetParameterValue(VAR_HP, hp);
@@ -1636,7 +1619,6 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		g_characterMgr.SendMsg(m_pc, target, CM_SETEFFECTIVE, EFST_SPLASHER, data->data3, pc->m_characterInfo.accountID , MSGpar::CVar());
 		if (targetType == PC_TYPE)
 		{
-			// CActor's effective map (+0x46c) isn't typed yet: the base indexes it directly
 			(static_cast<CActor*>(target)->m_effectiveList)[EFST_SPLASHER].val[1] = msgLevel;
 		}
 		else if (targetType == NPC_MOB_TYPE)
@@ -1657,7 +1639,8 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		}
 		else
 		{
-			for (std::list<unsigned long>::iterator it = pc->m_groupMember.begin(); it != pc->m_groupMember.end(); ++it)
+			std::list<unsigned long>& memberList = pc->m_groupMember;
+			for (std::list<unsigned long>::iterator it = memberList.begin(); it != memberList.end(); ++it)
 			{
 				if (*it == (unsigned long)targetAID)
 					isMember = 1;
