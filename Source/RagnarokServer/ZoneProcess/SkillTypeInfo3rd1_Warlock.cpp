@@ -724,6 +724,19 @@ int SK_WL_CHAINLIGHTNING_ATK::OnMsg(CCharacter* sender, unsigned short SKID, int
 
 // ---- Tetra Vortex ----
 
+// OFFSET: 0x0066C6E1
+// FUNCTION: fn_15419
+int SK_WL_TETRAVORTEX::GetSplashRange(int in_SKLevel) const
+{
+	if (in_SKLevel == 6 || in_SKLevel == 7)
+		return 1;
+	if (in_SKLevel == 8 || in_SKLevel == 9)
+		return 2;
+	if (in_SKLevel == 10)
+		return 3;
+	return 0;
+}
+
 // OFFSET: 0x0066C8F4
 // FUNCTION: fn_15427
 int SK_WL_TETRAVORTEX::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, const int level, int& result) const
