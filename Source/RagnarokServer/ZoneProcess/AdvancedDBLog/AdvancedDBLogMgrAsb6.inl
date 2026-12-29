@@ -408,6 +408,8 @@ void CAdvancedDBLogMgr::Stop()
 			(*iter)->End();
 }
 
+// OFFSET: 0x004031B2
+// FUNCTION: fn_00158
 void CAdvancedDBLogMgr::Process()
 {
 	m_Scheduler.Process(this);
