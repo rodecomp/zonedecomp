@@ -11,7 +11,7 @@ bool CPartyBookingSystemMgr::GetAllPartyBooking()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("PartyBookingSystemMgr.cpp", 596, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\partybookingsystemmgr.cpp", 596, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -36,26 +36,26 @@ bool CPartyBookingSystemMgr::GetAllPartyBooking()
 	memset(&Info, 0, sizeof(Info));
 	memset(&DateTime, 0, sizeof(DateTime));
 
-	while (true)
+	ret = Handler.Fetch();
+	while (SQL_NO_DATA != ret)
 	{
-		ret = Handler.Fetch();
-		if (SQL_NO_DATA == ret)
-			break;
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("PartyBookingSystemMgr.cpp", 631, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\partybookingsystemmgr.cpp", 631, NULL);
 			Handler.Disconnect();
 			return false;
 		}
 
-		CDateTime ExpireTime(DateTime.year, DateTime.month, DateTime.day, DateTime.hour, DateTime.minute,
-			DateTime.second, 0);
-		Info.ExpireTime = ExpireTime;
-		if (!InsertPartyInfoToContainer(Info.GID, Info))
-			return false;
+		{
+			CDateTime ExpireTime(DateTime.year, DateTime.month, DateTime.day, DateTime.hour, DateTime.minute, DateTime.second, 0);
+			Info.ExpireTime = ExpireTime;
+			if (!InsertPartyInfoToContainer(Info.GID, Info))
+				return false;
+		}
 
 		memset(&Info, 0, sizeof(Info));
 		memset(&DateTime, 0, sizeof(DateTime));
+		ret = Handler.Fetch();
 	}
 
 	return true;
