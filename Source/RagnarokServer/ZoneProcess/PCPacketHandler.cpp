@@ -3004,26 +3004,29 @@ void CPCPacketHandler::OnRequestTime(unsigned long in_ClientTime)
 }
 
 // ---- OnActorInit
+// OFFSET: 0x00512206
+// FUNCTION: fn_05897
 void CPCPacketHandler::OnActorInit()
 {
 	char packet[2];
 	m_recvQueue->GetData(2, packet);
-	if (m_pc->m_isValid == 0)
+	if (m_pc->IsValid() == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x1e8a, "must be receive CZ_NOTIFY_ACTORINIT from valid client ");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x1e8b, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1e8a,
+			"must be receive CZ_NOTIFY_ACTORINIT from valid client ");
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1e8b, 4, timeGetTime());
 		return;
 	}
-	if (m_pc->GetAsyncMonopolyProcessType() == AsyncMonopolyProcess::TYPE_NONE)
+	if (m_pc->GetAsyncMonopolyProcessType() != AsyncMonopolyProcess::TYPE_NONE)
 	{
-		m_pc->m_AsyncMonopolyProcessPtr = std::tr1::shared_ptr<CAsyncMonopolyProcess>(new(std::nothrow) CAmpOnActorInit(m_pc));
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1e91,
+			"0000 ************* AID(%d) GID(%d) IsValid(%d) ErrorCnt(%d) DisconnectStep(%d) AsyncMonopolyProcessType(%d)",
+			m_pc->GetAccountID(), m_pc->GetCharacterID(), m_pc->IsValid(), m_pc->GetErrorCount(), m_pc->GetDisconnectStep(),
+			m_pc->GetAsyncMonopolyProcessType());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1e9a, 4, timeGetTime());
 		return;
 	}
-	NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x1e91,
-		"0000 ************* AID(%d) GID(%d) IsValid(%d) ErrorCnt(%d) DisconnectStep(%d) AsyncMonopolyProcessType(%d)",
-		m_pc->GetAccountID(), m_pc->GetCharacterID(), m_pc->m_isValid, m_pc->GetErrorCount(), m_pc->m_DisconnectStep,
-		m_pc->GetAsyncMonopolyProcessType());
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x1e9a, 4, timeGetTime());
+	m_pc->m_AsyncMonopolyProcessPtr = std::tr1::shared_ptr<CAsyncMonopolyProcess>(new(std::nothrow) CAmpOnActorInit(m_pc));
 }
 
 // ---- OnReqName
@@ -7455,42 +7458,67 @@ void CPCPacketHandler::OnSelectAutoSpell(const PACKET_CZ_SELECTAUTOSPELL& in_Pac
 
 
 // ---- OnAddFriend (draft: 1)
+#pragma pack(push, 1)
+struct PACKET_CZ_ADD_FRIENDS
+{
+	short PacketType;
+	char name[24];
+};
+
+struct PACKET_ZC_REQ_ADD_FRIENDS
+{
+	short PacketType;
+	unsigned long ReqAID;
+	unsigned long ReqGID;
+	char Name[24];
+};
+
+struct PACKET_ZI_REQ_ADD_FRIENDS
+{
+	short PacketType;
+	unsigned long ReqAID;
+	unsigned long ReqGID;
+	char Name[24];
+};
+#pragma pack(pop)
+
+// OFFSET: 0x005123A4
+// FUNCTION: fn_05899
 void CPCPacketHandler::OnAddFriend()
 {
-	char packet[26];
-	char reply[34];
-	m_recvQueue->GetData(26, packet);
-	CMapRes *mapRes = m_pc->m_mapRes;
-	if (mapRes == NULL)
+	PACKET_CZ_ADD_FRIENDS packet = { 0 };
+	m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+	if (m_pc->m_mapRes == NULL)
 		return;
-	if (mapRes->IsAgit())
+	if (m_pc->m_mapRes->IsAgit() == true)
 	{
 		m_pc->SendZCMsg(MSI_FRIEND_ADD_FALSE_AGIT);
 		return;
 	}
-	*(short *)reply = HEADER_ZC_REQ_ADD_FRIENDS;
-	memcpy_s(reply + 10, 24, packet + 2, 24);
-	CPC *target = g_characterMgr.FindCharacter(packet + 2);
-	if (target == 0)
+	CPC* const target = CCharacterMgr::GetObj()->FindCharacter(packet.name);
+	if (target != NULL)
 	{
-		*(short *)reply = 0x2f0f;
-		*(unsigned long *)(reply + 2) = m_pc->GetAccountID();
-		*(unsigned long *)(reply + 6) = m_pc->GetCharacterID();
-		g_characterMgr.SendToIServer(34, reply);
-		return;
+		if ((int)target->m_InstantVar(CInstantVar::FRIEND_REQUEST) > 0)
+		{
+			m_pc->SendZCMsg(0xd7a);
+			return;
+		}
+		target->m_InstantVar(CInstantVar::FRIEND_REQUEST, 1);
+		PACKET_ZC_REQ_ADD_FRIENDS request = { 0 };
+		request.PacketType = HEADER_ZC_REQ_ADD_FRIENDS;
+		request.ReqAID = m_pc->GetAccountID();
+		request.ReqGID = m_pc->GetCharacterID();
+		memcpy_s(request.Name, sizeof(request.Name), m_pc->m_characterInfo.characterName, sizeof(request.Name));
+		target->Send(sizeof(request), (char*)&request);
 	}
-	if ((int)target->m_InstantVar(CInstantVar::FRIEND_REQUEST) > 0)
+	else
 	{
-		m_pc->SendZCMsg(0xd7a);
-		return;
-	}
-	target->m_InstantVar(CInstantVar::FRIEND_REQUEST, 1);
-	if (target != 0)
-	{
-		*(unsigned long *)(reply + 2) = m_pc->GetAccountID();
-		*(unsigned long *)(reply + 6) = m_pc->GetCharacterID();
-		memcpy_s(reply + 10, 24, m_pc->m_characterInfo.characterName, 24);
-		target->Send(34, reply);
+		PACKET_ZI_REQ_ADD_FRIENDS request = { 0 };
+		request.PacketType = 0x2f0f;
+		request.ReqAID = m_pc->GetAccountID();
+		request.ReqGID = m_pc->GetCharacterID();
+		memcpy_s(request.Name, sizeof(request.Name), packet.name, sizeof(request.Name));
+		C2InterServerClient::GetObj()->Send(sizeof(request), (char*)&request);
 	}
 }
 
@@ -8761,6 +8789,8 @@ void CPCPacketHandler::OnCZReqSeCashTabCode()
 
 // ---- OnCZSePcBuyCashItemList
 #pragma pack(push, 1)
+// OFFSET: 0x00512DDC
+// FUNCTION: fn_05912
 void CPCPacketHandler::OnCZSePcBuyCashItemList(int in_Length)
 {
 	struct
@@ -8774,31 +8804,33 @@ void CPCPacketHandler::OnCZSePcBuyCashItemList(int in_Length)
 	m_recvQueue->GetData(headerSize, (char *)&packet);
 	if (packet.count > 10)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 24181, "aid = %d, gid = %d  buy count = %d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 24181,
+			"aid = %d, gid = %d  buy count = %d",
 			m_pc->GetAccountID(), m_pc->GetCharacterID(), packet.count);
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 24182, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 24182, 4, timeGetTime());
 		return;
 	}
-	if (packet.count * 10 != in_Length - headerSize)
+	const int listSize = packet.count * sizeof(CASH_BUY_ITEM);
+	if (listSize != in_Length - headerSize)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 24191, "aid = %d, gid = %d  need size = %d, recv size = %d",
-			m_pc->GetAccountID(), m_pc->GetCharacterID(), packet.count * 10 + headerSize, in_Length);
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 24192, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 24191,
+			"aid = %d, gid = %d  need size = %d, recv size = %d",
+			m_pc->GetAccountID(), m_pc->GetCharacterID(), listSize + headerSize, in_Length);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 24192, 4, timeGetTime());
 		return;
 	}
 	if (g_cashShopPasswordCheck == 1 && m_pc->m_CashPasswordInfo.bIsAuth == false)
 		return;
-	CASH_BUY_ITEM fill;
-	memset(&fill, 0, sizeof(fill));
+	CASH_BUY_ITEM fill = { 0 };
 	std::vector<CASH_BUY_ITEM> items(packet.count, fill);
-	m_recvQueue->GetData(packet.count * 10, (char *)&items[0]);
+	m_recvQueue->GetData(listSize, (char *)&items[0]);
 	if (m_bLockCashPoint != 1)
 	{
 		for (std::vector<CASH_BUY_ITEM>::const_iterator iter = items.begin(); iter != items.end(); ++iter)
 		{
 			if (iter->count >= 100)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x5e9b,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5e9b,
 					"Simple Cashshop error AID(%d) GID(%d) ITID(%d) 100 < ITCnt(%d)", m_pc->GetAccountID(), m_pc->GetCharacterID(),
 					iter->itemID, iter->count);
 				return;

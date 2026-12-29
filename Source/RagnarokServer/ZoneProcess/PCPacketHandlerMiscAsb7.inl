@@ -255,6 +255,8 @@ void CPCPacketHandler::OnCZRemoveAID_SSO()
 }
 
 // ASB7 0x512b92 (0x842): the GM calls the player with this AID
+// OFFSET: 0x00512B92
+// FUNCTION: fn_05908
 void CPCPacketHandler::OnCZRecall_SSO()
 {
 #pragma pack(push, 1)
@@ -272,8 +274,8 @@ void CPCPacketHandler::OnCZRecall_SSO()
 	{
 		PACKET_ZI_MOVE_AID move;
 		memset(&move, 0, sizeof(move));
-		move.PacketType = HEADER_ZI_MOVE_2;
 		move.type = 2;
+		move.PacketType = HEADER_ZI_MOVE_2;
 		move.AID = m_pc->GetAccountID();
 		move.xPos = m_pc->m_pathInfo.m_moveInfo.dxPos;
 		move.yPos = m_pc->m_pathInfo.m_moveInfo.dyPos;
