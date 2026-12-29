@@ -8586,6 +8586,8 @@ const std::vector<CActor*> GetTrapSplashTargetList(CPC* in_cpPlayer, const std::
 class HT_TRAPSPLASHoperation : public SkillStuff::Operation_BT
 {
 public:
+	// OFFSET: 0x0047EE39
+	// FUNCTION: fn_03750
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		SKILLATTACK_MSG msg;
@@ -16262,6 +16264,8 @@ public:
 	CTask_SendSchedulerSimpleCashItemList() : CTask(90, timeGetTime()), m_Index(0), m_Tab(0) {}
 	virtual ~CTask_SendSchedulerSimpleCashItemList() {}
 
+	// OFFSET: 0x0047E6EA
+	// FUNCTION: fn_03747
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		static const int s_LastTab = CSimpleCashShopScript::GetObj()->GetLastTab();
@@ -16280,11 +16284,12 @@ public:
 			header.PacketType = HEADER_ZC_ACK_SCHEDULER_CASHITEM;
 			header.count = static_cast<short>(count);
 			header.tabNum = static_cast<short>(m_Tab);
-			std::vector<char> data(reinterpret_cast<const char*>(&header), reinterpret_cast<const char*>(&header + 1));
-			const char* const pItems = reinterpret_cast<const char*>(&list[m_Index]);
+			std::vector<unsigned char> data;
+			data.insert(data.end(), reinterpret_cast<unsigned char*>(&header), reinterpret_cast<unsigned char*>(&header + 1));
+			unsigned char* const pItems = reinterpret_cast<unsigned char*>(const_cast<CASH_ITEM_LIST2*>(&list[m_Index]));
 			data.insert(data.end(), pItems, pItems + len);
 			reinterpret_cast<PACKET_ZC_ACK_SCHEDULER_CASHITEM*>(&data[0])->PacketLength = static_cast<short>(data.size());
-			pc->Send(static_cast<short>(data.size()), &data[0]);
+			pc->Send(static_cast<short>(data.size()), reinterpret_cast<char*>(&data[0]));
 		}
 		m_Index += count;
 		if (static_cast<int>(list.size()) - m_Index == 0)
