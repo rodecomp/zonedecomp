@@ -6,6 +6,8 @@
 CCashBargainSaleMgr* CCashBargainSaleMgr::m_cpSelf = NULL;
 
 // 0x40b7c7
+// OFFSET: 0x0041E0BC
+// FUNCTION: fn_00892
 BARGAIN_SALE_ITEM::BARGAIN_SALE_ITEM()
 	: ITID(0), price(0), count(0), startTime(0), endTime(0), state(STATE_WAIT)
 {
@@ -121,6 +123,8 @@ bool CCashBargainSaleMgr::CreateInstance()
 }
 
 // 0x40be75
+// OFFSET: 0x0041E786
+// FUNCTION: fn_00912
 void CCashBargainSaleMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

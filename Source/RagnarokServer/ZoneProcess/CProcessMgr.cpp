@@ -996,6 +996,8 @@ void ZsvrCleanupLog()
 
 }  // namespace
 
+// OFFSET: 0x00687CBC
+// FUNCTION: fn_16275
 void CProcessMgr::Cleanup()
 {
 	ZsvrCleanupLastFirst();
@@ -1111,6 +1113,7 @@ unsigned int CProcessMgr::ThreadFunction()
 		MessageBoxA(NULL, errorMsg.c_str(), errorTitle.c_str(), MB_OK);
 		this->Cleanup();
 		ExitProcess(0);
+		return 0;
 	}
 
 	lcRemainderProcessList remainders;
