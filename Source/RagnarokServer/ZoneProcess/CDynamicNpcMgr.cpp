@@ -34,6 +34,8 @@ const int MAX_CALLED_NPC = 10;
 class CRandomPred  // the name in the RTTI
 {
 public:
+	// OFFSET: 0x006FDA75
+	// FUNCTION: fn_19181
 	virtual ~CRandomPred() {}
 	int operator()(int in_Count) const
 	{
@@ -61,28 +63,35 @@ public:
 	}
 	virtual ~CTask_DYNAMIC_NPC() {}
 
-	virtual bool operator()(CActor* in_cpActor)
+	virtual bool operator()(CActor* in_cpActor);
+
+private:
+	const unsigned long m_ownerAID;  // +0xc
+	unsigned long m_lastUseTime;  // +0x10
+};
+
+// OFFSET: 0x006FDA7C
+// FUNCTION: fn_19182
+bool CTask_DYNAMIC_NPC::operator()(CActor* in_cpActor)
+{
+	if (in_cpActor == NULL || in_cpActor->GetType() != NPC_EVT_TYPE)
+		return true;
+	CNPC* npc = static_cast<CNPC*>(in_cpActor);
+	CPC* owner = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_ownerAID, PC_TYPE);
+	if (owner == NULL || !owner->m_dynamicNpc.IsMine(npc->GetAccountID()))
 	{
-		if (in_cpActor == NULL || in_cpActor->GetType() != NPC_EVT_TYPE)
-			return true;
-		CNPC* npc = static_cast<CNPC*>(in_cpActor);
-		CPC* owner = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_ownerAID, PC_TYPE);
-		if (owner == NULL || !owner->m_dynamicNpc.IsMine(npc->GetAccountID()))
-		{
-			g_npcSvr.m_staticNpcMgr.Delete(npc->GetAccountID());
-			npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npc(non player character)\\dynamicnpc\\cpcdynamicnpc.cpp", 0x5d, 4, timeGetTime());
-			return true;
-		}
-		if (npc->m_isDynamicInUse)
-		{
-			m_lastUseTime = timeGetTime();
-		}
-		else if (timeGetTime() - m_lastUseTime > UNUSED_TIME)
+		g_npcSvr.m_staticNpcMgr.Delete(npc->GetAccountID());
+		npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npc(non player character)\\dynamicnpc\\cpcdynamicnpc.cpp", 0x5d, 4, timeGetTime());
+		return true;
+	}
+	if (!npc->m_isDynamicInUse)
+	{
+		if (timeGetTime() - m_lastUseTime > UNUSED_TIME)
 		{
 #pragma pack(push, 1)
-			struct { short PacketType; unsigned long GID; unsigned char type; } vanish;
+			struct { short PacketType; unsigned long GID; unsigned char type; } vanish = {0};
 #pragma pack(pop)
-			vanish.PacketType = HEADER_ZC_NOTIFY_VANISH;  // PACKET_ZC_NOTIFY_VANISH
+			vanish.PacketType = HEADER_ZC_NOTIFY_VANISH;
 			vanish.GID = npc->GetAccountID();
 			vanish.type = 2;
 			owner->Send(sizeof(vanish), (const char*)&vanish);
@@ -91,14 +100,14 @@ public:
 			npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npc(non player character)\\dynamicnpc\\cpcdynamicnpc.cpp", 0x75, 4, timeGetTime());
 			return true;
 		}
-		m_Time += 1000;
-		return false;
 	}
-
-private:
-	const unsigned long m_ownerAID;  // +0xc
-	unsigned long m_lastUseTime;  // +0x10
-};
+	else
+	{
+		m_lastUseTime = timeGetTime();
+	}
+	m_Time += 1000;
+	return false;
+}
 
 // OFFSET: 0x006FF444
 // FUNCTION: fn_19236
@@ -112,6 +121,12 @@ const char* FormatText(const char* in_Format, ...)
 	va_end(va);
 	return buffer;
 }
+}
+
+// OFFSET: 0x006FDA32
+// FUNCTION: fn_19180
+CPCDynamicNpc::~CPCDynamicNpc()
+{
 }
 
 // GLOBAL: gl_00169

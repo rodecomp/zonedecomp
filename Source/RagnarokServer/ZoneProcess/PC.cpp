@@ -3,6 +3,7 @@
 #include "GameNames.h"
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
 #include "PC.h"
+#include "CDynamicNpcMgr.h"
 #include "CImitationInventory.h"
 #include "InstantMapLib.h"
 #include "TestTrace.h"

@@ -66,6 +66,7 @@ public:
 	// OFFSET: 0x006FD926
 	// FUNCTION: fn_19177
 	CPCDynamicNpc() : m_owner(NULL) {}
+	~CPCDynamicNpc();
 	void Clear();  // 0x6fe3c0
 	void Init(CPC* in_owner) { Clear(); m_owner = in_owner; }
 	void SetMyOwner(CPC* in_owner) { m_owner = in_owner; }
