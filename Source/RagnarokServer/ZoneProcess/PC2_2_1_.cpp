@@ -327,6 +327,8 @@ cancel:
 }
 
 // the Sage's auto spell list: the bolts the player knows, up to a count the skill level gives
+// OFFSET: 0x004A7DA8
+// FUNCTION: fn_04500
 void CPC::OnAutoSpellList(int skill    )
 {
 	// 0x4a7da8: the list has as many entries as the player knows spells; no spell points are taken here
