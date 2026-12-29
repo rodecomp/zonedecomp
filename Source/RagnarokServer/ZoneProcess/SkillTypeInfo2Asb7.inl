@@ -398,11 +398,6 @@ std::string STRUCT_SK::GetName() const
 	return m_name;
 }
 
-STRUCT_SK_EVENT::~STRUCT_SK_EVENT()
-{
-	DeleteSecond(infoMap);
-}
-
 // OFFSET: 0x0071BA90
 // FUNCTION: fn_19973
 bool STRUCT_SK_EVENT::AddInfo(const int in_Type, STRUCT_SK* const in_pInfo)

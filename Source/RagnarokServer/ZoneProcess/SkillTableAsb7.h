@@ -5,6 +5,7 @@
 
 #include <map>
 #include <string>
+#include "StlWipe.h"
 
 namespace SkillTypeInfo
 {
@@ -144,7 +145,9 @@ struct STRUCT_SK_EVENT : public STRUCT_SK  // 0x28
 	// OFFSET: 0x00719B40
 	// FUNCTION: fn_19921
 	explicit STRUCT_SK_EVENT(std::string in_Name) : STRUCT_SK(KIND_EVENT, in_Name) {}  // 0x719b40
-	virtual ~STRUCT_SK_EVENT();  // 0x719fc1
+	// OFFSET: 0x00719FC1
+	// FUNCTION: fn_19932
+	virtual ~STRUCT_SK_EVENT() { DeleteSecond(infoMap); }  // 0x719fc1
 	bool AddInfo(const int in_Type, STRUCT_SK* const in_pInfo);  // 0x71ba90: not when it has the type
 	std::map<unsigned long, STRUCT_SK*> infoMap;  // +0x20
 };
