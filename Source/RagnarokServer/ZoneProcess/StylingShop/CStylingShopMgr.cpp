@@ -255,7 +255,10 @@ void CStylingShopMgr::BuyStyle(CPC* in_pPC, unsigned short in_HeadPalette, unsig
 	unsigned short in_BodyPalette, unsigned short in_CostumeTop, unsigned short in_CostumeMid,
 	unsigned short in_CostumeBottom, unsigned short in_Body)
 {
-	if (in_pPC == NULL || !in_pPC->m_isStylingShopOpen)
+	if (in_pPC == NULL)
+		return;
+	const bool isOpen = in_pPC->m_isStylingShopOpen;
+	if (!isOpen)
 		return;
 
 	PACKET_ZC_STYLE_CHANGE_RES packet;
