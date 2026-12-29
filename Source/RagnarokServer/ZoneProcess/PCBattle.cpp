@@ -4903,14 +4903,14 @@ int CPCBattle::GetSKCastingTM(CSkillTypeInfo* in_cpSkillTypeInfo, short in_level
 	short level = in_level;
 	if (in_cpSkillTypeInfo->GetFlag() & 8)  // the cast time grows with the distance
 	{
-		CPC* pc = m_pc;
+		const CHostPathInfo& pathInfo = m_pc->m_pathInfo;
 		if (in_cpSkillTypeInfo->GetType() != SKILLTYPE_TOGROUND)
 		{
 			in_cpTarget->GetParameterValue(VAR_CURXPOS, in_xPos);  // VAR_CURXPOS
 			in_cpTarget->GetParameterValue(VAR_CURYPOS, in_yPos);  // VAR_CURYPOS
 		}
-				float square = (float)((pc->m_pathInfo.GetXPos() - in_xPos) * (pc->m_pathInfo.GetXPos() - in_xPos)
-			+ (pc->m_pathInfo.GetYPos() - in_yPos) * (pc->m_pathInfo.GetYPos() - in_yPos));
+		float square = (float)((pathInfo.GetXPos() - in_xPos) * (pathInfo.GetXPos() - in_xPos)
+			+ (pathInfo.GetYPos() - in_yPos) * (pathInfo.GetYPos() - in_yPos));
 		int distance = (int)sqrt(square);
 		if (distance <= 3)
 			level = 1;
@@ -4921,20 +4921,15 @@ int CPCBattle::GetSKCastingTM(CSkillTypeInfo* in_cpSkillTypeInfo, short in_level
 	}
 
 	const unsigned short SKID = in_cpSkillTypeInfo->GetSKID();
-	int castingTM;
-	if (m_pc->ModifyVariableSKcastingTM(GetAdditionalSkillStateCastTime(SKID) + in_cpSkillTypeInfo->GetCastStatDelay(level), SKID) < 0)
-		castingTM = 0;
-	else
-		castingTM = m_pc->ModifyVariableSKcastingTM(GetAdditionalSkillStateCastTime(SKID) + in_cpSkillTypeInfo->GetCastStatDelay(level), SKID);
+	int castingTM = m_pc->ModifyVariableSKcastingTM(GetAdditionalSkillStateCastTime(SKID) + in_cpSkillTypeInfo->GetCastStatDelay(level), SKID);
 
-	int fixedTM;
-	if (in_cpSkillTypeInfo->GetFlag() & 0x1000)  // 0x4dec25: a fixed cast time nothing changes
-		fixedTM = max(in_cpSkillTypeInfo->GetCastFixedDelay(level), 0);
-	else
-	if (m_pc->ModifyFixedSKcastingTM(in_cpSkillTypeInfo->GetCastFixedDelay(level), SKID) < 0)
+	int fixedTM = in_cpSkillTypeInfo->GetCastFixedDelay(level);
+	if (!(in_cpSkillTypeInfo->GetFlag() & 0x1000))  // 0x4dec25: a fixed cast time nothing changes
+		fixedTM = m_pc->ModifyFixedSKcastingTM(fixedTM, SKID);
+	if (castingTM < 0)
+		castingTM = 0;
+	if (fixedTM < 0)
 		fixedTM = 0;
-	else
-		fixedTM = m_pc->ModifyFixedSKcastingTM(in_cpSkillTypeInfo->GetCastFixedDelay(level), SKID);
 
 	switch (SKID)
 	{
