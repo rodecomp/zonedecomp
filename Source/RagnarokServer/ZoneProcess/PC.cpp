@@ -13258,6 +13258,13 @@ struct PACKET_ZI_MOVE_2  // 0x2a2a; type 5: the character with this AID and GID 
 	{
 		struct
 		{
+			__int64 par1;
+			__int64 par2;
+			__int64 par3;
+			__int64 par4;
+		};
+		struct
+		{
 			unsigned long targetAID;
 			unsigned long targetGID;
 		};
@@ -13269,30 +13276,24 @@ struct PACKET_ZI_MOVE_2  // 0x2a2a; type 5: the character with this AID and GID 
 // The guild's calls: not in a castle whose siege starts within BEFORE_SIEGE_BLOCKMOVE_TIME minutes; says so (0x486cb6)
 
 // INLINED
+static __forceinline void lcSendMsgValue(CPC* in_pPC, short in_msg, int in_value)
+{
+#pragma pack(push, 1)
+	struct { short PacketType; short msg; int value; } packet;
+#pragma pack(pop)
+	packet.PacketType = HEADER_ZC_MSG_VALUE;
+	packet.msg = in_msg;
+	packet.value = in_value;
+	in_pPC->Send(sizeof(packet), (char*)&packet);
+}
+
+// INLINED
 static __forceinline bool lcIsBlockedBeforeSiege(CPC* in_pPC)
 {
 	if (static_cast<CAgitMapRes*>(in_pPC->m_mapRes)->IsBeforeSiege() != true)
 		return false;
-#pragma pack(push, 1)
-	struct { short PacketType; short msg; int value; } packet = { HEADER_ZC_MSG_VALUE, 0xdc0, CGVar::GetObj()->GetBeforeSiegeBlockMoveTime() };
-#pragma pack(pop)
-	in_pPC->Send(sizeof(packet), (char*)&packet);
+	lcSendMsgValue(in_pPC, 0xdc0, CGVar::GetObj()->GetBeforeSiegeBlockMoveTime());
 	return true;
-}
-
-// INLINED
-static __forceinline void lcSendGuildCall(CPC* in_pPC, unsigned long in_AID, unsigned long in_GID, int in_xPos, int in_yPos)
-{
-	PACKET_ZI_MOVE_2 packet;
-	packet.PacketType = HEADER_ZI_MOVE_2;
-	packet.type = 5;
-	packet.AID = in_pPC->m_characterInfo.accountID;
-	packet.xPos = in_xPos;
-	packet.yPos = in_yPos;
-	memset(packet.data, 0, sizeof(packet.data));
-	packet.targetAID = in_AID;
-	packet.targetGID = in_GID;
-	CCharacterMgr::GetObj()->SendToIServer(sizeof(packet), (char*)&packet);
 }
 
 // 0x49ee79, name ours: a client message with a text in it (0xa6f)
@@ -13346,7 +13347,18 @@ bool CPC::GD_EMERGENCYCALL(CZGuildInfo* in_cpGuild)
 			}
 		}
 		std::pair<int, int> xy = pos.Get();
-		lcSendGuildCall(this, member->AID, member->GID, xy.first, xy.second);
+		PACKET_ZI_MOVE_2 packet;
+		packet.PacketType = HEADER_ZI_MOVE_2;
+		packet.AID = m_characterInfo.accountID;
+		packet.xPos = xy.first;
+		packet.targetAID = member->AID;
+		packet.targetGID = member->GID;
+		packet.par2 = 0;
+		packet.par3 = 0;
+		packet.par4 = 0;
+		packet.type = 5;
+		packet.yPos = xy.second;
+		CCharacterMgr::GetObj()->SendToIServer(sizeof(packet), (char*)&packet);
 	}
 	SetEffective(EFST_POSTDELAY, 1000, 1, 0, 0, 0);
 	return true;
@@ -13402,7 +13414,10 @@ void CPC::OPSkillToGuild(int SKID, int target, int par)
 			int x = m_pathInfo.m_moveInfo.xPos;
 			int y = m_pathInfo.m_moveInfo.yPos;
 			m_mapRes->GetRandomPosByRange(x, y, 3, 3, 0);
-			lcSendGuildCall(this, it->first, it->second, x, y);
+			PACKET_ZI_MOVE_2 packet = { HEADER_ZI_MOVE_2, 5, (unsigned long)m_characterInfo.accountID, x, y };
+			packet.targetAID = it->first;
+			packet.targetGID = it->second;
+			CCharacterMgr::GetObj()->SendToIServer(sizeof(packet), (char*)&packet);
 			++count;
 			it = names.erase(it);
 		}
