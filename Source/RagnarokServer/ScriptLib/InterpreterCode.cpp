@@ -167,7 +167,7 @@ bool	CInterpreter :: CodeCmp()
 		return	false;
 	}
 
-	SCRIPTNUM	addr;
+	SCRIPTNUM	addr = 0;
 	if (!ReadNum(addr)) {
 		Error("CodeCmp : not goto \xc1\xd6\xbc\xd2 \xc0\xd0\xb1\xe2 \xbd\xc7\xc6\xd0");
 		return	false;
@@ -227,7 +227,7 @@ bool	CInterpreter :: CodeCase()
 		Error("CodeCase : \xb0\xaa \xc0\xd0\xb1\xe2 \xbd\xc7\xc6\xd0");
 		return	false;
 	}
-	SCRIPTNUM	addr;
+	SCRIPTNUM	addr = 0;
 	if (!ReadNum(addr)) {
 		Error("CodeCmp : not goto \xc1\xd6\xbc\xd2 \xc0\xd0\xb1\xe2 \xbd\xc7\xc6\xd0");
 		return	false;
@@ -265,17 +265,13 @@ bool	CInterpreter :: CodeGoto()
 // FUNCTION: fn_21678
 bool	CInterpreter :: Goto(int pos) 
 {
-	if (!m_gotoLock) {
-		if (pos < 0) {
-			Error("Goto : \xb9\xfc\xc0\xa7\xb8\xa6 \xb9\xfe\xbe\xee\xb3\xb5\xbd\xc0\xb4\xcf\xb4\xd9 %d", pos);
-			return	false;
-		}
-		if (pos > m_size) {
-			Error("Goto : \xb9\xfc\xc0\xa7\xb8\xa6 \xb9\xfe\xbe\xee\xb3\xb5\xbd\xc0\xb4\xcf\xb4\xd9 %d", pos);
-			return	false;
-		}
-		m_pos = pos;
+	if (m_gotoLock) return	true;
+
+	if (pos < 0 || pos > m_size) {
+		Error("Goto : \xb9\xfc\xc0\xa7\xb8\xa6 \xb9\xfe\xbe\xee\xb3\xb5\xbd\xc0\xb4\xcf\xb4\xd9 %d", pos);
+		return	false;
 	}
+	m_pos = pos;
 	return	true;
 }
 
