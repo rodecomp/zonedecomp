@@ -18,6 +18,9 @@ public:
 			: m_Identity(identity), m_Level(level), m_Permill(permill)
 		{
 		}
+
+		// OFFSET: 0x0047AF91
+		// FUNCTION: fn_03605
 		virtual ~lcData() {}
 
 		bool operator==(const lcData& rhs) const
