@@ -4521,7 +4521,7 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 	case SKID_RETURN_TO_ELDICASTES:
 		if (GetEffective(EFST_RETURN_TO_ELDICASTES, 0) != 0)
 		{
-			SkillUseAck(SKID_RETURN_TO_ELDICASTES, 0, false, USESKILL_FAIL_SKILLINTERVAL);
+			SkillUseAck((unsigned short)SKID, 0, false, USESKILL_FAIL_SKILLINTERVAL);
 			return 0;
 		}
 		break;
@@ -4535,7 +4535,7 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 	case SKID_MG_FIREWALL:
 		if (m_pcSkill.GetFireWallIndex() == -1)
 		{
-			SkillUseAck(SKID_MG_FIREWALL, 0, false, USESKILL_FAIL_SUMMON);
+			SkillUseAck((unsigned short)SKID, 0, false, USESKILL_FAIL_SUMMON);
 			return 0;
 		}
 		break;
@@ -4611,8 +4611,9 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 					found = 1;
 			}
 		}
-		if (found == 0)
-			result = 0;
+		if (found != 0)
+			break;
+		result = 0;
 		break;
 	}
 	case SKID_HT_BLITZBEAT:
@@ -4673,17 +4674,35 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 		break;
 	}
 	case SKID_WE_MALE:
-	case SKID_WE_FEMALE:
 	{
-		int amount = 0, maxAmount = 0;
-		GetParameterValue(SKID == SKID_WE_MALE ? 5 : 7, amount);
-		GetParameterValue(SKID == SKID_WE_MALE ? 6 : 8, maxAmount);
-		if (maxAmount <= 0 || amount * 100 / maxAmount < 11)
+		int amount;
+		int maxAmount;
+		GetParameterValue(VAR_HP, amount);
+		GetParameterValue(VAR_MAXHP, maxAmount);
+		if (amount * 100 / maxAmount <= 10)
 			return 0;
 		if (maxAmount >= 10)
 			break;
 #pragma pack(push, 1)
-		struct { short PacketType; short MsgID; int Color; } packet = { 0x9cd, SKID == SKID_WE_MALE ? 0xb18 : 0xb19, 0xff };
+		struct { short PacketType; short MsgID; int Color; } packet = { 0x9cd, 0xb18, 0xff };
+#pragma pack(pop)
+		Send(sizeof(packet), (char*)&packet);
+		return 0;
+	}
+	case SKID_WE_FEMALE:
+	{
+		int amount = 0;
+		int maxAmount = 0;
+		GetParameterValue(VAR_SP, amount);
+		GetParameterValue(VAR_MAXSP, maxAmount);
+		if (maxAmount <= 0)
+			return 0;
+		if (amount * 100 / maxAmount <= 10)
+			return 0;
+		if (maxAmount >= 10)
+			break;
+#pragma pack(push, 1)
+		struct { short PacketType; short MsgID; int Color; } packet = { 0x9cd, 0xb19, 0xff };
 #pragma pack(pop)
 		Send(sizeof(packet), (char*)&packet);
 		return 0;
@@ -4704,6 +4723,9 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 	case SKID_TF_BACKSLIDING:
 		break;
 	case SKID_BS_HAMMERFALL:
+		if (weapon == NULL)
+			result = 0;
+		break;
 	case SKID_BS_OVERTHRUST:
 	case SKID_WS_OVERTHRUSTMAX:
 		if (weapon == NULL)
@@ -4756,21 +4778,19 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 			result = 0;
 		break;
 	case SKID_GS_CRACKER:
-		if (weapon != NULL && weapon->GetType() == TYPE_GUN)
+		if (weapon == NULL || weapon->GetType() != TYPE_GUN)
 		{
-			if (m_pcSkill.GetNumOfSpirits() <= 0)
-			{
-				result = 0;
-				break;
-			}
-			IVItItem* arrow = m_pcitemInventoryMgr.GetEquipedArrow();
-			if (arrow != NULL && arrow->GetCount() >= 1)
-				return 1;
+			cause = USESKILL_FAIL_THIS_WEAPON;
 			result = 0;
-			break;
 		}
-		result = 0;
-		cause = USESKILL_FAIL_THIS_WEAPON;
+		else if (m_pcSkill.GetNumOfSpirits() < 1)
+			result = 0;
+		else
+		{
+			IVItItem* arrow = m_pcitemInventoryMgr.GetEquipedArrow();
+			if (arrow == NULL || arrow->GetCount() < 1)
+				result = 0;
+		}
 		break;
 	case SKID_GS_INCREASING:
 		if (m_pcSkill.GetNumOfSpirits() < g_skillTypeInfoMgr.SendMsg(NULL, SKID, SM_GETINFO_SKILL, level, 0, 0, MSGpar::CVar()))
@@ -4841,17 +4861,17 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 		break;
 	case SKID_NJ_KAENSIN:
 	case SKID_NJ_BAKUENRYU:
-		if (GetItemCount(7521) == 0)
+		if (GetItemCount(7521) <= 0)
 			result = 0;
 		break;
 	case SKID_NJ_SUITON:
 	case SKID_NJ_HYOUSYOURAKU:
-		if (GetItemCount(7522) == 0)
+		if (GetItemCount(7522) <= 0)
 			result = 0;
 		break;
 	case SKID_NJ_RAIGEKISAI:
 	case SKID_NJ_KAMAITACHI:
-		if (GetItemCount(7523) == 0)
+		if (GetItemCount(7523) <= 0)
 			result = 0;
 		break;
 	case SKID_NJ_ISSEN:
@@ -4859,7 +4879,7 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 			result = 0;
 		break;
 	case SKID_NJ_BUNSINJYUTSU:
-		if (GetEffective(EFST_NJ_NEN, 0) == 0 || GetItemCount(7524) == 0)
+		if (GetEffective(EFST_NJ_NEN, 0) == 0 || GetItemCount(7524) <= 0)
 			result = 0;
 		break;
 	case SKID_TF_HIDING:
@@ -4875,13 +4895,15 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 			result = 0;
 		break;
 	default:
-		if (CPCSkill::IsThirdSkill(SKID))
-			result = skillInfo->IsSpellConditionGratify(this, target, level, cause);
+		if (!g_skillTypeInfoMgr.IsThirdSkill(SKID))
+		{
+			if (g_skillTypeInfoMgr.IsSkillCategory((unsigned short)SKID, 4))
+				result = IsSkillEnable22_1(SKID, level, cause, target);
+			else if (g_skillTypeInfoMgr.IsSkillCategory((unsigned short)SKID, 5))
+				result = IsSkillEnable22_2(SKID, level, cause, target);
+		}
 		else
-		if (g_skillTypeInfoMgr.IsSkillCategory((unsigned short)SKID, 4))
-			result = IsSkillEnable22_1(SKID, level, cause, target);
-		else if (g_skillTypeInfoMgr.IsSkillCategory((unsigned short)SKID, 5))
-			result = IsSkillEnable22_2(SKID, level, cause, target);
+			result = skillInfo->IsSpellConditionGratify(this, target, level, cause);
 		break;
 	}
 
