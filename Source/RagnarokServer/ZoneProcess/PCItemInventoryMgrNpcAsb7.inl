@@ -28,6 +28,8 @@ struct PACKET_ZC_CHANGE_CARD  // 0xa3f
 
 // ASB7 0x4f9296: the market's number is the value of state 0x30e. What can't be bought is left out; the result is 1 only
 // when all of it was bought
+// OFFSET: 0x004F9296
+// FUNCTION: fn_05626
 void CPCItemInventoryMgr::PurchaseMarketItem(const std::vector<CZ_MARKET_ITEM>& in_items)
 {
 	CNpcEvt* npc = (CNpcEvt*)CCharacterMgr::GetObj()->FindCharacter(m_owner->m_lastNPCAID, NPC_TYPE);
@@ -48,8 +50,8 @@ void CPCItemInventoryMgr::PurchaseMarketItem(const std::vector<CZ_MARKET_ITEM>& 
 		item.ITID = it->ITID;
 		item.count = (short)it->count;
 		item.price = price;
+		total += item.count * price;
 		list.push_back(item);
-		total += (short)it->count * price;
 	}
 
 	PACKET_ZC_MARKET_RESULT head;
@@ -63,7 +65,7 @@ void CPCItemInventoryMgr::PurchaseMarketItem(const std::vector<CZ_MARKET_ITEM>& 
 	}
 	if (total <= 0 || m_owner->m_characterInfo.money < total)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x48a5, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x48a5, 4, timeGetTime());
 		return;
 	}
 

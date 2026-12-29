@@ -78,6 +78,8 @@ struct PACKET_ZC_ASSISTANT_VENDING_OPEN  // 0xa7e, name ours; the indexes that m
 #pragma pack(pop)
 
 // 0x502b04, name ours: the opening goes to the database; false: no work is free
+// OFFSET: 0x00502B04
+// FUNCTION: fn_05688
 bool RequestInsertVending(CPC* in_pPC, const short in_xPos, const short in_yPos, std::string in_StoreName,
 	const std::vector<std::pair<CARItemPtr, int> >& in_List)
 {

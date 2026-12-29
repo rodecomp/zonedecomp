@@ -3190,40 +3190,39 @@ private:
 };
 
 
+// OFFSET: 0x004FBB90
+// FUNCTION: fn_05647
 void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 {
 	unsigned long& MCUIDGenerator = g_MCStoreUniqueID;
 	P3_MCSTORE_OPEN_REQ2 packet;
 	memset(&packet, 0, sizeof(packet));
 	memcpy_s(&packet, sizeof(packet), buf, sizeof(packet));
-	packet.name[sizeof(packet.name) - 1] = '\0';
-	PACKET_ZC_ACK_OPENSTORE2 outpacket_open;
-	outpacket_open.PacketType = 0xa28;
-	m_mcStoreItem.SetMCStoreName(packet.name);
+	m_mcStoreItem.SetMCStoreName(std::string(packet.name, sizeof(packet.name) - 1));
 	std::vector<ITEMID> NotMoveItemList;
-	NotMoveItemList.clear();
 	unsigned int contentLength = len - sizeof(P3_MCSTORE_OPEN_REQ2);
 	if (contentLength >= 8)
 	{
 		unsigned int begin = 8;
 		do
 		{
-			P3_MCSTORE_ITEM content;
-			memset(&content, 0, sizeof(content));
+			P3_MCSTORE_ITEM content = { 0 };
 			memcpy_s(&content, sizeof(content), buf + sizeof(P3_MCSTORE_OPEN_REQ2) + begin - 8, sizeof(content));
 			begin += 8;
-		if (content.price > g_MaxZenyStore || content.price < 0)
-			content.price = g_MaxZenyStore;
+			if (content.price > g_MaxZenyStore || content.price < 0)
+				content.price = g_MaxZenyStore;
 			IVItItem* pIVItItem = m_cartItem.SearchItemByIndex(content.index);
 			if (pIVItItem == NULL)
-		{
-				m_owner->ResetEffective(EFST_STOP, 0);  // 0x4fbe54
+			{
+				m_owner->ResetEffective(EFST_STOP, 0);
 				m_owner->m_lockCounter--;
 				m_owner->CancelMCStore();
+				PACKET_ZC_ACK_OPENSTORE2 outpacket_open;
+				outpacket_open.PacketType = 0xa28;
 				outpacket_open.result = 1;
 				m_owner->Send(sizeof(outpacket_open), (char*)&outpacket_open);
-			return;
-		}
+				return;
+			}
 			if (pIVItItem->IsMovable() & 2)
 			{
 				ITEMID ITID = pIVItItem->GetID();
@@ -3235,7 +3234,7 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 				CARItemPtr removed = m_cartItem.Remove(content.index, content.count);
 				if (removed == NULL)
 				{
-					m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x20d9, 4, timeGetTime());
+					m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x20d9, 4, timeGetTime());
 					return;
 				}
 				m_mcStoreItem.Add(removed, content.price, 1);
@@ -3246,15 +3245,12 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 	{
 		m_MCStoreUniqueID = ++MCUIDGenerator;
 		NotifyMYMCStoreItemInfo();
-		P3_PACKET_MCSTORE_ENTRY outpacket;
-		memset(&outpacket, 0, sizeof(outpacket));
+		P3_PACKET_MCSTORE_ENTRY outpacket = { 0 };
 		outpacket.header = HEADER_ZC_STORE_ENTRY;
 		outpacket.AID = m_owner->GetAccountID();
 		memcpy_s(outpacket.name, sizeof(outpacket.name), m_mcStoreItem.GetMCStoreName(), sizeof(outpacket.name));
 		m_owner->MultiCast((char*)&outpacket, sizeof(outpacket));
-		std::vector<CARItemPtr>::iterator begin = m_mcStoreItem.GetDataBeginIterator();
-		std::vector<CARItemPtr>::iterator end = m_mcStoreItem.GetDataEndIterator();
-		for (; begin != end; ++begin)
+		for (std::vector<CARItemPtr>::iterator begin = m_mcStoreItem.GetDataBeginIterator(); begin != m_mcStoreItem.GetDataEndIterator(); ++begin)
 		{
 			IVItItem* itemInfo = *begin;
 			if (itemInfo == NULL)
@@ -3276,11 +3272,10 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 			{
 				info->refiningLevel = ((IVItEquipItem*)itemInfo)->GetRefiningLevel();
 				info->CardSlot = itemInfo->m_slotInfo;
-				memcpy(info->randomOption, itemInfo->m_randomOption, sizeof(info->randomOption));  // 0x4fbf74
-	}
+				*(ITEM_RANDOM_OPTIONS*)info->randomOption = *(const ITEM_RANDOM_OPTIONS*)itemInfo->m_randomOption;
+			}
 			info->SSI_ID = m_mcStoreItem.GetSSI_ID(itemInfo->GetIndex());
-			int mapID = m_owner->m_mapRes != NULL ? m_owner->m_mapRes->m_mapID : 0;
-			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertMCStore(mapID, in_NewData);
+			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertMCStore(m_owner->GetMapID(), in_NewData);
 		}
 	}
 	else
@@ -3303,6 +3298,8 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 		CCharacterMgr::GetObj()->SendMsg(m_owner, m_owner, CM_SEND_PACKET, 4, (int)&outpacket_notmovitemlist, 0, MSGpar::CVar());
 		CCharacterMgr::GetObj()->SendMsg(m_owner, m_owner, CM_SEND_PACKET, size, (int)&NotMoveItemList[0], 0, MSGpar::CVar());
 	}
+	PACKET_ZC_ACK_OPENSTORE2 outpacket_open;
+	outpacket_open.PacketType = 0xa28;
 	outpacket_open.result = 0;
 	m_owner->Send(sizeof(outpacket_open), (char*)&outpacket_open);
 }
@@ -5620,6 +5617,8 @@ PASERRET CPCItemInventoryMgr::ParseV4_INVENTORYITEMTYPE_NORMALARROWITEM(ITEMID i
 	return PASERRET(PASERRET::ERROR_NONE, 0);
 }
 
+// OFFSET: 0x004FFBAF
+// FUNCTION: fn_05668
 PASERRET CPCItemInventoryMgr::ParseV4_INVENTORYITEMTYPE_EQUIPITEM(ITEMID in_ITID, int in_AddType,
 	int in_IBDataVer, CReadBufferAddapter& io_ReadBuffer, bool in_bNotify)
 {
@@ -5654,17 +5653,17 @@ PASERRET CPCItemInventoryMgr::ParseV4_INVENTORYITEMTYPE_EQUIPITEM(ITEMID in_ITID
 		if (m_equipedItem.IsEquipable(WearState, item, 1) != 0)
 		{
 			if (m_bodyItem.Add(item, 0, 1) == 0)
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x374f,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x374f,
 					"EquipItem Parsing_Error(1) AID:%d", m_owner->GetAccountID());
 			if (m_equipedItem.Add(m_bodyItem.Remove(item->GetIndex(), item->GetCount()), WearState, 1) == 0)
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x3754,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x3754,
 					"EquipItem Parsing_Error(2) AID:%d", m_owner->GetAccountID());
 		}
 		else
 		{
 			item->SetWearState(0);
 			if (m_bodyItem.Add(item, 0, 1) == 0)
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x3765,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x3765,
 					"EquipItem Parsing_Error(3) AID:%d", m_owner->GetAccountID());
 		}
 		return PASERRET(PASERRET::ERROR_NONE, 0);
@@ -5682,7 +5681,7 @@ PASERRET CPCItemInventoryMgr::ParseV4_INVENTORYITEMTYPE_EQUIPITEM(ITEMID in_ITID
 	{
 		if (m_bodyItem.Add(item, 0, 1) == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x3780,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x3780,
 				"EquipItem Parsing_Error(4) AID:%d", m_owner->GetAccountID());
 			return PASERRET(PASERRET::ERROR_ADD, 0);
 		}
@@ -5693,7 +5692,7 @@ PASERRET CPCItemInventoryMgr::ParseV4_INVENTORYITEMTYPE_EQUIPITEM(ITEMID in_ITID
 	{
 		item->m_isFavorite = false;  // only the body keeps the mark
 		if (Add(item, in_AddType, 0, 0, 1) == 0)
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x378e,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x378e,
 				"EquipItem Parsing_Error(5) AID:%d", m_owner->GetAccountID());
 	}
 	return PASERRET(PASERRET::ERROR_NONE, 0);
@@ -6111,6 +6110,11 @@ namespace
 			const std::vector<unsigned char>& in_EquipList)
 			: CTask(136, timeGetTime()), m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0),
 			  m_Type(in_Type), m_WaitID(in_WaitID)
+		{
+		}
+		// OFFSET: 0x004F1ACF
+		// FUNCTION: fn_05510
+		virtual ~CTask_SendItemList()
 		{
 		}
 		// OFFSET: 0x004F1B6B
@@ -6871,6 +6875,8 @@ int CPCItemInventoryMgr::ConsumePackageItem(int ITID, int type, unsigned long)
 	return 0;
 }
 
+// OFFSET: 0x004FE71E
+// FUNCTION: fn_05657
 void CPCItemInventoryMgr::OnUsePackageItem(int index, int ITID, int type, unsigned long AID, IVItItem* const pitem)
 {
 	if (pitem == NULL)
@@ -6938,6 +6944,8 @@ void CPCItemInventoryMgr::OnUsePackageItem(int index, int ITID, int type, unsign
 	m_owner->Send(sizeof(outpacket), (const char*)&outpacket);
 }
 
+// OFFSET: 0x004F6311
+// FUNCTION: fn_05607
 bool CPCItemInventoryMgr::IsUnPackItem(const std::vector<NEO_PACKAGEITEM::ProvideItem>& in_list)
 {
 	int weight = 0;
@@ -6962,7 +6970,8 @@ bool CPCItemInventoryMgr::IsUnPackItem(const std::vector<NEO_PACKAGEITEM::Provid
 					unsigned long itemType = item->GetType();
 					if (itemType == 1 || itemType == 2)
 					{
-						if ((unsigned int)(item->m_count + SumCnt[it->ITID] + it->Cnt) > 30000)
+						const short count = item->GetCount();
+						if ((unsigned int)(SumCnt[it->ITID] + count + it->Cnt) > 30000)
 						{
 							NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
 							return false;
@@ -7309,6 +7318,8 @@ void CPCItemInventoryMgr::NotifyByingStoreEntry(unsigned long AID)
 	P6_SendMsgPacket(AID, &outpacket, sizeof(outpacket));
 }
 
+// OFFSET: 0x00502183
+// FUNCTION: fn_05687
 void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 {
 	// the buyer (the store's owner), his store ID and the items the seller (this) offers him, after a 12 bytes header
@@ -7319,7 +7330,6 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 		SendtoSeller_FailedTradeBuyingStore(5, 0);
 		return;
 	}
-	CPCBuyingStore& store = pStorePC->m_pcitemInventoryMgr.m_BuyingStore;
 	const P6_TRADE_BUYING_STORE_ITEM* pItems = (const P6_TRADE_BUYING_STORE_ITEM*)(pData + 12);
 	int cnt = (len - 12) / (int)sizeof(P6_TRADE_BUYING_STORE_ITEM);
 	if (cnt <= 0 || cnt > pStorePC->m_MaxItemCnt_BuyingStore)
@@ -7336,18 +7346,20 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 			return;
 		if (!IsPossibleTradeItem(pItem->ITID))
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x455c, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x455c, 4, timeGetTime());
 			return;
 		}
-		const __int64 pay = store.GetPrice(pItem->ITID);
+		const __int64 pay = pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetPrice(pItem->ITID);
 		if (pay <= 0)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4563, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4563, 4, timeGetTime());
 			return;
 		}
-		nTotalPay2 += pItem->count * pay + CStoreAssistantTax()(pay) * pItem->count;  // the store's owner pays the tax
+		const __int64 nPay = pItem->count * pay;
+		const __int64 nPayTax = CStoreAssistantTax()(pay) * pItem->count;
+		nTotalPay2 += nPay + nPayTax;
 	}
-	if (nTotalPay2 > (__int64)store.GetLimitMoney() || nTotalPay2 > (__int64)pStorePC->m_characterInfo.money)
+	if (nTotalPay2 > (__int64)pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney() || nTotalPay2 > (__int64)pStorePC->m_characterInfo.money)
 	{
 		SendtoSeller_FailedTradeBuyingStore(7, 0);
 		return;
@@ -7363,15 +7375,15 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 		IVItItem* item = SearchItem(0, pItem->index);
 		if (item == NULL || item->GetCount() <= 0 || item->GetID() != pItem->ITID || item->GetCount() < pItem->count)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4591, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4591, 4, timeGetTime());
 			return;
 		}
 		if (IsSwapEquipItem(pItem->index, true))
 			return;
-		const std::pair<int, short> store_iteminfo = store.GetPriceAndCnt(pItem->ITID);
+		const std::pair<int, short> store_iteminfo = pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetPriceAndCnt(pItem->ITID);
 		const __int64 StorePC_price = store_iteminfo.first;
 		const short StorePC_count = store_iteminfo.second;
-		const unsigned long SSI_ID = store.GetSSI_ID(pItem->ITID);
+		const unsigned long SSI_ID = pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetSSI_ID(pItem->ITID);
 		if ((StorePC_price == -1 && StorePC_count == -1) || pItem->count > StorePC_count)
 		{
 			SendtoSeller_FailedTradeBuyingStore(6, pItem->ITID);
@@ -7382,7 +7394,7 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 		const __int64 nPayWithTax = nPayment2 + nTax;
 		if ((__int64)pStorePC->m_characterInfo.money < nPayWithTax
 			|| (__int64)m_owner->m_characterInfo.money + nPayment2 > 0x7fffffff
-			|| (__int64)store.GetLimitMoney() < nPayWithTax)
+			|| (__int64)pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney() < nPayWithTax)
 		{
 			SendtoSeller_FailedTradeBuyingStore(5, 0);
 			return;
@@ -7399,13 +7411,13 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 			pStorePC->DeleteMoney((int)nPayWithTax);
 			pStorePC->m_pcitemInventoryMgr.RefreshItemWeight();
 			RefreshItemWeight();
-			store.SubItmeCount(pItem->ITID, pItem->count);
-			store.SubLimitMoney((int)nPayWithTax);
+			pStorePC->m_pcitemInventoryMgr.m_BuyingStore.SubItmeCount(pItem->ITID, pItem->count);
+			pStorePC->m_pcitemInventoryMgr.m_BuyingStore.SubLimitMoney((int)nPayWithTax);
 			nTotalPayment2 += nPayment2;
 			nTotalTax += nTax;
 
 			P6_PACKET_ZC_BUYING_STORE_BOUGHT bought = { 0x9e6, pItem->ITID, pItem->count, (int)nPayment2,
-				store.GetLimitMoney() > 0 ? store.GetLimitMoney() : 0 };
+				pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney() > 0 ? pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney() : 0 };
 			bought.sellerGID = m_owner->GetCharacterID();
 			bought.time = (int)time(NULL);
 			pStorePC->Send(sizeof(bought), (char*)&bought);
@@ -7430,12 +7442,12 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 	AEGIS_ADDITEMLOG(ITEMLOG_TRADE_ITEM_BUYING_STORE, m_owner, pStorePC, NULL, (int)nTotalPayment2, 0, 0, "", 0);
 	if (nTotalTax > 0)
 		AEGIS_ADDITEMLOG(ITEMLOG_STORE_TAX, m_owner, pStorePC, NULL, (int)nTotalTax, 0, 0, "", 0);
-	if (store.GetListSize() <= 0)
+	if (pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetListSize() <= 0)
 	{
 		pStorePC->m_pcitemInventoryMgr.SendtoBuyer_FailedTradeBuyingStore(4);
 		pStorePC->m_pcitemInventoryMgr.CloseBuyingStore();
 	}
-	else if (!store.IsTradeBuyingStore(pStorePC->m_characterInfo.money) || store.GetLimitMoney() <= 0)
+	else if (!pStorePC->m_pcitemInventoryMgr.m_BuyingStore.IsTradeBuyingStore(pStorePC->m_characterInfo.money) || pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney() <= 0)
 	{
 		pStorePC->m_pcitemInventoryMgr.SendtoBuyer_FailedTradeBuyingStore(3);
 		pStorePC->m_pcitemInventoryMgr.CloseBuyingStore();
@@ -7498,6 +7510,8 @@ void CPCItemInventoryMgr::SendMergeItemOpen()
 	m_owner->m_InstantVar(CInstantVar::OPEN_MERGE_ITEM, 1);
 }
 
+// OFFSET: 0x004F65A3
+// FUNCTION: fn_05608
 void CPCItemInventoryMgr::MergeItem(const std::vector<short>& in_MergeItemList)
 {
 	IVItItem* pBeMergedItem = NULL;
