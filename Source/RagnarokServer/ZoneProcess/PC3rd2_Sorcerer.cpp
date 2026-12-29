@@ -1066,6 +1066,8 @@ public:
 		const_cast<std::vector<CActor*>&>(m_list).push_back(in_cpActor);
 	}
 	SO_DIAMONDDUSToperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x004D3568
+	// FUNCTION: fn_04937
 	void final(int in_Level, int in_X, int in_Y, int in_Damage, int in_Cold) const
 	{
 		SKILLATTACK_MSG msg;
@@ -1074,8 +1076,8 @@ public:
 		msg.skLevel = (short)in_Level;
 		msg.m_Cell1 = (short)in_X;
 		msg.m_Cell2 = (short)in_Y;
-		int time = (in_Level + 5) * 2000;
 		msg.actionType = ACTION_SPLASH;
+		int time = (in_Level + 5) * 2000;
 		msg.m_HitCount = 5;
 		msg.m_Flag = 1;
 		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
