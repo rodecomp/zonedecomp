@@ -203,7 +203,7 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 		npc->GetParameterValue(VAR_HP, hp);
 		if (maxHP == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("NPCSkill.cpp", 145, "maxHP = 0 , NPC(%s), type(%d), job = %d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcskill.cpp", 145, "maxHP = 0 , NPC(%s), type(%d), job = %d",
 				npc->GetNamePtr(), npc->GetType(), npc->m_characterInfo.job);
 			return 0;
 		}
@@ -276,7 +276,7 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 		if (npc->m_isRangeAttacked == 0 || m_rangeAttackEnemyID == 0)
 			return 0;
 		m_reactRangeAttack = 1;
-		return 1;
+		break;
 	case IF_COMRADECONDITION:
 		return IsComradeCondition(npc, 1, value);
 	case IF_ENEMYCOUNT:
@@ -309,7 +309,7 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 		if (npc->m_isRudeAttacked == 0 || m_rudeAttackEnemyID == 0)
 			return 0;
 		m_reactRudeAttack = 1;
-		return 1;
+		break;
 	case IF_ALCHEMIST:
 	{
 		if (m_npc->GetMyCreatorPCAID() == 0)
@@ -443,6 +443,8 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 					target->GetParameterValue(VAR_CLASS, var);
 					if (var == 4)
 						continue;
+					m_npc->SetEnemyAID(aid);
+					return 1;
 				}
 				else if (type == PC_TYPE)
 				{
@@ -452,11 +454,9 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 						continue;
 					if (m_npc->IsDirectPath(target, 0) == 0)
 						continue;
+					m_npc->SetEnemyAID(aid);
+					return 1;
 				}
-				else
-					continue;
-				m_npc->SetEnemyAID(aid);
-				return 1;
 			}
 		}
 		return 0;
@@ -521,13 +521,16 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 		int count = 0;
 		for (int i = 0; i < 4; i++)
 		{
-			std::vector<CCharacter*>* list = sections.section[i];
-			if (list == NULL)
+			if (sections.section[i] == NULL)
 				continue;
+			std::vector<CCharacter*>* list = sections.section[i];
 			for (std::vector<CCharacter*>::iterator it = list->begin(); it != list->end(); ++it)
 			{
 				CCharacter* target = *it;
-				if (target == NULL || npc->GetAccountID() == target->GetAccountID())
+				if (target == NULL)
+					continue;
+				const unsigned long aid = npc->GetAccountID();
+				if (aid == target->GetAccountID())
 					continue;
 				if (target->GetType() == NPC_MOB_TYPE && ((CNPC*)target)->GetMyCreatorPCAID() == 0)
 					count++;
@@ -555,7 +558,7 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 			CCharacter* pc = CCharacterMgr::GetObj()->FindCharacter(it->AID, 0);
 			if (pc == NULL || pc->GetState() == CHARACTER_STATE_DEAD)
 				continue;
-			if (GetPureJob(((CPC*)pc)->m_characterInfo.job) == value)
+			if (value == GetPureJob(((CPC*)pc)->m_characterInfo.job))
 			{
 				SetTrigger(TRIGGER_JOB, pc->GetAccountID(), 0);
 				SetTriggerReact(TRIGGER_JOB, true);
@@ -565,9 +568,9 @@ int CNPCSkill::IsCondition(CNPC* npc, int condition, int value)
 		return 0;
 	}
 	case 20:
-		if (npc->GetEffective(value, 0) == 0)
-			return 0;
-		break;
+		if (npc->GetEffective(value, 0) != 0)
+			return 1;
+		return 0;
 	case 21:
 		if (GetTriggerAID(TRIGGER_HEAVYDAMAGE) == 0 || value > GetTriggerValue(TRIGGER_HEAVYDAMAGE))
 			return 0;

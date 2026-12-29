@@ -100,11 +100,11 @@ void CActor::AddEffectTarget(unsigned long in_EfstID, unsigned long in_AID)
 void CActor::RemoveEffectTarget(unsigned long in_EfstID, unsigned long in_AID)
 {
 	std::map<unsigned long, std::set<unsigned long> >::iterator iter = m_effectTargets.find(in_EfstID);
-	if (iter != m_effectTargets.end())
+	if (m_effectTargets.end() != iter)
 	{
 		for (std::set<unsigned long>::iterator it = iter->second.begin(); it != iter->second.end(); ++it)
 		{
-			if (*it == in_AID)
+			if (in_AID == *it)
 			{
 				iter->second.erase(it);
 				return;
@@ -1462,13 +1462,13 @@ void CActor::ResetBodyStateImpl(const int in_State)
 void CActor::SetHealthStateTimeInfo(const int in_Delay, const int in_Duration, const int in_State)
 {
 	int index = GetIndexFromBitFlag(in_State);
-	unsigned long& endTime = m_HealthStateTime[index][1];
-	if (endTime == 9999 && in_Duration != 0)
+
+	if (m_HealthStateTime[index][1] == 9999 && in_Duration != 0)
 		return;
 	if (in_Duration == 0)
 	{
 		m_HealthStateTime[index][0] = 0;
-		endTime = 0;
+		m_HealthStateTime[index][1] = 0;
 		// Gravity's: a state of 0 goes to SetHealthState, every other one to ResetHealthState
 		if (in_State == 0)
 			SetHealthState(static_cast<short>(in_State));
@@ -1478,20 +1478,20 @@ void CActor::SetHealthStateTimeInfo(const int in_Delay, const int in_Duration, c
 	}
 	if (in_Duration <= 0 || in_Delay >= in_Duration)
 		return;
-	if (endTime != 0)
+	if (m_HealthStateTime[index][1] != 0)
 	{
 		unsigned long newEnd;
 		if (in_Duration == 9999)
 			newEnd = 9999;
 		else
 			newEnd = in_Duration - in_Delay + timeGetTime();
-			if (newEnd != 9999 && endTime >= newEnd)
+			if (newEnd != 9999 && m_HealthStateTime[index][1] >= newEnd)
 				return;
-		endTime = newEnd;
+		m_HealthStateTime[index][1] = newEnd;
 		return;
 	}
 	m_HealthStateTime[index][0] = timeGetTime() + in_Delay;
-	endTime = in_Duration == 9999 ? 9999 : timeGetTime() + in_Duration;
+	m_HealthStateTime[index][1] = in_Duration == 9999 ? 9999 : timeGetTime() + in_Duration;
 	m_HealthStateValue[index] = in_State;
 }
 
