@@ -38,7 +38,7 @@ static int LuaGlueFunc_InsertTbl(lua_State* L)
 		LUA_RESULT(L, false, MakeFormatString("argment 2 is must string").c_str())
 	if (!lua_isnumber(L, -1))
 		LUA_RESULT(L, false, MakeFormatString("argment 3 is must number").c_str())
-	const int count = (int)lua_tointeger(L, -1);
+	const unsigned int count = lua_tointeger(L, -1);
 	const std::string summonName = lua_tostring(L, -2);
 	const std::string mobName = lua_tostring(L, -3);
 	const int job = g_monParameter.GetJobID(mobName);
@@ -47,7 +47,7 @@ static int LuaGlueFunc_InsertTbl(lua_State* L)
 		LUA_RESULT(L, false, MakeFormatString("Invalid MobName name -> [%s] is not found", mobName.c_str()).c_str())
 	if (summonJob == -1)
 		LUA_RESULT(L, false, MakeFormatString("Invalid SummonMobName name -> [%s] is not found", summonName.c_str()).c_str())
-	if (count <= 0 || count > 100)
+	if (count - 1 < 0 || count - 1 > 99)
 		LUA_RESULT(L, false, MakeFormatString("Invalid count    over 100  or below 0   -> count[%d]", count).c_str());
 	CSummonMonsterOnDeathMgr::GetObj()->Insert(job, summonJob, (unsigned char)count);
 	LUA_RESULT(L, true, MakeFormatString("good").c_str());
