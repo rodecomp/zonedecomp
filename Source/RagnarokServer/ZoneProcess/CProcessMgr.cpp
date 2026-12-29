@@ -122,8 +122,6 @@
 #include "AsyncDBWork/InsertQuestDBWork.h"
 #include "AsyncDBWork/UpdateQuestDBWork.h"
 #include "AsyncDBWork/SaveAllADBWork.h"
-#include "AsyncDBWork/PartyBookingInsertADBWork.h"
-#include "AsyncDBWork/PartyBookingDeleteADBWork.h"
 #include "AmpLogonPermit.h"
 #include "NPCElemental.h"
 #include "PartyBookingSearchWork.h"

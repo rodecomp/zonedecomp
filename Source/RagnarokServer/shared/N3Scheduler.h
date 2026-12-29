@@ -37,6 +37,8 @@ public:
 	// FUNCTION: fn_21313
 	// OFFSET: 0x00746C42
 	// FUNCTION: fn_21318
+	// OFFSET: 0x0041E396
+	// FUNCTION: fn_00902
 	virtual ~N3SchedulerTask() {}
 };
 
