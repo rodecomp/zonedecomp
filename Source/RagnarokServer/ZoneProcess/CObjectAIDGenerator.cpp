@@ -63,6 +63,8 @@ bool CObjectAIDGenerator::CreateInstance(const int in_MinimumAID, const int in_M
 	return true;
 }
 
+// OFFSET: 0x0041EEE6
+// FUNCTION: fn_24755
 void CObjectAIDGenerator::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
