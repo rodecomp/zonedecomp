@@ -12,7 +12,7 @@
 #include "RuneItemInfo.h"
 #include "ZoneProcessStuff.h"
 #include "MapRes.h"
-#include "../../common/luautility/nlua.h"
+#include "NLuaMonsterAIMgr.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,6 +29,8 @@ CZoneScript::CZoneScript()
 {
 }
 
+// OFFSET: 0x004714CC
+// FUNCTION: fn_03332
 CZoneScript::~CZoneScript()
 {
 	Reset();
@@ -788,42 +790,6 @@ void CZoneScript::LoadSummonMobInfo(const char* fileName, std::map<unsigned long
 			table.insert(std::make_pair(id, info));
 	}
 	fclose(fp);
-}
-
-void CZoneScript::LoadMobEmotionInfo()
-{
-	char line[256];
-	char name[256];
-	char emotion[128];
-	m_mobEmotionInfo.clear();
-	FILE* fp = fopen(g_pathData.SetFileName("MobEmotionInfo.scp"), "r");
-	if (fp == NULL)
-	{
-		return;
-	}
-	while (!feof(fp))
-	{
-		fgets(line, 256, fp);
-		if (strstr(line, "//") == 0)
-		{
-			sscanf(line, "%s %s", name, emotion);
-			unsigned long id = g_monParameter.GetJobID(name);
-			if (id != 0xffffffff)
-			{
-				unsigned char value = (unsigned char)atoi(emotion);
-				m_mobEmotionInfo.insert(std::make_pair(id, value));
-			}
-		}
-	}
-	fclose(fp);
-}
-
-int CZoneScript::GetMobEmotion(unsigned long id)
-{
-	std::map<unsigned long, int>::iterator it = m_mobEmotionInfo.find(id);
-	if (it != m_mobEmotionInfo.end())
-		return it->second;
-	return -1;
 }
 
 // OFFSET: 0x004728EC

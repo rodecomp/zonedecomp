@@ -87,8 +87,6 @@ public:
 	void LoadSummonSlaveInfo();
 	SummonMobList* GetSummonSlaveList(unsigned long id);
 	void LoadSummonMobInfo(const char* fileName, std::map<unsigned long, SummonMobList>& table);
-	void LoadMobEmotionInfo();
-	int GetMobEmotion(unsigned long id);
 	void LoadAbracadabraInfo();
 	unsigned short GetSkillByAbracadabra(short index, class CMapRes* in_cpMapRes, int in_ObjectType) const;
 	unsigned long GetITMFromGroupID(int groupId);
@@ -127,7 +125,6 @@ public:
 	std::map<short, std::map<unsigned short, short> > m_abracadabraInfo;  // +0x180
 	std::map<std::string, int> m_itmGroupName;  // +0x190
 	std::map<int, std::vector<extraITMInfo> > m_itmGroupInfo;  // +0x1a0
-	std::map<unsigned long, int> m_mobEmotionInfo;  // not in ASB7's class (0x12c is its last map): ours still loads the table here
 };
 
 
