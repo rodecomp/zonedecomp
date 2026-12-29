@@ -2133,7 +2133,10 @@ void CGlobalDBRemoveItem::Init(const __int64 in_MailID, const unsigned long in_A
 	m_Count = 0;
 	m_Result = RESULT_DB_ERROR;
 	m_MapID = in_MapID;
-	m_MapName = strlen(in_MapName) != 0 ? in_MapName : " ";
+	if (strlen(in_MapName) == 0)
+		m_MapName = " ";
+	else
+		m_MapName = in_MapName;
 	SecureZeroMemory(m_SenderName, sizeof(m_SenderName));
 	m_WaitID = CAsyncWorkIdentityMgr::GetObj()->GetID();
 }
