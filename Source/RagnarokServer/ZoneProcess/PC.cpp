@@ -7459,8 +7459,9 @@ __forceinline void CPC::NotifyUpdateInfoToNeighbors()
 	std::vector<ClientCache*>& list = m_neighborCache.GetListPoint();
 	for (std::vector<ClientCache*>::iterator it = list.begin(); it != list.end(); ++it)
 	{
-		CPC* other = static_cast<CPC*>(CCharacterMgr::GetObj()->FindCharacter((*it)->AID, PC_TYPE));
-		if (other != NULL && other->m_characterTimeInfo.connectedTime == (*it)->ConnectedTime && other->m_pcClientUpdater.IsSendable())
+		ClientCache* cache = *it;
+		CPC* other = CCharacterMgr::GetObj()->FindCharacterByIndex(cache->AID, PC_TYPE);
+		if (other != NULL && other->m_characterTimeInfo.connectedTime == cache->ConnectedTime && other->m_pcClientUpdater.IsSendable())
 			m_pcClientUpdater.NotifyUpdateInfo(other);
 	}
 }
@@ -13179,14 +13180,22 @@ struct PACKET_ZI_MOVE_2  // 0x2a2a; type 5: the character with this AID and GID 
 	unsigned long AID;
 	int xPos;
 	int yPos;
-	unsigned long targetAID;
-	unsigned long targetGID;
-	char unused[24];
+	union
+	{
+		struct
+		{
+			unsigned long targetAID;
+			unsigned long targetGID;
+		};
+		char data[32];
+	};
 };
 #pragma pack(pop)
 
 // The guild's calls: not in a castle whose siege starts within BEFORE_SIEGE_BLOCKMOVE_TIME minutes; says so (0x486cb6)
-static bool lcIsBlockedBeforeSiege(CPC* in_pPC)
+
+// INLINED
+static __forceinline bool lcIsBlockedBeforeSiege(CPC* in_pPC)
 {
 	if (static_cast<CAgitMapRes*>(in_pPC->m_mapRes)->IsBeforeSiege() != true)
 		return false;
@@ -13197,14 +13206,16 @@ static bool lcIsBlockedBeforeSiege(CPC* in_pPC)
 	return true;
 }
 
-static void lcSendGuildCall(CPC* in_pPC, unsigned long in_AID, unsigned long in_GID, int in_xPos, int in_yPos)
+// INLINED
+static __forceinline void lcSendGuildCall(CPC* in_pPC, unsigned long in_AID, unsigned long in_GID, int in_xPos, int in_yPos)
 {
-	PACKET_ZI_MOVE_2 packet = { 0 };
+	PACKET_ZI_MOVE_2 packet;
 	packet.PacketType = HEADER_ZI_MOVE_2;
 	packet.type = 5;
-	packet.AID = in_pPC->GetAccountID();
+	packet.AID = in_pPC->m_characterInfo.accountID;
 	packet.xPos = in_xPos;
 	packet.yPos = in_yPos;
+	memset(packet.data, 0, sizeof(packet.data));
 	packet.targetAID = in_AID;
 	packet.targetGID = in_GID;
 	CCharacterMgr::GetObj()->SendToIServer(sizeof(packet), (char*)&packet);
