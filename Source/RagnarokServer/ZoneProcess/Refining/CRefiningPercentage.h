@@ -13,10 +13,10 @@ class CRefiningPercentage  // 0x30 bytes
 {
 public:
 	static bool CreateInstance();  // 0x712eb1
-	static void DestroyInstance();  // 0x712f7b
+	static void DestroyInstance();
 	static CRefiningPercentage* GetObj() { return m_cpSelf; }
 
-	int GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const;  // 0x712f93
+	int GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const;
 	FUNC_RESULT Set(int in_ItemLevel, std::vector<int> in_Table);  // 0x7132bd
 	FUNC_RESULT SetAdvanced(int in_ItemLevel, std::vector<int> in_Table);  // 0x7133fb
 
@@ -29,6 +29,8 @@ private:
 	virtual ~CRefiningPercentage() {}
 	bool LoadLuaFile();  // 0x712fe1
 	void WriteLog() const;  // 0x713189
+	static void DeleteInstance();
+	int GetPercentage(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const;
 
 private:
 	static CRefiningPercentage* m_cpSelf;  // 0x97f8dc

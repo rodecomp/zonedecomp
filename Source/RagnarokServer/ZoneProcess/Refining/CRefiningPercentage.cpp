@@ -146,6 +146,20 @@ bool CRefiningPercentage::CreateInstance()
 // FUNCTION: fn_19793
 void CRefiningPercentage::DestroyInstance()
 {
+	DeleteInstance();
+}
+
+// OFFSET: 0x00712B92
+// FUNCTION: fn_19795
+int CRefiningPercentage::GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const
+{
+	return GetObj()->GetPercentage(in_ItemLevel, in_RefineLevel, in_Advanced);
+}
+
+// OFFSET: 0x00712F7B
+// FUNCTION: fn_19806
+void CRefiningPercentage::DeleteInstance()
+{
 	if (m_cpSelf != NULL)
 	{
 		delete m_cpSelf;
@@ -153,9 +167,9 @@ void CRefiningPercentage::DestroyInstance()
 	}
 }
 
-// OFFSET: 0x00712B92
-// FUNCTION: fn_19795
-int CRefiningPercentage::GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const
+// OFFSET: 0x00712F93
+// FUNCTION: fn_19807
+int CRefiningPercentage::GetPercentage(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const
 {
 	const PercentTable& table = in_Advanced ? m_Advanced : m_Normal;
 	PercentTable::const_iterator iter = table.find(in_ItemLevel);
