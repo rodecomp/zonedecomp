@@ -1443,6 +1443,7 @@ void CNpcEvt::OnCashItemList(CPC* pc, int in_CashPoint, int in_Point)
 {
 	char buf[0x800];
 	int len = 0;
+	AegisSellItemInfo item;
 	if (in_CashPoint < 0)
 	{
 		AegisCashErrorPacket err;
@@ -1461,7 +1462,6 @@ void CNpcEvt::OnCashItemList(CPC* pc, int in_CashPoint, int in_Point)
 		CITP* itp = g_itpMgr.GetITP(it->ITID);
 		if (itp == NULL)
 			continue;
-		AegisSellItemInfo item;
 		item.price = price;
 		item.discountPrice = price;
 		item.type = (unsigned char)itp->GetType();
@@ -1471,13 +1471,15 @@ void CNpcEvt::OnCashItemList(CPC* pc, int in_CashPoint, int in_Point)
 		if (len > 2000)
 			break;
 	}
-	AegisCashListHeader head;
-	head.header = 0x287;
-	head.count = in_CashPoint;
-	head.point = in_Point;
-	head.length = (short)(len + sizeof(head));
-	pc->Send(sizeof(head), (char*)&head);
-	pc->Send(len, buf);
+	{
+		AegisCashListHeader head;
+		head.header = 0x287;
+		head.count = in_CashPoint;
+		head.point = in_Point;
+		head.length = (short)(len + sizeof(head));
+		pc->Send(sizeof(head), (char*)&head);
+		pc->Send(len, buf);
+	}
 }
 
 // a player's name with its last two characters hidden when `mask` is set (the special item announcement)
@@ -1501,17 +1503,20 @@ std::vector<char> GetMarkingName(const char *name, bool mask)
 	int last = pos & 0xffff;
 	if (last >= 2) {
 		if (IsDBCSLeadByte(name[last])) {
-			*(unsigned short *)&result[last] = 0x2a2a;
-			return result;  // two bytes are masked already
+			for (int j = 0; j < 2; j++)
+				result[last + j] = '*';
+			return result;
 		}
 		result[last] = '*';
 	}
 	int prev = pos >> 16;
 	if (prev >= 2) {
-		if (IsDBCSLeadByte(name[prev]))
-			*(unsigned short *)&result[prev] = 0x2a2a;
-		else
+		if (IsDBCSLeadByte(name[prev])) {
+			for (int j = 0; j < 2; j++)
+				result[prev + j] = '*';
+		} else {
 			result[prev] = '*';
+		}
 	}
 	return result;
 }
