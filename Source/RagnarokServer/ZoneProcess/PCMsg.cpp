@@ -123,6 +123,7 @@ struct AegisPcmsg58ItzMsg
 {
 	AEGIS_ITZPAR par[5];
 	int func;
+	int unknown2c;
 	int par6;
 };
 
@@ -134,6 +135,11 @@ __forceinline short& AegisPcmsg58ClassInfoShort(CharacterInfo& info, int cls, in
 
 }
 
+// INLINED
+inline bool operator==(const DisappearAmount& in_lhs, const DisappearAmount& in_rhs)
+{
+	return in_lhs.ITEMID == in_rhs.ITEMID;
+}
 
 void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 {

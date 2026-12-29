@@ -105,6 +105,7 @@ public:
 	int AddSkill(unsigned short in_SKID, PC_SKILL_INFO* in_pInfo, SKILLINFO* in_pSkillInfo, bool in_bNotify);
 	void AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsigned long in_Flag, int in_Count);
 	void DeleteSkillFromItemServer(unsigned short in_SKID, int in_Level);
+	bool PreAddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsigned long in_Flag, int in_Index, int in_Count);
 	void AddSkillFromNPCEvent(unsigned short in_SKID, int in_Level, int in_bNotify);
 	void DeleteSkill(unsigned short in_SKID, int in_bNotify);
 	PC_SKILL_INFO* GetSkill(unsigned short in_SKID, int in_bTotal);

@@ -1959,6 +1959,21 @@ void CPCSkill::SetWarpSize(int size)
 	m_warpSize = size;
 }
 
+// OFFSET: 0x0070BA55
+// FUNCTION: fn_19585
+bool CPCSkill::PreAddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsigned long in_Flag, int in_Index, int in_Count)
+{
+	enum { IVAR_ASSISTANT_EXPIRY = 0x7d };
+	if (SKID_ALL_ASSISTANT_VENDING == in_SKID || SKID_ALL_ASSISTANT_BUYING == in_SKID)
+	{
+		IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(0, in_Index);
+		if (item == NULL)
+			return false;
+		m_pc->SetInstantVar((CInstantVar::enumVAR)IVAR_ASSISTANT_EXPIRY, item->GetHireExpireDate());
+	}
+	return true;
+}
+
 // OFFSET: 0x0070BAAB
 // FUNCTION: fn_19586
 void CPCSkill::PushWarpPosition(short x, short y, char* mapName)

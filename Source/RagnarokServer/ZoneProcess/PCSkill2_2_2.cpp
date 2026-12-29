@@ -69,7 +69,6 @@ namespace
 }
 
 
-
 void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsigned short in_ImitSKID)
 {
 	union SKILLDATA  // SK_RG_PLAGIARISM::DATA and SK_SC_REPRODUCE::DATA in the base build
