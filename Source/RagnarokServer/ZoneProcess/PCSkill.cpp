@@ -3041,6 +3041,8 @@ void CPCSkill::ResetSkillFakeTypeList()
 
 // ManufactureItem @ 004b3233: the blacksmith forge/refine-ore roll. rate = luk + dex + 1..100 + job level*2,
 // weapon bonuses on top; ores and weapons consume their materials then roll GetServerRandom(0,20000)%1000 < rate.
+// OFFSET: 0x0070ACA2
+// FUNCTION: fn_19575
 int CPCSkill::ManufactureItem(ITEMID in_ITID, unsigned long in_Count, MAKABLEITEM_INFO* in_pInfo)
 {
 	CITP* itp = g_itpMgr.GetITP(in_ITID);
@@ -3049,7 +3051,6 @@ int CPCSkill::ManufactureItem(ITEMID in_ITID, unsigned long in_Count, MAKABLEITE
 		int jobLevel;
 		m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
 		int rate = m_pc->GetDexValue() + m_pc->GetLukValue() + GetServerRandom(1, 100) + jobLevel * 2;
-		int type = itp->GetType();
 		int level = itp->GetItemLevel();
 		int cls = itp->GetClass();
 		if (itp->IsWeapon())
@@ -3082,7 +3083,7 @@ int CPCSkill::ManufactureItem(ITEMID in_ITID, unsigned long in_Count, MAKABLEITE
 			int i;
 			for (i = 0; i < 4; i++)
 			{
-				if (HAS_ITEM((unsigned short)star[i][0], 1))
+				if (HAS_ITEM(star[i][0], 1))
 				{
 					rate += star[i][1];
 					break;
@@ -3167,27 +3168,28 @@ int CPCSkill::ManufactureItem(ITEMID in_ITID, unsigned long in_Count, MAKABLEITE
 		default:  // 0x70b033: a weapon by mkWeapon.lua, anything else is an alchemist's
 		{
 			const std::vector<CSmeltingSystem::lcMaterial> materials = CSmeltingSystem::GetObj()->GetMaterials(in_ITID);
-			if (materials.empty())
+			const int stuffKind = static_cast<int>(materials.size());
+			if (stuffKind != 0)
 			{
-				if (AM_ManufactureItem(in_ITID, in_Count, 1, NULL))
+				std::string log = ThreadText("{\"targetITID\": %d, \"stuffKind\": %d, \"stuffs\": [ ", in_ITID, stuffKind);
+				for (std::vector<CSmeltingSystem::lcMaterial>::const_iterator iter = materials.begin(); iter != materials.end(); ++iter)
+				{
+					if (materials.begin() != iter)
+						log += ", ";
+					m_pc->ConsumeItemForSkill(iter->ITID, (unsigned short)iter->Count);
+					log += ThreadText("{\"stuffITID\": %d, \"count\": %d}", iter->ITID, (unsigned short)iter->Count);
+				}
+				log += " ] }";
+				CAdvancedDBLogMgr::GetObj()->AddItemLog(0x4c, m_pc, NULL, NULL, 0, 0, 0, 0, log, 0);
+				if (GetServerRandom(0, 20000) % 1000 < rate)
+				{
+					CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 1, (int)in_pInfo , MSGpar::CVar());
 					return 1;
-				break;
+				}
+				return 0;
 			}
-			std::string log = ThreadText("{\"targetITID\": %d, \"stuffKind\": %d, \"stuffs\": [ ", in_ITID, materials.size());
-			for (size_t i = 0; i < materials.size(); ++i)
-			{
-				if (i != 0)
-					log += ", ";
-				m_pc->ConsumeItemForSkill(materials[i].ITID, (unsigned short)materials[i].Count);
-				log += ThreadText("{\"stuffITID\": %d, \"count\": %d}", materials[i].ITID, (unsigned short)materials[i].Count);
-			}
-			log += " ] }";
-			CAdvancedDBLogMgr::GetObj()->AddItemLog(0x4c, m_pc, NULL, NULL, 0, 0, 0, 0, log, 0);
-			if (GetServerRandom(0, 20000) % 1000 < rate)
-			{
-				CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_ADD_ITEM, in_ITID, 1, (int)in_pInfo , MSGpar::CVar());
+			if (AM_ManufactureItem(in_ITID, in_Count, 1, NULL))
 				return 1;
-			}
 			break;
 		}
 		}
