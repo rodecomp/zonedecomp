@@ -425,6 +425,8 @@ void CPC::SetOffShowEFST(int in_Value)
 	m_characterInfo.virtue &= ~in_Value;
 }
 
+// OFFSET: 0x00487AB1
+// FUNCTION: fn_03885
 char CPC::GetCampID()
 {
 	return m_battleFieldInfo.campID;
@@ -454,6 +456,8 @@ void CPC::SetAttackSpeed(const int in_ASPD)
 	NotifyParameter(VAR_ASPD, 0);
 }
 
+// OFFSET: 0x004871DD
+// FUNCTION: fn_03866
 unsigned long CPC::GetAccountID()
 {
 	return m_characterInfo.accountID;
@@ -466,6 +470,8 @@ unsigned long CPC::GetCharacterID()
 	return m_characterInfo.characterID;
 }
 
+// OFFSET: 0x0048CDED
+// FUNCTION: fn_04026
 int CPC::IsLockOnMode()
 {
 	return m_characterInfo.IsLockOnMode;
@@ -759,6 +765,8 @@ short CPC::GetAgiPlusValue()
 	return m_pcitemInventoryMgr.GetStatusValueOfEquipedItem(VAR_AGI) + m_characterInfo.AgiAmount + m_plusStatusByJob.Agi;
 }
 
+// OFFSET: 0x00487921
+// FUNCTION: fn_03881
 int CPC::GetBodyItemCount(ITEMID in_ITID, int& out_Count)
 {
 	return m_pcitemInventoryMgr.GetBodyItemCount(in_ITID, out_Count);
@@ -1344,6 +1352,8 @@ void CPC::ReduceSPByUseSkill(int in_SPCost)
 	UpdateParameterValue(VAR_SP, -in_SPCost);
 }
 
+// OFFSET: 0x0048B476
+// FUNCTION: fn_03974
 unsigned long CPC::GetState()
 {
 	return m_pathInfo.m_moveInfo.state;
@@ -2853,6 +2863,8 @@ void CPC::RenamePet(char* in_Name)
 		pet->OnRenamePet(in_Name);
 }
 
+// OFFSET: 0x0049BE6C
+// FUNCTION: fn_04226
 void CPC::OnUseIncubator()
 {
 	m_useIncubator++;
@@ -10726,6 +10738,8 @@ void CPC::ReqExchangeItem(unsigned long in_AID)
 	Send(sizeof(ack), (char*)&ack);
 }
 
+// OFFSET: 0x0048D479
+// FUNCTION: fn_04041
 bool CPC::IsSwapEquipRunning()
 {
 	return GetEffective(EFST_SWAP_EQUIPITEM, 0) > 0;
@@ -14916,6 +14930,8 @@ void MannerPointInfo::Reset()
 	m_list.erase(m_list.begin(), m_list.end());
 }
 
+// OFFSET: 0x0048F7D0
+// FUNCTION: fn_04072
 int MannerPointInfo::LoadMPInfo()
 {
 	return InstanceCCharInfoDB()->LoadMPInfo(m_owner->GetAccountID(), &m_list, m_lastDay);
@@ -16357,6 +16373,8 @@ int CPC::IsInitingState()
 	return 1;
 }
 
+// OFFSET: 0x0048B28A
+// FUNCTION: fn_03969
 int CPC::GetScale()
 {
 	switch (m_characterInfo.job)
@@ -16523,6 +16541,8 @@ CPC::~CPC()
 {
 }
 
+// OFFSET: 0x0048993E
+// FUNCTION: fn_03945
 const char* CPC::GetNamePtr() const
 {
 	return m_characterInfo.characterName;

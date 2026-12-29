@@ -151,6 +151,8 @@ bool CCharacterMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00599217
+// FUNCTION: fn_08737
 void CCharacterMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -2449,6 +2451,8 @@ int CCharacterMgr::GetSkillObjCnt() const
 	return m_skillMemoryPool.GetAllocSize();
 }
 
+// OFFSET: 0x0059A2E1
+// FUNCTION: fn_08772
 int CCharacterMgr::GetSkillObjCapacity() const
 {
 	if (this == NULL)
@@ -2457,6 +2461,8 @@ int CCharacterMgr::GetSkillObjCapacity() const
 	return m_skillMemoryPool.GetCapacity();
 }
 
+// OFFSET: 0x00599D65
+// FUNCTION: fn_08763
 int CCharacterMgr::GetItemObjCnt() const
 {
 	if (this == NULL)
@@ -2465,6 +2471,8 @@ int CCharacterMgr::GetItemObjCnt() const
 	return m_itemMemoryPool.GetAllocSize();
 }
 
+// OFFSET: 0x00599D5A
+// FUNCTION: fn_08762
 int CCharacterMgr::GetItemObjCapacity() const
 {
 	if (this == NULL)

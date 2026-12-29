@@ -574,6 +574,8 @@ void CPC::SetMailWriteState(const int in_State)
 	m_mailWriteState = in_State;
 }
 
+// OFFSET: 0x0048F344
+// FUNCTION: fn_04068
 bool CPC::IsMailReceiverOK() const
 {
 	return m_mailWriteState == MAILWRITE_RECEIVER_OK;
@@ -883,6 +885,8 @@ bool CPC::IsToldPlayer(unsigned long in_AID) const
 	return m_toldPlayers.end() != m_toldPlayers.find(in_AID);
 }
 
+// OFFSET: 0x0048C2B3
+// FUNCTION: fn_03998
 void CPC::AddToldPlayer(unsigned long in_AID)
 {
 	m_toldPlayers.insert(in_AID);
