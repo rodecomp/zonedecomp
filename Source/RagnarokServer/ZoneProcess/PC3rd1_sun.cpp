@@ -801,7 +801,11 @@ CActor::SKILL_RETURN CPC::NC_EMERGENCYCOOL(const MSG_TYPE_SKILLDATA& in_Data)
 		this->UpdateEffective(EFST_OVERHEAT_LIMITPOINT, -amount, 1);
 		if (this->GetEffective(EFST_OVERHEAT, 0) != 0)
 		{
-			ZC_OVERHEAT_POINT packet = { HEADER_ZC_MSG_STATE_CHANGE3, EFST_OVERHEAT, 0, false, 9999, 9999, { 0, 0, 0 } };
+			ZC_OVERHEAT_POINT packet = { 0 };
+			packet.PacketType = HEADER_ZC_MSG_STATE_CHANGE3;
+			packet.index = EFST_OVERHEAT;
+			packet.TotalMS = 9999;
+			packet.RemainMS = 9999;
 			packet.AID = this->GetAccountID();
 			packet.state = true;
 			packet.val[0] = point - amount;
