@@ -257,7 +257,7 @@ bool CAmpLogonPermit::actor_infomation_first()
 	}
 	memcpy_s(m_cpPlayer->m_characterInfo.mapName, 0x10, info.mapname, 0x10);
 	m_cpPlayer->m_mapRes = map;
-	m_cpPlayer->m_characterInfo.mapID = map->m_mapID;
+	m_cpPlayer->m_characterInfo.mapID = map->GetID();
 	if (!map->IsMovableCell(info.xPos, info.yPos) && !IsCreatedRedCellBySkill(map, info.xPos, info.yPos))
 	{
 		int x = 0;
@@ -269,7 +269,8 @@ bool CAmpLogonPermit::actor_infomation_first()
 
 	if (info.sex != 'c')  // the character's own, not the account's
 		m_cpPlayer->m_characterInfo.sex = info.sex;
-	m_cpPlayer->m_characterTimeInfo.TotalUsingTime = m_cpLogonPermitADBWork->m_TotalUsingTime;
+	const unsigned long totalUsingTime = m_cpLogonPermitADBWork->m_TotalUsingTime;
+	m_cpPlayer->m_characterTimeInfo.TotalUsingTime = totalUsingTime;
 	m_cpPlayer->m_characterInfo.job = info.job;
 	m_cpPlayer->m_characterInfo.speed = info.speed;
 	m_cpPlayer->m_pcClientUpdater.SetCharacterName(info.name);
@@ -281,7 +282,8 @@ bool CAmpLogonPermit::actor_infomation_first()
 		m_cpPlayer->m_HPAmount = 1;
 	else
 		m_cpPlayer->m_HPAmount = info.hp;
-	m_cpPlayer->m_SPAmount = info.sp;
+	CSPAmount& SPAmount = m_cpPlayer->m_SPAmount;
+	SPAmount = info.sp;
 	m_cpPlayer->m_characterInfo.clevel = info.clevel;
 	m_cpPlayer->m_characterInfo.sppoint = info.sppoint;
 	m_cpPlayer->m_characterInfo.jobpoint = info.jobpoint;
@@ -293,12 +295,18 @@ bool CAmpLogonPermit::actor_infomation_first()
 	m_cpPlayer->m_characterInfo.Luk = info.Luk;
 	m_cpPlayer->m_characterInfo.neverDie = info.virtue;
 	STATUS* plus = g_StatusPlusnfoByJLV.GetResultPlusStatusInfo(info.job, info.joblevel, m_cpPlayer->m_characterInfo.neverDie);
-	m_cpPlayer->m_plusStatusByJob.Dex = plus->Dex;
-	m_cpPlayer->m_plusStatusByJob.Str = plus->Str;
-	m_cpPlayer->m_plusStatusByJob.Int = plus->Int;
-	m_cpPlayer->m_plusStatusByJob.Luk = plus->Luk;
-	m_cpPlayer->m_plusStatusByJob.Agi = plus->Agi;
-	m_cpPlayer->m_plusStatusByJob.Vit = plus->Vit;
+	const int plusDex = plus->Dex;
+	m_cpPlayer->m_plusStatusByJob.Dex = plusDex;
+	const int plusStr = plus->Str;
+	m_cpPlayer->m_plusStatusByJob.Str = plusStr;
+	const int plusInt = plus->Int;
+	m_cpPlayer->m_plusStatusByJob.Int = plusInt;
+	const int plusLuk = plus->Luk;
+	m_cpPlayer->m_plusStatusByJob.Luk = plusLuk;
+	const int plusAgi = plus->Agi;
+	m_cpPlayer->m_plusStatusByJob.Agi = plusAgi;
+	const int plusVit = plus->Vit;
+	m_cpPlayer->m_plusStatusByJob.Vit = plusVit;
 	m_cpPlayer->m_characterInfo.money = info.money < 0 ? 0 : info.money;
 	m_cpPlayer->m_characterInfo.jobexp = info.jobexp;
 	m_cpPlayer->m_characterInfo.virtue = 0;

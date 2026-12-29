@@ -4,11 +4,10 @@
 #include "PCSkill.h"
 #include "PC.h"
 #include "ZoneEnums.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <map>
-
 
 #pragma pack(push, 1)
 struct PACKET_ZC_SPIRITS
@@ -67,8 +66,6 @@ namespace
 		return mapinfo;
 	}
 }
-
-
 
 // OFFSET: 0x0070C731
 // FUNCTION: fn_19608
@@ -274,11 +271,12 @@ static void SendSoulEnergy(CPC* in_cpPC, int in_Num)
 // FUNCTION: fn_19512
 void CPCSkill::AddSoul()
 {
+	std::vector<unsigned long>& souls = m_soulsTime;
 	const int maxSouls = GetSkillLevel(SKID_SP_SOULENERGY, 0) * 3 + 5;
-	if (maxSouls <= GetNumOfSouls())
+	if (maxSouls <= (int)souls.size())
 		return;
-	m_soulsTime.push_back(timeGetTime() + 600000);
-	const int num = GetNumOfSouls();
+	souls.push_back(timeGetTime() + 600000);
+	const int num = (int)souls.size();
 	m_notifiedSouls = num;
 	SendSoulEnergy(m_pc, num);
 }

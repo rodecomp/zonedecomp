@@ -729,13 +729,16 @@ int SK_WL_CHAINLIGHTNING_ATK::OnMsg(CCharacter* sender, unsigned short SKID, int
 // FUNCTION: fn_15419
 int SK_WL_TETRAVORTEX::GetSplashRange(int in_SKLevel) const
 {
+	int range;
 	if (in_SKLevel == 6 || in_SKLevel == 7)
 		return 1;
-	if (in_SKLevel == 8 || in_SKLevel == 9)
-		return 2;
-	if (in_SKLevel == 10)
-		return 3;
-	return 0;
+	else if (in_SKLevel == 8 || in_SKLevel == 9)
+		range = 2;
+	else if (in_SKLevel == 10)
+		range = 3;
+	else
+		return 0;
+	return range;
 }
 
 // OFFSET: 0x0066C8F4
