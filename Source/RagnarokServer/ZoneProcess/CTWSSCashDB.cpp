@@ -86,6 +86,8 @@ CTWSSCashDB::lcCash CTWSSCashDB::Get(const int in_AID, const char* in_AccountNam
 	return lcCash(cash, point);
 }
 
+// OFFSET: 0x0043C6FA
+// FUNCTION: fn_01887
 CTWSSCashDB::lcMinusResult CTWSSCashDB::Minus(const int in_AID, const char* in_AccountName, int in_Cash, int in_Point)
 {
 	char name[24] = { 0 };
@@ -102,7 +104,7 @@ CTWSSCashDB::lcMinusResult CTWSSCashDB::Minus(const int in_AID, const char* in_A
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CTWSSCashDB.cpp", 130, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ctwsscashdb.cpp", 130, NULL);
 			Handler.Disconnect();
 		}
 		return { 0, 0, 0, 0, lcMinusResult::RESULT_ERROR };
@@ -122,7 +124,7 @@ CTWSSCashDB::lcMinusResult CTWSSCashDB::Minus(const int in_AID, const char* in_A
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CTWSSCashDB.cpp", 151, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ctwsscashdb.cpp", 151, NULL);
 			Handler.Disconnect();
 		}
 		return { 0, 0, 0, 0, lcMinusResult::RESULT_ERROR };
