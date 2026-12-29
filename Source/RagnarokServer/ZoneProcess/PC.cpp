@@ -4956,30 +4956,6 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 	return result;
 }
 
-// 0x486345-0x4864f0: what the player's death counts for, for the player and the killer. in_HP is the HP before the last
-// hit: a hit that takes them all from the full amount is a kill at once.
-void CPC::UpdateDeadAchievement(unsigned long in_KillerAID, int in_SKID, int in_HP, int in_Damage)
-{
-	CCharacter* const killer = CCharacterMgr::GetObj()->FastFindCharacter(in_KillerAID);
-	if (killer == NULL)
-		return;
-	if (killer->GetType() != PC_TYPE)
-	{
-		int job = 0;
-		killer->GetParameterValue(VAR_JOB, job);
-		UpdateAchievement(this, ACHEVENT_HUNT2, 1, job);
-		return;
-	}
-	if (in_SKID <= 0)
-		return;
-	UpdateAchievement(this, ACHEVENT_KILL_BY_SKILL2, 1, in_SKID);
-	UpdateAchievement(static_cast<CPC*>(killer), ACHEVENT_KILL_BY_SKILL, 1, in_SKID);
-	if (GetMaxHP() > in_HP || in_HP > in_Damage)
-		return;
-	UpdateAchievement(static_cast<CPC*>(killer), ACHEVENT_KILL_BY_SKILL_AT_ONCE, 1);
-	UpdateAchievement(this, ACHEVENT_KILL_BY_SKILL_AT_ONCE2, 1);
-}
-
 // OFFSET: 0x00485A24
 // FUNCTION: fn_03842
 void CPC::DispatchCommand(__int64 in_Command)
@@ -4987,15 +4963,126 @@ void CPC::DispatchCommand(__int64 in_Command)
 	COMMAND_QUEUE* cmd = (COMMAND_QUEUE*)in_Command;
 	switch (cmd->commandID)
 	{
+	case USE_SKILL_IN:
+	{
+		ResetEffectOfTargets(EFST_CURSEDCIRCLE_TARGET);
+		ResetEffective(EFST_CURSEDCIRCLE_ATKER, 0);
+		OnUseSkill(cmd->par1, cmd->par2, cmd->par3, cmd->par4, 0);
+		if (cmd->par1 != 2247)
+			ResetEffective(EFST_CAMOUFLAGE, 0);
+		m_magicTargetAID = 0;
+		m_pcBattle.OnDoubleCasting(cmd->par1, cmd->par2, cmd->par3, cmd->par4);
+		break;
+	}
+	case USE_GROUNDSKILL_IN:
+	{
+		ResetEffective(EFST_CAMOUFLAGE, 0);
+		ResetEffective(EFST_CURSEDCIRCLE_ATKER, 0);
+		ResetEffectOfTargets(EFST_CURSEDCIRCLE_TARGET);
+		OnUseGroundSkill(cmd->par1, cmd->par2, cmd->par3, cmd->par4, cmd->par5, cmd->par6);
+		break;
+	}
+	case SPEED_CHANGE_IN:
+		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
+		break;
+	case PKMODE_OFF_IN:
+		m_isPKModeON = 0;
+		MultiCastStateInfo();
+		break;
+	case SPLASH_ATTACK_IN:
+	{
+		const int SKID = cmd->par1;
+		if (SKID == 0)
+		{
+			MSG_TYPE2_THREEDWORD msg(0, cmd->par5, 0);
+			SplashAttack(100, (short)cmd->par2, (short)cmd->par3, 0, m_characterInfo.splashRange, m_characterInfo.splashRange, cmd->par4, &msg, 100, 1);
+		}
+		else if (SKID == 318 || SKID == 326)
+		{
+			MSG_TYPE2_THREEDWORD msg(SKID, cmd->par5, 0);
+			SplashAttack(0, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 0, 15, 15, cmd->sender, &msg, cmd->par2, 1);
+		}
+		break;
+	}
+	case TELEPORT_IN:
+	{
+		if (GetState() == CHARACTER_STATE_DEAD)
+			break;
+		if (cmd->par1 == 0)
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 6199, "TELEPORT_IN, MapName == NULL");
+			break;
+		}
+		MAPMOVE_MSG move;
+		strncpy(move.mapName, (char*)cmd->par1, 16);
+		move.xPos = (short)cmd->par2;
+		move.yPos = (short)cmd->par3;
+		move.type = cmd->par4;
+		CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_MAPMOVE, (int)&move, 3, 0, MSGpar::CVar());
+		break;
+	}
+	case KNUCKBACKED_IN:
+		if (m_mapRes != NULL && m_mapRes->IsMovableCell(cmd->par2, cmd->par3))
+			CCharacterMgr::GetObj()->SendMsg(this, cmd->par1, CM_KNOCKBACK, cmd->par2, cmd->par3, 1, MSGpar::CVar());
+		break;
+	case USE_AUTOSPELL_IN:
+	{
+		CCharacter* target = CCharacterMgr::GetObj()->FindCharacter(cmd->par2, 4);
+		if (target == NULL)
+			break;
+		if (m_mapRes != NULL && m_mapRes->IsItPossible(12))
+			break;
+		m_pcBattle.UseAutoSpell((unsigned short)cmd->par1, target, (short)cmd->par3, cmd->par7);
+		break;
+	}
+	case USE_AUTOSPELL_GROUND_IN:
+		if (m_mapRes != NULL && m_mapRes->IsItPossible(12))
+			break;
+		m_pcBattle.UseAutoSpellToGround((unsigned short)cmd->par1, (short)cmd->par2, (short)cmd->par3, (short)cmd->par4);
+		break;
+	case REQUEST_SIT_IN:
+		m_packetHandler.RequestSit();
+		break;
+	case USE_OB_OBOROGENSOU_TRANSITION_ATK:
+	{
+		if (IsDeadState())
+			break;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_OB_OBOROGENSOU_TRANSITION_ATK;
+		msg.m_SKLevel = -1;
+		msg.msgtype = 1;
+		msg.skLevel = 1;
+		msg.par1 = cmd->par1;
+		msg.targetAID = cmd->par2;
+		msg.m_Cell1 = 0;
+		msg.m_Cell2 = 0;
+		msg.actionType = ACTION_SKILL;
+		msg.bSilenceSkill = true;
+		msg.m_Kind = 0;
+		SkillAttack(&msg, 100, 100, 0);
+		break;
+	}
+	case IMPLICIT_ATTACKED_SP_IN:
+	{
+		CCharacter* target = CCharacterMgr::GetObj()->FindCharacter(cmd->par2, 0);
+		if (target == NULL)
+			break;
+		int effectState = 0;
+		target->GetParameterValue(VAR_EFFECTSTATE, effectState);
+		if (effectState & EFFECTSTATE_SPECIALHIDING)
+			break;
+		target->UpdateParameterValue(VAR_SP, -cmd->par1);
+		break;
+	}
 	case 6:
+	case 40:
 	case MULTIPLE_ATTACKED_IN:
 	case IMPLICIT_ATTACKED_HP_IN:
 	{
-		std::map<int, EFFECTIVE_INFO>& effectiveList = m_effectiveList;
 		int bodyState;
 		short vanguard;
 		if (GetState() == CHARACTER_STATE_DEAD && GetEffective(EFST_TRICKDEAD, 0) == 0)
-			goto progress;  // a dead player's progress still stops
+			goto progress;
 		bodyState = GetBodyState();
 		if (GetState() == CHARACTER_STATE_SIT)
 		{
@@ -5005,14 +5092,24 @@ void CPC::DispatchCommand(__int64 in_Command)
 			ResetEffectState(EFFECTSTATE_BURROW);
 		if ((m_characterPInfo.effectState & EFFECTSTATE_HIDING) && GetEffective(EFST_INVISIBILITY, 0) == 0)
 		{
-			const int state = GetEffective(EFST_CLOAKINGEXCEED, 0) > 0 ? 333 : EFST_NEWMOON;
-			int count = GetEffective(state, 0);
-			if (count <= 0)
-				ResetEffectState((EFFECTSTATE_HIDING | EFFECTSTATE_FOOTPRINT));
-			else if (count == 1)
-				ResetEffective(state, 0);
+			const int cloakingExceed = GetEffective(EFST_CLOAKINGEXCEED, 0);
+			const int newMoon = GetEffective(EFST_NEWMOON, 0);
+			if (cloakingExceed > 0)
+			{
+				if (cloakingExceed == 1)
+					ResetEffective(EFST_CLOAKINGEXCEED, 0);
+				else
+					UpdateEffective(EFST_CLOAKINGEXCEED, -1, 0);
+			}
+			else if (newMoon > 0)
+			{
+				if (newMoon == 1)
+					ResetEffective(EFST_NEWMOON, 0);
+				else
+					UpdateEffective(EFST_NEWMOON, -1, 0);
+			}
 			else
-				UpdateEffective(state, -1, 0);
+				ResetEffectState((EFFECTSTATE_HIDING | EFFECTSTATE_FOOTPRINT));
 		}
 		if (GetEffective(EFST_TENSIONRELAX, 0) != 0)
 			ResetEffective(EFST_TENSIONRELAX, 0);
@@ -5029,7 +5126,7 @@ void CPC::DispatchCommand(__int64 in_Command)
 			break;
 		}
 		ResetEffective(EFST_CAMOUFLAGE, 0);
-		ResetEffective(EFST_SUHIDE, 0);  // 0x485feb
+		ResetEffective(EFST_SUHIDE, 0);
 		ResetEffective(EFST_SIREN, 0);
 		ResetHandicapState(this, HANDICAPSTATE_DEEPSLEEP);
 		if (GetEffectState() & EFFECTSTATE_MADOGEAR)
@@ -5047,38 +5144,39 @@ void CPC::DispatchCommand(__int64 in_Command)
 			else
 				SetEffective(EFST_OVERHEAT_LIMITPOINT, 9999, timeGetTime(), heat, 0, 0);
 			if (heat >= 100 && GetEffective(EFST_OVERHEAT, 0) == 0 && heat >= SK_NC_MAINFRAME::GetExpireOverHeatLimitPoint(this))
-				SetEffective(EFST_OVERHEAT, 9999, heat, 1, 0, 0);  // 0x4860da
+				SetEffective(EFST_OVERHEAT, 9999, heat, 1, 0, 0);
 		}
 		vanguard = (short)GetEffective(EFST_FORCEOFVANGUARD, 2);
 		if (vanguard != 0 && GetServerRandom(0, 20000) % 100 < vanguard)
 			m_pcSkill.AddForceOfVanguard(SKID_NV_BASIC);
 		if (GetEffective(EFST_CIRCLE_OF_FIRE_OPTION, 0) != 0)
 			ESTATE_CIRCLE_OF_FIRE_OPTION::Operation(this, GetEffective(EFST_CIRCLE_OF_FIRE_OPTION, 1));
-		const int hpBefore = m_HPAmount;
-		m_HPAmount += -(int)cmd->par1;
-		if (GetEffective(EFST_BDPLAYING, 0) != 0 && cmd->par1 >= (unsigned long)(GetMaxHP() / 4))
+		const unsigned long damage = cmd->par1;
+		const unsigned long hpBefore = (int)m_HPAmount;
+		m_HPAmount += -(int)damage;
+		if (GetEffective(EFST_BDPLAYING, 0) != 0 && damage >= (unsigned long)(GetMaxHP() / 4))
 		{
-			CCharacterMgr::GetObj()->SendMsg(NULL, m_pcSkill.m_partnerAID, CM_PLAYSKILL_CANCEL, 0, 0, 0 , MSGpar::CVar());
+			CCharacterMgr::GetObj()->SendMsg(NULL, m_pcSkill.m_partnerAID, CM_PLAYSKILL_CANCEL, 0, 0, 0, MSGpar::CVar());
 			m_pcSkill.DestroyPlayingSkill();
 		}
-		ResetEffective(EFST_MEIKYOUSISUI, 0);  // 0x4861da: Meikyousisui
+		ResetEffective(EFST_MEIKYOUSISUI, 0);
 		if (cmd->commandID != IMPLICIT_ATTACKED_HP_IN)
 		{
 			CCharacter* attacker = CCharacterMgr::GetObj()->FastFindCharacter(cmd->sender);
-			CCharacterMgr::GetObj()->SendMsg(this, attacker, CM_PROCESSEFFECT_ATTACK, cmd->par1, cmd->par4, cmd->par3, MSGpar::CVar());
+			CCharacterMgr::GetObj()->SendMsg(this, attacker, CM_PROCESSEFFECT_ATTACK, damage, cmd->par4, cmd->par3, MSGpar::CVar());
 			if (attacker != NULL)
-				m_pcBattle.ApplyEffect_ATKED(attacker, cmd->par4, (cmd->par3 >> 1) & 1, (unsigned short)cmd->par5, cmd->par1);
+				m_pcBattle.ApplyEffect_ATKED(attacker, cmd->par4, (cmd->par3 >> 1) & 1, (unsigned short)cmd->par5, damage);
 		}
-		m_attackedEvent.Call(this);  // 0x441341
+		m_attackedEvent.Call(this);
 		if (cmd->par5 == 0)
-			m_normalAttackedEvent.Call(this);  // 0x486248
+			m_normalAttackedEvent.Call(this);
 		if (m_HPAmount <= 0)
 		{
 			if (GetCategorySecondJob(m_characterInfo.job) == JT_SUPERNOVICE && m_specialDeath != 0)
 			{
 				PARAMVALUE nextExp = g_expParameter.GetNextExp(m_characterInfo.clevel, m_characterInfo.job);
 				PARAMVALUE exp = GetParameterValue64(VAR_EXP);
-				const int percent = (int)((double)exp / (double)nextExp * 100.0);  // 0x4862a2
+				const int percent = (int)((double)exp / (double)nextExp * 100.0);
 				if (nextExp != 0 && percent >= 99)
 				{
 					int maxHP;
@@ -5089,11 +5187,60 @@ void CPC::DispatchCommand(__int64 in_Command)
 					NotifyUseSkill(SKID_MO_STEELBODY, m_characterInfo.accountID, m_characterInfo.accountID, 5, true);
 					goto killed;
 				}
+				CCharacter* const killer = CCharacterMgr::GetObj()->FastFindCharacter(cmd->sender);
+				if (killer != NULL)
+				{
+					if (killer->GetType() != PC_TYPE)
+					{
+						int job = 0;
+						killer->GetParameterValue(VAR_JOB, job);
+						UpdateAchievement(this, ACHEVENT_HUNT2, 1, job);
+					}
+					else if (cmd->par5 > 0)
+					{
+						UpdateAchievement(this, ACHEVENT_KILL_BY_SKILL2, 1, cmd->par5);
+						if (killer->GetType() == PC_TYPE)
+						{
+							UpdateAchievement(static_cast<CPC*>(killer), ACHEVENT_KILL_BY_SKILL, 1, cmd->par5);
+							if (GetParameterValue64(VAR_MAXHP) <= hpBefore && hpBefore <= damage)
+							{
+								UpdateAchievement(static_cast<CPC*>(killer), ACHEVENT_KILL_BY_SKILL_AT_ONCE, 1);
+								UpdateAchievement(this, ACHEVENT_KILL_BY_SKILL_AT_ONCE2, 1);
+							}
+						}
+					}
+				}
 			}
-			UpdateDeadAchievement(cmd->sender, cmd->par5, hpBefore, (int)cmd->par1);
+			else
+			{
+				CCharacter* const killer = CCharacterMgr::GetObj()->FastFindCharacter(cmd->sender);
+				if (killer != NULL)
+				{
+					if (killer->GetType() != PC_TYPE)
+					{
+						int job = 0;
+						killer->GetParameterValue(VAR_JOB, job);
+						UpdateAchievement(this, ACHEVENT_HUNT2, 1, job);
+					}
+					else if (cmd->par5 > 0)
+					{
+						UpdateAchievement(this, ACHEVENT_KILL_BY_SKILL2, 1, cmd->par5);
+						if (killer->GetType() == PC_TYPE)
+						{
+							UpdateAchievement(static_cast<CPC*>(killer), ACHEVENT_KILL_BY_SKILL, 1, cmd->par5);
+							int maxHP = 0;
+							GetParameterValue(VAR_MAXHP, maxHP);
+							if ((unsigned long)maxHP <= hpBefore && hpBefore <= damage)
+							{
+								UpdateAchievement(static_cast<CPC*>(killer), ACHEVENT_KILL_BY_SKILL_AT_ONCE, 1);
+								UpdateAchievement(this, ACHEVENT_KILL_BY_SKILL_AT_ONCE2, 1);
+							}
+						}
+					}
+				}
+			}
 			m_pcClientUpdater.OnDead(cmd->sender);
 killed:
-			// 0x486503: what the killer's items do when they kill a player
 			CCharacter* const killer = CCharacterMgr::GetObj()->FastFindCharacter(cmd->sender);
 			if (killer != NULL && killer->GetType() == PC_TYPE)
 				CCharacterMgr::GetObj()->SendMsg(this, cmd->sender, CM_PROCESSEFFECT_KILL, (int)this, cmd->par4, cmd->par5, MSGpar::CVar());
@@ -5118,15 +5265,15 @@ killed:
 		{
 			if (cmd->sender < 100000)
 			{
-				effectiveList[1].val[1]--;
-				if (effectiveList[1].val[1] == 0)
+				m_effectiveList[1].val[1]--;
+				if (m_effectiveList[1].val[1] == 0)
 					ResetEffective(EFST_ENDURE, 0);
 			}
 		}
 		else if (GetEffective(EFST_ENDURE_MDEF, 1) > 0 && cmd->sender < 100000)
 		{
-			effectiveList[315].val[1]--;
-			if (effectiveList[315].val[1] == 0)
+			m_effectiveList[315].val[1]--;
+			if (m_effectiveList[315].val[1] == 0)
 				ResetEffective(EFST_ENDURE_MDEF, 0);
 		}
 progress:
@@ -5134,83 +5281,12 @@ progress:
 			OnStopedProgress();
 		break;
 	}
-	case USE_SKILL_IN:
-	{
-		ResetEffectOfTargets(EFST_CURSEDCIRCLE_TARGET);  // 0x485aa4
-		ResetEffective(EFST_CURSEDCIRCLE_ATKER, 0);
-		OnUseSkill(cmd->par1, cmd->par2, cmd->par3, cmd->par4 , 0);
-		if (cmd->par1 != 2247)
-			ResetEffective(EFST_CAMOUFLAGE, 0);
-		m_magicTargetAID = 0;
-		m_pcBattle.OnDoubleCasting(cmd->par1, cmd->par2, cmd->par3, cmd->par4);
-		break;
-	}
-	case USE_GROUNDSKILL_IN:
-	{
-		ResetEffective(EFST_CAMOUFLAGE, 0);
-		ResetEffective(EFST_CURSEDCIRCLE_ATKER, 0);
-		ResetEffectOfTargets(EFST_CURSEDCIRCLE_TARGET);
-		OnUseGroundSkill(cmd->par1, cmd->par2, cmd->par3, cmd->par4, cmd->par5, cmd->par6);
-		break;
-	}
-	case SPEED_CHANGE_IN:
-		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
-		break;
-	case PKMODE_OFF_IN:
-		m_isPKModeON = 0;
-		MultiCastStateInfo();
-		break;
-	case SPLASH_ATTACK_IN:
-	{
-		MSG_TYPE2_THREEDWORD msg(0, 0, 0);
-		msg.data1 = cmd->par1;
-		msg.data2 = cmd->par5;
-		if (msg.data1 == 0)
-			SplashAttack(100, (short)cmd->par2, (short)cmd->par3, 0, m_characterInfo.splashRange, m_characterInfo.splashRange, cmd->par4, &msg, 100, 1);
-		else if (msg.data1 == 318 || msg.data1 == 326)
-			SplashAttack(0, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 0, 15, 15, cmd->sender, &msg, cmd->par2, 1);
-		break;
-	}
-	case TELEPORT_IN:
-	{
-		if (GetState() == CHARACTER_STATE_DEAD)
-			break;
-		if (cmd->par1 == 0)
-		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 6199, "TELEPORT_IN, MapName == NULL");
-			break;
-		}
-		MAPMOVE_MSG move;
-		strncpy(move.mapName, (char*)cmd->par1, 16);
-		move.xPos = (short)cmd->par2;
-		move.yPos = (short)cmd->par3;
-		move.type = cmd->par4;
-		CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_MAPMOVE, (int)&move, 3, 0 , MSGpar::CVar());
-		break;
-	}
-	case KNUCKBACKED_IN:
-		if (m_mapRes != NULL && m_mapRes->IsMovableCell(cmd->par2, cmd->par3))
-			CCharacterMgr::GetObj()->SendMsg(this, cmd->par1, CM_KNOCKBACK, cmd->par2, cmd->par3, 1, MSGpar::CVar());
-		break;
-	case USE_AUTOSPELL_IN:
-	{
-		CCharacter* target = CCharacterMgr::GetObj()->FindCharacter(cmd->par2, 4);
-		if (target != NULL && m_mapRes != NULL && m_mapRes->IsItPossible(12))  // 0x485c0c
-		break;
-		if (target != NULL)
-			m_pcBattle.UseAutoSpell((unsigned short)cmd->par1, target, (short)cmd->par3, cmd->par7);
-		break;
-	}
-	case USE_AUTOSPELL_GROUND_IN:
-		if (m_mapRes != NULL && m_mapRes->IsItPossible(12))  // 0x485bb5
-			break;
-		m_pcBattle.UseAutoSpellToGround((unsigned short)cmd->par1, (short)cmd->par2, (short)cmd->par3, (short)cmd->par4);
-		break;
-	case REQUEST_SIT_IN:
-		m_packetHandler.RequestSit();
+	case IMPLICIT_SPLASH_ATTACK_HP_IN:
+	case IMPLICIT_SPLASH_ATTACK_SP_IN:
+		SplashImplicitAttack(cmd->par1, (short)cmd->par2, (short)cmd->par3, m_characterInfo.splashRange, cmd->par4, cmd->commandID == IMPLICIT_SPLASH_ATTACK_SP_IN);
 		break;
 	case USE_EFST_IN:
-		SetEffective(cmd->par1, cmd->par2, cmd->par3, cmd->par4, cmd->par5, 0);  // 0x485a24
+		SetEffective(cmd->par1, cmd->par2, cmd->par3, cmd->par4, cmd->par5, 0);
 		break;
 	case EFFECT_TARGET_ADD_IN:
 		AddEffectTarget(cmd->par1, cmd->par2);
@@ -5219,46 +5295,15 @@ progress:
 		RemoveEffectTarget(cmd->par1, cmd->par2);
 		break;
 	case EFFECT_RESET_ALL_IN:
+		ResetEffective(cmd->par1, 0);
+		break;
 	case EFFECT_RESET_IN:
 	case EFFECT_RESET_MAPMOVE_IN:
 	case EFFECT_RESET_UNKNOWN73_IN:
 	case EFFECT_RESET_LEAVE_IN:
 		ResetEffective(cmd->par1, 0);
 		break;
-	case IMPLICIT_ATTACKED_SP_IN:
-	{
-		CCharacter* target = CCharacterMgr::GetObj()->FindCharacter(cmd->par2, 0);
-		if (target == NULL)
-			break;
-		int effectState = 0;
-		target->GetParameterValue(VAR_EFFECTSTATE, effectState);
-		if (effectState & EFFECTSTATE_SPECIALHIDING)
-			break;
-		target->UpdateParameterValue(VAR_SP, -(int)cmd->par1);
-		break;
-	}
-	case IMPLICIT_SPLASH_ATTACK_HP_IN:
-	case IMPLICIT_SPLASH_ATTACK_SP_IN:
-		SplashImplicitAttack(cmd->par1, (short)cmd->par2, (short)cmd->par3, m_characterInfo.splashRange, cmd->par4, cmd->commandID == IMPLICIT_SPLASH_ATTACK_SP_IN);
-		break;
-	case USE_OB_OBOROGENSOU_TRANSITION_ATK:
-	{
-		if (IsDeadState()) break;  SKILLATTACK_MSG msg;  // 0x485db1
-		msg.targetAID = cmd->par2;
-		msg.SKID = SKID_OB_OBOROGENSOU_TRANSITION_ATK;
-		msg.m_SKLevel = -1;
-		msg.msgtype = 1;
-		msg.skLevel = 1;
-		msg.par1 = cmd->par1;
-		msg.m_Cell1 = 0;
-		msg.m_Cell2 = 0;
-		msg.actionType = ACTION_SKILL;
-		msg.bSilenceSkill = true;
-		msg.m_Kind = 0;
-		SkillAttack(&msg, 100, 100, 0);
-		break;
-	}
-	case 72:  // 0x486762: from the script command NoCosplay
+	case 72:
 		ResetEffectState(cmd->par1);
 		break;
 	}
