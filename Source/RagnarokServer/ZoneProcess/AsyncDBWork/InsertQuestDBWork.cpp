@@ -5,6 +5,7 @@
 #include "CDateTime.h"
 #include "NCriticalErrorLog.h"
 #include "AegisChanges.h"
+
 // OFFSET: 0x006E0349
 // FUNCTION: fn_18539
 CInsertQuestDBWork::CInsertQuestDBWork()
@@ -12,6 +13,8 @@ CInsertQuestDBWork::CInsertQuestDBWork()
 {
 }
 
+// OFFSET: 0x006E03C1
+// FUNCTION: fn_18541
 CInsertQuestDBWork::~CInsertQuestDBWork()
 {
 }
@@ -105,6 +108,8 @@ CInsertQuestDBWorkEX::CInsertQuestDBWorkEX()
 {
 }
 
+// OFFSET: 0x006E0403
+// FUNCTION: fn_18542
 CInsertQuestDBWorkEX::~CInsertQuestDBWorkEX()
 {
 }
