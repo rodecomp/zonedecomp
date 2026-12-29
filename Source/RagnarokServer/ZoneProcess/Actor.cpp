@@ -115,11 +115,15 @@ int CActor::GetEffectTargetCount(unsigned long in_EfstID) const
 }
 
 // 0x56d37a and 0x56d389, names ours
+// OFFSET: 0x0056D37A
+// FUNCTION: fn_07599
 bool IsEffectFreedByLeaving(const unsigned long in_EfstID)
 {
 	return in_EfstID == 1041;  // the flash kick's
 }
 
+// OFFSET: 0x0056D389
+// FUNCTION: fn_07600
 bool IsEffectFreedByMapMove(const unsigned long in_EfstID)
 {
 	return in_EfstID == 417;
@@ -727,6 +731,8 @@ std::map<int, HandicapStateToleranceData> GetHandicapStateDataTbl()
 }
 
 // a state's row; a state without one gives zeros
+// OFFSET: 0x0056BA6D
+// FUNCTION: fn_07570
 HandicapStateToleranceData GetHandicapStateData(int in_State)
 {
 	static std::map<int, HandicapStateToleranceData> Tbl = GetHandicapStateDataTbl();
@@ -899,6 +905,8 @@ std::map<int, int> HandicapStateMatchEfstList()
 	return rList;
 }
 
+// OFFSET: 0x0056C030
+// FUNCTION: fn_07572
 int GetHandicapStateMathEfst(int in_State)
 {
 	static std::map<int, int> rList = HandicapStateMatchEfstList();
