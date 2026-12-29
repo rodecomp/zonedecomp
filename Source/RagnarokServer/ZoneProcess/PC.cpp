@@ -10310,6 +10310,8 @@ void CPC::NotifyDeadToGroup(unsigned long in_AID, bool in_isDead)
 	}
 }
 
+// OFFSET: 0x0047F65D
+// FUNCTION: fn_03761
 void CPC::CGivenEfstList::Add(int in_EfstID, CCharacter* in_pTarget)
 {
 	push_back(std::make_pair(in_EfstID, in_pTarget));

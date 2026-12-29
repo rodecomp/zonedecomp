@@ -270,6 +270,8 @@ void CPCBattle::CheckConsumedArrow(int in_ITID)
 
 namespace
 {
+// OFFSET: 0x004DE8C3
+// FUNCTION: fn_05144
 std::vector<int> GetKUNAITbl()
 {
 	std::vector<int> tbl;
@@ -284,6 +286,8 @@ std::vector<int> GetKUNAITbl()
 	return tbl;
 }
 
+// OFFSET: 0x004DEF6F
+// FUNCTION: fn_05153
 std::vector<int> GetSYURIKENTbl()
 {
 	std::vector<int> tbl;
@@ -4436,6 +4440,8 @@ void SetAutoSpell2Impl(AUTOSPELL_CONTAINER (&io_AutoSpell)[2], const int in_Type
 	io_AutoSpell[in_Type][static_cast<unsigned short>(in_SKID)].Set(in_ID, in_Level, in_Percent);
 }
 
+// OFFSET: 0x004E5A03
+// FUNCTION: fn_05210
 void ResetAutoSpell2Impl(AUTOSPELL_CONTAINER (&io_AutoSpell)[2], const int in_Type, const int in_SKID, const unsigned int in_ID)
 {
 	if (in_Type < 0 || in_Type >= _countof(io_AutoSpell))
@@ -4448,6 +4454,8 @@ void ResetAutoSpell2Impl(AUTOSPELL_CONTAINER (&io_AutoSpell)[2], const int in_Ty
 		io_AutoSpell[in_Type].erase(iter);
 }
 
+// OFFSET: 0x004E4286
+// FUNCTION: fn_05188
 void PauseAutoSpell2Impl(AUTOSPELL_CONTAINER (&io_AutoSpell)[2], const int in_Type, const int in_SKID, const unsigned int in_ID)
 {
 	if (in_Type < 0 || in_Type >= _countof(io_AutoSpell))
@@ -4457,6 +4465,8 @@ void PauseAutoSpell2Impl(AUTOSPELL_CONTAINER (&io_AutoSpell)[2], const int in_Ty
 	io_AutoSpell[in_Type][static_cast<unsigned short>(in_SKID)].Pause(in_ID);
 }
 
+// OFFSET: 0x004E5EE2
+// FUNCTION: fn_05228
 void ResumeAutoSpell2Impl(AUTOSPELL_CONTAINER (&io_AutoSpell)[2], const int in_Type, const int in_SKID, const unsigned int in_ID)
 {
 	if (in_Type < 0 || in_Type >= _countof(io_AutoSpell))
@@ -4574,6 +4584,8 @@ void CPCBattle::SetAutoSpell2(int in_Type, int in_SKID, int in_Level, int in_Per
 	SetAutoSpell2Impl(m_AutoSpell, in_Type, in_SKID, in_Level, in_Percent, in_ID);
 }
 
+// OFFSET: 0x004E59E4
+// FUNCTION: fn_05209
 void CPCBattle::ResetAutoSpell2(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResetAutoSpell2Impl(m_AutoSpell, in_Type, in_SKID, in_ID);
@@ -5247,6 +5259,8 @@ int CPCBattle::RestHomun(int in_bForce)
 	return 0;
 }
 
+// OFFSET: 0x004DE54B
+// FUNCTION: fn_05133
 void CPCBattle::EvolutionHomun()
 {
 	CNpcHomun* homun = GetMyHomun();
@@ -5273,6 +5287,8 @@ bool CPCBattle::SetReadyMutationHomun()
 
 namespace
 {
+// OFFSET: 0x004DEA1B
+// FUNCTION: fn_05150
 const HOMUN_DBINFO GetMutationHomunInfo(const HOMUN_DBINFO* in_pInfo, const int in_Job)
 {
 	HOMUN_DBINFO info = {0};
@@ -5378,6 +5394,8 @@ void CPCBattle::SetMercenarySpeed()
 		mercenary->SetSpeed(m_pc->GetSpeed());
 }
 
+// OFFSET: 0x004DF3F1
+// FUNCTION: fn_05166
 bool CPCBattle::MercenaryCall(enumMercenary_CallType in_Type, int in_Job)
 {
 	switch (in_Type)
@@ -6639,6 +6657,8 @@ void CPCBattle::OperateFUNC_ADDSKILLSP(unsigned short in_SKID, int in_Value)
 	OperateSkillStdOption(in_SKID, 574, option);
 }
 
+// OFFSET: 0x004DE587
+// FUNCTION: fn_05135
 int CPCBattle::GetAdditionalSkillSPCost(unsigned short in_SKID)
 {
 	const unionSkillStdOption* option = GetSkillStdOption(in_SKID, 574);
@@ -6677,6 +6697,8 @@ void CPCBattle::OperateFUNC_ADDSTATECASTTIME(unsigned short in_SKID, int in_Valu
 	OperateSkillStdOption(in_SKID, 580, option);
 }
 
+// OFFSET: 0x004DE5A1
+// FUNCTION: fn_05136
 int CPCBattle::GetAdditionalSkillStateCastTime(unsigned short in_SKID)
 {
 	const unionSkillStdOption* option = GetSkillStdOption(in_SKID, 580);
