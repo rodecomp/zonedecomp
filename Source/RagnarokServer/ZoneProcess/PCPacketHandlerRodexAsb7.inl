@@ -185,10 +185,15 @@ void CPCPacketHandler::OnRodexGetItem(const PACKET_CZ_RODEX_TAKE& in_Packet)
 }
 
 // CZ 0xa6e and 0x9ec, 0x5178e4
+// OFFSET: 0x005178E4
+// FUNCTION: fn_06003
 void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in_Length)
 {
-	if (!CheckRodexValid(0x69d4))
+	if (m_pc->m_isValid == 0)
+	{
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x69d4, 4, timeGetTime());
 		return;
+	}
 	if (m_pc->m_eventNo != 0)
 	{
 		SendRodexWriteResult(m_pc, 1);
@@ -208,31 +213,25 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 		SendRodexWriteResult(m_pc, 4);
 		return;
 	}
-	if (io_Packet.titleLength < 0 || io_Packet.bodyLength < 0  // ours, the target checks the sum only and reads outside
-		|| in_Length != (int)sizeof(io_Packet) + io_Packet.bodyLength + io_Packet.titleLength)
+	if (in_Length != (int)sizeof(io_Packet) + io_Packet.bodyLength + io_Packet.titleLength)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6a39, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a39, 4, timeGetTime());
 		return;
 	}
 	if (io_Packet.bodyLength > MAIL_MAX_BODY)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6a40, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a40, 4, timeGetTime());
 		return;
 	}
 	if (io_Packet.titleLength > MAIL_MAX_TITLE)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6a46, 4, timeGetTime());
-		return;
-	}
-	if (io_Packet.zeny < 0)  // ours: with a negative sum the target gives the sender money
-	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6a56, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a46, 4, timeGetTime());
 		return;
 	}
 	const __int64 fee = (__int64)(io_Packet.zeny * 2 / 100.0 + m_pc->m_pcitemInventoryMgr.m_writeMail.GetSize() * MAIL_ITEM_FEE);
 	if (fee + io_Packet.zeny > m_pc->m_characterInfo.money)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6a56, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a56, 4, timeGetTime());
 		return;
 	}
 	if (io_Packet.zeny > 0
@@ -246,7 +245,7 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 	io_Packet.sender[23] = 0;
 	if (strlen(io_Packet.sender) < 2)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6a72, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a72, 4, timeGetTime());
 		return;
 	}
 	const char* const title_text = (const char*)(&io_Packet + 1);
@@ -254,7 +253,7 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 	const std::string title(title_text, body_text);
 	if (title.size() <= 4)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6a7c, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a7c, 4, timeGetTime());
 		return;
 	}
 	const std::string body(body_text, body_text + io_Packet.bodyLength);

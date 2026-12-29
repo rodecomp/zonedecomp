@@ -9642,22 +9642,24 @@ void CPCPacketHandler::OnCZ_REQ_CHANGECART(const PACKET_CZ_REQ_CHANGECART& in_pa
 }
 
 // ---- OnCZ_SELECTCART
+// OFFSET: 0x00517E67
+// FUNCTION: fn_06007
 void CPCPacketHandler::OnCZ_SELECTCART(const PACKET_CZ_SELECTCART& in_packet)
 {
 	if (in_packet.Identity == 0 || in_packet.type == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x64df, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x64df, 4, timeGetTime());
 		return;
 	}
 	int identity = m_pc->GetInstantVar((CInstantVar::enumVAR)0x4f);
 	if (in_packet.Identity != identity)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x64e7, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x64e7, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetEffective(EFST_ON_PUSH_CART, 0) == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x64ee, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x64ee, 4, timeGetTime());
 		return;
 	}
 	if ((short)identity == 0x9f0)
@@ -9667,7 +9669,7 @@ void CPCPacketHandler::OnCZ_SELECTCART(const PACKET_CZ_SELECTCART& in_packet)
 			std::vector<unsigned char> cartArray = cpSK_MC_CARTDECORATE->GetSelectCartArray(m_pc->GetInstantVar((CInstantVar::enumVAR)0x50));
 			if (std::find(cartArray.begin(), cartArray.end(), in_packet.type) == cartArray.end())
 			{
-				m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x64fe, 4, timeGetTime());
+				m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x64fe, 4, timeGetTime());
 				return;
 			}
 		}
@@ -9675,7 +9677,7 @@ void CPCPacketHandler::OnCZ_SELECTCART(const PACKET_CZ_SELECTCART& in_packet)
 		m_pc->SetEffective(EFST_ON_PUSH_CART, 9999, in_packet.type, 0, 0, 0);
 	}
 	else
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6504, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6504, 4, timeGetTime());
 }
 
 // ---- OnCZ_REQ_MERGE_ITEM

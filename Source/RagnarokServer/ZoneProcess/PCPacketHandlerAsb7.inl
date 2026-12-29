@@ -280,43 +280,49 @@ void CPCPacketHandler::OnCaptchaPreview(const PACKET_CZ_CAPTCHA_PREVIEW& in_Pack
 }
 
 // CZ 0xa6c, ASB7 0x516ca9: the account IDs of the players in a square, to report them
+// OFFSET: 0x00516CA9
+// FUNCTION: fn_05994
 void CPCPacketHandler::OnPlayerAIDInRange(const PACKET_CZ_PLAYER_AID_IN_RANGE& in_Packet)
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6f7b, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6f7b, 4, timeGetTime());
 		return;
 	}
-	if (!g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), ZONE_ID_MACRO_DETECTOR) || m_pc->m_mapRes == NULL)
+	if (!g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), ZONE_ID_MACRO_DETECTOR))
 		return;
-
-	std::vector<char> buffer(sizeof(PACKET_ZC_PLAYER_AID_IN_RANGE));
+	if (m_pc->m_mapRes == NULL)
+		return;
+	CListPacket<PACKET_ZC_PLAYER_AID_IN_RANGE> packet;
+	packet.GetHeader()->PacketType = 0xa6d;
 	NEIGHBORHOOD_SECTION sections = { 0 };
 	m_pc->m_mapRes->m_sectionMgr.GetNeighborhoodSections(in_Packet.x, in_Packet.y, in_Packet.range, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
-		const std::vector<CCharacter*>* const section = sections.section[i];
+		std::vector<CCharacter*>* const section = sections.section[i];
 		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::const_iterator iter = section->begin(); iter != section->end(); ++iter)
+		for (std::vector<CCharacter*>::iterator iter = section->begin(); iter != section->end(); ++iter)
 		{
 			CCharacter* const character = *iter;
-			if (character == NULL || character->GetType() != PC_TYPE)
+			if (character == NULL)
+				continue;
+			if (character->GetType() != PC_TYPE)
 				continue;
 			int x = 0;
 			int y = 0;
 			character->GetParameterValue(VAR_CURXPOS, x);
 			character->GetParameterValue(VAR_CURYPOS, y);
-			if (abs(in_Packet.x - x) > in_Packet.range || abs(in_Packet.y - y) > in_Packet.range)
+			if (abs(in_Packet.x - x) > in_Packet.range)
+				continue;
+			if (abs(in_Packet.y - y) > in_Packet.range)
 				continue;
 			const unsigned long AID = character->GetAccountID();
-			buffer.insert(buffer.end(), (const char*)&AID, (const char*)(&AID + 1));
+			packet.Add((const char*)&AID, sizeof(AID));
 		}
 	}
-	PACKET_ZC_PLAYER_AID_IN_RANGE* const packet = (PACKET_ZC_PLAYER_AID_IN_RANGE*)&buffer[0];
-	packet->PacketType = 0xa6d;
-	packet->PacketLength = (short)buffer.size();
-	m_pc->Send(packet->PacketLength, &buffer[0]);
+	packet.GetHeader()->PacketLength = (short)packet.size();
+	m_pc->Send(packet.GetHeader()->PacketLength, (const char*)packet.GetHeader());
 }
 
 // CZ 0xaf9, ASB7 0x513f9e: an operator dismisses an assistant
