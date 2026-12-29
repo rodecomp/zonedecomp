@@ -278,8 +278,9 @@ void CPCSkill::AddSoul()
 	if (maxSouls <= GetNumOfSouls())
 		return;
 	m_soulsTime.push_back(timeGetTime() + 600000);
-	m_notifiedSouls = GetNumOfSouls();
-	SendSoulEnergy(m_pc, m_notifiedSouls);
+	const int num = GetNumOfSouls();
+	m_notifiedSouls = num;
+	SendSoulEnergy(m_pc, num);
 }
 
 // OFFSET: 0x0070C924
