@@ -14068,7 +14068,7 @@ struct PACKET_ZC_ADD_EXCHANGE_ITEM2
 // FUNCTION: fn_03765
 void CPC::AddExchangeItem(short index, int count)
 {
-	if (CheckRestraintTrade("PC.cpp", 0x4831))
+	if (CheckRestraintTrade("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x4831))
 		return;
 	CPC* other = m_neighborCache.FindPC(m_exchangeItemInfo.AID);
 	if (other == NULL)
@@ -14103,7 +14103,7 @@ void CPC::AddExchangeItem(short index, int count)
 	{
 		if (count < 0 || m_characterInfo.money < 0)
 		{
-			AddErrorCnt("PC.cpp", 0x4868, 4, timeGetTime());
+			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x4868, 4, timeGetTime());
 			return;
 		}
 		if (count > m_characterInfo.money)
@@ -14162,70 +14162,71 @@ void CPC::AddExchangeItem(short index, int count)
 		}
 		if (m_pcitemInventoryMgr.ConvertPet(item))
 		{
-			AddErrorCnt("PC.cpp", 0x4901, 4, timeGetTime());
+			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x4901, 4, timeGetTime());
 			return;
 		}
 		if (7 == itp->GetType())
 			return;
 		if (item->IsMovable() & 2)
-			ack.result = 2;
-		else
 		{
-			const short itemCount = item->GetCount();
-			if (itemCount < count)
-				count = itemCount;
-			const int isAddable = other->m_pcitemInventoryMgr.IsAddableMoreItemToBody(item->m_ID, count, this);
-			if (isAddable == 0)
+			ack.result = 2;
+			Send(sizeof(ack), (char*)&ack);
+			return;
+		}
+
+		const short itemCount = item->GetCount();
+		if (itemCount < count)
+			count = itemCount;
+		const int isAddable = other->m_pcitemInventoryMgr.IsAddableMoreItemToBody(item->m_ID, count, this);
+		if (isAddable == 0)
+		{
+			CImitationInventory::lcItem exchangeItem;
+			exchangeItem.ITID = item->m_ID;
+			exchangeItem.Count = item->GetCount();
+			exchangeItem.MakerGID = item->GetMakerGID();
+			exchangeItem.HireExpireDate = item->m_hire_expire_date;
+			exchangeItem.UniqueID = item->m_unique_identity_number;
+			if (CImitationExchangeInventory(m_pcitemInventoryMgr, exchangeItem).GetResult() != CImitationExchangeInventory::RESULT_OK)
 			{
-				CImitationInventory::lcItem exchangeItem;
-				exchangeItem.ITID = item->m_ID;
-				exchangeItem.Count = item->GetCount();
-				exchangeItem.MakerGID = item->GetMakerGID();
-				exchangeItem.HireExpireDate = item->m_hire_expire_date;
-				exchangeItem.UniqueID = item->m_unique_identity_number;
-				if (CImitationExchangeInventory(m_pcitemInventoryMgr, exchangeItem).GetResult() != CImitationExchangeInventory::RESULT_OK)
-				{
-					AddErrorCnt("PC.cpp", 0x492d, 4, timeGetTime());
-					return;
-				}
-				CARItemPtr removed = m_pcitemInventoryMgr.Remove(0, index, count);
-				m_pcitemInventoryMgr.Add(removed, 3, 0, 1, 0);
-				ack.result = 0;
-				ADD_EXCHANGE_ITEM_PACKET packet ;
-				SecureZeroMemory(&packet, sizeof(packet));
-				packet.PacketType = ADD_EXCHANGE_ITEM_HEADER;
-				
-				packet.ITID = item->m_ID;
-				packet.count = count;
-				packet.IsIdentified = item->m_isIdentified;
-				packet.type = (unsigned char)itp->GetType();
-				if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
-				{
-					packet.IsDamaged = ((IVItEquipItem*)item)->m_isDamaged;
-					packet.refiningLevel = ((IVItEquipItem*)item)->GetRefiningLevel();
-					packet.slot = item->m_slotInfo;
-					packet.location = itp->GetLocation(other->m_characterInfo.job);
-					packet.viewSprite = itp->GetClass();
-					if (item->m_randomOption[0].index != 0)
-						*(ITEM_RANDOM_OPTIONS*)packet.randomOption = *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption;
-				}
-				else
-				{
-					packet.IsDamaged = false;
-					packet.refiningLevel = 0;
-					packet.slot = item->m_slotInfo;
-				}
-				other->Send(sizeof(packet), (char*)&packet);
+				AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x492d, 4, timeGetTime());
+				return;
+			}
+			CARItemPtr removed = m_pcitemInventoryMgr.Remove(0, index, count);
+			m_pcitemInventoryMgr.Add(removed, 3, 0, 1, 0);
+			ack.result = 0;
+			ADD_EXCHANGE_ITEM_PACKET packet;
+			SecureZeroMemory(&packet, sizeof(packet));
+			packet.PacketType = ADD_EXCHANGE_ITEM_HEADER;
+			packet.ITID = item->m_ID;
+			packet.count = count;
+			packet.IsIdentified = item->m_isIdentified;
+			packet.type = (unsigned char)itp->GetType();
+			if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
+			{
+				packet.IsDamaged = ((IVItEquipItem*)item)->m_isDamaged;
+				packet.refiningLevel = ((IVItEquipItem*)item)->GetRefiningLevel();
+				packet.slot = item->m_slotInfo;
+				packet.location = itp->GetLocation(other->m_characterInfo.job);
+				packet.viewSprite = itp->GetClass();
+				if (0 != item->m_randomOption[0].index)
+					*(ITEM_RANDOM_OPTIONS*)packet.randomOption = *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption;
 			}
 			else
 			{
-				switch (isAddable)
-				{
-				case 1: ack.result = 1; break;
-				case CPCItemInventoryMgr::BODYITEM_NO_PLACE: ack.result = 3; break;
-				case 3:
-				case CPCItemInventoryMgr::BODYITEM_TOO_MANY: ack.result = 4; break;
-				}
+				packet.IsDamaged = false;
+				packet.refiningLevel = 0;
+				packet.slot = item->m_slotInfo;
+			}
+			other->Send(sizeof(packet), (char*)&packet);
+		}
+		else
+		{
+			switch (isAddable)
+			{
+			case 1: ack.result = 1; break;
+			case CPCItemInventoryMgr::BODYITEM_NO_PLACE: ack.result = 3; break;
+			case 3:
+			case CPCItemInventoryMgr::BODYITEM_TOO_MANY: ack.result = 4; break;
 			}
 		}
 	}
@@ -17321,14 +17322,12 @@ CNPC* CPC::CallMonster(int in_spriteType, int in_xPos, int in_yPos, const char* 
 	if (in_npcName == NULL)
 		return NULL;
 	PACKET_NZ_NEWNPC pkt = {0};
-	pkt.NAID = 0;
 	pkt.xPos = (short)in_xPos;
-	pkt.yPos = (short)in_yPos;
-	pkt.spriteType = (short)in_spriteType;
 	pkt.xSize = 0;
 	pkt.ySize = 0;
 	pkt.force = true;
-	pkt.isDynamic = false;
+	pkt.yPos = (short)in_yPos;
+	pkt.spriteType = (short)in_spriteType;
 	pkt.direction = 0;
 	pkt.npcType = (unsigned char)in_npcType;
 	pkt.RegenMinTime = 1;
