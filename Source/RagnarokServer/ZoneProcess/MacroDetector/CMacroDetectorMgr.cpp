@@ -1,23 +1,24 @@
 // CMacroDetectorMgr (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CMacroDetectorMgr.h"
 
 #include "MacroDetectorPackets.h"
-#include "../ActorScheduler.h"
-#include "../CharacterMgr.h"
-#include "../TimeEventNotify.h"
+#include "ActorScheduler.h"
+#include "CharacterMgr.h"
+#include "TimeEventNotify.h"
 #include "ZoneEnums.h"
-#include "../ZoneProcessStuff.h"
-#include "../AdvancedDBLog/LogDBWorks.h"
-#include "../AsyncDBWork/MacroDetectorADBWorks.h"
-#include "../../shared/ODBCV2Handler.h"
-#include "../CVarLenPacketPtr.h"
-#include "../../shared/NODBCSession.h"
+#include "ZoneProcessStuff.h"
+#include "AdvancedDBLog/LogDBWorks.h"
+#include "AsyncDBWork/MacroDetectorADBWorks.h"
+#include "ODBCV2Handler.h"
+#include "CVarLenPacketPtr.h"
+#include "NODBCSession.h"
 #include <algorithm>
 #include <new>
 #include <string>
 
-static const char* const g_File = "MacroDetector\\CMacroDetectorMgr.cpp";
+// STRING: st_00001
+static const char g_File[] = "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\macrodetector\\cmacrodetectormgr.cpp";
 
 CMacroDetectorMgr* CMacroDetectorMgr::m_cpSelf = NULL;
 
@@ -59,6 +60,8 @@ namespace
 class CRandomPred
 {
 public:
+	// OFFSET: 0x006FC33F
+	// FUNCTION: fn_19144
 	virtual ~CRandomPred() {}
 	int operator()(int in_Max) const
 	{
@@ -69,7 +72,8 @@ public:
 	}
 };
 
-// 0x6fcd53, name ours: the four characters that go with a picture's packets
+// OFFSET: 0x006FCD53
+// FUNCTION: fn_19159
 std::string MakeKey()
 {
 	std::string key("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
@@ -88,6 +92,8 @@ public:
 	enum { TYPE_ANSWER = 1, TYPE_PREVIEW = 2 };
 	enum { IDENTITY = 0x81, PIECE_SIZE = 1024 };
 
+	// OFFSET: 0x006FC255
+	// FUNCTION: fn_19142
 	CTask_Send_MACRO_DETECTOR_CAPTCHA(const CCaptcha& in_Captcha, const std::string in_Key, const char in_Type)
 		: ActorScheduler::CTask(IDENTITY, timeGetTime()), m_Sent(0), m_Key(in_Key), m_Type(in_Type)
 	{
@@ -103,10 +109,14 @@ private:
 	const char m_Type;  // +0x38
 };
 
+// OFFSET: 0x006FC346
+// FUNCTION: fn_19145
 CTask_Send_MACRO_DETECTOR_CAPTCHA::~CTask_Send_MACRO_DETECTOR_CAPTCHA()
 {
 }
 
+// OFFSET: 0x006FC3FC
+// FUNCTION: fn_19148
 bool CTask_Send_MACRO_DETECTOR_CAPTCHA::operator()(CActor* in_cpActor)
 {
 	CPC* const pc = (CPC*)in_cpActor;
@@ -120,8 +130,7 @@ bool CTask_Send_MACRO_DETECTOR_CAPTCHA::operator()(CActor* in_cpActor)
 		CVarLenPacketPtr<PACKET_ZC_CAPTCHA_DATA, sizeof(PACKET_ZC_CAPTCHA_DATA)> packet;
 		packet->PacketType = 0xa59;
 		memcpy_s(packet->key, sizeof(packet->key), m_Key.c_str(), sizeof(packet->key));
-		const char* const data = m_Captcha.GetData(m_Sent);
-		packet.GetVector().insert(packet.GetVector().end(), data, data + size);
+		packet.add((unsigned char*)m_Captcha.GetData(m_Sent), size);
 		packet->PacketLength = packet.size();
 		pc->ForceSend(packet->PacketLength, packet);
 	}
@@ -130,8 +139,7 @@ bool CTask_Send_MACRO_DETECTOR_CAPTCHA::operator()(CActor* in_cpActor)
 		CVarLenPacketPtr<PACKET_ZC_CAPTCHA_DATA, sizeof(PACKET_ZC_CAPTCHA_DATA)> packet;
 		packet->PacketType = 0xa6b;
 		memcpy_s(packet->key, sizeof(packet->key), m_Key.c_str(), sizeof(packet->key));
-		const char* const data = m_Captcha.GetData(m_Sent);
-		packet.GetVector().insert(packet.GetVector().end(), data, data + size);
+		packet.add((unsigned char*)m_Captcha.GetData(m_Sent), size);
 		packet->PacketLength = packet.size();
 		pc->Send(packet->PacketLength, (const char*)packet);
 	}
@@ -183,6 +191,8 @@ bool CMacroDetectorMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006FCAE0
+// FUNCTION: fn_19155
 void CMacroDetectorMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -413,9 +423,9 @@ void CMacroDetectorMgr::OnTimeout(CPC* in_pPC)
 		in_pPC->m_macroDetector.Init();
 		g_SendStatus(in_pPC, 0);
 		in_pPC->AddErrorCnt(g_File, 0x236, 4, timeGetTime());
-		return;
 	}
-	ShowAnswerWindow(in_pPC);
+	else
+		ShowAnswerWindow(in_pPC);
 }
 
 // OFFSET: 0x006FD376
@@ -501,7 +511,9 @@ void CMacroDetectorMgr::SendPreview(int in_AID, const CCaptcha& in_Captcha)
 	CPC* const pc = (CPC*)InstanceCCharacterMgr()->FindCharacter(in_AID, PC_TYPE);
 	if (pc == NULL)
 		return;
-	PACKET_ZC_CAPTCHA_PREVIEW packet = { 0xa6a, 0, (short)in_Captcha.GetSize() };
+	PACKET_ZC_CAPTCHA_PREVIEW packet = { 0 };
+	packet.PacketType = 0xa6a;
+	packet.imageSize = (short)in_Captcha.GetSize();
 	packet.result = 0;
 	const std::string key = MakeKey();
 	memcpy_s(packet.key, sizeof(packet.key), key.c_str(), sizeof(packet.key));
