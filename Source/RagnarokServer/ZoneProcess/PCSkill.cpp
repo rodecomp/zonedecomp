@@ -1862,6 +1862,35 @@ void CPCSkill::UpgradSkill3rdLevelAfter(int in_SKID)
 
 	switch (in_SKID)
 	{
+	case SKID_RA_RESEARCHTRAP:
+		for (std::map<unsigned short, PC_SKILL_INFO>::iterator it = m_skill.begin(); it != m_skill.end(); ++it)
+		{
+			const unsigned short SKID = it->first;
+			CSkillTypeInfo* typeInfo = g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID);
+			if (typeInfo != NULL && (typeInfo->GetFlag() & 0x80))
+				NotifySkillInfo(SKID, false, 1);
+		}
+		break;
+	case SKID_WL_RADIUS:
+		for (std::map<unsigned short, PC_SKILL_INFO>::iterator it = m_skill.begin(); it != m_skill.end(); ++it)
+		{
+			const unsigned short SKID = it->first;
+			CSkillTypeInfo* typeInfo = g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID);
+			if (typeInfo != NULL && (typeInfo->GetFlag() & 0x20))
+				NotifySkillInfo(SKID, false, 1);
+		}
+		break;
+	case SKID_NJ_SHADOWJUMP:
+		NotifySkillInfo(0x212, false, 1);
+		break;
+	case SKID_GS_SNAKEEYE:
+		NotifySkillInfo(0x203, false, 1);
+		NotifySkillInfo(0x200, false, 1);
+		NotifySkillInfo(0x202, false, 1);
+		NotifySkillInfo(0x207, false, 1);
+		NotifySkillInfo(0x208, false, 1);
+		NotifySkillInfo(0x209, false, 1);
+		break;
 	case SKID_AC_VULTURE:
 		NotifySkillInfo(0x2f, false, 1);
 		NotifySkillInfo(0x2e, false, 1);
@@ -1874,33 +1903,6 @@ void CPCSkill::UpgradSkill3rdLevelAfter(int in_SKID)
 		NotifySkillInfo(0x144, false, 1);
 		NotifySkillInfo(0x13c, false, 1);
 		NotifySkillInfo(0x18a, false, 1);
-		break;
-	case SKID_GS_SNAKEEYE:
-		NotifySkillInfo(0x203, false, 1);
-		NotifySkillInfo(0x200, false, 1);
-		NotifySkillInfo(0x202, false, 1);
-		NotifySkillInfo(0x207, false, 1);
-		NotifySkillInfo(0x208, false, 1);
-		NotifySkillInfo(0x209, false, 1);
-		break;
-	case SKID_NJ_SHADOWJUMP:
-		NotifySkillInfo(0x212, false, 1);
-		break;
-	case SKID_WL_RADIUS:
-		for (std::map<unsigned short, PC_SKILL_INFO>::iterator it = m_skill.begin(); it != m_skill.end(); ++it)
-		{
-			CSkillTypeInfo* typeInfo = g_skillTypeInfoMgr.SearchSkillTypeInfo(it->first);
-			if (typeInfo != NULL && (typeInfo->GetFlag() & 0x20))
-				NotifySkillInfo(it->first, false, 1);
-		}
-		break;
-	case SKID_RA_RESEARCHTRAP:
-		for (std::map<unsigned short, PC_SKILL_INFO>::iterator it = m_skill.begin(); it != m_skill.end(); ++it)
-		{
-			CSkillTypeInfo* typeInfo = g_skillTypeInfoMgr.SearchSkillTypeInfo(it->first);
-			if (typeInfo != NULL && (typeInfo->GetFlag() & 0x80))
-				NotifySkillInfo(it->first, false, 1);
-		}
 		break;
 	}
 
