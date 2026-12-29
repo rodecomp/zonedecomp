@@ -43,9 +43,7 @@ namespace FactorVAR
 	int INDvar::operator()(const int in_Ind) const
 	{
 		std::map<int, int>::const_iterator iter = m_Tbl.find(in_Ind);
-		if (iter == m_Tbl.end())
-			return 0;
-		return iter->second;
+		return (iter == m_Tbl.end()) ? 0 : iter->second;
 	}
 
 	// OFFSET: 0x0047A097
@@ -55,7 +53,8 @@ namespace FactorVAR
 		m_Tbl[in_Ind] += in_Value;
 	}
 
-	static inline int Restrict(const int in_Limit, const int in_Value)
+	// INLINED
+	static inline int Restrict(const int in_Limit, const int& in_Value)
 	{
 		if (in_Limit < 0)
 			return in_Limit > in_Value ? in_Limit : in_Value;
@@ -69,9 +68,7 @@ namespace FactorVAR
 	int INDvar_Restrict::operator()(const int in_Ind) const
 	{
 		std::map<int, int>::const_iterator iter = m_Tbl.find(in_Ind);
-		if (iter == m_Tbl.end())
-			return 0;
-		return Restrict(m_Limit, iter->second);
+		return (iter != m_Tbl.end()) ? Restrict(m_Limit, iter->second) : 0;
 	}
 
 	// OFFSET: 0x0047A0B9
@@ -104,10 +101,7 @@ namespace FactorVAR
 	// FUNCTION: fn_07552
 	int NonKeySUMvarArray::operator()(const int in_Ind) const
 	{
-		std::map<int, int>::const_iterator iter = m_Tbl.find(in_Ind);
-		if (iter == m_Tbl.end())
-			return 0;
-		return iter->second;
+		return m_Tbl[in_Ind];
 	}
 
 	// FOLDED: fn_03550
@@ -116,9 +110,12 @@ namespace FactorVAR
 		m_Tbl[in_Ind] += in_Value;
 	}
 
+	// OFFSET: 0x0047985E
+	// FUNCTION: fn_03520
 	int NonKeySUMvarArray_Restrict::operator()(const int in_Ind)
 	{
-		return Restrict(m_Limit, m_Tbl[in_Ind]);
+		const int value = m_Tbl[in_Ind];
+		return Restrict(m_Limit, value);
 	}
 
 	void NonKeySUMvarArray_Restrict::Set(const int in_Ind, const int in_Value)
@@ -280,9 +277,7 @@ namespace FactorVAR
 	int INDMAXHISTORYvar::operator()(const int in_Ind) const
 	{
 		std::map<int, tagData>::const_iterator iter = m_Tbl.find(in_Ind);
-		if (iter == m_Tbl.end())
-			return 0;
-		return iter->second.Max;
+		return (iter == m_Tbl.end()) ? 0 : iter->second.Max;
 	}
 
 	// OFFSET: 0x00479A22
@@ -359,17 +354,11 @@ namespace FactorVAR
 		m_Value = m_History.empty() ? 0 : m_History.back().Value;
 	}
 
-	namespace
+	// INLINED
+	static inline SUMHISTORYvar::tagHistory operator+(const SUMHISTORYvar::tagHistory& in_lhs,
+		const SUMHISTORYvar::tagHistory& in_rhs)
 	{
-		// the histories' sum: a history holding the sum of the values
-		struct SUMHISTORYvarAdd
-		{
-			SUMHISTORYvar::tagHistory operator()(const SUMHISTORYvar::tagHistory& in_lhs,
-				const SUMHISTORYvar::tagHistory& in_rhs) const
-			{
-				return SUMHISTORYvar::tagHistory(0, in_lhs.Value + in_rhs.Value);
-			}
-		};
+		return SUMHISTORYvar::tagHistory(0, in_lhs.Value + in_rhs.Value);
 	}
 
 	// OFFSET: 0x00479A36
@@ -385,7 +374,7 @@ namespace FactorVAR
 	void SUMHISTORYvar::Set(const int in_HistoryFactor, const int in_Value)
 	{
 		m_History.push_back(tagHistory(in_HistoryFactor, in_Value));
-		m_Value = std::accumulate(m_History.begin(), m_History.end(), tagHistory(0, 0), SUMHISTORYvarAdd()).Value;
+		m_Value = std::accumulate(m_History.begin(), m_History.end(), tagHistory(0, 0)).Value;
 	}
 
 	// OFFSET: 0x00479E3C
@@ -397,7 +386,7 @@ namespace FactorVAR
 		if (iter == m_History.end())
 			return;
 		m_History.erase(iter);
-		m_Value = std::accumulate(m_History.begin(), m_History.end(), tagHistory(0, 0), SUMHISTORYvarAdd()).Value;
+		m_Value = std::accumulate(m_History.begin(), m_History.end(), tagHistory(0, 0)).Value;
 	}
 
 	struct MAXHISTORYvarLess

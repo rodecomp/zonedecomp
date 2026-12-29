@@ -105,7 +105,7 @@ private:
 		void Set(const int in_Ind, const int in_Value);
 
 	private:
-		std::map<int, int> m_Tbl;
+		mutable std::map<int, int> m_Tbl;
 	};
 
 	class NonKeySUMvarArray_Restrict : public Fvar
