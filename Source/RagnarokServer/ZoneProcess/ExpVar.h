@@ -25,7 +25,7 @@ class CJobExpVar
 	PARAMVALUE m_value;
 
 public:
-	CJobExpVar() : m_value(0) {}
+	CJobExpVar();
 	void Init();  // 0x42dc64
 	virtual ~CJobExpVar();
 	operator PARAMVALUE() const { return m_value; }

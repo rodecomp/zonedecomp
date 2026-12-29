@@ -3,6 +3,12 @@
 #include "PC.h"  // first: winsock2.h before windows.h
 #include "ExpVar.h"
 
+// OFFSET: 0x0042F78F
+// FUNCTION: fn_01513
+CJobExpVar::CJobExpVar() : m_value(0)
+{
+}
+
 // OFFSET: 0x0042DC64
 // FUNCTION: fn_01461
 void CExpVar::Init()
