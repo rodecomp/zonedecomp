@@ -28,6 +28,8 @@ void OutputEnumFormat(FILE* fp, const char* format, ...)
 	fprintf_s(fp, "%s\n", buf);
 }
 
+// OFFSET: 0x006B2D3F
+// FUNCTION: fn_17237
 std::pair<bool, std::string> OutputEnum_Event(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -57,6 +59,8 @@ std::pair<bool, std::string> OutputEnum_Event(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B318E
+// FUNCTION: fn_17239
 std::pair<bool, std::string> OutputEnum_HadicapState(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -118,6 +122,8 @@ std::pair<bool, std::string> OutputEnum_HadicapState(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B388D
+// FUNCTION: fn_17245
 std::pair<bool, std::string> OutputEnum_Property(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -137,6 +143,8 @@ std::pair<bool, std::string> OutputEnum_Property(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B3A6C
+// FUNCTION: fn_17247
 std::pair<bool, std::string> OutputEnum_Scale(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -148,6 +156,8 @@ std::pair<bool, std::string> OutputEnum_Scale(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B396B
+// FUNCTION: fn_17246
 std::pair<bool, std::string> OutputEnum_Race(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -170,6 +180,8 @@ std::pair<bool, std::string> OutputEnum_Race(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B380A
+// FUNCTION: fn_17244
 std::pair<bool, std::string> OutputEnum_Object(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -194,6 +206,8 @@ std::pair<bool, std::string> OutputEnum_Class(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B35DA
+// FUNCTION: fn_17242
 std::pair<bool, std::string> OutputEnum_Location(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -436,6 +450,8 @@ std::pair<bool, std::string> OutputEnum_Effect(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B343F
+// FUNCTION: fn_17240
 std::pair<bool, std::string> OutputEnum_ItemGroup(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -448,6 +464,8 @@ std::pair<bool, std::string> OutputEnum_ItemGroup(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B34CD
+// FUNCTION: fn_17241
 std::pair<bool, std::string> OutputEnum_Job(FILE* fp)
 {
 	OutputEnum(fp, ";");
@@ -471,6 +489,8 @@ std::pair<bool, std::string> OutputEnum_Job(FILE* fp)
 	return std::make_pair(true, "good");
 }
 
+// OFFSET: 0x006B3BA1
+// FUNCTION: fn_17249
 std::pair<bool, std::string> OutputEnum_VAR(FILE* fp)
 {
 	OutputEnum(fp, ";");
