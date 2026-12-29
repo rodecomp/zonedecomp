@@ -13374,17 +13374,20 @@ private:
 	bool m_isNearGuardian;  // +0x18, name ours
 };
 
+// OFFSET: 0x0047D35A
+// FUNCTION: fn_03705
 GD_EMERGENCYCALLPos::GD_EMERGENCYCALLPos(CMapRes* in_cpMapRes, int in_xPos, int in_yPos)
 	: m_xPos(in_xPos), m_yPos(in_yPos), m_Idx(0) , m_isNearGuardian(false)
 {
 	// 0x47d3ac: a monster of class 4 (the emperium, a guardian) within one cell: no call at all
-	NEIGHBORHOOD_SECTION sections = {};
+	NEIGHBORHOOD_SECTION sections = { NULL, NULL, NULL, NULL };
 	in_cpMapRes->m_sectionMgr.GetNeighborhoodSections(in_xPos, in_yPos, 1, &sections);
-	for (int i = 0; i < 4; ++i)
+	for (unsigned int i = 0; i < 4; ++i)
 	{
-		if (sections.section[i] == NULL)
+		std::vector<CCharacter*>* const section = sections.section[i];
+		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 		{
 			CCharacter* ch = *it;
 			if (ch == NULL || ch->GetType() != NPC_MOB_TYPE)
@@ -13406,8 +13409,7 @@ GD_EMERGENCYCALLPos::GD_EMERGENCYCALLPos(CMapRes* in_cpMapRes, int in_xPos, int 
 				m_List.push_back(std::pair<int, int>(in_xPos + dx, in_yPos + dy));
 		}
 	}
-	if (!m_List.empty())
-		std::random_shuffle(m_List.begin(), m_List.end());
+	std::random_shuffle(m_List.begin(), m_List.end());
 }
 }
 
