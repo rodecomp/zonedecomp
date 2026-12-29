@@ -15,6 +15,8 @@ CHuntInfo::CHuntInfo()
 	m_mobGID = 0;
 }
 
+// OFFSET: 0x006BE8F4
+// FUNCTION: fn_17535
 CHuntInfo::~CHuntInfo()
 {
 	m_questID = 0;
@@ -122,7 +124,7 @@ CHuntInfo* CPCHuntMissionMgr::Get(QUEST_HUNT_IDENT_U in_questID)
 	else
 	{
 		info = CRecycleQuestEventObjectMgr::GetObj()->AllocHuntInfo();
-		m_map.insert(std::map<QUEST_HUNT_IDENT_U, CHuntInfo*>::value_type(in_questID, info));
+		m_map.insert(std::make_pair(in_questID, info));
 	}
 	return info;
 }
