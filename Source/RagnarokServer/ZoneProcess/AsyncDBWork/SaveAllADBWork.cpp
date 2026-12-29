@@ -10,6 +10,25 @@
 #define SAVEALL_FILE "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\savealladbwork.cpp"
 #define SAVEALL_LOG NCriticalErrorLog::GetObj()->WriteFmt
 
+namespace std {
+// OFFSET: 0x006DDA6B
+// FUNCTION: fn_18456
+template<>
+vector<NAsyncDBWork::tagSwapEquipItem>::vector(const vector& _Right)
+	: _Mybase(_Alty_traits::select_on_container_copy_construction(_Right._Getal()))
+{
+	if (_Buy(_Right.size()))
+	{
+		_TRY_BEGIN
+		this->_Mylast() = _Ucopy(_Right._Myfirst(), _Right._Mylast(), this->_Myfirst());
+		_CATCH_ALL
+		_Tidy();
+		_RERAISE;
+		_CATCH_END
+	}
+}
+}
+
 namespace Skill3rd
 {
 	int GetAttr(int in_SKID);  // PCSkill.cpp

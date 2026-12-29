@@ -190,7 +190,12 @@ public:  // ours: CPCItemInventoryMgr has it too
 	{
 		__int64 UniqueNumber;
 		int Position;  // +0x8
-
+		tagSwapEquipItem& operator=(const tagSwapEquipItem& in_Other)
+		{
+			UniqueNumber = in_Other.UniqueNumber;
+			Position = in_Other.Position;
+			return *this;
+		}
 	};
 
 protected:
