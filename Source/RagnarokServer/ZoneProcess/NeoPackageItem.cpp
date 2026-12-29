@@ -450,9 +450,10 @@ bool CNeoPackageItem::SaveGift_NumberInfo()
 	for (std::map<int, Package>::const_iterator package = m_PackageList.begin(); package != m_PackageList.end(); ++package)
 	{
 		const int packageID = package->first;
+		const std::map<std::string, Box>& boxList = package->second.BoxList;
 		bool headerWritten = false;
-		for (std::map<std::string, Box>::const_iterator box = package->second.BoxList.begin();
-			box != package->second.BoxList.end(); ++box)
+		for (std::map<std::string, Box>::const_iterator box = boxList.begin();
+			box != boxList.end(); ++box)
 		{
 			const Box& curBox = box->second;
 			if (headerWritten == false && curBox.Gift_Number > 0)
