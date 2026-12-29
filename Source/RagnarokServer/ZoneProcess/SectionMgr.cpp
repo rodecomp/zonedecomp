@@ -67,8 +67,10 @@ void CSectionMgr::FindIf(std::function<bool(CCharacter*)> in_Func)
 int CSectionMgr::GetTotalSectionSize()
 {
 	int total = 0;
-	for (const std::vector<CCharacter*>& section : m_sectionList)
-		total += (int)section.size();
+	std::for_each(m_sectionList.begin(), m_sectionList.end(), [&total](const std::vector<CCharacter*>& in_Section)
+	{
+		total += (int)in_Section.size();
+	});
 	return total;
 }
 
@@ -213,13 +215,14 @@ static std::vector<CMyPoint> GetDirections()
 // FUNCTION: fn_01198
 int CSectionMgr::GetEmptyPosition(unsigned long in_AID, int& x, int& y)
 {
+	// GLOBAL: gl_03468
+	static const std::vector<CMyPoint> directions = GetDirections();
 	if (IsEmptyPos(in_AID, x, y) == 1)
 		return 1;
 
-	std::vector<CMyPoint> directions = GetDirections();
 	for (int range = 1; range <= 10; ++range)
 	{
-		for (std::vector<CMyPoint>::iterator it = directions.begin(); it != directions.end(); ++it)
+		for (std::vector<CMyPoint>::const_iterator it = directions.begin(); it != directions.end(); ++it)
 		{
 			const int xOffset = it->x() * range;
 			const int yOffset = it->y() * range;
