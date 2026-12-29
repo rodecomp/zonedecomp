@@ -321,6 +321,8 @@ namespace
 class SC_BODYPAINToperation : public SkillStuff::Operation_BT
 {
 public:
+	// OFFSET: 0x004BC08D
+	// FUNCTION: fn_04605
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (!in_cpActor->IsTarget(m_cpPC, 0))

@@ -1160,45 +1160,49 @@ CActor::SKILL_RETURN CPC::GN_SLINGITEM(CCharacter* in_cpTarget, const MSG_TYPE_S
 	return SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x004C7834
+// FUNCTION: fn_04770
 CActor::SKILL_RETURN CPC::GN_SLINGITEM_RANGEMELEEATK(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, int in_Percent)
 {
-	const MSGpar::INTS sling = MSGpar::GetInts(in_Percent);  // the damage and the item
+	const MSGpar::INTS sling = MSGpar::GetInts(in_Percent);
 	SKILLATTACK_MSG msg;
 	msg.SKID = SKID_GN_SLINGITEM_RANGEMELEEATK;
 	msg.targetAID = in_cpTarget->GetAccountID();
-	msg.m_HitCount = 1;
+	msg.actionType = ACTION_SKILL;
 	msg.m_SKLevel = in_Msg.skLevel;
 	msg.skLevel = in_Msg.skLevel;
 	msg.m_Cell1 = in_Msg.m_Cell1;
 	msg.m_Cell2 = in_Msg.m_Cell2;
-	msg.actionType = ACTION_SKILL;
+	msg.m_HitCount = 1;
 	if (!static_cast<CActor*>(this)->SkillAttack(&msg, sling.first, 100, true))
 		return SKILL_RETURN_FAIL;
-	// 0x4c78bf: the bombs work on what they hit
-	int level = 0;
-	int jobLevel = 0;
-	GetParameterValue(VAR_CLEVEL, level);
-	GetParameterValue(VAR_JOBLEVEL, jobLevel);
-	switch (sling.second)
-	{
-	case 0x33d0:  // the banana bomb
+	if (sling.second == 0x33d0)
 	{
 		int dex = 0;
+		int level = 0;
+		int jobLevel = 0;
 		int targetLevel = 0;
 		int targetAgi = 0;
 		int targetLuk = 0;
 		GetParameterValue(VAR_DEX, dex);
+		GetParameterValue(VAR_CLEVEL, level);
+		GetParameterValue(VAR_JOBLEVEL, jobLevel);
 		in_cpTarget->GetParameterValue(VAR_CLEVEL, targetLevel);
 		in_cpTarget->GetParameterValue(VAR_AGI, targetAgi);
 		in_cpTarget->GetParameterValue(VAR_LUK, targetLuk);
-		const int chance = __max(7, dex / 6 - targetAgi / 4 - targetLuk / 5 - targetLevel + jobLevel + level);
+		int chance = dex / 6 - targetAgi / 4 - targetLuk / 5 - targetLevel + jobLevel + level;
+		if (chance < 7)
+			chance = 7;
 		if (GetServerRandom(0, 20000) % 100 < chance)
 			in_cpTarget->SetEffective(EFST_BANANA_BOMB_SITDOWN_POSTDELAY, 1000, (jobLevel / 4) * 1000, 0, 0, 0);
 		in_cpTarget->SetEffective(EFST_BANANA_BOMB, 77000, 1, 0, 0, 0);
-		break;
 	}
-	case 0x33cd:  // the yaji bomb : two commands to the target, which ASB6 sends at the throw
+	if (sling.second == 0x33cd)
 	{
+		int level = 0;
+		int jobLevel = 0;
+		GetParameterValue(VAR_CLEVEL, level);
+		GetParameterValue(VAR_JOBLEVEL, jobLevel);
 		CITZMsg first(0, 0);
 		first.m_pad0 = 3;
 		first.m_statusID = jobLevel / 3;
@@ -1211,11 +1215,14 @@ CActor::SKILL_RETURN CPC::GN_SLINGITEM_RANGEMELEEATK(CCharacter* in_cpTarget, co
 		second.m_amount = (jobLevel / 2 + 3) * 10;
 		second.m_command = SF_Condition;
 		CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &second);
-		break;
 	}
-	case 0x33ce:  // the melon bomb: slower by the thrower's job level
+	if (sling.second == 0x33ce)
+	{
+		int level = 0;
+		int jobLevel = 0;
+		GetParameterValue(VAR_CLEVEL, level);
+		GetParameterValue(VAR_JOBLEVEL, jobLevel);
 		in_cpTarget->SetEffective(EFST_MELON_BOMB, (level / 4) * 1000, 1, -20 - jobLevel, -10 - jobLevel / 2, 0);
-		break;
 	}
 	return SKILL_RETURN_SUCCESS;
 }
