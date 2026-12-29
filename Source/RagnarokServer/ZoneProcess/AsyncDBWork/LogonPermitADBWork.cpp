@@ -466,6 +466,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_LowerVer(NODBCCtrl& 
 	return RETURN_SUCCESS;
 }
 
+// OFFSET: 0x006DC7DD
+// FUNCTION: fn_18415
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_WarpInfo(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID, tagWARPPORTALINFO& out_Info)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
@@ -576,6 +578,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Effect3rd_Load(NODBCCtrl& in_ODBCC
 	return RETURN_SUCCESS;
 }
 
+// OFFSET: 0x006D8B7B
+// FUNCTION: fn_18374
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::Effect3rd_Load_LowerVer(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
@@ -671,6 +675,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::InsertStateData(NODBCCtrl& in_ODBC
 	return RETURN_SUCCESS;
 }
 
+// OFFSET: 0x006DAE80
+// FUNCTION: fn_18399
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadHomunData(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
@@ -802,6 +808,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadHomunData_Skill(NODBCCtrl& in_
 	return RETURN_SUCCESS;
 }
 
+// OFFSET: 0x006DB70E
+// FUNCTION: fn_18404
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadMercenaryData_Owner(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
@@ -834,6 +842,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadMercenaryData_Owner(NODBCCtrl&
 	}
 }
 
+// OFFSET: 0x006DB583
+// FUNCTION: fn_18403
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadMercenaryData_Info(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);

@@ -90,6 +90,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_LoadCoolTime(NODBCCtrl& i
 
 // 0x6dbb60. A hunt's target without the byte that says what kind of number it is gets the quest's own number and the
 // hunt's place instead (the byte is the low one of the upper half)
+// OFFSET: 0x006DBB60
+// FUNCTION: fn_18407
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadQuestEventInfoEx(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
@@ -184,6 +186,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::DeleteExpiredRodex(NODBCCtrl& in_O
 }
 
 // 0x6d97b2
+// OFFSET: 0x006D97B2
+// FUNCTION: fn_18388
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadAchievement(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
