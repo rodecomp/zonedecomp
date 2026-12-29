@@ -143,7 +143,7 @@ bool CTask_TestUnpackPackage::operator()(CActor* in_cpActor)
 		}
 		else
 		{
-			CVarLenPacketPtr<PACKET_ZC_UNPACK_TEST, 1000> packet;
+			CVarLenPacketPtr<PACKET_ZC_UNPACK_TEST, 808> packet;
 			packet->PacketType = 0xa31;
 			packet->ITID = m_ITID;
 			for (std::map<int, int>::const_iterator iter = m_Items.begin(); iter != m_Items.end(); ++iter)
@@ -234,7 +234,7 @@ bool CTask_TestUnpackSummonItem::operator()(CActor* in_cpActor)
 		}
 		else
 		{
-			CVarLenPacketPtr<PACKET_ZC_UNPACK_TEST, 1000> packet;
+			CVarLenPacketPtr<PACKET_ZC_UNPACK_TEST, 808> packet;
 			packet->PacketType = 0xa31;
 			packet->ITID = m_ITID;
 			for (std::map<int, int>::const_iterator iter = m_Items.begin(); iter != m_Items.end(); ++iter)
