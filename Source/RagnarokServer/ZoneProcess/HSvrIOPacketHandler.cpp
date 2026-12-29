@@ -162,29 +162,29 @@ int CHSvrIOPacketHandler::DispatchPacket(short in_Header, int in_Length)
 		PACKET_XX_CONNECT packet = { 0 };
 		m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 		this->OnXX_CONNECT();
-		return -1;
+		break;
 	}
 	case HEADER_PING:
 	{
 		char data[6];
 		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_LOGON_EXIST:
 		this->OnLogonPermit(in_Length);
-		return -1;
+		break;
 	case HEADER_HZ_LOGON_NOTEXIST:
 		this->OnLogonRefuse(in_Length);
-		return -1;
+		break;
 	case HEADER_HZ_DISCONNECT:
 		this->OnDisconnect(in_Length, HEADER_HZ_DISCONNECT);
-		return -1;
+		break;
 	case HEADER_HZ_DISCONNECT_RIGHTNOW:
 		this->OnDisconnect(in_Length, HEADER_HZ_DISCONNECT_RIGHTNOW);
-		return -1;
+		break;
 	case HEADER_HZ_ACK_RESTART:
 		this->OnHServerRestart(in_Length);
-		return -1;
+		break;
 	case HEADER_HZ_ACK_MAPMOVE:
 	{
 #pragma pack(push, 1)
@@ -197,135 +197,134 @@ int CHSvrIOPacketHandler::DispatchPacket(short in_Header, int in_Length)
 #pragma pack(pop)
 		m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 		this->OnMapMove(packet.AID, packet.GID);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_RES_REMAINTIME:
 		this->OnResRemainTime(in_Length);
-		return -1;
+		break;
 	case HEADER_HZ_INFO_REMAINTIME:
 		this->OnInfoRemainTime(in_Length);
-		return -1;
+		break;
 	case HEADER_HZ_NOTIFY_PCBANG:
 	{
 		char data[0x36];
 		m_recvQueue->GetData(0x36, data);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_PING:
 	{
 		short data;
 		m_recvQueue->GetData(2, (char*)&data);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_NOTIFY_PCBANG_PLAYING_TIME:
 		this->OnNotifyPCBangPlayingTime(in_Length);
-		return -1;
+		break;
 	case HEADER_XX_DISCONNECT:
 	{
 		PACKET_XX_DISCONNECT packet = { 0 };
 		m_recvQueue->GetData(2, (char*)&packet);
 		this->OnXX_DISCONNECT(packet);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_CHAR_NAME_CHANGED:
 	{
 		PACKET_HZ_CHAR_NAME_CHANGED packet;
 		m_recvQueue->GetData(6, (char*)&packet);
 		this->OnHZ_CHAR_NAME_CHANGED(packet);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_ZSVR_INFO:
 	{
 		PACKET_HZ_ZSVR_INFO packet = { 0 };
 		m_recvQueue->GetData(8, (char*)&packet);
 		this->OnHZ_HZ_ZSVR_INFO(packet);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_USER_COUNT_REQ:
 	{
 		PACKET_HZ_USER_COUNT_REQ packet;
 		m_recvQueue->GetData(2, (char*)&packet);
 		this->OnHZ_USER_COUNT_REQ(packet);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_PERSONAL_INFORMATION:
 	{
 		char data[0x3a];
 		m_recvQueue->GetData(0x3a, data);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_AUTH_ACK:
 	{
 		PACKET_HZ_AUTH_ACK packet = { 0 };
 		m_recvQueue->GetData(2, (char*)&packet);
 		this->OnHZ_AUTH_ACK(packet);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_PERSONAL_INFORMATION_CHN:
 	{
 		std::vector<char> buffer(in_Length, 0);
 		m_recvQueue->GetData(in_Length, &buffer[0]);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_PERSONAL_INFORMATION_BRZ:
 	{
 		std::vector<char> buffer(in_Length, 0);
 		m_recvQueue->GetData(in_Length, &buffer[0]);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_PERSONAL_INFORMATION_2ND:
 	{
 		std::vector<char> buffer(in_Length, 0);
 		m_recvQueue->GetData(in_Length, &buffer[0]);
 		this->OnHZ_PERSONAL_INFORMATION_2ND(reinterpret_cast<const PACKET_HZ_PERSONAL_INFORMATION_2ND*>(&buffer[0]));
-		return -1;
+		break;
 	}
 	case HEADER_HZ_LOGON_TW:
 	{
 		PACKET_HZ_LOGON_TW packet = { 0 };
 		m_recvQueue->GetData(0x2c, (char*)&packet);
 		this->OnHZ_LOGON_TW(packet);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_FATIGUE_INFO_CHN:
 	{
-		char data[0xc];
+		char data[0xc] = { 0 };
 		m_recvQueue->GetData(0xc, data);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_LOGON_CHN:
 	{
 		char data[0x34];
 		m_recvQueue->GetData(0x34, data);
-		return -1;
+		break;
 	}
 	case 0x2aba:  // read and ignored (ASB6 0x5f3ee5)
 	{
-		char data[18];
+		char data[18] = { 0 };
 		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
+		break;
 	}
 	case 0x2f16:  // 0x67d9c1: a character was deleted
 	{
-#pragma pack(push, 1)
-		struct { short PacketType; unsigned long GID; } packet = { 0 };
-#pragma pack(pop)
+		PACKET_HZ_CHAR_DELETED packet = { 0 };
 		m_recvQueue->GetData(sizeof(packet), (char*)&packet);
-		CCharacterNameDictionary::GetObj()->OnDeleted(packet.GID);
-		return -1;
+		this->OnHZ_CHAR_DELETED(packet);
+		break;
 	}
 	case 0x2f21:  // read and ignored
 	{
-		char data[27];
+		char data[27] = { 0 };
 		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
+		break;
 	}
 	default:
 		m_recvQueue->Reset();
-		NCriticalErrorLog::GetObj()->WriteFmt(HSVR_FILE, 643, "Not Header HSvrIO Header:%d, packetSize:%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\hsvriopackethandler.cpp", 643, "Not Header HSvrIO Header:%d, packetSize:%d",
 			in_Header, in_Length);
 		return 0;
 	}
+	return -1;
 }
 
 // OFFSET: 0x0067DF66
