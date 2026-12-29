@@ -36,8 +36,8 @@ void CPCItemInventoryMgr::PurchaseMarketItem(const std::vector<CZ_MARKET_ITEM>& 
 	if (npc == NULL)
 		return;
 	int number = m_owner->GetEffective(EFST_OPEN_NPC_MARKET, 0);
-	std::vector<PACKET_ZC_MARKET_RESULT_ITEM> list;
 	int total = 0;
+	std::vector<PACKET_ZC_MARKET_RESULT_ITEM> list;
 	for (std::vector<CZ_MARKET_ITEM>::const_iterator it = in_items.begin(); it != in_items.end(); ++it)
 	{
 		if (g_itpMgr.GetITP(it->ITID) == NULL)
@@ -54,54 +54,60 @@ void CPCItemInventoryMgr::PurchaseMarketItem(const std::vector<CZ_MARKET_ITEM>& 
 		list.push_back(item);
 	}
 
-	PACKET_ZC_MARKET_RESULT head;
-	head.PacketType = 0x9d7;
-	if (list.empty())
-	{
-		head.PacketLength = sizeof(head);
-		head.result = false;
-		m_owner->Send(sizeof(head), (char*)&head);
-		return;
-	}
-	if (total <= 0 || m_owner->m_characterInfo.money < total)
-	{
-		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x48a5, 4, timeGetTime());
-		return;
-	}
-
-	for (std::vector<PACKET_ZC_MARKET_RESULT_ITEM>::iterator it = list.begin(); it != list.end(); )
-	{
-		if (IsAddableMoreItemToBody(it->ITID, it->count, NULL) != 0)
-		{
-			it = list.erase(it);
-			continue;
-		}
-		CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(it->ITID, it->count);
-		if (item.get() == NULL)
-			continue;  // it tries the same item again, as the original
-		item->m_isIdentified = true;
-		IVItItem* added = Add(item, 0, 0, 1, 0);
-		if (added == NULL)
-		{
-			it = list.erase(it);
-			continue;
-		}
-		npc->TakeMarketStock(it->ITID, it->count, number);
-		m_owner->DeleteMoney(it->count * it->price);
-		RefreshItemWeight();
-		AEGIS_ADDITEMLOG(5, m_owner, npc, added, it->price, it->count, 0, "", 0);
-		++it;
-	}
-
 	if (!list.empty())
-		m_owner->NotifyParameter(VAR_MONEY, 0);
-	std::vector<char> packet(sizeof(head));
-	for (size_t i = 0; i < list.size(); ++i)
-		packet.insert(packet.end(), (char*)&list[i], (char*)&list[i] + sizeof(list[i]));
-	head.result = list.size() == in_items.size();
-	head.PacketLength = (short)packet.size();
-	memcpy(&packet[0], &head, sizeof(head));
-	m_owner->Send(head.PacketLength, &packet[0]);
+	{
+		if (total > 0 && total <= INT_MAX && m_owner->m_characterInfo.money >= total)
+		{
+			for (std::vector<PACKET_ZC_MARKET_RESULT_ITEM>::iterator it = list.begin(); it != list.end(); )
+			{
+				if (IsAddableMoreItemToBody(it->ITID, it->count, NULL) != 0)
+				{
+					it = list.erase(it);
+					continue;
+				}
+				CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(it->ITID, it->count);
+				if (item.get() == NULL)
+					continue;
+				item->m_isIdentified = true;
+				IVItItem* added = Add(item, 0, 0, 1, 0);
+				if (added != NULL)
+				{
+					npc->TakeMarketStock(it->ITID, it->count, number);
+					m_owner->DeleteMoney(it->count * it->price);
+					RefreshItemWeight();
+					AEGIS_ADDITEMLOG(5, m_owner, npc, added, it->price, it->count, 0, "", 0);
+					++it;
+					continue;
+				}
+				it = list.erase(it);
+			}
+
+			CVarLenPacketPtr<PACKET_ZC_MARKET_RESULT, sizeof(PACKET_ZC_MARKET_RESULT)> packet;
+			packet->PacketType = 0x9d7;
+			const int count = (int)list.size();
+			if (count != 0)
+			{
+				for (std::vector<PACKET_ZC_MARKET_RESULT_ITEM>::iterator it = list.begin(); it != list.end(); ++it)
+					packet.add((unsigned char*)&*it, sizeof(PACKET_ZC_MARKET_RESULT_ITEM));
+				m_owner->NotifyParameter(VAR_MONEY, 0);
+			}
+			packet->result = in_items.size() == count;
+			packet->PacketLength = (short)packet.size();
+			m_owner->Send(packet->PacketLength, packet);
+		}
+		else
+		{
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x48a5, 4, timeGetTime());
+		}
+	}
+	else
+	{
+		PACKET_ZC_MARKET_RESULT packet;
+		packet.PacketType = 0x9d7;
+		packet.PacketLength = sizeof(packet);
+		packet.result = false;
+		m_owner->Send(sizeof(packet), (char*)&packet);
+	}
 }
 
 // ASB7 0x4fc153: the equipment item is taken off, and the card goes into the inventory
