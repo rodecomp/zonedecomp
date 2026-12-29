@@ -11,8 +11,6 @@
 #include <utility>
 #include <vector>
 
-extern const char g_infFile[];
-
 CReassemblyPacketMgr* CReassemblyPacketMgr::m_cpSelf = NULL;
 
 namespace
@@ -193,7 +191,7 @@ CReassemblyPacketMgr::CReassemblyPacketMgr()
 // FUNCTION: fn_19680
 bool CReassemblyPacketMgr::LoadConfig()
 {
-	const int period = max(600, GetPrivateProfileIntA("ReassemblyPacket", "Auth Period Second", 600, g_infFile));
+	const int period = max(600, GetPrivateProfileIntA("ReassemblyPacket", "Auth Period Second", 600, ".\\RO.inf"));
 	const int resendTime = min(30, period / 10);
 	m_Period = period * 1000;
 	m_ResendTime = resendTime * 1000;
