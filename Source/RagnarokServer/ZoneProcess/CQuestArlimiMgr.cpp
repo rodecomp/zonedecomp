@@ -126,6 +126,8 @@ void CQuestArlimiMgr::Process(CPC* const in_cpPlayer, unsigned long in_Index)
 // ASB7 0x738828, name ours: whether the player meets one condition. in_state is IsBeginQuest's (0 not taken, 1 taken);
 // a quest already taken shows only through a condition on finished or running quests. The item list of SetQuestItem
 // (t_itemList) is no longer looked at.
+// OFFSET: 0x00738828
+// FUNCTION: fn_20775
 bool CQuestArlimiMgr::IsMeetProviso(CPC* in_cpPlayer, int in_state, CQuestProviso2::TPROVISO* proviso)
 {
 	unsigned long level;
