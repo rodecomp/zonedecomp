@@ -193,11 +193,17 @@ int C2CharacterServerClientPacketHandler::DispatchPacket(short in_Header, int in
 		}
 		return -1;
 	}
-	// ASB6 reads these and does nothing with them
 	case 0x2ac3:
 	case 0x2ad7:
 	case 0x2ad8:
+	case 0x2adb:
+	case 0x2ae1:
+	case 0x2ae9:
+	case 0x2aea:
+	case 0x2aed:
+	case 0x2aee:
 	case 0x2ee9:
+	case 0x2f36:
 	{
 		char* buffer = (char*)_malloca(in_Length);
 		if (buffer != NULL)
@@ -205,24 +211,6 @@ int C2CharacterServerClientPacketHandler::DispatchPacket(short in_Header, int in
 			m_recvQueue->GetData(in_Length, buffer);
 			_freea(buffer);
 		}
-		return -1;
-	}
-	case 0x2adb:
-	case 0x2adf:
-	case 0x2ae1:
-	case 0x2ae3:
-	case 0x2ae5:
-	case 0x2ae8:
-	case 0x2ae9:
-	case 0x2aea:
-	case 0x2aeb:
-	case 0x2aed:
-	case 0x2aee:
-	case 0x2f20:
-	case 0x2f36:
-	{
-		std::vector<char> data(in_Length, 0);
-		m_recvQueue->GetData(in_Length, &data[0]);
 		return -1;
 	}
 	case 0x2ac4:
@@ -235,6 +223,42 @@ int C2CharacterServerClientPacketHandler::DispatchPacket(short in_Header, int in
 	{
 		struct { short PacketType; char data[41]; } packet = { 0 };
 		m_recvQueue->GetData(in_Length, (char*)&packet);
+		return -1;
+	}
+	case 0x2adf:
+	{
+		char data[82];
+		m_recvQueue->GetData(sizeof(data), data);
+		return -1;
+	}
+	case 0x2ae3:
+	{
+		char data[74] = { 0 };
+		m_recvQueue->GetData(sizeof(data), data);
+		return -1;
+	}
+	case 0x2ae5:
+	{
+		char data[18] = { 0 };
+		m_recvQueue->GetData(sizeof(data), data);
+		return -1;
+	}
+	case 0x2ae8:
+	{
+		std::vector<char> data(in_Length, 0);
+		m_recvQueue->GetData(in_Length, &data[0]);
+		return -1;
+	}
+	case 0x2aeb:
+	{
+		char data[42];
+		m_recvQueue->GetData(sizeof(data), data);
+		return -1;
+	}
+	case 0x2f20:
+	{
+		char data[134] = { 0 };
+		m_recvQueue->GetData(sizeof(data), data);
 		return -1;
 	}
 	default:
