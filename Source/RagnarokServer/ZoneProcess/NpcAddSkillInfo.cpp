@@ -313,9 +313,10 @@ void CNPCAddSkillInfo::InitKeyword()
 // FUNCTION: fn_02556
 unsigned long CNPCAddSkillInfo::GetKeyWord(const char* word) const
 {
-	unsigned long result = -1;
 	std::map<std::string, unsigned long>::const_iterator iter;
-	if ((iter = m_mapKeyword.find(word)) != m_mapKeyword.end())
+	iter = m_mapKeyword.find(word);
+	unsigned long result = -1;
+	if (iter != m_mapKeyword.end())
 		result = iter->second;
 	return result;
 }
