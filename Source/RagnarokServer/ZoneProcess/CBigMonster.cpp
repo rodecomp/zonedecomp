@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <string>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CBigMonster* CBigMonster::m_cpSelf = NULL;
 
@@ -106,6 +106,8 @@ bool CBigMonster::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00594BFE
+// FUNCTION: fn_08604
 void CBigMonster::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -123,33 +125,32 @@ bool CBigMonster::LoadLuaFile()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "InsertTable", ::LuaGlueFunc_LoadBigMonster);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "InsertTable", ::LuaGlueFunc_LoadBigMonster);
 
-	if (luaL_loadfile(L, "BigMonster.lua") != 0)
+	if (luaL_loadfile(luaState, "BigMonster.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "Failed LoadLuaFile -> luaL_loadfile(LuaState, Collection.lua", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "Failed LoadLuaFile -> luaL_loadfile(LuaState, Collection.lua", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "failed lua_pcall(LuaState, 0, 0, 0)", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "failed lua_pcall(LuaState, 0, 0, 0)", MB_OK);
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> lua_pcall(LuaState,0,1,0)", NULL, MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> second return value is not string...", "luaL_loadfile()", MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> lua_toboolean(LuaState, -1)", NULL, MB_OK);
 		return false;

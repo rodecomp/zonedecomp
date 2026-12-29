@@ -1,7 +1,7 @@
 // CCollection (CCollection.h) and the player's side of it; ASB6 only. Included at the end of CBigMonster.cpp, whose
 // MakeFormatString it uses. The messages are Gravity's.
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
+#include "AegisChanges.h"
+#include "ExpParameter.h"
 #include "CCollection.h"
 #include "ITPMgr.h"
 #include "NPC.h"
@@ -28,7 +28,6 @@ CCollection::~CCollection()
 
 namespace
 {
-// 0x53e8d8 (name ours)
 bool GetCollectionITID(lua_State* L, std::string in_Name, ITEMID& out_ITID)
 {
 	const ITEMID ITID = g_itpMgr.GetITID(in_Name.c_str());
@@ -157,7 +156,8 @@ bool CCollection::CreateInstance()
 	return true;
 }
 
-// 0x53efd1
+// OFFSET: 0x0059366E
+// FUNCTION: fn_08564
 void CCollection::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -176,35 +176,34 @@ bool CCollection::LoadLuaFile()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "InsertTBL", ::LuaGlueFunc_LoadCollection);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "InsertTBL", ::LuaGlueFunc_LoadCollection);
 
-	if (luaL_loadfile(L, "Collection.lua") != 0)
+	if (luaL_loadfile(luaState, "Collection.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "Failed LoadLuaFile -> luaL_loadfile(LuaState, Collection.lua", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "Failed LoadLuaFile -> luaL_loadfile(LuaState, Collection.lua", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "failed lua_pcall(LuaState, 0, 0, 0)", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "failed lua_pcall(LuaState, 0, 0, 0)", MB_OK);
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> lua_pcall(LuaState,0,1,0)", "Collection.lua", MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> second return value is not string...", "Collection.lua", MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
-		std::string msg = lua_tostring(L, -1);
+		std::string msg = lua_tostring(luaState, -1);
 		MessageBoxA(NULL, msg.c_str(), "Collection.lua", MB_OK);
 		return false;
 	}
@@ -218,8 +217,7 @@ bool CCollection::LoadLuaFile()
 bool CCollection::InsertTBL(ITEMID in_BoxITID, int in_Job, ITEMID in_ITID1, int in_Rate1, ITEMID in_ITID2,
 	int in_Rate2, ITEMID in_ITID3, int in_Rate3)
 {
-	Box box(in_Job, in_ITID1, in_Rate1, in_ITID2, in_Rate2, in_ITID3, in_Rate3);
-	return m_boxes.insert(std::pair<int, Box>(in_BoxITID, box)).second;
+	return m_boxes.insert(std::map<int, Box>::value_type(in_BoxITID, Box(in_Job, in_ITID1, in_Rate1, in_ITID2, in_Rate2, in_ITID3, in_Rate3))).second;
 }
 
 // 0x53f2b9
