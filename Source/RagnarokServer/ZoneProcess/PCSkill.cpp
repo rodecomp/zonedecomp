@@ -1207,8 +1207,8 @@ void CPCSkill::ApplyPassiveSkill(unsigned short in_SKID, unsigned short in_Level
 				break;
 			DeleteSkill(static_cast<unsigned short>(data.value), 0);
 			NotifySkillInfoDelete(data.SKID);
-			SKILLDATA empty = { 0 };
-			plagiarism->Data = empty.value;
+			const SKILLDATA_RESET reset = { 0, 0 };
+			plagiarism->Data = reset.value;
 			plagiarism->bDBupdateWhenLogout = true;
 		}
 		break;
