@@ -12,6 +12,8 @@ CUpdateQuestDBWork::CUpdateQuestDBWork()
 {
 }
 
+// OFFSET: 0x006E0AFD
+// FUNCTION: fn_18553
 CUpdateQuestDBWork::~CUpdateQuestDBWork()
 {
 }
@@ -102,6 +104,8 @@ CUpdateQuestDBWorkEX::CUpdateQuestDBWorkEX()
 {
 }
 
+// OFFSET: 0x006E0B3F
+// FUNCTION: fn_18554
 CUpdateQuestDBWorkEX::~CUpdateQuestDBWorkEX()
 {
 }
