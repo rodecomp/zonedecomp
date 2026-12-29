@@ -328,7 +328,7 @@ IVItNormalArrowItem::IVItNormalArrowItem()
 // FUNCTION: fn_20251
 void IVItNormalArrowItem::InitReal()  // 0x723e9f
 {
-	IVItItem::InitReal();
+	IVItNormalItem::InitReal();
 	m_effectMask = 0;
 	m_wearState = 0;
 	m_isIdentified = true;
@@ -796,11 +796,13 @@ void IVItEquipItem::IBData_Get(CItemDBFmtBuffer& out_Buffer, const bool in_bType
 	IBData_Save_Type(out_Buffer, in_bType);
 	IVItEquipItemDataV2 data;
 	data.ITID = static_cast<unsigned short>(m_ID);
-	data.Flag = IVItItemFlag();
-	data.Flag.exist_random_option = HasRandomOption();
 	data.Flag.IsIdentified = m_isIdentified;
 	data.Flag.IsBind = m_isBind;
 	data.Flag.IsFavorite = m_isFavorite;
+	data.Flag.exist_random_option = HasRandomOption();
+	data.Flag.unused = 0;
+	data.Flag.exist_unique_identity_number = 0;
+	data.Flag.exist_hire_expire_date = 0;
 	if (0 != m_unique_identity_number)
 		data.Flag.exist_unique_identity_number = 1;
 	if (0 != m_hire_expire_date)
