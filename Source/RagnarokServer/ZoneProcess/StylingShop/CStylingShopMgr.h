@@ -65,8 +65,6 @@ private:
 	bool Init();  // 0x72129f
 	bool LoadLuaFile();  // 0x721397
 	const lcStylingInfo* GetInfo(int in_StyleType, int in_ShopID) const;  // 0x7211db
-	static int GetVarID(int in_StyleType);  // 0x721243
-	static int GetCostumeLocation(int in_StyleType);  // 0x721216
 
 private:
 	static CStylingShopMgr* m_cpSelf;  // 0x97f988

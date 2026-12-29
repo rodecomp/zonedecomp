@@ -218,32 +218,32 @@ const CStylingShopMgr::lcStylingInfo* CStylingShopMgr::GetInfo(int in_StyleType,
 
 // OFFSET: 0x00721243
 // FUNCTION: fn_20101
-int CStylingShopMgr::GetVarID(int in_StyleType)
+static int GetVarID(int in_StyleType)
 {
 	switch (in_StyleType)
 	{
-	case STYLE_HEADPALETTE: return STYLEVAR_HEADPALETTE;
-	case STYLE_COSTUME_TOP: return STYLEVAR_ACCESSORY2;
-	case STYLE_COSTUME_MID: return STYLEVAR_ACCESSORY3;
-	case STYLE_COSTUME_BOTTOM: return STYLEVAR_ACCESSORY;
-	case STYLE_HEAD:
-	case STYLE_HEAD_DORAM: return STYLEVAR_HEAD;
-	case STYLE_BODY: return STYLEVAR_BODY;
-	case STYLE_BODYPALETTE:
-	case STYLE_BODYPALETTE_DORAM: return STYLEVAR_BODYPALETTE;
+	case CStylingShopMgr::STYLE_HEADPALETTE: return STYLEVAR_HEADPALETTE;
+	case CStylingShopMgr::STYLE_COSTUME_TOP: return STYLEVAR_ACCESSORY2;
+	case CStylingShopMgr::STYLE_COSTUME_MID: return STYLEVAR_ACCESSORY3;
+	case CStylingShopMgr::STYLE_COSTUME_BOTTOM: return STYLEVAR_ACCESSORY;
+	case CStylingShopMgr::STYLE_HEAD:
+	case CStylingShopMgr::STYLE_HEAD_DORAM: return STYLEVAR_HEAD;
+	case CStylingShopMgr::STYLE_BODY: return STYLEVAR_BODY;
+	case CStylingShopMgr::STYLE_BODYPALETTE:
+	case CStylingShopMgr::STYLE_BODYPALETTE_DORAM: return STYLEVAR_BODYPALETTE;
 	}
 	return -1;
 }
 
 // OFFSET: 0x00721216
 // FUNCTION: fn_20100
-int CStylingShopMgr::GetCostumeLocation(int in_StyleType)
+static int GetCostumeLocation(int in_StyleType)
 {
 	switch (in_StyleType)
 	{
-	case STYLE_COSTUME_TOP: return 0x100;
-	case STYLE_COSTUME_MID: return 0x200;
-	case STYLE_COSTUME_BOTTOM: return 0x1;
+	case CStylingShopMgr::STYLE_COSTUME_TOP: return 0x100;
+	case CStylingShopMgr::STYLE_COSTUME_MID: return 0x200;
+	case CStylingShopMgr::STYLE_COSTUME_BOTTOM: return 0x1;
 	}
 	return -1;
 }
