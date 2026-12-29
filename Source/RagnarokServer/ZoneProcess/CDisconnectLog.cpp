@@ -40,6 +40,8 @@ bool CDisconnectLog::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0068345B
+// FUNCTION: fn_16102
 void CDisconnectLog::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

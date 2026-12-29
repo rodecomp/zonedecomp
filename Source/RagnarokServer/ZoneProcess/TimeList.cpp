@@ -7,10 +7,14 @@
 #include <string.h>
 #include <time.h>
 
+// OFFSET: 0x00683092
+// FUNCTION: fn_16089
 CTimeList::CTimeList()
 {
 }
 
+// OFFSET: 0x006830BD
+// FUNCTION: fn_16090
 CTimeList::~CTimeList()
 {
 }

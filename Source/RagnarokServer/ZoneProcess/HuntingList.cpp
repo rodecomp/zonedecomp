@@ -5,10 +5,14 @@
 #include <stdio.h>
 #include <string.h>
 
+// OFFSET: 0x00682BEE
+// FUNCTION: fn_16073
 CHuntingList::CHuntingList()
 {
 }
 
+// OFFSET: 0x00682C19
+// FUNCTION: fn_16074
 CHuntingList::~CHuntingList()
 {
 }
