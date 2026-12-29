@@ -937,10 +937,6 @@ int GetHandicapStateMathEfst(int in_State)
 int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time, int in_Delay, int in_Val1, int in_Val2,
 	int in_Val3)
 {
-	// 0x56e1a8 is the giver's function and takes any character; ours is the receiver's, and an ice wall can now be one
-	// (CSkill::ProcessCollision). It takes no state.
-	if (!IsActor())
-		return 0;
 	if (in_cpTarget->GetState() == CHARACTER_STATE_DEAD)
 		return 0;
 	if (in_cpTarget->GetEffective(EFST_REFRESH, 0) != 0 || in_cpTarget->GetEffective(EFST_INSPIRATION, 0) != 0)
@@ -1169,7 +1165,7 @@ int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time,
 	{
 		int bodyState = BODYSTATE_NORMAL;
 		in_cpTarget->GetParameterValue(VAR_BODYSTATE, bodyState);
-		if (bodyState == BODYSTATE_IMPRISON)
+		if (bodyState == BODYSTATE_IMPRISON || bodyState == BODYSTATE_BURNNING)
 			return 0;
 		int currentState = 0;
 		in_cpTarget->GetParameterValue(VAR_CURRENTSTATE, currentState);
