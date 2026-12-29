@@ -1008,16 +1008,13 @@ void SK_WM_REVERBERATION::OperationWM_REVERBERATION(CPC* pc, unsigned int skillA
 {
 	static CSkillTypeInfo* cpSK_WM_REVERBERATION = g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WM_REVERBERATION);
 
-	CCharacter* found = CCharacterMgr::GetObj()->FindCharacter(skillAID, 3);
-	if (found == NULL)
+	CSkill* skill = (CSkill*)CCharacterMgr::GetObj()->FindCharacter(skillAID, 3);
+	if (skill == NULL || skill->m_mapRes == NULL)
 		return;
-	CMapRes* mapRes = found->m_mapRes;
-	if (mapRes == NULL)
-		return;
-	CSkill* skill = (CSkill*)found;
 	const int x = skill->GetxPos();
 	const int y = skill->GetyPos();
-	const int level = (static_cast<CSkill*>(skill)->m_level);
+	const int level = skill->m_level;
+	CMapRes* mapRes = skill->m_mapRes;
 
 	std::vector<CCharacter*> targets;
 	NEIGHBORHOOD_SECTION sections;
