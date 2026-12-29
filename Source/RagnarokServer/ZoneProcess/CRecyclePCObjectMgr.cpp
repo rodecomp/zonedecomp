@@ -14,6 +14,8 @@ CRecyclePCObjectMgr::CRecyclePCObjectMgr(const int in_MaxCount) : m_MaxCount(in_
 	m_bOK = true;
 }
 
+// OFFSET: 0x00700AC2
+// FUNCTION: fn_19302
 CRecyclePCObjectMgr::~CRecyclePCObjectMgr()
 {
 	WipeFirst(m_All);
@@ -50,6 +52,8 @@ bool CRecyclePCObjectMgr::CreateInstance(const int in_MaxCount)
 	return true;
 }
 
+// OFFSET: 0x00700C6F
+// FUNCTION: fn_19306
 void CRecyclePCObjectMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
