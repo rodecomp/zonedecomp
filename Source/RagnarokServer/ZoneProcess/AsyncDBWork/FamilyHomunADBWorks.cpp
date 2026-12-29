@@ -1,4 +1,4 @@
-// The homunculus and family works of ASB7 (see the header).
+#define _CRT_MEMCPY_S_INLINE static __forceinline
 #include "PC.h"
 #include "FamilyHomunADBWorks.h"
 
