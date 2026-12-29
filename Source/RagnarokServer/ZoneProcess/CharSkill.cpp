@@ -187,7 +187,6 @@ bool CCharSkill::ParseSkillInfo(CCharacter* in_cpSrc, std::map<unsigned long, ST
 	CSkillTypeInfo* skillInfo = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_pMsg->SKID);
 	for (std::map<unsigned long, STRUCT_SK*>::iterator it = in_info.begin(); it != in_info.end(); ++it)
 	{
-		STRUCT_SK_INTVALUE* const table = (STRUCT_SK_INTVALUE*)it->second;
 		switch (it->first)
 		{
 		case 0x271e:  // a handicap state: table[0] the state, then the rate and the time by level
@@ -209,7 +208,7 @@ bool CCharSkill::ParseSkillInfo(CCharacter* in_cpSrc, std::map<unsigned long, ST
 		{
 			if (in_bCheckTarget && !in_cpTarget->IsTarget(in_cpSrc, 8))
 				break;
-			int distance = (table)->value.GetValue(in_pMsg->skLevel - 1);
+			int distance = ((STRUCT_SK_INTVALUE*)it->second)->value.GetValue(in_pMsg->skLevel - 1);
 			if (distance <= 0)
 				break;
 			PosInfo from;
@@ -234,9 +233,10 @@ bool CCharSkill::ParseSkillInfo(CCharacter* in_cpSrc, std::map<unsigned long, ST
 			in_cpTarget->GetParameterValue(VAR_HEALTHSTATE, bodyState);
 			if (state == 0 && bodyState == BODYSTATE_NORMAL)
 				break;
+			SkillTypeInfo::CIntArray& cures = ((STRUCT_SK_INTVALUE*)it->second)->value;
 			for (int i = 0; i < 10; ++i)
 			{
-				const int cure = (table)->value.GetValue(i);
+				const int cure = cures.GetValue(i);
 				if (cure == 0)
 					break;
 				int cureState = 0;
@@ -270,7 +270,8 @@ bool CCharSkill::ParseSkillInfo(CCharacter* in_cpSrc, std::map<unsigned long, ST
 		{
 			if (in_pMsg->finalDamage == 0)
 				break;
-			int heal = (table)->value.GetValue(in_pMsg->skLevel - 1) * in_pMsg->finalDamage / 100;
+			int percent = ((STRUCT_SK_INTVALUE*)it->second)->value.GetValue(in_pMsg->skLevel - 1);
+			int heal = percent * in_pMsg->finalDamage / 100;
 			in_cpSrc->UpdateParameterValue(VAR_HP, heal);
 			BroadcastSkillEffect(in_cpSrc, SKID_AL_HEAL, in_cpSrc->GetAccountID(), 0, (AEGIS_USESKILL_LEVEL)heal, true);
 			break;
@@ -279,7 +280,7 @@ bool CCharSkill::ParseSkillInfo(CCharacter* in_cpSrc, std::map<unsigned long, ST
 		{
 			if (in_bCheckTarget && !in_cpTarget->IsTarget(in_cpSrc, 8))
 				break;
-			int percent = (table)->value.GetValue(in_pMsg->skLevel - 1);
+			int percent = ((STRUCT_SK_INTVALUE*)it->second)->value.GetValue(in_pMsg->skLevel - 1);
 			int maxSp;
 			in_cpTarget->GetParameterValue(VAR_MAXSP, maxSp);
 			in_cpTarget->UpdateParameterValue(VAR_SP, maxSp * percent / -100);
@@ -1406,15 +1407,16 @@ int CCharSkill::UseSkill_ASC_BREAKER(CCharacter* in_cpSrc, CCharacter* in_cpTarg
 	{
 		CPC* pc = static_cast<CPC*>(in_cpSrc);
 		physical = pc->GetNormalAttackPower(in_cpTarget, 2, 1, SKID_ASC_BREAKER, in_pMsg->skLevel,
-			(short)g_skillTypeInfoMgr.GetProperty(379), true) * percent / 100;
-		magic = pc->GetMagicAttackModifiedPower(in_cpTarget, 100, 100, 379, 0) * percent / 100;
+			g_skillTypeInfoMgr.GetProperty(SKID_ASC_BREAKER), true) * percent / 100;
+		magic = pc->GetMagicAttackModifiedPower(in_cpTarget, 100, 100, SKID_ASC_BREAKER, 0);
 	}
 	else
 	{
 		CNPC* npc = static_cast<CNPC*>(in_cpSrc);
-		physical = npc->GetAttackPoint(in_cpTarget, 379, 0 , true) * percent / 100;
-		magic = npc->GetMagicAttackModifiedPower(in_cpTarget, 100, 100, 379, 0) * percent / 100;
+		physical = npc->GetAttackPoint(in_cpTarget, SKID_ASC_BREAKER, 0, true) * percent / 100;
+		magic = npc->GetMagicAttackModifiedPower(in_cpTarget, 100, 100, SKID_ASC_BREAKER, 0);
 	}
+	magic = magic * percent / 100;
 	CActor* actor = static_cast<CActor*>(in_cpSrc);
 	int def = actor->GetModifiedTargetTotalDEF(in_cpTarget);
 	int mdef = actor->GetModifiedTargetTotalMDEF(in_cpTarget);
@@ -1674,26 +1676,35 @@ int CCharSkill::TouchedSkill_NPC_EARTHQUAKE(CCharacter* in_cpSrc, CCharacter* in
 // FUNCTION: fn_03424
 int CCharSkill::TouchedSkill_NPC_EARTHQUAKE_K(CCharacter* in_cpSrc, CCharacter* in_cpTarget, MSG_TYPE4_FIVEDWORD* in_pData)
 {
-	CSkillTypeInfo2* info = static_cast<CSkillTypeInfo2*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_EARTHQUAKE_K));
+	// GLOBAL: gl_03903
+	static CSkillTypeInfo2* const info = static_cast<CSkillTypeInfo2*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_EARTHQUAKE_K));
 	if (info == NULL)
 		return 10;
-	const int level = in_pData->data2;
-	const int range = info->GetSplashRange(level);
+	const int hitPercent = info->GetHitPercent(in_pData->data2);
+	const int range = info->GetSplashRange(in_pData->data2);
 	const int x = in_pData->data4;
 	const int y = in_pData->data5;
-	CActor* actor = static_cast<CActor*>(in_cpSrc);
+	CActor* const actor = static_cast<CActor*>(in_cpSrc);
 	int count = actor->GetCountInArea(x, y, range, 0, 0, 1);
-	if (count < 1)
-		count = 1;
 	int damage = 0;
-	if (in_cpSrc->GetType() != PC_TYPE)
-		damage = (int)(static_cast<CNPC*>(in_cpSrc)->GetAttackPoint(in_cpTarget, SKID_NPC_EARTHQUAKE_K, 0)
-			* info->GetATKPercent(level) / 100.0 / count);
 	MSG_TYPE2_THREEDWORD msg;
 	msg.data1 = SKID_NPC_EARTHQUAKE_K;
-	msg.data2 = level;
-	msg.data3 = in_cpSrc->GetType() != PC_TYPE ? damage : count;
-	actor->SplashAttack(damage, (short)x, (short)y, 0, range, range, in_cpSrc->GetAccountID(), &msg, info->GetHitPercent(level), 1);
+	msg.data2 = in_pData->data2;
+	if (in_cpSrc->GetType() == PC_TYPE)
+	{
+		if (count < 1)
+			count = 1;
+		msg.data3 = count;
+	}
+	else
+	{
+		damage = static_cast<CNPC*>(in_cpSrc)->GetAttackPoint(in_cpTarget, SKID_NPC_EARTHQUAKE_K, 0) * info->GetATKPercent(in_pData->data2);
+		if (count < 1)
+			count = 1;
+		damage = (int)(damage / 100.0 / count);
+		msg.data3 = damage;
+	}
+	actor->SplashAttack(damage, (short)x, (short)y, 0, range, range, in_cpSrc->GetAccountID(), &msg, hitPercent, 1);
 	return -1;
 }
 
