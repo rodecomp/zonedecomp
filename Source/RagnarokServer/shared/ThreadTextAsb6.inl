@@ -1,10 +1,8 @@
-// ASB6 0x68b889 .. 0x68bab1 (names ours): a text formatted into a buffer that each thread has of its own, 2048 bytes.
-// The buffers are kept by thread ID and never freed; the next call of the same thread overwrites the text.
 #include <map>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "../ZoneProcess/NSyncObject.h"
+#include "N3SyncObject.h"
 #include "ThreadText.h"
 #include "FuncResult.h"
 
@@ -26,25 +24,35 @@ public:
 	char* Get();
 
 public:
-	CThreadText()
-	{
-		::InitializeCriticalSection(&m_CS);
-	}
-	virtual ~CThreadText()
-	{
-		::DeleteCriticalSection(&m_CS);
-	}
+	CThreadText();
+	virtual ~CThreadText();
 };
+}
 
+// OFFSET: 0x0075A00F
+// FUNCTION: fn_22065
+CThreadText::CThreadText()
+{
+	::InitializeCriticalSection(&m_CS);
+}
+
+// OFFSET: 0x0075A13D
+// FUNCTION: fn_22069
+CThreadText::~CThreadText()
+{
+	::DeleteCriticalSection(&m_CS);
+}
+
+// OFFSET: 0x0075A216
+// FUNCTION: fn_22072
 char* CThreadText::Get()
 {
-	NSyncObject sync(m_CS);
-	int threadID = ::GetCurrentThreadId();
+	N3SyncObject sync(m_CS);
+	int threadID = (int)::GetCurrentThread();
 	if (m_Buffers.find(threadID) == m_Buffers.end())
 		m_Buffers[threadID] = TEXT_BUFFER();
 	return m_Buffers[threadID].text;
 }
-}  // namespace
 
 // OFFSET: 0x0075A2C2
 // FUNCTION: fn_22073
@@ -81,7 +89,7 @@ const char* FuncResultText(const FUNC_RESULT& in_Result)
 
 // OFFSET: 0x0075A423
 // FUNCTION: fn_22076
-const char* NIPAddapter(const NIPAddr& in_IPAddr)  // 0x75a423
+const char* NIPAddapter(const NIPAddr& in_IPAddr)
 {
 	static CThreadText s_ThreadText;
 	in_addr addr;
