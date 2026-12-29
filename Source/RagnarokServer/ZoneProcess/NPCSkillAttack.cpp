@@ -227,10 +227,11 @@ void CNPC::NotifyGroundSkillUsing(unsigned short skill, short level, short x, sh
 	packet.header = HEADER_ZC_NOTIFY_GROUNDSKILL;
 	packet.skill = skill;
 	packet.aid = m_characterInfo.accountID;
-	packet.level = IsGroundSkillLevelShown(skill) ? level : -1;
+	const short shownLevel = IsGroundSkillLevelShown(skill) ? level : -1;
 	packet.x = x;
 	packet.y = y;
 	packet.time = time;
+	packet.level = shownLevel;
 	MultiCast((char*)&packet, 18);
 }
 
