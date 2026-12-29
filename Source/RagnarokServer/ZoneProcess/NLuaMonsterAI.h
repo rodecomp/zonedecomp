@@ -28,6 +28,8 @@ namespace LuaMonsterAIStuff
 public:
 		enumMSGID GetMSGID() const { return m_MSGID; }
 		NMSG(const enumMSGID in_MSGID) : m_MSGID(in_MSGID) {}
+		// OFFSET: 0x0073C86B
+		// FUNCTION: fn_20922
 		virtual ~NMSG() {}
 private:
 		enumMSGID m_MSGID;
