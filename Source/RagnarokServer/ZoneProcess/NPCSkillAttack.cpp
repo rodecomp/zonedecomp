@@ -1921,14 +1921,13 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 
 	ReduceSPByUseSkill(data->data4);
 
-	bool notify = true;
+	bool notify = false;
 	switch (SKID)
 	{
 	case SKID_MER_INCAGI:
 		if (m_characterInfo.hp < data->data2)
 		{
 			SkillUseAck(SKID_MER_INCAGI, 0, false, USESKILL_FAIL_HP_INSUFFICIENT);
-			notify = false;
 			break;
 		}
 		UpdateParameterValue(VAR_HP, -data->data2);
@@ -1962,8 +1961,8 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 		notify = true;
 		break;
 	default:
-		if (GetCharSkill()->OperSkillToChar(this, target, SKID, data) != -1)
-			notify = false;
+		if (GetCharSkill()->OperSkillToChar(this, target, SKID, data) == -1)
+			notify = true;
 		break;
 	case SKID_MER_BLESSING:
 		if (target->GetType() == NPC_MOB_TYPE && target->GetEffective(EFST_PROPERTYUNDEAD, 0) != 0)
@@ -1988,7 +1987,6 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 		}
 		SetEffective(EFST_POSTDELAY, 2000, 1, 0, 0, 0);
 		NotifyUseSkill(SKID_MER_KYRIE, targetAID, targetAID, -1, true);
-		notify = false;
 		break;
 	}
 	case SKID_SM_PROVOKE:
@@ -2047,7 +2045,7 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 		{
 			int intValue;
 			GetParameterValue(VAR_INT, intValue);
-			int healPower = (m_characterInfo.clevel + intValue) / 5 * data->data5 * 3;
+			const __int64 healPower = (__int64)((m_characterInfo.clevel + intValue) / 5) * 3 * data->data5;
 			amount = healPower + GetMagicAttPower();
 		}
 		target->ResetEffective(EFST_DARKCROW, 0);  // EFST_DARKCROW: healing ends it
@@ -2058,49 +2056,38 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 		else
 			CCharacterMgr::GetObj()->SendMsg(this, target, CM_HEAL_HP, amount, 0, 0, MSGpar::CVar());
 		NotifyUseSkill(SKID_AL_HEAL, targetAID, m_characterInfo.accountID, (AEGIS_USESKILL_LEVEL)amount, true);
-		notify = false;
 		break;
 	}
 	case SKID_NPC_CHEAL:
 		AEGIS_NPCSKILL(this, CHEAL, data->data5);
-		notify = false;
 		break;
 	case SKID_NPC_SR_CURSEDCIRCLE:
 		AEGIS_NPCSKILL(this, SR_CURSEDCIRCLE, data->data5);
-		notify = false;
 		break;
 	case SKID_NPC_MANDRAGORA:
 		AEGIS_NPCSKILL(this, MANDRAGORA, data->data5);
-		notify = false;
 		break;
 	// each tells the clients itself
 	case SKID_NPC_IGNITIONBREAK:
 		IGNITIONBREAK(data->data5);
-		notify = false;
 		break;
 	case SKID_NPC_WIDEDISPEL:
 		WIDEDISPEL(data->data5, target);
-		notify = false;
 		break;
 	case SKID_NPC_LEASH:
 		LEASH(data->data5, target);
-		notify = false;
 		break;
 	case SKID_NPC_WIDELEASH:
 		WIDELEASH(data->data5, target);
-		notify = false;
 		break;
 	case SKID_NPC_ALL_STAT_DOWN:
 		ALL_STAT_DOWN(data->data5, target);
-		notify = false;
 		break;
 	case SKID_NPC_GRADUAL_GRAVITY:
 		GRADUAL_GRAVITY(data->data5, target);
-		notify = false;
 		break;
 	case SKID_NPC_MOVE_COORDINATE:
 		MOVE_COORDINATE(data->data5, target);
-		notify = false;
 		break;
 	case SKID_PR_STRECOVERY:
 		if (target->GetType() != NPC_MOB_TYPE)
@@ -2136,13 +2123,11 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 	{
 		if (target->GetType() != 3)
 		{
-			notify = false;
 			break;
 		}
 		CSkill* trap = static_cast<CSkill*>(target);
 		if ((trap->m_property & 1) == 0)
 		{
-			notify = false;
 			break;
 		}
 		CCharacter* owner = CCharacterMgr::GetObj()->FastFindCharacter(trap->m_targetAID);
@@ -2152,7 +2137,6 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 		}
 		if (trap->m_trapState == TRAP_DESTROY)
 		{
-			notify = false;
 			break;
 		}
 		trap->SetExpireTime(0);
@@ -2181,11 +2165,10 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 	{
 		int intValue;
 		GetParameterValue(VAR_INT, intValue);
-		int rate = m_characterInfo.clevel / 5 + data->data5 * 3 + intValue / 5 + 50;
-		int mdef;
-		target->GetParameterValue(VAR_MAGICITEMDEFPOWER, mdef);
-		rate -= mdef;
-		if (GetServerRandom(0, 20000) % 100 >= rate)
+		const int bonus = m_characterInfo.clevel / 5 + intValue / 5;
+		const int rate = (int)data->data5 * 3 + 50 + bonus;
+		const int mdef = (int)target->GetParameterValue64(VAR_MAGICITEMDEFPOWER);
+		if (GetServerRandom(0, 20000) % 100 >= rate - mdef)
 			return;
 		if (data->data5 == 10 && GetType() == NPC_MOB_TYPE)
 			CCharacterMgr::GetObj()->SendMsg(this, target, CM_AGI_CHANGE, -50, data->data2, SKID_AL_DECAGI, MSGpar::CVar());
@@ -2217,7 +2200,6 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 		CITPHeal* potion = (CITPHeal*)g_itpMgr.GetITP((ITEMID)data->data1);
 		if (potion == NULL)
 		{
-			notify = false;
 			break;
 		}
 		int heal;
@@ -2271,20 +2253,19 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 	{
 		if (target->GetType() != NPC_MOB_TYPE)
 		{
-			notify = false;
 			break;
 		}
 		int job = 0;
 		target->GetParameterValue(VAR_JOB, job);
 		if (job == JT_EMPELIUM)
 			return;
-		int level, size, hp, def, race, mdef, property;
+		int level, size, hp, race, property;
 		target->GetParameterValue(VAR_CLEVEL, level);
 		target->GetParameterValue(VAR_SCALE, size);
 		target->GetParameterValue(VAR_HP, hp);
-		target->GetParameterValue(VAR_STATUSDEFPOWER, def);
+		const int def = (int)target->GetParameterValue64(VAR_STATUSDEFPOWER);
 		target->GetParameterValue(VAR_RACE, race);
-		target->GetParameterValue(VAR_MAGICSTATUSDEFPOWER, mdef);
+		const int mdef = (int)target->GetParameterValue64(VAR_MAGICSTATUSDEFPOWER);
 		target->GetParameterValue(VAR_PROPERTY, property);
 
 		PACKET_ZC_MONSTER_INFO packet;
@@ -2297,30 +2278,50 @@ void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
 		packet.raceType = (short)race;
 		packet.mdefPower = (short)mdef;
 		packet.property = (short)property;
-		CAttackPlusPowerInfo* plusPowerInfo = g_zoneScript.m_attackPlusPowerInfo;
-		packet.propertyTable[0] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 1) : 0;
-		packet.propertyTable[1] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 2) : 0;
-		packet.propertyTable[2] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 3) : 0;
-		packet.propertyTable[3] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 4) : 0;
-		packet.propertyTable[4] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 5) : 0;
-		packet.propertyTable[5] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 6) : 0;
-		packet.propertyTable[6] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 7) : 0;
-		packet.propertyTable[7] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 8) : 0;
-		packet.propertyTable[8] = (plusPowerInfo != NULL) ? (unsigned char)plusPowerInfo->GetAttackPlusPowerByProperty(property, 9) : 0;
-		for (int i = 0; i < 9; ++i)
-		{
-			if (plusPowerInfo != NULL && plusPowerInfo->GetAttackPlusPowerByProperty(property, i + 1) < 0)
-				packet.propertyTable[i] = 0;
-		}
+		if (GetAttackPlusPowerByProperty(property, 1) < 0)
+			packet.propertyTable[0] = 0;
+		else
+			packet.propertyTable[0] = (unsigned char)GetAttackPlusPowerByProperty(property, 1);
+		if (GetAttackPlusPowerByProperty(property, 2) < 0)
+			packet.propertyTable[1] = 0;
+		else
+			packet.propertyTable[1] = (unsigned char)GetAttackPlusPowerByProperty(property, 2);
+		if (GetAttackPlusPowerByProperty(property, 3) < 0)
+			packet.propertyTable[2] = 0;
+		else
+			packet.propertyTable[2] = (unsigned char)GetAttackPlusPowerByProperty(property, 3);
+		if (GetAttackPlusPowerByProperty(property, 4) < 0)
+			packet.propertyTable[3] = 0;
+		else
+			packet.propertyTable[3] = (unsigned char)GetAttackPlusPowerByProperty(property, 4);
+		if (GetAttackPlusPowerByProperty(property, 5) < 0)
+			packet.propertyTable[4] = 0;
+		else
+			packet.propertyTable[4] = (unsigned char)GetAttackPlusPowerByProperty(property, 5);
+		if (GetAttackPlusPowerByProperty(property, 6) < 0)
+			packet.propertyTable[5] = 0;
+		else
+			packet.propertyTable[5] = (unsigned char)GetAttackPlusPowerByProperty(property, 6);
+		if (GetAttackPlusPowerByProperty(property, 7) < 0)
+			packet.propertyTable[6] = 0;
+		else
+			packet.propertyTable[6] = (unsigned char)GetAttackPlusPowerByProperty(property, 7);
+		if (GetAttackPlusPowerByProperty(property, 8) < 0)
+			packet.propertyTable[7] = 0;
+		else
+			packet.propertyTable[7] = (unsigned char)GetAttackPlusPowerByProperty(property, 8);
+		if (GetAttackPlusPowerByProperty(property, 9) < 0)
+			packet.propertyTable[8] = 0;
+		else
+			packet.propertyTable[8] = (unsigned char)GetAttackPlusPowerByProperty(property, 9);
 		CCharacterMgr::GetObj()->SendMsg(NULL, GetParentAID(), CM_SEND_PACKET, sizeof(packet), (int)&packet, 0, MSGpar::CVar());
-		notify = false;
 		break;
 	}
 	}
 
 	if (notify)
 		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, data->data5, true);
-	int motionTime = GetAttackMotionTime();
+	const int motionTime = GetAttackMotionTime();
 	m_npcSkill.m_fsmReleaseTime = timeGetTime() + motionTime;
 }
 
