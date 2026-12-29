@@ -8,6 +8,8 @@ CQuestEventInfo::CQuestEventInfo()
 	ClearQuest();
 }
 
+// OFFSET: 0x006BE854
+// FUNCTION: fn_17528
 CQuestEventInfo::~CQuestEventInfo()
 {
 	ClearQuest();
