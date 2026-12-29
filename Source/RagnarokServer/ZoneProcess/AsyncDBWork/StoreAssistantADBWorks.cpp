@@ -1,16 +1,16 @@
 // The database works of the store assistants (ASB7, see the header).
-#include "../../shared/AegisChanges.h"
-#include "../../../common/packet.h"
+#include "AegisChanges.h"
 #define _USE_32BIT_TIME_T  // the zone's time_t
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "StoreAssistantADBWorks.h"
 
-#include "../CharacterMgr.h"
-#include "../IVItItem.h"
-#include "../Rodex/CRodexMgr.h"
-#include "../../shared/NCriticalErrorLog.h"
-#include "../../shared/NODBCSession.h"
-#include "../../shared/ServerInfo.h"
+#include "CharacterMgr.h"
+#include "IVItItem.h"
+#include "ExpParameter.h"
+#include "Rodex/CRodexMgr.h"
+#include "NCriticalErrorLog.h"
+#include "NODBCSession.h"
+#include "ServerInfo.h"
 
 namespace
 {
@@ -44,7 +44,8 @@ struct PACKET_FAILED_TRADE_TO_SELLER  // 0x824 as ASB7 has it
 };
 #pragma pack(pop)
 
-// 0x71f900: the employer's record goes away again
+// OFFSET: 0x0071F900
+// FUNCTION: fn_20051
 void RequestDismissVending(const unsigned long in_EmployerAID)
 {
 	NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::DISMISS_ASSISTANT_VENDING);
@@ -435,8 +436,11 @@ void CUpdateAssistantVendingADBWork::Answer()
 	}
 }
 
+// OFFSET: 0x0071FDB9
+// FUNCTION: fn_20057
 CUpdateAssistantBuyingADBWork::~CUpdateAssistantBuyingADBWork()
 {
+	m_List.clear();
 }
 
 // --- update, buying ---
@@ -576,8 +580,8 @@ void CDismissAssistantVendingADBWork::Init(const unsigned long in_AssistantAID, 
 	m_EmployerAID = in_EmployerAID;
 	m_EmployerGID = in_EmployerGID;
 	m_MapID = in_MapID;
-	m_bForced = in_bForced;
 	m_List = in_List;
+	m_bForced = in_bForced;
 	m_Result = RESULT_FAILED;
 }
 
@@ -619,6 +623,8 @@ void CDismissAssistantVendingADBWork::Answer()
 	employer->ResetEffective(EFFECT_ASSISTANT_VENDING, 0);
 }
 
+// OFFSET: 0x0071E9D8
+// FUNCTION: fn_20022
 CDismissAssistantBuyingADBWork::~CDismissAssistantBuyingADBWork()
 {
 }
@@ -626,11 +632,13 @@ CDismissAssistantBuyingADBWork::~CDismissAssistantBuyingADBWork()
 // --- dismiss, buying ---
 // OFFSET: 0x0071E975
 // FUNCTION: fn_20021
-CDismissAssistantBuyingADBWork::CDismissAssistantBuyingADBWork() : NAsyncWork(WORKNAME::DISMISS_ASSISTANT_BUYING), m_Result(RESULT_FAILED), m_MapID(0)
+CDismissAssistantBuyingADBWork::CDismissAssistantBuyingADBWork()
+	: NAsyncWork(WORKNAME::DISMISS_ASSISTANT_BUYING), m_Result(RESULT_FAILED), m_AssistantAID(0), m_EmployerAID(0), m_EmployerGID(0), m_Zeny(0)
 {
-	Reset();
 }
 
+// OFFSET: 0x0071EAA9
+// FUNCTION: fn_20026
 void CDismissAssistantBuyingADBWork::Reset()
 {
 	m_AssistantAID = 0;
