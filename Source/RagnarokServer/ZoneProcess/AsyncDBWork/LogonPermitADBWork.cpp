@@ -1299,9 +1299,6 @@ bool CLogonPermitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	{
 	case RETURN_SUCCESS:
 		break;
-	case RETURN_ERROR_ODBC:
-		m_Result = RESULT_ERROR_LOAD_BODYITEM;
-		return false;
 	case RETURN_NO_DATA:
 		switch (InsertBodyItem(in_ODBCCtrl))
 		{
@@ -1315,6 +1312,9 @@ bool CLogonPermitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 			return true;
 		}
 		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_BODYITEM;
+		return false;
 	default:
 		m_Result = RESULT_ERROR_LOAD_BODYITEM;
 		return true;
@@ -1337,27 +1337,11 @@ bool CLogonPermitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	case RETURN_NO_DATA:
 		switch (Skill3rd_Load_LowerVer(in_ODBCCtrl))
 		{
-		case RETURN_SUCCESS:
-			switch (Skill3rd_InsertAll(in_ODBCCtrl))
-			{
-			case RETURN_SUCCESS:
-				break;
-			case RETURN_ERROR_ODBC:
-				m_Result = RESULT_ERROR_LOAD_SKILL;
-				return false;
-			default:
-				m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
-				return true;
-			}
-			Skill3rd_Delete_LowerVer(in_ODBCCtrl);
-			m_Effect3rd.m_bConvertLowerVer = true;
-			break;
-		case RETURN_ERROR_ODBC:
-			m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
-			return false;
 		case RETURN_NO_DATA:
 			{
-				const CSkill3rdData::tagSkill Skill(GetPureJob(m_CharacterInfo.m_data.job) == JT_DO_SUMMONER ? 0x139a : 1, 0, 0);
+				CSkill3rdData::tagSkill Skill;
+				Skill.ID = GetPureJob(m_CharacterInfo.m_data.job) == JT_DO_SUMMONER ? 0x139a : 1;
+				Skill.Level = 0;
 				m_Skill3rdData.m_List.push_back(Skill);
 				if (m_Skill3rdData.m_List.empty())
 				{
@@ -1377,6 +1361,24 @@ bool CLogonPermitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 				}
 				break;
 			}
+		case RETURN_SUCCESS:
+			switch (Skill3rd_InsertAll(in_ODBCCtrl))
+			{
+			case RETURN_SUCCESS:
+				break;
+			case RETURN_ERROR_ODBC:
+				m_Result = RESULT_ERROR_LOAD_SKILL;
+				return false;
+			default:
+				m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
+				return true;
+			}
+			Skill3rd_Delete_LowerVer(in_ODBCCtrl);
+			m_Effect3rd.m_bConvertLowerVer = true;
+			break;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
+			return false;
 		case RETURN_ERROR:
 		default:
 			m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
