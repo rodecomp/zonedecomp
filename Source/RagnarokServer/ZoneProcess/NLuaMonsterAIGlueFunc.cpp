@@ -183,9 +183,12 @@ int LuaGlueFunc_Trace(lua_State* L)
 	return lua_yield(L, 0);
 }
 
+// OFFSET: 0x0073DD6D
+// FUNCTION: fn_20954
 int LuaGlueFunc_SummaryUpdate(lua_State* L)
 {
-	CNPC* npc = (CNPC*)g_characterMgr.FastFindCharacter(lua_tointeger(L, 1));
+	const int id = lua_tointeger(L, 1);
+	CNPC* npc = (CNPC*)CCharacterMgr::GetObj()->FastFindCharacter(id);
 	lua_pushinteger(L, timeGetTime());
 	if (npc != NULL)
 	{
@@ -537,16 +540,18 @@ int LuaGlueFunc_Emotion(lua_State* L)
 	return lua_yield(L, 0);
 }
 
+// OFFSET: 0x0073DDF7
+// FUNCTION: fn_20955
 int LuaGlueFunc_Teleport(lua_State* L)
 {
-	unsigned long id = lua_tointeger(L, 1);
+	const int id = lua_tointeger(L, 1);
 	int x = lua_tointeger(L, 2);
 	int y = lua_tointeger(L, 3);
 	const char* map = lua_tolstring(L, 4, 0);
-	CCharacter* ch = g_characterMgr.FastFindCharacter(id);
+	CCharacter* ch = CCharacterMgr::GetObj()->FastFindCharacter(id);
 	if (ch != NULL && ch->GetState() != CHARACTER_STATE_DEAD)
 	{
-		CMapRes* mapRes = map == NULL ? ch->m_mapRes : InstanceCMapResMgr()->GetMapRes(map);
+		CMapRes* mapRes = map == NULL ? ch->m_mapRes : CMapResMgr::GetObj()->GetMapRes(map);
 		if (mapRes != NULL && mapRes->GetValidPos(x, y) != 0)
 		{
 			COMMAND_QUEUE c;
