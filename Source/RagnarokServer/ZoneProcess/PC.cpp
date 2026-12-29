@@ -16876,8 +16876,9 @@ public:
 			data.insert(data.end(), reinterpret_cast<unsigned char*>(&header), reinterpret_cast<unsigned char*>(&header + 1));
 			unsigned char* const pItems = reinterpret_cast<unsigned char*>(const_cast<CASH_ITEM_LIST2*>(&list[m_Index]));
 			data.insert(data.end(), pItems, pItems + len);
-			reinterpret_cast<PACKET_ZC_ACK_SCHEDULER_CASHITEM*>(&data[0])->PacketLength = static_cast<short>(data.size());
-			pc->Send(static_cast<short>(data.size()), reinterpret_cast<char*>(&data[0]));
+			PACKET_ZC_ACK_SCHEDULER_CASHITEM* const packet = reinterpret_cast<PACKET_ZC_ACK_SCHEDULER_CASHITEM*>(&data[0]);
+			packet->PacketLength = static_cast<short>(data.size());
+			pc->Send(packet->PacketLength, reinterpret_cast<char*>(&data[0]));
 		}
 		m_Index += count;
 		if (static_cast<int>(list.size()) - m_Index == 0)
@@ -16889,13 +16890,16 @@ public:
 				{
 					const ITEMID ITID = it->item_id;
 					const std::pair<bool, BARGAIN_SALE_ITEM> item = CCashBargainSaleMgr::GetObj()->Get(ITID);
-					if (item.first == false || item.second.state != BARGAIN_SALE_ITEM::STATE_SALE)
+					if (item.first == false)
 						continue;
-					PACKET_ZC_NOTIFY_BARGAIN_SALE_SELLING packet = {0};
-					packet.PacketType = 0x9b2;
-					packet.ITID = ITID;
-					packet.remainTime = item.second.endTime - static_cast<int>(time(NULL));
-					pc->Send(sizeof(packet), (char*)&packet);
+					if (item.second.state == BARGAIN_SALE_ITEM::STATE_SALE)
+					{
+						PACKET_ZC_NOTIFY_BARGAIN_SALE_SELLING packet = {0};
+						packet.PacketType = 0x9b2;
+						packet.ITID = ITID;
+						packet.remainTime = item.second.endTime - static_cast<int>(time(NULL));
+						pc->Send(sizeof(packet), (char*)&packet);
+					}
 				}
 				return true;
 			}
