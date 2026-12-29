@@ -320,6 +320,8 @@ bool IsKUNAI(int in_ITID)
 	return tbl.end() != std::find(tbl.begin(), tbl.end(), in_ITID);
 }
 
+// OFFSET: 0x004DBB2E
+// FUNCTION: fn_05111
 void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)par;
@@ -337,7 +339,7 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 	if (!target->IsTarget(m_pc, 0))
 		return;
 
-	int arrowCount = 0;
+	unsigned short arrowCount = 0;
 	IVItItem* arrow = m_pc->m_pcitemInventoryMgr.GetEquipedArrow();
 	switch (SKID)
 	{
@@ -401,10 +403,9 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 
 	CPC* pc = m_pc;
 	CMapRes* mapRes = pc->m_mapRes;
-	int xPos;
-	int yPos;
-	target->GetParameterValue(VAR_CURXPOS, xPos);
-	target->GetParameterValue(VAR_CURYPOS, yPos);
+	PosInfo pos;
+	target->GetParameterValue(VAR_CURXPOS, pos.x);
+	target->GetParameterValue(VAR_CURYPOS, pos.y);
 
 	if (SKID == SKID_AL_HOLYLIGHT)
 	{
@@ -418,50 +419,42 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 		int kainaLevel = m_pc->m_pcSkill.GetSkillLevel(SKID_SL_KAINA, 0);
 		int clevel;
 		m_pc->GetParameterValue(VAR_CLEVEL, clevel);
-		float percent;
 		if (clevel >= 90)
-			percent = (float)(100 - kainaLevel * 7);
+			m_pc->UpdateParameterValue(VAR_SP, (__int64)-(data->data4 * ((100 - kainaLevel * 7) / 100.0f)));
 		else if (clevel >= 80)
-			percent = (float)((20 - kainaLevel) * 5);
+			m_pc->UpdateParameterValue(VAR_SP, (__int64)-(data->data4 * ((100 - kainaLevel * 5) / 100.0f)));
 		else if (clevel >= 70)
-			percent = (float)(100 - kainaLevel * 3);
+			m_pc->UpdateParameterValue(VAR_SP, (__int64)-(data->data4 * ((100 - kainaLevel * 3) / 100.0f)));
 		else
-		{
 			m_pc->UpdateParameterValue(VAR_SP, -data->data4);
-			goto SP_DONE;
-		}
-		percent = percent / 100.0f;
-		m_pc->UpdateParameterValue(VAR_SP, (__int64)-(data->data4 * percent));  // 0x4dbe22
 	}
 	else
 	{
 		m_pc->UpdateParameterValue(VAR_SP, -data->data4);
 	}
-SP_DONE:
 
 	int result = 0;
 	SKILLATTACK_MSG msg;
+	msg.SKID = (unsigned short)SKID;
 	msg.targetAID = targetAID;
 	msg.m_HitCount = (short)data->data3;
-	msg.m_SKLevel = (short)data->data5;
-	msg.skLevel = msg.m_SKLevel;
-	msg.SKID = (unsigned short)SKID;
+	const short skLevel = (short)data->data5;
+	msg.m_SKLevel = skLevel;
+	msg.skLevel = skLevel;
 	msg.actionType = ACTION_SKILL;
 	msg.m_Cell1 = (short)m_pc->m_pathInfo.m_moveInfo.xPos;
 	msg.m_Cell2 = (short)m_pc->m_pathInfo.m_moveInfo.yPos;
 	bool isPostDelay = true;
-	MSG_TYPE2_THREEDWORD splashInfo;
 
 	switch (SKID)
 	{
 	case SKID_MG_NAPALMBEAT:
 	{
-		int damage = m_pc->GetMagicAttackModifiedPower(target, 100, 100, SKID_MG_NAPALMBEAT, GetMagicATKPower(target, false) * data->data1 / 100);
+		int damage = m_pc->GetMagicAttackModifiedPower(target, 100, 100, SKID_MG_NAPALMBEAT, GetMagicATKPower(target, true) * data->data1 / 100);
 		damage = CActorFormula_CommonSupport::ApplySkillDamagePercent(m_pc, target, SKID_MG_NAPALMBEAT, damage);
-		int count = (m_pc->GetCountInArea(xPos, yPos, 1, 0, 0, 1) > 1) ? m_pc->GetCountInArea(xPos, yPos, 1, 0, 0, 1) : 1;
-		splashInfo.data1 = msg.SKID;
-		splashInfo.data2 = msg.m_SKLevel;
-		if (m_pc->SplashAttack(damage / count, xPos, yPos, 0, 1, 1, m_pc->m_characterInfo.accountID, &splashInfo, 0, 1))
+		int count = (m_pc->GetCountInArea(pos.x, pos.y, 1, 0, 0, 1) > 1) ? m_pc->GetCountInArea(pos.x, pos.y, 1, 0, 0, 1) : 1;
+		MSG_TYPE2_THREEDWORD splashInfo(msg.SKID, msg.m_SKLevel, 0);
+		if (m_pc->SplashAttack(damage / count, pos.x, pos.y, 0, 1, 1, pc->m_characterInfo.accountID, &splashInfo, 0, 1))
 			result = 1;
 		break;
 	}
@@ -470,13 +463,12 @@ SP_DONE:
 		break;
 	case SKID_MG_FIREBALL:
 	{
-		splashInfo.data1 = SKID;
-		splashInfo.data2 = msg.m_SKLevel;
 		int percent = data->data1 + ((m_pc->GetEffective(EFST_FIRE_INSIGNIA, 0) == 3) ? 25 : 0);
 		result = m_pc->SkillAttack(&msg, percent, 100, false);
-		if (m_pc->SplashAttack(percent, xPos, yPos, 0, 2, 1, targetAID, &splashInfo, data->data2, 1))
+		MSG_TYPE2_THREEDWORD splashInfo(msg.SKID, msg.m_SKLevel, 0);
+		if (m_pc->SplashAttack(percent, pos.x, pos.y, 0, 2, 1, targetAID, &splashInfo, data->data2, 1))
 			result = 1;
-		if (result != 0 && target->GetType() == PC_TYPE && ((CPC*)target)->GetBodyState() == BODYSTATE_STONECURSE)  // 0x4dc280: a petrified player
+		if (result != 0 && target->GetType() == PC_TYPE && ((CPC*)target)->GetBodyState() == BODYSTATE_STONECURSE)
 			UpdateAchievement((CPC*)target, ACHEVENT_SKILL_ATTACK_CHECK_STATE, 1, 1, SKID_MG_FIREBALL);
 		break;
 	}
@@ -496,25 +488,28 @@ SP_DONE:
 			result = m_pc->SkillAttack(&msg, 100, 100, false);
 		break;
 	case SKID_MG_FROSTDIVER:
-		if (m_pc->SkillAttack(&msg, (msg.m_SKLevel + 10) * 10 + ((m_pc->GetEffective(EFST_WATER_INSIGNIA, 0) == 3) ? 25 : 0), 100, false))
+		if (m_pc->SkillAttack(&msg, ((m_pc->GetEffective(EFST_WATER_INSIGNIA, 0) == 3) ? 125 : 100) + msg.m_SKLevel * 10, 100, false))
 		{
 			result = 1;
 			if (!m_pc->SetHandicapState(BODYSTATE_FREEZING, target, data->data1, m_pc->GetAttackMotionTime() + 100, data->data2, 1, 0))
-				m_pc->SkillUseAck(SKID_MG_FROSTDIVER, 0, false, 0);
+				m_pc->SkillUseAck(SKID, 0, false, 0);
 		}
 		break;
 	case SKID_MC_MAMMONITE:
 	{
-		short trickLevel = m_pc->m_pcSkill.GetSkillLevel(SKID_BS_UNFAIRLYTRICK, 1);
+		int money = (int)data->data2;
+		const short trickLevel = m_pc->m_pcSkill.GetSkillLevel(SKID_BS_UNFAIRLYTRICK, 1);
 		if (trickLevel >= 1)
-			data->data2 -= g_skillTypeInfoMgr.SendMsg(NULL, SKID_BS_UNFAIRLYTRICK, SM_GETINFO_SKILL, trickLevel, 0, 0, MSGpar::CVar()) * data->data2 / 100;
-		if (m_pc->m_characterInfo.money < data->data2)
+			money -= g_skillTypeInfoMgr.SendMsg(NULL, SKID_BS_UNFAIRLYTRICK, SM_GETINFO_SKILL, trickLevel, 0, 0, MSGpar::CVar()) * money / 100;
+		if (pc->m_characterInfo.money >= money)
 		{
-			m_pc->SkillUseAck(SKID_MC_MAMMONITE, 0, false, USESKILL_FAIL_MONEY);
-			break;
+			m_pc->UpdateParameterValue(VAR_MONEY, -money);
+			result = m_pc->SkillAttack(&msg, data->data1, 100, false);
 		}
-		m_pc->UpdateParameterValue(VAR_MONEY, -data->data2);
-		result = m_pc->SkillAttack(&msg, data->data1, 100, false);
+		else
+		{
+			m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL_MONEY);
+		}
 		break;
 	}
 	case SKID_AC_DOUBLE:
@@ -523,7 +518,7 @@ SP_DONE:
 		break;
 	case SKID_TF_POISON:
 		if (!m_pc->SetHandicapState(HEALTH_POISON, target, data->data1, m_pc->GetAttackMotionTime() + 10, 0, 0, 0))
-			m_pc->SkillUseAck(SKID_TF_POISON, 0, false, 0);
+			m_pc->SkillUseAck(SKID, 0, false, 0);
 		result = m_pc->SkillAttack(&msg, 100, 100, false);
 		break;
 	case SKID_KN_PIERCE:
@@ -533,7 +528,6 @@ SP_DONE:
 	case SKID_AS_SONICBLOW:
 	{
 		int percent = 100;
-		// 0x4dc8b1: half as strong again on a target below half its HP; the work is on a 32-bit copy
 		int power = (int)data->data1;
 		int hp;
 		int maxHP;
@@ -566,7 +560,7 @@ SP_DONE:
 		{
 			result = 1;
 			m_pc->SetHandicapState(BODYSTATE_STUN, target, data->data2, 1000, 0, 0, 0);
-			m_pc->SetEffective(EFST_NOACTION, delay, 1, 0, 0, 0);
+			m_pc->SetEffective(EFST_POSTDELAY, delay, 1, 0, 0, 0);
 		}
 		break;
 	}
@@ -585,8 +579,8 @@ SP_DONE:
 		target->GetParameterValue(VAR_HP, hp);
 		target->GetParameterValue(VAR_MAXHP, maxHP);
 		target->GetParameterValue(VAR_HP, damage);
-		const int matk = GetMagicATKPower(target, true);  // 0x4dc70b
-		const __int64 bonus = m_pc->GetLukValue() + m_pc->m_characterInfo.clevel + data->data2;
+		const int matk = GetMagicATKPower(target, true);
+		const __int64 bonus = m_pc->GetLukValue() + (__int64)pc->m_characterInfo.clevel + data->data2;
 		const float chance = (1.0f - (float)hp / maxHP) * 200.0f + bonus;
 		int percent = (int)(chance + matk / 1000);
 		if (isBoss != 1 && percent > GetServerRandom(0, 20000) % 1000)
@@ -602,7 +596,7 @@ SP_DONE:
 		{
 			result = 1;
 			m_pc->KnuckBack(target, (unsigned short)data->data2, 250, 1);
-			if (target->GetType() == PC_TYPE && ((CPC*)target)->GetBodyState() == BODYSTATE_FREEZING)  // 0x4dc6ae: a frozen player
+			if (target->GetType() == PC_TYPE && ((CPC*)target)->GetBodyState() == BODYSTATE_FREEZING)
 				UpdateAchievement((CPC*)target, ACHEVENT_SKILL_ATTACK_CHECK_STATE, 1, 2, SKID_WZ_JUPITEL);
 		}
 		break;
@@ -610,9 +604,9 @@ SP_DONE:
 	{
 		int range = 0;
 		int count = 0;
-		if (msg.m_SKLevel >= 4)
+		if (skLevel >= 4)
 			range = 2;
-		else if (msg.m_SKLevel >= 2)
+		else if (skLevel >= 2)
 			range = 1;
 		unsigned int groupID = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		int ignoreWater = m_pc->GetInstantVar(CInstantVar::WZ_WATERBALL_IGNORE_WATER_CNT);
@@ -629,7 +623,7 @@ SP_DONE:
 					if (suiton != NULL)
 						CCharacterMgr::GetObj()->SendMsg(m_pc, (CCharacter*)suiton, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
 					++count;
-					CCharacterMgr::GetObj()->CreateSkill2(groupID, msg.m_Cell1 + j, msg.m_Cell2 + i, mapRes, 134, m_pc->m_characterInfo.accountID,
+					CCharacterMgr::GetObj()->CreateSkill2(groupID, msg.m_Cell1 + j, msg.m_Cell2 + i, mapRes, 134, pc->m_characterInfo.accountID,
 						timeGetTime() + 10000, msg.m_SKLevel, SKID_WZ_WATERBALL, targetAID, count, 0, -1);
 				}
 			}
@@ -642,12 +636,11 @@ SP_DONE:
 		break;
 	case SKID_HT_BLITZBEAT:
 	{
-		splashInfo.data2 = msg.m_SKLevel;
-		splashInfo.data1 = SKID_HT_BLITZBEAT;
 		int crowLevel = m_pc->OnMsg(NULL, NULL, CM_GET_SKILLLEVEL, SKID_HT_STEELCROW, 0, 0, MSGpar::CVar());
 		int plusPower = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_HT_STEELCROW, SM_GET_PLUSATTPOWER, crowLevel, 0, 0, MSGpar::CVar());
-		int damage = plusPower + (msg.m_SKLevel * 10 + m_pc->GetAgiValue() / 2 + m_pc->GetDexValue() / 10) * 2;  // 0x4dca97: not shared out between the targets
-		if (m_pc->SplashAttack(damage, xPos, yPos, 0, 1, 1, m_pc->m_characterInfo.accountID, &splashInfo, data->data4, msg.m_HitCount))
+		int damage = plusPower + (msg.m_SKLevel * 10 + m_pc->GetAgiValue() / 2 + m_pc->GetDexValue() / 10) * 2;
+		MSG_TYPE2_THREEDWORD splashInfo(msg.SKID, msg.m_SKLevel, 0);
+		if (m_pc->SplashAttack(damage, pos.x, pos.y, 0, 1, 1, pc->m_characterInfo.accountID, &splashInfo, data->data4, msg.m_HitCount))
 			result = 1;
 		break;
 	}
@@ -705,12 +698,13 @@ SP_DONE:
 				m_pc->SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		}
 		break;
-	case 5074:  // 0x4dd3dc: its own function, empty in this program (0x4dba10 returns 0)
+	case 5074:
+		result = ALL_SKILL_5074(target, skLevel);
 		break;
 	case SKID_SL_SMA:
 	{
 		m_pc->ResetEffective(EFST_SMA_READY, 0);
-		m_pc->ResetEffective(EFST_USE_SKILL_SP_SHA, 0);  // 0x4dcc76
+		m_pc->ResetEffective(EFST_USE_SKILL_SP_SHA, 0);
 		m_pc->ResetEffective(EFST_SP_KAUTE, 0);
 		if (targetType != NPC_MOB_TYPE)
 		{
@@ -776,18 +770,18 @@ SP_DONE:
 			EFFECTIVE_INFO* info = m_pc->GetEffectiveInfo(EFST_PERFORMANCE);
 			if (info->time - timeGetTime() <= 2000)
 			{
-				splashInfo.data1 = msg.SKID;
-				splashInfo.data2 = msg.m_SKLevel;
 				if (m_pc->GetEffectState() & EFFECTSTATE_BIRD)
 				{
 					m_pc->SkillAttack(&msg, data->data1 * 5, 100, false);
-					m_pc->SplashAttack(data->data1 * 5, xPos, yPos, 0, 2, 1, targetAID, &splashInfo, data->data2 * 5, 1);
+					MSG_TYPE2_THREEDWORD splashInfo(msg.SKID, msg.m_SKLevel, 0);
+					m_pc->SplashAttack(data->data1 * 5, pos.x, pos.y, 0, 2, 1, targetAID, &splashInfo, data->data2 * 5, 1);
 					m_pc->ResetEffectState(EFFECTSTATE_BIRD);
 				}
 				else
 				{
 					m_pc->SkillAttack(&msg, data->data1, 100, false);
-					m_pc->SplashAttack(data->data1, xPos, yPos, 0, 2, 1, targetAID, &splashInfo, data->data2, 1);
+					MSG_TYPE2_THREEDWORD splashInfo(msg.SKID, msg.m_SKLevel, 0);
+					m_pc->SplashAttack(data->data1, pos.x, pos.y, 0, 2, 1, targetAID, &splashInfo, data->data2, 1);
 				}
 			}
 			m_pc->ResetEffective(EFST_PERFORMANCE, 0);
@@ -822,7 +816,7 @@ SP_DONE:
 				target->GetParameterValue(VAR_CURXPOS, x);
 				target->GetParameterValue(VAR_CURYPOS, y);
 				m_pc->m_mapRes->GetRandomPos(x, y, 4, 8, m_pc->GetAccountID());
-				CNPC* npc = m_pc->CallMonster(job, x, y, m_pc->m_characterInfo.mapName, g_monParameter.GetMonsterName(job), 0, 0, g_monParameter.GetMonsterType(job));  // base: the type is the npcType (last) argument
+				CNPC* npc = m_pc->CallMonster(job, x, y, m_pc->m_characterInfo.mapName, g_monParameter.GetMonsterName(job), 0, 0, g_monParameter.GetMonsterType(job));
 				if (i == 0)
 					npc->SetEffective(EFST_SWOO, 60000, -300, 0, 0, 0);
 				else if (i == 1)
@@ -862,8 +856,8 @@ SP_DONE:
 		break;
 	}
 
-	if ((short)arrowCount >= 1)
-		CheckConsumedArrow(m_pc->ConsumeEquipedArrow((short)arrowCount));
+	if (arrowCount >= 1)
+		CheckConsumedArrow(m_pc->ConsumeEquipedArrow(arrowCount));
 	if (isPostDelay)
 		m_pc->BeginSkillPostDelay(SKID, msg.skLevel);
 	if (result != 0)
