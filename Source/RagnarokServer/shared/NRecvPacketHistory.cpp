@@ -15,6 +15,8 @@ NRecvPacketHistory::~NRecvPacketHistory()
 {
 }
 
+// OFFSET: 0x007702AF
+// FUNCTION: fn_22560
 std::string NRecvPacketHistory::GetText() const
 {
 	std::string text;
