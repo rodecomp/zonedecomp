@@ -79,15 +79,13 @@ void CPCHireItemCtrl::RequestAdd(const enumInventoryType in_InventoryType, IVItI
 	if (iter != m_ReqContainer.end())
 	{
 		iter->second.m_InventoryType = in_InventoryType;
-		const long curDate = (long)time(NULL);
-		iter->second.m_RequestCheckTime = this->GetNexCheckTime(curDate, timeGetTime(), in_cpItem);
+		iter->second.m_RequestCheckTime = this->GetNexCheckTime(_time32(NULL), timeGetTime(), in_cpItem);
 	}
 	else
 	{
 		CRequest request;
-		const long curDate = (long)time(NULL);
 		request.m_InventoryType = in_InventoryType;
-		request.m_RequestCheckTime = this->GetNexCheckTime(curDate, timeGetTime(), in_cpItem);
+		request.m_RequestCheckTime = this->GetNexCheckTime(_time32(NULL), timeGetTime(), in_cpItem);
 		request.m_ErrorCount = 0;
 		m_ReqContainer.insert(std::pair<__int64, CRequest>(in_cpItem->m_unique_identity_number, request));
 	}
@@ -103,7 +101,8 @@ bool CPCHireItemCtrl::RequestProcess(const __int64 in_UniqueID, CRequest& io_Req
 
 	long curDate = (long)time(NULL);
 	unsigned long curTime = timeGetTime();
-	if (cpItem->m_hire_expire_date <= curDate)
+	const long expireDate = cpItem->m_hire_expire_date;
+	if (expireDate <= curDate)
 	{
 		switch (io_Request.m_InventoryType)
 		{
@@ -119,13 +118,14 @@ bool CPCHireItemCtrl::RequestProcess(const __int64 in_UniqueID, CRequest& io_Req
 		}
 		case EQUIPMENT:
 		{
-			if (g_itpMgr.GetITP(cpItem->m_ID) == NULL)
-				return false;
-			Request request;
-			request.par1 = cpItem->m_index;
-			request.SetID(0xc);
-			m_cpMyOwnerPC->OnDispatchClientRequest(&request);
-			m_cpMyOwnerPC->CheckWeaponState();
+			if (g_itpMgr.GetITP(cpItem->m_ID) != NULL)
+			{
+				Request request;
+				request.par1 = cpItem->m_index;
+				request.SetID(0xc);
+				m_cpMyOwnerPC->OnDispatchClientRequest(&request);
+				m_cpMyOwnerPC->CheckWeaponState();
+			}
 			return false;
 		}
 		default:
@@ -137,7 +137,7 @@ bool CPCHireItemCtrl::RequestProcess(const __int64 in_UniqueID, CRequest& io_Req
 	if (cpITP == NULL)
 		return true;
 
-	long remain = cpItem->m_hire_expire_date - curDate;
+	long remain = expireDate - curDate;
 	if (remain >= 1 && remain <= 119)
 	{
 #pragma pack(push, 1)
@@ -159,10 +159,9 @@ bool CPCHireItemCtrl::RequestProcess(const __int64 in_UniqueID, CRequest& io_Req
 		++io_Request.m_ErrorCount;
 	if (io_Request.m_ErrorCount > 10)
 	{
-		const long expireDate = cpItem->m_hire_expire_date;
-		NCriticalErrorLog::GetObj()->WriteFmt("PCHireItemCtrl.cpp", 193,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pchireitemctrl.cpp", 193,
 			"aid=%d itname=%s hire expire date=%d cur date=%d cur time=%d next check time=%d",
-			m_cpMyOwnerPC->GetAccountID(), cpITP->m_name, expireDate, curDate, curTime, nextCheckTime);
+			m_cpMyOwnerPC->GetAccountID(), cpITP->m_name, cpItem->m_hire_expire_date, curDate, curTime, nextCheckTime);
 		return true;
 	}
 	io_Request.m_RequestCheckTime = nextCheckTime;
