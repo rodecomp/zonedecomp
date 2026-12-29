@@ -25,6 +25,8 @@ class CLogonSendTask
 {
 public:
 	virtual bool operator()(CPC* in_cpPlayer) = 0;  // true: all is sent
+	// OFFSET: 0x00701045
+	// FUNCTION: fn_19318
 	virtual ~CLogonSendTask() {}
 };
 
@@ -32,7 +34,14 @@ class CLogonSendTaskPtr
 {
 public:
 	CLogonSendTaskPtr() : m_cpTask(NULL) {}
-	~CLogonSendTaskPtr() { Reset(); }
+	~CLogonSendTaskPtr()
+	{
+		if (m_cpTask != NULL)
+		{
+			delete m_cpTask;
+			m_cpTask = NULL;
+		}
+	}
 	void Reset()
 	{
 		if (m_cpTask != NULL)

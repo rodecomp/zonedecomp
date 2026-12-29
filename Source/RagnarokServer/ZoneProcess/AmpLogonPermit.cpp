@@ -1,6 +1,6 @@
 // CAmpLogonPermit (AmpLogonPermit.obj, base build PDB): the asynchronous monopoly process that logs a character on from
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
+#include "AegisChanges.h"
+#include "ExpParameter.h"
 #include "stdafx.h"
 #include <windows.h>
 #include <string.h>
@@ -24,14 +24,13 @@
 #include "AdvancedDBLog/CPlayTimeMapLogMgr.h"
 #include "AdvancedDBLog/LogDBWorks.h"
 #include "GVar.h"
-#include "../shared/ServerInfo.h"
+#include "ServerInfo.h"
 #include "AsyncDBWork/CUpdateMapNameToRestartMapADBWork.h"
 #include "AsyncDBWork/FamilyHomunADBWorks.h"
 #include "AsyncDBWork/NAsyncWork.h"
 #include "Instant_Map/InstantMapMgr.h"
 #include "PetEvolution/CPetEvolutionMgr.h"
 #include "CStoreAssistant.h"
-#include "../../common/packet.h"
 #include "PACKET_ZH_CHAR_EXIT2.h"
 #include "ZoneScript.h"
 #include "StatusPlusInfoByJLV.h"
@@ -43,9 +42,9 @@
 #include <new>
 #include "NMemoryHelper.h"
 #include "PCItemListAsb7.h"
-#include "../shared/InstantMapLib.h"
-#include "../shared/CMapInfoMgr.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "InstantMapLib.h"
+#include "CMapInfoMgr.h"
+#include "NCriticalErrorLog.h"
 #include "ZoneEnums.h"
 #pragma pack(push, 1)
 struct AegisAlpShort { short PacketType; unsigned long AID; };
@@ -77,8 +76,9 @@ struct AegisAlpIServer  // 0x2916
 #pragma pack(pop)
 
 #define g_characterMgr (*InstanceCCharacterMgr())
-static const char* const g_alpFile = "Player\\AmpLogonPermit.cpp";
+#define ALP_FILE "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\amplogonpermit.cpp"
 
+bool IsBaby(short in_Job);
 extern int g_ZenyChecksum;
 extern int g_ZoneInterLoginValue;
 extern int g_isMobileEventOn;
@@ -120,6 +120,8 @@ CAmpLogonPermit::CAmpLogonPermit(CPC* in_cpPlayer, CLogonPermitADBWork* in_cpLog
 {
 }
 
+// OFFSET: 0x00700F6D
+// FUNCTION: fn_19316
 CAmpLogonPermit::~CAmpLogonPermit()
 {
 	CObjectRecycleMgr<CLogonPermitADBWork>::Instance()->Put(m_cpLogonPermitADBWork);
@@ -161,19 +163,19 @@ bool CAmpLogonPermit::preliminary_inspection()
 {
 	if (!m_cpPlayer)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 124, "OnLogonPermit : m_cpPlayer = NULL");
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 124, "OnLogonPermit : m_cpPlayer = NULL");
 		return false;
 	}
 	if (m_cpPlayer->m_isValid)
 	{
-		m_cpPlayer->AddErrorCnt(g_alpFile, 129, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 130, "Valid Client");
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 129, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 130, "Valid Client");
 		return false;
 	}
 	if (!m_cpPlayer->m_pcitemInventoryMgr.IsBodyItemEmpty())
 	{
-		m_cpPlayer->AddErrorCnt(g_alpFile, 136, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 137, "OnLogonPermit : AID[%d], BodyItem Is Not Empty!", m_AID);
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 136, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 137, "OnLogonPermit : AID[%d], BodyItem Is Not Empty!", m_AID);
 		return false;
 	}
 	m_Step = 1;
@@ -217,15 +219,12 @@ bool CAmpLogonPermit::CanEnterInstantMap(const std::string in_AccountName, const
 // FUNCTION: fn_19331
 bool CAmpLogonPermit::actor_infomation_first()
 {
-	CLogonPermitADBWork* work = m_cpLogonPermitADBWork;
-	CHARINFO_FROM_CHARACTERDB& info = work->m_CharacterInfo.m_data;
-	CPC* player = m_cpPlayer;
+	CHARINFO_FROM_CHARACTERDB& info = m_cpLogonPermitADBWork->m_CharacterInfo.m_data;
 
-	// 0x7016d7: a character that may not enter its instant map any more is put on its restart map and logged out
-	player->m_pcClientUpdater.SetAccountName(work->m_IDstr);
+	m_cpPlayer->m_pcClientUpdater.SetAccountName(m_cpLogonPermitADBWork->m_IDstr);
 	CMapRes* map = g_mapResMgr.GetMapRes(info.mapname);
 	if (InstantMap::IsInstantMap(std::string(info.mapname))
-		&& (map == NULL || !CanEnterInstantMap(player->GetAccountName(), info.AID, work->m_PartyID, info.mapname)))
+		&& (map == NULL || !CanEnterInstantMap(m_cpPlayer->GetAccountName(), info.AID, m_cpLogonPermitADBWork->m_PartyID, info.mapname)))
 	{
 		NAsyncWorkPtr restart(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::UpdateMapNameToRestartMapADBWork);
 		CUpdateMapNameToRestartMapADBWork* restartWork = static_cast<CUpdateMapNameToRestartMapADBWork*>(restart.Get());
@@ -234,14 +233,14 @@ bool CAmpLogonPermit::actor_infomation_first()
 			restartWork->Init(info.AID, info.GID);
 			CAsyncWorkMgr::GetObj()->Request(restart);
 		}
-		player->AddErrorCnt(g_alpFile, 0x12b, 4, timeGetTime());
-		PACKET_ZH_CHAR_EXIT2 exit;
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 0x12b, 4, timeGetTime());
+		PACKET_ZH_CHAR_EXIT2 exit = { 0 };
 		exit.PacketType = HEADER_ZH_CHAR_EXIT2;
-		exit.AID = player->m_pcClientUpdater.GetAccountID();
-		exit.disconnetedType = player->m_pcClientUpdater.m_disconnectType;
+		exit.AID = m_cpPlayer->m_pcClientUpdater.GetAccountID();
+		exit.disconnetedType = m_cpPlayer->m_pcClientUpdater.m_disconnectType;
 		exit.curUser = g_characterMgr.GetCurPlayChar() - 1;
 		g_characterMgr.SendToHServer(sizeof(exit), (const char*)&exit);
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 0x138, " Not Exsist Memorial Dungeon(%s)  (%s, GID=%d), ",
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 0x138, " Not Exsist Memorial Dungeon(%s)  (%s, GID=%d), ",
 			info.mapname, info.name, info.GID);
 		return false;
 	}
@@ -250,18 +249,18 @@ bool CAmpLogonPermit::actor_infomation_first()
 		map = g_mapResMgr.GetFirstMap();
 		if (!map)
 		{
-			player->AddErrorCnt(g_alpFile, 322, 4, timeGetTime());
+			m_cpPlayer->AddErrorCnt(ALP_FILE, 322, 4, timeGetTime());
 			MessageBoxA(NULL, "error zone server include more than one map", NULL, 0);
 			return false;
 		}
 		memcpy_s(info.mapname, 0x10, map->m_mapName, 0x10);
 	}
-	memcpy_s(player->m_characterInfo.mapName, 0x10, info.mapname, 0x10);
-	player->m_mapRes = map;
-	player->m_characterInfo.mapID = map->m_mapID;
+	memcpy_s(m_cpPlayer->m_characterInfo.mapName, 0x10, info.mapname, 0x10);
+	m_cpPlayer->m_mapRes = map;
+	m_cpPlayer->m_characterInfo.mapID = map->m_mapID;
 	if (!map->IsMovableCell(info.xPos, info.yPos) && !IsCreatedRedCellBySkill(map, info.xPos, info.yPos))
 	{
-		int x = 0;  // the base clears x and y before GetRandomPos: a failed search (no write) gives 0,0
+		int x = 0;
 		int y = 0;
 		map->GetRandomPos(x, y);
 		info.xPos = (short)x;
@@ -269,81 +268,92 @@ bool CAmpLogonPermit::actor_infomation_first()
 	}
 
 	if (info.sex != 'c')  // the character's own, not the account's
-		player->m_characterInfo.sex = info.sex;
-	player->m_characterTimeInfo.TotalUsingTime = work->m_TotalUsingTime;
-	player->m_characterInfo.job = info.job;
-	player->m_characterInfo.speed = info.speed;
-	player->m_pcClientUpdater.SetCharacterName(info.name);
-	player->m_characterPInfo.effectState = info.effectstate & ~0x40;
-	if (player->m_characterPInfo.effectState < 0)
-		player->m_characterPInfo.effectState = 0;
-	player->m_characterInfo.exp = info.exp;
-	player->m_HPAmount = info.hp < 0 ? 1 : info.hp;
-	player->m_SPAmount = info.sp;
-	player->m_characterInfo.clevel = info.clevel;
-	player->m_characterInfo.sppoint = info.sppoint;
-	player->m_characterInfo.jobpoint = info.jobpoint;
-	player->m_characterInfo.Str = info.Str;
-	player->m_characterInfo.Agi = info.Agi;
-	player->m_characterInfo.Vit = info.Vit;
-	player->m_characterInfo.Int = info.Int;
-	player->m_characterInfo.Dex = info.Dex;
-	player->m_characterInfo.Luk = info.Luk;
-	player->m_characterInfo.neverDie = info.virtue;
-	STATUS* plus = g_StatusPlusnfoByJLV.GetResultPlusStatusInfo(info.job, info.joblevel, player->m_characterInfo.neverDie);
-	player->m_plusStatusByJob.Str = plus->Str;
-	player->m_plusStatusByJob.Int = plus->Int;
-	player->m_plusStatusByJob.Dex = plus->Dex;
-	player->m_plusStatusByJob.Agi = plus->Agi;
-	player->m_plusStatusByJob.Luk = plus->Luk;
-	player->m_plusStatusByJob.Vit = plus->Vit;
-	player->m_characterInfo.money = info.money < 0 ? 0 : info.money;
-	player->m_characterInfo.jobexp = info.jobexp;
-	player->m_characterInfo.virtue = 0;
-	player->m_characterInfo.haircolor = info.haircolor;
-	player->m_characterInfo.head = info.head;
-	player->m_characterInfo.bodyStyle = info.body;
-	player->m_characterInfo.joblevel = info.joblevel;
-	player->m_characterPInfo.bodyState = info.bodystate;
-	player->m_characterPInfo.healthState = info.healthstate;
-	player->m_characterInfo.sxPos = info.sxPos;
-	player->m_characterInfo.syPos = info.syPos;
-	player->m_characterInfo.headpalette = info.headpalette;
-	player->m_characterInfo.bodypalette = info.bodypalette;
-	player->m_characterInfo.cookMastery = info.cookMastery;
-	player->m_characterPInfo.effectState = info.effectstate;
-	player->m_characterInfo.honor = info.honor;
-	player->m_characterInfo.m_nChrSlotChangeCnt = info.chrSlotChangeCnt;
-	player->m_characterInfo.m_nCharNameChangeCnt = info.charNameChangeCnt;
+		m_cpPlayer->m_characterInfo.sex = info.sex;
+	m_cpPlayer->m_characterTimeInfo.TotalUsingTime = m_cpLogonPermitADBWork->m_TotalUsingTime;
+	m_cpPlayer->m_characterInfo.job = info.job;
+	m_cpPlayer->m_characterInfo.speed = info.speed;
+	m_cpPlayer->m_pcClientUpdater.SetCharacterName(info.name);
+	m_cpPlayer->m_characterPInfo.effectState = info.effectstate & ~0x40;
+	m_cpPlayer->m_characterInfo.exp = info.exp;
+	if (m_cpPlayer->m_characterPInfo.effectState < 0)
+		m_cpPlayer->m_characterPInfo.effectState = 0;
+	if (info.hp < 0)
+		m_cpPlayer->m_HPAmount = 1;
+	else
+		m_cpPlayer->m_HPAmount = info.hp;
+	m_cpPlayer->m_SPAmount = info.sp;
+	m_cpPlayer->m_characterInfo.clevel = info.clevel;
+	m_cpPlayer->m_characterInfo.sppoint = info.sppoint;
+	m_cpPlayer->m_characterInfo.jobpoint = info.jobpoint;
+	m_cpPlayer->m_characterInfo.Str = info.Str;
+	m_cpPlayer->m_characterInfo.Agi = info.Agi;
+	m_cpPlayer->m_characterInfo.Vit = info.Vit;
+	m_cpPlayer->m_characterInfo.Int = info.Int;
+	m_cpPlayer->m_characterInfo.Dex = info.Dex;
+	m_cpPlayer->m_characterInfo.Luk = info.Luk;
+	m_cpPlayer->m_characterInfo.neverDie = info.virtue;
+	STATUS* plus = g_StatusPlusnfoByJLV.GetResultPlusStatusInfo(info.job, info.joblevel, m_cpPlayer->m_characterInfo.neverDie);
+	m_cpPlayer->m_plusStatusByJob.Dex = plus->Dex;
+	m_cpPlayer->m_plusStatusByJob.Str = plus->Str;
+	m_cpPlayer->m_plusStatusByJob.Int = plus->Int;
+	m_cpPlayer->m_plusStatusByJob.Luk = plus->Luk;
+	m_cpPlayer->m_plusStatusByJob.Agi = plus->Agi;
+	m_cpPlayer->m_plusStatusByJob.Vit = plus->Vit;
+	m_cpPlayer->m_characterInfo.money = info.money < 0 ? 0 : info.money;
+	m_cpPlayer->m_characterInfo.jobexp = info.jobexp;
+	m_cpPlayer->m_characterInfo.virtue = 0;
+	m_cpPlayer->m_characterInfo.haircolor = info.haircolor;
+	m_cpPlayer->m_characterInfo.head = info.head;
+	m_cpPlayer->m_characterInfo.bodyStyle = info.body;
+	m_cpPlayer->m_characterInfo.joblevel = info.joblevel;
+	m_cpPlayer->m_characterPInfo.bodyState = info.bodystate;
+	m_cpPlayer->m_characterPInfo.healthState = info.healthstate;
+	m_cpPlayer->m_characterInfo.sxPos = info.sxPos;
+	m_cpPlayer->m_characterInfo.syPos = info.syPos;
+	m_cpPlayer->m_characterInfo.headpalette = info.headpalette;
+	m_cpPlayer->m_characterInfo.bodypalette = info.bodypalette;
+	m_cpPlayer->m_characterInfo.cookMastery = info.cookMastery;
+	m_cpPlayer->m_characterPInfo.effectState = info.effectstate;
+	m_cpPlayer->m_characterInfo.honor = info.honor;
+	m_cpPlayer->m_characterInfo.m_nChrSlotChangeCnt = info.chrSlotChangeCnt;
+	m_cpPlayer->m_characterInfo.m_nCharNameChangeCnt = info.charNameChangeCnt;
 
-	int checksum = 0;
-	if (g_ZenyChecksum)
-		memcpy_s(&checksum, 4, info.ZenyCheckSum, 4);
-	if (info.money != 0)
+	if (g_ZenyChecksum != 0)
 	{
-		int computed = player->m_characterInfo.characterID ^ checksum ^ 0x294029;
-		if (computed != info.money && g_ZenyChecksum == 1)
+		int checksum;
+		memcpy_s(&checksum, 4, info.ZenyCheckSum, 4);
+		if (info.money != 0)
 		{
-			player->AddErrorCnt(g_alpFile, 580, 4, timeGetTime());
-			NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 581, "Error _ZENY_CHECKSUM (GID=%d), %d, %d", player->m_characterInfo.characterID, computed, info.money);
-			g_UserBlockMgr.AddR2(CUserBlock::TYPE_BLOCK, CUserBlock::REASON_ZENY_ERROR, player->GetAccountID(), 0x15180);
-			CAdvancedDBLogMgr::GetObj()->AddZenyCheckSumLog(g_serverInfo.GetServerName(CGVar::GetObj()->GetHSID()), g_serverInfo.GetLocalServerID(),
-				player->GetAccountID(), player->GetCharacterID(), player->m_characterInfo.characterName, info.money, computed);
-			return false;
+			const int computed = m_cpPlayer->m_characterInfo.characterID ^ checksum ^ 0x294029;
+			if (computed != info.money && g_ZenyChecksum == 1)
+			{
+				m_cpPlayer->AddErrorCnt(ALP_FILE, 580, 4, timeGetTime());
+				NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 581, "Error _ZENY_CHECKSUM (GID=%d), %d, %d",
+					m_cpPlayer->m_characterInfo.characterID, computed, info.money);
+				g_UserBlockMgr.AddR2(CUserBlock::TYPE_BLOCK, CUserBlock::REASON_ZENY_ERROR, m_cpPlayer->GetAccountID(), 0x15180);
+				CAdvancedDBLogMgr::GetObj()->AddZenyCheckSumLog(g_serverInfo.GetServerName(CGVar::GetObj()->GetHSID()),
+					g_serverInfo.GetLocalServerID(), m_cpPlayer->GetAccountID(), m_cpPlayer->GetCharacterID(),
+					m_cpPlayer->m_characterInfo.characterName, info.money, computed);
+				return false;
+			}
 		}
 	}
-	player->m_characterInfo.titleID = work->m_CharacterInfoEx2.m_Value;
-	const short extendSize = (short)work->m_CharacterInfoEx2.m_BodyItemExtendSize;
-	if (!player->m_pcitemInventoryMgr.SetExtendBodyItemSize(extendSize))
+	const CLogonPermitADBWork::CCharacterInfoEx2& infoEx2 = m_cpLogonPermitADBWork->m_CharacterInfoEx2;
+	m_cpPlayer->m_characterInfo.titleID = infoEx2.m_Value;
+	if (!m_cpPlayer->m_pcitemInventoryMgr.SetExtendBodyItemSize((short)infoEx2.m_BodyItemExtendSize))
 	{
-		player->AddErrorCnt(g_alpFile, 0x278, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 0x279, "Error SetExtendBodyItemSize (GID=%d), %d",
-			player->GetCharacterID(), extendSize);
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 0x278, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 0x279, "Error SetExtendBodyItemSize (GID=%d), %d",
+			m_cpPlayer->GetCharacterID(), (short)infoEx2.m_BodyItemExtendSize);
 		return false;
 	}
-	AegisAlpValue extend = { 0xb18, player->m_pcitemInventoryMgr.m_BodyItemExtendSize };
-	player->ForceSend(sizeof(extend), (char*)&extend);
-	g_characterMgr.AddPCToIndexInfo(player);  // again, now that the name is known (0x701e83)
+	{
+		AegisAlpValue extend = { 0 };
+		extend.PacketType = 0xb18;
+		extend.value = m_cpPlayer->m_pcitemInventoryMgr.m_BodyItemExtendSize;
+		m_cpPlayer->ForceSend(sizeof(extend), (char*)&extend);
+	}
+	g_characterMgr.AddPCToIndexInfo(m_cpPlayer);
 	m_Step = 3;
 	return true;
 }
@@ -384,20 +394,40 @@ bool CAmpLogonPermit::protect()
 	return true;
 }
 
+class CLogonPlayer : public CPC
+{
+public:
+	void WritePlayerLog(const char* in_Name, const char* in_Value);
+};
+
+// FOLDED: fn_01349
+__declspec(noinline) void CLogonPlayer::WritePlayerLog(const char*, const char*)
+{
+}
+
+// OFFSET: 0x00702722
+// FUNCTION: fn_24741
 bool CAmpLogonPermit::unknown_first()
 {
-	CLogonPermitADBWork* work = m_cpLogonPermitADBWork;
-	CPC* player = m_cpPlayer;
-	AegisAlpInt overweight = { 0xade, CGVar::GetObj()->GetRecoverPenaltyOverweight() };  // for the client's weight display
-	player->ForceSend(sizeof(overweight), (char*)&overweight);
-	player->m_characterInfo.font = work->m_CharacterInfo.m_data.font;
-	SendPacket_ZC_ACCEPT_ENTER2(player);
-	player->SetFamilyInfo(work->m_FamilyInfo.index, work->m_FamilyInfo.father_GID, work->m_FamilyInfo.mother_GID,
-		work->m_FamilyInfo.baby_GID, work->m_FamilyInfo.FatherName, work->m_FamilyInfo.motherName, work->m_FamilyInfo.babyName,
-		work->m_FamilyInfo.Time);
-	if (work->m_FamilyInfo.index == 0 && player->IsBaby())
-		player->ChangeBabyToAdult(true);
-	player->m_pcClientUpdater.SetSendable(1);
+	AegisAlpInt overweight = { 0 };
+	overweight.PacketType = 0xade;
+	overweight.value = CGVar::GetObj()->GetRecoverPenaltyOverweight();
+	m_cpPlayer->ForceSend(sizeof(overweight), (char*)&overweight);
+	m_cpPlayer->m_characterInfo.font = m_cpLogonPermitADBWork->m_CharacterInfo.m_data.font;
+	SendPacket_ZC_ACCEPT_ENTER2(m_cpPlayer);
+	const CLogonPermitADBWork::FamilyInfo& family = m_cpLogonPermitADBWork->m_FamilyInfo;
+	m_cpPlayer->SetFamilyInfo(family.index, family.father_GID, family.mother_GID, family.baby_GID, family.FatherName,
+		family.motherName, family.babyName, family.Time);
+	if (family.index == 0)
+	{
+		CPC* player = m_cpPlayer;
+		if (IsBaby(player->m_characterInfo.job) == true)
+			player->ChangeBabyToAdult(true);
+	}
+	char buffer[20];
+	_itoa(m_cpPlayer->m_characterInfo.characterID, buffer, 10);
+	static_cast<CLogonPlayer*>(m_cpPlayer)->WritePlayerLog("ChatLog", buffer);
+	m_cpPlayer->m_pcClientUpdater.SetSendable(1);
 	m_Step = 6;
 	return true;
 }
@@ -408,7 +438,7 @@ bool CAmpLogonPermit::skill()
 {
 	if (!m_cpPlayer->m_pcSkill.LoadSkill3rd(m_cpLogonPermitADBWork->m_Skill3rdData))
 	{
-		m_cpPlayer->AddErrorCnt(g_alpFile, 0x36b, 4, timeGetTime());
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 0x36b, 4, timeGetTime());
 		return false;
 	}
 	m_Step = 7;
@@ -421,8 +451,8 @@ bool CAmpLogonPermit::item()
 {
 	if (!m_cpPlayer->m_pcitemInventoryMgr.ParseDBFmtBodyItemData(m_cpLogonPermitADBWork->m_BodyItemInfo.m_length, m_cpLogonPermitADBWork->m_BodyItemInfo.m_Data))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 893, "Parse Error BodyItemData(GID=%d)", m_cpPlayer->GetCharacterID());
-		m_cpPlayer->AddErrorCnt(g_alpFile, 894, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 893, "Parse Error BodyItemData(GID=%d)", m_cpPlayer->GetCharacterID());
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 894, 4, timeGetTime());
 		return false;
 	}
 	m_Step = 8;
@@ -435,15 +465,15 @@ bool CAmpLogonPermit::quest()
 {
 	if (!m_cpPlayer->m_questEvent.AsyncDBRenewal_LoadQuest(m_cpLogonPermitADBWork->m_questData.m_List))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 918, "Parse Error QuestEventData(GID=%d)", m_cpPlayer->GetCharacterID());
-		m_cpPlayer->AddErrorCnt(g_alpFile, 919, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 918, "Parse Error QuestEventData(GID=%d)", m_cpPlayer->GetCharacterID());
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 919, 4, timeGetTime());
 		return false;
 	}
 	if (!m_cpPlayer->m_questEvent.AsyncDBRenewal_LoadQuest_EX(m_cpLogonPermitADBWork->m_questExData.m_List))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 0x39d, "Parse Error QuestEventData(GID=%d) AsyncDBRenewal_LoadQuest_EX",
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 0x39d, "Parse Error QuestEventData(GID=%d) AsyncDBRenewal_LoadQuest_EX",
 			m_cpPlayer->GetCharacterID());
-		m_cpPlayer->AddErrorCnt(g_alpFile, 0x39e, 4, timeGetTime());
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 0x39e, 4, timeGetTime());
 		return false;
 	}
 	m_Step = 9;
@@ -464,16 +494,15 @@ bool CAmpLogonPermit::wedding()
 	return true;
 }
 
+// OFFSET: 0x00702826
+// FUNCTION: fn_24742
 bool CAmpLogonPermit::unknown_second()
 {
-	CLogonPermitADBWork* work = m_cpLogonPermitADBWork;
-	CPC* player = m_cpPlayer;
-	(*CMakerRankMgr::GetObj()).GetMakerRank(player->m_pcClientUpdater.GetCharacterID(), player->m_makerRankPoint,
-		CPC::GetCategorySecondJob(player->m_characterInfo.job));
-	player->GetPKInfo();
-	player->m_mannerPoint.LoadMPInfo();
-	player->SetStateDBFmt(work->m_StateData.m_Data, work->m_StateData.m_Length);
-	player->m_pcitemInventoryMgr.ParseSwapEquipItem(work->m_SwapEquipItemData.m_List);
+	(*CMakerRankMgr::GetObj()).GetMakerRank(m_cpPlayer->GetCharacterID(), m_cpPlayer->m_makerRankPoint);
+	m_cpPlayer->GetPKInfo();
+	m_cpPlayer->m_mannerPoint.LoadMPInfo();
+	m_cpPlayer->SetStateDBFmt(m_cpLogonPermitADBWork->m_StateData.m_Data, m_cpLogonPermitADBWork->m_StateData.m_Length);
+	m_cpPlayer->m_pcitemInventoryMgr.ParseSwapEquipItem(m_cpLogonPermitADBWork->m_SwapEquipItemData.m_List);
 	m_Step = 11;
 	return true;
 }
@@ -493,13 +522,14 @@ bool CAmpLogonPermit::effect()
 	return true;
 }
 
-namespace {  // the base build's name is in an anonymous namespace
+namespace {
+// OFFSET: 0x007013DC
+// FUNCTION: fn_19325
 __declspec(noinline) void EXCEPTION_expost_CannotCallHomun(CPC* in_cpPlayer, HOMUN_DBINFO& in_Info)
 {
-	int flags = in_Info.modified;
-	if (!(flags & 0x16) && 0 == in_cpPlayer->m_pcSkill.GetSkillLevel(SKID_AM_CALLHOMUN, 0))
+	if (!(in_Info.modified & 0x16) && 0 == in_cpPlayer->m_pcSkill.GetSkillLevel(SKID_AM_CALLHOMUN, 0))
 	{
-		in_Info.modified = flags | 2;
+		in_Info.modified |= 2;
 		NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::UpdateHomun);
 		if (work.Get() != NULL)
 		{
@@ -510,40 +540,43 @@ __declspec(noinline) void EXCEPTION_expost_CannotCallHomun(CPC* in_cpPlayer, HOM
 }
 }  // namespace
 
-// 0x7028fa, 0xa00 has the shortcut bar that is on top in front of the keys
+// OFFSET: 0x007028FA
+// FUNCTION: fn_24743
 bool CAmpLogonPermit::client_setting()
 {
-	CLogonPermitADBWork* work = m_cpLogonPermitADBWork;
-	CHARINFO_FROM_CHARACTERDB& info = work->m_CharacterInfo.m_data;
-	CPC* player = m_cpPlayer;
+	CHARINFO_FROM_CHARACTERDB& info = m_cpLogonPermitADBWork->m_CharacterInfo.m_data;
 #pragma pack(push, 1)
-	struct { short PacketType; unsigned char Rotate; unsigned char ShortCutKey[0x10a]; } keys;
-	struct { short PacketType; bool bOpenEquipmentWin; bool bCall; bool bPetAutoFeeding; bool bHomunAutoFeeding; } config;
+	struct SHORTCUTKEY { unsigned char isSkill; unsigned long ID; short count; };
+	struct KEYLIST { short PacketType; unsigned char Rotate; SHORTCUTKEY ShortCutKey[38]; };
+	struct CONFIG { short PacketType; bool bOpenEquipmentWin; bool bCall; bool bPetAutoFeeding; bool bHomunAutoFeeding; };
 #pragma pack(pop)
-	player->SetShortCutKey(work->m_UserConfigData.m_ShortCutKeyRotate, work->m_UserConfigData.m_ShortCutKeyData);
+	m_cpPlayer->SetShortCutKey(m_cpLogonPermitADBWork->m_UserConfigData.m_ShortCutKeyRotate, m_cpLogonPermitADBWork->m_UserConfigData.m_ShortCutKeyData);
+	KEYLIST keys = { 0 };
 	keys.PacketType = 0xa00;
-	keys.Rotate = (unsigned char)work->m_UserConfigData.m_ShortCutKeyRotate;
-	memcpy_s(keys.ShortCutKey, sizeof(keys.ShortCutKey), work->m_UserConfigData.m_ShortCutKeyData, sizeof(work->m_UserConfigData.m_ShortCutKeyData));
-	player->ForceSend(sizeof(keys), (char*)&keys);
+	keys.Rotate = (unsigned char)m_cpLogonPermitADBWork->m_UserConfigData.m_ShortCutKeyRotate;
+	memcpy_s(keys.ShortCutKey, sizeof(keys.ShortCutKey), m_cpLogonPermitADBWork->m_UserConfigData.m_ShortCutKeyData, sizeof(m_cpLogonPermitADBWork->m_UserConfigData.m_ShortCutKeyData));
+	m_cpPlayer->ForceSend(sizeof(keys), (char*)&keys);
 
-	player->m_characterInfo.Party = info.Party.Config;
-	AegisAlpByte party;
+	m_cpPlayer->m_characterInfo.Party = info.Party.Config;
+	AegisAlpByte party = { 0 };
 	party.PacketType = HEADER_ZC_PARTY_CONFIG;
-	party.value = player->m_characterInfo.Party & 1;
-	player->ForceSend(3, (char*)&party);
+	party.value = m_cpPlayer->m_characterInfo.Party & 1;
+	m_cpPlayer->ForceSend(3, (char*)&party);
 
-	if (!CPetEvolutionMgr::GetObj()->IsAutoFeeding((int)player->m_InstantVar(CInstantVar::CALLED_PET_EGG)))  // the pet's egg
+	if (!CPetEvolutionMgr::GetObj()->IsAutoFeeding((int)m_cpPlayer->m_InstantVar(CInstantVar::CALLED_PET_EGG)))
 		info.bPetAutoFeeding = false;
-	player->m_characterInfo.bOpenEquipmentWin = info.bOpenEquipmentWin;
-	player->m_characterInfo.bCallConfig = info.bCallConfig;
-	player->m_characterInfo.bPetAutoFeeding = info.bPetAutoFeeding;
-	player->m_characterInfo.bHomunAutoFeeding = info.bHomunAutoFeeding;
+	m_cpPlayer->m_characterInfo.bOpenEquipmentWin = info.bOpenEquipmentWin;
+	m_cpPlayer->m_characterInfo.bCallConfig = info.bCallConfig;
+	m_cpPlayer->m_characterInfo.bPetAutoFeeding = info.bPetAutoFeeding;
+	m_cpPlayer->m_characterInfo.bHomunAutoFeeding = info.bHomunAutoFeeding;
+	CONFIG config;
+	SecureZeroMemory(&config, sizeof(config));
 	config.PacketType = 0xadc;
-	config.bOpenEquipmentWin = player->m_characterInfo.bOpenEquipmentWin;
-	config.bCall = player->m_characterInfo.bCallConfig;
-	config.bPetAutoFeeding = player->m_characterInfo.bPetAutoFeeding;
-	config.bHomunAutoFeeding = player->m_characterInfo.bHomunAutoFeeding;
-	player->ForceSend(sizeof(config), (char*)&config);
+	config.bOpenEquipmentWin = m_cpPlayer->m_characterInfo.bOpenEquipmentWin;
+	config.bCall = m_cpPlayer->m_characterInfo.bCallConfig;
+	config.bPetAutoFeeding = m_cpPlayer->m_characterInfo.bPetAutoFeeding;
+	config.bHomunAutoFeeding = m_cpPlayer->m_characterInfo.bHomunAutoFeeding;
+	m_cpPlayer->ForceSend(sizeof(config), (char*)&config);
 	m_Step = 13;
 	return true;
 }
@@ -555,8 +588,8 @@ bool CAmpLogonPermit::friend_and_achievement()
 	m_cpPlayer->m_InstantVar((CInstantVar::enumVAR)0x6c, m_cpLogonPermitADBWork->m_FriendCount);
 	if (!m_cpPlayer->m_achievementMgr.Load(m_cpLogonPermitADBWork->m_AchievementData.m_List))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AmpLogonPermit.cpp", 0x4c7, "Parse Error AchievementData(GID=%d)", m_cpPlayer->GetCharacterID());
-		m_cpPlayer->AddErrorCnt("AmpLogonPermit.cpp", 0x4c8, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 0x4c7, "Parse Error AchievementData(GID=%d)", m_cpPlayer->GetCharacterID());
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 0x4c8, 4, timeGetTime());
 		return false;
 	}
 	CAchievementMgr::GetObj()->CheckCompleted(m_cpPlayer->m_achievementMgr);
@@ -600,10 +633,15 @@ namespace
 	public:
 		// OFFSET: 0x00700F18
 		// FUNCTION: fn_19315
-		CLogonSendTask_ItemList(const std::vector<unsigned char>& in_NormalList, const std::vector<unsigned char>& in_EquipList)
+		__declspec(noinline) CLogonSendTask_ItemList(const std::vector<unsigned char>& in_NormalList, const std::vector<unsigned char>& in_EquipList)
 			: m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0)
 		{
 		}
+		// OFFSET: 0x00700FE3
+		// FUNCTION: fn_19317
+		virtual ~CLogonSendTask_ItemList() {}
+		// OFFSET: 0x00701145
+		// FUNCTION: fn_19321
 		virtual bool operator()(CPC* in_cpPlayer)
 		{
 			if (in_cpPlayer->GetType() != PC_TYPE)
@@ -616,11 +654,11 @@ namespace
 				{
 					NMemoryHelper Helper(Buffer, BufferSize);
 					P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
-					Packet->PacketType = 0xb09;
-					Packet->type = ITEMLIST_BODY;
 					const int MaxSize = 50 * ITEMLIST_NORMAL_SIZE;
 					const int Left = m_NormalList.size() - m_Pos;
 					const int Size = Left > MaxSize ? MaxSize : Left;
+					Packet->PacketType = 0xb09;
+					Packet->type = ITEMLIST_BODY;
 					if (Size > 0)
 						memcpy_s(Helper.Get(Size), Size, &m_NormalList[m_Pos], Size);
 					Packet->PacketLength = (short)Helper.GetUsedBytes();
@@ -643,11 +681,11 @@ namespace
 				{
 					NMemoryHelper Helper(Buffer, BufferSize);
 					P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
-					Packet->PacketType = 0xb0a;
-					Packet->type = ITEMLIST_BODY;
 					const int MaxSize = 50 * ITEMLIST_EQUIP_SIZE;
 					const int Left = m_EquipList.size() - m_Pos;
 					const int Size = Left > MaxSize ? MaxSize : Left;
+					Packet->PacketType = 0xb0a;
+					Packet->type = ITEMLIST_BODY;
 					if (Size > 0)
 						memcpy_s(Helper.Get(Size), Size, &m_EquipList[m_Pos], Size);
 					Packet->PacketLength = (short)Helper.GetUsedBytes();
@@ -760,7 +798,7 @@ bool CAmpLogonPermit::expost()
 	if (elemental.m_Kind != 0 && elemental.m_Scale != 0)
 		m_cpPlayer->m_Elemental.Load(m_cpPlayer, elemental);
 	m_cpPlayer->m_isValid = 1;
-	AegisAlpHServer start;
+	AegisAlpHServer start = { 0 };
 	start.PacketType = HEADER_ZH_START2RD;
 	start.AID = m_cpPlayer->GetAccountID();
 	start.GID = m_cpPlayer->GetCharacterID();
@@ -769,8 +807,8 @@ bool CAmpLogonPermit::expost()
 	g_characterMgr.SendToHServer(sizeof(start), (const char*)&start);
 	if (!m_cpPlayer->m_ReassemblyPacketAuth.Start(m_cpPlayer))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt(g_alpFile, 0x6be, "reassembly packet start error");
-		m_cpPlayer->AddErrorCnt(g_alpFile, 0x6bf, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 0x6be, "reassembly packet start error");
+		m_cpPlayer->AddErrorCnt(ALP_FILE, 0x6bf, 4, timeGetTime());
 	}
 	return false;
 }
