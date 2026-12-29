@@ -192,7 +192,7 @@ void PERSONAL_INFO::SendPacket_PACKET_ZC_PERSONAL_INFOMATION(CPC* in_cpPlayer)
 	packetPtr->Death = in_cpPlayer->m_PersonalInfo.DeathFactor + CGVar::GetObj()->GetWorldDeath();
 	packetPtr->Drop = in_cpPlayer->m_PersonalInfo.DropFactor + CGVar::GetObj()->GetWorldDrop();
 
-	DETAIL_EXP_INFO info = { 0 };
+	DETAIL_EXP_INFO info = { TYPE::DETAIL_PC_EXP_INFO };
 	info.Exp = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nExp;
 	info.Drop = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nDrop;
 	info.Death = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nDeath;
