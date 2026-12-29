@@ -938,14 +938,13 @@ bool SK_WL_FROSTMISTY::OperationSplashAttack(int in_SKLevel, CCharacter* in_cpCa
 	static SK_WL_FROSTMISTY* cpSK_WL_FROSTMISTY = (SK_WL_FROSTMISTY*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_FROSTMISTY);
 	if (in_cpTarget->IsTarget(in_cpCaster, 0))
 	{
-		int x = 0;
-		int y = 0;
-		in_cpTarget->GetParameterValue(VAR_CURXPOS, x);
-		in_cpTarget->GetParameterValue(VAR_CURYPOS, y);
+		CMyPoint pos(0, 0);
+		in_cpTarget->GetParameterValue(VAR_CURXPOS, pos.m_x);
+		in_cpTarget->GetParameterValue(VAR_CURYPOS, pos.m_y);
 		CMapRes* mapRes = in_cpCaster->GetMapRes();
 		if (mapRes != NULL)
 		{
-			if (io_Msg.m_Kind == 1 && !mapRes->IsDirectPath(io_Msg.m_Cell1, io_Msg.m_Cell2, x, y, 0))
+			if (io_Msg.m_Kind == 1 && !mapRes->IsDirectPath(io_Msg.m_Cell1, io_Msg.m_Cell2, pos.m_x, pos.m_y, 0))
 				return false;
 			if (((CActor*)in_cpTarget)->GetEffective(EFST_FROSTMISTY, 0) != 0)
 				return false;
