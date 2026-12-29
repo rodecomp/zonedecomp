@@ -139,35 +139,34 @@ bool CChangeMaterialMgr::Init()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "InsertRecipe", ::ChangeMaterialMgrLuaGlueFunc_InsertRecipe);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "InsertRecipe", ::ChangeMaterialMgrLuaGlueFunc_InsertRecipe);
 
-	if (luaL_loadfile(L, "ChangeMaterial.lua") != 0)
+	if (luaL_loadfile(luaState, "ChangeMaterial.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "CChangeMaterialMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "CChangeMaterialMgr", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "CChangeMaterialMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "CChangeMaterialMgr", MB_OK);
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "CChangeMaterialMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "CChangeMaterialMgr", MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "second return value is not string...", "CChangeMaterialMgr", MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
-		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(L, -1));
+		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(luaState, -1));
 		MessageBoxA(NULL, msg.c_str(), "CChangeMaterialMgr", MB_OK);
 		return false;
 	}
@@ -194,13 +193,13 @@ std::pair<bool, std::string> CChangeMaterialMgr::InsertRecipe(std::vector<lcItem
 	return book.InsertRecipe(in_Materials, in_Products, in_Chance);
 }
 
+// OFFSET: 0x00596698
+// FUNCTION: fn_08670
 std::pair<int, std::vector<lcItem> > CChangeMaterialMgr::ChangeMaterial(
 	std::vector<lcItem>& in_Materials)
 {
-	// The base build sorts the caller's vector in place (no copy).
-	std::vector<lcItem>& sorted = in_Materials;
-	std::sort(sorted.begin(), sorted.end());
-	lcClassification cls(sorted);
+	std::sort(in_Materials.begin(), in_Materials.end());
+	lcClassification cls(in_Materials);
 	std::map<lcClassification, lcBook>::const_iterator found = m_Library.find(cls);
 	if (found == m_Library.end())
 		return std::make_pair(CMR_FAIL, std::vector<lcItem>());
@@ -208,17 +207,17 @@ std::pair<int, std::vector<lcItem> > CChangeMaterialMgr::ChangeMaterial(
 	const lcBook& book = found->second;
 	for (std::vector<lcRecipe>::const_iterator rit = book.m_Recipes.begin(); rit != book.m_Recipes.end(); ++rit)
 	{
-		if (sorted.size() != rit->m_Materials.size())
+		if (in_Materials.size() != rit->m_Materials.size())
 			continue;
 		// no zero-count guard in the base: a recipe with m_Cnt 0 divides by zero there too
-		if (sorted[0].m_Cnt % rit->m_Materials[0].m_Cnt != 0)
+		if (in_Materials[0].m_Cnt % rit->m_Materials[0].m_Cnt != 0)
 			continue;
-		int multiple = sorted[0].m_Cnt / rit->m_Materials[0].m_Cnt;
+		int multiple = in_Materials[0].m_Cnt / rit->m_Materials[0].m_Cnt;
 		bool same = true;
-		for (size_t i = 0; i < sorted.size(); ++i)
+		for (size_t i = 0; i < in_Materials.size(); ++i)
 		{
-			if (sorted[i].m_ID != rit->m_Materials[i].m_ID ||
-				sorted[i].m_Cnt != rit->m_Materials[i].m_Cnt * multiple)
+			if (in_Materials[i].m_ID != rit->m_Materials[i].m_ID ||
+				in_Materials[i].m_Cnt != rit->m_Materials[i].m_Cnt * multiple)
 			{
 				same = false;
 				break;
