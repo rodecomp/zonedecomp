@@ -19,6 +19,34 @@
 #include <stdio.h>
 #include <string.h>
 
+struct CCountSummonEventPair
+{
+	const int first;
+	std::vector<CCountSummonMgr::lcEvent> second;
+	// OFFSET: 0x00422CAE
+	// FUNCTION: fn_01059
+	__declspec(dllexport) CCountSummonEventPair(CCountSummonEventPair&&) = default;
+};
+
+namespace std {
+// OFFSET: 0x00422D00
+// FUNCTION: fn_01060
+template<>
+vector<CCountSummonMgr::lcEvent>::vector(const vector& _Right)
+	: _Mybase(_Alty_traits::select_on_container_copy_construction(_Right._Getal()))
+{
+	if (_Buy(_Right.size()))
+	{
+		_TRY_BEGIN
+		this->_Mylast() = _Ucopy(_Right._Myfirst(), _Right._Mylast(), this->_Myfirst());
+		_CATCH_ALL
+		_Tidy();
+		_RERAISE;
+		_CATCH_END
+	}
+}
+}
+
 CCountSummonMgr* CCountSummonMgr::m_cpSelf = NULL;
 
 // what a function that a script calls gives back; the text is made after the flag has been pushed
