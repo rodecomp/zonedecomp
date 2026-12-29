@@ -181,31 +181,35 @@ int CMaxHpSp::GetSp2(int job, int level)
 		job -= JT_NOVICE_B;
 		return m_maxSPValue[job][level] * 70 / 100;
 	}
-	else if (job == JT_SUPERNOVICE_B)
+
+	std::map<unsigned long, Value>& spTable = m_maxSPValue;
+	if (job == JT_SUPERNOVICE_B)
 	{
-		return m_maxSPValue[JT_NOVICE][level] * 70 / 100;
+		return spTable[JT_NOVICE][level] * 70 / 100;
 	}
 	else if (job == JT_SUPERNOVICE2_B)
 	{
-		return m_maxSPValue[JT_NOVICE][level] * 70 / 100;
+		return spTable[JT_NOVICE][level] * 70 / 100;
 	}
-	else if (IsThirdJob(job))
+
+	const unsigned short jobID = job;
+	if (IsThirdJob(jobID))
 	{
-		int group = GetThirdJobGroup(job);
-		int sp = m_maxSPValue[group][level];
-		if (IsThirdJobBaby(job))
+		int group = GetThirdJobGroup(jobID);
+		int sp = spTable[group][level];
+		if (IsThirdJobBaby(jobID))
 			return (int)(sp * 0.7);
 		if (job != group)
 			sp += sp / 4;
 		return sp;
 	}
 
-	if (IsBaby((short)job))  // the babies of the expanded classes
-		return m_maxSPValue[GetPureJob(job)][level] * 70 / 100;
+	if (IsBaby(jobID))
+		return spTable[GetPureJob(job)][level] * 70 / 100;
 
-	if (m_maxSPValue.find(job) == m_maxSPValue.end())
+	if (spTable.find(job) == spTable.end())
 		return 0;
-	return m_maxSPValue[job][level];
+	return spTable[job][level];
 }
 
 // OFFSET: 0x0044A263
