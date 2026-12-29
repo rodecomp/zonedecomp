@@ -448,5 +448,7 @@ public:
 	virtual void IBData_GetV6(CItemDBFmtBuffer& out_Buffer, const bool in_bType);
 	virtual void IBData_Set(CReadBufferAddapter& in_Reader);
 	virtual void IBData_Get(CItemDBFmtBuffer& out_Buffer, const bool in_bType);
+	// OFFSET: 0x00703FB5
+	// FUNCTION: fn_19389
 	virtual ~IVItCashPointItem() {}
 };
