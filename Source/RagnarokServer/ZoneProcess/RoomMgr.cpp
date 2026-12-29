@@ -20,7 +20,6 @@ struct RoomEnterReplyPacket  // ZC_ENTER_ROOM (0xdb); the members follow
 };
 #pragma pack(pop)
 
-
 // OFFSET: 0x005A3951
 // FUNCTION: fn_09066
 CRoomMgr::CRoomMgr()
@@ -33,12 +32,16 @@ CRoomMgr::~CRoomMgr()
 {
 }
 
+// OFFSET: 0x005A4007
+// FUNCTION: fn_09087
 void CRoomMgr::Init(int maxcount)
 {
 	Reset();
 	m_roomMPool.Init(maxcount);
 }
 
+// OFFSET: 0x005A4055
+// FUNCTION: fn_09089
 void CRoomMgr::Reset()
 {
 	m_roomID = 1;
