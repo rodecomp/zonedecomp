@@ -2,13 +2,13 @@
 #include "AegisChanges.h"
 #include "AegisBuilds.h"
 #include "ITPMgr.h"
-#include "../shared/ThreadText.h"
+#include "ThreadText.h"
 #include "ITP.h"
 #include "CashItemList.h"
 #include "Path.h"
 #include "NCriticalErrorLog.h"
 #include "DSNFiles.h"
-#include "../../common/luautility/nlua.h"
+#include "NLuaMonsterAIMgr.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -59,12 +59,16 @@ namespace
 		bool m_bOK;
 	};
 
+	// OFFSET: 0x006F70DD
+	// FUNCTION: fn_19072
 	void FailLoadItemDB(const char* in_szMessage, const char* in_szDetail)
 	{
 		MessageBoxA(NULL, in_szMessage, in_szDetail, MB_OK);  // 0x6f70dd
 		ExitProcess(0);
 	}
 
+	// OFFSET: 0x006F9CA0
+	// FUNCTION: fn_19094
 	const char* GetITPArmorUSP(unsigned long in_Type)
 	{
 		switch (in_Type)
@@ -79,6 +83,8 @@ namespace
 	}
 
 #define NEW_ARMOR(type) new (std::nothrow) type()
+	// OFFSET: 0x006F9AAA
+	// FUNCTION: fn_19093
 	std::tr1::tuple<CITPArmor*, std::string> GetITPAmorObject(unsigned long in_Type)
 	{
 		std::string name;
@@ -118,6 +124,8 @@ namespace
 	{
 	public:
 		CAutoLuaClose(lua_State* L) : m_L(L) {}
+		// OFFSET: 0x006F6BB6
+		// FUNCTION: fn_19065
 		~CAutoLuaClose()
 		{
 			if (m_L != NULL)
@@ -134,6 +142,8 @@ namespace
 
 
 
+// OFFSET: 0x006F6AC8
+// FUNCTION: fn_19062
 CITPMgr::CITPMgr()
 {
 }
@@ -808,11 +818,15 @@ bool CBuyingStoreItemList::IsPossibleTradeItem(ITEMID ITID)
 	return true;
 }
 
+// OFFSET: 0x006F6B2F
+// FUNCTION: fn_19063
 CItemListV2::CItemListV2()
 {
 	m_ItemList.clear();
 }
 
+// OFFSET: 0x006F6D0D
+// FUNCTION: fn_19068
 CItemListV2::~CItemListV2()
 {
 	m_ItemList.clear();

@@ -28,7 +28,7 @@
 #include "SkillID.h"
 #include "PC.h"
 #include "ActorFormula_CommonSupport.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #define g_characterMgr (*CCharacterMgr::GetObj())
 #include "SKILLATTACK_MSG.h"
 #include <memory>
@@ -784,6 +784,8 @@ inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT
 namespace {
 class NPC_WIDEHEALTHFEARoperation : public SkillStuff::Operation_BT {
 public:
+	// OFFSET: 0x0054FA21
+	// FUNCTION: fn_07146
 	virtual void operator()(CActor* a) const
 	{
 		if (a == (CActor*)m_owner || !a->IsTarget((CCharacter*)m_owner, 8))
@@ -795,6 +797,8 @@ public:
 };
 class NPC_WIDEBODYBURNNINGoperation : public SkillStuff::Operation_BT {
 public:
+	// OFFSET: 0x0054F8D9
+	// FUNCTION: fn_07143
 	virtual void operator()(CActor* a) const
 	{
 		if (a == (CActor*)m_owner || !a->IsTarget((CCharacter*)m_owner, 8))
@@ -806,6 +810,8 @@ public:
 };
 class NPC_WIDEFROSTMISTYoperation : public SkillStuff::Operation_BT {
 public:
+	// OFFSET: 0x0054F9DD
+	// FUNCTION: fn_07145
 	virtual void operator()(CActor* a) const
 	{
 		if (a == (CActor*)m_owner || !a->IsTarget((CCharacter*)m_owner, 8))
@@ -817,6 +823,8 @@ public:
 };
 class NPC_WIDE_COLDoperation : public SkillStuff::Operation_BT {
 public:
+	// OFFSET: 0x0054FC50
+	// FUNCTION: fn_07151
 	virtual void operator()(CActor* a) const
 	{
 		if (a == (CActor*)m_owner || !a->IsTarget((CCharacter*)m_owner, 8))
@@ -829,6 +837,8 @@ public:
 };
 class NPC_WIDE_DEEP_SLEEPoperation : public SkillStuff::Operation_BT {
 public:
+	// OFFSET: 0x0054FC91
+	// FUNCTION: fn_07152
 	virtual void operator()(CActor* a) const
 	{
 		if (a == (CActor*)m_owner || !a->IsTarget((CCharacter*)m_owner, 8))
@@ -841,6 +851,8 @@ public:
 };
 class NPC_WIDESIRENoperation : public SkillStuff::Operation_BT {
 public:
+	// OFFSET: 0x0054FB64
+	// FUNCTION: fn_07148
 	virtual void operator()(CActor* a) const
 	{
 		if (a == (CActor*)m_owner || !a->IsTarget((CCharacter*)m_owner, 8))
@@ -994,6 +1006,8 @@ void CNPC::SA_LANDPROTECTOR(int in_SKLevel, int in_xPos, int in_yPos, int in_Dur
 }
 
 namespace {
+// OFFSET: 0x0055050F
+// FUNCTION: fn_07163
 bool IsEnableStrip(CCharacter* in_cpTarget, int in_SKID)
 {
 	int efst;
