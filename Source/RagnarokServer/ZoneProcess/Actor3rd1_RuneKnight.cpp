@@ -142,8 +142,8 @@ CActor::SKILL_RETURN CActor::RK_SONICWAVE(CCharacter* in_Target, MSG_TYPE_SKILLD
 	ReduceSPByUseSkill(in_Data->spCost);
 	int v;
 	v = (int)GetParameterValue64(VAR_CLEVEL);
+	const int dmg = (int)((((float)v - 100.0f) / 100.0f + 1.0f) * (float)((in_Data->skLevel + 7) * 100));
 	in_Msg->m_Flag = 1;
 	in_Msg->m_HitCount = 3;
-	const int dmg = (int)((((float)v - 100.0f) / 100.0f + 1.0f) * (float)((in_Data->skLevel + 7) * 100));
 	return SkillAttack(in_Msg, dmg, in_Data->skLevel * 7 + 100, false) == 1 ? SKILL_RETURN_SUCCESS : SKILL_RETURN_FAIL;
 }
