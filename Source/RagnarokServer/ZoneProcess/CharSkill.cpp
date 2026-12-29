@@ -1082,11 +1082,11 @@ std::vector<CSplashCellPosInfo> CCharSkill::GetSplashCells(unsigned long in_Kind
 	}
 	else
 	{
-		int dx = in_To.x - in_From.x;
-		int sx = (dx > 0) ? 1 : -1;
-		int dy = in_To.y - in_From.y;
-		int sy = (dy > 0) ? 1 : -1;
-		float slope = (float)dy / dx;
+		float dx = (float)(in_To.x - in_From.x);
+		float dy = (float)(in_To.y - in_From.y);
+		int sx = (in_To.x - in_From.x > 0) ? 1 : -1;
+		int sy = (in_To.y - in_From.y > 0) ? 1 : -1;
+		float slope = dy / dx;
 		if (fabs(slope) <= 1.0 / 3)
 		{
 			for (int i = -in_Dist; i <= in_Dist; ++i)
