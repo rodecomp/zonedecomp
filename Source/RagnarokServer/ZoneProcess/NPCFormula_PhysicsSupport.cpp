@@ -51,8 +51,8 @@ bool CNPCFormula_PhysicsSupport::IsPhysicsATKHit(CCharacter* target, int percent
 int CNPCFormula_PhysicsSupport::GetPhysicsFinalATKPower(CCharacter* target, int percent, int a, unsigned short skill,
 	int b)
 {
-	int total = m_npc->m_characterInfo.ATKPercent + percent;
-	total += m_npc->GetEffective(EFST_BERSERK, 0) > 0 ? 100 : -100;  // EFST_BERSERK
+	const int plus = m_npc->m_characterInfo.ATKPercent + percent;
+	const int total = plus + (m_npc->GetEffective(EFST_BERSERK, 0) > 0 ? 100 : -100);
 	int base = m_npc->GetPhysicsBaseATKPower(target, skill, b, a == 1);
 	int skValue = GetPhysicsAtkerSKValue(target, base, skill, a);
 	return (int)((GetPhysicsTargetSKValue(target, skill, skValue + base, a) + skValue + base) * total / 100.0);
@@ -163,8 +163,8 @@ void CNPCFormula_PhysicsSupport::ModifyPhysicsFinalATKPower_AfterApplyTargetDEF(
 		damage *= 2;
 	int percent = GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, skill);
 	if (percent != 100)
-		damage = damage * percent / 100;
-	damage = (std::max)(1, damage);
+		damage = percent * damage / 100;
+	damage = damage <= 0 ? 1 : damage;
 }
 
 // Whether the NPC may strike back at `target` (or its current enemy). `winkCharm` is set when Wink of Charm

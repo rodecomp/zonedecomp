@@ -475,7 +475,12 @@ bool CPCPacketHandler::IsFamilyGroup(CPC* in_cpPC)
 		if (member == NULL || member->m_mapRes != in_cpPC->m_mapRes)
 			return false;
 		const unsigned long characterID = member->GetCharacterID();
-		if (characterID == in_cpPC->m_familyInfo.father || characterID == in_cpPC->m_familyInfo.mother)
+		if (characterID == in_cpPC->m_familyInfo.father)
+		{
+			if (in_cpPC->m_characterInfo.clevel < 0x46)
+				return false;
+		}
+		else if (characterID == in_cpPC->m_familyInfo.mother)
 		{
 			if (in_cpPC->m_characterInfo.clevel < 0x46)
 				return false;
