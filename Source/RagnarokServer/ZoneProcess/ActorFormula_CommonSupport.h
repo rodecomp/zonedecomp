@@ -26,7 +26,7 @@ public:
 	bool Check_WEAPONBLOCKING(CCharacter* attacker, CCharacter* blocker, int isMelee, int b);
 	void Check_VOLCANIC_ASH(int& value, int property);
 	void Check_ALL_LIGHTGUARD(CCharacter* target, int& damage, LEFTDAMAGE& leftDamage);  // 0x57d181, name ours
-	void Check_DAMAGE_HEAL(int& damage, int type);  // 0x57596b, name ours
+	void Check_DAMAGE_HEAL(CCharacter* target, int& damage, int type);
 	void Check_OBOROGENSOU(CCharacter* target, int damage, int skill, int type);  // 0x575d7b, name ours
 	void ModifyPhysicsAttackHITPercent(CCharacter* target, int a, int& v, int b);
 	void TargetReflectSkillDamage(CCharacter* target, int& damage, SKILLATTACK_MSG* msg, CSkillTypeInfo* info,

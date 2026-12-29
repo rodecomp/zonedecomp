@@ -447,34 +447,33 @@ void CActorFormula_CommonSupport::Check_ALL_LIGHTGUARD(CCharacter* target, int& 
 	target->SetEffective(EFST_ALL_LIGHTGUARD_DELAY, pause, 1, 0, 0, 0);
 }
 
-// 0x57596b, name ours: the damage of its type heals a monster (NPC_DAMAGE_HEAL): 1 melee, 2 magic, else ranged or other
-void CActorFormula_CommonSupport::Check_DAMAGE_HEAL(int& damage, int type)
+// OFFSET: 0x0057596B
+// FUNCTION: fn_07828
+void CActorFormula_CommonSupport::Check_DAMAGE_HEAL(CCharacter* target, int& damage, int type)
 {
 	if (m_actor->GetType() != NPC_MOB_TYPE)
 		return;
-	const int heal = damage;
-	int effect;
-	if (type == 1)
+	__int64 heal = damage;
+	switch (type)
 	{
+	case 1:
 		if (!m_actor->m_fvarb_DamageHeal1())
 			return;
-		effect = 0x138;
-	}
-	else if (type == 2)
-	{
+		m_actor->OnShowEffect3(0x138, heal);
+		break;
+	case 2:
 		if (!m_actor->m_fvarb_DamageHeal2())
 			return;
-		effect = 0x477;
-	}
-	else
-	{
+		m_actor->OnShowEffect3(0x477, heal);
+		break;
+	default:
 		if (!m_actor->m_fvarb_DamageHeal3())
 			return;
-		effect = 0x478;
+		m_actor->OnShowEffect3(0x478, heal);
+		break;
 	}
-	m_actor->OnShowEffect3(effect, heal);
 	m_actor->OnShowEffect3(0x291, heal);
-	CCharacterMgr::GetObj()->SendMsg(m_actor, m_actor, CM_HEAL_HP, heal, 0, 0, MSGpar::CVar());
+	CCharacterMgr::GetObj()->SendMsg(m_actor, m_actor, CM_HEAL_HP, (int)heal, 0, 0, MSGpar::CVar());
 	damage = 0;
 }
 
@@ -494,44 +493,40 @@ void CActorFormula_CommonSupport::Check_TargetModifyDamage(CCharacter* target, i
 		const double value = percent / 100.0 * damage + damage;
 		damage = (int)(value < 0.0 ? 0.0 : value);
 	}
-	// Max Pain: the monster keeps val1 percent of the damage off and strikes back with it (command 0x2d)
 	if (m_actor->GetType() == NPC_MOB_TYPE && m_actor->GetEffective(EFST_MAXPAIN, 0))
 	{
 		EFFECTIVE_INFO* info = m_actor->GetEffectiveInfo(0x2c9);
-		if (info == NULL)
+		if (info != NULL)
 		{
-			Check_DAMAGE_HEAL(damage, type);
-			return;
+			const int before = damage;
+			damage = (int)(before - (info->val[0] / 100.0) * before);
+			const int absorbed = before - damage;
+			if (absorbed > 0)
+			{
+				COMMAND_QUEUE command;
+				command.commandID = USE_SKILL_IN;
+				command.executionTime = timeGetTime();
+				command.sender = m_actor->GetAccountID();
+				command.par1 = SKID_NPC_MAXPAIN_ATK;
+				command.par2 = m_actor->GetAccountID();
+				command.par3 = 0;
+				command.par4 = absorbed;
+				command.par5 = 0;
+				m_actor->InsertCommand(&command);
+			}
 		}
-		const int before = damage;
-		damage = (int)(before - before * (info->val[0] / 100.0));
-		const int absorbed = before - damage;
-		if (absorbed > 0)
-		{
-			COMMAND_QUEUE command;
-			command.commandID = USE_SKILL_IN;
-			command.executionTime = timeGetTime();
-			command.sender = m_actor->GetAccountID();
-			command.par1 = SKID_NPC_MAXPAIN_ATK;
-			command.par2 = m_actor->GetAccountID();
-			command.par3 = 0;
-			command.par4 = absorbed;
-			command.par5 = 0;
-			m_actor->InsertCommand(&command);
-		}
-		Check_DAMAGE_HEAL(damage, type);
+		Check_DAMAGE_HEAL(target, damage, type);
 		return;
 	}
 	if (type == 1)
 	{
-		int r;
-		// 0x57652c: a monster with this attribute has no damage sent back to it
 		const bool isNotReflected = target->GetType() == NPC_MOB_TYPE
 			&& (static_cast<CNPC*>(target)->m_characterInfo.attr & 0x100) != 0;
-		if (!isNotReflected && !m_actor->GetEffective(EFST_KYOMU, 0) && (r = m_actor->GetEffective(EFST_REFLECTSHIELD, 0)) != 0
-			&& isRangeAttack == 0 && skill == 0)
+		const int reflectPercent = m_actor->GetEffective(EFST_REFLECTSHIELD, 0);
+		const int kyomu = m_actor->GetEffective(EFST_KYOMU, 0);
+		if (kyomu == 0 && reflectPercent != 0 && !isNotReflected && isRangeAttack == 0 && skill == 0)
 		{
-			int reflect = damage * r / 100;
+			int reflect = damage * reflectPercent / 100;
 			ConstraintReflectDamage(m_actor, reflect);
 			if (reflect > 0)
 			{
@@ -541,11 +536,11 @@ void CActorFormula_CommonSupport::Check_TargetModifyDamage(CCharacter* target, i
 					((CNPC*)m_actor)->NotifySkillAction(m_actor, target, target, reflect, 1, -1, SKID_CR_REFLECTSHIELD);
 			}
 		}
-		int guard = m_actor->GetEffective(EFST_DEFENDER, 0);
-		if (guard && isRangeAttack)
-			damage -= damage * (guard * 15 + 5) / 100;
+		const int guard = m_actor->GetEffective(EFST_DEFENDER, 0);
+		if (guard != 0 && isRangeAttack != 0)
+			damage -= (guard * 15 + 5) * damage / 100;
 	}
-	Check_DAMAGE_HEAL(damage, type);
+	Check_DAMAGE_HEAL(target, damage, type);
 }
 
 // OFFSET: 0x00576AC3
