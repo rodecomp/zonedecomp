@@ -1174,6 +1174,10 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 				hateList[msgLevel - 1].xPos = (short)targetJob;
 				packet.monsterID = targetJob;
 				packet.mapName[0] = 0;
+				packet.result = 10;
+				m_pc->Send(sizeof(packet), (const char*)&packet);
+				result = 1;
+				break;
 			}
 			else
 			{
@@ -1710,9 +1714,9 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)in_par;
 	CPC* pc = m_pc;
-	CMapRes* mapRes = pc->m_mapRes;
 	if (pc->m_mapRes == NULL)
 		return;
+	CMapRes* mapRes = pc->m_mapRes;
 
 	const int msgSP = (int)data->data4;
 	const int msgLevel = (int)data->data5;
@@ -1748,11 +1752,13 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 				if (m_pc->IsItPossible(14))
 					return;
 				m_pc->OnTeleportCharacter((int)m_pc->GetRestartMapName(), 0, 0);
-				return;
 			}
-			if (!m_pc->IsItPossible(1))
-				return;
-			m_pc->OnTeleportCharacter((int)"Random", 0, 0);
+			else
+			{
+				if (!m_pc->IsItPossible(1))
+					return;
+				m_pc->OnTeleportCharacter((int)"Random", 0, 0);
+			}
 			return;
 		}
 		else
@@ -1863,6 +1869,10 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 		m_pc->SkillUseAck(SKID_WZ_SIGHTRASHER, 0, false, USESKILL_FAIL);
 		return;
 	}
+	case SKID_TF_PICKSTONE:
+		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
+		m_pc->OnAddItem(7049, 0, 1, 0, false, 2);
+		break;
 	case SKID_WZ_FROSTNOVA:
 	{
 		m_pc->UpdateParameterValue(VAR_SP, -data->data4);
@@ -2037,9 +2047,7 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 				if (weaponType == 8 || weaponType == 15)
 					continue;
 			}
-			__int64 value = data->data1;
-			if (CPC::GetCategorySecondJob(member->m_characterInfo.job) != JT_BLACKSMITH)
-				value -= 10;
+			const __int64 value = CPC::GetCategorySecondJob(member->m_characterInfo.job) == JT_BLACKSMITH ? data->data1 : data->data1 - 10;
 			g_characterMgr.SendMsg(m_pc, member, CM_SETEFFECTIVE, EFST_ADRENALINE2, time, value, MSGpar::CVar());
 			m_pc->NotifyUseSkill(SKID_BS_ADRENALINE2, *it, *it, 1, true);
 		}
@@ -2247,10 +2255,6 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 		CheckSkillSpecialOption(SKID_TF_BACKSLIDING, m_pc, 0, 0);
 		return;
 	}
-	case SKID_TF_PICKSTONE:
-		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
-		m_pc->OnAddItem(7049, 0, 1, 0, false, 2);
-		break;
 	case SKID_MC_CHANGECART:
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
 		break;
@@ -2286,8 +2290,10 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 
 	if (result)
 	{
-		const AEGIS_USESKILL_LEVEL level = (in_SKID == SKID_TF_HIDING || in_SKID == SKID_AS_CLOAKING) ? -1 : msgLevel;
-		m_pc->NotifyUseSkill((unsigned short)in_SKID, in_targetAID, pc->m_characterInfo.accountID, level, true);
+		if (in_SKID == SKID_TF_HIDING || in_SKID == SKID_AS_CLOAKING)
+			m_pc->NotifyUseSkill((unsigned short)in_SKID, in_targetAID, pc->m_characterInfo.accountID, -1, true);
+		else
+			m_pc->NotifyUseSkill((unsigned short)in_SKID, in_targetAID, pc->m_characterInfo.accountID, msgLevel, true);
 		m_pc->BeginSkillPostDelay((unsigned short)in_SKID, msgLevel);
 		CheckSkillSpecialOption(in_SKID, m_pc, 0, 0);
 	}
