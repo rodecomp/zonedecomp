@@ -1,15 +1,15 @@
 // C2InterServerClient (Client\InterServerClient\C2InterServerClient.cpp, base build PDB; line numbers from the base
 // build's log calls). Its scheduler's three tasks are local to the unit (the anonymous namespace's hash is the
 // build's). The character server client is its twin: the base build's linker folded their scheduler instances (ICF).
-#include "../../../shared/AegisChanges.h"
-#include "../../../../common/packet.h"
+#include "AegisChanges.h"
 #include "stdafx.h"
-#include "../../C2InterServerClient.h"
-#include "../C2ClientMgr.h"
-#include "../../CZsvrSchedulerIdentity.h"
-#include "../../CharacterMgr.h"
-#include "../../GVar.h"
-#include "../../HSvrIOPacketHandlerPackets.h"
+#include "C2InterServerClient.h"
+#include "Client/C2ClientMgr.h"
+#include "CZsvrSchedulerIdentity.h"
+#include "CharacterMgr.h"
+#include "ExpParameter.h"
+#include "GVar.h"
+#include "HSvrIOPacketHandlerPackets.h"
 #include "NCriticalErrorLog.h"
 #include "NOutputTextMgr.h"
 #include "N3MessageMgr.h"
@@ -25,12 +25,14 @@ namespace
 	class lcC2InterServerClientLivePing : public N3SchedulerTask<C2InterServerClient>
 	{
 public:
+		// OFFSET: 0x0074802C
+		// FUNCTION: fn_21361
 		virtual bool operator()(C2InterServerClient* in_cpOwner)
 		{
 			unsigned long now = timeGetTime();
 			if (in_cpOwner->m_PacketHandler.m_dwLastRecvPacketTM + 18000 < now)
 			{
-				in_cpOwner->AddDisconnectReqCnt("Client\\InterServerClient\\C2InterServerClient.cpp", 0xe9);
+				in_cpOwner->AddDisconnectReqCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\interserverclient\\c2interserverclient.cpp", 0xe9);
 			}
 			else if (in_cpOwner->m_dwLastSendTM + 3000 < now)
 			{
@@ -52,6 +54,8 @@ public:
 	class lcC2InterServerClientState : public N3SchedulerTask<C2InterServerClient>
 	{
 public:
+		// OFFSET: 0x00748091
+		// FUNCTION: fn_21362
 		virtual bool operator()(C2InterServerClient* in_cpOwner)
 		{
 #pragma pack(push, 1)
@@ -79,11 +83,13 @@ public:
 	class lcC2InterServerClientAuthTimeOut : public N3SchedulerTask<C2InterServerClient>
 	{
 public:
+		// OFFSET: 0x00747FF6
+		// FUNCTION: fn_21360
 		virtual bool operator()(C2InterServerClient* in_cpOwner)
 		{
 			if (!in_cpOwner->m_bAuthenticated)
 			{
-				in_cpOwner->AddDisconnectReqCnt("Client\\InterServerClient\\C2InterServerClient.cpp", 0x156);
+				in_cpOwner->AddDisconnectReqCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\interserverclient\\c2interserverclient.cpp", 0x156);
 				NOutputTextMgr::GetObj()->InsertFmt("[ISVR] auth time out");
 			}
 			return true;
@@ -203,7 +209,7 @@ void C2InterServerClient::ProcessCleanup()
 		m_Scheduler.Delete(1);
 		m_Scheduler.Delete(2);
 		m_bAuthenticated = false;
-		m_asyncStream.Close("C2InterServerClient.cpp", 0x1ca, true);
+		m_asyncStream.Close("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\interserverclient\\c2interserverclient.cpp", 0x1ca, true);
 		m_ProcessStep(3);
 		break;
 	case 3:
@@ -215,7 +221,7 @@ void C2InterServerClient::ProcessCleanup()
 		{
 			if (m_ProcessStep.m_Time + 10000 >= timeGetTime())
 				break;
-			NCriticalErrorLog::GetObj()->WriteFmt("Client\\InterServerClient\\C2InterServerClient.cpp", 0x1dd,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\interserverclient\\c2interserverclient.cpp", 0x1dd,
 				"IOCP\xBF\xA1 \xC0\xA7\xC0\xD3\xB5\xC8 \xC0\xDB\xBE\xF7\xC0\xCC \xB8\xB6\xB9\xAB\xB8\xAE \xB5\xC7\xC1\xF6 "
 				"\xBE\xCA\xBE\xD2\xB4\xD9(%d)",
 				m_asyncStream.GetIOCPoperationCnt());
@@ -245,12 +251,18 @@ void C2InterServerClient::MessageProcess()
 	if (WaitForSingleObject(m_MessageQueue.GetSemaphoreHandle(), 0) != WAIT_OBJECT_0)
 		return;
 	std::tr1::tuple<bool, const unsigned int, const unsigned int, const unsigned int> message = m_MessageQueue.Get();
-	if (std::tr1::get<0>(message) == true && std::tr1::get<1>(message) == N3MSGID(N3Object::SteamObject, C2StreamObject::MSG_DISCONNECT))
+	if (std::tr1::get<0>(message) == true)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\InterServerClient\\C2InterServerClient.cpp", 0x213,
-			"[ISVR] receive disconnect process step(%d)", m_ProcessStep());
-		if (m_ProcessStep() == 1)
-			this->AddDisconnectReqCnt(MSGpar::GetStr(std::tr1::get<2>(message)).c_str(), std::tr1::get<3>(message));
+		const unsigned int messageID = std::tr1::get<1>(message);
+		const unsigned int fileName = std::tr1::get<2>(message);
+		const unsigned int lineNumber = std::tr1::get<3>(message);
+		if (messageID == N3MSGID(N3Object::SteamObject, C2StreamObject::MSG_DISCONNECT))
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\interserverclient\\c2interserverclient.cpp", 0x213,
+				"[ISVR] receive disconnect process step(%d)", m_ProcessStep());
+			if (m_ProcessStep() == 1)
+				this->AddDisconnectReqCnt(MSGpar::GetStr(fileName).c_str(), lineNumber);
+		}
 	}
 }
 

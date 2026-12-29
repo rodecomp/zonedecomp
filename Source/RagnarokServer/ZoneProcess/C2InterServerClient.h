@@ -15,6 +15,8 @@ class C2InterServerClient : public C2Client
 		// OFFSET: 0x00747EE2
 		// FUNCTION: fn_21355
 		lcProcessStep() : m_Step(0) { m_Time = timeGetTime(); }
+		// OFFSET: 0x00747FEF
+		// FUNCTION: fn_21359
 		virtual ~lcProcessStep() {}
 		int operator()() const { return m_Step; }
 		void operator()(const int in_Step)
