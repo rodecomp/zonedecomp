@@ -14,7 +14,8 @@
 #include "SkillTypeInfoMgr.h"
 #include "SkillID.h"
 #include "ZoneEnums.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
+#include <malloc.h>
 #include <stdio.h>
 #include <string.h>
 #include <algorithm>
@@ -44,8 +45,8 @@ struct PACKET_DISORGANIZE_ACK
 };
 struct GUILD_POSITION_ENTRY
 {
-	unsigned long id;
-	int rights;  // 1 join, 0x10 punish, 0x100 storage
+	int id;
+	unsigned int rights;
 	int grade;
 	int service;
 	char name[NAME_LENGTH];
@@ -60,6 +61,13 @@ struct PACKET_GUILD_LIST_HEADER
 {
 	short cmd;
 	short len;
+};
+struct PACKET_GUILD_LIST_IN
+{
+	short cmd;
+	unsigned short len;
+	int GDID;
+	int AID;
 };
 struct PACKET_NOTICE_IN
 {
@@ -198,12 +206,8 @@ void CZGuildInfo::Init()
 void CZGuildInfo::DeleteMember(unsigned long GID)
 {
 	// 0x693d4b: out of the list first, then everybody around sees the character without emblem and title
-	std::vector<GUILDMINFO*>::iterator it = m_guildMInfo.begin();
-	for (; it != m_guildMInfo.end(); ++it)
-	{
-		if ((*it)->GID == GID)
-			break;
-	}
+	const std::vector<GUILDMINFO*>::iterator it = std::find_if(m_guildMInfo.begin(), m_guildMInfo.end(),
+		[GID](const GUILDMINFO* in_pMember) { return in_pMember->GID == GID; });
 	if (it != m_guildMInfo.end())
 	{
 		GUILDMINFO info = **it;
@@ -226,12 +230,8 @@ void CZGuildInfo::BanMember(char* packet)
 {
 	PACKET_GUILD_BAN* p = (PACKET_GUILD_BAN*)packet;
 	const int GID = p->GID;
-	std::vector<GUILDMINFO*>::iterator it = m_guildMInfo.begin();
-	for (; it != m_guildMInfo.end(); ++it)
-	{
-		if ((*it)->GID == GID)
-			break;
-	}
+	const std::vector<GUILDMINFO*>::iterator it = std::find_if(m_guildMInfo.begin(), m_guildMInfo.end(),
+		[GID](const GUILDMINFO* in_pMember) { return in_pMember->GID == GID; });
 	if (it != m_guildMInfo.end())
 	{
 		GUILDMINFO member = **it;
@@ -245,8 +245,9 @@ void CZGuildInfo::BanMember(char* packet)
 			info->AID = p->AID;
 			info->GDID = m_GDID;
 			info->GID = p->GID;
-			memcpy_s(info->Reason, sizeof(info->Reason), p->reason, sizeof(p->reason));
-			info->Reason[sizeof(info->Reason) - 1] = 0;
+			char (&reason)[50] = info->Reason;
+			memcpy_s(reason, sizeof(reason), p->reason, sizeof(p->reason));
+			reason[sizeof(reason) - 1] = 0;
 			AddGuildBanishInfo(info);
 		}
 		CPC* pc = static_cast<CPC*>(InstanceCCharacterMgr()->FindCharacter(member.AID, 0));
@@ -364,31 +365,32 @@ void CZGuildInfo::GetGuildPosition(char* packet, unsigned short size)
 // FUNCTION: fn_16541
 void CZGuildInfo::ChangeMemberPosition(char* packet, unsigned short size)
 {
-	unsigned int len = size - 12;
-	int count = len / 12;
-	if (count != 0)
+	const int count = (((PACKET_GUILD_LIST_IN*)packet)->len - sizeof(PACKET_GUILD_LIST_IN)) / sizeof(GUILD_CHANGE_POS_ENTRY);
+	if (count <= 0)
+		return;
+	GUILD_CHANGE_POS_ENTRY* entries = (GUILD_CHANGE_POS_ENTRY*)(packet + sizeof(PACKET_GUILD_LIST_IN));
+	GUILD_CHANGE_POS_ENTRY* entry = entries;
+	for (int i = 1; i <= count; ++i)
 	{
-		char buf[3072] = { 0 };
-		for (int n = 0; n < count; n++)
-		{
-			GUILD_CHANGE_POS_ENTRY e;
-			memcpy_s(&e, sizeof(e), (GUILD_CHANGE_POS_ENTRY*)(packet + 12) + n, sizeof(e));
-			UpdateMemberChangePos(e.b, e.c);
-		}
-		PACKET_GUILD_LIST_HEADER hdr;
-		hdr.len = (short)(len + 4);
-		hdr.cmd = HEADER_ZC_ACK_REQ_CHANGE_MEMBERS;
-		memcpy_s(buf, sizeof(buf), packet + 12, len);
-		for (std::vector<GUILDMINFO*>::iterator it = m_guildMInfo.begin(); it != m_guildMInfo.end(); ++it)
-		{
-			if ((*it)->status == 1)
-			{
-				InstanceCCharacterMgr()->SendMsg(NULL, (*it)->AID, CM_SEND_PACKET, 4, (int)&hdr, 0, MSGpar::CVar());
-				InstanceCCharacterMgr()->SendMsg(NULL, (*it)->AID, CM_SEND_PACKET, count * 12, (int)buf, 0, MSGpar::CVar());
-				NotifyPositionName((*it)->AID);
-			}
-		}
+		UpdateMemberChangePos(entry->b, entry->c);
+		++entry;
 	}
+	const int length = sizeof(PACKET_GUILD_LIST_HEADER) + count * sizeof(GUILD_CHANGE_POS_ENTRY);
+	PACKET_GUILD_LIST_HEADER* out = (PACKET_GUILD_LIST_HEADER*)_malloca(length);
+	if (out == NULL)
+		return;
+	out->cmd = HEADER_ZC_ACK_REQ_CHANGE_MEMBERS;
+	out->len = (short)length;
+	memcpy_s(out + 1, length - sizeof(PACKET_GUILD_LIST_HEADER), entries, count * sizeof(GUILD_CHANGE_POS_ENTRY));
+	for (std::vector<GUILDMINFO*>::iterator it = m_guildMInfo.begin(); it != m_guildMInfo.end(); ++it)
+	{
+		GUILDMINFO* info = *it;
+		if (info->status != 1)
+			continue;
+		InstanceCCharacterMgr()->SendMsg(NULL, info->AID, CM_SEND_PACKET, out->len, (int)out, 0, MSGpar::CVar());
+		NotifyPositionName(info->AID);
+	}
+	_freea(out);
 }
 
 // OFFSET: 0x00693FA5
@@ -458,12 +460,14 @@ int CZGuildInfo::ConvertGuildMInfo(GUILDMINFO info, GUILD_MEMBER_INFO& out)
 	return 1;
 }
 
+// OFFSET: 0x00693ECA
+// FUNCTION: fn_16546
 int CZGuildInfo::GetGuildMInfo(char* buf, int in_size)
 {
-	int offset = 0;
+	GUILD_MEMBER_INFO info;
+	int index = 0;
 	for (std::vector<GUILDMINFO*>::iterator it = m_guildMInfo.begin(); it != m_guildMInfo.end(); ++it)
 	{
-		GUILD_MEMBER_INFO info;
 		info.AID = (*it)->AID;
 		info.exp = (*it)->MemberExp;
 		info.status = (*it)->status;
@@ -475,8 +479,8 @@ int CZGuildInfo::GetGuildMInfo(char* buf, int in_size)
 		info.sex = (*it)->sex;
 		info.positionID = (*it)->PositionID;
 		memcpy_s(info.memo, sizeof(info.memo), (*it)->Memo, sizeof(info.memo));
-		memcpy_s(buf + offset, in_size - offset, &info, sizeof(info));
-		offset += sizeof(info);
+		memcpy_s(buf + index * sizeof(info), in_size - index * sizeof(info), &info, sizeof(info));
+		++index;
 	}
 	return 1;
 }
@@ -734,9 +738,9 @@ void CZGuildInfo::NotifyEmblem(CCharacter* in_pCharacter, int in_GDID, int in_ve
 		return;
 	PACKET_ZC_CHANGE_GUILD packet = { 0 };
 	packet.PacketType = 0xb47;
+	packet.AID = in_pCharacter->GetAccountID();
 	packet.GDID = in_GDID;
 	packet.emblemVersion = in_version;
-	packet.AID = in_pCharacter->GetAccountID();
 	in_pCharacter->MultiCast((char*)&packet, sizeof(packet));
 }
 
@@ -745,17 +749,17 @@ void CZGuildInfo::NotifyEmblem(CCharacter* in_pCharacter, int in_GDID, int in_ve
 // FUNCTION: fn_16556
 void CZGuildInfo::NotifyEmblem()
 {
-	for (std::vector<GUILDMINFO*>::iterator it = m_guildMInfo.begin(); it != m_guildMInfo.end(); ++it)
+	for (GUILDMINFO*& member : m_guildMInfo)
 	{
-		if ((*it)->status != 1)
+		if (member->status != 1)
 			continue;
 		PACKET_ZC_CHANGE_GUILD packet = { 0 };
 		packet.PacketType = 0xb47;
+		packet.AID = member->AID;
 		packet.GDID = m_GDID;
 		packet.emblemVersion = m_emblemVersion;
-		packet.AID = (*it)->AID;
-		InstanceCCharacterMgr()->SendMsg(NULL, (*it)->AID, CM_SEND_PACKET, sizeof(packet), (int)&packet, 0, MSGpar::CVar());
-		CCharacter* ch = InstanceCCharacterMgr()->FindCharacter((*it)->AID, 0);
+		InstanceCCharacterMgr()->SendMsg(NULL, member->AID, CM_SEND_PACKET, sizeof(packet), (int)&packet, 0, MSGpar::CVar());
+		CCharacter* ch = InstanceCCharacterMgr()->FindCharacter(member->AID, 0);
 		if (ch != NULL)
 			ch->MultiCast((char*)&packet, sizeof(packet));
 	}
@@ -778,36 +782,38 @@ void CZGuildInfo::NotifyPositionName(unsigned long in_AID)
 	CPC* pc = static_cast<CPC*>(InstanceCCharacterMgr()->FindCharacter(in_AID, 0));
 	if (pc == NULL || pc->m_mapRes == NULL)
 		return;
+	const int GDID = pc->GetGDID();
 	std::string title;
-	if (pc->GetGDID() > 0)
+	if (GDID > 0)
 		title = GetPositionName(GetGuildPosID(pc->GetCharacterID()));
 	else
 		title = "";
 	const unsigned int size = sizeof(PACKET_ZC_NOTIFY_GUILD_POSITION_NAME) + title.size();
 	PACKET_ZC_NOTIFY_GUILD_POSITION_NAME* packet = (PACKET_ZC_NOTIFY_GUILD_POSITION_NAME*)_malloca(size);
-	if (packet == NULL)
-		return;
-	packet->PacketType = 0xafd;
-	packet->PacketLength = (unsigned short)size;
-	packet->AID = pc->GetAccountID();
-	CopyText((char*)(packet + 1), size - sizeof(PACKET_ZC_NOTIFY_GUILD_POSITION_NAME), title);
-
-	int xPos = 0;
-	int yPos = 0;
-	pc->GetParameterValue(VAR_CURXPOS, xPos);
-	pc->GetParameterValue(VAR_CURYPOS, yPos);
-	NEIGHBORHOOD_SECTION sections = {};
-	pc->m_mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, 18, &sections);
-	for (unsigned int i = 0; i < 4; ++i)
+	if (packet != NULL)
 	{
-		if (sections.section[i] == NULL)
-			continue;
-		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		packet->PacketType = 0xafd;
+		packet->PacketLength = (unsigned short)size;
+		packet->AID = pc->GetAccountID();
+		CopyText((char*)(packet + 1), size - sizeof(PACKET_ZC_NOTIFY_GUILD_POSITION_NAME), title);
+		int xPos = 0;
+		int yPos = 0;
+		NEIGHBORHOOD_SECTION sections = { NULL, NULL, NULL, NULL };
+		pc->GetParameterValue(VAR_CURXPOS, xPos);
+		pc->GetParameterValue(VAR_CURYPOS, yPos);
+		pc->m_mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, 18, &sections);
+		for (unsigned int i = 0; i < 4; ++i)
 		{
-			CCharacter* other = *it;
-			if (other != NULL && other->GetType() == PC_TYPE && pc->IsMyArea(other, 18) == 1)
-				static_cast<CPC*>(other)->Send(packet->PacketLength, (const char*)packet);
+			std::vector<CCharacter*>* section = sections.section[i];
+			if (section == NULL)
+				continue;
+			for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
+			{
+				CCharacter* other = *it;
+				if (other != NULL && other->GetType() == PC_TYPE && pc->IsMyArea(other, 18) == 1)
+					static_cast<CPC*>(other)->Send(packet->PacketLength, (const char*)packet);
+			}
 		}
+		_freea(packet);
 	}
-	_freea(packet);
 }
