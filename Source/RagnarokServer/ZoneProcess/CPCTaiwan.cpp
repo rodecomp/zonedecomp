@@ -63,28 +63,31 @@ void SendBuyResult(CPC* in_pPC, const int in_CashPoint, const int in_Point, cons
 	in_pPC->Send(sizeof(packet), (const char*)&packet);
 }
 
-// 0x42cfcb: what the list has of the bargain sales is on sale and still there
-// INLINED
-__forceinline bool CheckBargainSales(CPC* in_pPC, const std::vector<CASH_BUY_ITEM>& in_List)
+struct lcCheckBargainSales
 {
-	for (std::vector<CASH_BUY_ITEM>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
+	// OFFSET: 0x0042CFCB
+	// FUNCTION: fn_01440
+	bool operator()(CPC* in_pPC, const std::vector<CASH_BUY_ITEM>& in_List) const
 	{
-		if (iter->tab != BARGAIN_SALE_TAB)
-			continue;
-		const std::pair<bool, BARGAIN_SALE_ITEM> item = CCashBargainSaleMgr::GetObj()->Get(iter->itemID);
-		if (item.first == false || item.second.state != BARGAIN_SALE_ITEM::STATE_SALE)
+		for (std::vector<CASH_BUY_ITEM>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 		{
-			SendBuyResult(in_pPC, 0, 0, 11);
-			return false;
+			if (BARGAIN_SALE_TAB != iter->tab)
+				continue;
+			const std::pair<bool, BARGAIN_SALE_ITEM> item = CCashBargainSaleMgr::GetObj()->Get(iter->itemID);
+			if (item.first == false || item.second.state != BARGAIN_SALE_ITEM::STATE_SALE)
+			{
+				SendBuyResult(in_pPC, 0, 0, 11);
+				return false;
+			}
+			if (item.second.count < iter->count)
+			{
+				SendBuyResult(in_pPC, 0, 0, 10);
+				return false;
+			}
 		}
-		if (item.second.count < iter->count)
-		{
-			SendBuyResult(in_pPC, 0, 0, 10);
-			return false;
-		}
+		return true;
 	}
-	return true;
-}
+};
 
 // the cash shop request of the packet handler is unlocked at the end
 struct lcUnlockCashPoint
@@ -153,7 +156,7 @@ void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& 
 		SendBuyResult(this, 0, 0, 6);
 		return;
 	}
-	if (!CheckBargainSales(this, in_List))
+	if (!lcCheckBargainSales()(this, in_List))
 		return;
 
 	int total = 0;

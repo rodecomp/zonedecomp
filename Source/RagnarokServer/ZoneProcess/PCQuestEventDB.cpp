@@ -85,7 +85,8 @@ int CPCQuestEvent::Insert_Quest_DB(unsigned long in_QuestID)
 	HuntSlot hunt[3] = { 0 };
 	HuntSlotEx huntEx[3] = { 0 };
 	const unsigned long questID = info->m_qID;
-	const short active = info->m_active;
+	const bool isActive = info->m_active;
+	const short active = isActive;
 	const long playTime = info->GetPlayStartTime();
 	bool isEx = false;
 	std::list<__int64> idents;
@@ -97,8 +98,10 @@ int CPCQuestEvent::Insert_Quest_DB(unsigned long in_QuestID)
 			"[QuestEx] fail GID %d QID %d ", m_owner != NULL ? m_owner->GetCharacterID() : 0, in_QuestID);
 		return -1;
 	}
-	for (unsigned int i = 0; i < 3 && !idents.empty(); ++i)
+	for (unsigned int i = 0; i < _countof(hunt); ++i)
 	{
+		if (i >= _countof(huntEx) || idents.empty())
+			break;
 		const __int64 ident = idents.front();
 		idents.pop_front();
 		CHuntInfo* hunting = m_huntMgr.Get(ident);
@@ -127,20 +130,26 @@ int CPCQuestEvent::Insert_Quest_DB(unsigned long in_QuestID)
 			return -1;
 		work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), questID, active, 0, huntEx[0].ident,
 			huntEx[0].count, huntEx[1].ident, huntEx[1].count, huntEx[2].ident, huntEx[2].count, playTime);
-		if (NAsyncDBMgr::GetObj()->RequestWork(work))
-			return 1;
-		CObjectRecycleMgr<CInsertQuestDBWorkEX>::Instance()->Put(work);
-		return -1;
+		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
+		{
+			CObjectRecycleMgr<CInsertQuestDBWorkEX>::Instance()->Put(work);
+			return -1;
+		}
 	}
-	CInsertQuestDBWork* work = CObjectRecycleMgr<CInsertQuestDBWork>::Instance()->Get();
-	if (work == NULL)
-		return -1;
-	work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), questID, active, 0, hunt[0].mobGID,
-		hunt[0].count, hunt[1].mobGID, hunt[1].count, hunt[2].mobGID, hunt[2].count, playTime);
-	if (NAsyncDBMgr::GetObj()->RequestWork(work))
-		return 1;
-	CObjectRecycleMgr<CInsertQuestDBWork>::Instance()->Put(work);
-	return -1;
+	else
+	{
+		CInsertQuestDBWork* work = CObjectRecycleMgr<CInsertQuestDBWork>::Instance()->Get();
+		if (work == NULL)
+			return -1;
+		work->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), questID, active, 0, hunt[0].mobGID,
+			hunt[0].count, hunt[1].mobGID, hunt[1].count, hunt[2].mobGID, hunt[2].count, playTime);
+		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
+		{
+			CObjectRecycleMgr<CInsertQuestDBWork>::Instance()->Put(work);
+			return -1;
+		}
+	}
+	return 1;
 }
 
 // OFFSET: 0x006BDF2E
@@ -172,8 +181,8 @@ void CPCQuestEvent::Update_Quest_DB()
 		const bool active = info->m_active;
 		const long playTime = info->GetPlayStartTime();
 		const bool complete = info->m_complete;
-		bool isEx = false;
 		bool isMob = false;
+		bool isEx = false;
 		std::list<__int64> idents;
 		m_hunt_relation.SelectPrimaryKeyForgineKey(questID, idents);
 		if (idents.size() > 3)
@@ -183,8 +192,10 @@ void CPCQuestEvent::Update_Quest_DB()
 				"[QuestEx] fail GID %d QID %d ", m_owner != NULL ? m_owner->GetCharacterID() : 0, questID);
 			return;
 		}
-		for (unsigned int i = 0; i < 3 && !idents.empty(); ++i)
+		for (unsigned int i = 0; i < _countof(hunt); ++i)
 		{
+			if (i >= _countof(huntEx) || idents.empty())
+				break;
 			const __int64 ident = idents.front();
 			idents.pop_front();
 			CHuntInfo* hunting = m_huntMgr.Get(ident);
