@@ -743,102 +743,115 @@ bool CItemRandomOptMgr::SelectMustOption(ITEM_RANDOM_OPTION* out_Option, std::st
 	{
 	case 0:
 		iter = m_MustTable1.find(in_Group);
-		if (iter == m_MustTable1.end())
+		if (m_MustTable1.end() == iter)
 			return false;
 		break;
 	case 1:
 		iter = m_MustTable2.find(in_Group);
-		if (iter == m_MustTable2.end())
+		if (m_MustTable2.end() == iter)
 			return false;
 		break;
 	case 2:
 		iter = m_MustTable3.find(in_Group);
-		if (iter == m_MustTable3.end())
+		if (m_MustTable3.end() == iter)
 			return false;
 		break;
 	case 3:
 		iter = m_MustTable4.find(in_Group);
-		if (iter == m_MustTable4.end())
+		if (m_MustTable4.end() == iter)
 			return false;
 		break;
 	case 4:
 		iter = m_MustTable5.find(in_Group);
-		if (iter == m_MustTable5.end())
+		if (m_MustTable5.end() == iter)
 			return false;
 		break;
 	default:
 		return false;
 	}
 
-	std::vector<lcOption> shuffled = iter->second;
-	bool result = true;
-	CRandomPred pred;
-	std::random_shuffle(shuffled.begin(), shuffled.end(), pred);
-	std::vector<lcOption>::iterator line = shuffled.begin();
-	for (; line != shuffled.end(); ++line)
+	std::vector<lcOption>& options = iter->second;
+	std::vector<lcOption> shuffled = options;
+	std::random_shuffle(shuffled.begin(), shuffled.end(), CRandomPred());
+	for (const lcOption& line : shuffled)
 	{
-		if (GetServerRandom(0, 20000) % 10000 <= line->m_Rate)
-			break;
+		if (GetServerRandom(0, 20000) % 10000 <= line.m_Rate)
+		{
+			ITEM_RANDOM_OPTION option;
+			option.index = (short)line.m_Index;
+			option.value = (short)GetServerRandom(line.m_Min, line.m_Max);
+			option.param = line.m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line.m_MaxParam) : 0;
+			out_Option[in_Slot] = option;
+			return true;
+		}
 	}
-	if (line == shuffled.end())
-	{
-		line = iter->second.begin();
-		if (line == iter->second.end())
-			result = false;
-	}
-	if (result)
+	std::vector<lcOption>::const_iterator line = options.begin();
+	if (line != options.end())
 	{
 		ITEM_RANDOM_OPTION option;
 		option.index = (short)line->m_Index;
 		option.value = (short)GetServerRandom(line->m_Min, line->m_Max);
 		option.param = line->m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line->m_MaxParam) : 0;
 		out_Option[in_Slot] = option;
+		return true;
 	}
-	return result;
+	return false;
 }
 
 // OFFSET: 0x006EF1A0
 // FUNCTION: fn_18921
 CItemRandomOptMgr::lcItemOption CItemRandomOptMgr::MakeItemOption(std::string in_Group)
 {
-	lcItemOption result = { true };
+	lcItemOption result;
+	ITEM_RANDOM_OPTIONS options = { 0 };
 	SortGroup(in_Group);
 
-	stdext::hash_map<std::string, int>::const_iterator countIter = m_CountTable.find(in_Group);
+	stdext::hash_map<std::string, int>::iterator countIter = m_CountTable.find(in_Group);
 	if (countIter == m_CountTable.end())
-		return result;
-	const int count = (std::min)(countIter->second, (int)MAX_ITEM_RANDOM_OPTION);
-
-	int filled = 0;
-	for (; filled < count; ++filled)
 	{
-		if (!SelectMustOption(result.m_Option, in_Group, filled))
-			break;
+		SetResult(result, true, options);
 	}
-	if (count <= filled)
-		return result;
-
-	OptionTable::const_iterator iter = m_RandomTable.find(in_Group);
-	if (iter == m_RandomTable.end())
+	else
 	{
-		lcItemOption fail = { false };
-		return fail;
-	}
-	std::vector<lcOption> shuffled = iter->second;
-	CRandomPred pred;
-	std::random_shuffle(shuffled.begin(), shuffled.end(), pred);
-	for (std::vector<lcOption>::const_iterator line = shuffled.begin(); line != shuffled.end(); ++line)
-	{
-		if (filled >= count)
-			break;
-		if (GetServerRandom(0, 20000) % 10000 > line->m_Rate)
-			continue;
-		ITEM_RANDOM_OPTION option;
-		option.index = (short)line->m_Index;
-		option.value = (short)GetServerRandom(line->m_Min, line->m_Max);
-		option.param = line->m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line->m_MaxParam) : 0;
-		result.m_Option[filled] = option;
-		++filled;
+		int filled = 0;
+		const int count = countIter->second < MAX_ITEM_RANDOM_OPTION ? countIter->second : MAX_ITEM_RANDOM_OPTION;
+		for (; filled < count; ++filled)
+		{
+			if (!SelectMustOption(options.option, in_Group, filled))
+				break;
+		}
+		if (count <= filled)
+		{
+			SetResult(result, true, options);
+		}
+		else
+		{
+			OptionTable::iterator iter = m_RandomTable.find(in_Group);
+			if (m_RandomTable.end() == iter)
+			{
+				SetResult(result, false, g_emptyOption);
+			}
+			else
+			{
+				std::vector<lcOption> shuffled = iter->second;
+				std::random_shuffle(shuffled.begin(), shuffled.end(), CRandomPred());
+				for (std::vector<lcOption>::iterator line = shuffled.begin(); line != shuffled.end(); ++line)
+				{
+					if (count <= filled)
+						break;
+					if (GetServerRandom(0, 20000) % 10000 <= line->m_Rate)
+					{
+						ITEM_RANDOM_OPTION option;
+						option.index = (short)line->m_Index;
+						option.value = (short)GetServerRandom(line->m_Min, line->m_Max);
+						option.param = line->m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line->m_MaxParam) : 0;
+						options.option[filled] = option;
+						++filled;
+					}
+				}
+				SetResult(result, true, options);
+			}
+		}
 	}
 	return result;
 }
