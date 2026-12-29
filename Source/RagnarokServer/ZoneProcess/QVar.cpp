@@ -85,6 +85,8 @@ int CQVar::length()
 	return 0;
 }
 
+// OFFSET: 0x006BB5EA
+// FUNCTION: fn_17436
 const CQVar& CQVar::operator=(int num)
 {
 	m_dword = 0;
@@ -111,6 +113,8 @@ const CQVar& CQVar::operator=(string str)
 	return *this;
 }
 
+// OFFSET: 0x006BB69F
+// FUNCTION: fn_17441
 int CQVar::FindToken(const char& token)
 {
 	if (m_type == 1)
