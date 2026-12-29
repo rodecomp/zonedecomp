@@ -1258,4 +1258,61 @@ CTask_SendSchedulerGuildStorageLog::~CTask_SendSchedulerGuildStorageLog()
 {
 }
 
+// OFFSET: 0x006CEE0E
+// FUNCTION: fn_18066
+bool CTask_SendSchedulerGuildStorageLog::operator()(CActor* in_cpActor)
+{
+	PACKET_ZC_ACK_GUILDSTORAGE_LOG header = { 0 };
+	header.PacketType = 0x9da;
+	if (m_List.empty())
+	{
+		header.PacketLength = sizeof(header);
+		header.result = 2;
+		in_cpActor->Send(sizeof(header), (char*)&header);
+	}
+	else
+	{
+		std::vector<unsigned char> buf;
+		buf.insert(buf.end(), (unsigned char*)&header, (unsigned char*)&header + sizeof(header));
+		if (m_List.size() >= 30)
+		{
+			for (int i = 0; i < 30; ++i)
+			{
+				const GUILDSTORAGE_LOG_INFO info = m_List.back();
+				buf.insert(buf.end(), (unsigned char*)&info, (unsigned char*)&info + sizeof(info));
+				m_List.pop_back();
+			}
+			PACKET_ZC_ACK_GUILDSTORAGE_LOG* packet = (PACKET_ZC_ACK_GUILDSTORAGE_LOG*)&buf[0];
+			packet->count = 30;
+			packet->PacketLength = (short)buf.size();
+			if (m_List.size() == 0)
+			{
+				packet->result = 1;
+				in_cpActor->Send(packet->PacketLength, (char*)packet);
+			}
+			else
+			{
+				packet->result = 0;
+				in_cpActor->Send(packet->PacketLength, (char*)packet);
+				m_Time = timeGetTime() + 100;
+				return false;
+			}
+		}
+		else
+		{
+			for (std::vector<GUILDSTORAGE_LOG_INFO>::iterator it = m_List.begin(); it != m_List.end(); ++it)
+			{
+				const GUILDSTORAGE_LOG_INFO info = *it;
+				buf.insert(buf.end(), (unsigned char*)&info, (unsigned char*)&info + sizeof(info));
+			}
+			PACKET_ZC_ACK_GUILDSTORAGE_LOG* packet = (PACKET_ZC_ACK_GUILDSTORAGE_LOG*)&buf[0];
+			packet->result = 1;
+			packet->count = (short)m_List.size();
+			packet->PacketLength = (short)buf.size();
+			in_cpActor->Send(packet->PacketLength, (char*)packet);
+			m_List.clear();
+		}
+	}
+	return true;
+}
 }
