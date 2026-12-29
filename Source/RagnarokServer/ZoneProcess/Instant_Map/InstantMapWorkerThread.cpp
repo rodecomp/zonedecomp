@@ -39,21 +39,24 @@ unsigned int CInstantMapWorkerThread::ThreadFunction()
 		if (std::tr1::get<0>(mRet) != true)
 			continue;
 
-		switch (std::tr1::get<1>(mRet))
+		const unsigned int message = std::tr1::get<1>(mRet);
+		const unsigned int par1 = std::tr1::get<2>(mRet);
+		const unsigned int par2 = std::tr1::get<3>(mRet);
+		switch (message)
 		{
 		case N3MSGID(N3Object::CInstantMapWorkerThread, MSG_REQ_THREAD_QUIT2):
 			return 0;
 		case N3MSGID(N3Object::CInstantMapWorkerThread, MSG_REQUEST_WORK2):
 			{
-				CIMWTWork* work = reinterpret_cast<CIMWTWork*>(std::tr1::get<2>(mRet));
+				CIMWTWork* work = reinterpret_cast<CIMWTWork*>(par1);
 				work->Run();
-				N3MessageMgr::GetObj()->Post(std::tr1::get<3>(mRet),
-					N3MSGID(N3Object::CInstantMapWorkerThread, MSG_RESPONSE_WORK2), (unsigned int)work, 0);
+				N3MessageMgr::GetObj()->Post(par2,
+					N3MSGID(N3Object::CInstantMapWorkerThread, MSG_RESPONSE_WORK2), par1, 0);
 			}
 			break;
 		default:
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapWorkerThread.cpp", 65,
-				"unknown message receive(Msg:0x%X)", std::tr1::get<1>(mRet));
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapworkerthread.cpp", 65,
+				"unknown message receive(Msg:0x%X)", message);
 			break;
 		}
 	}
