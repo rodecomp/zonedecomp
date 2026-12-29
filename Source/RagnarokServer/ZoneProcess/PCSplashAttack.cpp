@@ -166,14 +166,16 @@ void CPC::SplashImplicitAttack(int in_Percent, short in_x, short in_y, int in_Ra
 	sections.section[2] = NULL;
 	sections.section[3] = NULL;
 	m_mapRes->m_sectionMgr.GetNeighborhoodSections(in_x, in_y, in_Range, &sections);
-	std::vector<CCharacter*> list;
+	std::vector<CPC*> list;
 	for (int i = 0; i < 4; ++i)
 	{
-		if (sections.section[i] == NULL)
+		std::vector<CCharacter*>* section = sections.section[i];
+		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		std::vector<CCharacter*>::iterator it = section->begin();
+		while (it != section->end())
 		{
-			CCharacter* ch = *it;
+			CCharacter* ch = *it++;
 			if (ch == NULL)
 				continue;
 			if (ch->GetAccountID() == this->GetAccountID())
@@ -184,18 +186,17 @@ void CPC::SplashImplicitAttack(int in_Percent, short in_x, short in_y, int in_Ra
 				continue;
 			if (!this->IsTarget(this, 0))
 				continue;
-			int px;
-			int py;
-			ch->GetParameterValue(VAR_CURXPOS, px);
-			ch->GetParameterValue(VAR_CURYPOS, py);
-			if (abs(in_x - px) > in_Range || abs(in_y - py) > in_Range)
+			PosInfo pos;
+			ch->GetParameterValue(VAR_CURXPOS, pos.x);
+			ch->GetParameterValue(VAR_CURYPOS, pos.y);
+			if (abs(in_x - pos.x) > in_Range || abs(in_y - pos.y) > in_Range)
 				continue;
-			list.push_back(ch);
+			list.push_back(static_cast<CPC*>(ch));
 		}
 	}
-	for (std::vector<CCharacter*>::iterator it = list.begin(); it != list.end(); ++it)
+	for (std::vector<CPC*>::iterator it = list.begin(); it != list.end(); ++it)
 	{
-		CCharacter* ch = *it;
+		CPC* ch = *it;
 		if (ch == NULL)
 			continue;
 		unsigned long aid = ch->GetAccountID();
@@ -203,22 +204,23 @@ void CPC::SplashImplicitAttack(int in_Percent, short in_x, short in_y, int in_Ra
 		packet.PacketType = HEADER_ZC_NOTIFY_ACT3;
 		packet.GID = m_characterInfo.accountID;
 		packet.targetGID = aid;
+		packet.action = 0;
 		packet.attackMT = this->GetAttackMotionTime();
 		int attackedMT;
 		ch->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
 		packet.attackedMT = attackedMT;
-		packet.action = 0;
 		COMMAND_QUEUE cmd;
-		int value = 0;
 		if (in_IsHeal)
 		{
 			packet.IsSPDamage = 1;
+			int value = 0;
 			cmd.commandID = IMPLICIT_ATTACKED_SP_IN;
 			ch->GetParameterValue(8, value);
 			packet.damage = (int)(float)(value * in_Percent / 100.0);
 		}
 		else
 		{
+			int value = 0;
 			cmd.commandID = IMPLICIT_ATTACKED_HP_IN;
 			ch->GetParameterValue(6, value);
 			packet.damage = (int)(float)(value * in_Percent / 100.0);
