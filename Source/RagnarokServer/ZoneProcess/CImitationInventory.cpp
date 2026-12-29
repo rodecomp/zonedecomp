@@ -81,8 +81,9 @@ int CImitationInventory::Check(const int in_MaxWeight, const int in_MaxCount) co
 // OFFSET: 0x004451E8
 // FUNCTION: fn_02225
 CImitationExchangeInventory::CImitationExchangeInventory(CPCItemInventoryMgr& in_Inventory, const lcItem in_Item)
-	: m_Inventory(in_Inventory), m_Count(0), m_Result(0)
+	: m_Inventory(in_Inventory), m_Result(0)
 {
+	m_Count = 0;
 	m_Inventory.ForEachItem(3, [this](CARItemPtr in_cpItem)
 	{
 		const lcItem item = { (int)in_cpItem->m_ID, in_cpItem->GetCount(), in_cpItem->m_unique_identity_number, in_cpItem->m_hire_expire_date,

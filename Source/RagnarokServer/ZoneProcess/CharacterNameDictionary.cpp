@@ -236,7 +236,7 @@ void CCharacterNameDictionary::OnDeleted(const unsigned int in_ActorID)
 	case STATE_LOADED:
 		{
 			std::map<unsigned int, lcNameCard*>::iterator iter = m_Dictionary.find(in_ActorID);
-			if (iter != m_Dictionary.end())
+			if (m_Dictionary.end() != iter)
 				iter->second->m_isExist = false;
 		}
 		break;

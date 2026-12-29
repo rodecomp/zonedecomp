@@ -156,8 +156,9 @@ CPCTemporaryReadMail::enumCHECK CPCTemporaryReadMail::Check() const
 			item->m_hire_expire_date, item->GetMakerGID() };
 		items.push_back(entry);
 	}
-	if (CImitationInventory(*m_owner, m_owner->m_owner->GetBodyMaxItemWeight(),
-		m_owner->m_owner->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, items).GetResult() != CImitationInventory::RESULT_OK)
+	CPC* const pc = m_owner->m_owner;
+	const int maxCount = pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100;
+	if (CImitationInventory(*m_owner, pc->GetBodyMaxItemWeight(), maxCount, items).GetResult() != CImitationInventory::RESULT_OK)
 		return CHECK_FULL;
 	return CHECK_OK;
 }

@@ -221,6 +221,8 @@ extern CItemLog g_itemLog;
 extern CPetLog g_petLog;
 extern CChangeMaterialLog g_ChagneMaterialLog;
 
+class CBankingUpdateADBWork;
+
 namespace {
 
 typedef std::tr1::tuple<bool, std::string, std::string> StartupResult;
@@ -913,9 +915,6 @@ void ZsvrCleanup2st()
 	CObjectRecycleMgr<CBargainSaleItemInsertADBWork>::DestoryInstance();
 	CObjectRecycleMgr<CBargainSaleItemUpdateADBWork>::DestoryInstance();
 	CObjectRecycleMgr<CBargainSaleItemDeleteADBWork>::DestoryInstance();
-	CObjectRecycleMgr<CBankingCheckADBWork>::DestoryInstance();
-	CObjectRecycleMgr<CBankingDepositADBWork>::DestoryInstance();
-	CObjectRecycleMgr<CBankingWithdrawADBWork>::DestoryInstance();
 	CCashBargainSaleMgr::DestroyInstance();
 	CObjectRecycleMgr<CLoadGuildStoreADBWork>::DestoryInstance();
 	CObjectRecycleMgr<CGuildStoreUpdateItemADBWork>::DestoryInstance();
@@ -928,11 +927,14 @@ void ZsvrCleanup2st()
 	CObjectRecycleMgr<CEraseQuestDBWork>::DestoryInstance();
 	CObjectRecycleMgr<CInsertQuestDBWork>::DestoryInstance();
 	CObjectRecycleMgr<CUpdateQuestDBWork>::DestoryInstance();
-	CObjectRecycleMgr<CInsertQuestDBWorkEX>::DestoryInstance();
 	CObjectRecycleMgr<CEraseQuestDBWorkEX>::DestoryInstance();
+	CObjectRecycleMgr<CInsertQuestDBWorkEX>::DestoryInstance();
 	CObjectRecycleMgr<CUpdateQuestDBWorkEX>::DestoryInstance();
 	CObjectRecycleMgr<CSaveAllADBWork>::DestoryInstance();
 	CObjectRecycleMgr<CLogonPermitADBWork>::DestoryInstance();
+	CObjectRecycleMgr<CBankingDepositADBWork>::DestoryInstance();
+	CObjectRecycleMgr<CBankingWithdrawADBWork>::DestoryInstance();
+	CObjectRecycleMgr<CBankingUpdateADBWork>::DestoryInstance();
 	CGenetic3rd2SkillDataMgr::DestroyInstance();
 	CChangeMaterialMgr::DestroyInstance();
 	CObjectRecycleMgr<CNpcElemental>::DestoryInstance();
