@@ -2335,9 +2335,6 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)par;
 	const int msgLevel = (int)data->data5;
-	
-	
-	
 	ReduceSPByUseSkill(data->data4);
 
 	switch (SKID)
@@ -2345,7 +2342,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 	case SKID_SM_ENDURE:
 		SetEffective(EFST_ENDURE, data->data1, 1, 0, 0, 0);
 		SetEffective(EFST_ENDURE_MDEF, data->data1, 1, 0, 0, 0);
-		UpdateParameterValue(VAR_DAMAGENOMOTIONTIME, timeGetTime() + data->data1);
+		UpdateParameterValue(VAR_DAMAGENOMOTIONTIME, data->data1 + timeGetTime());
 		break;
 	case SKID_MG_SIGHT:
 	case SKID_MER_SIGHT:
@@ -2356,7 +2353,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		if (GetEffective(EFST_ADRENALINE, 0) != 0)
 			return;
 		SetEffective(EFST_ADRENALINE, data->data2, data->data1, 0, 0, 0);
-		NotifyUseSkill(CASE_SKID(SKID_BS_ADRENALINE), b, m_characterInfo.accountID, msgLevel, true);
+		NotifyUseSkill(CASE_SKID(SKID_BS_ADRENALINE), b, m_characterInfo.accountID, (int)data->data5, true);
 		break;
 	case SKID_TF_HIDING:
 		if (GetEffective(EFST_KG_KAGEHUMI, 0) != 0)
@@ -2421,7 +2418,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 	}
 	case SKID_KN_TWOHANDQUICKEN:
 	case SKID_MER_QUICKEN:
-		if (msgLevel == 10 AND_MOB)
+		if (data->data5 == 10 AND_MOB)
 			SetEffective(EFST_TWOHANDQUICKEN, data->data2, 70, 0, 0, 0);
 		else
 			SetEffective(EFST_TWOHANDQUICKEN, data->data2, data->data1, 0, 0, 0);
@@ -2429,7 +2426,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 	case SKID_BS_MAXIMIZE:
 		if (GetEffective(EFST_MAXIMIZE, 0) != 0)
 			return;
-		SetEffective(EFST_MAXIMIZE, 10000, msgLevel, 0, 0, 0);
+		SetEffective(EFST_MAXIMIZE, 10000, (int)data->data5, 0, 0, 0);
 		break;
 	case SKID_KN_AUTOCOUNTER:
 		SetEffective(EFST_AUTOCOUNTER, data->data1, 1, 0, 0, 0);
@@ -2448,23 +2445,25 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		break;
 	case SKID_NPC_SELFDESTRUCTION:
 	{
-		NotifyUseSkill(CASE_SKID(SKID_NPC_SELFDESTRUCTION), b, m_characterInfo.accountID, msgLevel, true);
+		NotifyUseSkill(CASE_SKID(SKID_NPC_SELFDESTRUCTION), b, m_characterInfo.accountID, (int)data->data5, true);
 		unsigned long owner = m_characterInfo.accountID;
 		if (GetMyCreatorPCAID() != 0 && m_mapRes != NULL && IsItPossible(0) == 0)
 			owner = GetMyCreatorPCAID();
 		if (msgLevel == 2)
 		{
-			PosInfo pos;
-			pos.x = m_pathInfo.m_moveInfo.xPos;
-			pos.y = m_pathInfo.m_moveInfo.yPos;
 			MSG_TYPE1_TWODWORD skillInfo;
 			skillInfo.data1 = SKID_NPC_SELFDESTRUCTION;
 			skillInfo.data2 = data->data5;
+			PosInfo pos;
+			pos.x = m_pathInfo.m_moveInfo.xPos;
+			pos.y = m_pathInfo.m_moveInfo.yPos;
 			SplashAttack2(data->data1, pos, 1, 9, 1, &skillInfo, 1, 100, NULL);
 		}
 		else
 		{
-			MSG_TYPE2_THREEDWORD splash(SKID_NPC_SELFDESTRUCTION, (int)data->data5, 0);
+			MSG_TYPE2_THREEDWORD splash(0, 0, 0);
+			splash.data1 = SKID_NPC_SELFDESTRUCTION;
+			splash.data2 = (int)data->data5;
 			SplashAttack(data->data1, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 5, 5, owner,
 				&splash, data->data1, 1);
 		}
@@ -2479,12 +2478,12 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		return;
 	}
 	case SKID_NPC_SUICIDE:
-		NotifyUseSkill(CASE_SKID(SKID_NPC_SUICIDE), m_characterInfo.accountID, m_characterInfo.accountID, msgLevel, true);
+		NotifyUseSkill(CASE_SKID(SKID_NPC_SUICIDE), m_characterInfo.accountID, m_characterInfo.accountID, (int)data->data5, true);
 		OnDead(0);
 		return;
 	case SKID_NPC_METAMORPHOSIS:
 		Metamorphosis(g_zoneScript.GetMetamorphosis(m_characterInfo.job));
-		NotifyUseSkill((unsigned short)SKID, b, m_characterInfo.accountID, msgLevel, true);
+		NotifyUseSkill((unsigned short)SKID, b, m_characterInfo.accountID, (int)data->data5, true);
 		goto fsmDelay;
 	case SKID_NPC_PROVOCATION:
 		SetEffective(EFST_NOACTION, 3000, 2, 0, 0, 0);
@@ -2499,7 +2498,9 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		goto fsmDelay;
 	case SKID_WZ_SIGHTRASHER:
 	{
-		MSG_TYPE2_THREEDWORD splash(SKID_WZ_SIGHTRASHER, (int)data->data5, 0);
+		MSG_TYPE2_THREEDWORD splash(0, 0, 0);
+		splash.data1 = SKID_WZ_SIGHTRASHER;
+		splash.data2 = (int)data->data5;
 		SplashAttack(data->data1, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 5, 2,
 			m_characterInfo.accountID, &splash, data->data1, 1);
 		break;
@@ -2507,27 +2508,21 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 	case SKID_SM_MAGNUM:
 	case SKID_MS_MAGNUM:
 	{
-		MSG_TYPE2_THREEDWORD splash(SKID, (int)data->data5, 0);
-		if (msgLevel == 10 && GetType() == NPC_MOB_TYPE)
+		if (data->data5 == 10 && GetType() == NPC_MOB_TYPE)
+		{
+			MSG_TYPE2_THREEDWORD splash(0, 0, 0);
+			splash.data1 = SKID;
+			splash.data2 = (int)data->data5;
 			SplashAttack(600, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 4, 1,
-				m_characterInfo.accountID, &splash, 600, data->data5);
+				m_characterInfo.accountID, &splash, 600, (int)data->data5);
+		}
 		else
+		{
+			MSG_TYPE2_THREEDWORD splash(0, 0, 0);
+			splash.data1 = SKID;
+			splash.data2 = (int)data->data5;
 			SplashAttack(data->data1, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 2, 1,
 				m_characterInfo.accountID, &splash, data->data2, 1);
-		break;
-	}
-	case SKID_WZ_FROSTNOVA:
-	{
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		for (int gx = -3; gx <= 3; gx++)
-		{
-			for (int gy = -3; gy <= 3; gy++)
-			{
-				if (gx != 0 || gy != 0)
-					CCharacterMgr::GetObj()->CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + gx,
-						m_pathInfo.m_moveInfo.yPos + gy, m_mapRes, JT_DUMMYSKILL, m_characterInfo.accountID,
-						timeGetTime() + 200, (short)msgLevel, SKID_WZ_FROSTNOVA, 1, 0, 0, -1);
-			}
 		}
 		break;
 	}
@@ -2539,6 +2534,21 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 	case SKID_NPC_SUMMONMONSTER:
 		SummonMonster(g_zoneScript.GetSummonSlaveList(m_characterInfo.job), SKID_NPC_SUMMONSLAVE, 0, 0);
 		goto fsmDelay;
+	case SKID_WZ_FROSTNOVA:
+	{
+		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		for (int gx = -3; gx <= 3; gx++)
+		{
+			for (int gy = -3; gy <= 3; gy++)
+			{
+				if (gx != 0 || gy != 0)
+					CCharacterMgr::GetObj()->CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + gx,
+						m_pathInfo.m_moveInfo.yPos + gy, m_mapRes, JT_DUMMYSKILL, m_characterInfo.accountID,
+						timeGetTime() + 200, (short)data->data5, SKID_WZ_FROSTNOVA, 1, 0, 0, -1);
+			}
+		}
+		break;
+	}
 	case SKID_NPC_TRANSFORMATION:
 		SetEffective(EFST_ILLUSION, 180000, 1, 0, 0, 0);
 		break;
@@ -2607,15 +2617,16 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		{
 			PosInfo myPos;
 			PosInfo enemyPos;
+			PosInfo pushed;
 			myPos.x = m_pathInfo.m_moveInfo.xPos;
 			myPos.y = m_pathInfo.m_moveInfo.yPos;
 			enemy->GetParameterValue(VAR_CURXPOS, enemyPos.x);
 			enemy->GetParameterValue(VAR_CURYPOS, enemyPos.y);
-			GetPushedPosition(enemyPos, myPos, 8, myPos);
+			GetPushedPosition(enemyPos, myPos, 8, pushed);
 			PACKET_CZ_REQUEST_MOVE move;
-			move.dest[0] = (unsigned char)(myPos.x >> 2);
-			move.dest[1] = (unsigned char)(((myPos.y >> 4) & 0x3f) | (myPos.x << 6));
-			move.dest[2] = (unsigned char)(myPos.y << 4);
+			move.dest[0] = (unsigned char)(pushed.x >> 2);
+			move.dest[1] = (unsigned char)(((pushed.y >> 4) & 0x3f) | (pushed.x << 6));
+			move.dest[2] = (unsigned char)(pushed.y << 4);
 			if (OnMove(&move))
 				SetCurrentFSMState(0);
 		}
@@ -2661,17 +2672,20 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		int damage = GetAttackFinalDamage(enemy, 100, 100, SKID_NPC_REVENGE, 0, isRangeAttack);
 		if (enemy->GetType() != PC_TYPE && static_cast<CNPC*>(enemy)->IsMustDamageOne(isRangeAttack, 1))
 			damage = 1;
-		int type = 0;
 		int attackedMT = 0;
 		int motion = GetAttackMotionTime();
 		if (CCharacterMgr::GetObj()->GetSkillByJob(0x85, tx, ty, m_mapRes) != NULL)
 			damage = 0;
+		unsigned char type;
 		if (enemy->IsDamageMotionPossible() == 0)
 			type = 4;
 		else
+		{
 			enemy->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
+			type = 0;
+		}
 		SendPacket_ZC_NOTIFY_ACT(this, GetAccountID(), GetEnemyAID(), timeGetTime(), motion,
-			attackedMT, damage, 1, (unsigned char)type, 0);
+			attackedMT, damage, 1, type, 0);
 		if (damage <= 0)
 			return;
 		COMMAND_QUEUE command;
@@ -2719,11 +2733,21 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		int dy = enemyPos.y - y;
 		int dir;
 		if (dx == 0)
-			dir = (dy >= 0) ? 0 : 4;
+			dir = (dy < 0) ? 4 : 0;
 		else if (dx > 0)
-			dir = (dy < 0) ? 5 : (dy == 0 ? 6 : 7);
+		{
+			if (dy < 0)
+				dir = 5;
+			else
+				dir = (dy == 0) ? 6 : 7;
+		}
 		else
-			dir = (dy < 0) ? 3 : (dy == 0 ? 2 : 1);
+		{
+			if (dy < 0)
+				dir = 3;
+			else
+				dir = (dy == 0) ? 2 : 1;
+		}
 		PosInfo pushed;
 		GetPushedPosition2(x, y, dir, 7, pushed);
 		PACKET_CZ_REQUEST_MOVE move;
@@ -2740,11 +2764,11 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		SetEffective(EFST_WEAPONBRAKER, 30000, data->data1, 0, 0, 0);
 		break;
 	case SKID_NPC_POWERUP:
-		SetATKPercentInfo(SKID, msgLevel * 5000, 200);
-		SetEffective(EFST_POWERUP, msgLevel * 5000, 1, 0, 0, 0);
+		SetATKPercentInfo(SKID, (int)data->data5 * 5000, 200);
+		SetEffective(EFST_POWERUP, (int)data->data5 * 5000, 1, 0, 0, 0);
 		break;
 	case SKID_NPC_AGIUP:
-		SetEffective(EFST_AGIUP, msgLevel * 10000, 1, 0, 0, 0);
+		SetEffective(EFST_AGIUP, (int)data->data5 * 10000, 1, 0, 0, 0);
 		break;
 	case SKID_NPC_INVISIBLE:
 		SetEffective(EFST_INVISIBLE, 30000, 1, 0, 0, 0);
@@ -2755,37 +2779,106 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		break;
 	case SKID_NPC_EMOTION_ON:
 		ResetEffective(EFST_EMOTION, 1);
-		SetEffective(EFST_EMOTION, 2000, msgLevel, 0, 0, 0);
+		SetEffective(EFST_EMOTION, 2000, (int)data->data5, 0, 0, 0);
 		goto fsmDelay;
 	case SKID_NPC_TALK:
 		return;
-	case SKID_NPC_WIDEHEALTHFEAR:
-		NPC_WIDEHEALTHFEAR(msgLevel);
+	case SKID_NPC_HELLBURNING:
+		HELLBURNING((int)data->data3);
 		break;
-	case SKID_NPC_WIDEBODYBURNNING:
-		NPC_WIDEBODYBURNNING(msgLevel);
-		break;
-	case SKID_NPC_WIDEFROSTMISTY:
-		NPC_WIDEFROSTMISTY(msgLevel);
-		break;
-	case SKID_NPC_WIDECOLD:
-		NPC_WIDE_COLD(msgLevel);
-		break;
-	case SKID_NPC_WIDE_DEEP_SLEEP:
-		NPC_WIDE_DEEP_SLEEP(msgLevel);
+	case SKID_NPC_MAXPAIN_ATK:
+		MAXPAIN_ATK((int)data->data1);
 		break;
 	case SKID_NPC_WIDESIREN:
 		NPC_WIDESIREN(msgLevel);
 		break;
-#include "NPCSkillAttackAsb6Cases.inl"
+	case SKID_NPC_WIDE_DEEP_SLEEP:
+		NPC_WIDE_DEEP_SLEEP(msgLevel);
+		break;
+	case SKID_NPC_WIDECOLD:
+		NPC_WIDE_COLD(msgLevel);
+		break;
+	case SKID_NPC_WIDEFROSTMISTY:
+		NPC_WIDEFROSTMISTY(msgLevel);
+		break;
+	case SKID_NPC_WIDEBODYBURNNING:
+		NPC_WIDEBODYBURNNING(msgLevel);
+		break;
+	case SKID_NPC_WIDEHEALTHFEAR:
+		NPC_WIDEHEALTHFEAR(msgLevel);
+		break;
+	case SKID_NPC_MILLENNIUMSHIELD:
+		MILLENNIUMSHIELD();
+		break;
+	case SKID_NPC_PULSESTRIKE2:
+		PULSESTRIKE2();
+		break;
+	case SKID_NPC_MAXPAIN:
+		MAXPAIN(msgLevel);
+		break;
+	case SKID_NPC_JACKFROST:
+		JACKFROST(msgLevel);
+		break;
+	case SKID_NPC_WIDESUCK:
+		WIDESUCK(msgLevel);
+		break;
+	case SKID_NPC_WIDEWEB:
+		WIDEWEB(msgLevel);
+		break;
+	case SKID_NPC_FIRESTORM:
+		FIRESTORM(msgLevel);
+		break;
+	case SKID_NPC_REVERBERATION:
+		REVERBERATION(msgLevel);
+		break;
+	case SKID_NPC_HALLUCINATIONWALK:
+		HALLUCINATIONWALK(msgLevel);
+		break;
+	case SKID_NPC_ELECTRICWALK:
+	case SKID_NPC_FIREWALK:
+		PropertyWalk(SKID, msgLevel);
+		break;
+	case SKID_NPC_DAMAGE_HEAL:
+		DAMAGE_HEAL(msgLevel);
+		break;
+	case SKID_NPC_IMMUNE_PROPERTY:
+		IMMUNE_PROPERTY(msgLevel);
+		break;
+	case SKID_NPC_WIDEBLEEDING2:
+		WIDEBLEEDING2((int)data->data5);
+		break;
+	case SKID_NPC_WIDESILENCE2:
+		WIDESILENCE2((int)data->data5);
+		break;
+	case SKID_NPC_WIDESTUN2:
+		WIDESTUN2((int)data->data5);
+		break;
+	case SKID_NPC_WIDESTONE2:
+		WIDESTONE2((int)data->data5);
+		break;
+	case SKID_NPC_WIDESLEEP2:
+		WIDESLEEP2((int)data->data5);
+		break;
+	case SKID_NPC_WIDECURSE2:
+		WIDECURSE2((int)data->data5);
+		break;
+	case SKID_NPC_WIDECONFUSE2:
+		WIDECONFUSE2((int)data->data5);
+		break;
+	case SKID_NPC_WIDEFREEZE2:
+		WIDEFREEZE2((int)data->data5);
+		break;
+	case SKID_NPC_HELLJUDGEMENT2:
+		HELLJUDGEMENT2((int)data->data5);
+		break;
 	case SKID_NPC_ASSASSINCROSS:
-		NPC_ASSASSINCROSS(msgLevel, (int)data->data1);
+		NPC_ASSASSINCROSS((int)data->data5, (int)data->data1);
 		break;
 	case SKID_NPC_DISSONANCE:
-		NPC_DISSONANCE(msgLevel);
+		NPC_DISSONANCE((int)data->data5);
 		break;
 	case SKID_NPC_UGLYDANCE:
-		NPC_UGLYDANCE(msgLevel);
+		NPC_UGLYDANCE((int)data->data5);
 		break;
 	case SKID_MS_PARRYING:
 		SetEffective(EFST_PARRYING, data->data2, data->data1, 0, 0, 0);
@@ -2815,7 +2908,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 	{
 		int motion = GetAttackMotionTime();
 		m_npcSkill.m_fsmReleaseTime = timeGetTime() + motion;
-		NotifyUseSkill((unsigned short)SKID, b, m_characterInfo.accountID, msgLevel, true);
+		NotifyUseSkill((unsigned short)SKID, b, m_characterInfo.accountID, (int)data->data5, true);
 	}
 	return;
 fsmDelay:
