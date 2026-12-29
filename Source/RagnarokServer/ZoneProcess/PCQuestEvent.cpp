@@ -940,20 +940,30 @@ void CPCQuestEvent::UpdateMission_Hunt(unsigned long in_mobGID)
 				isLevelOK = maxLevel >= parameter->LV;
 		}
 		if (flag != 0 && (minLevel != 0 || maxLevel != 0))
-			isFlagOK = isFlagOK && isLevelOK;
-		else if (flag != 0)
-			;
-		else if (minLevel != 0 || maxLevel != 0)
 		{
-			if (isLevelOK == false)
+			if (isFlagOK == false || isLevelOK == false)
 				continue;
-			isFlagOK = true;
 		}
 		else
-			NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEvent.cpp", 1937,
-				"[QuestEx]fail at UpdateMission_Hunt when GID: %d", in_mobGID);
-		if (isFlagOK != true)
-			continue;
+		{
+			if (flag == 0)
+			{
+				if (minLevel != 0 || maxLevel != 0)
+				{
+					if (isLevelOK == false)
+						continue;
+					isFlagOK = true;
+				}
+				else
+				{
+					NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEvent.cpp", 1937,
+						"[QuestEx]fail at UpdateMission_Hunt when GID: %d", in_mobGID);
+					continue;
+				}
+			}
+			if (isFlagOK != true)
+				continue;
+		}
 		h->PlusOneCount();
 		if (h->GetCompleteHunting() == true)
 			m_huntIndexEx.Erase(ident);
