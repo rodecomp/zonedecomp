@@ -409,6 +409,8 @@ float CPathInfo::GetStartPointY()
 	return m_startPointY;
 }
 
+// OFFSET: 0x0069CAD6
+// FUNCTION: fn_16858
 unsigned long CPathInfo::GetTotalExpectedMovingTime()
 {
 	return m_pathData[m_pathData.size() - 1].time - m_pathData[0].time;
@@ -418,6 +420,6 @@ unsigned long CPathInfo::GetTotalExpectedMovingTime()
 // FUNCTION: fn_16864
 void CPathInfo::Reset()
 {
-	m_pathData.clear();
+	m_pathData.erase(m_pathData.begin(), m_pathData.end());
 }
 
