@@ -79,9 +79,7 @@ bool CSkillTypeInfo2::SetInfo(const int in_Type, const STRUCT_SK_STRINGVALUE& in
 STRUCT_SK* CSkillTypeInfo2::FindInfo(const unsigned long in_Type) const
 {
 	const std::map<unsigned long, STRUCT_SK*>::const_iterator iter = m_infoMap.find(in_Type);
-	if (iter != m_infoMap.end())
-		return iter->second;
-	return NULL;
+	return iter != m_infoMap.end() ? iter->second : NULL;
 }
 
 // OFFSET: 0x0071BD42
@@ -91,12 +89,10 @@ STRUCT_SK* CSkillTypeInfo2::GetInfo(unsigned long tokenType) const
 	const std::map<unsigned long, STRUCT_SK*>::const_iterator iter = m_infoMap.find(tokenType);
 	if (iter != m_infoMap.end())
 		return iter->second;
+	if (0x2711 == tokenType || 0x2712 == tokenType || 0x2716 == tokenType)
+		return NULL;
 	switch (tokenType)
 	{
-	case 0x2711:
-	case 0x2712:
-	case 0x2716:
-		return NULL;
 	case 0x2719:
 	case 0x271a:
 	case 0x272c:
@@ -105,11 +101,11 @@ STRUCT_SK* CSkillTypeInfo2::GetInfo(unsigned long tokenType) const
 	case 0x272f:
 	{
 		static STRUCT_SK_INTVALUE defaultINTVALUE("unknown");
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0xbb, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0xbb, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return &defaultINTVALUE;
 	}
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0xd0, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0xd0, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return NULL;
 	}
 }
