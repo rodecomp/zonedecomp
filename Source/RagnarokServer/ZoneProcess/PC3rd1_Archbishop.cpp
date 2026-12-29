@@ -130,6 +130,8 @@ public:
 	const int m_lifeTM;
 	const int m_level;
 	const int m_percent;
+	// OFFSET: 0x004B924E
+	// FUNCTION: fn_04561
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->GetType() != PC_TYPE)
@@ -207,6 +209,8 @@ public:
 	int m_level;
 	int m_lifeTM;
 	int m_value;
+	// OFFSET: 0x004B8DAF
+	// FUNCTION: fn_04555
 	virtual void operator()(CActor* in_cpActor) const
 	{
 
@@ -254,6 +258,8 @@ public:
 	int m_blessingLevel;  // +0xc (name ours)
 	int m_lifeTM;
 	int m_value;
+	// OFFSET: 0x004B8E6E
+	// FUNCTION: fn_04557
 	virtual void operator()(CActor* in_cpActor) const
 	{
 
@@ -351,6 +357,8 @@ public:
 	int m_percent;
 	int m_lifeTM;
 	int m_value;
+	// OFFSET: 0x004B8F8F
+	// FUNCTION: fn_04559
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->GetType() != PC_TYPE)
@@ -409,6 +417,8 @@ public:
 	int m_percent;
 	int m_lifeTM;
 	int m_value;
+	// OFFSET: 0x004B90FF
+	// FUNCTION: fn_04560
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->GetType() != PC_TYPE)
@@ -501,6 +511,8 @@ struct AB_ADORAMUS_Operation : public SkillStuff::Operation_BT
 		  m_xPos(in_xPos), m_yPos(in_yPos)
 	{
 	}
+	// OFFSET: 0x004B8C2A
+	// FUNCTION: fn_04554
 	virtual void operator()(CActor* in_cpTarget) const
 	{
 		const PARAMVALUE monsterClass = in_cpTarget->GetParameterValue64(VAR_CLASS);
@@ -637,6 +649,8 @@ class AB_CHEALoperation : public SkillStuff::Operation_BT
 {
 public:
 	std::vector<CCharacter*> m_members;
+	// OFFSET: 0x004B8E2A
+	// FUNCTION: fn_04556
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->GetType() == PC_TYPE)
