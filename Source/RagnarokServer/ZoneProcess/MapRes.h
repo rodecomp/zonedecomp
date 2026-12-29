@@ -16,6 +16,8 @@ struct MAPPROPERTY_FLAGS;  // MapTypeProperty.h
 class CMapPropertyCountPK;
 class CCharacter;
 
+extern const int g_sectionScale;
+
 // a broadcast message (CMapRes::Broadcast): the packet's command, the sending kind and the font
 struct BROADCAST_INFO
 {
@@ -123,7 +125,9 @@ public:
 	}
 	int IsEmptyPos(unsigned long in_AID, int in_X, int in_Y) { return m_sectionMgr.IsEmptyPos(in_AID, in_X, in_Y); }
 	int GetCellType(int xPos, int yPos);
-	void SectionMgrInit() { m_sectionMgr.Init(GetName(), GetWidth(), GetHeight(), 40, this); }
+	// OFFSET: 0x0073971C
+	// FUNCTION: fn_20803
+	void SectionMgrInit() { m_sectionMgr.Init(GetName(), GetWidth(), GetHeight(), g_sectionScale, this); }
 	CMapTypeProperty* m_Property;
 	CArlimi_Check m_Arlimi_Check;  // +0x8
 	void SetClosing(const char* in_File, int in_Line, int in_State, unsigned long in_Time);  // 0x60ef41, name ours: the map is about to be deleted

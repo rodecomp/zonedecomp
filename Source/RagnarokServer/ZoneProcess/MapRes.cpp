@@ -24,6 +24,9 @@
 
 extern CPathData g_pathData;
 
+// GLOBAL: gl_03902
+const int g_sectionScale = 40;
+
 namespace
 {
 // OFFSET: 0x00699B57
