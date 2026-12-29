@@ -20,6 +20,8 @@ public:
 		// FUNCTION: fn_22099
 		lcData(const unsigned int in_Key, const unsigned long in_Time, const std::vector<unsigned char>& in_data)
 			: m_Key(in_Key), m_Time(in_Time), m_data(in_data) {}  // 0x75aba6
+		// OFFSET: 0x0075AC8B
+		// FUNCTION: fn_22102
 		virtual ~lcData() {}
 	};
 

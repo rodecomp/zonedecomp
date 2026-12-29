@@ -3,6 +3,7 @@
 #include "NDataTransferMgrAsb7.h"
 #include "N3SyncObject.h"
 #include <time.h>
+#include <algorithm>
 #include <new>
 
 namespace
@@ -35,6 +36,8 @@ NDataTransferMgr::NDataTransferMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x0075AC34
+// FUNCTION: fn_22101
 NDataTransferMgr::~NDataTransferMgr()
 {
 	DeleteCriticalSection(&m_CS);
@@ -75,15 +78,11 @@ std::vector<unsigned char> NDataTransferMgr::Get(const unsigned int in_Key)
 {
 	N3SyncObject sync(m_CS);
 	std::vector<unsigned char> data;
-	std::deque<lcData>::iterator iter = m_DataList.begin();
-	for (; iter != m_DataList.end(); ++iter)
-	{
-		if (iter->m_Key == in_Key)
-			break;
-	}
+	std::deque<lcData>::iterator iter = std::find_if(m_DataList.begin(), m_DataList.end(),
+		[in_Key](const lcData& in_Data) { return in_Key == in_Data.m_Key; });
 	if (iter != m_DataList.end())
 	{
-		data = iter->m_data;
+		data.swap(iter->m_data);
 		m_DataList.erase(iter);
 	}
 	return data;
@@ -96,7 +95,8 @@ unsigned int NDataTransferMgr::Put(const unsigned char* const in_cpBegin, const 
 	N3SyncObject sync(m_CS);
 	const unsigned long now = (unsigned long)time(NULL);
 	const unsigned int key = InstancelcDataTransferKeyGenerator();
-	m_DataList.push_back(lcData(key, now, std::vector<unsigned char>(in_cpBegin, in_cpEnd)));
+	std::vector<unsigned char> data(in_cpBegin, in_cpEnd);
+	m_DataList.push_back(lcData(key, now, data));
 	if (m_DataList.front().m_Time + 30 < now)
 		m_DataList.pop_front();
 	return key;
