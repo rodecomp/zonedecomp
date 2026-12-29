@@ -1130,7 +1130,7 @@ struct AegisSkillSpriteChange  // ZC_SPRITE_CHANGE2 (0x1d7)
 #pragma warning(disable: 4716)  // ASB7's returns no value (0x719870), which nothing reads
 // OFFSET: 0x00719870
 // FUNCTION: fn_19913
-int CSkill::UpdateParameterValue(unsigned short id, PARAMVALUE value)
+void CSkill::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 {
 	switch (id)
 	{

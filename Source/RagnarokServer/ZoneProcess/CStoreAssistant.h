@@ -115,7 +115,8 @@ public:
 	virtual int OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, int par1, int par2, int par3,
 		MSGpar::CVar par4);
 	virtual int GetParameterValue(unsigned short id, int& value);
-	virtual int UpdateParameterValue(unsigned short id, PARAMVALUE value) { return 0; }
+	// FOLDED: fn_00632
+	virtual void UpdateParameterValue(unsigned short id, PARAMVALUE value) {}
 	// FOLDED: fn_01359
 	virtual void InsertCommand(COMMAND_QUEUE* command) { m_commandQueue.push_back(*command); }
 	virtual void CheckCommandQueue() {}

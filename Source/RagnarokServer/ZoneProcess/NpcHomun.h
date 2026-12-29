@@ -23,7 +23,7 @@ public:
 	virtual ~CNpcHomun();
 	virtual void Init();
 	virtual int GetParameterValue(unsigned short id, int& value);
-	virtual int UpdateParameterValue(unsigned short id, PARAMVALUE value);
+	virtual void UpdateParameterValue(unsigned short id, PARAMVALUE value);
 	virtual int OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, int par1, int par2, int par3,
 		MSGpar::CVar par4);
 	virtual void OnProcess();

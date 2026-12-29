@@ -209,7 +209,7 @@ public:
 	friend struct Asb7NpcSkills;  // NPCSkillAttackAsb7.inc
 	void PropertyWalkCell(int in_xPos, int in_yPos);  // NPCSkillAttackAsb7.inc, 0x55642e (name ours)
 	friend class CNPCFormula_PhysicsSupport;  // calls the protected GetMagicAttackFinalDamage and GetAttackFinalDamage
-	virtual int UpdateParameterValue(unsigned short id, PARAMVALUE value);
+	virtual void UpdateParameterValue(unsigned short id, PARAMVALUE value);
 	virtual void CheckCommandQueue();
 	virtual void DisableCommand(unsigned long commandID);
 	virtual void InsertCommand(COMMAND_QUEUE* command);

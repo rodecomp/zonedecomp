@@ -304,7 +304,8 @@ int CItem::GetParameterValue(unsigned short id, int& value)
 }
 
 // folded into other no-op functions by the base build (the cut has no bodies)
-int CItem::UpdateParameterValue(unsigned short id, PARAMVALUE value) { return 0; }
+// FOLDED: fn_00632
+void CItem::UpdateParameterValue(unsigned short id, PARAMVALUE value) {}
 // FOLDED: fn_01347
 int CItem::IsTarget(CCharacter* ch, unsigned long flag) { return 0; }
 

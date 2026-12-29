@@ -3491,9 +3491,10 @@ PARAMVALUE CPC::GetParameterValue64(unsigned short id)
 }
 
 
-int CPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
+// OFFSET: 0x004A1079
+// FUNCTION: fn_04370
+void CPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 {
-	PACKET_ZC_SPRITE_CHANGE2 packet;
 	switch (id)
 	{
 	case VAR_CLEVEL:
@@ -3502,20 +3503,91 @@ int CPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 		else
 			m_characterInfo.clevel += value;
 		m_pcClientUpdater.NotifyParameter(VAR_CLEVEL, m_characterInfo.clevel);
-		return 1;
+		break;
+	case VAR_SPPOINT:
+		if (m_characterInfo.sppoint + value < 0)
+			m_characterInfo.sppoint = 0;
+		else
+			m_characterInfo.sppoint += value;
+		m_pcClientUpdater.NotifyParameter(VAR_SPPOINT, m_characterInfo.sppoint);
+		break;
+	case VAR_STR:
+		{
+			const PARAMVALUE sum = m_characterInfo.Str + value;
+			if (sum < 0)
+				m_characterInfo.Str = 0;
+			else
+				m_characterInfo.Str += value;
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_STR, 0);
+		break;
+	case VAR_AGI:
+		{
+			const PARAMVALUE sum = m_characterInfo.Agi + value;
+			if (sum < 0)
+				m_characterInfo.Agi = 0;
+			else
+				m_characterInfo.Agi += value;
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_AGI, 0);
+		break;
+	case VAR_VIT:
+		{
+			const PARAMVALUE sum = m_characterInfo.Vit + value;
+			if (sum < 0)
+				m_characterInfo.Vit = 0;
+			else
+				m_characterInfo.Vit += value;
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_VIT, 0);
+		break;
+	case VAR_INT:
+		{
+			const PARAMVALUE sum = m_characterInfo.Int + value;
+			if (sum < 0)
+				m_characterInfo.Int = 0;
+			else
+				m_characterInfo.Int += value;
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_INT, 0);
+		break;
+	case VAR_DEX:
+		{
+			const PARAMVALUE sum = m_characterInfo.Dex + value;
+			if (sum < 0)
+				m_characterInfo.Dex = 0;
+			else
+				m_characterInfo.Dex += value;
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_DEX, 0);
+		break;
+	case VAR_LUK:
+		{
+			const PARAMVALUE sum = m_characterInfo.Luk + value;
+			if (sum < 0)
+				m_characterInfo.Luk = 0;
+			else
+				m_characterInfo.Luk += value;
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_LUK, 0);
+		break;
+	case VAR_PLUSATTRANGE:
+		m_characterInfo.plusAttRange += value;
+		NotifyAttackRange();
+		break;
 	case VAR_SPEED:
 		if (m_characterInfo.speed + value < 0)
 			m_characterInfo.speed = 0;
 		else
 			m_characterInfo.speed += value;
 		m_pcClientUpdater.NotifyParameter(VAR_SPEED, GetSpeed());
-		return 1;
+		break;
 	case VAR_VIRTUE:
 		if (abs(m_characterInfo.virtue) >= 30000)
-			return 1;
+			break;
 		m_characterInfo.virtue += value;
 		m_pcClientUpdater.NotifyParameter(VAR_VIRTUE, m_characterInfo.virtue);
-		return 1;
+		break;
 	case VAR_HONOR:
 		m_characterInfo.honor += value;
 		if (m_characterInfo.honor > 0)
@@ -3523,54 +3595,185 @@ int CPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 		if (m_characterInfo.honor < -30000)
 			m_characterInfo.honor = -30000;
 		m_pcClientUpdater.NotifyParameter(VAR_HONOR, m_characterInfo.honor);
-		return 1;
+		break;
+	case VAR_PKHONOR:
+		m_characterInfo.PKhonor += value;
+		if (m_characterInfo.PKhonor > 0)
+			m_characterInfo.PKhonor = 0;
+		if (m_characterInfo.PKhonor < -30000)
+			m_characterInfo.PKhonor = -30000;
+		m_pcClientUpdater.NotifyParameter(VAR_PKHONOR, m_characterInfo.PKhonor);
+		break;
 	case VAR_HP:
 		m_HPAmount += value;
 		OnChangedHP();
-		return 1;
+		break;
+	case VAR_MAXHPAMOUNT:
+		m_characterInfo.plusMaxHP += value;
+		m_pcClientUpdater.NotifyParameter(VAR_MAXHP, GetMaxHP());
+		break;
+	case VAR_MAXHPPERCENT:
+		m_characterInfo.MHP_Percent += value;
+		m_pcClientUpdater.NotifyParameter(VAR_MAXHP, GetMaxHP());
+		break;
+	case VAR_HPACCELERATION:
+		m_characterTimeInfo.HPAcceleration += value;
+		break;
 	case VAR_SP:
 		if (GetEffective(EFST_MENTAL, 0) != 0 && value < 0)
 		{
-			if (m_characterInfo.money > value * -20)
+			if (m_characterInfo.money <= value * -20)
+			{
+				ResetEffective(EFST_MENTAL, 0);
+				m_SPAmount += value;
+				OnChangedSP();
+			}
+			else
 			{
 				m_characterInfo.AddMoney(value * 20);
 				m_pcClientUpdater.NotifyLongParameter(VAR_MONEY, m_characterInfo.money);
-				return 1;
 			}
-			ResetEffective(EFST_MENTAL, 0);
-			m_SPAmount += value;
-			OnChangedSP();
-			return 1;
+			break;
 		}
 		m_SPAmount += value;
 		OnChangedSP();
 		if (m_SPAmount == 0 && GetEffective(EFST_TENSIONRELAX, 0) != 0)
 			ResetEffective(EFST_TENSIONRELAX, 0);
-		return 1;
+		break;
+	case VAR_MAXSPAMOUNT:
+		m_characterInfo.plusMaxSP += value;
+		m_pcClientUpdater.NotifyParameter(VAR_MAXSP, GetMaxSP());
+		break;
+	case VAR_MAXSPPERCENT:
+		m_characterInfo.MSP_Percent += value;
+		m_pcClientUpdater.NotifyParameter(VAR_MAXSP, GetMaxSP());
+		break;
+	case VAR_SPACCELERATION:
+		m_characterTimeInfo.SPAcceleration += value;
+		break;
 	case VAR_POINT:
 		if (m_characterInfo.jobpoint + value < 0)
 			m_characterInfo.jobpoint = 0;
 		else
 			m_characterInfo.jobpoint += value;
 		m_pcClientUpdater.NotifyParameter(VAR_POINT, m_characterInfo.jobpoint);
-		return 1;
+		break;
 	case VAR_HAIRCOLOR:
 		if (m_characterInfo.haircolor + value < 0)
 			m_characterInfo.haircolor = 0;
 		else
 			m_characterInfo.haircolor += value;
 		m_pcClientUpdater.NotifyParameter(VAR_HAIRCOLOR, m_characterInfo.haircolor);
-		return 1;
+		break;
+	case VAR_JOB:
+		ChangeJob(value);
+		break;
+	case VAR_HEAD:
+	{
+		m_characterInfo.head = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet;
+		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+		packet.GID = m_pcClientUpdater.GetAccountID();
+		packet.type = 1;
+		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
+		break;
+	}
+	case 209:
+	{
+		m_characterInfo.bodyStyle = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet = {};
+		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+		packet.GID = m_pcClientUpdater.GetAccountID();
+		packet.type = 13;
+		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
+		break;
+	}
+	case VAR_WEAPON:
+	{
+		m_characterInfo.weapon = value;
+		PACKET_ZC_SPRITE_CHANGE2 packet;
+		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+		packet.GID = m_characterInfo.accountID;
+		packet.type = 2;
+		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
+		break;
+	}
+	case VAR_ACCESSORY:
+	{
+		m_characterInfo.accessory = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet;
+		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+		packet.GID = m_pcClientUpdater.GetAccountID();
+		packet.type = 3;
+		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
+		break;
+	}
+	case VAR_ACCESSORY2:
+	{
+		m_characterInfo.accessory2 = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet;
+		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+		packet.GID = m_pcClientUpdater.GetAccountID();
+		packet.type = 4;
+		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
+		break;
+	}
+	case VAR_ACCESSORY3:
+	{
+		m_characterInfo.accessory3 = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet;
+		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+		packet.GID = m_pcClientUpdater.GetAccountID();
+		packet.type = 5;
+		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
+		break;
+	}
+	case VAR_HEADPALETTE:
+	{
+		m_characterInfo.headpalette = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet;
+		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+		packet.GID = m_pcClientUpdater.GetAccountID();
+		packet.type = 6;
+		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
+		break;
+	}
+	case VAR_BODYPALETTE:
+	{
+		m_characterInfo.bodypalette = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet;
+		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+		packet.GID = m_pcClientUpdater.GetAccountID();
+		packet.type = 7;
+		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
+		break;
+	}
 	case VAR_EXP:
 		if (m_characterInfo.exp + value < 0)
 		{
-			value = -m_characterInfo.exp;  // the client is told what was really lost
+			value = -m_characterInfo.exp;
 			m_characterInfo.exp = 0;
 		}
 		else
 		{
 			CNpcHomun* homun = m_pcBattle.GetMyHomun();
-			if (homun != NULL)  // the homunculus takes a tenth of it
+			if (homun != NULL)
 			{
 				const int homunExp = (int)(value * 0.1);
 				CCharacterMgr::GetObj()->SendMsg(this, homun->GetAccountID(), 0x111, homunExp, 0, 0, MSGpar::CVar());
@@ -3580,7 +3783,7 @@ int CPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 		}
 		m_pcClientUpdater.NotifyLongParameter(VAR_EXP, m_characterInfo.exp);
 		NotifyExp(this, VAR_EXP, value, NULL);
-		return 1;
+		break;
 	case VAR_JOBEXP:
 		if (m_characterInfo.jobexp + value < 0)
 		{
@@ -3591,371 +3794,237 @@ int CPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 			m_characterInfo.jobexp += value;
 		m_pcClientUpdater.NotifyLongParameter(VAR_JOBEXP, m_characterInfo.jobexp);
 		NotifyExp(this, VAR_JOBEXP, value, NULL);
-		return 1;
-	case VAR_SPPOINT:
-		if (m_characterInfo.sppoint + value < 0)
-			m_characterInfo.sppoint = 0;
-		else
-			m_characterInfo.sppoint += value;
-		m_pcClientUpdater.NotifyParameter(VAR_SPPOINT, m_characterInfo.sppoint);
-		return 1;
-	case VAR_INT:
-		if (m_characterInfo.Int + value < 0)
-			m_characterInfo.Int = 0;
-		else
-			m_characterInfo.Int += value;
-		m_pcClientUpdater.NotifyParameter(VAR_INT, GetIntValue());
-		return 1;
-	case VAR_VIT:
-		if (m_characterInfo.Vit + value < 0)
-			m_characterInfo.Vit = 0;
-		else
-			m_characterInfo.Vit += value;
-		m_pcClientUpdater.NotifyParameter(VAR_VIT, GetVitValue());
-		return 1;
-	case VAR_AGI:
-		if (m_characterInfo.Agi + value < 0)
-			m_characterInfo.Agi = 0;
-		else
-			m_characterInfo.Agi += value;
-		m_pcClientUpdater.NotifyParameter(VAR_AGI, GetAgiValue());
-		return 1;
-	case VAR_STR:
-		if (m_characterInfo.Str + value < 0)
-			m_characterInfo.Str = 0;
-		else
-			m_characterInfo.Str += value;
-		m_pcClientUpdater.NotifyParameter(VAR_STR, GetStrValue());
-		return 1;
-	case VAR_DEX:
-		if (m_characterInfo.Dex + value < 0)
-			m_characterInfo.Dex = 0;
-		else
-			m_characterInfo.Dex += value;
-		m_pcClientUpdater.NotifyParameter(VAR_DEX, GetDexValue());
-		return 1;
-	case VAR_ATTPOWER:
-		m_characterInfo.extAttPower += value;
-		UpdateParameterValue(VAR_UNKNOWN_01, 0);
-		return 1;
+		break;
 	case VAR_MONEY:
 		m_characterInfo.AddMoney(value);
 		m_pcClientUpdater.NotifyLongParameter(VAR_MONEY, m_characterInfo.money);
-		return 1;
-	case VAR_JOB:
-		ChangeJob(value);
-		return 1;
-	case VAR_LUK:
-		if (m_characterInfo.Luk + value < 0)
-			m_characterInfo.Luk = 0;
-		else
-			m_characterInfo.Luk += value;
-		m_pcClientUpdater.NotifyParameter(VAR_LUK, GetLukValue());
-		return 1;
-	case VAR_ITEMDEFPOWER:
-		m_pcproperty->UpdateNotifyItemDef();
-		NotifyParameter(id, 0);
-		return 1;
-	case VAR_PLUSASPD:
-		m_characterInfo.plusAttackSpeed += value;
-		UpdateAttackMotionTime();
-		return 1;
-	case VAR_ASPD:
-		UpdateAttackMotionTime();
-		return 1;
-	case VAR_CRITICALSUCCESSVALUE:
-		m_pcproperty->UpdateCriticalSuccessValue();
-		NotifyParameter(id, 0);
-		return 1;
-	case VAR_HITSUCCESSVALUE:
-		m_characterInfo.hitPercent += value;
-		UpdateAttSucPercentOnClient();
-		return 1;
-	case VAR_MDEFPOWER:
-		m_pcproperty->UpdateNotifyItemMDef();
-		NotifyParameter(id, 0);
-		return 1;
-	case VAR_ACCESSORY2:
-		m_characterInfo.accessory2 = (short)value;
-		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
-		packet.GID = m_pcClientUpdater.GetAccountID();
-		packet.type = 4;
-		packet.value = value;
 		break;
-	case VAR_PKHONOR:
-		m_characterInfo.PKhonor += value;
-		if (m_characterInfo.PKhonor > 0)
-			m_characterInfo.PKhonor = 0;
-		if (m_characterInfo.PKhonor < -30000)
-			m_characterInfo.PKhonor = -30000;
-		m_pcClientUpdater.NotifyParameter(VAR_PKHONOR, m_characterInfo.PKhonor);
-		return 1;
-	case VAR_BODYPALETTE:
-		m_characterInfo.bodypalette = (short)value;
-		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
-		packet.GID = m_pcClientUpdater.GetAccountID();
-		packet.type = 7;
-		packet.value = value;
-		break;
-	case VAR_HEADPALETTE:
-		m_characterInfo.headpalette = (short)value;
-		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
-		packet.GID = m_pcClientUpdater.GetAccountID();
-		packet.type = 6;
-		packet.value = value;
-		break;
-	case VAR_ACCESSORY3:
-		m_characterInfo.accessory3 = (short)value;
-		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
-		packet.GID = m_pcClientUpdater.GetAccountID();
-		packet.type = 5;
-		packet.value = value;
-		break;
-	case VAR_CURDIR:
-		m_pathInfo.m_moveInfo.dir = (char)value;
-		return 1;
 	case VAR_DAMAGENOMOTIONTIME:
 		m_characterTimeInfo.DamageNoMotionTime = value;
-		return 1;
-	case VAR_ACCESSORY:
-		m_characterInfo.accessory = (short)value;
-		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
-		packet.GID = m_pcClientUpdater.GetAccountID();
-		packet.type = 3;
-		packet.value = value;
-		break;
-	case VAR_WEAPON:
-		m_characterInfo.weapon = value;
-		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
-		packet.GID = m_characterInfo.accountID;
-		packet.type = 2;
-		packet.value = value;
-		break;
-	case VAR_HEAD:
-		m_characterInfo.head = (short)value;
-		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
-		packet.GID = m_pcClientUpdater.GetAccountID();
-		packet.type = 1;
-		packet.value = value;
 		break;
 	case VAR_BODYSTATE:
 		SetBodyState((short)value);
-		return 1;
-	case VAR_RESETEFFECTIVE:
-		ResetEffective(value, 0);
-		return 1;
-	case VAR_CURRENTSTATE:
-		SetCurrentState((short)value);
-		return 1;
-	case VAR_RESETHEALTHSTATE:
-		ResetHealthState((short)value);
-		return 1;
+		break;
 	case VAR_HEALTHSTATE:
 		SetHealthState((short)value);
-		return 1;
+		break;
+	case VAR_RESETHEALTHSTATE:
+		ResetHealthState((short)value);
+		break;
+	case VAR_CURRENTSTATE:
+		SetCurrentState((short)value);
+		break;
 	case VAR_EFFECTSTATE:
 		SetEffectState(value);
-		return 1;
-	case VAR_MAXHPAMOUNT:
-		m_characterInfo.plusMaxHP += value;
-		m_pcClientUpdater.NotifyParameter(VAR_MAXHP, GetMaxHP());
-		return 1;
-	case VAR_MAXHPPERCENT:
-		m_characterInfo.MHP_Percent += value;
-		m_pcClientUpdater.NotifyParameter(VAR_MAXHP, GetMaxHP());
-		return 1;
-	case VAR_HPACCELERATION:
-		m_characterTimeInfo.HPAcceleration += value;
-		return 1;
-	case VAR_MAXSPAMOUNT:
-		m_characterInfo.plusMaxSP += value;
-		m_pcClientUpdater.NotifyParameter(VAR_MAXSP, GetMaxSP());
-		return 1;
-	case VAR_MAXSPPERCENT:
-		m_characterInfo.MSP_Percent += value;
-		m_pcClientUpdater.NotifyParameter(VAR_MAXSP, GetMaxSP());
-		return 1;
-	case VAR_SPACCELERATION:
-		m_characterTimeInfo.SPAcceleration += value;
-		return 1;
+		break;
 	case VAR_SIGHTRANGE:
 		m_characterTimeInfo.SightRange = value;
-		return 1;
+		break;
 	case VAR_SIGHTPLUSATTPOWER:
 		m_characterTimeInfo.SightplusAttackPower = value;
-		return 1;
+		break;
 	case VAR_STRAMOUNT:
 		m_characterInfo.StrAmount += (short)value;
 		m_pcClientUpdater.NotifyParameter(VAR_STR, 0);
-		return 1;
+		break;
 	case VAR_AGIAMOUNT:
 		m_characterInfo.AgiAmount += (short)value;
 		m_pcClientUpdater.NotifyParameter(VAR_AGI, 0);
-		return 1;
+		break;
 	case VAR_VITAMOUNT:
 		m_characterInfo.VitAmount += (short)value;
 		m_pcClientUpdater.NotifyParameter(VAR_VIT, 0);
-		return 1;
+		break;
 	case VAR_INTAMOUNT:
 		m_characterInfo.IntAmount += (short)value;
 		m_pcClientUpdater.NotifyParameter(VAR_INT, 0);
-		return 1;
+		break;
 	case VAR_DEXAMOUNT:
 		m_characterInfo.DexAmount += (short)value;
 		m_pcClientUpdater.NotifyParameter(VAR_DEX, 0);
-		return 1;
+		break;
 	case VAR_LUKAMOUNT:
 		m_characterInfo.LukAmount += (short)value;
 		m_pcClientUpdater.NotifyParameter(VAR_LUK, 0);
-		return 1;
+		break;
 	case VAR_SPEEDAMOUNT:
 	{
-		if (m_pcSkill.m_spellCastingSKID != 0)  // m_spellCastingSKID
+		if (m_pcSkill.m_spellCastingSKID != 0)
 		{
 			int level = m_pcSkill.GetSkillLevel(SKID_SA_FREECAST, 0);
 			if (level != 0)
 			{
 				m_characterTimeInfo.SpeedMount = (35 - level) * 5;
 				m_pcClientUpdater.NotifyParameter(VAR_SPEED, GetSpeed());
-				return 1;
+				break;
 			}
 		}
-		int speed = 100 - (GetMoveSlowValue() + GetMoveHasteValue1() + GetMoveHasteValue2());
-		if (speed < 40)
-			speed = 40;
-		m_characterTimeInfo.SpeedMount = speed;
+		const int haste = GetMoveSlowValue() + GetMoveHasteValue1() + GetMoveHasteValue2();
+		m_characterTimeInfo.SpeedMount = 100 - haste < 40 ? 40 : 100 - haste;
 		m_pcClientUpdater.NotifyParameter(VAR_SPEED, GetSpeed());
 		m_pcBattle.SetHomunSpeed();
 		m_pcBattle.SetMercenarySpeed();
-		return 1;
+		break;
 	}
-	case VAR_PLUSATTRANGE:
-		m_characterInfo.plusAttRange += value;
-		NotifyAttackRange();
-		return 1;
-	case VAR_STATUSDEFPOWER:
-		m_pcproperty->UpdateStatusDef();
-		NotifyParameter(id, 0);
-		return 1;
 	case VAR_PLUSDEFPOWERINACOLYTE:
 		m_characterTimeInfo.PlusDefencePowerInAcolyte = value;
-		return 1;
-	case VAR_MAGICSTATUSDEFPOWER:
-		m_pcproperty->UpdateStatusMagicDef();
-		NotifyParameter(id, 0);
-		return 1;
+		break;
 	case VAR_ATTACKPROPERTY:
 		m_characterPInfo.attack = value;
-		return 1;
+		break;
 	case VAR_STORMGUSTCNT:
-		m_pcSkill.m_stormGustCnt += value;  // m_stormGustCnt
-		return 1;
+		m_pcSkill.m_stormGustCnt += value;
+		break;
+	case VAR_GDID:
+		m_characterInfo.GuildID = value;
+		break;
+	case VAR_RESETEFFECTIVE:
+		ResetEffective(value, 0);
+		break;
+	case VAR_ARMORPROPERTY:
+		m_characterPInfo.armor = value;
+		break;
+	case VAR_SHOES:
+		m_characterInfo.shoes = value;
+		break;
+	case VAR_STATUSATTACKPOWER:
+		UpdateStatusAttPower();
+		NotifyParameter(VAR_STATUSATTACKPOWER, 0);
+		break;
+	case VAR_BASICAVOIDANCE:
+		UpdateAvoidableSucPerOnClient();
+		break;
+	case VAR_HITSUCCESSVALUE:
+		m_characterInfo.hitPercent += value;
+		UpdateAttSucPercentOnClient();
+		break;
+	case VAR_BASICHIT:
+		UpdateAttSucPercentOnClient();
+		break;
 	case VAR_MAGICATKPERCENT:
 		m_characterInfo.extMagicAtkPercent += value;
 		UpdateParameterValue(VAR_UNKNOWN_05, 0);
 		UpdateParameterValue(VAR_UNKNOWN_03, 0);
-		return 1;
-	case VAR_GDID:
-		m_characterInfo.GuildID = value;
-		return 1;
-	case VAR_ARMORPROPERTY:
-		m_characterPInfo.armor = value;
-		return 1;
-	case VAR_SHOES:
-		m_characterInfo.shoes = value;
-		return 1;
-	case VAR_STATUSATTACKPOWER:
-		UpdateStatusAttPower();
-		NotifyParameter(id, 0);
-		return 1;
-	case VAR_BASICAVOIDANCE:
-		UpdateAvoidableSucPerOnClient();
-		return 1;
-	case VAR_BASICHIT:
-		UpdateAttSucPercentOnClient();
-		return 1;
+		break;
+	case VAR_PLUSASPD:
+		m_characterInfo.plusAttackSpeed += value;
+		UpdateAttackMotionTime();
+		break;
+	case VAR_ASPD:
+		UpdateAttackMotionTime();
+		break;
 	case VAR_PLUSASPDPERCENT:
 		m_charBuff2.UpdateParameterValue(VAR_PLUSASPDPERCENT, value);
-		return 1;
+		break;
+	case VAR_CURDIR:
+		m_pathInfo.m_moveInfo.dir = (char)value;
+		break;
+	case VAR_ATTPOWER:
+		m_characterInfo.extAttPower += value;
+		UpdateParameterValue(VAR_UNKNOWN_01, 0);
+		break;
 	case VAR_CHANGESPEED:
 		if (value <= 0)
 			value = 1;
 		m_characterTimeInfo.ChangeSpeed = value;
 		m_pcClientUpdater.NotifyParameter(VAR_SPEED, GetSpeed());
-		return 1;
+		break;
 	case VAR_CHANGESPEEDTIME:
 		if (value < 0)
 			value = 0;
 		m_characterTimeInfo.ChangeSpeedTime = value;
-		return 1;
+		break;
+	case VAR_STATUSDEFPOWER:
+		m_pcproperty->UpdateStatusDef();
+		NotifyParameter(VAR_STATUSDEFPOWER, 0);
+		break;
+	case VAR_MAGICSTATUSDEFPOWER:
+		m_pcproperty->UpdateStatusMagicDef();
+		NotifyParameter(VAR_MAGICSTATUSDEFPOWER, 0);
+		break;
+	case VAR_CRITICALSUCCESSVALUE:
+		m_pcproperty->UpdateCriticalSuccessValue();
+		NotifyParameter(VAR_CRITICALSUCCESSVALUE, 0);
+		break;
 	case VAR_CRITICAL_DEF:
 		m_pcproperty->UpdateCriticalDef();
-		return 1;
+		break;
 	case VAR_UNKNOWN_01:
 		m_pcproperty->UpdateItemAttPower();
 		m_pcproperty->UpdateNotifyItemPower();
-		NotifyParameter(id, 0);
-		return 1;
-	case VAR_UNKNOWN_02:
-		m_pcproperty->UpdateStatusMagicPowerReduce();
-		return 1;
-	case VAR_UNKNOWN_03:
-		m_pcproperty->UpdateStatusMagicPower();
-		NotifyParameter(id, 0);
-		return 1;
+		NotifyParameter(VAR_UNKNOWN_01, 0);
+		break;
 	case VAR_UNKNOWN_05:
 		m_pcproperty->UpdateItemMagicPower();
 		m_pcproperty->UpdateNotifyItemMPower();
-		NotifyParameter(id, 0);
-		return 1;
+		NotifyParameter(VAR_UNKNOWN_05, 0);
+		break;
+	case VAR_UNKNOWN_02:
+		m_pcproperty->UpdateStatusMagicPowerReduce();
+		break;
+	case VAR_UNKNOWN_03:
+		m_pcproperty->UpdateStatusMagicPower();
+		NotifyParameter(VAR_UNKNOWN_03, 0);
+		break;
+	case VAR_ITEMDEFPOWER:
+		m_pcproperty->UpdateNotifyItemDef();
+		NotifyParameter(VAR_ITEMDEFPOWER, 0);
+		break;
+	case VAR_MDEFPOWER:
+		m_pcproperty->UpdateNotifyItemMDef();
+		NotifyParameter(VAR_MDEFPOWER, 0);
+		break;
 	case 200:
 		m_characterInfo.extAttMPower += value;
 		UpdateParameterValue(VAR_UNKNOWN_05, 0);
-		return 1;
+		break;
 	case 204:
+	{
 		m_characterInfo.m_Body = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet = {};
 		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
 		packet.GID = m_pcClientUpdater.GetAccountID();
 		packet.type = 10;
 		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
 		break;
+	}
 	case 205:
+	{
 		m_characterInfo.accessory2 = 0;
 		m_characterInfo.accessory3 = 0;
 		m_characterInfo.accessory = 0;
 		m_characterInfo.m_Body = 0;
 		m_characterInfo.robe = 0;
+		PACKET_ZC_SPRITE_CHANGE2 packet = {};
 		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
 		packet.GID = m_pcClientUpdater.GetAccountID();
 		packet.type = 11;
 		packet.value = 0;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
 		break;
+	}
 	case 206:
+	{
 		m_characterInfo.robe = (short)value;
+		PACKET_ZC_SPRITE_CHANGE2 packet = {};
 		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
 		packet.GID = m_pcClientUpdater.GetAccountID();
 		packet.type = 12;
 		packet.value = value;
+		Send(sizeof(packet), (char*)&packet);
+		MultiCast((char*)&packet, sizeof(packet));
 		break;
-	case 212:  // 0x4a1c62: the share more that healing skills heal, never below 0
-		{
-			const PARAMVALUE percent = m_pcBattle.m_optionInfo.healSkillPercent + value;
-			m_pcBattle.m_optionInfo.healSkillPercent = percent > 0 ? (short)percent : 0;
-		}
-		return 1;
-	case 209:  // the body style
-		m_characterInfo.bodyStyle = (short)value;
-		packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
-		packet.GID = m_pcClientUpdater.GetAccountID();
-		packet.type = 13;
-		packet.value = value;
-		break;
-	default:
-		return 0;
 	}
-	Send(sizeof(packet), (char*)&packet);
-	MultiCast((char*)&packet, sizeof(packet));
-	return 1;
+	case 212:
+	{
+		const PARAMVALUE percent = m_pcBattle.m_optionInfo.healSkillPercent + value;
+		m_pcBattle.m_optionInfo.healSkillPercent = (short)(percent > 0 ? percent : 0);
+		break;
+	}
+	}
 }
 
 namespace

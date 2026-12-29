@@ -175,7 +175,7 @@ public:
 		MSGpar::CVar par4);
 	virtual int GetParameterValue(unsigned short id, int& value);
 	virtual PARAMVALUE GetParameterValue64(unsigned short id);  // ASB7 slot 19, name ours: experience in 64 bits
-	virtual int UpdateParameterValue(unsigned short id, PARAMVALUE value);
+	virtual void UpdateParameterValue(unsigned short id, PARAMVALUE value);
 	virtual void InsertCommand(COMMAND_QUEUE* command) = 0;
 	virtual void CheckCommandQueue() = 0;
 	virtual void DisableCommand(unsigned long commandID);

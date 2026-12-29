@@ -23,7 +23,7 @@ public:
 	virtual void NotifyParameter(unsigned short in_VarID, PARAMVALUE in_Count);
 	virtual void OnDead(unsigned long killer , int in_unknown1 = 0, int in_unknown2 = 0);
 	virtual CCharacter* GetMyOwner();
-	virtual int UpdateParameterValue(unsigned short id, PARAMVALUE value);
+	virtual void UpdateParameterValue(unsigned short id, PARAMVALUE value);
 	virtual int IsTarget(CCharacter* ch, unsigned long flag);
 	virtual int IsAvoidable(int race, int _class, int level);  // ASB6 0x5215d6
 	virtual void Reset();

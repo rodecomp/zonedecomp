@@ -233,7 +233,7 @@ void CNpcElemental::PacketSend_ZC_EL_INIT()
 
 // OFFSET: 0x0058A96F
 // FUNCTION: fn_08342
-int CNpcElemental::UpdateParameterValue(unsigned short in_VarID, PARAMVALUE in_Value)
+void CNpcElemental::UpdateParameterValue(unsigned short in_VarID, PARAMVALUE in_Value)
 {
 	switch (in_VarID)
 	{
@@ -258,7 +258,8 @@ int CNpcElemental::UpdateParameterValue(unsigned short in_VarID, PARAMVALUE in_V
 		NotifyParameter(in_VarID, GetMaxSP());
 		break;
 	default:
-		return CNPC::UpdateParameterValue(in_VarID, in_Value);
+		CNPC::UpdateParameterValue(in_VarID, in_Value);
+		break;
 	}
 }
 

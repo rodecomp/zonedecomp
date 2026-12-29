@@ -257,7 +257,7 @@ void CNpcMercenary::ChangeSP(int in_Amount)
 
 // OFFSET: 0x00574AD8
 // FUNCTION: fn_07801
-int CNpcMercenary::UpdateParameterValue(unsigned short in_VarID, PARAMVALUE in_Value)
+void CNpcMercenary::UpdateParameterValue(unsigned short in_VarID, PARAMVALUE in_Value)
 {
 	switch (in_VarID)
 	{
@@ -317,7 +317,8 @@ int CNpcMercenary::UpdateParameterValue(unsigned short in_VarID, PARAMVALUE in_V
 		NotifyParameter(in_VarID, GetAttackMotionTime());
 		break;
 	default:
-		return CNPC::UpdateParameterValue(in_VarID, in_Value);
+		CNPC::UpdateParameterValue(in_VarID, in_Value);
+		break;
 	}
 }
 

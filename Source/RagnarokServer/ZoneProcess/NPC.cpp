@@ -2675,7 +2675,7 @@ void CNPC::OnChangeGuildID()
 
 // OFFSET: 0x005450EE
 // FUNCTION: fn_06852
-int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
+void CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 {
 	switch (id)
 	{
@@ -2742,7 +2742,10 @@ int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 	case VAR_SP:
 	case 203:
 	{
-		m_characterInfo.sp = m_characterInfo.sp + value < 0 ? 0 : static_cast<int>(m_characterInfo.sp + value);
+		if (m_characterInfo.sp + value < 0)
+			m_characterInfo.sp = 0;
+		else
+			m_characterInfo.sp += value;
 		const int maxSP = GetMaxSP();
 		if (m_characterInfo.sp > maxSP)
 			m_characterInfo.sp = maxSP;
@@ -2751,7 +2754,10 @@ int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 	case VAR_HP:
 	case 202:
 	{
-		m_characterInfo.hp = m_characterInfo.hp + value < 0 ? 0 : static_cast<int>(m_characterInfo.hp + value);
+		if (m_characterInfo.hp + value < 0)
+			m_characterInfo.hp = 0;
+		else
+			m_characterInfo.hp += value;
 		const int maxHP = GetMaxHP();
 		if (m_characterInfo.hp > maxHP)
 			m_characterInfo.hp = maxHP;
@@ -2831,10 +2837,10 @@ int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 		m_charBuff2.UpdateParameterValue(VAR_PLUSASPDPERCENT, value);
 		break;
 	case VAR_CHANGESPEED:
-		if (value > 0)
-			m_characterTimeInfo.ChangeSpeed = value;
-		else
+		if (value <= 0)
 			m_characterTimeInfo.ChangeSpeed = 1;
+		else
+			m_characterTimeInfo.ChangeSpeed = value;
 		break;
 	case VAR_CHANGESPEEDTIME:
 		m_characterTimeInfo.ChangeSpeedTime = value < 0 ? 0 : static_cast<int>(value);
@@ -2846,9 +2852,8 @@ int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 		m_characterInfo.atk2 = m_characterInfo.atk2 + value < 0 ? 0 : static_cast<int>(m_characterInfo.atk2 + value);
 		break;
 	default:
-		return 0;
+		return;
 	}
-	return 1;
 }
 
 // ==== InitByPacket (NPC.cpp) ====

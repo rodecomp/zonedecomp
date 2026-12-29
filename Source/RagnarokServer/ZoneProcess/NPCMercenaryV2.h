@@ -158,7 +158,7 @@ public:
 	void OnEmployTimeExpire();
 	void SetBodyStateTimeInfo(unsigned long in_Par1, unsigned long in_Par2, int in_Par3);
 	virtual void OnDead(unsigned long killer , int in_unknown1 = 0, int in_unknown2 = 0);
-	virtual int UpdateParameterValue(unsigned short id, PARAMVALUE value);
+	virtual void UpdateParameterValue(unsigned short id, PARAMVALUE value);
 	virtual bool OpSKToChar_SKID_ML_DEVOTION(CCharacter* target, MSG_TYPE4_FIVEDWORD* data);
 	virtual void OpSKToSelf_SKID_ML_DEFENDER(const int level);
 	virtual void NotifyParameter(unsigned short in_VarID, PARAMVALUE in_Count);

@@ -1509,7 +1509,7 @@ int CNpcHomun::GetParameterValue(unsigned short id, int& value)
 #pragma warning(disable : 4716)  // no return
 // OFFSET: 0x0058F710
 // FUNCTION: fn_08475
-int CNpcHomun::UpdateParameterValue(unsigned short id, PARAMVALUE value)
+void CNpcHomun::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 {
 	switch (id)
 	{
@@ -1541,7 +1541,8 @@ int CNpcHomun::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 		SendProperty();
 		break;
 	default:
-		return CNPC::UpdateParameterValue(id, value);
+		CNPC::UpdateParameterValue(id, value);
+		break;
 	}
 }
 #pragma warning(default : 4716)

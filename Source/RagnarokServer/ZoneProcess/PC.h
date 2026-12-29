@@ -465,7 +465,7 @@ public:
 		MSGpar::CVar par4);  // PCMsg.cpp
 	virtual int GetParameterValue(unsigned short, int&);
 	virtual PARAMVALUE GetParameterValue64(unsigned short id);  // 0x48a534
-	virtual int UpdateParameterValue(unsigned short, PARAMVALUE);
+	virtual void UpdateParameterValue(unsigned short, PARAMVALUE);
 	virtual int GetBodyItemCount(ITEMID, int&);
 	virtual int UpdateBodyItemCount(ITEMID, int, bool);
 	virtual IVItItem* UpdateBodyItemCountByNPC(ITEMID, int, bool);

@@ -308,9 +308,9 @@ PARAMVALUE CCharacter::GetParameterValue64(unsigned short id)
 	return value;
 }
 
-int CCharacter::UpdateParameterValue(unsigned short id, PARAMVALUE value)
+// FOLDED: fn_00632
+void CCharacter::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 {
-	return 0;
 }
 
 // OFFSET: 0x00686166

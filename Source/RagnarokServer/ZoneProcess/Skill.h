@@ -49,7 +49,7 @@ public:
 	short GetyPos();
 	virtual int GetParameterValue(unsigned short id, int& value);
 	virtual PARAMVALUE GetParameterValue64(unsigned short id);  // 0x715f4e
-	virtual int UpdateParameterValue(unsigned short id, PARAMVALUE value);
+	virtual void UpdateParameterValue(unsigned short id, PARAMVALUE value);
 	unsigned short GetSKID();
 	void SetSKID(unsigned short in_SKID);
 	void SetWarpXPos(short in_xPos);  // idem
