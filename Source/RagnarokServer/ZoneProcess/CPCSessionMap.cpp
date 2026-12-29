@@ -25,9 +25,9 @@ void CPCSessionMap::Remove(const __int64 in_Key)
 
 // OFFSET: 0x007008D3
 // FUNCTION: fn_19294
-CPC* CPCSessionMap::Find(const __int64& in_Key) const
+CPC* CPCSessionMap::Find(const __int64& in_Key)
 {
-	std::map<__int64, CPC*>::const_iterator iter = m_Map.find(in_Key);
+	std::map<__int64, CPC*>::iterator iter = m_Map.find(in_Key);
 	return iter != m_Map.end() ? iter->second : NULL;
 }
 

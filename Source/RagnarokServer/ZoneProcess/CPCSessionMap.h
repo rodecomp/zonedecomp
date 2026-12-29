@@ -15,7 +15,7 @@ public:
 	virtual ~CPCSessionMap();  // 0x70089e
 
 	void Remove(const __int64 in_Key);  // 0x7008c0
-	CPC* Find(const __int64& in_Key) const;  // 0x7008d3
+	CPC* Find(const __int64& in_Key);  // 0x7008d3
 	CPC* First() const;  // 0x7008fb
 	CPC* Next(const __int64& in_Key) const;  // 0x70090b: the first after in_Key, which may be gone by now
 	bool Add(CPC* in_pPC);  // 0x700945
