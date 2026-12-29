@@ -100,8 +100,8 @@ bool CCharacterNameDictionary::Create(const int in_MinNameCardNum)
 		if (cpNameCard == NULL)
 			return false;
 
-		if (m_Dictionary.insert(std::map<unsigned int, lcNameCard*>::value_type(cpNameCard->m_ActorID, cpNameCard)).second
-			== false)
+		std::map<unsigned int, lcNameCard*>::value_type value(cpNameCard->m_ActorID, cpNameCard);
+		if (m_Dictionary.insert(value).second == false)
 			return false;
 
 		std::multiset<lcPriority, lcPriority>::iterator iter = m_PriorityTree.insert(lcPriority(cpNameCard));
@@ -199,7 +199,6 @@ unsigned short CCharacterNameDictionary::GetState(const unsigned int in_ActorID)
 	return iter->second->m_isExist ? STATE_LOADED : STATE_NOT_EXIST;
 }
 
-// the character server has deleted the character (0x2f16)
 void CCharacterNameDictionary::OnDeleted(const unsigned int in_ActorID)
 {
 	switch (GetState(in_ActorID))
@@ -297,7 +296,8 @@ void CCharacterNameDictionary::LoadingRequest(const unsigned int in_ActorID)
 	cpNameCard->m_CreateAppUniqueCnt = AppUniqueCnt;
 	cpNameCard->m_LoadingComplete = false;
 	cpNameCard->m_isExist = false;
-	m_Dictionary.insert(std::map<unsigned int, lcNameCard*>::value_type(cpNameCard->m_ActorID, cpNameCard));
+	std::map<unsigned int, lcNameCard*>::value_type value(cpNameCard->m_ActorID, cpNameCard);
+	m_Dictionary.insert(value);
 	m_PriorityTree.insert(lcPriority(cpNameCard));
 	LoadingRequestAsyncDBWork(in_ActorID);
 }
@@ -331,6 +331,8 @@ bool CCharacterNameDictionary::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00686CA5
+// FUNCTION: fn_16227
 void CCharacterNameDictionary::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
