@@ -187,13 +187,13 @@ public:
 				pkt.xPos = (short)(info.x + info.dx);
 				pkt.yPos = (short)(info.y + info.dy);
 				pkt.spriteType = (short)info.sprite;
-				pkt.direction = 0;
-				pkt.RegenMinTime = info.regenMin;
-				pkt.RegenMaxTime = info.regenMax;
-				pkt.RegenType = info.regenType;
 				pkt.xSize = 0;
+				pkt.RegenMinTime = info.regenMin;
 				pkt.ySize = 0;
 				pkt.force = false;
+				pkt.direction = 0;
+				pkt.RegenMaxTime = info.regenMax;
+				pkt.RegenType = info.regenType;
 				_snprintf_s(pkt.NPCName, sizeof(pkt.NPCName), _TRUNCATE, "%s", info.name.c_str());
 				_snprintf_s(pkt.mapName, sizeof(pkt.mapName), _TRUNCATE, "%s", info.zone.c_str());
 				if (CCharacterMgr::GetObj()->AddNPC(&pkt, 0, 0) != NULL)
@@ -206,11 +206,9 @@ public:
 						in_cpMapRes->InsertSchedule(task);
 					}
 					aid.m_aid = 0;
+					return true;
 				}
-				else
-				{
-					g_npcSvr.m_staticNpcMgr.Delete(aid.m_aid);
-				}
+				g_npcSvr.m_staticNpcMgr.Delete(aid.m_aid);
 			}
 		}
 		return true;
