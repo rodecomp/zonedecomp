@@ -868,6 +868,8 @@ void CStoreAssistant::Dismiss()
 
 // A player buys. As in the target the weight is held against the player's maximum alone, not what the player carries,
 // each item's price is held against the whole money, and a count below 1 is not refused.
+// OFFSET: 0x0042ABDC
+// FUNCTION: fn_01374
 void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std::vector<STORE_ASSISTANT_PURCHASE> in_List)
 {
 	if (m_dwErrorCount != 0)
