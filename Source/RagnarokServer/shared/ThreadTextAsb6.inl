@@ -29,31 +29,6 @@ public:
 };
 }
 
-// OFFSET: 0x0075A00F
-// FUNCTION: fn_22065
-CThreadText::CThreadText()
-{
-	::InitializeCriticalSection(&m_CS);
-}
-
-// OFFSET: 0x0075A13D
-// FUNCTION: fn_22069
-CThreadText::~CThreadText()
-{
-	::DeleteCriticalSection(&m_CS);
-}
-
-// OFFSET: 0x0075A216
-// FUNCTION: fn_22072
-char* CThreadText::Get()
-{
-	N3SyncObject sync(m_CS);
-	int threadID = (int)::GetCurrentThread();
-	if (m_Buffers.find(threadID) == m_Buffers.end())
-		m_Buffers[threadID] = TEXT_BUFFER();
-	return m_Buffers[threadID].text;
-}
-
 // OFFSET: 0x0075A2C2
 // FUNCTION: fn_22073
 const char* ThreadText(const char* in_Format, ...)
