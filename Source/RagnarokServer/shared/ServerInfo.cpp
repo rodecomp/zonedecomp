@@ -5,14 +5,14 @@
 #include	"ServerInfo.h"
 #include "AegisChanges.h"
 #include	"NIPAddr.h"
-#include	"../NetLib/Acceptor.h"
-#include	"../NetLib/addr.h"
 #include	<new>
 
 // ASB6 has these getters const
 
 #include	"ThreadTextAsb6.inl"
 
+enum { PUBLIC_OR_PRIVATE_IP_ADDRESS };
+extern DWORD GetLocalIPAddr(int type);
 extern char g_GlobaldbPWD[];
 static const char GLOBALINFO_DSN_FILE[] = "globalinfo.dsn";
 
@@ -130,6 +130,8 @@ CServerInfo::CServerInfo()
 	m_bOK = true;
 }
 
+// OFFSET: 0x00755EC5
+// FUNCTION: fn_21882
 CServerInfo::~CServerInfo()
 {
 	for (ServerInfoMAPIterator it = m_serverInfoMap.begin(); it != m_serverInfoMap.end(); ++it)
