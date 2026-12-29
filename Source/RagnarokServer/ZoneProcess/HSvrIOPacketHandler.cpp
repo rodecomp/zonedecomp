@@ -529,6 +529,8 @@ void CHSvrIOPacketHandler::OnXX_DISCONNECT(const PACKET_XX_DISCONNECT& in_Packet
 	C2CharacterServerClient::GetObj()->AddDisconnectReqCnt(HSVR_FILE, 1863);
 }
 
+// OFFSET: 0x0067DC45
+// FUNCTION: fn_15952
 void CHSvrIOPacketHandler::OnHZ_PERSONAL_INFORMATION_2ND(const PACKET_HZ_PERSONAL_INFORMATION_2ND* in_pPacket)
 {
 	CCharacter* character = CCharacterMgr::GetObj()->FindCharacter(in_pPacket->AID, 0);
@@ -539,13 +541,17 @@ void CHSvrIOPacketHandler::OnHZ_PERSONAL_INFORMATION_2ND(const PACKET_HZ_PERSONA
 
 	typedef PACKET_ZC_PERSONAL_INFOMATION::DETAIL_EXP_INFO ExpInfo;
 	unsigned int rest = in_pPacket->PacketLength - sizeof(PACKET_HZ_PERSONAL_INFORMATION_2ND);
-	if (rest % sizeof(ExpInfo) != 0 || rest / sizeof(ExpInfo) != 3)
+	if (rest % sizeof(ExpInfo) != 0)
 		return;
+	const int count = rest / sizeof(ExpInfo);
+	if (count != 3)
+		return;
+
 	const ExpInfo* PCBang = NULL;
 	const ExpInfo* Premium = NULL;
 	const ExpInfo* Tplus = NULL;
 	const unsigned char* entries = reinterpret_cast<const unsigned char*>(in_pPacket) + sizeof(PACKET_HZ_PERSONAL_INFORMATION_2ND);
-	for (int i = 1; i <= 3; ++i, entries += sizeof(ExpInfo))
+	for (int i = 1; i <= count; ++i, entries += sizeof(ExpInfo))
 	{
 		const ExpInfo* entry = reinterpret_cast<const ExpInfo*>(entries);
 		switch (entry->InfoType)
@@ -560,13 +566,13 @@ void CHSvrIOPacketHandler::OnHZ_PERSONAL_INFORMATION_2ND(const PACKET_HZ_PERSONA
 			Tplus = entry;
 			break;
 		default:
-			NCriticalErrorLog::GetObj()->WriteFmt(HSVR_FILE, 2002, " unkonw type : %d", entry->InfoType);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\hsvriopackethandler.cpp", 2002, " unkonw type : %d", entry->InfoType);
 			return;
 		}
 	}
 	if (PCBang == NULL || Premium == NULL || Tplus == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt(HSVR_FILE, 2009, " mismatch packet struct PACKET_HZ_PERSONAL_INFORMATION_2ND");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\hsvriopackethandler.cpp", 2009, " mismatch packet struct PACKET_HZ_PERSONAL_INFORMATION_2ND");
 		return;
 	}
 	CPCFriendClass::SetPERSONAL_INFOMATION(pc, in_pPacket->isPCBang == 1, in_pPacket->PayType, in_pPacket->ConnectionArea,
