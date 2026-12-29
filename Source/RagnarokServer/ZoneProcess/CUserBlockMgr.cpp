@@ -33,7 +33,7 @@ void CUserBlockMgr::AddR2(const CUserBlock::enumTYPE in_Type, const CUserBlock::
 	if (in_Second <= 0)
 		return;
 
-	CUserBlock* cpUserBlock = new (std::nothrow) CUserBlock(in_Type, in_AID, in_Reason, time(NULL) + in_Second);
+	CUserBlock* cpUserBlock = new (std::nothrow) CUserBlock(in_Type, in_AID, in_Reason, _time32(NULL) + in_Second);
 	if (cpUserBlock == NULL)
 		return;
 
