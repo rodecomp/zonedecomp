@@ -3,11 +3,15 @@
 #include "../AegisBuilds.h"
 #include "CPCMacroDetector.h"
 
+// OFFSET: 0x006FD6BD
+// FUNCTION: fn_19168
 CPCMacroDetector::CPCMacroDetector()
 	: m_ImageID(0), m_TryCount(0), m_LimitTime(0), m_isWaiting(false)
 {
 }
 
+// OFFSET: 0x006FD6D4
+// FUNCTION: fn_19169
 CPCMacroDetector::~CPCMacroDetector()
 {
 }
