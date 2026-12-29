@@ -6,7 +6,7 @@ short GetThirdJobGroup(short job);
 #include "PCEquipedItemIV.h"
 #include "AegisChanges.h"
 #include "GameNames.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "InventoryType.h"
 #include "PCItemInventoryMgr.h"
 #include "PC.h"
@@ -34,6 +34,8 @@ namespace
 
 namespace
 {
+	// OFFSET: 0x0052F8B5
+	// FUNCTION: fn_06399
 	const int GetVARInLocation(unsigned long loc, unsigned short type)
 	{
 		switch (loc)
@@ -70,6 +72,8 @@ namespace
 		}
 	}
 
+	// OFFSET: 0x0052F84C
+	// FUNCTION: fn_06397
 	AEGIS_NOINLINE int GetRefiningDefPowerValue(int r)
 	{
 		static const int table[20] = { 1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 21, 24, 28, 32, 36, 40, 45, 50, 55, 60 };
@@ -227,6 +231,8 @@ short CPCEquipedItemIV::GetJob()
 	return (short)req.par2;
 }
 
+// OFFSET: 0x0052F5B0
+// FUNCTION: fn_06393
 int CPCEquipedItemIV::GetLevel()
 {
 	Request req;
@@ -353,6 +359,8 @@ void CPCEquipedItemIV::MinusStatus(CITP* itp)
 	}
 }
 
+// OFFSET: 0x0052EEAF
+// FUNCTION: fn_06378
 void CPCEquipedItemIV::NotifyItemProperty(CITP* itp)
 {
 	if (itp != 0)
@@ -396,6 +404,8 @@ int CPCEquipedItemIV::GetRefiningAttackValue(IVItItem* item, CITP* itp)
 }
 
 // 0x52eed2, name ours: with a weapon in the hand the states of three passive skills start again (taking it off ends them)
+// OFFSET: 0x00531DC6
+// FUNCTION: fn_06425
 void CPCEquipedItemIV::OnTakeOffWeapon(CITP* itp)
 {
 	if (itp == NULL)
@@ -878,6 +888,8 @@ void CPCEquipedItemIV::EndAllItemEffects()
 namespace
 {
 // 0x52f945: the attack power of a forged weapon's star crumbs; the name is ours
+// OFFSET: 0x0052F945
+// FUNCTION: fn_06400
 int GetStarAttackValue(int in_star)
 {
 	switch (in_star)
