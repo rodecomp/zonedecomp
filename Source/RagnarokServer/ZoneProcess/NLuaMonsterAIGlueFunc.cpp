@@ -196,14 +196,12 @@ int LuaGlueFunc_SummaryUpdate(lua_State* L)
 		lua_pushinteger(L, npc->m_pathInfo.m_moveInfo.yPos);
 		lua_pushinteger(L, npc->m_currentState);
 		lua_pushinteger(L, npc->m_pathInfo.m_moveInfo.state);
+		return lua_yield(L, 5);
 	}
-	else
-	{
-		lua_pushinteger(L, 0);
-		lua_pushinteger(L, 0);
-		lua_pushinteger(L, 0);
-		lua_pushinteger(L, 0);
-	}
+	lua_pushinteger(L, 0);
+	lua_pushinteger(L, 0);
+	lua_pushinteger(L, 0);
+	lua_pushinteger(L, 0);
 	return lua_yield(L, 5);
 }
 
