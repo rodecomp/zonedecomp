@@ -68,6 +68,8 @@ static __forceinline short VS0(void* o, int off) { return ((short(__thiscall*)(v
 struct AegisPcjob49Pod { int SKID; int skLevel; int zero; };
 
 
+// OFFSET: 0x004C4252
+// FUNCTION: fn_04722
 CActor::SKILL_RETURN CPC::WL_RELEASE(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg)
 {
 	static SK_WL_RELEASE* cpSK_WL_RELEASE = (SK_WL_RELEASE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_RELEASE);
@@ -105,12 +107,16 @@ CActor::SKILL_RETURN CPC::WL_RELEASE(CCharacter* in_cpTarget, const MSG_TYPE_SKI
 				cmd.executionTime = this->GetAttackMotionTime() * i + timeGetTime();
 				cmd.sender = this->GetAccountID();
 				unsigned int t = v & 3;
+				int SKID;
 				if (t == 0)
-					cmd.par1 = 0x8b1;
+					SKID = SKID_WL_SUMMON_ATK_FIRE;
 				else if (t == 1)
-					cmd.par1 = 0x8b2;
+					SKID = SKID_WL_SUMMON_ATK_WIND;
+				else if (t == 2)
+					SKID = SKID_WL_SUMMON_ATK_WATER;
 				else
-					cmd.par1 = t == 2 ? 0x8b3 : 0x8b4;
+					SKID = SKID_WL_SUMMON_ATK_GROUND;
+				cmd.par1 = SKID;
 				cmd.par2 = in_cpTarget->GetAccountID();
 				cmd.par3 = lvl;
 				cmd.par4 = 0;
@@ -448,6 +454,8 @@ public:
 };
 }
 
+// OFFSET: 0x004C3A16
+// FUNCTION: fn_04717
 CActor::SKILL_RETURN CPC::WL_HELLINFERNO(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, const SKILLATTACK_MSG& in_Msg)
 {
 	static SK_WL_HELLINFERNO* cpSK_WL_HELLINFERNO = (SK_WL_HELLINFERNO*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_HELLINFERNO);
@@ -462,10 +470,7 @@ CActor::SKILL_RETURN CPC::WL_HELLINFERNO(CCharacter* in_cpTarget, const MSG_TYPE
 	msg.m_Cell1 = in_Msg.m_Cell1;
 	msg.m_Cell2 = in_Msg.m_Cell2;
 	int dmg = (int)((in_Msg.skLevel * 300) * (CLEVEL / 100.0) * 0.8);
-	{
-		std::tr1::shared_ptr<ActorScheduler::CTask> task(new (std::nothrow) CTask_WL_HELLINFERNO(msg, dmg));
-		InsertSchedule(task);
-	}
+	InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new (std::nothrow) CTask_WL_HELLINFERNO(msg, dmg)));
 	msg.Property = 3;
 	msg.bSilenceSkill = true;
 	int dmg2 = (int)((CLEVEL / 100.0) * (in_Msg.skLevel * 300) * 0.2);
@@ -917,6 +922,8 @@ public:
 };
 }
 
+// OFFSET: 0x004C4A5E
+// FUNCTION: fn_04726
 CActor::SKILL_RETURN CPC::WL_TETRAVORTEX(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, MSGpar::CVar in_Var)
 {
 	static SK_WL_TETRAVORTEX* cpSK_WL_TETRAVORTEX = (SK_WL_TETRAVORTEX*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_TETRAVORTEX);
@@ -941,14 +948,18 @@ CActor::SKILL_RETURN CPC::WL_TETRAVORTEX(CCharacter* in_cpTarget, const MSG_TYPE
 		SKILLATTACK_MSG msg;
 		msg.SKID = SKID_WL_TETRAVORTEX;
 		msg.targetAID = in_cpTarget->GetAccountID();
-		msg.m_HitCount = 1;
 		msg.actionType = ACTION_SPLASH;
+		msg.m_HitCount = 1;
 		msg.m_SKLevel = in_Data.skLevel;
 		msg.skLevel = in_Data.skLevel;
 		msg.m_Cell1 = (short)cellX;
 		msg.m_Cell2 = (short)cellY;
 		msg.bSilenceSkill = false;  // 0x4c4b62
-		if (in_Data.skLevel >= 6)  // 0x4c4bf1: every enemy around the target; the range by level is 0x66c6e1's
+		if (in_Data.skLevel < 6)
+		{
+			InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new (std::nothrow) CTask_WL_TETRAVORTEX(msg, ((CSkillTypeInfo2*)cpSK_WL_TETRAVORTEX)->GetATKPercent(in_Data.skLevel), list)));
+		}
+		else
 		{
 			const int range = in_Data.skLevel <= 7 ? 1 : in_Data.skLevel <= 9 ? 2 : in_Data.skLevel == 10 ? 3 : 0;
 			NEIGHBORHOOD_SECTION sections;
@@ -959,22 +970,19 @@ CActor::SKILL_RETURN CPC::WL_TETRAVORTEX(CCharacter* in_cpTarget, const MSG_TYPE
 			in_cpTarget->GetMapRes()->m_sectionMgr.GetNeighborhoodSections(cellX, cellY, 0x12, &sections);
 			for (int i = 0; i < 4; ++i)
 			{
-				if (sections.section[i] == NULL)
+				std::vector<CCharacter*>* section = sections.section[i];
+				if (section == NULL)
 					continue;
-				for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+				for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 				{
 					CCharacter* ch = *it;
 					if (ch == NULL || ch == this || ch->IsTarget(this, 0) == 0 || in_cpTarget->IsMyArea(ch, range) != 1)
 						continue;
 					msg.targetAID = ch->GetAccountID();
-					std::tr1::shared_ptr<ActorScheduler::CTask> each(new (std::nothrow) CTask_WL_TETRAVORTEX(msg, ((CSkillTypeInfo2*)cpSK_WL_TETRAVORTEX)->GetATKPercent(in_Data.skLevel), list));
-					InsertSchedule(each);
+					InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new (std::nothrow) CTask_WL_TETRAVORTEX(msg, ((CSkillTypeInfo2*)cpSK_WL_TETRAVORTEX)->GetATKPercent(in_Data.skLevel), list)));
 				}
 			}
-			return SKILL_RETURN_SUCCESS;
 		}
-		std::tr1::shared_ptr<ActorScheduler::CTask> task(new (std::nothrow) CTask_WL_TETRAVORTEX(msg, ((CSkillTypeInfo2*)cpSK_WL_TETRAVORTEX)->GetATKPercent(in_Data.skLevel), list));
-		InsertSchedule(task);
 	}
 	return SKILL_RETURN_SUCCESS;
 }
