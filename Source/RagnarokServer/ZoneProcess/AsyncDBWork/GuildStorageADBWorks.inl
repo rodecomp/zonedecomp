@@ -83,7 +83,7 @@ bool CLoadGuildStoreADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 						"guild stored item uncompress: error %d, (GDID: %d)", err, m_GDID);
 					m_Result = GUILDSTORAGE_ADB_ERROR_DATA;
 				}
-				*reinterpret_cast<unsigned short*>(&m_Data[0]) = Type;
+				*reinterpret_cast<unsigned short*>(m_Data) = Type;
 				m_Length = DataLength + 2;
 				m_Result = GUILDSTORAGE_ADB_SUCCESS;
 				break;

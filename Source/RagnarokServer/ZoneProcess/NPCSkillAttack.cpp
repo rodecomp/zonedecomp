@@ -486,7 +486,6 @@ CCharacter* CNPC::AddMonster(unsigned long job, int asSlave, int randomPos)
 
 // the percent starts at 0, so a call without a zone or a spider web leaves power at 0 (as in the base build)
 // the later zones add the percents up and take them at the end, 2005 takes each at once
-#define GROUND_POWER(skid) percent = g_skillTypeInfoMgr.SendMsg(this, skid, SM_GET_PLUSATTPOWER, skill->m_level, 0, 0, MSGpar::CVar())
 // OFFSET: 0x00550CFF
 // FUNCTION: fn_07171
 void CNPC::ModifyAttackPowerByEffective(CCharacter* target, int type, int& power)
@@ -501,17 +500,26 @@ void CNPC::ModifyAttackPowerByEffective(CCharacter* target, int type, int& power
 		else if ((flags & 1) && type % 10 == 3)
 		{
 			if (skill->GetSKID() == SKID_SA_VOLCANO)
-				GROUND_POWER(SKID_SA_VOLCANO);
+			{
+				const int level = skill->m_level;
+				percent = g_skillTypeInfoMgr.SendMsg(this, SKID_SA_VOLCANO, SM_GET_PLUSATTPOWER, level, 0, 0, MSGpar::CVar());
+			}
 		}
 		else if ((flags & 2) && type % 10 == 1)
 		{
 			if (skill->GetSKID() == SKID_SA_DELUGE)
-				GROUND_POWER(SKID_SA_DELUGE);
+			{
+				const int level = skill->m_level;
+				percent = g_skillTypeInfoMgr.SendMsg(this, SKID_SA_DELUGE, SM_GET_PLUSATTPOWER, level, 0, 0, MSGpar::CVar());
+			}
 		}
 		else if ((flags & 4) && type % 10 == 4)
 		{
 			if (skill->GetSKID() == SKID_SA_VIOLENTGALE)
-				GROUND_POWER(SKID_SA_VIOLENTGALE);
+			{
+				const int level = skill->m_level;
+				percent = g_skillTypeInfoMgr.SendMsg(this, SKID_SA_VIOLENTGALE, SM_GET_PLUSATTPOWER, level, 0, 0, MSGpar::CVar());
+			}
 		}
 	}
 	if (type % 10 == 3 && target != NULL)

@@ -1443,7 +1443,7 @@ void CSkill::NotifyUpdateInfo(CPC* pc)
 			packet.Add(m_talkBoxContents, sizeof(m_talkBoxContents));
 		packet.GetHeader()->PacketLength = (short)packet.size();
 		pc->Send(packet.size(), (char*)packet.GetHeader());
-		break;
+		return;
 	}
 	case 4:
 	{
