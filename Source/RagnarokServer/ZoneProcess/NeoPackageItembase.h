@@ -15,7 +15,7 @@ namespace NEO_PACKAGEITEM
 		bool bBroadcasting;
 		bool bGUID;
 
-		BaseItem() : ITID(0), Cnt(0), HireHour(0), bBroadcasting(false), bGUID(false) {}
+		BaseItem() {}
 		BaseItem(const int in_ITID, const int in_Cnt, const int in_HireHour, const bool in_bBroadcasting, const bool in_bGUID)
 			: ITID(in_ITID), Cnt(in_Cnt), HireHour(in_HireHour), bBroadcasting(in_bBroadcasting), bGUID(in_bGUID) {}
 	};
