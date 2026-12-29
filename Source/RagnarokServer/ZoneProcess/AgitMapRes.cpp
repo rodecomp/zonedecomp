@@ -490,6 +490,8 @@ int CAgitMapRes::NpcSetProperty(int npc, int key, int value)
 extern unsigned long g_agitExpelGuildTime;
   // ZoneProcess2nd.cpp; kept out of this unit so it stays a data reference
 
+// OFFSET: 0x00696AF4
+// FUNCTION: fn_16646
 void CAgitMapRes::InitAgit(const AGIT_DBINFO& in_info)
 {
 	memcpy_s(m_agitName, 0x18, in_info.agitName, 0x18);
@@ -940,6 +942,8 @@ bool CAgitMapRes::SetSiegeTime_v15(const char* str, int period)
 	return CSiegeMgr::GetObj()->Set(2, str, period);
 }
 
+// OFFSET: 0x006973D1
+// FUNCTION: fn_16663
 int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 {
 	*isRegistered = 1;
@@ -950,7 +954,7 @@ int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 			return 0;
 		npc->UpdateParameterValue(VAR_GDID, m_guildID);
 		if (npc->m_characterInfo.job != JT_ARCHER_GUARDIAN && npc->m_characterInfo.job != JT_KNIGHT_GUARDIAN && npc->m_characterInfo.job != JT_SOLDIER_GUARDIAN)
-			NCriticalErrorLog::GetObj()->WriteFmt("AgitMapRes.cpp", 918, "[AGIT] This isn't a GUARDIAN JOB TYPE, NpcJobType(%d), noGuradian(%d)", npc->m_characterInfo.job, m_noGuardian);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\agitmapres.cpp", 918, "[AGIT] This isn't a GUARDIAN JOB TYPE, NpcJobType(%d), noGuradian(%d)", npc->m_characterInfo.job, m_noGuardian);
 		m_guardianArray[m_noGuardian] = npc;
 		npc->OnChangeDefense(m_defense, 1);
 		if (m_visibleG[m_noGuardian] == 0)
