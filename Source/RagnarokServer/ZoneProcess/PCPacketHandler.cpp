@@ -2766,7 +2766,7 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 		{
 			short PacketType;
 			m_recvQueue->GetData(sizeof(PacketType), (char*)&PacketType);
-			OnCZ_REQ_SCHEDULER_CASHITEM();
+			OnCZ_REQ_SCHEDULER_CASHITEM(PacketType);
 		}
 		break;
 	case 0x9ac:
@@ -8849,7 +8849,9 @@ bool CPCPacketHandler::CheckSameMap(unsigned long in_AID, unsigned long in_Type)
 #pragma pack(push, 1)
 #pragma pack(pop)
 
-void CPCPacketHandler::OnCZ_REQ_SCHEDULER_CASHITEM()
+// OFFSET: 0x00512D69
+// FUNCTION: fn_05909
+void CPCPacketHandler::OnCZ_REQ_SCHEDULER_CASHITEM(const short& in_Packet)
 {
 	m_pc->OnSendScheduleCashItemList();
 }
@@ -8884,11 +8886,13 @@ void CPCPacketHandler::OnCZ_SE_CASHSHOP_OPEN(const PACKET_CZ_SE_CASHSHOP_OPEN& i
 
 // ---- OnCZReqSeCashTabCode
 #pragma pack(push, 1)
+// OFFSET: 0x00512D74
+// FUNCTION: fn_05910
 void CPCPacketHandler::OnCZReqSeCashTabCode()
 {
 	struct { short PacketType; short tabCode; } packet = {0};
 	m_recvQueue->GetData(4, (char *)&packet);
-	m_pc->OnReqSeCashTabCode(packet.tabCode);  // 0x512d8e
+	m_pc->OnReqSeCashTabCode(packet.tabCode);
 }
 #pragma pack(pop)
 

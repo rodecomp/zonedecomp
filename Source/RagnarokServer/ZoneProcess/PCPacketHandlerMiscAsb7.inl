@@ -193,8 +193,9 @@ void CPCPacketHandler::OnRefining(const PACKET_CZ_REFINING& in_Packet)
 	m_pc->m_pcitemInventoryMgr.RefineItem(in_Packet.index, in_Packet.materialITID, in_Packet.isUseBlessing > 0);
 }
 
-// ASB7 0x513319 (0xaa4)
-void CPCPacketHandler::OnCloseRefining(const short& in_Packet)
+// OFFSET: 0x00513319
+// FUNCTION: fn_05922
+void CPCPacketHandler::OnCloseRefining()
 {
 	m_pc->m_pcitemInventoryMgr.CloseRefiningUI();
 }
@@ -545,7 +546,7 @@ bool CPCPacketHandler::DispatchPacketMisc(short in_Header, int in_Length)
 	case 0xa8e: OnCloseStorePassword(*(const short*)data); break;
 	case 0xaa1: OnRefiningAddItem(*(const PACKET_CZ_REFINING_ADD_ITEM*)data); break;
 	case 0xaa3: OnRefining(*(const PACKET_CZ_REFINING*)data); break;
-	case 0xaa4: OnCloseRefining(*(const short*)data); break;
+	case 0xaa4: OnCloseRefining(); break;
 	case 0xae8: OnTakeOffCosplay(); break;
 	case 0xaee: OnPacketAEE(data); break;
 	case 0x9b6: OnPacket9B6(data); break;

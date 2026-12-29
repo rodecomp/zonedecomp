@@ -269,7 +269,7 @@ private:
 	void OnCZSimpleCashBtnShow(int);
 	void OnCZRecall_SSO();
 	void OnCZ_SE_CASHSHOP_OPEN(const PACKET_CZ_SE_CASHSHOP_OPEN&);
-	void OnCZ_REQ_SCHEDULER_CASHITEM();  // 0x4cb99a
+	void OnCZ_REQ_SCHEDULER_CASHITEM(const short& in_Packet);
 	void OnCZ_BARGAIN_SALE_ITEM_INFO(int in_Length, const char* in_pPacket);  // 0x515732
 	void OnCZ_BARGAIN_SALE_APPLY(const struct PACKET_CZ_REQ_APPLY_BARGAIN_SALE_ITEM& in_packet);  // 0x4cdda0
 	void OnCZ_BARGAIN_SALE_REMOVE(const struct PACKET_CZ_REQ_REMOVE_BARGAIN_SALE_ITEM& in_packet);  // 0x4cdf3a
@@ -396,7 +396,7 @@ private:
 	void OnCameraInfo(const struct PACKET_CAMERA_INFO& in_Packet);
 	void OnRefiningAddItem(const struct PACKET_CZ_REFINING_ADD_ITEM& in_Packet);
 	void OnRefining(const struct PACKET_CZ_REFINING& in_Packet);
-	void OnCloseRefining(const short& in_Packet);
+	void OnCloseRefining();
 	void OnPrivateAirplane(const struct PACKET_CZ_PRIVATE_AIRPLANE& in_Packet);
 	void OnPacketAAF(const char* in_pPacket);
 	void OnCloseCashShopPassword(const short& in_Packet);
