@@ -32,7 +32,6 @@ public:
 			rates.push_back(in_Rate2);
 			rates.push_back(in_Rate3);
 		}
-		int GetItemCount() const;
 	};
 
 public:

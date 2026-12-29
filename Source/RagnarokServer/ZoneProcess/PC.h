@@ -54,6 +54,7 @@
 #include "PropTM_Info.h"
 #include "HEAL_REGULARLY_INFO.h"
 #include "AUTO_ACT_ITEMINFO.h"
+#include "CCollection.h"
 #include "AUTO_ACT_ITEMSCRIPT.h"
 #include "TARGET_ATTACKED_BUFF.h"
 #include "SKILL_AUTOSPELL.h"
@@ -151,6 +152,7 @@ struct CPCLottoNumbers
 // CharacterInfo (base build PDB, 0x454 bytes)
 struct CharacterInfo
 {
+	CharacterInfo();
 	unsigned long roomID;
 	int accountID;
 	int characterID;
@@ -833,6 +835,8 @@ public:
 	}
 	virtual void OnProcessEffectATK(CCharacter* in_cpTarget, int in_damage, int in_isRangeAttack, int in_flag, int in_unknown);  // 0x49c73e
 	virtual bool IsPushable(int in_Flag);  // 0x504dc3
+	virtual void OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg, MSGpar::CVar in_Var);
+	virtual void OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg, MSGpar::CVar in_Var);
 	virtual void OnThirdJobSkillToGround(unsigned short in_SKID, MSG_TYPE_SKILLDATA* in_pMsg, MSGpar::CVar in_Var);  // 0x4a04b3
 	char* GetRestartMapName();
 	int IsSkillEnableMapProperty(int);
@@ -1082,7 +1086,8 @@ private:
 	void UpdateAttSucPercentOnClient();
 	void StartCapture(int);
 	void TryCaptureMonster(unsigned long);
-	void TryCollection(unsigned long in_AID);  // CollectionAsb6.inc
+	int GetCollectionItemCount(const CCollection::Box* in_cpBox);
+	void TryCollection(unsigned long in_AID);
 	void SendShieldInfo();
 	void SendTryCollection(bool in_Success);
 public:
@@ -1205,8 +1210,8 @@ private:
 	bool GD_EMERGENCYCALL(CZGuildInfo*);
 	bool IsCancelCasting();
 	// PCThirdJob.cpp: the dispatchers (the SO_ bodies they call: the sorc55 block below)
-	void OnThirdJobSkillAttackToCharacter(unsigned short, int, MSG_TYPE_SKILLDATA*, MSGpar::CVar);
-	void OnThirdJobSkillOperateToCharacter(unsigned short, int, MSG_TYPE_SKILLDATA*, MSGpar::CVar);
+	void OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg, int in_Var);
+	void OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg, int in_Var);
 	void OnThirdJobSkillToGround(unsigned short in_SKID, MSG_TYPE_SKILLDATA* in_pMsg, int in_Dir);
 	bool IsEnableThirdJobSkillAttack(unsigned short, CCharacter*);
 	bool IsEnableThirdJobSkillOperate(int, CCharacter*, CSkillTypeInfo*);  // the cut labels it CNpcElemental (no use of this)

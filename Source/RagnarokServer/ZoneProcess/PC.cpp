@@ -368,6 +368,12 @@ inline int GetMaxStatusValue(short in_Job)
 // CPC's layout (base build PDB)
 
 
+// OFFSET: 0x0047D329
+// FUNCTION: fn_03704
+CharacterInfo::CharacterInfo()
+{
+}
+
 // CPCBattle's destructor sits in PC.obj in the base build: the members' destructors only
 // OFFSET: 0x0047E0C3
 // FUNCTION: fn_03738
@@ -2206,6 +2212,20 @@ void CPC::MultiCastMVP()
 	packet.AID = m_characterInfo.accountID;
 	ForceSend(sizeof(packet), (char*)&packet);
 	MultiCast((char*)&packet, sizeof(packet));
+}
+
+// OFFSET: 0x004A04A1
+// FUNCTION: fn_04352
+void CPC::OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg, MSGpar::CVar in_Var)
+{
+	OnThirdJobSkillAttackToCharacter(in_SKID, in_TargetAID, in_pMsg, static_cast<int>(in_Var));
+}
+
+// OFFSET: 0x004A04AA
+// FUNCTION: fn_04353
+void CPC::OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg, MSGpar::CVar in_Var)
+{
+	OnThirdJobSkillOperateToCharacter(in_SKID, in_TargetAID, in_pMsg, static_cast<int>(in_Var));
 }
 
 // OFFSET: 0x004A04D5
@@ -13151,6 +13171,64 @@ void CPC::OnVending(int in_Par1, int in_Par2, int in_Par3)
 	SetInstantVar(CInstantVar::MC_VENDING_RACKCNT, data[0]);  // the shop's item count
 }
 
+// OFFSET: 0x0048EE48
+// FUNCTION: fn_04061
+int CPC::GetCollectionItemCount(const CCollection::Box* in_cpBox)
+{
+	const int rate = GetServerRandom(0, 20000) % 100;
+	const int count = (int)in_cpBox->items.size();
+	for (int i = 0; i < count; ++i)
+	{
+		if (rate >= in_cpBox->rates[i])
+			return i;
+	}
+	return count;
+}
+
+// OFFSET: 0x004A0DA0
+// FUNCTION: fn_04364
+void CPC::TryCollection(unsigned long in_AID)
+{
+	if (m_collectionItemList.empty())
+		return;
+	const ITEMID boxITID = (ITEMID)m_collectionItemList.front();
+	m_collectionItemList.pop_front();
+
+	bool success = false;
+	CCharacter* target = NULL;
+	for (int i = 0; i < 1; ++i)
+	{
+		target = CCharacterMgr::GetObj()->FastFindCharacter(in_AID);
+		if (target == NULL || target->GetType() != NPC_MOB_TYPE)
+			break;
+		const NpcInfo* const info = ((CNPC*)target)->GetCharacterInfo();
+		if (info == NULL)
+			break;
+		const CCollection::Box* const box = InstanceCCollection()->Find(boxITID);
+		if (box == NULL || box->job != info->job)
+			break;
+		if (!IsCapturable((CNPC*)target))
+			break;
+		m_pcClientUpdater.StopMove();
+		const int count = GetCollectionItemCount(box);
+		if (count <= 0 || count > InstanceCCollection()->GetMaxItemCount(boxITID))
+			break;
+		success = true;
+		for (int index = 0; index < count; ++index)
+		{
+			if (OnAddItem(box->items[index], 10, 1, 0, false, 2) == NULL)
+			{
+				if (index == 0)
+					success = false;
+				break;
+			}
+		}
+	}
+	SendTryCollection(success);
+	if (success == true)
+		CCharacterMgr::GetObj()->SendMsg(this, target, CM_DISAPPEAR, 0, 0, 0, MSGpar::CVar());
+}
+
 // OFFSET: 0x0048C809
 // FUNCTION: fn_04009
 bool CPC::IsCapturable(CNPC* in_cpMonster)
@@ -13383,15 +13461,29 @@ static __forceinline bool lcIsBlockedBeforeSiege(CPC* in_pPC)
 	return true;
 }
 
+#pragma pack(push, 1)
+struct PACKET_ZC_MSG_TEXT
+{
+	short PacketType;
+	short PacketLength;
+	unsigned short msg;
+	int color;
+};
+#pragma pack(pop)
+
+// OFFSET: 0x0047CC27
+// FUNCTION: fn_03690
+template <> CListPacket<PACKET_ZC_MSG_TEXT>::CListPacket() : std::vector<char>(sizeof(PACKET_ZC_MSG_TEXT))
+{
+	reserve(sizeof(PACKET_ZC_MSG_TEXT) + sizeof(PACKET_ZC_MSG_TEXT));
+}
+
 // 0x49ee79, name ours: a client message with a text in it (0xa6f)
 // OFFSET: 0x0049EE79
 // FUNCTION: fn_04309
 void SendZCMsgText(CPC* in_pPC, unsigned short in_msg, int in_color, const char* in_text)
 {
-#pragma pack(push, 1)
-	struct Head { short PacketType; short PacketLength; unsigned short msg; int color; };
-#pragma pack(pop)
-	CListPacket<Head> packet;
+	CListPacket<PACKET_ZC_MSG_TEXT> packet;
 	packet.GetHeader()->PacketType = 0xa6f;
 	packet.GetHeader()->msg = in_msg;
 	packet.GetHeader()->color = in_color;

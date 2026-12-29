@@ -93,7 +93,7 @@ CActor::SKILL_RETURN Skill5071(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
 // OFFSET: 0x00528C26
 // FUNCTION: fn_06291
 void CPC::OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg,
-	MSGpar::CVar in_Var)
+	int in_Var)
 {
 	if (!m_mapRes)
 		return;
@@ -393,7 +393,7 @@ void CPC::OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_Target
 // OFFSET: 0x005297BC
 // FUNCTION: fn_06292
 void CPC::OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg,
-	MSGpar::CVar in_Var)
+	int in_Var)
 {
 	if (!m_mapRes)
 		return;

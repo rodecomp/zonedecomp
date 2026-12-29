@@ -953,13 +953,13 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 	case CM_UPPEREXTENDEDJOB_SKILL_ATTACK_TOCHARACTER:
 	case CM_ASB6_JOB3_SKILL_ATTACK_TOCHARACTER:
 	case CM_ASB6_JOB4_SKILL_ATTACK_TOCHARACTER:
-		CPC::OnThirdJobSkillAttackToCharacter((unsigned short)par1, par2, (MSG_TYPE_SKILLDATA*)par3 , par4);
+		OnThirdJobSkillAttackToCharacter((unsigned short)par1, par2, (MSG_TYPE_SKILLDATA*)par3, static_cast<int>(par4));
 		break;
 	case CM_THIRDJOB_SKILL_OPERATE_TOCHARACTER:
 	case CM_UPPEREXTENDEDJOB_SKILL_OPERATE_TOCHARACTER:
 	case CM_ASB6_JOB3_SKILL_OPERATE_TOCHARACTER:
 	case CM_ASB6_JOB4_SKILL_OPERATE_TOCHARACTER:
-		CPC::OnThirdJobSkillOperateToCharacter((unsigned short)par1, par2, (MSG_TYPE_SKILLDATA*)par3 , par4);
+		OnThirdJobSkillOperateToCharacter((unsigned short)par1, par2, (MSG_TYPE_SKILLDATA*)par3, static_cast<int>(par4));
 		break;
 	case CM_THIRDJOB_SKILL_TOGROUND:
 	case CM_UPPEREXTENDEDJOB_SKILL_TOGROUND:

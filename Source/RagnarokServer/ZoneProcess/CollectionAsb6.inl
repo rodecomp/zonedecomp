@@ -235,19 +235,6 @@ int CCollection::GetMaxItemCount(ITEMID in_ITID)
 	return (int)iter->second.items.size();
 }
 
-// 0x4515de: one roll of 1 to 100; the player gets the items before the first one whose rate is below it
-int CCollection::Box::GetItemCount() const
-{
-	const int roll = GetServerRandom(0, 20000) % 100 + 1;
-	const int count = (int)items.size();
-	for (int i = 0; i < count; i++)
-	{
-		if (roll > rates[i])
-			return i;
-	}
-	return count;
-}
-
 // 0x451098 (the names of these three are ours, after StartCapture and TryCaptureMonster)
 // OFFSET: 0x004A0599
 // FUNCTION: fn_04358
@@ -264,44 +251,6 @@ bool CPC::StartCollection(ITEMID in_ITID)
 	packet.PacketType = HEADER_ZC_START_COLLECTION;
 	Send(sizeof(packet), (char*)&packet);
 	return true;
-}
-
-// 0x4510d2: the player picked a monster (packet 0x8b5)
-void CPC::TryCollection(unsigned long in_AID)
-{
-	if (m_collectionItemList.empty())
-		return;
-	const ITEMID boxITID = (ITEMID)m_collectionItemList.front();
-	m_collectionItemList.pop_front();
-
-	bool success = false;
-	CCharacter* target = CCharacterMgr::GetObj()->FastFindCharacter(in_AID);
-	if (target != NULL && target->GetType() == NPC_MOB_TYPE)
-	{
-		CNPC* npc = (CNPC*)target;
-		const CCollection::Box* box = InstanceCCollection()->Find(boxITID);
-		if (box != NULL && box->job == npc->m_characterInfo.job && IsCapturable(npc))
-		{
-			m_pcClientUpdater.StopMove();
-			const int count = box->GetItemCount();
-			if (count > 0 && count <= InstanceCCollection()->GetMaxItemCount(boxITID))
-			{
-				success = true;
-				for (int i = 0; i < count; i++)
-				{
-					if (OnAddItem(box->items[i], 10, 1, 0, false, 2) == NULL)
-					{
-						if (i == 0)
-							success = false;
-						break;
-					}
-				}
-			}
-		}
-	}
-	SendTryCollection(success);
-	if (success)
-		CCharacterMgr::GetObj()->SendMsg(this, target, CM_DISAPPEAR, 0, 0, 0, MSGpar::CVar());  // as TryCaptureMonster
 }
 
 // 0x45122d
