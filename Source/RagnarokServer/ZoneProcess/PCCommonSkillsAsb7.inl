@@ -184,7 +184,8 @@ struct WE_CHEERUP_Operation : public SkillStuff::OperationCharacter_BT
 };
 }
 
-// 0x4a3f74: the child cheers the family's members in the group
+// OFFSET: 0x004A3F74
+// FUNCTION: fn_04454
 CActor::SKILL_RETURN CPCFriendClass::WE_CHEERUP(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_WE_CHEERUP* cpSK_WE_CHEERUP = static_cast<SK_WE_CHEERUP*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WE_CHEERUP));
