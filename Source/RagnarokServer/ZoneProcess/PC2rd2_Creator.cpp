@@ -36,39 +36,36 @@ int AcidDemonstrationDamageAsb7(CPC* in_cpPC, CCharacter* in_cpTarget, int in_SK
 // FUNCTION: fn_04542
 int CPC::CR_ACIDDEMONSTRATION(CCharacter* in_cpTarget, int in_SKLevel, int in_HitCount, int in_Chance)
 {
-	if (GetItemCount(7136) == 0)
+	if (GetItemCount(7136) <= 0)
 	{
 		SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(this, SKID_CR_ACIDDEMONSTRATION, 7136, 1);
 		return 0;
 	}
-	if (GetItemCount(7135) == 0)
+	if (GetItemCount(7135) <= 0)
 	{
 		SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(this, SKID_CR_ACIDDEMONSTRATION, 7135, 1);
 		return 0;
 	}
 	ConsumeItem(7136, 1, 0, 0);
 	ConsumeItem(7135, 1, 0, 0);
-	const int damage = AcidDemonstrationDamageAsb7(this, in_cpTarget, in_SKLevel);
 	SKILLATTACK_MSG msg;
 	msg.SKID = SKID_CR_ACIDDEMONSTRATION;
 	msg.targetAID = in_cpTarget->GetAccountID();
 	msg.m_HitCount = (short)in_HitCount;
 	msg.m_SKLevel = (short)in_SKLevel;
 	msg.skLevel = (short)in_SKLevel;
-	msg.m_Flag = 1;
 	msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 	msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 	msg.actionType = ACTION_SKILL;
-	msg.par1 = damage;
+	msg.m_Flag = 1;
+	msg.par1 = AcidDemonstrationDamageAsb7(this, in_cpTarget, in_SKLevel);
 	msg.msgtype = 1;
-	if (SkillAttack(&msg, 100, 100, false) != 0)
+	if (SkillAttack(&msg, 100, 100, false) == 0)
+		return 0;
+	if (GetServerRandom(0, 20000) % 100 < in_Chance)
 	{
-		if (GetServerRandom(0, 20000) % 100 < in_Chance)
-		{
-			CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_DAMAGE_WEAPON, 0, 0, 0, MSGpar::CVar());
-			CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_DAMAGE_ARMOR, 0, 0, 0, MSGpar::CVar());
-		}
-		return 1;
+		CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_DAMAGE_WEAPON, 0, 0, 0, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(NULL, in_cpTarget, CM_DAMAGE_ARMOR, 0, 0, 0, MSGpar::CVar());
 	}
-	return 0;
+	return 1;
 }
