@@ -29,6 +29,11 @@ struct NPC_WIDECRITICALWOUNDoperation : public SkillStuff::OperationCharacter_BT
 	int m_Percent;
 	int m_Seconds;
 
+	NPC_WIDECRITICALWOUNDoperation(CActor* in_cpActor, int in_Level, int in_Percent, int in_Seconds)
+		: m_cpActor(in_cpActor), m_Level(in_Level), m_Percent(in_Percent), m_Seconds(in_Seconds)
+	{
+	}
+
 	void operator()(CCharacter* in_cpTarget) const
 	{
 		if (m_cpActor == in_cpTarget)
@@ -55,15 +60,8 @@ CActor::SKILL_RETURN CActor::NPC_WIDECRITICALWOUND(int in_Level, CCharacter* in_
 	int yPos = 0;
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
-	{
-		const std::vector<CCharacter*> targets = SkillStuff::GetNeighborCharacterList(m_mapRes, xPos, yPos, range);
-		NPC_WIDECRITICALWOUNDoperation op;
-		op.m_Seconds = cpSK_NPC_WIDECRITICALWOUND->GetVAL2(in_Level);
-		op.m_Percent = cpSK_NPC_WIDECRITICALWOUND->GetVAL1(in_Level);
-		op.m_cpActor = this;
-		op.m_Level = in_Level;
-		SkillStuff::ForEachActor(targets, op);
-	}
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, xPos, yPos, range),
+		NPC_WIDECRITICALWOUNDoperation(this, in_Level, cpSK_NPC_WIDECRITICALWOUND->GetVAL1(in_Level), cpSK_NPC_WIDECRITICALWOUND->GetVAL2(in_Level)));
 	int attackMT;
 	GetParameterValue(VAR_ATTACKMT, attackMT);
 	PACKET_ZC_NOTIFY_SKILL2 packet;
@@ -73,10 +71,10 @@ CActor::SKILL_RETURN CActor::NPC_WIDECRITICALWOUND(int in_Level, CCharacter* in_
 	packet.targetID = in_cpTarget->GetAccountID();
 	packet.startTime = timeGetTime();
 	packet.attackMT = attackMT;
-	packet.level = (short)in_Level;
-	packet.count = 1;
 	packet.attackedMT = 0;
 	packet.damage = -30000;
+	packet.level = (short)in_Level;
+	packet.count = 1;
 	packet.action = ACTION_SKILL;
 	CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, sizeof(packet), (int)&packet, 0,
 		MSGpar::CVar());
