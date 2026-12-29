@@ -226,7 +226,7 @@ CRefiningUIMgr::lcBroadcast CRefiningUIMgr::GetBroadcast(unsigned char in_Refine
 
 // OFFSET: 0x00713FA7
 // FUNCTION: fn_19833
-int CRefiningUIMgr::GetEquipType(unsigned int in_Location)
+static int GetEquipType(unsigned int in_Location)
 {
 	switch (in_Location)
 	{

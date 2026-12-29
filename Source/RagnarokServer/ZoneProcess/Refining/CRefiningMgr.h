@@ -82,7 +82,6 @@ public:
 	void SendMaterialList(CPC* in_pPC, int in_Location, short in_Index, unsigned char in_ItemLevel,
 		unsigned char in_RefineLevel) const;  // 0x714342
 	int GetBlacksmithBlessingCount(int in_RefineLevel, int in_Location) const;  // 0x713f5d
-	static int GetEquipType(unsigned int in_Location);
 
 private:
 	std::string m_File;  // +0x4
