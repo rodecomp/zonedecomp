@@ -251,6 +251,10 @@ bool CObjectRecycleMgr<T>::CreateInstance(const int in_MaxCnt)
 // FUNCTION: fn_16313
 // OFFSET: 0x00688BD7
 // FUNCTION: fn_16311
+// OFFSET: 0x00688E02
+// FUNCTION: fn_16326
+// OFFSET: 0x00688E27
+// FUNCTION: fn_16327
 template <class T>
 void CObjectRecycleMgr<T>::DestoryInstance()
 {
