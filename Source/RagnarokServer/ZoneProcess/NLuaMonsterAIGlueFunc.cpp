@@ -189,15 +189,16 @@ int LuaGlueFunc_SummaryUpdate(lua_State* L)
 {
 	const int id = lua_tointeger(L, 1);
 	CNPC* npc = (CNPC*)CCharacterMgr::GetObj()->FastFindCharacter(id);
-	lua_pushinteger(L, timeGetTime());
 	if (npc != NULL)
 	{
+		lua_pushinteger(L, timeGetTime());
 		lua_pushinteger(L, npc->m_pathInfo.m_moveInfo.xPos);
 		lua_pushinteger(L, npc->m_pathInfo.m_moveInfo.yPos);
 		lua_pushinteger(L, npc->m_currentState);
 		lua_pushinteger(L, npc->m_pathInfo.m_moveInfo.state);
 		return lua_yield(L, 5);
 	}
+	lua_pushinteger(L, timeGetTime());
 	lua_pushinteger(L, 0);
 	lua_pushinteger(L, 0);
 	lua_pushinteger(L, 0);

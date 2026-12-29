@@ -101,13 +101,17 @@ bool RequestInsertVending(CPC* in_pPC, const short in_xPos, const short in_yPos,
 	look.sex = in_pPC->m_characterInfo.sex;
 	look.robe = in_pPC->m_characterInfo.robe;
 	look.body = in_pPC->m_characterInfo.bodyStyle;
-	insert->Init(in_pPC->GetAccountID(), in_pPC->GetCharacterID(), ++g_MCStoreUniqueID, in_pPC->GetMapName(),
-		in_pPC->m_characterInfo.characterName, in_StoreName, in_xPos, in_yPos,
-		in_pPC->m_InstantVar((CInstantVar::enumVAR)IVAR_ASSISTANT_EXPIRY), look);
+	{
+		const std::string name = in_pPC->m_characterInfo.characterName;
+		const std::string mapName = in_pPC->GetMapName();
+		const int expiry = static_cast<int>(in_pPC->m_InstantVar((CInstantVar::enumVAR)IVAR_ASSISTANT_EXPIRY));
+		insert->Init(in_pPC->GetAccountID(), in_pPC->GetCharacterID(), ++g_MCStoreUniqueID, mapName, name, in_StoreName, in_xPos, in_yPos,
+			expiry, look);
+	}
 	for (std::vector<std::pair<CARItemPtr, int> >::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
-		std::pair<CARItemPtr, int> item = *iter;
-		insert->AddItem(item.first, item.second);
+		CARItemPtr item = iter->first;
+		insert->AddItem(item, iter->second);
 	}
 	CAsyncWorkMgr::GetObj()->Request(work);
 	return true;

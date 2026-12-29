@@ -949,7 +949,7 @@ void CPCBattle::OPSkillToCharacter_AL_HEAL(int in_SKID, int in_SKLevel, int in_S
 
 // OFFSET: 0x004DFE82
 // FUNCTION: fn_05177
-void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
+void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)par;
 	if (m_pc->m_mapRes == NULL)
@@ -958,22 +958,18 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 	CCharacter* target = g_characterMgr.FastFindCharacter(targetAID);
 	if (target == NULL)
 	{
-		m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL);
+		m_pc->SkillUseAck(in_SKID, 0, false, USESKILL_FAIL);
 		return;
 	}
-	if (IsImmuneMagic(target, SKID))
+	int SKID = in_SKID;
+	if (IsImmuneMagic(target, in_SKID))
 		return;
 
 	int targetType = target->GetType();
 	if (targetType == NPC_PET_TYPE || targetType == NPC_EVT_TYPE)
 		return;
-	if (targetType == PC_TYPE)
-	{
-		int basilica = EFST_BASILICA;
-		basilica = target->GetEffective(basilica, 0);
-		if (basilica != 0)
-			return;
-	}
+	if (targetType == PC_TYPE && target->GetEffective(EFST_BASILICA, 0) != 0)
+		return;
 	int job;
 	target->GetParameterValue(VAR_JOB, job);
 	if (job == JT_EMPELIUM)
@@ -989,7 +985,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 	bool isPostDelay = true;
 	const int msgSP = (int)data->data4;
 	const int msgLevel = (int)data->data5;
-	switch (SKID)
+	switch (in_SKID)
 	{
 	case SKID_MG_STONECURSE:
 	{
@@ -1019,7 +1015,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 	}
 	case SKID_AL_HEAL:
 	case SKID_AB_HIGHNESSHEAL:
-		OPSkillToCharacter_AL_HEAL(SKID, msgLevel, msgSP, data, targetAID, job, targetType, target);
+		OPSkillToCharacter_AL_HEAL(in_SKID, msgLevel, msgSP, data, targetAID, job, targetType, target);
 		return;
 	case SKID_TF_STEAL:
 	{
@@ -1034,7 +1030,8 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
 		int dex;
 		target->GetParameterValue(VAR_DEX, dex);
-		ITEMID itemID = ((CNPC*)target)->GetLostItem(data->data1 + (m_pc->GetDexValue() - dex) / 2, m_pc);
+		const int myDex = m_pc->GetDexValue();
+		ITEMID itemID = ((CNPC*)target)->GetLostItem(data->data1 + (myDex - dex) / 2, m_pc);
 		if (itemID == 0)
 			break;
 		if (m_pc->OnAddItem(itemID, 6, 1, 0, false, 2) != NULL)
@@ -1071,15 +1068,42 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		packet.raceType = (short)race;
 		packet.def = def;
 		packet.size = (short)size;
-		packet.propertyTable[0] = (GetPlusPower(property, 1) < 0 ? 0 : GetPlusPower(property, 1));
-		packet.propertyTable[1] = (GetPlusPower(property, 2) < 0 ? 0 : GetPlusPower(property, 2));
-		packet.propertyTable[2] = (GetPlusPower(property, 3) < 0 ? 0 : GetPlusPower(property, 3));
-		packet.propertyTable[3] = (GetPlusPower(property, 4) < 0 ? 0 : GetPlusPower(property, 4));
-		packet.propertyTable[4] = (GetPlusPower(property, 5) < 0 ? 0 : GetPlusPower(property, 5));
-		packet.propertyTable[5] = (GetPlusPower(property, 6) < 0 ? 0 : GetPlusPower(property, 6));
-		packet.propertyTable[6] = (GetPlusPower(property, 7) < 0 ? 0 : GetPlusPower(property, 7));
-		packet.propertyTable[7] = (GetPlusPower(property, 8) < 0 ? 0 : GetPlusPower(property, 8));
-		packet.propertyTable[8] = (GetPlusPower(property, 9) < 0 ? 0 : GetPlusPower(property, 9));
+		if (GetPlusPower(property, 1) < 0)
+			packet.propertyTable[0] = 0;
+		else
+			packet.propertyTable[0] = GetPlusPower(property, 1);
+		if (GetPlusPower(property, 2) < 0)
+			packet.propertyTable[1] = 0;
+		else
+			packet.propertyTable[1] = GetPlusPower(property, 2);
+		if (GetPlusPower(property, 3) < 0)
+			packet.propertyTable[2] = 0;
+		else
+			packet.propertyTable[2] = GetPlusPower(property, 3);
+		if (GetPlusPower(property, 4) < 0)
+			packet.propertyTable[3] = 0;
+		else
+			packet.propertyTable[3] = GetPlusPower(property, 4);
+		if (GetPlusPower(property, 5) < 0)
+			packet.propertyTable[4] = 0;
+		else
+			packet.propertyTable[4] = GetPlusPower(property, 5);
+		if (GetPlusPower(property, 6) < 0)
+			packet.propertyTable[5] = 0;
+		else
+			packet.propertyTable[5] = GetPlusPower(property, 6);
+		if (GetPlusPower(property, 7) < 0)
+			packet.propertyTable[6] = 0;
+		else
+			packet.propertyTable[6] = GetPlusPower(property, 7);
+		if (GetPlusPower(property, 8) < 0)
+			packet.propertyTable[7] = 0;
+		else
+			packet.propertyTable[7] = GetPlusPower(property, 8);
+		if (GetPlusPower(property, 9) < 0)
+			packet.propertyTable[8] = 0;
+		else
+			packet.propertyTable[8] = GetPlusPower(property, 9);
 		for (std::list<unsigned long>::iterator it = m_pc->m_groupMember.begin(); it != m_pc->m_groupMember.end(); ++it)
 		{
 			CCharacter* member = CCharacterMgr::GetObj()->FindCharacter(*it, 0);
@@ -1189,7 +1213,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		}
 		packet.result = 11;
 		m_pc->Send(sizeof(packet), (const char*)&packet);
-		m_pc->NotifyUseSkill(SKID_SG_HATE, targetAID, pc->m_characterInfo.accountID, (unsigned short)msgLevel, false);
+		m_pc->NotifyUseSkill(SKID_SG_HATE, targetAID, pc->m_characterInfo.accountID, msgLevel, false);
 		return;
 	}
 	case SKID_SM_PROVOKE:
@@ -1199,7 +1223,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 			break;
 		if (target->IsRightProperty(PROPERTY_UNDEAD))
 			break;
-		if (SKID == SKID_SM_SELFPROVOKE)
+		if (in_SKID == SKID_SM_SELFPROVOKE)
 			SKID = SKID_SM_PROVOKE;
 		else if (!target->IsTarget(m_pc, 1))
 			break;
@@ -1294,7 +1318,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		result = ALL_ODINS_POWER(target, msgLevel, msgSP);
 		break;
 	default:
-		if (GetCharSkill()->OperSkillToChar(m_pc, target, SKID, data) == -1)
+		if (GetCharSkill()->OperSkillToChar(m_pc, target, in_SKID, data) == -1)
 			result = 1;
 		break;
 	case SKID_AL_INCAGI:
@@ -1542,7 +1566,7 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		CCharacter* trapped = CCharacterMgr::GetObj()->FastFindCharacter(trap->m_targetAID);
 		if (trapped != NULL)
 			trapped->ResetEffective(EFST_ANKLESNARE, 0);
-		if (SKID == SKID_HT_REMOVETRAP)
+		if (in_SKID == SKID_HT_REMOVETRAP)
 		{
 			if (trap->m_trapState == TRAP_DESTROY)
 				break;
@@ -1625,39 +1649,36 @@ void CPCBattle::OPSkillToCharacter(int SKID, int targetAID, int par)
 		break;
 	}
 	case SKID_AS_ENCHANTPOISON:
-	{
-		int isMember = 0;
 		if (targetAID == pc->m_characterInfo.accountID)
 		{
-			isMember = 1;
+			result = 1;
 		}
 		else
 		{
-			std::list<unsigned long>& memberList = pc->m_groupMember;
-			for (std::list<unsigned long>::iterator it = memberList.begin(); it != memberList.end(); ++it)
+			for (std::list<unsigned long>::iterator it = pc->m_groupMember.begin(); it != pc->m_groupMember.end(); ++it)
 			{
 				if (*it == (unsigned long)targetAID)
-					isMember = 1;
+					result = 1;
 			}
-			if (!isMember)
+			if (!result)
 				break;
 		}
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
 		target->SetEffective(EFST_ENCHANTPOISON, data->data3, data->data1, 0, 0, 0);
-		result = isMember;
 		break;
 	}
-	}
 
-	if (!result)
+	if (result)
+	{
+		m_pc->NotifyUseSkill(SKID, targetAID, pc->m_characterInfo.accountID, msgLevel, true);
+		if (isPostDelay)
+			m_pc->BeginSkillPostDelay(SKID, msgLevel);
+		CheckSkillSpecialOption(SKID, target, 0, 0);
+	}
+	else
 	{
 		m_pc->SkillUseAck(SKID, 0, false, err);
-		return;
 	}
-	m_pc->NotifyUseSkill(SKID, targetAID, pc->m_characterInfo.accountID, (unsigned short)msgLevel, true);
-	if (isPostDelay)
-		m_pc->BeginSkillPostDelay(SKID, msgLevel);
-	CheckSkillSpecialOption(SKID, target, 0, 0);
 }
 
 // The items SK_BS_Greed picks up: ProcessRegionSkill fills it (PCBattle.obj's `greedItem`).
@@ -1830,17 +1851,17 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 	}
 	case SKID_WZ_SIGHTRASHER:
 	{
-		if (!(m_pc->GetEffectState() & EFFECTSTATE_SIGHT))
+		if (m_pc->GetEffectState() & EFFECTSTATE_SIGHT)
 		{
-			m_pc->SkillUseAck(SKID_WZ_SIGHTRASHER, 0, false, USESKILL_FAIL);
-			return;
+			m_pc->SetEffectStateTimeInfo(0, 1);
+			m_pc->UpdateParameterValue(VAR_SP, -msgSP);
+			MSG_TYPE2_THREEDWORD msg(SKID_WZ_SIGHTRASHER, msgLevel, 0);
+			m_pc->SplashAttack(data->data1, (short)pc->m_pathInfo.m_moveInfo.xPos, (short)pc->m_pathInfo.m_moveInfo.yPos,
+				1, 7, 2, pc->m_characterInfo.accountID, &msg, data->data1, 1);
+			break;
 		}
-		m_pc->SetEffectStateTimeInfo(0, 1);
-		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
-		MSG_TYPE2_THREEDWORD msg(SKID_WZ_SIGHTRASHER, msgLevel, 0);
-		m_pc->SplashAttack(data->data1, (short)pc->m_pathInfo.m_moveInfo.xPos, (short)pc->m_pathInfo.m_moveInfo.yPos,
-			1, 7, 2, pc->m_characterInfo.accountID, &msg, data->data1, 1);
-		break;
+		m_pc->SkillUseAck(SKID_WZ_SIGHTRASHER, 0, false, USESKILL_FAIL);
+		return;
 	}
 	case SKID_WZ_FROSTNOVA:
 	{
@@ -1867,13 +1888,13 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 				return;
 			m_pc->UpdateParameterValue(VAR_STRAMOUNT, -level);
 		}
-		else if (m_pc->m_pcSkill.m_isSkillLoaded == 0)
+		else if (m_pc->m_pcSkill.m_isSkillLoaded != 0)
 		{
-			m_pc->UpdateParameterValue(VAR_STRAMOUNT, msgLevel);
+			m_pc->UpdateParameterValue(VAR_STRAMOUNT, 1);
 		}
 		else
 		{
-			m_pc->UpdateParameterValue(VAR_STRAMOUNT, 1);
+			m_pc->UpdateParameterValue(VAR_STRAMOUNT, msgLevel);
 		}
 		m_pc->NotifyParameter(VAR_STR, 0);
 		return;
