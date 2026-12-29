@@ -4,12 +4,12 @@
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
 #include "PC.h"
 #include "CImitationInventory.h"
-#include "../shared/InstantMapLib.h"
+#include "InstantMapLib.h"
 #include "TestTrace.h"
-#include "../shared/ThreadText.h"
+#include "ThreadText.h"
 #include <numeric>
 #include "CharacterMgr.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "ITP.h"
 #include "IVItItem.h"
 #include "ZoneEnums.h"
@@ -19,7 +19,7 @@
 #include "NCriticalErrorLog.h"
 #include "MapRes.h"
 #include "CZoneProcessLocalConfigMgr.h"
-#include "../NetLib/AsyncStream.h"
+#include "Client/C2StreamObject.h"
 #include "ZoneProcessStuff.h"
 #include "CBigMonster.h"
 #include "MaxHpSp.h"
@@ -82,8 +82,8 @@
 #include "MapResMgr.h"
 #include "PKInfoMgr.h"
 #include "PvPScoreDB.h"
-#include "../shared/CMapInfoMgr.h"
-#include "../shared/ServerInfo.h"
+#include "CMapInfoMgr.h"
+#include "ServerInfo.h"
 #include "NPC.h"
 #include "NPCElemental.h"
 #include "ActorFormula_CommonSupport.h"
@@ -329,55 +329,75 @@ CPCBattle::~CPCBattle()
 
 
 
+// OFFSET: 0x0048FA8F
+// FUNCTION: fn_04076
 int CPC::ModifyVariableSKcastingTM(const int in_SKID, const int in_CastingTM)
 {
 	return m_VariableSKcasingTMvar.Get(in_SKID, in_CastingTM);
 }
 
+// OFFSET: 0x004A1ECA
+// FUNCTION: fn_04371
 void CPC::VariableSKcastingTMPropertyAmountAdd(std::tr1::shared_ptr<SKcastingTMvarStuff::CItem>& in_Item)
 {
 	if (in_Item.get() != NULL)
 		m_VariableSKcasingTMvar.m_Amount.Add(in_Item);
 }
 
+// OFFSET: 0x004A1EF4
+// FUNCTION: fn_04373
 void CPC::VariableSKcastingTMPropertyPermillAdd(std::tr1::shared_ptr<SKcastingTMvarStuff::CItem>& in_Item)
 {
 	if (in_Item.get() != NULL)
 		m_VariableSKcasingTMvar.m_Permill.Add(in_Item);
 }
 
+// OFFSET: 0x004A1EE5
+// FUNCTION: fn_04372
 void CPC::VariableSKcastingTMPropertyAmountRemove(const SKcastingTMvarStuff::CIdentity& in_Identity)
 {
 	m_VariableSKcasingTMvar.m_Amount.Remove(in_Identity);
 }
 
+// OFFSET: 0x004A1F0F
+// FUNCTION: fn_04374
 void CPC::VariableSKcastingTMPropertyPermillRemove(const SKcastingTMvarStuff::CIdentity& in_Identity)
 {
 	m_VariableSKcasingTMvar.m_Permill.Remove(in_Identity);
 }
 
+// OFFSET: 0x0048FA81
+// FUNCTION: fn_04075
 int CPC::ModifyFixedSKcastingTM(const int in_SKID, const int in_CastingTM)
 {
 	return m_FixedSKcasingTMvar.Get(in_SKID, in_CastingTM);
 }
 
+// OFFSET: 0x00486C1C
+// FUNCTION: fn_03850
 void CPC::FixedSKcastingTMPropertyAmountAdd(std::tr1::shared_ptr<SKcastingTMvarStuff::CItem>& in_Item)
 {
 	if (in_Item.get() != NULL)
 		m_FixedSKcasingTMvar.m_Amount.Add(in_Item);
 }
 
+// OFFSET: 0x00486C46
+// FUNCTION: fn_03852
 void CPC::FixedSKcastingTMPropertyPermillAdd(std::tr1::shared_ptr<SKcastingTMvarStuff::CItem>& in_Item)
 {
 	if (in_Item.get() != NULL)
 		m_FixedSKcasingTMvar.m_Permill.Add(in_Item);
 }
 
+// OFFSET: 0x00486C37
+// FUNCTION: fn_03851
 void CPC::FixedSKcastingTMPropertyAmountRemove(const SKcastingTMvarStuff::CIdentity& in_Identity)
 {
 	m_FixedSKcasingTMvar.m_Amount.Remove(in_Identity);
 }
 
+// OFFSET: 0x00486C61
+// FUNCTION: fn_03853
 void CPC::FixedSKcastingTMPropertyPermillRemove(const SKcastingTMvarStuff::CIdentity& in_Identity)
 {
 	m_FixedSKcasingTMvar.m_Permill.Remove(in_Identity);
@@ -391,11 +411,15 @@ int CPC::GetAttackFinalDamage(ATTACK_INFO* in_Info)
 		in_Info->plusATTSuccessPercent, in_Info->calculateType, in_Info->isRangeAttack, in_Info->SKID, in_Info->skLevel);
 }
 
+// OFFSET: 0x0049FE16
+// FUNCTION: fn_04333
 void CPC::SetOnShowEFST(int in_Value)
 {
 	m_characterInfo.virtue |= in_Value;
 }
 
+// OFFSET: 0x0049FE04
+// FUNCTION: fn_04332
 void CPC::SetOffShowEFST(int in_Value)
 {
 	m_characterInfo.virtue &= ~in_Value;
@@ -406,6 +430,8 @@ char CPC::GetCampID()
 	return m_battleFieldInfo.campID;
 }
 
+// OFFSET: 0x0049F281
+// FUNCTION: fn_04317
 void CPC::SetCampID(char in_CampID)
 {
 	m_battleFieldInfo.campID = in_CampID;
@@ -474,6 +500,8 @@ void CPC::CancelLockOnMode()
 	SetTargetAID(0);
 }
 
+// OFFSET: 0x0048D951
+// FUNCTION: fn_04049
 int CPC::IsRightProperty(int in_Property)
 {
 	return GetCurrentState() % 10 == in_Property;
@@ -781,6 +809,8 @@ int CPC::UpdateBodyItemCount(ITEMID in_ITID, int in_Count, bool in_bNotify)
 	return m_pcitemInventoryMgr.UpdateBodyItemCount(in_ITID, in_Count, in_Count < 0 ? 10 : 9, in_bNotify) != NULL;
 }
 
+// OFFSET: 0x004A0F4D
+// FUNCTION: fn_04366
 IVItItem* CPC::UpdateBodyItemCountByNPC(ITEMID in_ITID, int in_Count, bool in_bNotify)
 {
 	return m_pcitemInventoryMgr.UpdateBodyItemCount(in_ITID, in_Count, in_Count < 0 ? 17 : 16, in_bNotify);
@@ -1018,6 +1048,8 @@ void CPC::ParseDBFmtStoreItemData(int in_Length, const unsigned char* in_pData, 
 	m_pcitemInventoryMgr.ParseDBFmtStoreItemData(in_Length, in_pData, in_StoreNumber, in_StoreName);
 }
 
+// OFFSET: 0x0049E600
+// FUNCTION: fn_04283
 IVItItem* CPC::SearchItemByUniqueIdentityNum(enumInventoryType in_Type, const __int64 in_UID)
 {
 	return m_pcitemInventoryMgr.SearchItemByUniqueIdentityNum(in_Type, in_UID);
@@ -1340,11 +1372,15 @@ void CPC::SetRoomID(unsigned long in_RoomID)
 	m_characterInfo.roomID = in_RoomID;
 }
 
+// OFFSET: 0x0048D340
+// FUNCTION: fn_04037
 int CPC::IsMyArea(CCharacter* in_ch, int in_Range)
 {
 	return m_pcClientUpdater.IsMyArea(in_ch, in_Range);
 }
 
+// OFFSET: 0x004944D2
+// FUNCTION: fn_04158
 void CPC::OnExecExchangeItem(int in_AID, __int64 in_ExchangeID)
 {
 	m_pcitemInventoryMgr.OnExecExchangeItem(in_AID, in_ExchangeID);
@@ -1466,6 +1502,8 @@ void CPC::OnCheckPoint(__int64 in_Par)
 	m_characterInfo.syPos = (short)(GetServerRandom(0, 20000) % 3) + *(short*)(in_Par + 0xc) - 1;
 }
 
+// OFFSET: 0x00491B6D
+// FUNCTION: fn_04119
 void CPC::OnAddVirtue(int in_Virtue)
 {
 	UpdateParameterValue(VAR_VIRTUE, in_Virtue);
@@ -1903,6 +1941,8 @@ short CPC::GetCriticalSuccessValue()
 	return m_characterInfo.criPercent / 10 + 1 + GetEffective(EFST_EXPLOSIONSPIRITS, 0) / 10 + GetLukValue() / 3;
 }
 
+// OFFSET: 0x0049443F
+// FUNCTION: fn_04154
 void CPC::OnDlgWrite(int in_NAID)
 {
 	PACKET_ZC_OPEN_EDITDLG packet;
@@ -2024,6 +2064,8 @@ void CPC::SkillUseAck(unsigned short in_SKID, unsigned short in_NUM, bool in_bRe
 	Send(sizeof(packet), (char*)&packet);
 }
 
+// OFFSET: 0x0048C633
+// FUNCTION: fn_04004
 int CPC::IsAvoidable(int in_Race, int in_Class, int in_Level)
 {
 	return IsAvoidableImpl(in_Race, in_Class, true);
@@ -2068,12 +2110,16 @@ void CPC::HealStatus(int in_Flag)
 		ResetHealthState(in_Flag);
 }
 
+// OFFSET: 0x00498D0C
+// FUNCTION: fn_04215
 void CPC::OnStarPlaceRemember(int in_Index, int in_Unused1, int in_Unused2)
 {
 	if (m_mapRes != NULL)
 	m_pcSkill.UpdateStarPlace(m_characterInfo.mapName, in_Index);
 }
 
+// OFFSET: 0x00497EED
+// FUNCTION: fn_04191
 void CPC::OnPlusAttRangeOnVulture(int in_SKID, int in_TargetID, int in_Range)
 {
 	m_characterInfo.plusAttRange = in_Range;
@@ -2103,11 +2149,15 @@ int CPC::GetCountOfMyNameItem(int in_GID)
 	return m_pcitemInventoryMgr.GetCountItemOfMyGID(in_GID);
 }
 
+// OFFSET: 0x004944ED
+// FUNCTION: fn_04159
 void CPC::OnFailureOfItemRef(int in_Loc)
 {
 	m_pcitemInventoryMgr.DestoryItemOnRefining(in_Loc);
 }
 
+// OFFSET: 0x00498E18
+// FUNCTION: fn_04217
 void CPC::OnSuccessOfItemRef(int in_Loc)
 {
 	m_pcitemInventoryMgr.UpgradeRefiningLevel(in_Loc, 1);
@@ -2121,12 +2171,16 @@ int CPC::SuccessRandomRefItem(int in_Loc, int in_Level)
 	return 1;
 }
 
+// OFFSET: 0x0049D2AE
+// FUNCTION: fn_04259
 void CPC::ReqItemCompositionList(short in_CardIndex)
 {
 	m_pcitemInventoryMgr.ReqItemCompositionList(in_CardIndex);
 	m_lastCardIndex = in_CardIndex;
 }
 
+// OFFSET: 0x00497981
+// FUNCTION: fn_04182
 void CPC::OnNotifyItemInfoInMCStore(int in_AID)
 {
 	m_pcitemInventoryMgr.NotifyItemInfoInMCStore(in_AID);
@@ -2754,12 +2808,16 @@ void CPC::AddMoney(int in_Money)
 		UpdateAchievement(this, ACHEVENT_HAVE_MONEY, 1, m_characterInfo.money);  // 0x4801a0
 }
 
+// OFFSET: 0x00497C83
+// FUNCTION: fn_04186
 void CPC::OnNotifyPositionGuild(CCharacter* in_cpSender, int in_Len, int in_Buf, int in_MapID)
 {
 	if (in_MapID == m_characterInfo.mapID)
 		Send(in_Len, (char*)in_Buf);
 }
 
+// OFFSET: 0x004968A6
+// FUNCTION: fn_04173
 void CPC::OnMVPExp(int in_Exp)
 {
 	AddExp(NULL, in_Exp);
@@ -2804,6 +2862,8 @@ void CPC::PetAct(int in_Act)
 	SendMsgToPet(4, in_Act);
 }
 
+// OFFSET: 0x0048D4AC
+// FUNCTION: fn_04045
 int CPC::IsPetWearable(ITEMID in_ITID)
 {
 	CNpcPet* pet = GetMyPetObject();
@@ -3722,6 +3782,8 @@ struct PACKET_ZC_NOTIFY_EXP
 };
 #pragma pack(pop)
 
+// OFFSET: 0x00490095
+// FUNCTION: fn_04092
 void NotifyExp(CPC* in_cpPC, unsigned short in_VarID, PARAMVALUE in_Amount, CCharacter* in_cpSender)
 {
 	if (1 == in_VarID)
@@ -8477,6 +8539,8 @@ public:
 
 namespace
 {
+// OFFSET: 0x0048B6BC
+// FUNCTION: fn_03984
 const std::vector<CActor*> GetTrapSplashTargetList(CPC* in_cpPlayer, const std::vector<CCharacter*>& in_List)
 {
 	std::vector<CActor*> result;
@@ -13668,6 +13732,8 @@ void CPC::ResetItemScriptEvent()
 namespace
 {
 // the eight cells around a summoner, where its monster may appear
+// OFFSET: 0x0048B5F6
+// FUNCTION: fn_03982
 std::vector<std::pair<int, int> > GetSummonPosDisTbl()
 {
 	std::vector<std::pair<int, int> > tbl;
@@ -15759,17 +15825,23 @@ int CPC::GetGuildSkillLevel(unsigned short in_SKID)
 	return 0;
 }
 
+// OFFSET: 0x0048C19B
+// FUNCTION: fn_03996
 void CPC::InitMobileEvent()
 {
 	m_mobileEvent.Init(GetAccountID(), GetCharacterID());
 }
 
+// OFFSET: 0x00486862
+// FUNCTION: fn_03844
 int CPC::DownGradeOfItemRef(int in_location, int in_count)
 {
 	m_pcitemInventoryMgr.DownGradeRefiningLevel(in_location, in_count);
 	return 1;
 }
 
+// OFFSET: 0x00493657
+// FUNCTION: fn_04141
 void CPC::OnConSumeSpecialItem(int in_ITID)
 {
 	g_specialItmMgr.SendMsg(in_ITID, 7, GetAccountID(), 0);
@@ -15780,6 +15852,8 @@ int CPC::PutInventoryBinaryItem(char* in_buf, int in_len)
 	return m_pcitemInventoryMgr.PutMailBinaryItem(in_buf, in_len);
 }
 
+// OFFSET: 0x00498A9D
+// FUNCTION: fn_04212
 void CPC::OnSkillLevelUp(int in_SKID)
 {
 	m_pcSkill.UpgradSkill3rdLevel(in_SKID);
@@ -15799,12 +15873,14 @@ int CPC::ChkGndSkillDurability()
 	return m_pcSkill.m_sanctuaryCnt > 0;
 }
 
+// OFFSET: 0x00497D3E
+// FUNCTION: fn_04189
 void CPC::OnPVPPlusPoint(int in_point)
 {
 	UpdatePVPWinPoint(in_point);
 }
 
-#include "../shared/SectionLog.h"
+#include "SectionLog.h"
 extern int g_gameGuardSwitch;  // ZoneProcess.cpp
 extern int g_isGameGuardCheckTime;
   // idem
@@ -16316,6 +16392,8 @@ bool CPC::ConsumeItemByUseSkill(int in_ITID, int in_count, bool in_isSkill)
 	return ConsumeItem((ITEMID)in_ITID, in_count, NULL, 0) == 1 ? true : false;
 }
 
+// OFFSET: 0x004871EB
+// FUNCTION: fn_03868
 int CPC::GetAdditionalSkillSPCost(int in_SKID)
 {
 	return m_pcBattle.GetAdditionalSkillSPCost((unsigned short)in_SKID);
@@ -16574,6 +16652,8 @@ inline void Reset(CPC* in_cpPlayer, CSkill3rdResetADBWork::enumAfterAction in_Af
 }
   // namespace Skill3rd
 
+// OFFSET: 0x00498173
+// FUNCTION: fn_04196
 void CPC::OnResetSkill3rd()
 {
 	if (GetCategorySecondJob(m_characterInfo.job))
@@ -17266,6 +17346,8 @@ int CPC::GetOpenWindows(unsigned long in_Mask)
 	return open;
 }
 
+// OFFSET: 0x004A23E8
+// FUNCTION: fn_04389
 int CPC::GetOtherOpenWindows(unsigned long in_Except)
 {
 	unsigned long mask = 0x3fffff0;
