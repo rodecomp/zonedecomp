@@ -1,10 +1,10 @@
 // CCheckAttendanceMgr (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "CCheckAttendanceMgr.h"
 
-#include "../ITPMgr.h"
-#include "../../../common/luautility/NLuaState.h"
-#include "../../shared/ThreadText.h"
+#include "ITPMgr.h"
+#include "NLuaMonsterAIMgr.h"
+#include "ThreadText.h"
 #include <new>
 #include <stdio.h>
 #include <string>
@@ -88,6 +88,8 @@ bool CCheckAttendanceMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006E663B
+// FUNCTION: fn_18747
 void CCheckAttendanceMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

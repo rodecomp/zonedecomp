@@ -3,7 +3,7 @@
 // The names of the class, lcReward and the Lua functions are Gravity's (RTTI, strings); the others are ours.
 // CAsyncWorkCheckAttendanceUpdate writes the check-in; CPCPacketHandler (PCPacketHandlerAsb7.inc) takes the packets.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <map>
 #include <utility>
@@ -19,6 +19,8 @@ public:
 		int m_ITID;  // +0x4
 		int m_Count;  // +0x8
 		lcReward(int in_ITID, int in_Count) : m_ITID(in_ITID), m_Count(in_Count) {}
+		// OFFSET: 0x006E651D
+		// FUNCTION: fn_18742
 		virtual ~lcReward() {}
 	};
 
