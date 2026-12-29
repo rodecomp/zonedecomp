@@ -734,7 +734,7 @@ CActor::SKILL_RETURN CPC::WL_READING_SB(CCharacter* in_cpTarget, const MSG_TYPE_
 	this->ReduceSPByUseSkill(in_Data.spCost);
 	typedef std::map<int, int> SBTbl;
 	const SBTbl& tbl = cpSK_WL_READING_SB->GetSpellBookList();
-	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 0x28> packet;
+	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 20 * sizeof(ITEMID)> packet;
 	for (SBTbl::const_iterator it = tbl.begin(); it != tbl.end(); ++it)
 	{
 		ITEMID key = (ITEMID)it->first;

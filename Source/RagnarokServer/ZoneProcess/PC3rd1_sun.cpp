@@ -506,7 +506,7 @@ CActor::SKILL_RETURN CPC::GC_POISONINGWEAPON(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	this->ReduceSPByUseSkill(in_Data.spCost);
 	CNewPoisonItemInfo* info = CNewPoisonItemInfo::GetObj();
-	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 40> packet;
+	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 20 * sizeof(ITEMID)> packet;
 	for (std::map<int, int>::const_iterator it = info->m_poisoningWeapon.begin(); it != info->m_poisoningWeapon.end(); ++it)
 	{
 		ITEMID ITID = (ITEMID)it->first;
