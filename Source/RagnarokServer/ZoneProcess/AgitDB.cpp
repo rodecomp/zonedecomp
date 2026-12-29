@@ -7,15 +7,21 @@
 
 CAgitDB* CAgitDB::m_cpSelf = NULL;
 
+// OFFSET: 0x0041C8F3
+// FUNCTION: fn_00835
 CAgitDB::CAgitDB()
 {
 	m_bOK = true;
 }
 
+// OFFSET: 0x0041C973
+// FUNCTION: fn_00838
 CAgitDB::~CAgitDB()
 {
 }
 
+// OFFSET: 0x0041C99C
+// FUNCTION: fn_00840
 bool CAgitDB::CreateInstance()
 {
 	if (m_cpSelf != NULL)
@@ -34,6 +40,8 @@ bool CAgitDB::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0041CA06
+// FUNCTION: fn_00841
 void CAgitDB::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
