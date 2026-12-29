@@ -662,14 +662,14 @@ int CPC::MoveForward(unsigned long AID, int& x, int& y, int dir, int dist, int f
 {
 	if (m_mapRes == NULL)
 		return 0;
-	int dx = 0;
-	int dy = 0;
 	int step = 1;
 	if (flag == 1)
 		step = dist;
 	int i;
 	for (i = 0; i < dist; i += step)
 	{
+		int dx = 0;
+		int dy = 0;
 		switch (dir)
 		{
 		case 1: dx = -step; dy = step; break;
@@ -692,30 +692,28 @@ int CPC::MoveForward(unsigned long AID, int& x, int& y, int dir, int dist, int f
 				break;
 			}
 		}
-		dx = 0;
-		dy = 0;
 	}
 	if (flag == 0)
 	{
 		if (i == 0)
 			return 0;
-		CMapRes* mapRes = m_mapRes;
-		if (mapRes->IsMovableCell(x, y) && mapRes->IsEmptyPos(AID, x, y))
-		{
-			PACKET_CZ_REQUEST_MOVE p;
-			p.PacketType = HEADER_CZ_REQUEST_MOVE;  // CZ_REQUEST_MOVE
-			p.dest[0] = (unsigned char)(x >> 2);
-			p.dest[1] = (unsigned char)((y >> 4) & 0x3f | x << 6);
-			p.dest[2] = (unsigned char)(y << 4 | m_pathInfo.m_moveInfo.dir & 0xf);
-			m_packetHandler.OnMove(&p);
-			return 1;
-		}
-	}
-	else if (m_mapRes->IsMovableCell(x, y))
-	{
+		if (!m_mapRes->IsMovableCell(x, y))
+			return 0;
+		if (!m_mapRes->IsEmptyPos(AID, x, y))
+			return 0;
+		PACKET_CZ_REQUEST_MOVE p;
+		const int xPos = x;
+		const int yPos = y;
+		p.PacketType = HEADER_CZ_REQUEST_MOVE;
+		p.dest[0] = (unsigned char)(xPos >> 2);
+		p.dest[1] = (unsigned char)(xPos << 6 | (yPos >> 4) & 0x3f);
+		p.dest[2] = (unsigned char)(yPos << 4 | m_pathInfo.m_moveInfo.dir & 0xf);
+		m_packetHandler.OnMove(&p);
 		return 1;
 	}
-	return 0;
+	if (!m_mapRes->IsMovableCell(x, y))
+		return 0;
+	return 1;
 }
 
 // tells the Soul Linker's special zones this player is gone
