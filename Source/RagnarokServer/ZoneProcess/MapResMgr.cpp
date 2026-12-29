@@ -14,7 +14,7 @@
 #include "CMapInfoMgr.h"
 #include "NCriticalErrorLog.h"
 #include "ZoneEnums.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include <mmsystem.h>
 #include <new>
 #include <stdio.h>
@@ -59,6 +59,8 @@ CMapResMgr::~CMapResMgr()
 	WipeSecond(m_map);
 }
 
+// OFFSET: 0x0069B1E5
+// FUNCTION: fn_16812
 bool CMapResMgr::CreateInstance()
 {
 	if (m_cpSelf != NULL)
