@@ -305,6 +305,8 @@ CCharacter* TopOwnerOfAsb7(CCharacter* in_cpCharacter)
 	return NULL;
 }
 
+// OFFSET: 0x004C4830
+// FUNCTION: fn_04725
 CActor::SKILL_RETURN CPC::WL_STASIS(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_WL_STASIS* cpSK_WL_STASIS = (SK_WL_STASIS*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_STASIS);
@@ -321,9 +323,10 @@ CActor::SKILL_RETURN CPC::WL_STASIS(CCharacter* in_cpTarget, const MSG_TYPE_SKIL
 	this->GetMapRes()->m_sectionMgr.GetNeighborhoodSections(x, y, range, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
-		if (sections.section[i] == NULL)
+		std::vector<CCharacter*>* section = sections.section[i];
+		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 		{
 			CCharacter* ch = *it;
 			if (ch == NULL)
@@ -333,7 +336,7 @@ CActor::SKILL_RETURN CPC::WL_STASIS(CCharacter* in_cpTarget, const MSG_TYPE_SKIL
 			ch->GetParameterValue(VAR_CURYPOS, cy);
 			if (abs(x - cx) > range || abs(y - cy) > range)
 				continue;
-			if (ch->IsItPossible(0) == 0)  // 0x4c4830: where players may not be fought, they and theirs are left alone
+			if (ch->IsItPossible(0) == 0)
 			{
 				if (ch->GetType() == PC_TYPE)
 					continue;
@@ -757,6 +760,8 @@ CActor::SKILL_RETURN CPC::WL_READING_SB(CCharacter* in_cpTarget, const MSG_TYPE_
 	return SKILL_RETURN_FAIL_CONDITION;
 }
 
+// OFFSET: 0x004C403B
+// FUNCTION: fn_04721
 void CPC::WL_READING_SBoperation(int in_Key)
 {
 	this->OnEnableItemMove(0);
@@ -807,7 +812,6 @@ void CPC::WL_READING_SBoperation(int in_Key)
 
 #include "Skills/SK_WL_CHAINLIGHTNING_ATK.h"
 
-// LTCG: in_Msg arrives in ecx. in_Var packs the hit count (low byte) and the current hit (second byte).
 CActor::SKILL_RETURN CPC::WL_CHAINLIGHTNING_ATK(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg, MSGpar::CVar in_Var)
 {
 	static SK_WL_CHAINLIGHTNING_ATK* cpSK_WL_CHAINLIGHTNING_ATK = (SK_WL_CHAINLIGHTNING_ATK*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_CHAINLIGHTNING_ATK);
