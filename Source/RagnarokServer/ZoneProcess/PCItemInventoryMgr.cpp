@@ -408,11 +408,10 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 		}
 		if (m_exchangeItem.GetSize() >= 10)
 		{
-			if (item->GetType() != INVENTORYITEMTYPE_NORMALITEM && item->GetType() != INVENTORYITEMTYPE_NORMALARROWITEM)
-				return NULL;
-			if (m_exchangeItem.IsAlreadyExist(item) == 0)
-				return NULL;
-			return m_exchangeItem.Add(item, 0, 1);
+			if ((item->GetType() == INVENTORYITEMTYPE_NORMALITEM || item->GetType() == INVENTORYITEMTYPE_NORMALARROWITEM)
+				&& m_exchangeItem.IsAlreadyExist(item) != 0)
+				return m_exchangeItem.Add(item, 0, 1);
+			return NULL;
 		}
 		return m_exchangeItem.Add(item, 0, 1);
 	case 4:
@@ -426,7 +425,7 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 			IVItItem* arrow = GetEquipedArrow();
 			if (arrow != NULL && ITID == arrow->GetID())
 			{
-				arrow->m_count += item->GetCount();
+				arrow->SetCount(arrow->GetCount() + item->GetCount());
 				m_equipedItem.PlusWeight(weight);
 				RefreshItemWeight();
 				return arrow;
@@ -460,6 +459,12 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 
 
 // the inventory argument is dead in the base build: both route to the body
+// INLINED
+static inline CARItemPtr EmptyItemPtr()
+{
+	return CARItemPtr(NULL);
+}
+
 // OFFSET: 0x005016E1
 // FUNCTION: fn_05677
 CARItemPtr CPCItemInventoryMgr::Remove(unsigned long where, short index, short count)
@@ -481,7 +486,7 @@ CARItemPtr CPCItemInventoryMgr::Remove(unsigned long where, short index, short c
 	case 7:
 		return m_AuctionItem.Remove(index, count);
 	}
-	return CARItemPtr(NULL);
+	return EmptyItemPtr();
 }
 
 // OFFSET: 0x004F55D8
@@ -590,45 +595,47 @@ bool CPCItemInventoryMgr::ParseDBFmtBodyItemData(int in_Length, const unsigned c
 			RefreshItemWeight();
 			return true;
 		}
-		Request request;
-		request.par1 = (int)in_pData;
-		request.par2 = in_Length;
-		request.par3 = 0;
-		request.SetID(0);
-		PASERRET::enumError error = Parse(&request, false, false, false);
-		m_bodyItemParsing = 0;
-		if (error == 0)
+		else
 		{
+			Request request;
+			request.SetID(0);
+			request.par1 = (int)in_pData;
+			request.par2 = in_Length;
+			PASERRET::enumError error = Parse(&request, false, false, false);
+			m_bodyItemParsing = 0;
+			if (error != 0)
+			{
+				m_owner->m_isValid = 0;
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 1818, 4, timeGetTime());
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 1819, "Load Body Item");
+				return false;
+			}
 			RefreshItemWeight();
-			return true;
 		}
-		m_owner->m_isValid = 0;
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 1818, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 1819, "Load Body Item");
-		return false;
 	}
-	if (in_Length == 0)
+	else if (in_Length == 0)
 	{
-		const int weaponID = m_owner->m_characterInfo.job == JT_DO_SUMMONER ? 0x691 : 1201;  // 0x4ff2f1: the Summoner's own first weapon
+		const int weaponID = JT_DO_SUMMONER == m_owner->m_characterInfo.job ? 0x691 : 1201;
 		CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(weaponID, 1);
 		if (item == NULL || item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 			return false;
+		item->m_count = 1;
 		item->m_ID = weaponID;
-		item->m_count = 1;
 		item->m_isIdentified = true;
 		m_bodyItem.Add(item, 0, 1);
-		m_equipedItem.Add(m_bodyItem.Remove(item->m_index, 1), 2, 1);
-		item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(2301, 1);
-		if (item == NULL || item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
+		m_equipedItem.Add(m_bodyItem.Remove(item->GetIndex(), 1), 2, 1);
+		CARItemPtr armor = CRecycleARItemMgr::GetObj()->AllocInventoryItem(2301, 1);
+		if (armor == NULL || armor->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 			return false;
-		item->m_count = 1;
-		item->m_ID = 2301;
-		item->m_isIdentified = true;
-		m_bodyItem.Add(item, 0, 1);
-		m_equipedItem.Add(m_bodyItem.Remove(item->m_index, 1), 0x10, 1);
-		return true;
+		armor->m_count = 1;
+		armor->m_ID = 2301;
+		armor->m_isIdentified = true;
+		m_bodyItem.Add(armor, 0, 1);
+		m_equipedItem.Add(m_bodyItem.Remove(armor->GetIndex(), 1), 0x10, 1);
 	}
-	return in_Length == 2;
+	else if (in_Length != 2)
+		return false;
+	return true;
 }
 
 // OFFSET: 0x004FF496
@@ -846,116 +853,129 @@ void CPCItemInventoryMgr::OnWearItem(short index, WEARLOCATION wearLocation)
 	if (m_owner->m_exchangeItemInfo.AID != 0)
 		m_owner->CancelExchangeItem();
 	IVItItem* item = m_bodyItem.SearchItemByIndex(index);
-	CITP* itp = NULL;
-	unsigned short ItemClass;
 	if (item == NULL)
-		goto fail;
-	itp = g_itpMgr.GetITP(item->m_ID);
-	if (itp == NULL)
-		goto fail;
 	{
-		switch (itp->GetType())
-		{
-		case TYPE_ARMOR:
-		case TYPE_ARMORTM:
-		case TYPE_ARMORTB:
-		case TYPE_ARMORMB:
-		case TYPE_ARMORTMB:
-			outpacket.viewSprite = itp->GetClass();
-			break;
-		default:
-			outpacket.viewSprite = 0;
-			break;
-		}
+		outpacket.result = 2;
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+		return;
+	}
+	CITP* itp = g_itpMgr.GetITP(item->m_ID);
+	if (itp == NULL)
+	{
+		outpacket.result = 2;
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+		return;
+	}
+	switch (itp->GetType())
+	{
+	case TYPE_ARMOR:
+	case TYPE_ARMORTM:
+	case TYPE_ARMORTB:
+	case TYPE_ARMORMB:
+	case TYPE_ARMORTMB:
+		outpacket.viewSprite = itp->GetClass();
+		break;
+	default:
+		outpacket.viewSprite = 0;
+		break;
 	}
 	if (itp->GetType() == TYPE_ARMORTB && !g_itpMgr.IsCostumeItem(wearLocation))
 		wearLocation = LOCATION_HEAD_TB;
-	if (m_equipedItem.IsEquipable(wearLocation, item, 0) == 0)
+	if (m_equipedItem.IsEquipable(wearLocation, item, 0) != 0)
 	{
-		if (m_owner->m_pcSkill.GetSkillLevel(SKID_MB_B_EQUIP, 0) != 0)
+		if ((wearLocation & LOCATION_RARM) != 0)
 		{
-			if ((wearLocation & LOCATION_RARM) != 0)
-				goto petWear;
-			goto takeOffThenEquip;
+			if (m_owner->GetEffective(EFST_KAGEMUSYA, 0) != 0)
+				m_owner->ResetEffective(EFST_KAGEMUSYA, 0);
 		}
-		if (CPC::GetCategorySecondJob(m_owner->m_characterInfo.job) != JT_SUPERNOVICE)
-			goto petWear;
-		ItemClass = itp->GetClass();
-		if (m_owner->GetEffective(EFST_SOULLINK, 0) != 0 && m_owner->m_characterInfo.clevel >= 90)
+		if ((wearLocation & LOCATION_RARM) != 0)
 		{
-			if (wearLocation == LOCATION_HEAD || (wearLocation - 0x100) <= 0x7eff)
-				goto takeOffThenEquip;
+			if (m_owner->GetEffective(EFST_P_ALTER, 0) != 0)
+				m_owner->ResetEffective(EFST_P_ALTER, 0);
 		}
-		if (m_owner->GetEffective(EFST_SOULLINK, 0) != 0 && m_owner->m_characterInfo.clevel >= 96
-			&& itp->GetItemLevel() == 4
-			&& (ItemClass == 1 || ItemClass == 2 || ItemClass == 6 || ItemClass == 7 || ItemClass == 8
-				|| ItemClass == 10 || ItemClass == 0x17))
+		switch (itp->GetType())
 		{
-			outpacket.wearLocation = wearLocation;
-			outpacket.result = 0;
-			if (itp->GetType() == TYPE_BOTHHAND)
-			{
-				TakeOffEquip(LOCATION_LARM);
-				TakeOffEquip(LOCATION_RARM);
-			}
-			else
-				TakeOffEquip(wearLocation);
-			goto afterTakeOff;
-		}
-		goto petWear;
-	}
-	if ((wearLocation & LOCATION_RARM) != 0)
-	{
-		if (m_owner->GetEffective(EFST_KAGEMUSYA, 0) != 0)
-			m_owner->ResetEffective(EFST_KAGEMUSYA, 0);
-	}
-	if ((wearLocation & LOCATION_RARM) != 0)
-	{
-		if (m_owner->GetEffective(EFST_P_ALTER, 0) != 0)
-			m_owner->ResetEffective(EFST_P_ALTER, 0);
-	}
-	{
-		unsigned short itpType = itp->GetType();
-		if (itpType == TYPE_BOW || itpType == TYPE_BOTHHAND || itpType == TYPE_GUN)
+		case TYPE_BOW:
+		case TYPE_BOTHHAND:
+		case TYPE_GUN:
 			wearLocation = itp->GetLocation(m_owner->m_characterInfo.job);
-		else if (itpType == TYPE_ARROW || itpType == TYPE_AMMO || itpType == TYPE_THROWWEAPON
-			|| itpType == TYPE_CANNONBALL)
-		{
-			wearLocation = LOCATION_ARROW;
-			CARItemPtr arrow = m_bodyItem.Remove(index, item->m_count);
-			if (arrow != NULL)
+			break;
+		case TYPE_ARROW:
+		case TYPE_AMMO:
+		case TYPE_THROWWEAPON:
+		case TYPE_CANNONBALL:
 			{
-				m_equipedItem.Add(arrow, wearLocation, 1);
-				m_owner->UpdateParameterValue(P1_VAR_DEFPOWER_A, 0);
-				m_owner->NotifyArrowEquiped(index);
-				if (m_owner->GetEffective(EFST_P_ALTER, 0) != 0)
-					m_owner->ResetEffective(EFST_P_ALTER, 0);
+				wearLocation = LOCATION_ARROW;
+				CARItemPtr arrow = m_bodyItem.Remove(index, item->m_count);
+				if (arrow != NULL)
+				{
+					m_equipedItem.Add(arrow, wearLocation, 1);
+					m_owner->UpdateParameterValue(P1_VAR_DEFPOWER_A, 0);
+					m_owner->NotifyArrowEquiped(index);
+					if (m_owner->GetEffective(EFST_P_ALTER, 0) != 0)
+						m_owner->ResetEffective(EFST_P_ALTER, 0);
+				}
+				outpacket.result = 0;
+				outpacket.wearLocation = wearLocation;
+				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+				return;
 			}
-			outpacket.result = 0;
-			outpacket.wearLocation = wearLocation;
-			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-			return;
 		}
+		outpacket.result = 0;
+		outpacket.wearLocation = wearLocation;
 	}
-	outpacket.wearLocation = wearLocation;
-	outpacket.result = 0;
-	goto equip;
-takeOffThenEquip:
-	outpacket.wearLocation = wearLocation;
-	outpacket.result = 0;
-	TakeOffEquip(wearLocation);
-	goto afterTakeOff;
-petWear:
-	outpacket.result = 2;
-	if (m_owner->IsPetWearable(item->m_ID) != 0)
+	else
 	{
-		m_owner->OnUsePetAcc(item->m_ID);
-		return;
+		do
+		{
+			if (m_owner->m_pcSkill.GetSkillLevel(SKID_MB_B_EQUIP, 0) != 0)
+			{
+				if ((wearLocation & LOCATION_RARM) != 0)
+					goto petWear;
+				outpacket.wearLocation = wearLocation;
+				outpacket.result = 0;
+				TakeOffEquip(wearLocation);
+				break;
+			}
+			if (CPC::GetCategorySecondJob(m_owner->m_characterInfo.job) == JT_SUPERNOVICE)
+			{
+				unsigned short ItemClass = itp->GetClass();
+				if (m_owner->GetEffective(EFST_SOULLINK, 0) != 0 && m_owner->m_characterInfo.clevel >= 90
+					&& (wearLocation == LOCATION_HEAD || (wearLocation >= 0x100 && wearLocation < 0x8000)))
+				{
+					outpacket.wearLocation = wearLocation;
+					outpacket.result = 0;
+					TakeOffEquip(wearLocation);
+					break;
+				}
+				if (m_owner->GetEffective(EFST_SOULLINK, 0) != 0 && m_owner->m_characterInfo.clevel >= 96
+					&& itp->GetItemLevel() == 4
+					&& (ItemClass == 1 || ItemClass == 2 || ItemClass == 6 || ItemClass == 7 || ItemClass == 8
+						|| ItemClass == 10 || ItemClass == 0x17))
+				{
+					outpacket.result = 0;
+					outpacket.wearLocation = wearLocation;
+					if (itp->GetType() == TYPE_BOTHHAND)
+					{
+						TakeOffEquip(LOCATION_LARM);
+						TakeOffEquip(LOCATION_RARM);
+					}
+					else
+						TakeOffEquip(wearLocation);
+					break;
+				}
+			}
+petWear:
+			outpacket.result = 2;
+			if (m_owner->IsPetWearable(item->m_ID) != 0)
+			{
+				m_owner->OnUsePetAcc(item->m_ID);
+				return;
+			}
+		} while (false);
 	}
-afterTakeOff:
 	if (outpacket.result == 0)
 	{
-equip:
 		CARItemPtr removed = m_bodyItem.Remove(index, 1);
 		if (removed.get() != NULL)
 		{
@@ -977,10 +997,6 @@ equip:
 		else
 			outpacket.result = 2;
 	}
-	goto send;
-fail:
-	outpacket.result = 2;
-send:
 	m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 }
 
@@ -1184,7 +1200,7 @@ IVItItem* CPCItemInventoryMgr::GetThrowItem(short in_Index, short in_Count, int 
 // FUNCTION: fn_05653
 CItem* CPCItemInventoryMgr::OnThrowItem(short index, short count, int type)
 {
-	if (m_owner->CheckRestraintTrade("PCItemInventoryMgr.cpp", 0xdc4))
+	if (m_owner->CheckRestraintTrade("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0xdc4))
 		return NULL;
 	IVItItem* thrown = GetThrowItem(index, count, type);
 	if (thrown == NULL)
@@ -1203,11 +1219,14 @@ CItem* CPCItemInventoryMgr::OnThrowItem(short index, short count, int type)
 	itemInfo.IsIdentified = item->m_isIdentified;
 	itemInfo.unique_identity_numberV2 = item->m_unique_identity_number;
 	itemInfo.hire_expire_date = item->m_hire_expire_date;
+	itemInfo.hasOption = item->HasRandomOption();
+	*(ITEM_RANDOM_OPTIONS*)itemInfo.option = *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption;
 	if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
 	{
-		itemInfo.IsDamaged = ((IVItEquipItem*)(item).get())->m_isDamaged;
-		itemInfo.RefiningLevel = ((IVItEquipItem*)(item).get())->GetRefiningLevel();
-		CopyEquipItemSlotInfo(&itemInfo.slot, &item->m_slotInfo);
+		IVItEquipItem* equipItem = (IVItEquipItem*)item.get();
+		itemInfo.IsDamaged = equipItem->m_isDamaged;
+		itemInfo.RefiningLevel = equipItem->GetRefiningLevel();
+		CopyEquipItemSlotInfo(&itemInfo.slot, &equipItem->m_slotInfo);
 	}
 	else
 	{
@@ -1215,8 +1234,6 @@ CItem* CPCItemInventoryMgr::OnThrowItem(short index, short count, int type)
 		itemInfo.RefiningLevel = 0;
 		memcpy_s(&itemInfo.slot, sizeof(itemInfo.slot), &item->m_slotInfo, sizeof(itemInfo.slot));
 	}
-	itemInfo.hasOption = item->HasRandomOption();
-	memcpy(itemInfo.option, item->m_randomOption, sizeof(itemInfo.option));
 	int x;
 	int y;
 	m_owner->GetParameterValue(VAR_CURXPOS, x);
@@ -1256,8 +1273,8 @@ void CPCItemInventoryMgr::OnPickUpItem(unsigned long ITAID)
 	if (ch != NULL)
 	{
 		CItem* dropped = (CItem*)ch;
-		int PartyID = (int)dropped->GetPickablePARTYID();
-		if (dropped->GetPickableType() == 1 && PartyID != 0)
+		int PartyID;
+		if (dropped->GetPickableType() == 1 && (PartyID = (int)dropped->GetPickablePARTYID()) != 0)
 		{
 			int myPartyID = 0;
 			m_owner->GetParameterValue(P1_VAR_GROUPID, myPartyID);
@@ -1294,7 +1311,7 @@ void CPCItemInventoryMgr::OnPickUpItem(unsigned long ITAID)
 		CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(dropped->GetITID(), dropped->GetCount());
 		if (item.get() == NULL)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 3718, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 3718, 4, timeGetTime());
 			return;
 		}
 		int identifyflag = 0;
@@ -1313,18 +1330,19 @@ void CPCItemInventoryMgr::OnPickUpItem(unsigned long ITAID)
 		slotinfo.info[1] = (ITEMID)slot2;
 		slotinfo.info[2] = (ITEMID)slot3;
 		slotinfo.info[3] = (ITEMID)slot4;
-		memcpy_s(&item->m_slotInfo, sizeof(slotinfo), &slotinfo, sizeof(slotinfo));
+		item->m_slotInfo = slotinfo;
 		item->SetUniqueIdentityNumV2(dropped->UniqueID());
 		item->SetHireExpireDate(dropped->GetHireExpireDate());
 		item->SetRandomOption(dropped->GetOption());
 		if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
 		{
-			int isdamaged = 0;
+			int isdamaged;
 			ch->GetParameterValue(P1_VAR_ISDAMAGED, isdamaged);
-			int refininglevel = 0;
+			int refininglevel;
 			ch->GetParameterValue(P1_VAR_REFININGLEVEL, refininglevel);
-			((IVItEquipItem*)item.get())->m_isDamaged = isdamaged != 0;
-			((IVItEquipItem*)item.get())->m_refiningLevel = (unsigned char)refininglevel;
+			IVItEquipItem* equipItem = (IVItEquipItem*)item.get();
+			equipItem->m_isDamaged = isdamaged != 0;
+			equipItem->m_refiningLevel = (unsigned char)refininglevel;
 		}
 		if (Add(item, 0, 0, 1, 0) != NULL)
 		{
@@ -1343,8 +1361,8 @@ void CPCItemInventoryMgr::OnPickUpItem(unsigned long ITAID)
 				packet->PacketType = HEADER_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN;
 				packet->type = 1;
 				packet->ITID = dropped->GetITID();
-				std::vector<char> charmarkname = GetMarkingName(m_owner->m_characterInfo.characterName,
-					CGVar::GetObj()->m_bIsMaskPlayerNameBSI);
+				bool isMask = CGVar::GetObj()->m_bIsMaskPlayerNameBSI;
+				std::vector<char> charmarkname = GetMarkingName(m_owner->m_characterInfo.characterName, isMask);
 				unsigned char charmarknamelength = (unsigned char)charmarkname.size();
 				packet.add(&charmarknamelength, 1);
 				packet.add((unsigned char*)&charmarkname[0], charmarknamelength);
@@ -1361,7 +1379,7 @@ void CPCItemInventoryMgr::OnPickUpItem(unsigned long ITAID)
 				if (itp != NULL)
 				{
 					UpdateAchievement(m_owner, ACHEVENT_PICK_ITEM_PRICE, 1, itp->m_price);
-					if (g_mvpInfo.GetInfo(dropped->GetDropMonsterJob()) != NULL && itp->GetType() == TYPE_CARD)
+					if (g_mvpInfo.GetInfo(dropped->GetDropMonsterJob()) != NULL && TYPE_CARD == itp->GetType())
 						UpdateAchievement(m_owner, ACHEVENT_PICKUP_BOSS_CARD, 1);
 				}
 			}
@@ -1547,22 +1565,41 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	bool isItemReuseLimit;
 	ITEMREUSE itemReuseInfo;
 	int result;
-	int Level;
-	int jobCategory;
-	int type;
+	short jobCategory;
 
 	outpacket.PacketType = HEADER_ZC_USE_ITEM_ACK2;
 	outpacket.index = index;
 	outpacket.AID = AID;
 	bodyState = m_owner->GetBodyState();
 	if (m_owner->GetState() == CHARACTER_STATE_DEAD || (m_owner->GetEffectState() & EFFECTSTATE_BURROW) != 0 || IsStoreOpen() != 0
-		|| m_owner->IsGuildStoreOpen()
-		|| m_owner->IsMCStoreOpen() != 0 || m_owner->GetRoomID() != 0 || m_owner->IsBadGuy() != 0
-		|| m_owner->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() || (int)m_owner->m_InstantVar(CInstantVar::ITEMUSEBLOCK) > 0
-		|| m_owner->GetEffective(EFST_BLOCKING_PLAY, 0) != 0 || m_owner->m_fvarb_ItemUseBlock() || bodyState == BODYSTATE_IMPRISON
-		|| m_owner->GetEffective(EFST_NOACTION_WAIT, 0) > 0
-		|| m_owner->m_exchangeItemInfo.AID != 0)
-		goto fail;
+		|| m_owner->IsMCStoreOpen() != 0 || m_owner->GetRoomID() != 0 || m_owner->IsBadGuy() != 0)
+	{
+		outpacket.result = false;
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+		return;
+	}
+	{
+		CPC* pc = m_owner;
+		if (pc->IsGuildStoreOpen() || pc->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() || (int)pc->m_InstantVar(CInstantVar::ITEMUSEBLOCK) > 0
+			|| pc->GetEffective(EFST_BLOCKING_PLAY, 0) != 0)
+		{
+			outpacket.result = false;
+			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+			return;
+		}
+	}
+	if (m_owner->m_fvarb_ItemUseBlock() || bodyState == BODYSTATE_IMPRISON || m_owner->GetEffective(EFST_NOACTION_WAIT, 0) > 0)
+	{
+		outpacket.result = false;
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+		return;
+	}
+	if (m_owner->m_exchangeItemInfo.AID != 0)
+	{
+		outpacket.result = false;
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+		return;
+	}
 	if (m_owner->m_lockCounter > 0 || m_owner->m_eventNo > 0)
 	{
 		outpacket.result = false;
@@ -1572,7 +1609,11 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	}
 	item = m_bodyItem.SearchItemByIndex(index);
 	if (item == NULL || item->GetCount() <= 0)
-		goto fail;
+	{
+		outpacket.result = false;
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+		return;
+	}
 	ITID = item->GetID();
 	if (m_owner->GetState() == CHARACTER_STATE_SIT && CUseItemBlockWhenSitdownMgr::GetObj()->IsBlockItem(ITID))
 	{
@@ -1588,10 +1629,18 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	{
 		if (m_owner->IsHandicapState(BODY_FREEZING) || m_owner->IsHandicapState(BODY_STUN) || m_owner->IsHandicapState(HANDICAPSTATE_DEEPSLEEP)
 			|| m_owner->IsHandicapState(BODY_STONECURSE) || m_owner->IsHandicapState(BODY_SLEEP) || m_owner->IsHandicapState(HANDICAPSTATE_COLD))
-			goto fail;
+		{
+			outpacket.result = false;
+			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+			return;
+		}
 	}
 	if (CFontShopMgr::GetObj()->Change(m_owner, ITID) == true)
-		goto fail;
+	{
+		outpacket.result = false;
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+		return;
+	}
 	if (m_owner->m_mapRes->IsPropertyBlockItem(ITID) == true)
 	{
 		P2_PACKET_ZC_NOTIFY_MAPINFO packet;
@@ -1605,25 +1654,28 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	isEventConsume = true;
 	itp = g_itpMgr.GetITP(ITID);
 	if (itp == NULL)
-	{
-		outpacket.result = false;
 		goto sendOutPacket;
-	}
 	if (itp->m_isUseEvent == true)
 	{
 		if (m_owner->m_itemScriptEventNo != 0 || m_owner->m_eventNo != 0)
-			goto fail;
+		{
+			outpacket.result = false;
+			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+			return;
+		}
 	}
 	if (itp->IsApparel() != 0)
 	{
 		if (ITID != 0x2fb5)
 			return;
-		NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 4312, "Flash STick isApparel ID : %d", ITID);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 4312, "Flash STick isApparel ID : %d", ITID);
 	}
 	if (!itp->IsUsableLevel(m_owner->m_characterInfo.clevel))
 	{
 		m_owner->SendZCMsg(MSI_CANNOT_USE_ITEM_LEVEL);
-		goto fail;
+		outpacket.result = false;
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+		return;
 	}
 	itemReuseInfo.estateID = -1;
 	itemReuseInfo.time = 0;
@@ -1631,14 +1683,12 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	if (isItemReuseLimit == true && m_owner->GetEffective(itemReuseInfo.estateID, 0) != 0)
 	{
 		P2_PACKET_ZC_MSG_VALUE packet;
-		EFFECTIVE_INFO* effectiveInfo;
-		int seconds;
 		outpacket.result = false;
 		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-		effectiveInfo = m_owner->GetEffectiveInfo(itemReuseInfo.estateID);
+		EFFECTIVE_INFO* effectiveInfo = m_owner->GetEffectiveInfo(itemReuseInfo.estateID);
 		if (effectiveInfo == NULL)
 			return;
-		seconds = __max(1, (int)(effectiveInfo->time - timeGetTime()) / 1000);
+		const int seconds = __max(1, (int)(effectiveInfo->time - timeGetTime()) / 1000);
 		packet.PacketType = HEADER_ZC_MSG_VALUE;
 		packet.msg = MSI_ITEM_REUSE_LIMIT_SECOND;
 		packet.value = seconds;
@@ -1657,14 +1707,19 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		OnUsePackageItem(index, ITID, itp->GetType(), AID, item);
 		return;
 	}
-	type = itp->GetType();
-	if (type == TYPE_HEAL)
+	switch (itp->GetType())
+	{
+	case TYPE_HEAL:
 	{
 		short healAmount;
 		if (ITID == 0x1fa || ITID == 0x20d)
 		{
 			if (m_owner->IsItPossible(0xd) != 0)
-				goto fail;
+			{
+				outpacket.result = false;
+				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+				return;
+			}
 		}
 		outpacket.count = item->GetCount() - 1;
 		if (m_bodyItem.Delete(index, 1) == 0)
@@ -1676,23 +1731,18 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 			healAmount = (unsigned short)heal->m_minHp;
 		else
 		{
-			int range = heal->m_maxHp - heal->m_minHp;
-			if (range < 1)
-				range = 1;
+			const int range = __max(heal->m_maxHp - heal->m_minHp, 1);
 			healAmount = (unsigned short)(GetServerRandom(0, 20000) % range + heal->m_minHp);
 		}
 		if (healAmount > 0)
 		{
-			int value = healAmount;
-			__int64 amount = value + m_owner->GetVitValue() * value / 50
-				+ m_owner->m_pcSkill.GetSkillLevel(SKID_SM_RECOVERY, 0) * value / 10;
-			int skill = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_LEARNINGPOTION, SM_GETINFO_SKILL, m_owner->m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0), 0, 0,
-				MSGpar::CVar());
-			int maker;
-			if (m_owner->GetEffective(EFST_SOULLINK, 0) == 0x11)
-				maker = (*CMakerRankMgr::GetObj()).GetMakerPower(item->GetMakerGID(), 1) * 3;
-			else
-				maker = (*CMakerRankMgr::GetObj()).GetMakerPower(item->GetMakerGID(), 1);
+			const int statValue = m_owner->GetVitValue();
+			const int skillLevel = m_owner->m_pcSkill.GetSkillLevel(SKID_SM_RECOVERY, 0);
+			__int64 amount = healAmount + healAmount * statValue / 50 + healAmount * skillLevel / 10;
+			int skill = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_LEARNINGPOTION, SM_GETINFO_SKILL,
+				m_owner->m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0), 0, 0, MSGpar::CVar());
+			int maker = (*CMakerRankMgr::GetObj()).GetMakerPower(item->GetMakerGID(), 1);
+			maker = m_owner->GetEffective(EFST_SOULLINK, 0) == 0x11 ? maker * 3 : maker;
 			skill += maker;
 			amount += (m_owner->m_pcBattle.GetHealPercent_ITEM(ITID) + skill) * amount / 100;
 			m_owner->GetModifiedHealAmount(amount);
@@ -1705,18 +1755,16 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 			healAmount = (unsigned short)heal->m_minSp;
 		else
 		{
-			int range = heal->m_maxSp - heal->m_minSp;
-			if (range < 1)
-				range = 1;
+			const int range = __max(heal->m_maxSp - heal->m_minSp, 1);
 			healAmount = (unsigned short)(GetServerRandom(0, 20000) % range + heal->m_minSp);
 		}
 		if (healAmount > 0)
 		{
-			int value = healAmount;
-			__int64 amount = value + m_owner->GetIntValue() * value / 50
-				+ m_owner->m_pcSkill.GetSkillLevel(SKID_MG_SRECOVERY, 0) * value / 10;
-			int skill = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_LEARNINGPOTION, SM_GETINFO_SKILL, m_owner->m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0), 0, 0,
-				MSGpar::CVar());
+			const int statValue = m_owner->GetIntValue();
+			const int skillLevel = m_owner->m_pcSkill.GetSkillLevel(SKID_MG_SRECOVERY, 0);
+			__int64 amount = healAmount + healAmount * statValue / 50 + healAmount * skillLevel / 10;
+			int skill = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_LEARNINGPOTION, SM_GETINFO_SKILL,
+				m_owner->m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0), 0, 0, MSGpar::CVar());
 			skill += (*CMakerRankMgr::GetObj()).GetMakerPower(item->GetMakerGID(), 1);
 			amount += skill * amount / 100;
 			m_owner->GetModifiedSPHealAmount(amount);
@@ -1728,25 +1776,28 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		m_owner->HealStatus(itp->GetStatus());
 		if (ITID == 0x20d)
 			m_owner->ResetEffective(EFST_STOMACHACHE, 0);
-		goto finish;
+		break;
 	}
-	if (type == 7)
-		return;
-	if (type == 18)
-	{
+	case TYPE_CASH_POINT_ITEM:
 		outpacket.count = item->GetCount();
 		outpacket.result = false;
 		if (!OnUseIUtemCashPointItem(index, (CITPCashPointItem*)itp))
-			goto fail;
+		{
+			outpacket.result = false;
+			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+			return;
+		}
 		outpacket.count--;
 		outpacket.result = true;
-		goto finish;
-	}
-	if (type == 2)
+		break;
+	case TYPE_SPECIAL:
 	{
-		std::tr1::tuple<bool, bool, int> tfRet;
 		if (!IsEnable_UseItem(ITID))
-			goto fail;
+		{
+			outpacket.result = false;
+			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+			return;
+		}
 		if (ITID == 0x3104 && CPCFriendClass::CheckNPCAround(m_owner))
 		{
 			outpacket.result = false;
@@ -1758,8 +1809,8 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		{
 			// a collection box needs room for all it may give
 			if (GetBodyItemWeightByPercent() >= 70
-				|| m_equipedItem.GetSize() + m_exchangeItem.GetSize() + InstanceCCollection()->GetMaxItemCount((ITEMID)ITID)
-					+ m_bodyItem.GetSize() >= m_owner->GetBodyMaxItemSize())
+				|| m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize()
+					+ InstanceCCollection()->GetMaxItemCount((ITEMID)ITID))
 			{
 				NotifyAckAddItemToBody(PICKUP_OVERWEIGHT, NULL);
 				outpacket.result = false;
@@ -1767,377 +1818,439 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 				return;
 			}
 		}
-		tfRet = InstanceCMonsterTransformMgr()->IsTransform(m_owner, ITID);
+		const std::tr1::tuple<bool, bool, int> tfRet = InstanceCMonsterTransformMgr()->IsTransform(m_owner, ITID);
 		if (std::tr1::get<0>(tfRet) == true && std::tr1::get<1>(tfRet) == false)
 		{
 			if (std::tr1::get<2>(tfRet) == 0)
-				goto fail;
+			{
+				outpacket.result = false;
+				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+				return;
+			}
 			m_owner->SendZCMsg((unsigned short)std::tr1::get<2>(tfRet));
-			goto fail;
+			outpacket.result = false;
+			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+			return;
 		}
 	}
-	// the name change and slot change tickets
-	if (ITID == 0x31f2)
+	case TYPE_SCHANGE:
+	default:
 	{
-		if (m_owner->m_characterInfo.m_nChrSlotChangeCnt > 0)
+		switch (ITID)
 		{
-			P2_PACKET_ZC_MSG_VALUE packet;
-			packet.PacketType = HEADER_ZC_MSG_VALUE;
-			packet.msg = MSI_CHARSLOT_CHANGE_DUPLICATE;
-			packet.value = m_owner->m_characterInfo.m_nChrSlotChangeCnt;
-			m_owner->Send(8, (char*)&packet);
-			goto fail;
+		case 0x31f6:
+		{
+			P2_PACKET_ZC_MSG_VALUE changePacket;
+			P2_PACKET_ZC_MSG_VALUE guildPacket;
+			if (m_owner->m_characterInfo.m_nCharNameChangeCnt > 0)
+			{
+				changePacket.PacketType = HEADER_ZC_MSG_VALUE;
+				changePacket.msg = MSI_CHARNAME_CHANGE_DUPLICATE;
+				changePacket.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
+				m_owner->Send(8, (char*)&changePacket);
+				outpacket.result = false;
+				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+				return;
+			}
+			if (m_owner->GetGDID() != 0)
+			{
+				guildPacket.PacketType = HEADER_ZC_MSG_VALUE;
+				guildPacket.msg = MSI_CHARNAME_CHANGE_FILED_GUILDMEMBER;
+				guildPacket.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
+				m_owner->Send(8, (char*)&guildPacket);
+				outpacket.result = false;
+				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+				return;
+			}
+			else
+			{
+				int var = 0;
+				m_owner->GetParameterValue(VAR_GROUPID, var);
+				if (var != 0)
+				{
+					P2_PACKET_ZC_MSG_VALUE packet;
+					packet.PacketType = HEADER_ZC_MSG_VALUE;
+					packet.msg = MSI_CHARNAME_CHANGE_FILED_PARTYMEMBER;
+					packet.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
+					m_owner->Send(8, (char*)&packet);
+					outpacket.result = false;
+					m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+					return;
+				}
+			}
+			break;
 		}
-	}
-	else if (ITID == 0x31f6)
-	{
-		if (m_owner->m_characterInfo.m_nCharNameChangeCnt > 0)
-		{
-			P2_PACKET_ZC_MSG_VALUE packet;
-			packet.PacketType = HEADER_ZC_MSG_VALUE;
-			packet.msg = MSI_CHARNAME_CHANGE_DUPLICATE;
-			packet.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
-			m_owner->Send(8, (char*)&packet);
-			goto fail;
-		}
-		if (m_owner->GetGDID() != 0)
-		{
-			P2_PACKET_ZC_MSG_VALUE packet;
-			packet.PacketType = HEADER_ZC_MSG_VALUE;
-			packet.msg = MSI_CHARNAME_CHANGE_FILED_GUILDMEMBER;
-			packet.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
-			m_owner->Send(8, (char*)&packet);
-			goto fail;
-		}
-		else
-		{
-			int var = 0;
-			m_owner->GetParameterValue(VAR_GROUPID, var);
-			if (var != 0)
+		case 0x31f2:
+			if (m_owner->m_characterInfo.m_nChrSlotChangeCnt > 0)
 			{
 				P2_PACKET_ZC_MSG_VALUE packet;
 				packet.PacketType = HEADER_ZC_MSG_VALUE;
-				packet.msg = MSI_CHARNAME_CHANGE_FILED_PARTYMEMBER;
-				packet.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
+				packet.msg = MSI_CHARSLOT_CHANGE_DUPLICATE;
+				packet.value = m_owner->m_characterInfo.m_nChrSlotChangeCnt;
 				m_owner->Send(8, (char*)&packet);
-				goto fail;
+				outpacket.result = false;
+				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+				return;
 			}
+			break;
 		}
-	}
 
-	// 0x4fd4c5: what a summoner (Doram) can't ride or wear
-	if ((ITID == 0x2f64 || ITID == 0x2fe4 || ITID == 0x580a || ITID == 0x5861 || ITID == 0x5926)
-		&& GetPureJob(m_owner->m_characterInfo.job) == JT_DO_SUMMONER)
-	{
-#pragma pack(push, 1)
-		struct
+		switch (ITID)
 		{
-			short PacketType;
-			short msg;
-			int color;
-		} packet = { 0x9cd, 0xb64, 0xff };
-#pragma pack(pop)
-		m_owner->Send(sizeof(packet), (char*)&packet);
-		return;
-	}
-
-	result = 1;
-	Level = m_owner->m_characterInfo.job;
-	jobCategory = (unsigned short)CPC::GetCategorySecondJob(Level);
-	switch (ITID)
-	{
-	case 0x265:
-	case 0x266:
-	case 0x267:
-		if (!m_owner->IsExistItem(0x3da, 1, true) && !m_owner->IsExistItem(0x3db, 1, true)
-			&& !m_owner->IsExistItem(0x3dc, 1, true) && !m_owner->IsExistItem(0x3dd, 1, true))
-		{
-			m_owner->SendZCMsg(MSI_HAVENOT_ANVIL);
-			result = 0;
-		}
-		break;
-	case 0x262:
-		if (!m_owner->IsSkillUsable(0x36) || P2_SpellCastingSKID(m_owner) != 0)
-			result = 0;
-		break;
-	case 0x283:
-		if (m_owner->GetEffective(EFST_GROOMY, 0) != 0)
-		{
-			m_owner->SendZCMsg(MSI_NOTUSE_GROOMY);
-			result = 0;
-		}
-		break;
-	case 0x25c:
-	case 0x2f47:
-	case 0x2f4d:
-		if (m_owner->IsItPossible(6) == 0)
-		{
-			m_owner->SendZCMsg(MSI_CALLMONSTER_FAIL_AREA);
-			result = 0;
-		}
-		break;
-	case 0x2a6:
-	case 0x5815:  // the second Poison Bottle
-		if (Level != 4013 && Level != 4059 && Level != 4065 && Level != 4101)
-		{
-			m_owner->UpdateParameterValue(VAR_HP, -(int)m_owner->m_HPAmount);
-			m_owner->UpdateParameterValue(VAR_SP, -(int)m_owner->m_SPAmount);
-			m_owner->m_pcClientUpdater.OnDead(0);
-			isEventConsume = false;
-		}
-		break;
-	case 0x25b:
-	case 0x268:
-	case 0x269:
-	case 0x2ee4:
-	case 0x2ee5:
-	case 0x2ee6:
-	case 0x2ee7:
-	case 0x2ee8:
-	case 0x2ee9:
-	case 0x2eea:
-	case 0x2eeb:
-	case 0x2eec:
-	case 0x2eed:
-	case 0x2eee:
-	case 0x2eef:
-	case 0x2f70:
-	case 0x2f71:
-	case 0x2f72:
-	case 0x2f73:
-	case 0x2f74:
-	case 0x2f75:
-	case 0x2f76:
-	case 0x2f77:
-		if (GetBodyItemWeightByPercent() >= 90
-			|| m_owner->GetBodyMaxItemSize() <= m_exchangeItem.GetSize() + m_equipedItem.GetSize() + m_bodyItem.GetSize())
-		{
-			result = 0;
-			NotifyAckAddItemToBody(PICKUP_OVERCOUNT, 0);
-		}
-		break;
-	case 0x259:
-	case 0x25a:
-	case 0x2fb4:
-	case 0x5af0:  // 0x4fdda7: the later fly wings
-	case 0x5af8:
-	case 0x5b9e:
-		if (!m_owner->IsSendable())
-			result = 0;
-		else if (P2_SpellCastingSKID(m_owner) != 0)
-			result = 0;
-		else if (m_owner->IsItPossible(1) == 0)
-		{
-			if (ITID != 0x25a)
+		case 0x2f64:
+		case 0x2fe4:
+		case 0x580a:
+		case 0x5861:
+		case 0x5926:
+			if (GetPureJob(m_owner->m_characterInfo.job) == JT_DO_SUMMONER)
 			{
-				P2_PACKET_ZC_NOTIFY_MAPINFO packet;
-				packet.PacketType = HEADER_ZC_NOTIFY_MAPINFO;
-				packet.type = 0;
+#pragma pack(push, 1)
+				struct
+				{
+					short PacketType;
+					short msg;
+					int color;
+				} packet = { 0x9cd, 0xb64, 0xff };
+#pragma pack(pop)
+				m_owner->Send(sizeof(packet), (char*)&packet);
+				return;
+			}
+			break;
+		}
+
+		result = 1;
+		jobCategory = CPC::GetCategorySecondJob(m_owner->m_characterInfo.job);
+		switch (ITID)
+		{
+		case 0x265:
+		case 0x266:
+		case 0x267:
+			if (!m_owner->IsExistItem(0x3da, 1, true) && !m_owner->IsExistItem(0x3db, 1, true)
+				&& !m_owner->IsExistItem(0x3dc, 1, true) && !m_owner->IsExistItem(0x3dd, 1, true))
+			{
+				m_owner->SendZCMsg(MSI_HAVENOT_ANVIL);
+				result = 0;
+			}
+			break;
+		case 0x262:
+			if (!m_owner->IsSkillUsable(0x36) || P2_SpellCastingSKID(m_owner) != 0)
+				result = 0;
+			break;
+		case 0x283:
+			if (m_owner->GetEffective(EFST_GROOMY, 0) != 0)
+			{
+				m_owner->SendZCMsg(MSI_NOTUSE_GROOMY);
+				result = 0;
+			}
+			break;
+		case 0x25c:
+		case 0x2f47:
+		case 0x2f4d:
+			if (m_owner->IsItPossible(6) == 0)
+			{
+				m_owner->SendZCMsg(MSI_CALLMONSTER_FAIL_AREA);
+				result = 0;
+			}
+			break;
+		case 0x2a6:
+		case 0x5815:
+			switch (m_owner->m_characterInfo.job)
+			{
+			case 4013:
+			case 4059:
+			case 4065:
+			case 4101:
+				break;
+			default:
+				m_owner->UpdateParameterValue(VAR_HP, -(int)m_owner->m_HPAmount);
+				m_owner->UpdateParameterValue(VAR_SP, -(int)m_owner->m_SPAmount);
+				m_owner->m_pcClientUpdater.OnDead(0);
+				isEventConsume = false;
+				break;
+			}
+			break;
+		case 0x25b:
+		case 0x268:
+		case 0x269:
+		case 0x2ee4:
+		case 0x2ee5:
+		case 0x2ee6:
+		case 0x2ee7:
+		case 0x2ee8:
+		case 0x2ee9:
+		case 0x2eea:
+		case 0x2eeb:
+		case 0x2eec:
+		case 0x2eed:
+		case 0x2eee:
+		case 0x2eef:
+		case 0x2f70:
+		case 0x2f71:
+		case 0x2f72:
+		case 0x2f73:
+		case 0x2f74:
+		case 0x2f75:
+		case 0x2f76:
+		case 0x2f77:
+			if (GetBodyItemWeightByPercent() >= 90
+				|| m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize())
+			{
+				result = 0;
+				NotifyAckAddItemToBody(PICKUP_OVERCOUNT, 0);
+			}
+			break;
+		case 0x259:
+		case 0x25a:
+		case 0x2fb4:
+		case 0x5af0:
+		case 0x5af8:
+		case 0x5b9e:
+			if (!m_owner->IsSendable())
+				result = 0;
+			else if (P2_SpellCastingSKID(m_owner) != 0)
+				result = 0;
+			else if (m_owner->IsItPossible(1) == 0)
+			{
+				if (ITID == 0x25a)
+				result = 1;
+			else
+				{
+					P2_PACKET_ZC_NOTIFY_MAPINFO packet;
+					packet.PacketType = HEADER_ZC_NOTIFY_MAPINFO;
+					packet.type = 0;
+					m_owner->Send(4, (char*)&packet);
+					result = 0;
+				}
+			}
+			else if (m_owner->m_lockCounter > 0)
+				result = 0;
+			break;
+		case 0x291:
+		case 0x38af:
+		case 0x580f:
+			switch (jobCategory)
+			{
+			case JT_SWORDMAN:
+			case JT_MAGICIAN:
+			case JT_MERCHANT:
+			case JT_KNIGHT:
+			case JT_WIZARD:
+			case JT_BLACKSMITH:
+			case JT_CRUSADER:
+			case JT_ROGUE:
+			case JT_ALCHEMIST:
+			case JT_GUNSLINGER:
+			case JT_TAEKWON:
+			case JT_STAR:
+			case JT_LINKER:
+				if (m_owner->m_characterInfo.clevel < 85)
+					result = 0;
+				break;
+			default:
+				result = 0;
+				break;
+			}
+			break;
+		case 0x290:
+		case 0x38ae:
+		case 0x5810:
+			if (m_owner->m_characterInfo.clevel < 40 || jobCategory == JT_ACOLYTE || jobCategory == JT_PRIEST
+				|| jobCategory == JT_BARD || jobCategory == JT_DANCER)
+				result = 0;
+			break;
+		case 0x2f98:
+		case 0x2f99:
+		case 0x2fd1:
+		case 0x2fd2:
+		case 0x2fd3:
+		{
+			CNpcMercenary* mercenary = m_owner->m_pcBattle.GetMercenary();
+			if (mercenary == NULL)
+				result = 0;
+			else if (mercenary->GetEffective(EFST_BERSERK, 0) > 0)
+				result = 0;
+			else
+			{
+				int var = 0;
+				mercenary->GetParameterValue(VAR_CLEVEL, var);
+				switch (ITID)
+				{
+				case 0x2fd1:
+					if (var > 0x27)
+						result = 0;
+					break;
+				case 0x2fd2:
+					if (var < 0x28 || var > 0x4f)
+						result = 0;
+					break;
+				case 0x2fd3:
+					if (var < 0x50 || var > 0x63)
+						result = 0;
+					break;
+				}
+			}
+			break;
+		}
+		case 0x2fb5:
+			if (m_owner->GetEffective(EFST_ON_PUSH_CART, 0) != 0 || GetBodyItemWeight() != 0
+				|| (m_owner->GetEffectState() & (EFFECTSTATE_BIRD | EFFECTSTATE_CHICKEN | EFFECTSTATE_WUG | EFFECTSTATE_WUGRIDER | EFFECTSTATE_MADOGEAR)) != 0
+				|| DragonStuff::IsMount(m_owner->GetEffectState(), DragonStuff::KINDMASK_ALL))
+				result = 0;
+			if (m_owner->m_mapRes == NULL)
+				result = 0;
+			else if (m_owner->m_mapRes->m_mapType != MAPTYPE_VILLAGE && m_owner->m_mapRes->m_mapType != MAPTYPE_VILLAGE_IN)
+				result = 0;
+			break;
+		case 0x3079:
+			CCharacterMgr::GetObj()->SendMsg(m_owner, (unsigned long)m_owner->m_pcBattle.GetMyHomunID(), CM_ADD_EXP, 100000000, 0, 0,
+				MSGpar::CVar());
+			break;
+		case 0x307a:
+			CCharacterMgr::GetObj()->SendMsg(m_owner, (unsigned long)m_owner->m_pcBattle.GetMyHomunID(), CM_ADD_HOMUN_RELATIONSHIP, 100, 0, 0,
+				MSGpar::CVar());
+			break;
+		case 0x314e:
+			if (m_owner->GetEffective(EFST_GROOMY, 0) != 0)
+			{
+				m_owner->SendZCMsg(MSI_NOTUSE_GROOMY);
+				result = 0;
+			}
+			else if ((m_owner->GetEffectState() & EFFECTSTATE_MADOGEAR) != 0 || (m_owner->GetEffectState() & EFFECTSTATE_DRAGON) != 0
+				|| (m_owner->GetEffectState() & EFFECTSTATE_CHICKEN) != 0 || (m_owner->GetEffectState() & EFFECTSTATE_WUGRIDER) != 0)
+			{
+				P2_PACKET_ZC_MSG packet;
+				packet.PacketType = HEADER_ZC_MSG;
+				packet.msg = MSI_FAIELD_RIDING_OVERLAPPED;
 				m_owner->Send(4, (char*)&packet);
 				result = 0;
 			}
-		}
-		else if (m_owner->m_lockCounter > 0)
-			result = 0;
-		break;
-	case 0x291:
-	case 0x38af:
-	case 0x580f:
-		switch ((short)jobCategory)
-		{
-		case JT_SWORDMAN:
-		case JT_MAGICIAN:
-		case JT_MERCHANT:
-		case JT_KNIGHT:
-		case JT_WIZARD:
-		case JT_BLACKSMITH:
-		case JT_CRUSADER:
-		case JT_ROGUE:
-		case JT_ALCHEMIST:
-		case JT_GUNSLINGER:
-		case JT_TAEKWON:
-		case JT_STAR:
-		case JT_LINKER:
-			if (m_owner->m_characterInfo.clevel < 85)
+			else if (0 == P2_SpellCastingSKID(m_owner) && m_owner->GetEffective(EFST_CLOAKINGEXCEED, 0) == 0
+				&& m_owner->GetEffective(EFST_CLOAKING, 0) == 0 && m_owner->GetEffective(EFST_CHASEWALK, 0) == 0)
+				m_owner->SetEffective(EFST_ALL_RIDING, 9999, 1, 25, 0, 0);
+			break;
+		case 0x3157:
+		case 0x3158:
+		case 0x315a:
+		case 0x315b:
+			result = OnUseItem_STONE_OF_CURSA(m_owner, ITID);
+			break;
+		case 0x32a8:
+		case 0x32a9:
+		case 0x32aa:
+			if (m_owner->IsGuildMaster(m_owner->GetGDID()) == 0 || m_owner->GetEffective(EFST_GDSKILL_POSTDELAY, 0) != 0)
+				result = 0;
+			break;
+		case 0x302d:
+			m_owner->SetEffective(EFST_ANCILLA, 60000, 15, 30, 0, 0);
+			break;
+		case 0x58ae:
+			if (m_owner->m_characterInfo.Str <= 1)
+				result = 0;
+			break;
+		case 0x58af:
+			if (m_owner->m_characterInfo.Agi <= 1)
+				result = 0;
+			break;
+		case 0x58b0:
+			if (m_owner->m_characterInfo.Vit <= 1)
+				result = 0;
+			break;
+		case 0x58b1:
+			if (m_owner->m_characterInfo.Int <= 1)
+				result = 0;
+			break;
+		case 0x58b2:
+			if (m_owner->m_characterInfo.Dex <= 1)
+				result = 0;
+			break;
+		case 0x58b3:
+			if (m_owner->m_characterInfo.Luk <= 1)
 				result = 0;
 			break;
 		default:
-			result = 0;
 			break;
 		}
-		break;
-	case 0x290:
-	case 0x38ae:
-	case 0x5810:
-		if (m_owner->m_characterInfo.clevel < 40 || (short)jobCategory == JT_ACOLYTE || (short)jobCategory == JT_PRIEST
-			|| (short)jobCategory == JT_BARD || (short)jobCategory == JT_DANCER)
-			result = 0;
-		break;
-	case 0x2f98:
-	case 0x2f99:
-	case 0x2fd1:
-	case 0x2fd2:
-	case 0x2fd3:
-	{
-		CNpcMercenary* mercenary = m_owner->m_pcBattle.GetMercenary();
-		if (mercenary == NULL)
-			result = 0;
-		else if (mercenary->GetEffective(EFST_BERSERK, 0) > 0)
-			result = 0;
-		else
+		if (CMercenaryConfiguration::GetObj()->isScroll(ITID))
 		{
-			int var = 0;
-			mercenary->GetParameterValue(VAR_CLEVEL, var);
-			if (ITID == 0x2fd1)
+			if (P2_MercenaryWorkStep(m_owner) != 0)
+				result = 0;
+			if (m_owner->m_pcBattle.GetMercenary() != NULL)
+				result = 0;
+		}
+		if (result == 0)
+		{
+			outpacket.result = false;
+			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+			return;
+		}
+		if (ITID == 0x2ae || ITID == 0x2af)
+		{
+			int level = m_owner->GetEffective(EFST_EARTHSCROLL, 0);
+			if (level > 0)
 			{
-				if (var > 0x27)
-					result = 0;
-			}
-			else if (ITID == 0x2fd2)
-			{
-				if (var < 0x28 || var > 0x4f)
-					result = 0;
-			}
-			else if (ITID == 0x2fd3)
-			{
-				if (var < 0x50 || var > 0x63)
-					result = 0;
+				const int chance = 11 - level;
+				if (GetServerRandom(0, 20000) % 100 >= chance && m_owner->GetSP() >= 10)
+				{
+					m_owner->UpdateParameterValue(VAR_SP, -10);
+					outpacket.count = item->GetCount();
+					outpacket.result = true;
+					goto finish;
+				}
 			}
 		}
-		break;
-	}
-	case 0x2fb5:
-		if (m_owner->GetEffective(EFST_ON_PUSH_CART, 0) != 0 || GetBodyItemWeight() != 0
-			|| (m_owner->GetEffectState() & (EFFECTSTATE_BIRD | EFFECTSTATE_CHICKEN | EFFECTSTATE_WUG | EFFECTSTATE_WUGRIDER | EFFECTSTATE_MADOGEAR)) != 0
-			|| DragonStuff::IsMount(m_owner->GetEffectState(), DragonStuff::KINDMASK_ALL))
-			result = 0;
-		if (m_owner->m_mapRes == NULL)
-			result = 0;
-		else if (m_owner->m_mapRes->m_mapType != MAPTYPE_VILLAGE && m_owner->m_mapRes->m_mapType != MAPTYPE_VILLAGE_IN)
-			result = 0;
-		break;
-	case 0x3079:
-		CCharacterMgr::GetObj()->SendMsg(m_owner, (unsigned long)m_owner->m_pcBattle.GetMyHomunID(), CM_ADD_EXP, 100000000, 0, 0,
-			MSGpar::CVar());
-		break;
-	case 0x307a:
-		CCharacterMgr::GetObj()->SendMsg(m_owner, (unsigned long)m_owner->m_pcBattle.GetMyHomunID(), CM_ADD_HOMUN_RELATIONSHIP, 100, 0, 0,
-			MSGpar::CVar());
-		break;
-	case 0x314e:
-		if (m_owner->GetEffective(EFST_GROOMY, 0) != 0)
+		if (m_owner->m_pcSkill.GetSkillLevel(SKID_MB_SCROLL, 0) > 0
+			&& ((ITID >= 0x2ae && ITID <= 0x2bc) || (ITID >= 0x2ee0 && ITID <= 0x2ee3))
+			&& m_owner->GetEffective(EFST_PERFORMANCE, 0) != 0)
 		{
-			m_owner->SendZCMsg(MSI_NOTUSE_GROOMY);
-			result = 0;
+			int chance = 21 - m_owner->m_pcSkill.GetSkillLevel(SKID_MB_SCROLL, 0) * 2;
+			if (GetServerRandom(0, 20000) % 100 >= chance && m_owner->GetSP() >= 0x28)
+			{
+				m_owner->UpdateParameterValue(VAR_SP, -0x28);
+				outpacket.count = item->GetCount();
+				outpacket.result = true;
+				goto finish;
+			}
 		}
-		else if ((m_owner->GetEffectState() & EFFECTSTATE_MADOGEAR) != 0 || (m_owner->GetEffectState() & EFFECTSTATE_DRAGON) != 0
-			|| (m_owner->GetEffectState() & EFFECTSTATE_CHICKEN) != 0 || (m_owner->GetEffectState() & EFFECTSTATE_WUGRIDER) != 0)
+		outpacket.count = item->GetCount() - 1;
+		if (g_NotDisappearAfterUsingItemList.IsPartOfItemList(ITID) == true)
 		{
-			P2_PACKET_ZC_MSG packet;
-			packet.PacketType = HEADER_ZC_MSG;
-			packet.msg = MSI_FAIELD_RIDING_OVERLAPPED;
-			m_owner->Send(4, (char*)&packet);
-			result = 0;
-		}
-		else if (P2_SpellCastingSKID(m_owner) == 0 && m_owner->GetEffective(EFST_CLOAKINGEXCEED, 0) == 0
-			&& m_owner->GetEffective(EFST_CLOAKING, 0) == 0 && m_owner->GetEffective(EFST_CHASEWALK, 0) == 0)
-			m_owner->SetEffective(EFST_ALL_RIDING, 9999, 1, 25, 0, 0);
-		break;
-	case 0x3157:
-	case 0x3158:
-	case 0x315a:
-	case 0x315b:
-		result = OnUseItem_STONE_OF_CURSA(m_owner, ITID);
-		break;
-	case 0x32a8:
-	case 0x32a9:
-	case 0x32aa:
-		if (m_owner->IsGuildMaster(m_owner->GetGDID()) == 0)
-			result = 0;
-		else
-			result = m_owner->GetEffective(EFST_GDSKILL_POSTDELAY, 0) == 0;
-		break;
-	case 0x302d:  // 0x4fd878
-		m_owner->SetEffective(EFST_ANCILLA, 60000, 15, 30, 0, 0);
-		break;
-	// 0x4fdd58: these take a point of a status away; it stays at 1 or more
-	case 0x58ae: result = m_owner->m_characterInfo.Str > 1; break;
-	case 0x58af: result = m_owner->m_characterInfo.Agi > 1; break;
-	case 0x58b0: result = m_owner->m_characterInfo.Vit > 1; break;
-	case 0x58b1: result = m_owner->m_characterInfo.Int > 1; break;
-	case 0x58b2: result = m_owner->m_characterInfo.Dex > 1; break;
-	case 0x58b3: result = m_owner->m_characterInfo.Luk > 1; break;
-	default:
-		break;
-	}
-	if (CMercenaryConfiguration::GetObj()->isScroll(ITID))
-	{
-		if (P2_MercenaryWorkStep(m_owner) != 0)
-			result = 0;
-		if (m_owner->m_pcBattle.GetMercenary() != NULL)
-			result = 0;
-	}
-	if (result == 0)
-		goto fail;
-	if (ITID == 0x2ae || ITID == 0x2af)
-	{
-		int level = m_owner->GetEffective(EFST_EARTHSCROLL, 0);
-		if (level > 0 && GetServerRandom(0, 20000) % 100 >= 11 - level && m_owner->GetSP() >= 10)
-		{
-			m_owner->UpdateParameterValue(VAR_SP, -10);
-			outpacket.count = item->GetCount();
-			outpacket.result = true;
+			outpacket.result = false;
+			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+			isSendClient = false;
 			goto finish;
 		}
-	}
-	if (m_owner->m_pcSkill.GetSkillLevel(SKID_MB_SCROLL, 0) > 0
-		&& ((ITID >= 0x2ae && ITID <= 0x2bc) || (ITID >= 0x2ee0 && ITID <= 0x2ee3))
-		&& m_owner->GetEffective(EFST_PERFORMANCE, 0) != 0)
-	{
-		int chance = 21 - m_owner->m_pcSkill.GetSkillLevel(SKID_MB_SCROLL, 0) * 2;
-		if (GetServerRandom(0, 20000) % 100 >= chance && m_owner->GetSP() >= 0x28)
+		if (g_itpMgr.IsScrollItem(ITID) == true)
 		{
-			m_owner->UpdateParameterValue(VAR_SP, -0x28);
-			outpacket.count = item->GetCount();
-			outpacket.result = true;
+			m_owner->m_scrollItemIndex = index;
+			isSendClient = false;
 			goto finish;
 		}
-	}
-	outpacket.count = item->GetCount() - 1;
-	if (g_NotDisappearAfterUsingItemList.IsPartOfItemList(ITID) == true)
-	{
-		outpacket.result = false;
-		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-		isSendClient = false;
-		goto finish;
-	}
-	if (g_itpMgr.IsScrollItem(ITID) == true)
-	{
-		m_owner->m_scrollItemIndex = index;
-		isSendClient = false;
-		goto finish;
-	}
-	if (m_bodyItem.Delete(index, 1) == 0)
-		goto finish;
-	RefreshItemWeight();
-	outpacket.result = true;
-	{
-		CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
-		CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
-		if (itemLogDB != NULL)
+		if (m_bodyItem.Delete(index, 1) == 0)
+			goto finish;
+		RefreshItemWeight();
+		outpacket.result = true;
 		{
-			if (itemLogDB->SetItemLog(ITEMLOG_USEITEM, m_owner, NULL, item, 0, 1, 0, 0, "", 0))
-				CAdvancedDBLogMgr::GetObj()->Request(logWork);
+			CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
+			CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
+			if (itemLogDB != NULL)
+			{
+				if (itemLogDB->SetItemLog(ITEMLOG_USEITEM, m_owner, NULL, item, 0, 1, 0, 0, "", 0))
+					CAdvancedDBLogMgr::GetObj()->Request(logWork);
+			}
+			switch (ITID)
+			{
+			case 0x31f2:
+				m_owner->m_characterInfo.m_nChrSlotChangeCnt++;
+				break;
+			case 0x31f6:
+				m_owner->m_characterInfo.m_nCharNameChangeCnt++;
+				break;
+			}
 		}
-		switch (ITID)
-		{
-		case 0x31f2:
-			m_owner->m_characterInfo.m_nChrSlotChangeCnt++;
-			break;
-		case 0x31f6:
-			m_owner->m_characterInfo.m_nCharNameChangeCnt++;
-			break;
-		}
+		break;
+	}
+	case 7:
+		return;
 	}
 
 finish:
@@ -2151,10 +2264,7 @@ finish:
 	m_owner->m_isSetEffectiveBySpecialItem = false;
 	if (isEventConsume == true)
 		g_specialItmMgr.SendMsg(ITID, 7, m_owner->GetAccountID(), index);
-	{
-		CGeneticSlingItemMgr geneticSlingItemMgr;
-		geneticSlingItemMgr.OnConsume(ITID, m_owner);
-	}
+	CGeneticSlingItemMgr::GetObj()->OnConsume(ITID, m_owner);
 	if (item->GetUniqueIdentityNumV2() != 0 && m_owner->m_isSetEffectiveBySpecialItem == true)
 	{
 		m_owner->AsyncSaveBodyItem();
@@ -2162,11 +2272,6 @@ finish:
 	}
 sendOutPacket:  // ASB7: 0x4fe56b: an unknown item gets no answer
 	UpdateAchievement(m_owner, ACHEVENT_USE_ITEM, 1, ITID);
-	return;
-
-fail:
-	outpacket.result = false;
-	m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 }
 
 // part 3 (inv40)
@@ -2505,22 +2610,28 @@ void CPCItemInventoryMgr::NotifyCartItemCountInfo()
 }
 
 // type: 0 body to store, 1 body to cart, 2 store to body, 3 store to cart, 4 cart to body, 5 cart to store
-// MoveItem's "Add() failed" line; name ours
-__forceinline void P3_LogAddFail(CPC* owner, IVItItem* item, int line)
-{
-	NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", line, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
-		owner->GetAccountID(), owner->GetCharacterID(), item->GetID());
-}
-
 // OFFSET: 0x004F6A06
 // FUNCTION: fn_05609
 void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 {
 	// an item of the swap set stays in the body, and nothing moves during a dialog
-	if ((type == 0 || type == 1 || type == 6 || type == 10) && IsSwapEquipItem((unsigned short)index, true)
-		|| m_owner->GetOpenWindows(CPC::OPENWINDOW_NPCEVENT) != 0)
+	switch (type)
 	{
-		struct { short PacketType; short index; short count; } refused = { 0xaa7, index, (short)count };  // name ours
+	case 0:
+	case 1:
+	case 6:
+	case 10:
+		if (IsSwapEquipItem((unsigned short)index, true))
+		{
+			struct { short PacketType; short index; short count; } refused = { 0xaa7, index, (short)count };
+			m_owner->Send(sizeof(refused), (char*)&refused);
+			return;
+		}
+		break;
+	}
+	if (m_owner->GetOpenWindows(CPC::OPENWINDOW_NPCEVENT) != 0)
+	{
+		struct { short PacketType; short index; short count; } refused = { 0xaa7, index, (short)count };
 		m_owner->Send(sizeof(refused), (char*)&refused);
 		return;
 	}
@@ -2529,7 +2640,7 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 		IVItItem* bodyItem = m_bodyItem.SearchItemByIndex(index);
 		if (bodyItem == NULL || ConvertPet(bodyItem) != NULL)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x175a, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x175a, 4, timeGetTime());
 			return;
 		}
 	}
@@ -2539,7 +2650,7 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 	// storage closes by itself (EFST_GUILD_STORAGE).
 	case 6:
 	{
-		if (!m_owner->m_isGuildStoreOpen)
+		if (!m_owner->IsGuildStoreOpen())
 			return;
 		CARItemPtr item = m_bodyItem.Remove(index, (short)count);
 		if (item.get() != NULL)
@@ -2552,7 +2663,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			if (item->IsMovable() & 0x80)
 			{
 				if (Add(item, 0, 0, 1, 1) == NULL)
-					P3_LogAddFail(m_owner, item, 0x177d);
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x177d, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+						m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 			}
 			else if (Add(item, 8, 0, 1, 0) != NULL)
 			{
@@ -2561,14 +2673,16 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 				CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 				if (itemLogDB != NULL)
 				{
-					if (m_owner->m_isGuildStoreOpen)
+					if (m_owner->IsGuildStoreOpen())
 						m_owner->WriteGuildStoreLog(item, 1);
-					if (itemLogDB->SetItemLog(m_owner->m_isGuildStoreOpen ? 0x31 : 0x13, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", 0))
+					const int logType = m_owner->IsGuildStoreOpen() ? 0x31 : 0x13;
+					if (itemLogDB->SetItemLog(logType, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", 0))
 						CAdvancedDBLogMgr::GetObj()->Request(logWork);
 				}
 			}
 			else if (Add(item, 0, 7, 1, 0) == NULL)
-				P3_LogAddFail(m_owner, item, 0x1798);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1798, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+					m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		}
 		m_owner->NotifyDeleteItemFromBody(index, (short)count, 4);
 		break;
@@ -2583,7 +2697,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			CITP* itp = g_itpMgr.GetITP(storeItem->GetID());
 			if (itp == NULL)
 				return;
-			if (m_owner->GetBodyMaxItemWeight() <= itp->m_weight * count + m_owner->m_pcitemInventoryMgr.GetBodyItemWeight())
+			const int weight = itp->m_weight * count;
+			if (m_owner->GetBodyMaxItemWeight() <= weight + m_owner->m_pcitemInventoryMgr.GetBodyItemWeight())
 				return;
 		}
 		CARItemPtr item = m_storeItem.Remove(index, count);
@@ -2598,14 +2713,16 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 			if (itemLogDB != NULL)
 			{
-				if (m_owner->m_isGuildStoreOpen)
+				if (m_owner->IsGuildStoreOpen())
 					m_owner->WriteGuildStoreLog(item, 0);
-				if (itemLogDB->SetItemLog(m_owner->m_isGuildStoreOpen ? 0x33 : 0x15, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", 0))
+				const int logType = m_owner->IsGuildStoreOpen() ? 0x33 : 0x15;
+				if (itemLogDB->SetItemLog(logType, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", 0))
 					CAdvancedDBLogMgr::GetObj()->Request(logWork);
 			}
 		}
 		else if (Add(item, 8, 0, 1, 1) == NULL)
-			P3_LogAddFail(m_owner, item, 0x17e0);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x17e0, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+				m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		break;
 	}
 	case 8:
@@ -2622,14 +2739,16 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 			if (itemLogDB != NULL)
 			{
-				if (m_owner->m_isGuildStoreOpen)
+				if (m_owner->IsGuildStoreOpen())
 					m_owner->WriteGuildStoreLog(item, 1);
-				if (itemLogDB->SetItemLog(m_owner->m_isGuildStoreOpen ? 0x32 : 0x17, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", 0))
+				const int logType = m_owner->IsGuildStoreOpen() ? 0x32 : 0x17;
+				if (itemLogDB->SetItemLog(logType, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", 0))
 					CAdvancedDBLogMgr::GetObj()->Request(logWork);
 			}
 		}
 		else if (Add(item, 1, 0, 1, 1) == NULL)
-			P3_LogAddFail(m_owner, item, 0x1804);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1804, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+				m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		break;
 	}
 	case 9:
@@ -2642,7 +2761,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 		if (item->IsMovable() & 8)
 		{
 			if (Add(item, 2, 0, 1, 1) == NULL)
-				P3_LogAddFail(m_owner, item, 0x1817);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1817, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+					m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		}
 		else if (Add(item, 1, 0, 1, 0) != NULL)
 		{
@@ -2652,14 +2772,16 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 			if (itemLogDB != NULL)
 			{
-				if (m_owner->m_isGuildStoreOpen)
+				if (m_owner->IsGuildStoreOpen())
 					m_owner->WriteGuildStoreLog(item, 0);
-				if (itemLogDB->SetItemLog(m_owner->m_isGuildStoreOpen ? 0x34 : 0x16, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", 0))
+				const int logType = m_owner->IsGuildStoreOpen() ? 0x34 : 0x16;
+				if (itemLogDB->SetItemLog(logType, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", 0))
 					CAdvancedDBLogMgr::GetObj()->Request(logWork);
 			}
 		}
 		else if (Add(item, 8, 0, 1, 1) == NULL)
-			P3_LogAddFail(m_owner, item, 0x1830);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1830, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+				m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		break;
 	}
 	case 0:
@@ -2677,19 +2799,21 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			if (item->IsMovable() & 4)
 			{
 				if (Add(item, 0, 0, 1, 1) == NULL)
-					P3_LogAddFail(m_owner, item, 0x1846);
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1846, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+						m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 			}
 			else if (m_owner->m_store.IsTakeOnly())
 			{
 				if (Add(item, 0, 0, 1, 1) == NULL)
-					P3_LogAddFail(m_owner, item, 0x1850);
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1850, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+						m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 			}
 			else if (IVItItem* added = Add(item, 2, 0, 1, 0))
 			{
 				if (g_itpMgr.IsCard(item->GetID()))
 					UpdateAchievement(m_owner, ACHEVENT_CARD_IN_STORE, 1, m_storeItem.GetCardCount());
 				UpdateAchievement(m_owner, ACHEVENT_ITEM_IN_STORE, 1, m_storeItem.GetKindCount());
-				if (added->GetCount() >= 30000)
+				if (30000 <= added->GetCount())
 					UpdateAchievement(m_owner, ACHEVENT_LIMIT_ITEM_IN_STORE, 1, item->GetID());
 				CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
 				CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
@@ -2700,7 +2824,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 				}
 			}
 			else if (Add(item, 0, 7, 1, 0) == NULL)
-				P3_LogAddFail(m_owner, item, 0x187d);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x187d, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+					m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		}
 		m_owner->NotifyDeleteItemFromBody(index, (short)count, 4);
 		break;
@@ -2718,7 +2843,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			if (item->IsMovable() & 8)
 			{
 				if (Add(item, 0, 0, 1, 1) == NULL)
-					P3_LogAddFail(m_owner, item, 0x18ab);
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x18ab, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+						m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 			}
 			else if (Add(item, 1, 0, 1, 0) != NULL)
 			{
@@ -2731,7 +2857,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 				}
 			}
 			else if (Add(item, 0, 0, 1, 1) == NULL)
-				P3_LogAddFail(m_owner, item, 0x18be);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x18be, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+					m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		}
 		m_owner->NotifyDeleteItemFromBody(index, (short)count, 5);
 		break;
@@ -2746,7 +2873,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			CITP* itp = g_itpMgr.GetITP(storeItem->GetID());
 			if (itp == NULL)
 				return;
-			if (m_owner->GetBodyMaxItemWeight() <= itp->m_weight * count + m_owner->m_pcitemInventoryMgr.GetBodyItemWeight())
+			const int weight = itp->m_weight * count;
+			if (m_owner->GetBodyMaxItemWeight() <= weight + m_owner->m_pcitemInventoryMgr.GetBodyItemWeight())
 				return;
 		}
 		CARItemPtr item = m_storeItem.Remove(index, count);
@@ -2765,7 +2893,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			}
 		}
 		else if (Add(item, 2, 0, 1, 1) == NULL)
-			P3_LogAddFail(m_owner, item, 0x1906);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1906, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+				m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		break;
 	}
 	case 3:
@@ -2778,7 +2907,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 		if (item->IsMovable() & 8)
 		{
 			if (Add(item, 2, 0, 1, 1) == NULL)
-				P3_LogAddFail(m_owner, item, 0x1918);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1918, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+					m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		}
 		else if (Add(item, 1, 0, 1, 0) != NULL)
 		{
@@ -2792,7 +2922,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			}
 		}
 		else if (Add(item, 2, 0, 1, 1) == NULL)
-			P3_LogAddFail(m_owner, item, 0x1934);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1934, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+				m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		break;
 	}
 	case 4:
@@ -2813,12 +2944,13 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			}
 		}
 		else if (Add(item, 1, 0, 1, 1) == NULL)
-			P3_LogAddFail(m_owner, item, 0x1951);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1951, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+				m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		break;
 	}
 	case 5:
 	{
-		if (!IsStoreOpen() && !m_owner->m_isGuildStoreOpen)
+		if (!IsStoreOpen() && !m_owner->IsGuildStoreOpen())
 			return;
 		CARItemPtr item = m_cartItem.Remove(index, count);
 		if (item.get() == NULL)
@@ -2828,7 +2960,8 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 		if (item->IsMovable() & 4)
 		{
 			if (Add(item, 1, 0, 1, 1) == NULL)
-				P3_LogAddFail(m_owner, item, 0x1965);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1965, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+					m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		}
 		else if (Add(item, 2, 0, 1, 0) != NULL)
 		{
@@ -2837,16 +2970,21 @@ void CPCItemInventoryMgr::MoveItem(unsigned char type, short index, int count)
 			CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 			if (itemLogDB != NULL)
 			{
-				if (m_owner->m_isGuildStoreOpen)
+				if (m_owner->IsGuildStoreOpen())
 					m_owner->WriteGuildStoreLog(item, 1);
-				if (itemLogDB->SetItemLog(m_owner->m_isGuildStoreOpen ? 0x32 : 0x18, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", m_owner->m_pcitemInventoryMgr.m_storeItem.GetStoreNumber()))
+				const int logType = m_owner->IsGuildStoreOpen() ? 0x32 : 0x18;
+				if (itemLogDB->SetItemLog(logType, m_owner, NULL, item, 0, item->GetCount(), 0, 0, "", m_owner->m_pcitemInventoryMgr.m_storeItem.GetStoreNumber()))
 					CAdvancedDBLogMgr::GetObj()->Request(logWork);
 			}
 		}
 		else if (Add(item, 1, 0, 1, 1) == NULL)
-			P3_LogAddFail(m_owner, item, 0x1988);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x1988, "Add()\277\300\267\371 AID(%d) GID(%d) ItemID(%d)",
+				m_owner->GetAccountID(), m_owner->GetCharacterID(), item->GetID());
 		break;
 	}
+	case 10:
+	case 11:
+		return;
 	}
 }
 
@@ -3435,7 +3573,7 @@ void CPCItemInventoryMgr::PurchaseItemFromMCStore(unsigned long targetAID, int c
 {
 	if (contentLength % 4 != 0)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2610, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2610, 4, timeGetTime());
 		return;
 	}
 	if (m_owner->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
@@ -3445,7 +3583,7 @@ void CPCItemInventoryMgr::PurchaseItemFromMCStore(unsigned long targetAID, int c
 		return;
 	P3_PACKET_MCSTORE_BUY_RESULT packet;
 	packet.header = HEADER_ZC_PC_PURCHASE_RESULT_FROMMC;
-	if (m_BuyingStore.IsStoreOpen())  // who buys has a buying store open
+	if (m_owner->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen())
 	{
 		packet.result = 15;
 		m_owner->Send(sizeof(packet), (char*)&packet);
@@ -3656,7 +3794,6 @@ void CPCItemInventoryMgr::NotifyMySellableItem()
 // FUNCTION: fn_05674
 void CPCItemInventoryMgr::PurchaseItemR2(int in_Length, const char* in_pData)
 {
-	int result = -1;  // 0x500f4f
 #pragma pack(push, 1)
 	struct PURCHASE_ITEM  // name ours: the item number has 32 bits
 	{
@@ -3664,45 +3801,50 @@ void CPCItemInventoryMgr::PurchaseItemR2(int in_Length, const char* in_pData)
 		int ITID;
 	};
 #pragma pack(pop)
-	if (in_Length % (int)sizeof(PURCHASE_ITEM) != 0)
+	const unsigned int length = in_Length;
+	const unsigned int itemCount = length / sizeof(PURCHASE_ITEM);
+	if (length % sizeof(PURCHASE_ITEM) != 0)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 10411, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 10411, 4, timeGetTime());
 		return;
 	}
 	CCharacter* npc = CCharacterMgr::GetObj()->FindCharacter(m_owner->m_lastNPCAID, 1);
 	if (npc == NULL || m_owner->IsMyArea(npc, 18) == 0)
 		return;
 	int discount = m_owner->m_pcSkill.GetDiscountPercent() > 75 ? m_owner->m_pcSkill.GetDiscountPercent() : 75;
-#define P3_PURCHASE_COUNT count
-	const PURCHASE_ITEM* pPurchaseItem = (const PURCHASE_ITEM*)in_pData;
-	for (unsigned int Cnt = 1; Cnt <= in_Length / sizeof(PURCHASE_ITEM); Cnt++, pPurchaseItem++)
+	int result = -1;
+	unsigned int Cnt = 1;
+	for (const PURCHASE_ITEM* pPurchaseItem = (const PURCHASE_ITEM*)in_pData; Cnt <= itemCount; Cnt++, pPurchaseItem++)
 	{
-		short count = pPurchaseItem->count;
-		if (count <= 0 || count > 30000)
+		if (pPurchaseItem->count <= 0 || 30000 < pPurchaseItem->count)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 10432, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 10432, 4, timeGetTime());
 			return;
 		}
-		int ITID = pPurchaseItem->ITID;
-		if (((CNpcEvt*)npc)->IsSellItem(ITID, m_owner->GetInstantVar(CInstantVar::TRADE_NUMBER)) == 0)
+		const int tradeNumber = m_owner->m_InstantVar(CInstantVar::TRADE_NUMBER);
+		const int ITID = pPurchaseItem->ITID;
+		if (((CNpcEvt*)npc)->IsSellItem(ITID, tradeNumber) == 0)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 10441, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 10441, 4, timeGetTime());
 			return;
 		}
 		CITP* itp = g_itpMgr.GetITP(ITID);
 		if (itp == NULL)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 10455, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 10455, 4, timeGetTime());
 			return;
 		}
-		__int64 price = (__int64)itp->m_price * discount / 100;
-		if (price <= 1)
+		const __int64 percent = discount;
+		__int64 price = percent * itp->m_price;
+		if (price >= 200)
+			price /= 100;
+		else
 			price = 1;
-		__int64 totalprice = (__int64)count * (int)price;
+		const __int64 totalprice = (__int64)pPurchaseItem->count * (int)price;
 		if (totalprice <= 0 || totalprice > 0x7fffffff)
 		{
 			result = 1;
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 10467, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 10467, 4, timeGetTime());
 			break;
 		}
 		if ((__int64)m_owner->m_characterInfo.money < totalprice)
@@ -3710,19 +3852,26 @@ void CPCItemInventoryMgr::PurchaseItemR2(int in_Length, const char* in_pData)
 			result = 1;
 			break;
 		}
-		const int isAddable = IsAddableMoreItemToBody(ITID, count, NULL);
+		const int isAddable = IsAddableMoreItemToBody(ITID, pPurchaseItem->count, NULL);
 		if (isAddable != 0)
 		{
-			if (isAddable == BODYITEM_TOO_HEAVY)
+			switch (isAddable)
+			{
+			case BODYITEM_TOO_HEAVY:
 				result = 2;
-			else if (isAddable == BODYITEM_NO_PLACE)
+				break;
+			case BODYITEM_NO_PLACE:
 				result = 3;
-			else if (isAddable == 3 || isAddable == BODYITEM_TOO_MANY)
+				break;
+			case 3:
+			case BODYITEM_TOO_MANY:
 				result = 9;
+				break;
+			}
 			break;
 		}
 		result = 0;
-		CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(ITID, count);
+		CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(ITID, pPurchaseItem->count);
 		if (item.get() == NULL)
 			return;
 		item->m_isIdentified = true;
@@ -3731,15 +3880,16 @@ void CPCItemInventoryMgr::PurchaseItemR2(int in_Length, const char* in_pData)
 			return;
 		m_owner->DeleteMoney((int)totalprice);
 		RefreshItemWeight();
-		AEGIS_ADDITEMLOG(5, m_owner, (CPC*)npc, pItem, (int)totalprice, P3_PURCHASE_COUNT, 0, "", 0);
+		AEGIS_ADDITEMLOG(5, m_owner, (CPC*)npc, pItem, (int)totalprice, pPurchaseItem->count, 0, "", 0);
 	}
-	if (result == -1)  // 0x5011e7: nothing was asked for
-		return;
-	P3_PACKET_DEAL_RESULT outpacket;
-	outpacket.header = HEADER_ZC_PC_PURCHASE_RESULT;
-	outpacket.result = (unsigned char)result;
-	m_owner->NotifyParameter(VAR_MONEY, 0);
-	m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+	if (result != -1)
+	{
+		P3_PACKET_DEAL_RESULT outpacket;
+		outpacket.header = HEADER_ZC_PC_PURCHASE_RESULT;
+		outpacket.result = (unsigned char)result;
+		m_owner->NotifyParameter(VAR_MONEY, 0);
+		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+	}
 }
 
 // OFFSET: 0x00503010
@@ -5151,16 +5301,14 @@ int CPCItemInventoryMgr::GetDamagedItemNum()
 // FUNCTION: fn_05682
 void CPCItemInventoryMgr::RepairDamagedItem()
 {
-	std::vector<CARItemPtr>::iterator it = m_bodyItem.GetDataBeginIterator();
-	const std::vector<CARItemPtr>::iterator end = m_bodyItem.GetDataEndIterator();
-	for (; it != end; ++it)
-	{
-		IVItEquipItem* item = (IVItEquipItem*)(IVItItem*)*it;
-		if (!IsDamagedEquip(item))
-			continue;
-		item->m_isDamaged = 0;
-		NotifyEquipItemInfo(item->GetIndex(), false, item->GetRefiningLevel(), item->m_slotInfo, *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption);
-	}
+	std::for_each(m_bodyItem.GetDataBeginIterator(), m_bodyItem.GetDataEndIterator(), [this](IVItItem* item) {
+		if (IsDamagedEquip(item))
+		{
+			((IVItEquipItem*)item)->m_isDamaged = 0;
+			NotifyEquipItemInfo(item->GetIndex(), false, item->GetRefiningLevel(), item->m_slotInfo,
+				*(const ITEM_RANDOM_OPTIONS*)item->m_randomOption);
+		}
+	});
 }
 
 #pragma pack(push, 1)
@@ -5809,29 +5957,29 @@ PASERRET::enumError CPCItemInventoryMgr::ParseV4(Request* in_pRequest, bool in_b
 		m_owner->UpdateParameterValue(P5_VAR_ACCESSORY, 0);
 		AddType = 0;
 		break;
-	case 0x16:
-		AddType = 10;  // a mail's items
-		break;
 	case 1:
 		AddType = 2;
 		break;
 	case 2:
 		AddType = 1;
 		break;
+	case 0x16:
+		AddType = 10;
+		break;
 	default:
 		return PASERRET::ERROR_CRITICAL_UNKNOWN_PASING_TYPE;
 	}
-	const unsigned char* data = reinterpret_cast<const unsigned char*>(in_pRequest->par1);
-	unsigned short version = *reinterpret_cast<const unsigned short*>(data);
+	const unsigned short version = *reinterpret_cast<const unsigned short*>(in_pRequest->par1);
+	const unsigned char* data = reinterpret_cast<const unsigned char*>(in_pRequest->par1) + 2;
 	int bytes = in_pRequest->par2 - 2;
 	if (version < 1 || version > P5_ITEM_DB_VERSION)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 14433,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 14433,
 			"item parsing: invalid versioninfo %d, AID:%d,GID:%d,AddType:%d", version, m_owner->GetAccountID(),
 			m_owner->GetCharacterID(), AddType);
 		return PASERRET::ERROR_CRITICAL_UNKNOWN_VERSION;
 	}
-	CReadBufferAddapter ReadBuffer(data + 2, bytes);
+	CReadBufferAddapter ReadBuffer(data, bytes);
 	while (ReadBuffer.GetReadBytes() < ReadBuffer.GetDataBytes())
 	{
 		if (in_bUseItemType == true)
@@ -5856,7 +6004,7 @@ PASERRET::enumError CPCItemInventoryMgr::ParseV4(Request* in_pRequest, bool in_b
 			ret = ParseV4_INVENTORYITEMTYPE_CASHPOINTITEM(ITID, AddType, version, ReadBuffer, in_bNotify);
 			break;
 		default:
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 14499,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 14499,
 				"Error unknown Inventory Item Type  ITID=%d", ITID);
 			return PASERRET::ERROR_CRITICAL_NOTEXIST_TYPE;
 		}
@@ -6834,8 +6982,8 @@ std::vector<char> GetMarkingName(const char* name, bool mask);
 // FUNCTION: fn_05634
 int CPCItemInventoryMgr::ConsumePackageItem(int ITID, int type, unsigned long)
 {
-	if (NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->GetMaxItem(ITID) + m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize()
-		> m_owner->GetBodyMaxItemSize())
+	if (m_owner->GetBodyMaxItemSize() < NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->GetMaxItem(ITID) + m_equipedItem.GetSize()
+		+ m_exchangeItem.GetSize() + m_bodyItem.GetSize())
 	{
 		NotifyAckAddItemToBody(PICKUP_OVERCOUNT, NULL);
 		return 1;
@@ -6848,34 +6996,36 @@ int CPCItemInventoryMgr::ConsumePackageItem(int ITID, int type, unsigned long)
 	int AddItemType = (type == 0x12) ? 9 : 8;
 	NEO_PACKAGEITEM::CPseudoRandom random = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->GetRandom();
 	std::vector<NEO_PACKAGEITEM::ProvideItem> list = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UnPack_PackageItem(ITID, random);
-	if (!IsUnPackItem(list))
-		return 3;
-	for (std::vector<NEO_PACKAGEITEM::ProvideItem>::iterator it = list.begin(); it != list.end(); ++it)
+	if (IsUnPackItem(list))
 	{
-		bool bUID = (it->bGUID != false || it->HireHour != 0);
-		IVItItem* item = m_owner->OnAddItem(it->ITID, AddItemType, it->Cnt, it->HireHour, bUID, 2);
-		if (item != NULL && it->bBroadcasting)
+		for (std::vector<NEO_PACKAGEITEM::ProvideItem>::iterator it = list.begin(); it != list.end(); ++it)
 		{
-			CVarLenPacketPtr<PACKET_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN, 0x18> packet;
-			packet->PacketType = HEADER_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN;
-			packet->type = 0;
-			packet->ITID = it->ITID;
-			std::vector<char> charmarkname =
-				GetMarkingName(m_owner->m_characterInfo.characterName, CGVar::GetObj()->m_bIsMaskPlayerNameBSI);
-			unsigned char charmarknamelength = (unsigned char)charmarkname.size();
-			packet.add(&charmarknamelength, 1);
-			packet.add((unsigned char*)&charmarkname[0], charmarknamelength);
-			unsigned char BoxItemIDLength = sizeof(ITEMID);
-			packet.add(&BoxItemIDLength, 1);
-			packet.add((unsigned char*)&ITID, sizeof(ITEMID));
-			packet->PacketLength = (short)packet.size();
-			C2InterServerClient::GetObj()->Send(packet->PacketLength, packet);
+			IVItItem* item = m_owner->OnAddItem(it->ITID, AddItemType, it->Cnt, it->HireHour, it->bGUID || it->HireHour, 2);
+			if (item != NULL && it->bBroadcasting)
+			{
+				CVarLenPacketPtr<PACKET_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN, 0x18> packet;
+				packet->PacketType = HEADER_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN;
+				packet->type = 0;
+				packet->ITID = it->ITID;
+				const bool isMask = CGVar::GetObj()->m_bIsMaskPlayerNameBSI;
+				std::vector<char> charmarkname =
+					GetMarkingName(m_owner->m_characterInfo.characterName, isMask);
+				unsigned char charmarknamelength = (unsigned char)charmarkname.size();
+				packet.add(&charmarknamelength, 1);
+				packet.add((unsigned char*)&charmarkname[0], charmarknamelength);
+				int BoxItemID = ITID;
+				unsigned char BoxItemIDLength = sizeof(BoxItemID);
+				packet.add(&BoxItemIDLength, 1);
+				packet.add((unsigned char*)&BoxItemID, sizeof(BoxItemID));
+				packet->PacketLength = (short)packet.size();
+				C2InterServerClient::GetObj()->Send(packet->PacketLength, packet);
+			}
+			NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UpdatePackageItem(ITID, list);
+			NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->SetRandom(random);
 		}
-		// inside the loop in the exe: the package's stock goes down once for each item given (OnUsePackageItem: once)
-		NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UpdatePackageItem(ITID, list);
-		NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->SetRandom(random);
+		return 0;
 	}
-	return 0;
+	return 3;
 }
 
 // OFFSET: 0x004FE71E
