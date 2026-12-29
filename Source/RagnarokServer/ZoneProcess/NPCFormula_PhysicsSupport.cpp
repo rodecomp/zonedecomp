@@ -174,40 +174,36 @@ void CNPCFormula_PhysicsSupport::ModifyPhysicsFinalATKPower_AfterApplyTargetDEF(
 bool CNPCFormula_PhysicsSupport::IsEnableRevengeEnemy(CCharacter* target, bool& winkCharm)
 {
 	winkCharm = false;
-	if (target == 0) {
+	if (target == 0)
 		target = CCharacterMgr::GetObj()->FastFindCharacter(m_npc->m_npcStateUpdater.m_npcStateInfo.enemyAID);
-		if (target == 0)
-			return false;
-	}
-	if (target == m_npc)
-		return false;
-	if (target->GetEffective(EFST_STEALTHFIELD, 0) != 0)  // EFST_STEALTHFIELD
-		return false;
-	// ASB6 0x5245c3: a monster that can't act now keeps its enemy; false would send it back to idle
-	if (m_npc->GetInstantVar((CInstantVar::enumVAR)7) > 0 || m_npc->m_fvarb_MeleeAtkBlock())
+	if (target != 0 && target != m_npc && target->GetEffective(EFST_STEALTHFIELD, 0) == 0)
 	{
-		winkCharm = true;  // ASB7: 0x578adb: no attack, but the state stays
-		return true;
+		if (m_npc->GetInstantVar((CInstantVar::enumVAR)7) > 0 || m_npc->m_fvarb_MeleeAtkBlock())
+		{
+			winkCharm = true;
+			return true;
+		}
+		if (target->IsTarget(m_npc, 2))
+		{
+			int range = (short)m_npc->m_characterInfo.attackRange;
+			const int type = m_npc->GetType();
+			if (type == NPC_HO_TYPE || type == NPC_MERSOL_TYPE)
+				range += InstanceCBigMonster()->GetRadius(target);
+			range -= m_npc->m_asDelta;
+			if (range < 1)
+				range = 1;
+			if (m_npc->IsMyArea(target, range))
+			{
+				int mapID;
+				target->GetParameterValue(VAR_MAPID, mapID);
+				if (mapID == m_npc->m_characterInfo.mapID && m_npc->IsAttackable() &&
+					!target->IsAvoidable(m_npc->m_characterInfo.race, m_npc->m_characterInfo._class, m_npc->m_characterInfo.clevel) &&
+					m_npc->IsDirectPath(target, 0) != 0)
+					return true;
+			}
+		}
 	}
-	if (!target->IsTarget(m_npc, 2))
-		return false;
-	int range = m_npc->m_characterInfo.attackRange;
-	const int type = m_npc->GetType();
-	if (type == NPC_HO_TYPE || type == NPC_MERSOL_TYPE)
-		range += InstanceCBigMonster()->GetRadius(target);
-	if (!m_npc->IsMyArea(target, (std::max)(1, range - m_npc->m_asDelta)))
-		return false;
-	int mapID;
-	target->GetParameterValue(VAR_MAPID, mapID);  // VAR_MAPID
-	if (mapID != m_npc->m_characterInfo.mapID)
-		return false;
-	if (!m_npc->IsAttackable())
-		return false;
-	if (target->IsAvoidable(m_npc->m_characterInfo.race, m_npc->m_characterInfo._class, m_npc->m_characterInfo.clevel))
-		return false;
-	if (m_npc->IsDirectPath(target, 0) == 0)
-		return false;
-	return true;
+	return false;
 }
 
 // OFFSET: 0x00578EE7
