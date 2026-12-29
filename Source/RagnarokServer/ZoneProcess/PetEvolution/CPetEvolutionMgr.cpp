@@ -2,16 +2,17 @@
 #include "stdafx.h"
 #include "CPetEvolutionMgr.h"
 
-#include "../ITPMgr.h"
-#include "../PetDefaultValue.h"
-#include "../../../common/luautility/NLuaState.h"
-#include "../../shared/ThreadText.h"
+#include "ITPMgr.h"
+#include "PetDefaultValue.h"
+#include "NLuaMonsterAIMgr.h"
+#include "ThreadText.h"
 #include <algorithm>
 #include <new>
 #include <stdio.h>
 
 extern CITPMgr g_itpMgr;
 
+// GLOBAL: gl_00546
 CPetEvolutionMgr* CPetEvolutionMgr::m_cpSelf = NULL;
 
 // what a function that a script calls gives back; the text is made after the flag has been pushed
@@ -53,7 +54,9 @@ static int LuaGlueFunc_InsertEvolutionRecipeLGU(lua_State* L)  // 0x4389d4
 		const std::pair<bool, std::string> result = CPetEvolutionMgr::GetObj()->InsertRecipe(petEgg, evolutionPetEgg, material, count);
 		if (!result.first)
 			LUA_RESULT(L, false, ThreadText("InsertRecipe : %s", result.second.c_str()));
-		LUA_RESULT(L, true, "good");
+		lua_pushboolean(L, true);
+		lua_pushstring(L, "good");
+		return 2;
 	}
 	LUA_RESULT(L, false, ThreadText("Material Item Cnt %d Error", count));
 }
@@ -86,6 +89,8 @@ CPetEvolutionMgr::EVOLUTION::EVOLUTION(int in_PetEgg, int in_Material, int in_Co
 	Materials.push_back(MATERIAL(in_Material, in_Count));
 }
 
+// OFFSET: 0x00438423
+// FUNCTION: fn_01757
 bool CPetEvolutionMgr::CreateInstance()
 {
 	if (m_cpSelf != NULL)
@@ -108,6 +113,8 @@ bool CPetEvolutionMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x004384A2
+// FUNCTION: fn_01758
 void CPetEvolutionMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -117,6 +124,8 @@ void CPetEvolutionMgr::DestroyInstance()
 	}
 }
 
+// OFFSET: 0x0043858E
+// FUNCTION: fn_01760
 bool CPetEvolutionMgr::LoadLuaFile()
 {
 	NLuaState L;

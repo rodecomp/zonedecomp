@@ -1,7 +1,7 @@
 // CPetEvolutionMgr: what a pet can become and which pets may feed themselves (ASB7), from PetEvolution.lua. ASB7 only.
 // The class name and the Lua functions are Gravity's (strings); the others are ours, and so is the file's name.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <map>
 #include <set>
@@ -48,6 +48,8 @@ private:
 	};
 
 	CPetEvolutionMgr();  // 0x438156
+	// OFFSET: 0x00438349
+	// FUNCTION: fn_01754
 	virtual ~CPetEvolutionMgr() {}
 	bool LoadLuaFile();  // 0x43858e
 
