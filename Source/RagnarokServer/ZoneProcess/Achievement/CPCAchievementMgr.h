@@ -25,6 +25,8 @@ public:
 	enum { MAX_COUNT = 10 };
 
 	CPCAchievement(const int in_ID);  // 0x436558
+	// OFFSET: 0x0043536B
+	// FUNCTION: fn_01644
 	virtual ~CPCAchievement() {}
 
 	bool AddCount(const int in_Index, const int in_Count, const int in_Target);  // 0x43667f: true when it is full
