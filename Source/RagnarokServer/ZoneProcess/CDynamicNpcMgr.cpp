@@ -34,13 +34,16 @@ const int MAX_CALLED_NPC = 10;
 class CRandomPred  // the name in the RTTI
 {
 public:
+	CRandomPred() {}
 	// OFFSET: 0x006FDA75
 	// FUNCTION: fn_19181
 	virtual ~CRandomPred() {}
 	int operator()(int in_Count) const
 	{
 		const unsigned int random = GetServerRandom(0, 20000);
-		return random == 0 ? 0 : random % in_Count;
+		if (random != 0)
+			return random % in_Count;
+		return 0;
 	}
 };
 
@@ -369,7 +372,7 @@ struct CELL
 	CELL() {}
 	CELL(int in_xPos, int in_yPos) : xPos(in_xPos), yPos(in_yPos) {}
 	CELL& operator=(const CELL& in_other) { xPos = in_other.xPos; yPos = in_other.yPos; return *this; }
-	bool operator==(const CELL& in_other) const { return xPos == in_other.xPos && yPos == in_other.yPos; }
+	bool operator==(const CELL& in_other) const { return in_other.xPos == xPos && in_other.yPos == yPos; }
 };
 }
 
@@ -425,8 +428,7 @@ CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 		place.yPos = in_yPos;
 		return place;
 	}
-	CRandomPred pred;
-	std::random_shuffle(places.begin(), places.end(), pred);
+	std::random_shuffle(places.begin(), places.end(), CRandomPred());
 	PLACE place;
 	place.xPos = places[0].xPos;
 	place.yPos = places[0].yPos;
