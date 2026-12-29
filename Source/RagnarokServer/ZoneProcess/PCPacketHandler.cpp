@@ -5490,41 +5490,52 @@ void CPCPacketHandler::PurchaseItemFromMCStore(int size)
 }
 
 // ---- PurchaseItemFromMCStore2
+// OFFSET: 0x005235F4
+// FUNCTION: fn_06175
 void CPCPacketHandler::PurchaseItemFromMCStore2(int in_Length)
 {
-	unsigned int itemLength = in_Length - 12;
-	if (itemLength - 1 > 0x3ff)
+	struct
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x37bc, 4, timeGetTime());
+		short PacketType;
+		short PacketLength;
+		unsigned long AID;
+		unsigned long UniqueID;
+	} header;
+	char items[0x400];
+	const unsigned int itemLength = in_Length - sizeof(header);
+	if (itemLength < 1 || itemLength > sizeof(items))
+	{
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 14268, 4, timeGetTime());
 		return;
 	}
-	char header[12];
-	char items[0x400];
-	m_recvQueue->GetData(12, header);
+	m_recvQueue->GetData(sizeof(header), (char*)&header);
 	m_recvQueue->GetData(itemLength, items);
-	if (m_pc->GetInstantVar((CInstantVar::enumVAR)0x4e) >= 1)
+	if (m_pc->GetInstantVar((CInstantVar::enumVAR)0x4e) > 0)
 		return;
-	unsigned long AID = *(unsigned long *)(header + 4);
+
+	const unsigned long type = header.AID < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0;
 	bool isSameMap;
 	if (m_pc->m_SSI_OpenType == 1)
-		isSameMap = CheckSameMap(AID, ((AID) < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0));
+		isSameMap = CheckSameMap(header.AID, type);
 	else
-		isSameMap = CheckMap(AID, ((AID) < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0));
-	if (isSameMap && ((AID) < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0) == STORE_ASSISTANT_TYPE)
+		isSameMap = CheckMap(header.AID, type);
+	if (!isSameMap)
+		return;
+
+	if (type == STORE_ASSISTANT_TYPE)
 	{
+		CStoreAssistant* const assistant = static_cast<CStoreAssistant*>(CCharacterMgr::GetObj()->FindCharacter(header.AID, type));
 		if (itemLength % sizeof(STORE_ASSISTANT_PURCHASE) != 0)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x37e4, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 14308, 4, timeGetTime());
 			return;
 		}
-		const STORE_ASSISTANT_PURCHASE* const list = (const STORE_ASSISTANT_PURCHASE*)items;
-		static_cast<CStoreAssistant*>(CCharacterMgr::GetObj()->FindCharacter(AID, STORE_ASSISTANT_TYPE))->Purchase(m_pc,
-			*(unsigned long*)(header + 8),
-			std::vector<STORE_ASSISTANT_PURCHASE>(list, list + itemLength / sizeof(STORE_ASSISTANT_PURCHASE)));
-		return;
+		const STORE_ASSISTANT_PURCHASE* const purchases = reinterpret_cast<const STORE_ASSISTANT_PURCHASE*>(items);
+		const std::vector<STORE_ASSISTANT_PURCHASE> list(purchases, purchases + itemLength / sizeof(STORE_ASSISTANT_PURCHASE));
+		assistant->Purchase(m_pc, header.UniqueID, list);
 	}
-	if (isSameMap)
-		m_pc->PurchaseItemFromMCStore(AID, itemLength, items, *(unsigned long *)(header + 8));
+	else
+		m_pc->PurchaseItemFromMCStore(header.AID, itemLength, items, header.UniqueID);
 }
 
 // ---- OnPKModeChange (draft: 1)
