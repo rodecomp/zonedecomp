@@ -6419,10 +6419,9 @@ void CPC::CheckMove()
 			return;
 		int x;
 		int y;
-		int subX;
-		int subY;
-		TransformFloatPosCellPos(fx, x, subX);
-		TransformFloatPosCellPos(fy, y, subY);
+		int sub;
+		TransformFloatPosCellPos(fx, x, y);
+		TransformFloatPosCellPos(fy, y, sub);
 		if (x != m_pathInfo.m_moveInfo.xPos || y != m_pathInfo.m_moveInfo.yPos)
 		{
 			if (GetEffective(EFST_RUN, 0) != 0)
