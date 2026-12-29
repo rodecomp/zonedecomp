@@ -10,9 +10,13 @@ namespace
 {
 const int GUILD_FLAG_JOB = 20269;
 
+// OFFSET: 0x004A367D
+// FUNCTION: fn_04445
 CActor::SKILL_RETURN GD_CHARGESHOUT_BEATING(CPC* pc, const MSG_TYPE_SKILLDATA& in_Data)
 {
-	if (pc->m_mapRes == NULL || !pc->m_mapRes->IsAgit())
+	if (pc->m_mapRes == NULL)
+		return CActor::SKILL_RETURN_FAIL;
+	if (!pc->m_mapRes->IsAgit())
 		return CActor::SKILL_RETURN_FAIL;
 	const CAgitMapRes::GUILD_FLAG flag = static_cast<CAgitMapRes*>(pc->m_mapRes)->GetGuildFlag(pc->GetGDID());
 	if (flag.AID == 0)
