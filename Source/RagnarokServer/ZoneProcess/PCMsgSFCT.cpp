@@ -29,7 +29,7 @@ void operationFUNC_ADD_SFCT_EQUIP_AMOUNT(CActor* actor, int id, int value, int a
 
 // OFFSET: 0x00509CC2
 // FUNCTION: fn_05746
-void operatorFUNC_DEL_SFCT_EQUIP_AMOUNT(CActor* actor, int id)
+void operatorFUNC_DEL_SFCT_EQUIP_AMOUNT(CActor* actor, int id, int)
 {
 	actor->FixedSKcastingTMPropertyAmountRemove(SKcastingTMvarStuff::CIdentity(SKcastingTMvarStuff::IDENTITY_ITEM, id));
 }
@@ -45,7 +45,7 @@ void operatorFUNC_ADD_SFCT_EQUIP_PERMILL(CActor* actor, int id, int value, int a
 
 // OFFSET: 0x00509DC8
 // FUNCTION: fn_05748
-void operatorFUNC_DEL_SFCT_EQUIP_PERMILL(CActor* actor, int id)
+void operatorFUNC_DEL_SFCT_EQUIP_PERMILL(CActor* actor, int id, int)
 {
 	actor->FixedSKcastingTMPropertyPermillRemove(SKcastingTMvarStuff::CIdentity(SKcastingTMvarStuff::IDENTITY_ITEM, id));
 }

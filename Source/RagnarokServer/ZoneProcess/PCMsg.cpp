@@ -44,6 +44,8 @@
 #include "NCriticalErrorLog.h"
 #include <new>
 #include "CStoreAssistant.h"
+#include "PACKET_ZC_NOTIFY_ACT2.h"
+#include "PACKET_ZC_NOTIFY_SKILL2.h"
 extern int w_index;  // specialitemmgr.cpp: the place of the item in use
 
 #define g_characterMgr (*InstanceCCharacterMgr())
@@ -64,56 +66,12 @@ void RemovePropertyWalkList(std::map<unsigned short, fatsovector<unsigned long> 
 		it->second.erase(i);
 }
 
-// CSKCastingApplyObjMgr::m_cpSelf: friends only
-class AegisPcmsgApplyer
-{
-public:
-	static const SKcastingTMvarStuff::CApply* Get(unsigned int type)
-	{
-		return CSKCastingApplyObjMgr::GetObj()->GetApplyer(type);
-	}
-};
-
-namespace
-{
-// the item's skill-use cost changes by an amount or a permill while the effect lasts
-void operationFUNC_ADD_SFCT_CONSUME_AMOUNT(CActor* actor, int id, int value, int)
-{
-	actor->SetEffective(EFST_FIXEDCASTINGTM_REDUCE, id, 1, value, 0, 0);
-}
-
-void operationFUNC_ADD_SFCT_CONSUME_PERMILL(CActor* actor, int id, int value, int)
-{
-	actor->SetEffective(EFST_FIXEDCASTINGTM_REDUCE, id, 1, 0, value, 0);
-}
-
-// the equipped item's fixed casting time changes by an amount or a permill
-// base: the 3rd argument (p[1], negated by the "sub" commands) is the amount and the 4th (p[2]) the applyer type
-void operationFUNC_ADD_SFCT_EQUIP_AMOUNT(CActor* actor, int id, int value, int applyType)
-{
-	SKcastingTMvarStuff::CIdentity identity(SKcastingTMvarStuff::IDENTITY_ITEM, id);
-	actor->FixedSKcastingTMPropertyAmountAdd(std::tr1::shared_ptr<SKcastingTMvarStuff::CItem>(
-		new (std::nothrow) SKcastingTMvarStuff::CItem(identity, AegisPcmsgApplyer::Get(applyType), value)));
-}
-
-void operatorFUNC_ADD_SFCT_EQUIP_PERMILL(CActor* actor, int id, int value, int applyType)
-{
-	SKcastingTMvarStuff::CIdentity identity(SKcastingTMvarStuff::IDENTITY_ITEM, id);
-	actor->FixedSKcastingTMPropertyPermillAdd(std::tr1::shared_ptr<SKcastingTMvarStuff::CItem>(
-		new (std::nothrow) SKcastingTMvarStuff::CItem(identity, AegisPcmsgApplyer::Get(applyType), value)));
-}
-
-// and what the equipped item changed goes again
-void operatorFUNC_DEL_SFCT_EQUIP_AMOUNT(CActor* actor, int id)
-{
-	actor->FixedSKcastingTMPropertyAmountRemove(SKcastingTMvarStuff::CIdentity(SKcastingTMvarStuff::IDENTITY_ITEM, id));
-}
-
-void operatorFUNC_DEL_SFCT_EQUIP_PERMILL(CActor* actor, int id)
-{
-	actor->FixedSKcastingTMPropertyPermillRemove(SKcastingTMvarStuff::CIdentity(SKcastingTMvarStuff::IDENTITY_ITEM, id));
-}
-}
+void operationFUNC_ADD_SFCT_CONSUME_AMOUNT(CActor* actor, int id, int value, int);
+void operationFUNC_ADD_SFCT_CONSUME_PERMILL(CActor* actor, int id, int value, int);
+void operationFUNC_ADD_SFCT_EQUIP_AMOUNT(CActor* actor, int id, int value, int applyType);
+void operatorFUNC_ADD_SFCT_EQUIP_PERMILL(CActor* actor, int id, int value, int applyType);
+void operatorFUNC_DEL_SFCT_EQUIP_AMOUNT(CActor* actor, int id, int);
+void operatorFUNC_DEL_SFCT_EQUIP_PERMILL(CActor* actor, int id, int);
 
 namespace
 {
@@ -122,7 +80,7 @@ namespace
 struct AegisPcmsg58ItzMsg
 {
 	AEGIS_ITZPAR par[5];
-	int func;
+	unsigned int func;
 	int unknown2c;
 	int par6;
 };
@@ -200,23 +158,27 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		}
 		break;
 	case SF_HealHP:
-		if (p[1] == 0)
-			UpdateParameterValue(VAR_HP, GetMaxHP() * p[0] / 100);
-		else
+	{
+		if (0 == p[1])
 		{
-			const int amount = abs(p[1] - m_HPAmount);
-			UpdateParameterValue(VAR_HP, amount + GetMaxHP() * p[0] / 100);
+			UpdateParameterValue(VAR_HP, p[0] * GetMaxHP() / 100);
+			break;
 		}
+		const int amount = abs(p[1] - m_HPAmount);
+		UpdateParameterValue(VAR_HP, amount + GetMaxHP() * p[0] / 100);
 		break;
+	}
 	case SF_HealSP:
-		if (p[1] == 0)
-			UpdateParameterValue(VAR_SP, GetMaxSP() * p[0] / 100);
-		else
+	{
+		if (0 == p[1])
 		{
-			const int amount = abs(p[1] - m_SPAmount);
-			UpdateParameterValue(VAR_SP, amount + GetMaxSP() * p[0] / 100);
+			UpdateParameterValue(VAR_SP, p[0] * GetMaxSP() / 100);
+			break;
 		}
+		const int amount = abs(p[1] - m_SPAmount);
+		UpdateParameterValue(VAR_SP, amount + p[0] * GetMaxSP() / 100);
 		break;
+	}
 	case SF_HealAll:
 		UpdateParameterValue(VAR_HP, GetMaxHP());
 		UpdateParameterValue(VAR_SP, GetMaxSP());
@@ -327,10 +289,23 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		else
 			m_pcBattle.m_optionInfo.healSP_Kill += p[1];
 		break;
+	case SF_SubHealAmount_KillRange:
+		p[1] = -p[1];
+	case SF_AddHealAmount_KillRange:
+		if (p[0] == 5)
+			m_pcBattle.m_optionInfo.healHP_KillRange += p[1];
+		else
+			m_pcBattle.m_optionInfo.healSP_KillRange += p[1];
+		break;
 	case SF_SubDamage_Property:
 		p[2] = -p[2];
 	case SF_AddDamage_Property:
 		m_pcBattle.SetDamagePercent_PROP((unsigned short)p[1], p[2], (unsigned short)p[0]);
+		break;
+	case SF_SubMDamage_Property:
+		p[2] = -p[2];
+	case SF_AddMDamage_Property:
+		m_pcBattle.SetSkillMagicDamagePercent_PROP((unsigned short)p[1], p[2], (unsigned short)p[0]);
 		break;
 	case SF_SubDamage_SKID:
 		p[2] = -p[2];
@@ -345,7 +320,7 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_SubDamage_Size:
 		p[2] = -p[2];
 	case SF_AddDamage_Size:
-		if (p[0] == 0)
+		if (0 == p[0])
 			m_fvarind_AttackedDamagePercent_Scale.Set((int)p[1], (int)p[2]);
 		else
 			m_fvarind_AttackDamagePercent_Scale.Set((int)p[1], (int)p[2]);
@@ -395,7 +370,7 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 				m_pcBattle.m_optionInfo.reservedArmorProperty = 0;
 			}
 			else
-				m_characterPInfo.armor = 0;
+				m_characterPInfo.armor = p[0];
 		}
 		else
 		{
@@ -409,7 +384,7 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_SubRangeAttackDamage:
 		p[1] = -p[1];
 	case SF_AddRangeAttackDamage:
-		if (p[0] == 0)
+		if (0 == p[0])
 			m_fvars_AttackedDamagePercent_RNG.Set((int)p[1]);
 		else
 			m_fvars_AttackDamagePercent_RNG.Set((int)p[1]);
@@ -417,10 +392,10 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_NoDispell:
 	{
 		int& noDispel = m_characterInfo.noDispel;
-		if (p[0] > 0)
-			++noDispel;
-		else
+		if (p[0] <= 0)
 			--noDispel;
+		else
+			++noDispel;
 		if (noDispel < 0)
 			noDispel = 0;
 		break;
@@ -443,10 +418,10 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		break;
 	case SF_Magicimmune: m_characterInfo.magicImmune = p[0]; break;
 	case SF_NoJamstone:
-		if (p[0] > 0)
-			++m_characterInfo.noJamstone;
-		else
+		if (p[0] <= 0)
 			--m_characterInfo.noJamstone;
+		else
+			++m_characterInfo.noJamstone;
 		if (m_characterInfo.noJamstone < 0)
 			m_characterInfo.noJamstone = 0;
 		break;
@@ -462,8 +437,18 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_SubSpellCastTime: m_characterInfo.reduceSpellCastTime += p[0]; break;
 	case SF_AddSpellCastTime: m_characterInfo.reduceSpellCastTime -= p[0]; break;
 	case SF_SplashAttack: m_characterInfo.splashRange = p[0]; break;
-	case SF_SubSPconsumption: m_pcBattle.m_reduceSPcostPercent[p[1]] += p[0]; break;  // the second value is the skill, 0 = all (0x507a6b)
-	case SF_AddSPconsumption: m_pcBattle.m_reduceSPcostPercent[p[1]] -= p[0]; break;
+	case SF_SubSPconsumption:
+	{
+		const int percent = p[0];
+		m_pcBattle.m_reduceSPcostPercent[p[1]] += percent;
+		break;
+	}
+	case SF_AddSPconsumption:
+	{
+		const int percent = p[0];
+		m_pcBattle.m_reduceSPcostPercent[p[1]] -= percent;
+		break;
+	}
 	case SF_SubExtParam:
 		p[2] = -p[2];
 	case SF_AddExtParam:
@@ -539,11 +524,14 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		break;
 	case SF_SetDisappearHPAmount:
 	{
+		const int amount = (int)p[2];
+		const int msTime = (int)p[1] * 1000;
+		const unsigned long stampTime = timeGetTime() + msTime;
 		DisappearAmount da;
 		da.ITEMID = (ITEMID)p[0];
-		da.msTime = p[1] * 1000;
-		da.stampTime = timeGetTime() + p[1] * 1000;
-		da.Amount = p[2];
+		da.msTime = msTime;
+		da.stampTime = stampTime;
+		da.Amount = amount;
 		m_disappearHP_ItemList.insert(std::move(da));
 		break;
 	}
@@ -556,17 +544,20 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		da.Amount = 0;
 		std::multiset<DisappearAmount, DisappearAmountPrority>::iterator it =
 			std::find(m_disappearHP_ItemList.begin(), m_disappearHP_ItemList.end(), da);
-		if (it != m_disappearHP_ItemList.end())
+		if (m_disappearHP_ItemList.end() != it)
 			m_disappearHP_ItemList.erase(it);
 		break;
 	}
 	case SF_SetDisappearSPAmount:
 	{
+		const int amount = (int)p[2];
+		const int msTime = (int)p[1] * 1000;
+		const unsigned long stampTime = timeGetTime() + msTime;
 		DisappearAmount da;
 		da.ITEMID = (ITEMID)p[0];
-		da.msTime = p[1] * 1000;
-		da.stampTime = timeGetTime() + p[1] * 1000;
-		da.Amount = p[2];
+		da.msTime = msTime;
+		da.stampTime = stampTime;
+		da.Amount = amount;
 		m_disappearSP_ItemList.insert(std::move(da));
 		break;
 	}
@@ -579,7 +570,7 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		da.Amount = 0;
 		std::multiset<DisappearAmount, DisappearAmountPrority>::iterator it =
 			std::find(m_disappearSP_ItemList.begin(), m_disappearSP_ItemList.end(), da);
-		if (it != m_disappearSP_ItemList.end())
+		if (m_disappearSP_ItemList.end() != it)
 			m_disappearSP_ItemList.erase(it);
 		break;
 	}
@@ -589,10 +580,6 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		else
 			SetEffective(EFST_AUTOSPELL, 9999, p[0], 0, 0, 0);
 		break;
-	case SF_SetIgnoreDEFRace: case SF_ResetIgnoreDEFRace: case SF_AddAtk_ComaRace: case SF_SubAtk_ComaRace: case SF_AddSPAmount_AtkRace: case SF_SubSPAmount_AtkRace: case SF_AddSPAmount_KillRace: case SF_SubSPAmount_KillRace: case SF_AddEXPPercent_KillRace: case SF_SubEXPPercent_KillRace:
-	case SF_RaceAddDamageSelf: case SF_RaceSubDamageSelf: case SF_AddCRIPercent_Race: case SF_SubCRIPercent_Race: case SF_AddMdamage_Race: case SF_SubMdamage_Race: case SF_SetIgnoreMdefRace: case SF_ResetIgnoreMdefRace: case SF_SetIgnoreDefRace_Percent: case SF_ResetIgnoreDefRace_Percent:
-		UpdateRaceInfo(m->func, p[0], p[1], p[2]);
-		break;
 	case SF_SubAtk_Coma:
 		p[0] = -p[0];
 	case SF_AddAtk_Coma:
@@ -601,7 +588,7 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_SubSPAmount_Action:
 		p[1] = -p[1];
 	case SF_AddSPAmount_Action:
-		if (p[0] == 0)
+		if (0 == p[0])
 			m_fvars_SPAmount_Action.Set((int)p[1]);
 		break;
 	case SF_SubSPAmount_Attack:
@@ -622,7 +609,7 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_ClassSubDamage:
 		p[2] = -p[2];
 	case SF_ClassAddDamage:
-		if (p[1] == 0)
+		if (0 == p[1])
 			m_fvarind_AttackedDamage_Class.Set((int)p[0], (int)p[2]);
 		else
 			m_fvarind_AttackDamage_Class.Set((int)p[0], (int)p[2]);
@@ -706,10 +693,12 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 			g_ZGuildMgr.AddGuildExp(m_characterInfo.GuildID, m_characterInfo.characterID, GetServerRandom(p[0], p[1]));
 		break;
 	case SF_SetReceiveItem_Group:
-		if (p[0] == 0)
+		if (0 == p[0])
+		{
 			memset(m_pcBattle.m_optionInfo.receiveITMGROUP_ID, 0, sizeof(m_pcBattle.m_optionInfo.receiveITMGROUP_ID));
-		else
-			m_pcBattle.m_optionInfo.receiveITMGROUP_ID[p[0]] = true;
+			break;
+		}
+		m_pcBattle.m_optionInfo.receiveITMGROUP_ID[p[0]] = true;
 		break;
 	case SF_SubReflectMagic:
 		p[0] = -p[0];
@@ -817,11 +806,6 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_SetIgnoreMdefClass:
 		AegisPcmsg58ClassInfoShort(m_characterInfo, p[0], 6) += (short)p[1];  // CLASS_INFO::ignoreMDEFPercent
 		break;
-	case SF_ResetIgnoreDefClass_Percent:
-		p[1] = -p[1];
-	case SF_SetIgnoreDefClass_Percent:
-		AegisPcmsg58ClassInfoShort(m_characterInfo, p[0], 8) += (short)p[1];  // CLASS_INFO::ignoreDEFPercent
-		break;
 	case SF_ResetHPAmountTime:
 		p[2] = -p[2];
 	case SF_SetHPAmountTime:
@@ -831,6 +815,11 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		p[2] = -p[2];
 	case SF_SetSPAmountTime:
 		m_pcBattle.SetSPAmountTime((ITEMID)p[0], p[1], (short)p[2]);
+		break;
+	case SF_ResetIgnoreDefClass_Percent:
+		p[1] = -p[1];
+	case SF_SetIgnoreDefClass_Percent:
+		AegisPcmsg58ClassInfoShort(m_characterInfo, p[0], 8) += (short)p[1];
 		break;
 	case SF_SetAutoWeapon: m_pcBattle.AddAutoActItem(0, p[0], (short)p[1], (short)p[2]); break;
 	case SF_ResetAutoWeapon: m_pcBattle.SubAutoActItem(0, p[0], (short)p[1], (short)p[2]); break;
@@ -894,6 +883,10 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_AddMDamage_Name:
 		m_pcBattle.SetMagicDamagePercent_MON((unsigned short)p[1], p[2], (unsigned short)p[0]);
 		break;
+	case SF_SetIgnoreDEFRace: case SF_ResetIgnoreDEFRace: case SF_AddAtk_ComaRace: case SF_SubAtk_ComaRace: case SF_AddSPAmount_AtkRace: case SF_SubSPAmount_AtkRace: case SF_AddSPAmount_KillRace: case SF_SubSPAmount_KillRace: case SF_AddEXPPercent_KillRace: case SF_SubEXPPercent_KillRace:
+	case SF_RaceAddDamageSelf: case SF_RaceSubDamageSelf: case SF_AddCRIPercent_Race: case SF_SubCRIPercent_Race: case SF_AddMdamage_Race: case SF_SubMdamage_Race: case SF_SetIgnoreMdefRace: case SF_ResetIgnoreMdefRace: case SF_SetIgnoreDefRace_Percent: case SF_ResetIgnoreDefRace_Percent:
+		UpdateRaceInfo(m->func, p[0], p[1], p[2]);
+		break;
 	case SF_AddSFCTConsumeAmount: operationFUNC_ADD_SFCT_CONSUME_AMOUNT(this, p[0], p[1], p[2]); break;
 	case SF_SubSFCTConsumeAmount: operationFUNC_ADD_SFCT_CONSUME_AMOUNT(this, p[0], -p[1], p[2]); break;
 	case SF_AddSFCTConsumePermill: operationFUNC_ADD_SFCT_CONSUME_PERMILL(this, p[0], p[1], p[2]); break;
@@ -925,13 +918,8 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_GetLocation:
 		p[1] = m_pcitemInventoryMgr.GetEquipeditemLocation((short)p[0]);
 		break;
-	case SF_SubMDamage_Property:
-		p[2] = -p[2];
-	case SF_AddMDamage_Property:
-		m_pcBattle.SetSkillMagicDamagePercent_PROP((unsigned short)p[1], p[2], (unsigned short)p[0]);
-		break;
-	case SF_RemoveSFCTEquipAmount: operatorFUNC_DEL_SFCT_EQUIP_AMOUNT(this, p[0]); break;
-	case SF_RemoveSFCTEquipPermill: operatorFUNC_DEL_SFCT_EQUIP_PERMILL(this, p[0]); break;
+	case SF_RemoveSFCTEquipAmount: operatorFUNC_DEL_SFCT_EQUIP_AMOUNT(this, p[0], p[1]); break;
+	case SF_RemoveSFCTEquipPermill: operatorFUNC_DEL_SFCT_EQUIP_PERMILL(this, p[0], p[1]); break;
 	case SF_AddBowAttackDamage: m_characterInfo.modifyDamge_BOW[p[0]] += p[1]; break;
 	case SF_SubBowAttackDamage: m_characterInfo.modifyDamge_BOW[p[0]] -= p[1]; break;
 	case SF_WeaponAttribute:  // WeaponAttribute, 0x508d77: a random option of the item worn at w_index
@@ -944,18 +932,10 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 		break;
 	}
 	case SF_SubBaseStatus: LowerStatus((unsigned short)p[0], p[1]); break;  // 0x508cc4
-	case SF_SubHealAmount_KillRange:
-		p[1] = -p[1];
-	case SF_AddHealAmount_KillRange:
-		if (p[0] == 5)
-			m_pcBattle.m_optionInfo.healHP_KillRange += p[1];
-		else
-			m_pcBattle.m_optionInfo.healSP_KillRange += p[1];
-		break;
 	case SF_SubMDamage_Size:
 		p[2] = -p[2];
 	case SF_AddMDamage_Size:
-		if (p[0] == 0)
+		if (0 == p[0])
 			m_fvarind_AttackedMDamagePercent_Scale.Set((int)p[1], (int)p[2]);
 		else
 			m_fvarind_AttackMDamagePercent_Scale.Set((int)p[1], (int)p[2]);
@@ -1005,7 +985,6 @@ void ChangeGroupMaster(CPC* pc, unsigned long oldAID, unsigned long newAID)
 	pc->Send(10, (const char*)&p);
 }
 }
-
 
 // OFFSET: 0x00505110
 // FUNCTION: fn_05733
@@ -1383,7 +1362,6 @@ void CPC::RK_ReqMakingItem(MAKABLEITEM_INFO* info)
 
 void SendPacket_ZC_NOTIFY_ACT(CCharacter*, unsigned long src, unsigned long dst, unsigned long tick, int, int, int,
                               short, unsigned char, int);
-
 
 // OFFSET: 0x00504BE4
 // FUNCTION: fn_05730
