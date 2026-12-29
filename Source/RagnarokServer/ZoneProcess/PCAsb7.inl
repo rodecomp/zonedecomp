@@ -805,25 +805,24 @@ void CPC::OnAckStorePassword(PACKET_CZ_ACK_STORE_PASSWORD& packet)
 // FUNCTION: fn_04107
 void CPC::OnAckCashPassword(PACKET_CZ_ACK_CASH_PASSWORD& packet)
 {
-	_CASHSHOP_PASSWORD_INFO& info = m_CashPasswordInfo;
-	if (info.Password == 0 || info.PanaltyTime != 0 || GetInstantVar((CInstantVar::enumVAR)INSTANTVAR_CASHSHOP_PASSWORD) <= 0)
+	if (m_CashPasswordInfo.Password == 0 || m_CashPasswordInfo.PanaltyTime != 0 || GetInstantVar((CInstantVar::enumVAR)INSTANTVAR_CASHSHOP_PASSWORD) <= 0)
 	{
 		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x769a, 4, timeGetTime());
 		return;
 	}
-	info.bIsAuth = false;
+	m_CashPasswordInfo.bIsAuth = false;
 	if (3 == packet.Type)
 	{
-		if (info.Password == -1)
+		if (m_CashPasswordInfo.Password == -1)
 		{
 			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x76a3, 4, timeGetTime());
 			return;
 		}
 		int password = 0;
 		DecryptStorePassword(packet.Password, password);
-		if (password == info.Password)
+		if (password == m_CashPasswordInfo.Password)
 		{
-			info.bIsAuth = true;
+			m_CashPasswordInfo.bIsAuth = true;
 			if (m_isTraderOpen != 0)
 			{
 				m_isTraderOpen = 0;
@@ -834,29 +833,29 @@ void CPC::OnAckCashPassword(PACKET_CZ_ACK_CASH_PASSWORD& packet)
 				m_Open_SeSimpleCashShop = true;
 				OnSECashShopOpen();
 			}
-			if (info.ErrorCount != 0)
+			if (m_CashPasswordInfo.ErrorCount != 0)
 			{
-				info.ErrorCount = 0;
-				CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, info);
+				m_CashPasswordInfo.ErrorCount = 0;
+				CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, m_CashPasswordInfo);
 			}
-			SendCashPasswordResult(this, PASSWORD_OK, (short)info.ErrorCount);
+			SendCashPasswordResult(this, PASSWORD_OK, (short)m_CashPasswordInfo.ErrorCount);
 			ClosePasswordWindow(true);
 			return;
 		}
-		info.ErrorCount++;
-		if (info.ErrorCount >= g_cashShopPasswordPanaltyCount)
+		m_CashPasswordInfo.ErrorCount++;
+		if (m_CashPasswordInfo.ErrorCount >= g_cashShopPasswordPanaltyCount)
 		{
-			info.PanaltyTime = _time32(NULL) + g_cashShopPasswordPanaltyTime;
-			info.ErrorCount = 0;
+			m_CashPasswordInfo.PanaltyTime = _time32(NULL) + g_cashShopPasswordPanaltyTime;
+			m_CashPasswordInfo.ErrorCount = 0;
 		}
-		CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, info);
-		if (info.PanaltyTime != 0)
+		CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, m_CashPasswordInfo);
+		if (m_CashPasswordInfo.PanaltyTime != 0)
 		{
-			SendCashPasswordResult(this, PASSWORD_PENALTY, (short)info.ErrorCount);
+			SendCashPasswordResult(this, PASSWORD_PENALTY, (short)m_CashPasswordInfo.ErrorCount);
 			ClosePasswordWindow(true);
 		}
 		else
-			SendCashPasswordResult(this, PASSWORD_WRONG, (short)info.ErrorCount);
+			SendCashPasswordResult(this, PASSWORD_WRONG, (short)m_CashPasswordInfo.ErrorCount);
 	}
 	else if (2 == packet.Type)
 	{
@@ -869,43 +868,44 @@ void CPC::OnAckCashPassword(PACKET_CZ_ACK_CASH_PASSWORD& packet)
 			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x76ec, 4, timeGetTime());
 			return;
 		}
-		if (info.Password == -1)
+		if (m_CashPasswordInfo.Password == -1)
 		{
-			info.Password = newPassword;
-			if (CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, info) != 0)
+			m_CashPasswordInfo.Password = newPassword;
+			if (CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, m_CashPasswordInfo) != 0)
 			{
 				AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x76f7, 4, timeGetTime());
 				return;
 			}
-			SendCashPasswordResult(this, PASSWORD_SAVED, (short)info.ErrorCount);
+			SendCashPasswordResult(this, PASSWORD_SAVED, (short)m_CashPasswordInfo.ErrorCount);
 			return;
 		}
-		if (password == info.Password)
+		if (password == m_CashPasswordInfo.Password)
 		{
-			info.ErrorCount = 0;
-			info.Password = newPassword;
-			if (CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, info) != 0)
+			m_CashPasswordInfo.ErrorCount = 0;
+			m_CashPasswordInfo.Password = newPassword;
+			if (CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, m_CashPasswordInfo) != 0)
 			{
 				AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x7706, 4, timeGetTime());
 				return;
 			}
-			SendCashPasswordResult(this, PASSWORD_SAVED, (short)info.ErrorCount);
+			SendCashPasswordResult(this, PASSWORD_SAVED, (short)m_CashPasswordInfo.ErrorCount);
 			return;
 		}
-		info.ErrorCount++;
-		if (info.ErrorCount >= g_cashShopPasswordPanaltyCount)
+		m_CashPasswordInfo.ErrorCount++;
+		if (m_CashPasswordInfo.ErrorCount >= g_cashShopPasswordPanaltyCount)
 		{
-			info.PanaltyTime = _time32(NULL) + g_cashShopPasswordPanaltyTime;
-			info.ErrorCount = 0;
+			m_CashPasswordInfo.PanaltyTime = _time32(NULL) + g_cashShopPasswordPanaltyTime;
+			m_CashPasswordInfo.ErrorCount = 0;
 		}
-		CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, info);
-		if (info.PanaltyTime != 0)
+		CStorePasswordDB::GetObj()->UpdateCashPassword(m_characterInfo.accountID, m_CashPasswordInfo);
+		if (m_CashPasswordInfo.PanaltyTime != 0)
 		{
 			ClosePasswordWindow(true);
-			SendCashPasswordResult(this, PASSWORD_PENALTY, (short)info.ErrorCount);
+			SendCashPasswordResult(this, PASSWORD_PENALTY, (short)m_CashPasswordInfo.ErrorCount);
+			return;
 		}
-		else
-			SendCashPasswordResult(this, PASSWORD_NOT_SAVED, (short)info.ErrorCount);
+		SendCashPasswordResult(this, PASSWORD_NOT_SAVED, (short)m_CashPasswordInfo.ErrorCount);
+		return;
 	}
 	else
 		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x772b, 4, timeGetTime());
