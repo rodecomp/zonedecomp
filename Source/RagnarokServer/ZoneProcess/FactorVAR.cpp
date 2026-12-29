@@ -453,10 +453,10 @@ namespace FactorVAR
 	// FUNCTION: fn_03518
 	int INDSUMHISTORYvar::operator()(const int in_Ind) const
 	{
-		std::map<int, SUMHISTORYvar>::const_iterator iter = m_Tbl.find(in_Ind);
-		if (iter != m_Tbl.end())
-			return iter->second.m_Value;
-		return 0;
+		std::map<int, SUMHISTORYvar>::const_iterator iter = m_Tbl.lower_bound(in_Ind);
+		if (iter == m_Tbl.end() || in_Ind < iter->first)
+			return 0;
+		return iter->second.m_Value;
 	}
 
 	// OFFSET: 0x004799CB
