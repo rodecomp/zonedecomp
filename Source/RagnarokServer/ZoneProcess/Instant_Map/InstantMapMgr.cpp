@@ -36,6 +36,8 @@ CInstantMapMgr::CInstantMapMgr()
 		m_bOK = true;
 }
 
+// OFFSET: 0x0073A5A2
+// FUNCTION: fn_20823
 CInstantMapMgr::~CInstantMapMgr()
 {
 	Destory();
@@ -221,21 +223,21 @@ void CInstantMapMgr::Add(const int in_ZSID, const std::string in_mapName, const 
 	const bool in_bPlayerEnter)
 {
 	CMapInfo mapInfo;
+	mapInfo.bPlayerEnter = in_bPlayerEnter;
+	mapInfo.type = in_mapType;
+	mapInfo.ZSID = in_ZSID;
 	mapInfo.MapID = in_mapID;
 	strncpy_s(mapInfo.Name, sizeof(mapInfo.Name), in_mapName.c_str(), _TRUNCATE);
 	mapInfo.Name[sizeof(mapInfo.Name) - 1] = '\0';
-	mapInfo.type = in_mapType;
-	mapInfo.bPlayerEnter = in_bPlayerEnter;
-	mapInfo.ZSID = in_ZSID;
 	if (in_ZSID != g_serverInfo.GetLocalServerID())
 	{
 		std::pair<bool, CMapInfo> found = CMapInfoMgr::GetObj()->GetMapInfo(in_mapID);
 		if (true == found.first)
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapMgr.cpp", 314,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapmgr.cpp", 314,
 				"[IM] already registered ZSID(%d) %s(%d)", mapInfo.ZSID, mapInfo.Name, mapInfo.MapID);
 	}
 	CCharacterMgr::GetObj()->InstantMapRemove(mapInfo.MapID, std::string(mapInfo.Name));
-	CCharacterMgr::GetObj()->InstantMapAdd(mapInfo.MapID, mapInfo);
+	CCharacterMgr::GetObj()->InstantMapAdd(in_mapID, mapInfo);
 }
 
 // OFFSET: 0x0073A910
