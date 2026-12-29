@@ -31,6 +31,8 @@ namespace STORE_SEARCH2
 		// OFFSET: 0x00428D97
 		// FUNCTION: fn_01302
 		CData() { Clear(); }  // 0x428d97
+		// OFFSET: 0x004292E7
+		// FUNCTION: fn_01322
 		virtual ~CData() {}
 
 		void Clear();  // 0x42955c, name ours
