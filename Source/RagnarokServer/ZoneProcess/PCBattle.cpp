@@ -2533,6 +2533,8 @@ int CPCBattle::SK_TF_ThrowStone(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* in
 	return 0;
 }
 
+// OFFSET: 0x004E6B35
+// FUNCTION: fn_05249
 void CPCBattle::SK_KN_ChargeATK(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* in_attack, CCharacter* in_target)
 {
 	PosInfo targetPos;
@@ -2557,9 +2559,10 @@ void CPCBattle::SK_KN_ChargeATK(MSG_TYPE4_FIVEDWORD* in_msg, SKILLATTACK_MSG* in
 	PosInfo pos;
 	pos.x = moveInfo.xPos;
 	pos.y = moveInfo.yPos;
+	PosInfo movePos;
 	int dir = m_pc->GetDirection(targetPos, pos);
-	m_pc->GetForwardPosition(targetPos.x, targetPos.y, dir, 1, pos);
-	m_pc->OnMoveStop(pos.x, pos.y, 1, false);
+	m_pc->GetForwardPosition(targetPos.x, targetPos.y, dir, 1, movePos);
+	m_pc->OnMoveStop(movePos.x, movePos.y, 1, false);
 
 	if (m_pc->SkillAttack(in_attack, percent, 100, false))
 		m_pc->KnuckBack(in_target, (short)distance, 200, 1);
