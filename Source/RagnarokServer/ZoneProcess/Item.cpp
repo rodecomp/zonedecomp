@@ -337,21 +337,18 @@ void CItem::CheckCommandQueue()
 		if (it->executionTime == 0)
 		{
 			it = m_commandQueue.erase(it);
-			continue;
 		}
-
-		if (it->executionTime <= timeGetTime())
+		else if (it->executionTime <= timeGetTime())
 		{
 			if (InstanceCCharacterMgr()->FindCharacter(it->sender, 0) != NULL)
-			{
 				it = m_commandQueue.erase(it);
-				continue;
-			}
-			it = m_commandQueue.erase(it);
-			continue;
+			else
+				it = m_commandQueue.erase(it);
 		}
 		else
+		{
 			++it;
+		}
 	}
 }
 
