@@ -153,6 +153,8 @@ __declspec(noinline) void OnThrow_II_MELON_BOMB(CActor* in_cpFirst, CActor* in_c
 	in_cpFirst->GetParameterValue(VAR_CLEVEL, c);
 	SendDamage(in_cpFirst, in_cpSecond, (a + b + 0x1f4) * (c / 100), 0x33ce);
 }
+// OFFSET: 0x0059ED62
+// FUNCTION: fn_08886
 __declspec(noinline) void OnThrow_II_PINE_BOMB(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	int a = 0;
@@ -190,7 +192,7 @@ __declspec(noinline) void OnThrow_II_PINE_BOMB(CActor* in_cpFirst, CActor* in_cp
 					int ty = 0;
 					target->GetParameterValue(VAR_CURXPOS, tx);
 					target->GetParameterValue(VAR_CURYPOS, ty);
-					if (abs(tx - x) <= 2 && abs(ty - y) <= 2 && target->IsTarget(in_cpFirst, 0))
+					if (abs(x - tx) <= 2 && abs(y - ty) <= 2 && target->IsTarget(in_cpFirst, 0))
 					{
 						COMMAND_QUEUE command;
 						++count;
@@ -636,22 +638,22 @@ void CGeneticSlingItemMgr::OnThrow(int in_ITID, CActor* in_cpThrower, CActor* in
 	switch (in_ITID)
 	{
 	case 0x33e4:
-		OnConsume_II_SAVAGE_STEAK((CPC*)in_cpTarget);
+		OnThrow_II_THROW_SAVAGE_STEAK(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33e5:
-		OnConsume_II_COCKTAIL_WARG_BLOOD((CPC*)in_cpTarget);
+		OnThrow_II_THROW_COCKTAIL_WARG_BLOOD(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33e6:
-		OnConsume_II_MINOR_BBQ((CPC*)in_cpTarget);
+		OnThrow_II_THROW_MINOR_BBQ(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33e7:
-		OnConsume_II_SIROMA_ICE_TEA((CPC*)in_cpTarget);
+		OnThrow_II_THROW_SIROMA_ICE_TEA(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33e8:
-		OnConsume_II_DROCERA_HERB_STEAMED((CPC*)in_cpTarget);
+		OnThrow_II_THROW_DROCERA_HERB_STEAMED(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33e9:
-		OnConsume_II_PUTTI_TAILS_NOODLES((CPC*)in_cpTarget);
+		OnThrow_II_THROW_PUTTI_TAILS_NOODLES(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33d1:
 		OnThrow_II_DARK_LUMP(in_cpThrower, in_cpTarget);
@@ -663,7 +665,7 @@ void CGeneticSlingItemMgr::OnThrow(int in_ITID, CActor* in_cpThrower, CActor* in
 		OnThrow_II_VERY_HARD_LUMP(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33ea:
-		OnConsume_II_OVERDONE_FOOD((CPC*)in_cpTarget);
+		OnThrow_II_THROW_OVERDONE_FOOD(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33d4:
 		OnThrow_II_MYSTERIOUS_POWDER(in_cpThrower, in_cpTarget);
@@ -702,31 +704,31 @@ void CGeneticSlingItemMgr::OnThrow(int in_ITID, CActor* in_cpThrower, CActor* in
 		OnThrow_II_THROW_SP_POTION_LARGE(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33e1:
-		OnConsume_II_EXTRACT_WHITE_POTION_Z((CPC*)in_cpTarget);
+		OnThrow_II_THROW_EXTRACT_WHITE_POTION_Z(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33e2:
-		OnConsume_II_VITATA_500((CPC*)in_cpTarget);
+		OnThrow_II_THROW_VITATA_500(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33e3:
-		OnConsume_II_EXTRACT_SALAMINE_JUICE((CPC*)in_cpTarget);
+		OnThrow_II_THROW_EXTRACT_SALAMINE_JUICE(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33d5:
-		OnConsume_II_BOOST500((CPC*)in_cpTarget);
+		OnThrow_II_THROW_BOOST500(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33d6:
-		OnConsume_II_FULL_SWING_K((CPC*)in_cpTarget);
+		OnThrow_II_THROW_FULL_SWING_K(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33d7:
-		OnConsume_II_MANA_PLUS((CPC*)in_cpTarget);
+		OnThrow_II_THROW_MANA_PLUS(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33d8:
-		OnConsume_II_CURE_FREE((CPC*)in_cpTarget);
+		OnThrow_II_THROW_CURE_FREE(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33d9:
-		OnConsume_II_MUSTLE_M((CPC*)in_cpTarget);
+		OnThrow_II_THROW_MUSTLE_M(in_cpThrower, in_cpTarget);
 		break;
 	case 0x33da:
-		OnConsume_II_LIFE_FORCE_F((CPC*)in_cpTarget);
+		OnThrow_II_THROW_LIFE_FORCE_F(in_cpThrower, in_cpTarget);
 		break;
 	}
 }
