@@ -237,6 +237,8 @@ int CSectionMgr::GetEmptyPosition(unsigned long in_AID, int& x, int& y)
 	return 1;
 }
 
+// OFFSET: 0x00425FB3
+// FUNCTION: fn_01203
 void CSectionMgr::Init(std::string mapName, int xSize, int ySize, int scale, const CMapRes* mapRes)
 {
 	m_scale = scale;
@@ -245,7 +247,8 @@ void CSectionMgr::Init(std::string mapName, int xSize, int ySize, int scale, con
 	m_mapRes = const_cast<CMapRes*>(mapRes);
 	m_mapName = mapName;
 	m_MaxSectionList = m_w * m_h;
-	m_sectionList = std::vector<std::vector<CCharacter*> >(m_MaxSectionList);
+	std::vector<std::vector<CCharacter*> > sectionList(m_MaxSectionList);
+	m_sectionList.swap(sectionList);
 }
 
 int CSectionMgr::GetSectionSize()
