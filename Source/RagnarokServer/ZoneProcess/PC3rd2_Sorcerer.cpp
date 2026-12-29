@@ -1,5 +1,5 @@
 // PC3rd2_Sorcerer.cpp - Sorcerer (3rd class 2) skills, elemental spirit control and the insignia
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include <vector>
 #include <map>
@@ -191,6 +191,8 @@ void ELEMENTAL_AQUA_DEFENSIVE_BIG(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF79B
+// FUNCTION: fn_04885
 void ELEMENTAL_VENTUS_DEFENSIVE_SMALL(CNpcElemental* npc)
 {
 	static SK_EL_WIND_STEP* cpSK_EL_WIND_STEP = (SK_EL_WIND_STEP*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_WIND_STEP);
@@ -210,6 +212,8 @@ void ELEMENTAL_VENTUS_DEFENSIVE_SMALL(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF69A
+// FUNCTION: fn_04884
 void ELEMENTAL_VENTUS_DEFENSIVE_MEDIUM(CNpcElemental* npc)
 {
 	static SK_EL_WIND_CURTAIN* cpSK_EL_WIND_CURTAIN = (SK_EL_WIND_CURTAIN*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_WIND_CURTAIN);
@@ -229,6 +233,8 @@ void ELEMENTAL_VENTUS_DEFENSIVE_MEDIUM(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF599
+// FUNCTION: fn_04883
 void ELEMENTAL_VENTUS_DEFENSIVE_BIG(CNpcElemental* npc)
 {
 	static SK_EL_ZEPHYR* cpSK_EL_ZEPHYR = (SK_EL_ZEPHYR*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_ZEPHYR);
@@ -248,6 +254,8 @@ void ELEMENTAL_VENTUS_DEFENSIVE_BIG(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF195
+// FUNCTION: fn_04879
 void ELEMENTAL_TERA_DEFENSIVE_SMALL(CNpcElemental* npc)
 {
 	static SK_EL_SOLID_SKIN* cpSK_EL_SOLID_SKIN = (SK_EL_SOLID_SKIN*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_SOLID_SKIN);
@@ -419,6 +427,8 @@ void ELEMENTAL_AQUA_PASSIVE_BIG(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CFA9E
+// FUNCTION: fn_04888
 void ELEMENTAL_VENTUS_PASSIVE_SMALL(CNpcElemental* npc)
 {
 	static SK_EL_GUST* cpSK_EL_GUST = (SK_EL_GUST*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_GUST);
@@ -438,6 +448,8 @@ void ELEMENTAL_VENTUS_PASSIVE_SMALL(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF99D
+// FUNCTION: fn_04887
 void ELEMENTAL_VENTUS_PASSIVE_MEDIUM(CNpcElemental* npc)
 {
 	static SK_EL_BLAST* cpSK_EL_BLAST = (SK_EL_BLAST*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_BLAST);
@@ -457,6 +469,8 @@ void ELEMENTAL_VENTUS_PASSIVE_MEDIUM(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF89C
+// FUNCTION: fn_04886
 void ELEMENTAL_VENTUS_PASSIVE_BIG(CNpcElemental* npc)
 {
 	static SK_EL_WILD_STORM* cpSK_EL_WILD_STORM = (SK_EL_WILD_STORM*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_WILD_STORM);
@@ -476,6 +490,8 @@ void ELEMENTAL_VENTUS_PASSIVE_BIG(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF498
+// FUNCTION: fn_04882
 void ELEMENTAL_TERA_PASSIVE_SMALL(CNpcElemental* npc)
 {
 	static SK_EL_PETROLOGY* cpSK_EL_PETROLOGY = (SK_EL_PETROLOGY*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_PETROLOGY);
@@ -495,6 +511,8 @@ void ELEMENTAL_TERA_PASSIVE_SMALL(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF397
+// FUNCTION: fn_04881
 void ELEMENTAL_TERA_PASSIVE_MEDIUM(CNpcElemental* npc)
 {
 	static SK_EL_CURSED_SOIL* cpSK_EL_CURSED_SOIL = (SK_EL_CURSED_SOIL*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_CURSED_SOIL);
@@ -514,6 +532,8 @@ void ELEMENTAL_TERA_PASSIVE_MEDIUM(CNpcElemental* npc)
 	}
 }
 
+// OFFSET: 0x004CF296
+// FUNCTION: fn_04880
 void ELEMENTAL_TERA_PASSIVE_BIG(CNpcElemental* npc)
 {
 	static SK_EL_UPHEAVAL* cpSK_EL_UPHEAVAL = (SK_EL_UPHEAVAL*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_EL_UPHEAVAL);
@@ -537,6 +557,8 @@ void ELEMENTAL_TERA_PASSIVE_BIG(CNpcElemental* npc)
 typedef void (*ELEMENTAL_FUNC)(CNpcElemental*);
 typedef std::map<int, std::map<int, std::map<int, ELEMENTAL_FUNC> > > ELEMENTAL_FUNC_TBL;
 
+// OFFSET: 0x004CFDEA
+// FUNCTION: fn_04891
 ELEMENTAL_FUNC_TBL GetFuncTbl()
 {
 	ELEMENTAL_FUNC_TBL tbl;
@@ -571,6 +593,8 @@ void ELEMENTAL_NOOP(CNpcElemental*)
 {
 }
 
+// OFFSET: 0x004CFD22
+// FUNCTION: fn_04890
 ELEMENTAL_FUNC GetElementalControlFuncPtr(ElementalStuff::enumKind kind, ElementalStuff::enumScale scale, ElementalStuff::enumMODE mode)
 {
 	static ELEMENTAL_FUNC_TBL tbl = GetFuncTbl();
@@ -847,6 +871,8 @@ public:
 			return;
 		const_cast<std::vector<CActor*>&>(m_list).push_back(in_cpActor);
 	}
+	// OFFSET: 0x004D3715
+	// FUNCTION: fn_04939
 	void final(int in_Level, int in_Damage, int in_X, int in_Y) const
 	{
 		if (m_list.empty())
@@ -1073,6 +1099,8 @@ public:
 		const_cast<std::vector<CCharacter*>&>(m_list).push_back(in_cpActor);
 	}
 	SO_VARETYR_SPEARoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x004D37BB
+	// FUNCTION: fn_04940
 	int final(int in_Level, int in_X, int in_Y, unsigned long in_Property, int in_Stun, int in_Time) const  // 0x4d37bb
 	{
 		int hit = 0;
@@ -1502,6 +1530,8 @@ struct tagEL_ACTION
 	bool operator==(const tagEL_ACTION& in_Other) const { return Kind == in_Other.Kind && Scale == in_Other.Scale; }
 };
 
+// OFFSET: 0x004CFB9F
+// FUNCTION: fn_04889
 std::vector<tagEL_ACTION> GetEL_ACTIONTbl()
 {
 	std::vector<tagEL_ACTION> Tbl;
