@@ -1,14 +1,14 @@
 // The bank (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CBankingMgr.h"
 
-#include "../AdvancedDBLog/LogDBWorks.h"
-#include "../AsyncDBWork/BankingADBWorks.h"
-#include "../AsyncDBWork/NAsyncDBMgr.h"
-#include "../CharacterMgr.h"
-#include "../ObjectRecycleMgr.h"
-#include "../../shared/CMapInfoMgr.h"
-#include "../../shared/N3MessageMgr.h"
+#include "AdvancedDBLog/LogDBWorks.h"
+#include "AsyncDBWork/BankingADBWorks.h"
+#include "AsyncDBWork/NAsyncDBMgr.h"
+#include "CharacterMgr.h"
+#include "ObjectRecycleMgr.h"
+#include "CMapInfoMgr.h"
+#include "N3MessageMgr.h"
 #include "ZoneEnums.h"
 #include <new>
 
@@ -140,6 +140,13 @@ void CBankingMgr::Receive(const unsigned int in_Msg, const unsigned int in_wPara
 // OFFSET: 0x0041DFF2
 // FUNCTION: fn_00887
 void CBankingMgr::Process()
+{
+	this->MessageProcess();
+}
+
+// OFFSET: 0x0041E038
+// FUNCTION: fn_00890
+void CBankingMgr::MessageProcess()
 {
 	std::tr1::tuple<bool, const unsigned int, const unsigned int, const unsigned int> message = m_MessageQueue.Get();
 	if (std::tr1::get<0>(message) != true)

@@ -1,13 +1,13 @@
 // CBankingMgr (ASB7, name from its RTTI): the bank, an account's zeny that all of its characters reach (packets 0x9a6 to
 // 0x9ab, 0x9b6 to 0x9b9). The packets post it a message, which it takes at the end of the main loop's turn. ASB7 only.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
-#include "../AmpLogonPermit.h"  // CAsyncMonopolyProcess
-#include "../CRemainderProcess.h"
-#include "../../shared/N3Inter.h"
-#include "../../shared/N3MessageQueue.h"
-#include "../../shared/N3Object.h"
+#include "AmpLogonPermit.h"
+#include "CRemainderProcess.h"
+#include "N3Inter.h"
+#include "N3MessageQueue.h"
+#include "N3Object.h"
 
 class CPC;
 
@@ -87,6 +87,7 @@ public:
 private:
 	CBankingMgr();  // 0x41d986
 	virtual ~CBankingMgr();  // 0x41d9fa
+	void MessageProcess();
 	void Check(const unsigned long in_AID);  // 0x41dc7d
 	void Deposit(const unsigned long in_AID, const int in_Amount);  // 0x41dcde
 	void Withdraw(const unsigned long in_AID, const int in_Amount);  // 0x41de70

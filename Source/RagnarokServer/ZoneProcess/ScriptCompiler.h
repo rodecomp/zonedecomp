@@ -3,6 +3,7 @@
 // (definitions, and LoadV2's built-in declarations), then the item, NPC, skill, buff and dungeon NPC scripts.
 // Parameter names are ours.
 #pragma once
+#include <map>
 #include <string>
 #include <utility>
 #include "ScriptFileName.h"
@@ -33,6 +34,7 @@ private:
 	bool StdDeclare(char* name, char* args, int id, bool blockCheck);
 	void Error(const char* str, ...);
 	void Compelete();
+	void GetEnumMap(std::map<std::string, int>& enumMap) const;
 	std::pair<bool, std::string> InitEnum(const char* fileName);
 
 	CCompiler* m_compiler;

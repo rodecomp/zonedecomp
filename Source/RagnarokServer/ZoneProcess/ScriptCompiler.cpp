@@ -166,7 +166,10 @@ bool CScriptCompiler::Init()
 	{
 		return false;
 	}
-	CScriptEnumMgr::GetObj()->Set(m_compiler->GetEnumMap());  // 0x6a9418
+	std::map<std::string, int> enumMap;
+	enumMap.clear();
+	this->GetEnumMap(enumMap);
+	CScriptEnumMgr::GetObj()->Set(enumMap);
 	this->Reset();
 	return true;
 }
@@ -445,6 +448,13 @@ void CScriptCompiler::Error(const char* str, ...)
 	vsprintf(buf, str, args);
 	va_end(args);
 	MessageBoxA(NULL, buf, "SCRIPT COMPILER ERROR", MB_OK);
+}
+
+// OFFSET: 0x006A91E0
+// FUNCTION: fn_17205
+void CScriptCompiler::GetEnumMap(std::map<std::string, int>& enumMap) const
+{
+	m_compiler->GetEnumMap(enumMap);
 }
 
 // OFFSET: 0x006A9155
