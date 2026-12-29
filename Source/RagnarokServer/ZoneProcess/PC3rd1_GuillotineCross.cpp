@@ -26,6 +26,8 @@ extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 float fabs(float) AEGIS_NOEXCEPT;
 
 
+// OFFSET: 0x004BBAFF
+// FUNCTION: fn_04601
 CActor::SKILL_RETURN CPC::GC_DARKILLUSION(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data,
 	SKILLATTACK_MSG& in_Msg)
 {
@@ -40,10 +42,10 @@ CActor::SKILL_RETURN CPC::GC_DARKILLUSION(CCharacter* in_cpTarget, const MSG_TYP
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, tx);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, ty);
 	int dx = tx - x;
+	int sx = dx > 0 ? -1 : 1;
 	int dy = ty - y;
-	int sx = dx > 0 ? -1 : 1;  // the cell on the caster's side of the target
-	float ratio = (float)dy / dx;
 	int sy = dy > 0 ? -1 : 1;
+	float ratio = (float)dy / dx;
 	int destX;
 	int destY;
 	if (fabs(ratio) <= 1.0 / 3.0)
@@ -79,9 +81,10 @@ CActor::SKILL_RETURN CPC::GC_DARKILLUSION(CCharacter* in_cpTarget, const MSG_TYP
 			cq.par3 = level;
 			cq.par4 = 0;
 			this->InsertCommand(&cq);
-			return SKILL_RETURN_SUCCESS;
 		}
-		return this->SkillAttack(&in_Msg, 100, 100, false) ? SKILL_RETURN_SUCCESS : SKILL_RETURN_FAIL;
+		else if (!this->SkillAttack(&in_Msg, 100, 100, false))
+			return SKILL_RETURN_FAIL;
+		return SKILL_RETURN_SUCCESS;
 	}
 	this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL);
 	return SKILL_RETURN_FAIL_CONDITION;

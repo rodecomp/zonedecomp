@@ -191,30 +191,26 @@ void PERSONAL_INFO::SendPacket_PACKET_ZC_PERSONAL_INFOMATION(CPC* in_cpPlayer)
 	packetPtr->Exp = in_cpPlayer->m_PersonalInfo.ExpFactor + CGVar::GetObj()->GetWorldExp();
 	packetPtr->Death = in_cpPlayer->m_PersonalInfo.DeathFactor + CGVar::GetObj()->GetWorldDeath();
 	packetPtr->Drop = in_cpPlayer->m_PersonalInfo.DropFactor + CGVar::GetObj()->GetWorldDrop();
-	{
-		DETAIL_EXP_INFO info = { 0 };
-		info.Exp = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nExp;
-		info.Drop = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nDrop;
-		info.Death = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nDeath;
-		info.InfoType = TYPE::DETAIL_PC_EXP_INFO;
-		packetPtr.add((unsigned char*)&info, sizeof(info));
-	}
-	{
-		DETAIL_EXP_INFO info = { 0 };
-		info.Exp = in_cpPlayer->m_PersonalInfo.m_Tplus.m_nExp;
-		info.Drop = in_cpPlayer->m_PersonalInfo.m_Tplus.m_nDrop;
-		info.Death = in_cpPlayer->m_PersonalInfo.m_Tplus.m_nDeath;
-		info.InfoType = TYPE::DETAIL_TPLUS;
-		packetPtr.add((unsigned char*)&info, sizeof(info));
-	}
-	{
-		DETAIL_EXP_INFO info = { 0 };
-		info.Exp = in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nExp;
-		info.Drop = in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nDrop;
-		info.Death = in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nDeath;
-		info.InfoType = TYPE::DETAIL_PRM_EXP_INFO;
-		packetPtr.add((unsigned char*)&info, sizeof(info));
-	}
+
+	DETAIL_EXP_INFO info = { 0 };
+	info.Exp = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nExp;
+	info.Drop = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nDrop;
+	info.Death = in_cpPlayer->m_PersonalInfo.m_PCBangFactor.m_nDeath;
+	info.InfoType = TYPE::DETAIL_PC_EXP_INFO;
+	packetPtr.add((unsigned char*)&info, sizeof(info));
+
+	info.Exp = in_cpPlayer->m_PersonalInfo.m_Tplus.m_nExp;
+	info.Drop = in_cpPlayer->m_PersonalInfo.m_Tplus.m_nDrop;
+	info.Death = in_cpPlayer->m_PersonalInfo.m_Tplus.m_nDeath;
+	info.InfoType = TYPE::DETAIL_TPLUS;
+	packetPtr.add((unsigned char*)&info, sizeof(info));
+
+	info.Exp = in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nExp;
+	info.Drop = in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nDrop;
+	info.Death = in_cpPlayer->m_PersonalInfo.m_PremiumFactor.m_nDeath;
+	info.InfoType = TYPE::DETAIL_PRM_EXP_INFO;
+	packetPtr.add((unsigned char*)&info, sizeof(info));
+
 	DETAIL_EXP_INFO world = { 0 };
 	world.InfoType = TYPE::DETAIL_WORLD_EXP_INFO;
 	world.Exp = CGVar::GetObj()->GetWorldExp();

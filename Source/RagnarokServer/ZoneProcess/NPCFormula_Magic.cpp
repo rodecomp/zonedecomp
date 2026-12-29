@@ -56,10 +56,10 @@ int CNPC::GetItemMagicDef()
 	if (GetEffective(EFST_NOACTION, 0) == 4)
 		return m_characterInfo.mdef * 2;
 	// 0x5776d8: the states' amount and percents
-	const double mdef = m_characterInfo.mdef;
-	const int result = (int)(m_fvarm_Item_MDEF_INC_Percent() / 100.0 * mdef
-		+ (m_fvars_Item_MDEF_INC_Amount() + m_characterInfo.mdef) - m_fvarm_Item_MDEF_DEC_Percent() / 100.0 * mdef);
-	return (std::max)(0, result);
+	const int power = m_characterInfo.mdef;
+	const int value = (int)(m_fvarm_Item_MDEF_INC_Percent() / 100.0 * power + (double)(m_fvars_Item_MDEF_INC_Amount() + power)
+		- m_fvarm_Item_MDEF_DEC_Percent() / 100.0 * power);
+	return value < 0 ? 0 : value;
 }
 
 // OFFSET: 0x005778BA
