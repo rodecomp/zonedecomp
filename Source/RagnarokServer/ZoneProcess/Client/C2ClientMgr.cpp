@@ -4,10 +4,10 @@
 #include "stdafx.h"
 #include "C2ClientMgr.h"
 #include "C2ClientWorkThread.h"
-#include "../C2InterServerClient.h"
-#include "../C2CharacterServerClient.h"
-#include "../CZsvrSchedulerIdentity.h"
-#include "../GVar.h"
+#include "C2InterServerClient.h"
+#include "C2CharacterServerClient.h"
+#include "CZsvrSchedulerIdentity.h"
+#include "GVar.h"
 #include "ServerInfo.h"
 #include "NCriticalErrorLog.h"
 #include "NOutputTextMgr.h"
@@ -27,6 +27,8 @@ namespace
 	{
 		C2Client* m_cpClient;
 public:
+		// OFFSET: 0x00746B4A
+		// FUNCTION: fn_21315
 		virtual bool operator()(C2ClientMgr* in_cpOwner)
 		{
 			std::vector<unsigned char> buffer;
@@ -41,6 +43,8 @@ public:
 				N3DataTransferMgr::GetObj()->Put(buffer));
 			return true;
 		}
+		// OFFSET: 0x00746A06
+		// FUNCTION: fn_21311
 		lcC2ClientConnect(C2Client* in_cpClient, const int in_DelayTime)
 			: N3SchedulerTask<C2ClientMgr>(InstanceCZsvrSchedulerIdentity()->Get(), timeGetTime() + in_DelayTime),
 			  m_cpClient(in_cpClient)

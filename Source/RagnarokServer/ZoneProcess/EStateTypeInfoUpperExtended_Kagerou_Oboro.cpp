@@ -1,7 +1,7 @@
 // EStateTypeInfoUpperExtended_Kagerou_Oboro.obj: the Kagerou's and Oboro's effect states (base build PDB). Tasks in an
 // anonymous namespace heal (MEIKYOUSISUI), drain SP (KAGEMUSYA) or watch the ground skill (ZENKAI) every few seconds.
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
+#include "AegisChanges.h"
+#include "PartyBookingPacket.h"
 #include "GameNames.h"
 #include "PC.h"  // first: winsock2.h before windows.h
 #include "EStateTypeInfoUpperExtended_Kagerou_Oboro.h"
@@ -116,6 +116,8 @@ struct ApplyVaues
 	}
 };
 
+// OFFSET: 0x005FE664
+// FUNCTION: fn_12221
 std::vector<ApplyVaues> SetApplyHpVaues()
 {
 	std::vector<ApplyVaues> list;
@@ -127,6 +129,8 @@ std::vector<ApplyVaues> SetApplyHpVaues()
 	return list;
 }
 
+// OFFSET: 0x005FE71F
+// FUNCTION: fn_12222
 std::vector<ApplyVaues> SetApplySpVaues()
 {
 	std::vector<ApplyVaues> list;

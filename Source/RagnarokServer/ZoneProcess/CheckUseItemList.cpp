@@ -11,6 +11,8 @@ CCheckUseItemList::CCheckUseItemList()
 {
 }
 
+// OFFSET: 0x0042F693
+// FUNCTION: fn_01508
 CCheckUseItemList::~CCheckUseItemList()
 {
 	m_createItemList.clear();
@@ -26,6 +28,8 @@ bool CCheckUseItemList::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0042F743
+// FUNCTION: fn_01511
 void CCheckUseItemList::DestroyInstance()
 {
 	if (m_self != NULL)
