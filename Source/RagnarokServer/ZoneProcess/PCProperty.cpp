@@ -208,6 +208,8 @@ void CPCProperty::UpdateCriticalDef()
 namespace
 {
 	// a fixed flee overrides the formula
+	// OFFSET: 0x0056970F
+	// FUNCTION: fn_07508
 	bool EXCEPTION_UpdateAvoidableSucPerOnClient_FixedFlee(CPC* in_cpPC, int& out_Value)
 	{
 		if (in_cpPC->GetEffective(EFST_TINDER_BREAKER, 0) != 0)
@@ -299,6 +301,8 @@ void CPCProperty::UpdateAttSucPercentOnClient()
 namespace
 {
 	// a fixed attack speed overrides the formula
+	// OFFSET: 0x005696E0
+	// FUNCTION: fn_07507
 	std::pair<bool, int> EXCEPTION_ModifyAttackMotionTime_FixedASPD(CPC* in_cpPC)
 	{
 		int value = in_cpPC->GetEffective(EFST_OVERED_BOOST, 1);
