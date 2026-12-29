@@ -4,7 +4,6 @@
 
 #include "CDateTime.h"
 #include "AegisChanges.h"
-#include "../NetLib/SimpleAssert.h"
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -46,6 +45,8 @@ CDateTime::CDateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int n
 	m_time = mktime(&atm);
 }
 
+// OFFSET: 0x00756744
+// FUNCTION: fn_21901
 void CDateTime::GetNowTime(void)
 {
 	time_t  the_time;
@@ -105,12 +106,11 @@ CDateTime::operator TIMESTAMP_STRUCT()
 {
 	TIMESTAMP_STRUCT Ret={0,};
 
-	if(m_time < 0){
-		sAssertM(false,"from function ::localtime(&m_time) parameter time_t is must be >= 0");
-		m_time = 0;
-	}
+	time_t the_time = m_time;
+	if(the_time < 0)
+		the_time = 0;
 
-	struct tm time = *(::localtime(&m_time));
+	struct tm time = *(::localtime(&the_time));
 	Ret.year   = time.tm_year + 1900;//Year (current year minus 1900). 
 	Ret.month  = time.tm_mon + 1;//Month (0 ? 11; January = 0). 
 	Ret.day    = time.tm_mday;
