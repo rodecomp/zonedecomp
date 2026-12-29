@@ -484,7 +484,8 @@ void ESTATE_SIREN::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int
 	if (isBoss == 1 || npcType == 15 || npcType == 11)
 		return;
 
-	CCharacter* singer = CCharacterMgr::GetObj()->FindCharacter(in_Val2, PC_TYPE);
+	const int singerId = in_Val2;
+	CCharacter* singer = CCharacterMgr::GetObj()->FindCharacter(singerId, PC_TYPE);
 	if (singer == NULL)
 		return;
 
@@ -492,8 +493,10 @@ void ESTATE_SIREN::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int
 	int yPos = 0;
 	singer->GetParameterValue(VAR_CURXPOS, xPos);
 	singer->GetParameterValue(VAR_CURYPOS, yPos);
-	xPos += GetServerRandom(0, 20000) % 2 ? 1 : -1;
-	yPos += GetServerRandom(0, 20000) % 2 ? 1 : -1;
+	const int dx = GetServerRandom(0, 20000) % 2 ? 1 : -1;
+	xPos += dx;
+	const int dy = GetServerRandom(0, 20000) % 2 ? 1 : -1;
+	yPos += dy;
 
 	AegisB2_PACKET_CZ_REQUEST_MOVE packet;
 	packet.dest[0] = (unsigned char)(xPos >> 2);
