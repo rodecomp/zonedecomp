@@ -15,7 +15,7 @@
 #include "PacketLengthExMgr.h"
 #include "NCriticalErrorLog.h"
 #include <malloc.h>
-#include <mmsystem.h>
+#include <timeapi.h>
 
 // the last packet cut from the queue (the log of an unknown packet names it); LTCG put them in CIL, next to the
 // C2 clients' m_cpSelf, and this unit is their only user
@@ -159,29 +159,35 @@ int C2CharacterServerClientPacketHandler::DispatchPacket(short in_Header, int in
 	CDumpAnalysisHelper::GetObj()->SetCharacterServerPacket(in_Header, in_Length);
 	switch (in_Header)
 	{
+	case 0x2f20:
+	{
+		char data[134] = { 0 };
+		m_recvQueue->GetData(sizeof(data), data);
+		break;
+	}
 	case HEADER_HZ_PING_LIVE:
 	{
 		PACKET_HZ_PING_LIVE packet = { 0 };
 		m_recvQueue->GetData(sizeof(packet), (char*)&packet);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_LOGON_KOR:
 	{
 		char data[20];
 		m_recvQueue->GetData(20, data);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_PERSONAL_INFORMATION_PHL:
 	{
 		std::vector<char> data(in_Length, 0);
 		m_recvQueue->GetData(in_Length, &data[0]);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_PERSONAL_INFORMATION_THAI:
 	{
 		std::vector<char> data(in_Length, 0);
 		m_recvQueue->GetData(in_Length, &data[0]);
-		return -1;
+		break;
 	}
 	case HEADER_HZ_PERSONAL_INFORMATION_TW:
 	{
@@ -192,18 +198,150 @@ int C2CharacterServerClientPacketHandler::DispatchPacket(short in_Header, int in
 			this->OnHZ_PERSONAL_INFORMATION_TW(reinterpret_cast<const PACKET_HZ_PERSONAL_INFORMATION_TW*>(buffer));
 			_freea(buffer);
 		}
-		return -1;
+		break;
 	}
 	case 0x2ac3:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
+	case 0x2ac4:
+	{
+		char data[44];
+		m_recvQueue->GetData(sizeof(data), data);
+		break;
+	}
+	case 0x2ad5:
+	{
+		char data[43] = { 0 };
+		m_recvQueue->GetData(in_Length, data);
+		break;
+	}
 	case 0x2ad7:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
 	case 0x2ad8:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
 	case 0x2adb:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
+	case 0x2adf:
+	{
+		char data[82];
+		m_recvQueue->GetData(sizeof(data), data);
+		break;
+	}
 	case 0x2ae1:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
+	case 0x2ae3:
+	{
+		char data[74] = { 0 };
+		m_recvQueue->GetData(sizeof(data), data);
+		break;
+	}
+	case 0x2ae5:
+	{
+		char data[18] = { 0 };
+		m_recvQueue->GetData(sizeof(data), data);
+		break;
+	}
+	case 0x2ae8:
+	{
+		std::vector<char> data(in_Length, 0);
+		m_recvQueue->GetData(in_Length, &data[0]);
+		break;
+	}
 	case 0x2ae9:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
 	case 0x2aea:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
+	case 0x2aeb:
+	{
+		char data[42];
+		m_recvQueue->GetData(sizeof(data), data);
+		break;
+	}
 	case 0x2aed:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
 	case 0x2aee:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
 	case 0x2ee9:
+	{
+		char* buffer = (char*)_malloca(in_Length);
+		if (buffer != NULL)
+		{
+			m_recvQueue->GetData(in_Length, buffer);
+			_freea(buffer);
+		}
+		break;
+	}
 	case 0x2f36:
 	{
 		char* buffer = (char*)_malloca(in_Length);
@@ -212,57 +350,10 @@ int C2CharacterServerClientPacketHandler::DispatchPacket(short in_Header, int in
 			m_recvQueue->GetData(in_Length, buffer);
 			_freea(buffer);
 		}
-		return -1;
-	}
-	case 0x2ac4:
-	{
-		char data[44];
-		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
-	}
-	case 0x2ad5:
-	{
-		struct { short PacketType; char data[41]; } packet = { 0 };
-		m_recvQueue->GetData(in_Length, (char*)&packet);
-		return -1;
-	}
-	case 0x2adf:
-	{
-		char data[82];
-		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
-	}
-	case 0x2ae3:
-	{
-		char data[74] = { 0 };
-		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
-	}
-	case 0x2ae5:
-	{
-		char data[18] = { 0 };
-		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
-	}
-	case 0x2ae8:
-	{
-		std::vector<char> data(in_Length, 0);
-		m_recvQueue->GetData(in_Length, &data[0]);
-		return -1;
-	}
-	case 0x2aeb:
-	{
-		char data[42];
-		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
-	}
-	case 0x2f20:
-	{
-		char data[134] = { 0 };
-		m_recvQueue->GetData(sizeof(data), data);
-		return -1;
+		break;
 	}
 	default:
 		return CHSvrIOPacketHandler::DispatchPacket(in_Header, in_Length);
 	}
+	return -1;
 }
