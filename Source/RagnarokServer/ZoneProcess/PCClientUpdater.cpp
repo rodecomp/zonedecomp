@@ -626,7 +626,8 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 						CAdvancedDBLogMgr::GetObj()->Request(logWork);
 					}
 				}
-				IncreaseJobPoint(m_pc->m_characterInfo.clevel);
+				if (!m_pc->IsStatusFixed())
+					IncreaseJobPoint(m_pc->m_characterInfo.clevel);
 				m_pc->m_pcClientUpdater.NotifyParameter(VAR_MAXHP, m_pc->GetMaxHP());
 				m_pc->m_pcClientUpdater.NotifyParameter(VAR_MAXSP, m_pc->GetMaxSP());
 				m_pc->UpdateParameterValue(VAR_HP, m_pc->GetMaxHP());
@@ -751,13 +752,16 @@ void CPCClientUpdater::NotifyLongParameter(unsigned short in_VarID, PARAMVALUE i
 				NotifyParameter(VAR_JOBLEVEL, m_pc->m_characterInfo.joblevel);
 				outpacket.amount = m_pc->m_characterInfo.jobexp;
 				NotifyLongParameter(VAR_MAXJOBEXP, g_expParameter.GetNextJobExp(m_pc->m_characterInfo.joblevel, m_pc->m_characterInfo.job));
-				STATUS* plus = g_StatusPlusnfoByJLV.GetResultPlusStatusInfo(m_pc->m_characterInfo.job, (unsigned char)m_pc->m_characterInfo.joblevel, m_pc->m_characterInfo.neverDie);  // +0x308: the base build's isNotSuper
-				m_pc->m_plusStatusByJob.Dex = plus->Dex;
-				m_pc->m_plusStatusByJob.Str = plus->Str;
-				m_pc->m_plusStatusByJob.Int = plus->Int;
-				m_pc->m_plusStatusByJob.Luk = plus->Luk;
-				m_pc->m_plusStatusByJob.Agi = plus->Agi;
-				m_pc->m_plusStatusByJob.Vit = plus->Vit;
+				if (!m_pc->IsStatusFixed())
+				{
+					STATUS* plus = g_StatusPlusnfoByJLV.GetResultPlusStatusInfo(m_pc->m_characterInfo.job, (unsigned char)m_pc->m_characterInfo.joblevel, m_pc->m_characterInfo.neverDie);
+					m_pc->m_plusStatusByJob.Dex = plus->Dex;
+					m_pc->m_plusStatusByJob.Str = plus->Str;
+					m_pc->m_plusStatusByJob.Int = plus->Int;
+					m_pc->m_plusStatusByJob.Luk = plus->Luk;
+					m_pc->m_plusStatusByJob.Agi = plus->Agi;
+					m_pc->m_plusStatusByJob.Vit = plus->Vit;
+				}
 				NotifyParameter(VAR_DEX, 0);
 				NotifyParameter(VAR_STR, 0);
 				NotifyParameter(VAR_INT, 0);

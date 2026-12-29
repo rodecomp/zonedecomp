@@ -847,6 +847,7 @@ public:
 	int PutInventoryBinaryItem(char*, int);
 	void SetLastOpenMailName(char*);
 	void ResetItemScriptEvent();
+	bool IsStatusFixed() const;
 	virtual void ReduceSPByUseSkill(int);
 	virtual bool IsExistItem(int, int, bool);
 	virtual bool ConsumeItemByUseSkill(int, int, bool);

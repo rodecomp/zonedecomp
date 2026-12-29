@@ -1906,6 +1906,12 @@ void CPC::Send(int in_Len, const char* in_Buf)
 	m_asyncStream->Send(in_Len, in_Buf);
 }
 
+// FOLDED: fn_01344
+bool CPC::IsStatusFixed() const
+{
+	return false;
+}
+
 // OFFSET: 0x0049E7EB
 // FUNCTION: fn_04290
 void CPC::SendShieldInfo()
