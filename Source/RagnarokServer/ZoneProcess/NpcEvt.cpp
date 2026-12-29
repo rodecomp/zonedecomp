@@ -290,6 +290,8 @@ void CNpcEvt::OnSetEffectState(int aid, int state)
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_SET_EFFFECTSTATE, state, 0, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x0054A8F7
+// FUNCTION: fn_07014
 void CNpcEvt::OnSetFeeZeny(int aid, int zeny)
 {
 	CRoom *room = GetMyRoom();
@@ -313,6 +315,8 @@ void CNpcEvt::OnSetLevel(int aid, int low, int high)
 		room->SetLevel(low, high);
 }
 
+// OFFSET: 0x0054A8D5
+// FUNCTION: fn_07012
 void CNpcEvt::OnSetExJob(int aid, int job)
 {
 	CRoom *room = GetMyRoom();
