@@ -1864,36 +1864,59 @@ std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_x
 {
 	std::pair<int, std::vector<std::pair<short, short> > > result;
 	const float slope = (float)((double)(float)(in_toY - in_yPos) / ((double)(float)(in_toX - in_xPos) + 0.0001));
-	result.second.push_back(std::pair<short, short>(0, 0));
-	if (fabs((double)slope) <= 0.3333333333333333)
+
+	std::pair<short, short> pos(0, 0);
+	result.second.push_back(pos);
+	if (fabs(slope) <= 0.3333333333333333)
 	{
-		result.second.push_back(std::pair<short, short>(0, -1));
-		result.second.push_back(std::pair<short, short>(0, 1));
+		pos.second = -1;
+		result.second.push_back(pos);
+		pos.second = 1;
+		result.second.push_back(pos);
 		result.first = 1;
-		return result;
 	}
-	if (fabs((double)slope) >= 3.0)
+	else if (fabs(slope) >= 3.0)
 	{
-		result.second.push_back(std::pair<short, short>(-1, 0));
-		result.second.push_back(std::pair<short, short>(1, 0));
+		pos.first = -1;
+		result.second.push_back(pos);
+		pos.first = 1;
+		result.second.push_back(pos);
 		result.first = 1;
-		return result;
-	}
-	if (slope < 0)
-	{
-		result.second.push_back(std::pair<short, short>(-1, -1));
-		result.second.push_back(std::pair<short, short>(1, 1));
-		result.second.push_back(std::pair<short, short>(0, -1));
-		result.second.push_back(std::pair<short, short>(1, 0));
 	}
 	else
 	{
-		result.second.push_back(std::pair<short, short>(1, -1));
-		result.second.push_back(std::pair<short, short>(-1, 1));
-		result.second.push_back(std::pair<short, short>(0, -1));
-		result.second.push_back(std::pair<short, short>(-1, 0));
+		if (slope < 0)
+		{
+			pos.first = -1;
+			pos.second = -1;
+			result.second.push_back(pos);
+			pos.first = 1;
+			pos.second = 1;
+			result.second.push_back(pos);
+			pos.first = 0;
+			pos.second = -1;
+			result.second.push_back(pos);
+			pos.first = 1;
+			pos.second = 0;
+			result.second.push_back(pos);
+		}
+		else
+		{
+			pos.first = 1;
+			pos.second = -1;
+			result.second.push_back(pos);
+			pos.first = -1;
+			pos.second = 1;
+			result.second.push_back(pos);
+			pos.first = 0;
+			pos.second = -1;
+			result.second.push_back(pos);
+			pos.first = -1;
+			pos.second = 0;
+			result.second.push_back(pos);
+		}
+		result.first = 2;
 	}
-	result.first = 2;
 	return result;
 }
 
