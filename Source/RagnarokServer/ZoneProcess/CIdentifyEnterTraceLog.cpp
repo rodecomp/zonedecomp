@@ -14,6 +14,8 @@ CIdentifyEnterTraceLog::CIdentifyEnterTraceLog()
 		m_bOK = true;
 }
 
+// OFFSET: 0x00424E63
+// FUNCTION: fn_01144
 CIdentifyEnterTraceLog::~CIdentifyEnterTraceLog()
 {
 }

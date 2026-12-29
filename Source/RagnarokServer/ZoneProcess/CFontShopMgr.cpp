@@ -46,6 +46,8 @@ CFontShopMgr::CFontShopMgr()
 		m_bOK = true;
 }
 
+// OFFSET: 0x0073BBCE
+// FUNCTION: fn_20897
 CFontShopMgr::~CFontShopMgr()
 {
 }

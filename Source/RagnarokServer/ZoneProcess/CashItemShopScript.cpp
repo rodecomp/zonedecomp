@@ -18,6 +18,8 @@ CCashItemShopScript::CCashItemShopScript()
 {
 }
 
+// OFFSET: 0x006A13E8
+// FUNCTION: fn_16987
 CCashItemShopScript::~CCashItemShopScript()
 {
 }

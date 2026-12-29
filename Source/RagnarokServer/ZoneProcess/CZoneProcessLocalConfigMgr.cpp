@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CZoneProcessLocalConfigMgr* CZoneProcessLocalConfigMgr::m_cpSelf = NULL;
 
@@ -33,6 +33,8 @@ CZoneProcessLocalConfigMgr::CZoneProcessLocalConfigMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x0068CBF9
+// FUNCTION: fn_16372
 CZoneProcessLocalConfigMgr::~CZoneProcessLocalConfigMgr()
 {
 }

@@ -13,6 +13,8 @@ CZoneStrMgr::CZoneStrMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x0043D6F4
+// FUNCTION: fn_01909
 CZoneStrMgr::~CZoneStrMgr()
 {
 }

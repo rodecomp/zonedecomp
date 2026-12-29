@@ -60,6 +60,8 @@ std::pair<bool, std::string> CZSAcceptThread::Start(const unsigned long in_IPadd
 	return std::make_pair(false, "unknown");
 }
 
+// OFFSET: 0x0068D29C
+// FUNCTION: fn_16386
 void CZSAcceptThread::Stop()
 {
 	this->End();

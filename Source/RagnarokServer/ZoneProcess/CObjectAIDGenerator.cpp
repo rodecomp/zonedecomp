@@ -6,6 +6,8 @@
 
 CObjectAIDGenerator* CObjectAIDGenerator::m_cpSelf = NULL;
 
+// OFFSET: 0x0041EDCD
+// FUNCTION: fn_00927
 CObjectAIDGenerator::~CObjectAIDGenerator()
 {
 }

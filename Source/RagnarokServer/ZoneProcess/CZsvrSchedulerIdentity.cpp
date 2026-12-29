@@ -12,6 +12,8 @@ CZsvrSchedulerIdentity::CZsvrSchedulerIdentity()
 	m_bOK = true;
 }
 
+// OFFSET: 0x0068D343
+// FUNCTION: fn_16389
 CZsvrSchedulerIdentity::~CZsvrSchedulerIdentity()
 {
 }

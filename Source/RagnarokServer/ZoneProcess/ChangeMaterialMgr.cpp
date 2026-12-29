@@ -11,7 +11,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 using namespace CChangeMaterialMgrStuff;
 
@@ -120,6 +120,8 @@ bool CChangeMaterialMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00596A2E
+// FUNCTION: fn_08672
 void CChangeMaterialMgr::DestroyInstance()
 {
 	if (m_cpSelf)

@@ -20,6 +20,8 @@ namespace
 const unsigned long TASK_REASSEMBLYPACKET_AUTH = 82;
 
 // 0x70e80e: the packets that can be sent, each with the answer to it
+// OFFSET: 0x0070E80E
+// FUNCTION: fn_19676
 std::vector<std::pair<int, int> > GetPacketList()
 {
 	std::vector<std::pair<int, int> > packets;

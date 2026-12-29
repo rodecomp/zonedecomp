@@ -9,6 +9,8 @@ CPCSessionMap::CPCSessionMap()
 {
 }
 
+// OFFSET: 0x00700820
+// FUNCTION: fn_19290
 CPCSessionMap::~CPCSessionMap()
 {
 	m_Map.clear();

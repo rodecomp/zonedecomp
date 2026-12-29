@@ -65,6 +65,8 @@ bool CMonParameterFlagger::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0044B0C7
+// FUNCTION: fn_02423
 void CMonParameterFlagger::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

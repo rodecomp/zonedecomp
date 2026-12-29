@@ -11,7 +11,7 @@
 #include <string.h>
 #include <string>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CMonsterTransformMgr* CMonsterTransformMgr::m_cpSelf = NULL;
 
@@ -67,6 +67,8 @@ bool CMonsterTransformMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0059448E
+// FUNCTION: fn_08591
 void CMonsterTransformMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
