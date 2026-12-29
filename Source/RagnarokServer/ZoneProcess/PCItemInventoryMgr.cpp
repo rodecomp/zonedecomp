@@ -1289,7 +1289,8 @@ void CPCItemInventoryMgr::OnPickUpItem(unsigned long ITAID)
 			NotifyAckAddItemToBody(PICKUP_REFUSED_TIME, NULL);
 			return;
 		}
-		if (m_owner->m_characterInfo.PartyItemDivisionRule != 0 && m_owner->m_groupMember.size() > 1)
+		const int divisionRule = m_owner->m_characterInfo.PartyItemDivisionRule;
+		if (divisionRule != 0 && m_owner->m_groupMember.size() > 1)
 		{
 			RandomDivision(dropped);
 			return;
@@ -5543,8 +5544,8 @@ int CPCItemInventoryMgr::isAddBodyItem(int weigth, int count)
 // FUNCTION: fn_05724
 bool CPCItemInventoryMgr::isAddBodyCashItem(int item, int count)
 {
-	const int weight = g_itpMgr.GetItemWeight(item) * count + GetBodyItemWeight();
-	if (m_owner->GetBodyMaxItemWeight() >= weight)
+	const int weight = g_itpMgr.GetItemWeight(item) * count;
+	if (m_owner->GetBodyMaxItemWeight() >= weight + GetBodyItemWeight())
 	{
 		if (m_owner->GetBodyMaxItemSize() > m_exchangeItem.GetSize() + m_equipedItem.GetSize() + m_bodyItem.GetSize() + count)
 			return true;
@@ -6526,7 +6527,7 @@ void CPCItemInventoryMgr::ChangeMaterial(const std::vector<std::pair<int, int> >
 	{
 	case 0:
 		SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_CHANGEMATERIAL, MSI_SKILL_RECIPE_NOTEXIST);
-		break;
+		return;
 	case 1:
 	{
 		{
@@ -6553,9 +6554,10 @@ void CPCItemInventoryMgr::ChangeMaterial(const std::vector<std::pair<int, int> >
 	}
 	case 2:
 	{
+		const std::vector<CChangeMaterialMgrStuff::lcItem>& Products = ret.second;
 		int ProductWeight = 0;
 		int ProductKindCnt = 0;
-		for (std::vector<CChangeMaterialMgrStuff::lcItem>::iterator iter = ret.second.begin(); iter != ret.second.end();
+		for (std::vector<CChangeMaterialMgrStuff::lcItem>::const_iterator iter = Products.begin(); iter != Products.end();
 			++iter)
 		{
 			ProductWeight += (short)g_itpMgr.GetItemWeight((ITEMID)iter->m_ID) * iter->m_Cnt;
@@ -6566,12 +6568,12 @@ void CPCItemInventoryMgr::ChangeMaterial(const std::vector<std::pair<int, int> >
 		if (GetBodyItemWeightByPercent() >= 90 || m_owner->GetBodyMaxItemWeight() <= m_owner->m_pcitemInventoryMgr.GetBodyItemWeight() + ProductWeight)
 		{
 			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_CHANGEMATERIAL, MSI_SKILL_INVENTORY_WEIGHT_OVER);
-			break;
+			return;
 		}
 		if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + ProductKindCnt)
 		{
 			SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_CHANGEMATERIAL, MSI_SKILL_INVENTORY_KINDCNT_OVER);
-			break;
+			return;
 		}
 		{
 			CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CChangeMaterialLogDB"));
@@ -6591,7 +6593,7 @@ void CPCItemInventoryMgr::ChangeMaterial(const std::vector<std::pair<int, int> >
 			DeleteItem(0, (short)ItemIdx, (short)ItemCnt);
 			m_owner->NotifyDeleteItemFromBody((unsigned short)ItemIdx, (short)ItemCnt, 3);
 		}
-		for (std::vector<CChangeMaterialMgrStuff::lcItem>::iterator iter = ret.second.begin(); iter != ret.second.end();
+		for (std::vector<CChangeMaterialMgrStuff::lcItem>::const_iterator iter = Products.begin(); iter != Products.end();
 			++iter)
 		{
 			IVItItem* item = m_owner->OnAddItem(iter->m_ID, 0, iter->m_Cnt, 0, false, 2);
@@ -6618,9 +6620,10 @@ void CPCItemInventoryMgr::GN_MIX_COOKING_operation(int in_ProductItemID)
 
 	int GN_MIX_COOKING_Level = m_owner->GetInstantVar(CInstantVar::GN_MIX_COOKING_SPELL_LEVEL);
 	int MaterialMultiplyFactor = static_cast<SK_GN_MIX_COOKING*>(cpSK_GN_MIX_COOKING)->GetMultiplyFactor(GN_MIX_COOKING_Level);
+	const CGenetic3rd2SkillDataMgr::MIXCOOKING_BOOK& book = InstanceCGenetic3rd2SkillDataMgr()->GetMixCookingBook();
 	CGenetic3rd2SkillDataMgr::MIXCOOKING_BOOK::const_iterator bookIter =
-		InstanceCGenetic3rd2SkillDataMgr()->GetMixCookingBook().find(in_ProductItemID);
-	if (bookIter == InstanceCGenetic3rd2SkillDataMgr()->GetMixCookingBook().end())
+		book.find(in_ProductItemID);
+	if (bookIter == book.end())
 	{
 		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16228, 4, timeGetTime());
 		return;
@@ -6663,7 +6666,8 @@ void CPCItemInventoryMgr::GN_MIX_COOKING_operation(int in_ProductItemID)
 			ProductMultiplyFactor = 5;
 	}
 
-	const int productWeight = (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * recipe.m_Product.m_Cnt * ProductMultiplyFactor;
+	const CGenetic3rd2SkillDataMgrStuff::lcItem& product = recipe.m_Product;
+	const int productWeight = g_itpMgr.GetItemWeight(product.m_ID) * product.m_Cnt * ProductMultiplyFactor;
 	if (GetBodyItemWeightByPercent() < 90 && m_owner->GetBodyMaxItemWeight() > productWeight + GetBodyItemWeight())
 	{
 		if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + 1)
@@ -6683,7 +6687,7 @@ void CPCItemInventoryMgr::GN_MIX_COOKING_operation(int in_ProductItemID)
 
 	if (ProductMultiplyFactor > 0)
 	{
-		m_owner->OnAddItem(recipe.m_Product.m_ID, 0, recipe.m_Product.m_Cnt * ProductMultiplyFactor, 0, false, 2);
+		m_owner->OnAddItem(product.m_ID, 0, product.m_Cnt * ProductMultiplyFactor, 0, false, 2);
 		SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_MIX_COOKING, MSI_SKILL_SUCCESS);
 		return;
 	}
@@ -6717,9 +6721,10 @@ void CPCItemInventoryMgr::GN_MAKEBOMB_operation(int in_ProductItemID)
 
 	int GN_MAKEBOMB_Level = m_owner->GetInstantVar(CInstantVar::GN_MAKEBOMB_SPELL_LEVEL);
 	int MaterialMultiplyFactor = static_cast<SK_GN_MAKEBOMB*>(cpSK_GN_MAKEBOMB)->GetMultiplyFactor(GN_MAKEBOMB_Level);
+	const CGenetic3rd2SkillDataMgr::BOMB_BOOK& book = InstanceCGenetic3rd2SkillDataMgr()->GetBombBook();
 	CGenetic3rd2SkillDataMgr::BOMB_BOOK::const_iterator bookIter =
-		InstanceCGenetic3rd2SkillDataMgr()->GetBombBook().find(in_ProductItemID);
-	if (bookIter == InstanceCGenetic3rd2SkillDataMgr()->GetBombBook().end())
+		book.find(in_ProductItemID);
+	if (bookIter == book.end())
 	{
 		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 16348, 4, timeGetTime());
 		return;
@@ -6762,9 +6767,10 @@ void CPCItemInventoryMgr::GN_MAKEBOMB_operation(int in_ProductItemID)
 			ProductMultiplyFactor = 5;
 	}
 
+	const CGenetic3rd2SkillDataMgrStuff::lcItem& product = recipe.m_Product;
 	if (ProductMultiplyFactor > 0)
 	{
-		const int productWeight = (short)g_itpMgr.GetItemWeight((ITEMID)recipe.m_Product.m_ID) * recipe.m_Product.m_Cnt * ProductMultiplyFactor;
+		const int productWeight = g_itpMgr.GetItemWeight(product.m_ID) * product.m_Cnt * ProductMultiplyFactor;
 		if (GetBodyItemWeightByPercent() < 90 && m_owner->GetBodyMaxItemWeight() > productWeight + GetBodyItemWeight())
 		{
 			if (m_owner->GetBodyMaxItemSize() <= m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + 1)
@@ -6785,7 +6791,7 @@ void CPCItemInventoryMgr::GN_MAKEBOMB_operation(int in_ProductItemID)
 
 	if (ProductMultiplyFactor > 0)
 	{
-		m_owner->OnAddItem(recipe.m_Product.m_ID, 0, recipe.m_Product.m_Cnt * ProductMultiplyFactor, 0, false, 2);
+		m_owner->OnAddItem(product.m_ID, 0, product.m_Cnt * ProductMultiplyFactor, 0, false, 2);
 		SendPacket_ZC_MSG_SKILL(m_owner, SKID_GN_MAKEBOMB, MSI_SKILL_SUCCESS);
 	}
 	else
