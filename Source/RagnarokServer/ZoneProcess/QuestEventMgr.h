@@ -16,6 +16,8 @@ public:
 	public:
 		CDropItem() {}
 		CDropItem(ITEMID itid, int random) : m_ITID(itid), m_nRandom(random) {}
+		// OFFSET: 0x0070F9AC
+		// FUNCTION: fn_19701
 		virtual ~CDropItem() {}
 
 		ITEMID m_ITID;

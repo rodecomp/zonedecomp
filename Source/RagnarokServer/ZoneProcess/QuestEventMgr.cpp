@@ -3,7 +3,7 @@
 #include "MonParameterMgr.h"  // first: ODBC.h before windows.h
 #include "QuestEventMgr.h"
 #include "QuestTFile.h"
-#include "../shared/ThreadText.h"
+#include "ThreadText.h"
 #include "Path.h"
 #include <new>
 #include <stdio.h>
@@ -171,6 +171,8 @@ int CQuestEventMgr::GetMobMaxCount(unsigned long questID, unsigned long mobIdent
 	return 0;
 }
 
+// OFFSET: 0x007100BB
+// FUNCTION: fn_19714
 const TDATA_HUNT* CQuestEventMgr::GetHunt(unsigned long questID, __int64 huntIdent)
 {
 	if (questID == 0)
@@ -179,6 +181,8 @@ const TDATA_HUNT* CQuestEventMgr::GetHunt(unsigned long questID, __int64 huntIde
 	return it != m_map.end() && it->second != NULL ? it->second->GetHunt(huntIdent) : NULL;
 }
 
+// OFFSET: 0x00710100
+// FUNCTION: fn_19715
 int CQuestEventMgr::GetMaxCountByIdent(unsigned long questID, __int64 huntIdent)
 {
 	if (questID == 0)
@@ -260,21 +264,22 @@ bool CQuestEventMgr::AddDropItem(int mobID, unsigned long questID, ITEMID itid, 
 	it = m_mapDropItem.find(mobID);
 	if (it != m_mapDropItem.end())
 	{
-		if (it->second.find(questID) != it->second.end())
+		map<unsigned long, CDropItem>& drops = it->second;
+		if (drops.find(questID) != drops.end())
 		{
 			char buf[512] = { 0 };
 			wsprintfA(buf, "Duplicate QUEST ID(%d)", questID);
 			MessageBoxA(NULL, buf, "ERROR", MB_OK);
 			return false;
 		}
-		return it->second.insert(map<unsigned long, CDropItem>::value_type(questID, CDropItem(itid, random))).second;
+		return drops.insert(map<unsigned long, CDropItem>::value_type(questID, CDropItem(itid, random))).second;
 	}
 
 	pair<map<int, map<unsigned long, CDropItem> >::iterator, bool> ret =
 		m_mapDropItem.insert(map<int, map<unsigned long, CDropItem> >::value_type(mobID, map<unsigned long, CDropItem>()));
-	if (ret.second != true)
-		return false;
-	return ret.first->second.insert(map<unsigned long, CDropItem>::value_type(questID, CDropItem(itid, random))).second;
+	if (ret.second == true)
+		return ret.first->second.insert(map<unsigned long, CDropItem>::value_type(questID, CDropItem(itid, random))).second;
+	return false;
 }
 
 // OFFSET: 0x007102CC
