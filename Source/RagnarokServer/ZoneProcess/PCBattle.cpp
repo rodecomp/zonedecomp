@@ -6,7 +6,7 @@
 #include "TestTrace.h"
 #include "ActorFormula_CommonSupport.h"
 #include "CharacterMgr.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "ZoneEnums.h"
 #include "SkillID.h"
 #include "SKILLATTACK_MSG.h"
@@ -298,6 +298,8 @@ std::vector<int> GetSYURIKENTbl()
 	return tbl;
 }
 
+// OFFSET: 0x004DF364
+// FUNCTION: fn_05165
 bool IsSYURIKEN(int in_ITID)
 {
 	static std::vector<int> tbl = GetSYURIKENTbl();
@@ -3084,6 +3086,8 @@ void CPCBattle::SK_NJ_TobidoUgu(MSG_TYPE4_FIVEDWORD* in_msg)
 	}
 }
 
+// OFFSET: 0x004E7722
+// FUNCTION: fn_05262
 void CPCBattle::SK_NJ_NinPou(MSG_TYPE4_FIVEDWORD* in_msg)
 {
 	m_pc->m_fvarPassiveSKSPRecovery.Set(SKID_NJ_NINPOU, in_msg->data1, in_msg->data2);
@@ -4418,6 +4422,8 @@ namespace
 {
 typedef std::map<unsigned short, CAutoSpellVar> AUTOSPELL_CONTAINER;
 
+// OFFSET: 0x004E8234
+// FUNCTION: fn_05279
 void SetAutoSpell2Impl(AUTOSPELL_CONTAINER (&io_AutoSpell)[2], const int in_Type, const int in_SKID, const int in_Level,
 	const int in_Percent, const unsigned int in_ID)
 {
@@ -4463,76 +4469,106 @@ void ResumeAutoSpell2Impl(AUTOSPELL_CONTAINER (&io_AutoSpell)[2], const int in_T
 }
   // namespace
 
+// OFFSET: 0x004E4267
+// FUNCTION: fn_05187
 void CPCBattle::PauseAutoSpell2(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	PauseAutoSpell2Impl(m_AutoSpell, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E4305
+// FUNCTION: fn_05191
 void CPCBattle::PauseAutoSpell2_MLEATKED(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	PauseAutoSpell2Impl(m_AutoSpell_MLEATKED, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E4343
+// FUNCTION: fn_05193
 void CPCBattle::PauseAutoSpell2_MLEATKED_Short(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	PauseAutoSpell2Impl(m_AutoSpell_MLEATKED_Short, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E4324
+// FUNCTION: fn_05192
 void CPCBattle::PauseAutoSpell2_MLEATKED_Long(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	PauseAutoSpell2Impl(m_AutoSpell_MLEATKED_Long, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E42C7
+// FUNCTION: fn_05189
 void CPCBattle::PauseAutoSpell2_MAGATKED(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	PauseAutoSpell2Impl(m_AutoSpell_MAGATKED, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E42E6
+// FUNCTION: fn_05190
 void CPCBattle::PauseAutoSpell2_MLEATK(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	PauseAutoSpell2Impl(m_AutoSpell_MLEATK, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E4362
+// FUNCTION: fn_05194
 void CPCBattle::PauseAutoSpell2_RANGEATK(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	PauseAutoSpell2Impl(m_AutoSpell_RANGEATK, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E5EC3
+// FUNCTION: fn_05227
 void CPCBattle::ResumeAutoSpell2(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResumeAutoSpell2Impl(m_AutoSpell, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E5F62
+// FUNCTION: fn_05231
 void CPCBattle::ResumeAutoSpell2_MLEATKED(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResumeAutoSpell2Impl(m_AutoSpell_MLEATKED, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E5FA0
+// FUNCTION: fn_05233
 void CPCBattle::ResumeAutoSpell2_MLEATKED_Short(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResumeAutoSpell2Impl(m_AutoSpell_MLEATKED_Short, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E5F81
+// FUNCTION: fn_05232
 void CPCBattle::ResumeAutoSpell2_MLEATKED_Long(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResumeAutoSpell2Impl(m_AutoSpell_MLEATKED_Long, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E5F24
+// FUNCTION: fn_05229
 void CPCBattle::ResumeAutoSpell2_MAGATKED(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResumeAutoSpell2Impl(m_AutoSpell_MAGATKED, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E5F43
+// FUNCTION: fn_05230
 void CPCBattle::ResumeAutoSpell2_MLEATK(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResumeAutoSpell2Impl(m_AutoSpell_MLEATK, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E5FBF
+// FUNCTION: fn_05234
 void CPCBattle::ResumeAutoSpell2_RANGEATK(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResumeAutoSpell2Impl(m_AutoSpell_RANGEATK, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E820F
+// FUNCTION: fn_05278
 void CPCBattle::SetAutoSpell2(int in_Type, int in_SKID, int in_Level, int in_Percent, unsigned int in_ID)
 {
 	SetAutoSpell2Impl(m_AutoSpell, in_Type, in_SKID, in_Level, in_Percent, in_ID);
@@ -5322,6 +5358,8 @@ CNpcMercenary* CPCBattle::GetMercenary()
 }
 
 // the player's speed changed: the homunculus and the mercenary walk as fast as their owner
+// OFFSET: 0x004DDCC9
+// FUNCTION: fn_05119
 void CPCBattle::SetHomunSpeed()
 {
 	CNpcHomun* homun = GetMyHomun();
@@ -5329,6 +5367,8 @@ void CPCBattle::SetHomunSpeed()
 		homun->SetSpeed(m_pc->GetSpeed());
 }
 
+// OFFSET: 0x004DDCEE
+// FUNCTION: fn_05120
 void CPCBattle::SetMercenarySpeed()
 {
 	CNpcMercenary* mercenary = GetMercenary();
@@ -6390,11 +6430,15 @@ void CPCBattle::ResetAutoSpell2_MLEATK(int in_Type, int in_SKID, unsigned int in
 	ResetAutoSpell2Impl(m_AutoSpell_MLEATK, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E833F
+// FUNCTION: fn_05285
 void CPCBattle::SetAutoSpell2_RANGEATK(int in_Type, int in_SKID, int in_Level, int in_Percent, unsigned int in_ID)
 {
 	SetAutoSpell2Impl(m_AutoSpell_RANGEATK, in_Type, in_SKID, in_Level, in_Percent, in_ID);
 }
 
+// OFFSET: 0x004E5AF4
+// FUNCTION: fn_05216
 void CPCBattle::ResetAutoSpell2_RANGEATK(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResetAutoSpell2Impl(m_AutoSpell_RANGEATK, in_Type, in_SKID, in_ID);
@@ -6498,6 +6542,8 @@ void CPCBattle::SetDropItemOfMonster_Kill(unsigned short in_MonsterID, ITEMID in
 	}
 }
 
+// OFFSET: 0x004DE6E9
+// FUNCTION: fn_05139
 std::map<int, int>& CPCBattle::GetDropItemOfRace_KILL(const int in_Race)
 {
 	return m_dropItemOfRace_KILL[in_Race];
@@ -6516,21 +6562,29 @@ bool CPCBattle::GetDropItemOfMonster_Kill(unsigned short in_MonsterID, std::map<
 	return false;
 }
 
+// OFFSET: 0x004E831A
+// FUNCTION: fn_05284
 void CPCBattle::SetAutoSpell2_MLEATKED_Short(int in_Type, int in_SKID, int in_Level, int in_Percent, unsigned int in_ID)
 {
 	SetAutoSpell2Impl(m_AutoSpell_MLEATKED_Short, in_Type, in_SKID, in_Level, in_Percent, in_ID);
 }
 
+// OFFSET: 0x004E5AD5
+// FUNCTION: fn_05215
 void CPCBattle::ResetAutoSpell2_MLEATKED_Short(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResetAutoSpell2Impl(m_AutoSpell_MLEATKED_Short, in_Type, in_SKID, in_ID);
 }
 
+// OFFSET: 0x004E82F5
+// FUNCTION: fn_05283
 void CPCBattle::SetAutoSpell2_MLEATKED_Long(int in_Type, int in_SKID, int in_Level, int in_Percent, unsigned int in_ID)
 {
 	SetAutoSpell2Impl(m_AutoSpell_MLEATKED_Long, in_Type, in_SKID, in_Level, in_Percent, in_ID);
 }
 
+// OFFSET: 0x004E5AB6
+// FUNCTION: fn_05214
 void CPCBattle::ResetAutoSpell2_MLEATKED_Long(int in_Type, int in_SKID, unsigned int in_ID)
 {
 	ResetAutoSpell2Impl(m_AutoSpell_MLEATKED_Long, in_Type, in_SKID, in_ID);
