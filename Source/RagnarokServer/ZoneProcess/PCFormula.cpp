@@ -451,9 +451,7 @@ SKILLATTACK_INFO CPC::GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MS
 
 	const int property = in_msg->Property < 0 ? formula.GetSkillAttackProperty(in_msg, info) : in_msg->Property;
 	const int pattern = formula.GetSkillAttackPattern(in_msg, info);
-	int isRangeAttack = 0;
-	if (info != NULL)
-		isRangeAttack = ExceptionRangeAttack(info->GetAttackRange(in_msg->m_SKLevel) >= 4, in_msg->SKID, this, in_cpTarget);
+	const int isRangeAttack = info != NULL ? ExceptionRangeAttack(info->GetAttackRange(in_msg->m_SKLevel) >= 4, in_msg->SKID, this, in_cpTarget) : 0;
 	return SKILLATTACK_INFO(info, isRangeAttack == 1, pattern, property, true);
 }
 
