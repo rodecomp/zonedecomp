@@ -3337,12 +3337,13 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 	memset(&packet, 0, sizeof(packet));
 	memcpy_s(&packet, sizeof(packet), buf, sizeof(packet));
 	m_mcStoreItem.SetMCStoreName(std::string(packet.name, sizeof(packet.name) - 1));
-	std::vector<ITEMID> NotMoveItemList;
 	unsigned int contentLength = len - sizeof(P3_MCSTORE_OPEN_REQ2);
+	std::vector<ITEMID> NotMoveItemList;
+	NotMoveItemList.clear();
 	if (contentLength >= 8)
 	{
 		unsigned int begin = 8;
-		do
+		while (contentLength >= begin)
 		{
 			P3_MCSTORE_ITEM content = { 0 };
 			memcpy_s(&content, sizeof(content), buf + sizeof(P3_MCSTORE_OPEN_REQ2) + begin - 8, sizeof(content));
@@ -3363,9 +3364,8 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 			}
 			if (pIVItItem->IsMovable() & 2)
 			{
-				ITEMID ITID = pIVItItem->GetID();
-				if (std::find(NotMoveItemList.begin(), NotMoveItemList.end(), ITID) == NotMoveItemList.end())
-					NotMoveItemList.push_back(ITID);
+				if (NotMoveItemList.end() == std::find(NotMoveItemList.begin(), NotMoveItemList.end(), pIVItItem->GetID()))
+					NotMoveItemList.push_back(pIVItItem->GetID());
 			}
 			else
 			{
@@ -3377,7 +3377,7 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 				}
 				m_mcStoreItem.Add(removed, content.price, 1);
 			}
-		} while (contentLength >= begin);
+		}
 	}
 	if (m_mcStoreItem.GetSize() > 0)
 	{
@@ -3420,14 +3420,14 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 	{
 		P3_PACKET_MCSTORE_CLOSE outpacket;
 		outpacket.header = HEADER_ZC_PC_PURCHASE_MYITEMLIST;
-		outpacket.length = 8;
 		outpacket.AID = m_owner->GetAccountID();
+		outpacket.length = sizeof(outpacket);
 		CCharacterMgr::GetObj()->SendMsg(m_owner, m_owner, CM_SEND_PACKET, 8, (int)&outpacket, 0, MSGpar::CVar());
 		m_owner->m_lockCounter--;
 		m_owner->ResetEffective(EFST_STOP, 0);
 		m_owner->CancelMCStore();
 	}
-	if (!NotMoveItemList.empty())
+	if (NotMoveItemList.size() > 0)
 	{
 		P3_PACKET_NOTMOVEITEMLIST outpacket_notmovitemlist;
 		int size = (int)(NotMoveItemList.size() * sizeof(ITEMID));
@@ -7042,11 +7042,13 @@ void CPCItemInventoryMgr::OnUsePackageItem(int index, int ITID, int type, unsign
 	outpacket.count = pitem->GetCount();
 	outpacket.result = false;
 
+	CPCEquipedItemIV& equipedItem = m_equipedItem;
+	CPCBodyItemIV& bodyItem = m_bodyItem;
+	const int MaxSize = m_owner->GetBodyMaxItemSize();
 	int count = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->GetMaxItem(ITID);
-	count = count + m_equipedItem.GetSize();
-	count = count + m_exchangeItem.GetSize();
-	count = count + m_bodyItem.GetSize();
-	if (m_owner->GetBodyMaxItemSize() < count)
+	count += equipedItem.GetSize();
+	count += m_exchangeItem.GetSize();
+	if (MaxSize < count + bodyItem.GetSize())
 	{
 		NotifyAckAddItemToBody(PICKUP_OVERCOUNT, NULL);
 		m_owner->Send(sizeof(outpacket), (const char*)&outpacket);
@@ -7115,26 +7117,30 @@ bool CPCItemInventoryMgr::IsUnPackItem(const std::vector<NEO_PACKAGEITEM::Provid
 		std::map<int, int> SumCnt;
 		for (std::vector<NEO_PACKAGEITEM::ProvideItem>::const_iterator it = in_list.begin(); it != in_list.end(); ++it)
 		{
-			if (it->bGUID == false && it->HireHour == 0)
+			if (it->bGUID != false || it->HireHour != 0)
 			{
-				IVItItem* item = m_bodyItem.SearchItem((ITEMID)it->ITID, 0, 0);
-				if (item != NULL)
-				{
-					unsigned long itemType = item->GetType();
-					if (itemType == 1 || itemType == 2)
-					{
-						const short count = item->GetCount();
-						if ((unsigned int)(SumCnt[it->ITID] + count + it->Cnt) > 30000)
-						{
-							NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
-							return false;
-						}
-						SumCnt[it->ITID] += it->Cnt;
-						continue;
-					}
-				}
+				KindCnt++;
+				continue;
 			}
-			KindCnt++;
+			IVItItem* item = m_bodyItem.SearchItem((ITEMID)it->ITID, 0, 0);
+			if (item == NULL)
+			{
+				KindCnt++;
+				continue;
+			}
+			unsigned long itemType = item->GetType();
+			if (itemType != 1 && itemType != 2)
+			{
+				KindCnt++;
+				continue;
+			}
+			const short count = item->GetCount();
+			if ((unsigned int)(SumCnt[it->ITID] + count + it->Cnt) > 30000)
+			{
+				NotifyAckAddItemToBody(PICKUP_OVERCOUNT_ONEITEM, NULL);
+				return false;
+			}
+			SumCnt[it->ITID] += it->Cnt;
 		}
 		if (m_owner->GetBodyMaxItemSize() < m_equipedItem.GetSize() + m_exchangeItem.GetSize() + m_bodyItem.GetSize() + KindCnt)
 		{
@@ -7151,6 +7157,7 @@ bool CPCItemInventoryMgr::IsUnPackItem(const std::vector<NEO_PACKAGEITEM::Provid
 			return false;
 		}
 	}
+	{
 		std::map<int, int> SumCnt;
 		for (std::vector<NEO_PACKAGEITEM::ProvideItem>::const_iterator it = in_list.begin(); it != in_list.end(); ++it)
 		{
@@ -7170,6 +7177,7 @@ bool CPCItemInventoryMgr::IsUnPackItem(const std::vector<NEO_PACKAGEITEM::Provid
 				}
 			}
 		}
+	}
 	return true;
 }
 
@@ -7485,7 +7493,7 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 	}
 	const P6_TRADE_BUYING_STORE_ITEM* pItems = (const P6_TRADE_BUYING_STORE_ITEM*)(pData + 12);
 	int cnt = (len - 12) / (int)sizeof(P6_TRADE_BUYING_STORE_ITEM);
-	if (cnt <= 0 || cnt > pStorePC->m_MaxItemCnt_BuyingStore)
+	if (0 >= cnt || cnt > pStorePC->m_MaxItemCnt_BuyingStore)
 	{
 		SendtoSeller_FailedTradeBuyingStore(5, 0);
 		return;
@@ -7526,7 +7534,7 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 		if (pItem == NULL)
 			return;
 		IVItItem* item = SearchItem(0, pItem->index);
-		if (item == NULL || item->GetCount() <= 0 || item->GetID() != pItem->ITID || item->GetCount() < pItem->count)
+		if (item == NULL || 0 >= item->GetCount() || item->GetID() != pItem->ITID || item->GetCount() < pItem->count)
 		{
 			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4591, 4, timeGetTime());
 			return;
@@ -7553,44 +7561,48 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 			return;
 		}
 		const short itemIndex = item->GetIndex();
-		CARItemPtr RemoveItem = Remove(0, itemIndex, pItem->count);
-		if (RemoveItem.get() == NULL)
-			continue;
-		// the item itself changes hands
-		if (pStorePC->m_pcitemInventoryMgr.Add(RemoveItem, 0, 0, 1, 0) != NULL)
+		CARItemPtr RemoveItem = Remove(0, item->GetIndex(), pItem->count);
+		if (RemoveItem.get() != NULL)
 		{
-			RemoveItem->m_isFavorite = false;
-			m_owner->AddMoney((int)nPayment2);
-			pStorePC->DeleteMoney((int)nPayWithTax);
-			pStorePC->m_pcitemInventoryMgr.RefreshItemWeight();
-			RefreshItemWeight();
-			pStorePC->m_pcitemInventoryMgr.m_BuyingStore.SubItmeCount(pItem->ITID, pItem->count);
-			pStorePC->m_pcitemInventoryMgr.m_BuyingStore.SubLimitMoney((int)nPayWithTax);
-			nTotalPayment2 += nPayment2;
-			nTotalTax += nTax;
+			if (pStorePC->m_pcitemInventoryMgr.Add(RemoveItem, 0, 0, 1, 0) != NULL)
+			{
+				RemoveItem->m_isFavorite = false;
+				m_owner->AddMoney((int)nPayment2);
+				pStorePC->DeleteMoney((int)nPayWithTax);
+				pStorePC->m_pcitemInventoryMgr.RefreshItemWeight();
+				RefreshItemWeight();
+				pStorePC->m_pcitemInventoryMgr.m_BuyingStore.SubItmeCount(pItem->ITID, pItem->count);
+				pStorePC->m_pcitemInventoryMgr.m_BuyingStore.SubLimitMoney((int)nPayWithTax);
+				nTotalPayment2 += nPayment2;
+				nTotalTax += nTax;
 
-			P6_PACKET_ZC_BUYING_STORE_BOUGHT bought = { 0x9e6, pItem->ITID, pItem->count, (int)nPayment2,
-				pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney() > 0 ? pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney() : 0 };
-			bought.sellerGID = m_owner->GetCharacterID();
-			bought.time = (int)time(NULL);
-			pStorePC->Send(sizeof(bought), (char*)&bought);
+				P6_PACKET_ZC_BUYING_STORE_BOUGHT bought = { 0 };
+				bought.PacketType = 0x9e6;
+				bought.ITID = pItem->ITID;
+				bought.count = pItem->count;
+				bought.zeny = (int)nPayment2;
+				bought.limitZeny = pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney() <= 0 ? 0 : pStorePC->m_pcitemInventoryMgr.m_BuyingStore.GetLimitMoney();
+				bought.sellerGID = m_owner->GetCharacterID();
+				bought.time = (int)time(NULL);
+				pStorePC->Send(sizeof(bought), (char*)&bought);
 
-			P6_PACKET_ZC_ITEM_DELETE_BUYING_STORE disappear_packet;
-			disappear_packet.PacketType = HEADER_ZC_ITEM_DELETE_BUYING_STORE;
-			disappear_packet.index = itemIndex;
-			disappear_packet.count = pItem->count;
-			disappear_packet.price = (int)StorePC_price;
-			P6_SendMsgOwner(m_owner, &disappear_packet, sizeof(disappear_packet));
+				P6_PACKET_ZC_ITEM_DELETE_BUYING_STORE disappear_packet;
+				disappear_packet.PacketType = HEADER_ZC_ITEM_DELETE_BUYING_STORE;
+				disappear_packet.index = itemIndex;
+				disappear_packet.count = pItem->count;
+				disappear_packet.price = (int)StorePC_price;
+				P6_SendMsgOwner(m_owner, &disappear_packet, sizeof(disappear_packet));
 
-			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateBuyingStore(m_owner->GetMapID(), SSI_ID,
-				StorePC_count - pItem->count);
-			AEGIS_ADDITEMLOG(ITEMLOG_TRADE_ITEM_BUYING_STORE, m_owner, pStorePC, RemoveItem, (int)nPayment2,
-				RemoveItem->GetCount(), 0, "", 0);
-			if (nTax > 0)
-				AEGIS_ADDITEMLOG(ITEMLOG_STORE_TAX, m_owner, pStorePC, RemoveItem, (int)nTax, RemoveItem->GetCount(), 0, "", 0);
+				STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateBuyingStore(m_owner->GetMapID(), SSI_ID,
+					StorePC_count - pItem->count);
+				AEGIS_ADDITEMLOG(ITEMLOG_TRADE_ITEM_BUYING_STORE, m_owner, pStorePC, RemoveItem, (int)nPayment2,
+					RemoveItem->GetCount(), 0, "", 0);
+				if (nTax > 0)
+					AEGIS_ADDITEMLOG(ITEMLOG_STORE_TAX, m_owner, pStorePC, RemoveItem, (int)nTax, RemoveItem->GetCount(), 0, "", 0);
+			}
+			else
+				Add(RemoveItem, 0, 0, 1, 0);
 		}
-		else
-			Add(RemoveItem, 0, 0, 1, 0);
 	}
 	AEGIS_ADDITEMLOG(ITEMLOG_TRADE_ITEM_BUYING_STORE, m_owner, pStorePC, NULL, (int)nTotalPayment2, 0, 0, "", 0);
 	if (nTotalTax > 0)
@@ -7668,16 +7680,18 @@ void CPCItemInventoryMgr::SendMergeItemOpen()
 void CPCItemInventoryMgr::MergeItem(const std::vector<short>& in_MergeItemList)
 {
 	IVItItem* pBeMergedItem = NULL;
-	std::vector<short>::const_iterator first = in_MergeItemList.begin();
-	for (; first != in_MergeItemList.end(); ++first)
+	for (std::vector<short>::const_iterator iter = in_MergeItemList.begin(); iter != in_MergeItemList.end(); ++iter)
 	{
-		pBeMergedItem = m_bodyItem.SearchItemByIndex(*first);
-	if (pBeMergedItem == NULL)
-		return;
-		if (0 != pBeMergedItem->GetUniqueIdentityNumV2())
+		IVItItem* pitem = m_bodyItem.SearchItemByIndex(*iter);
+		if (pitem == NULL)
+			return;
+		if (0 != pitem->GetUniqueIdentityNumV2())
+		{
+			pBeMergedItem = pitem;
 			break;
+		}
 	}
-	if (first == in_MergeItemList.end())
+	if (pBeMergedItem == NULL)
 		return;
 	ITEMID ITID = pBeMergedItem->GetID();
 	CITP* itp = g_itpMgr.GetITP(ITID);
@@ -7689,7 +7703,12 @@ void CPCItemInventoryMgr::MergeItem(const std::vector<short>& in_MergeItemList)
 	for (std::vector<short>::const_iterator iter = in_MergeItemList.begin(); iter != in_MergeItemList.end(); ++iter)
 	{
 		IVItItem* pitem = m_bodyItem.SearchItemByIndex(*iter);
-		if (pitem == NULL || ITID != pitem->GetID() || g_runeItemInfo.GetRuneItemMaxCount(pitem->GetID()) > 0
+		if (pitem == NULL)
+		{
+			SendZC_ACK_MERGE_ITEM(*m_owner, 1, 0, 0);
+			return;
+		}
+		if (ITID != pitem->GetID() || g_runeItemInfo.GetRuneItemMaxCount(pitem->GetID()) > 0
 			|| !(pitem->GetType() == INVENTORYITEMTYPE_NORMALITEM || pitem->GetType() == INVENTORYITEMTYPE_NORMALARROWITEM)
 			|| pitem->m_hire_expire_date > 0 || g_NotDisappearAfterUsingItemList.IsPartOfItemList(pitem->GetID())
 			|| 0 >= pitem->GetCount())
@@ -7741,7 +7760,7 @@ void CPCItemInventoryMgr::MergeItem(const std::vector<short>& in_MergeItemList)
 				CAdvancedDBLogMgr::GetObj()->Request(logWork);
 		}
 	}
-	pBeMergedItem->m_count += (short)totalItemCnt;
+	pBeMergedItem->SetCount(pBeMergedItem->GetCount() + (short)totalItemCnt);
 	m_bodyItem.PlusWeight(totalItemCnt * ItemWeight);
 	RefreshItemWeight();
 	{
