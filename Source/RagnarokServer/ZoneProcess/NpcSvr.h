@@ -34,7 +34,8 @@ public:
 	void FinalNpcEvent(std::string in_mapName);
 	void FinalDungeonNpc(int in_AID);
 	bool AddDunGeon(const char* in_MapName, unsigned int in_InstantID);
-	template<class T> void AddNpcName(T& in_Name) { m_npcNames.insert(in_Name); }  // name ours; in line in both originals
+	// INLINED
+	template<class T> __forceinline void AddNpcName(T& in_Name) { m_npcNames.insert(in_Name); }
 	CNpc* GetNpcFromName(const char* in_Name) { return m_staticNpcMgr.GetFromName(in_Name); }  // 0x97ab10, name ours
 	bool IsFirstEventCleared() const { return m_clearFirstEvent; }  // procmgr65
 	int RunEvent_Dungeon(int in_PCID, int in_NpcID, int in_Index, int in_Time, std::string in_MapName,

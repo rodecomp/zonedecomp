@@ -691,10 +691,7 @@ int LuaGlueFunc_PutMob(lua_State* L)
 					}
 					AegisSvc46Glue::SetAIApp(npc, app);
 				}
-				{
-					std::string registeredName(packet.NPCName);
-					g_npcSvr.AddNpcName(registeredName);
-				}
+				g_npcSvr.AddNpcName(packet.NPCName);
 				if (isBoss != 0)
 					CCharacterMgr::GetObj()->RegisterBossInMap(npc);
 			}
