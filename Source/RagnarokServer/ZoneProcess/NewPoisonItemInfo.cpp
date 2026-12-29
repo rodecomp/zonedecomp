@@ -12,7 +12,7 @@
 #include "SkillTypeInfoMgr.h"
 #include "Path.h"
 #include "ZoneProcessStuff.h"
-#include "../../common/luautility/nlua.h"
+#include "NLuaMonsterAIMgr.h"
 
 extern CPathData g_pathData;
 
@@ -61,6 +61,8 @@ bool CNewPoisonItemInfo::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0044E8ED
+// FUNCTION: fn_02504
 void CNewPoisonItemInfo::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -78,17 +80,13 @@ bool CNewPoisonItemInfo::Init()
 	if (L == NULL)
 		return false;
 
-	if (luaL_loadfile(L, g_pathData.SetFileName("NewPoisonItemInfo.lua")) != 0 || lua_pcall(L, 0, 0, 0) != 0
-		|| !Load_MakeSuccessPercent(L) || !Load_MakeMinCount(L) || !Load_MakeMaxCount(L) || !Load_MakableItem(L)
-		|| !Load_Materials(L) || !Load_PoisoningWeaponList(L) || !Load_BuffDelayTimeList(L)
-		|| !Load_MagicMushroomRandomSkillList(L))
-	{
-		lua_close(L);
-		return false;
-	}
+	bool result = luaL_loadfile(L, g_pathData.SetFileName("NewPoisonItemInfo.lua")) == 0 && lua_pcall(L, 0, 0, 0) == 0
+		&& Load_MakeSuccessPercent(L) && Load_MakeMinCount(L) && Load_MakeMaxCount(L)
+		&& Load_MakableItem(L) && Load_Materials(L) && Load_PoisoningWeaponList(L)
+		&& Load_BuffDelayTimeList(L) && Load_MagicMushroomRandomSkillList(L);
 
 	lua_close(L);
-	return true;
+	return result;
 }
 
 // OFFSET: 0x0044EB5F
@@ -123,6 +121,7 @@ int CNewPoisonItemInfo::GetEFSTid(int in_ITID) const
 	return iter->second;
 }
 
+// FOLDED: fn_02523
 bool CNewPoisonItemInfo::Load_KeyValue(lua_State* L, const char* in_Key, std::vector<short>* out_Values)
 {
 	lua_getglobal(L, in_Key);
@@ -135,24 +134,31 @@ bool CNewPoisonItemInfo::Load_KeyValue(lua_State* L, const char* in_Key, std::ve
 		if (!lua_isnumber(L, -2) || !lua_isnumber(L, -1))
 			return false;
 
-		lua_tonumber(L, -2);
-		short value = static_cast<short>(static_cast<int>(lua_tonumber(L, -1)));
+		int value = static_cast<int>(lua_tonumber(L, -1));
 		lua_pop(L, 1);
-		out_Values->push_back(value);
+		out_Values->push_back(static_cast<short>(value));
 	}
-	return out_Values->size() == 10;
+	if (out_Values->size() == 10)
+		return true;
+	return false;
 }
 
+// OFFSET: 0x0044EE47
+// FUNCTION: fn_02520
 bool CNewPoisonItemInfo::Load_MakeSuccessPercent(lua_State* L)
 {
 	return Load_KeyValue(L, "ResearchNewPoison_MakeSuccessPercent", &m_makeSuccessPercent);
 }
 
+// OFFSET: 0x0044EE2F
+// FUNCTION: fn_02519
 bool CNewPoisonItemInfo::Load_MakeMinCount(lua_State* L)
 {
 	return Load_KeyValue(L, "ResearchNewPoison_MakeMinCount", &m_makeMinCount);
 }
 
+// OFFSET: 0x0044EE17
+// FUNCTION: fn_02518
 bool CNewPoisonItemInfo::Load_MakeMaxCount(lua_State* L)
 {
 	return Load_KeyValue(L, "ResearchNewPoison_MakeMaxCount", &m_makeMaxCount);

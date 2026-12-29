@@ -9,7 +9,7 @@
 #include "Path.h"
 #include "ZoneProcessStuff.h"
 #include "NCriticalErrorLog.h"
-#include "../../common/luautility/nlua.h"
+#include "NLuaMonsterAIMgr.h"
 #include "AegisChanges.h"
 
 extern CPathData g_pathData;
@@ -47,18 +47,14 @@ bool CRuneItemInfo::Init()
 	if (L == NULL)
 		return false;
 
-	if (luaL_loadfile(L, g_pathData.SetFileName("RuneItemInfo.lua")) != 0 || lua_pcall(L, 0, 0, 0) != 0
-		|| !Load_RankType(L) || !Load_RuneRankList(L) || !Load_RankSuccessPercent(L) || !Load_RawRundSuccessPercent(L)
-		|| !Load_RuneMastery_MakeSuccessPercent(L) || !Load_RuneMastery_MakeMinCount(L)
-		|| !Load_RuneMastery_MakeMaxCount(L) || !Load_RuneMastery_UseSuccessPercent(L)
-		|| !Load_RuneMasteryLevel_MakableItem(L) || !Load_RuneItem_MaxCount(L) || !Load_RuneMaterial(L))
-	{
-		lua_close(L);
-		return false;
-	}
+	bool result = luaL_loadfile(L, g_pathData.SetFileName("RuneItemInfo.lua")) == 0 && lua_pcall(L, 0, 0, 0) == 0
+		&& Load_RankType(L) && Load_RuneRankList(L) && Load_RankSuccessPercent(L)
+		&& Load_RawRundSuccessPercent(L) && Load_RuneMastery_MakeSuccessPercent(L) && Load_RuneMastery_MakeMinCount(L)
+		&& Load_RuneMastery_MakeMaxCount(L) && Load_RuneMastery_UseSuccessPercent(L) && Load_RuneMasteryLevel_MakableItem(L)
+		&& Load_RuneItem_MaxCount(L) && Load_RuneMaterial(L);
 
 	lua_close(L);
-	return true;
+	return result;
 }
 
 // OFFSET: 0x004640F6
@@ -168,11 +164,15 @@ bool CRuneItemInfo::Load_KeyValue(lua_State* L, const char* in_Key, std::vector<
 	return false;
 }
 
+// OFFSET: 0x004643C2
+// FUNCTION: fn_02878
 bool CRuneItemInfo::Load_RankType(lua_State* L)
 {
 	return Load_KeyValue(L, "RankType", &m_rankType);
 }
 
+// OFFSET: 0x004646D1
+// FUNCTION: fn_02887
 bool CRuneItemInfo::Load_RuneRankList(lua_State* L)
 {
 	return Load_KeyValue(L, "RuneRankList", &m_runeRankList);
@@ -205,26 +205,36 @@ bool CRuneItemInfo::Load_RankSuccessPercent(lua_State* L)
 	return true;
 }
 
+// OFFSET: 0x004643DA
+// FUNCTION: fn_02879
 bool CRuneItemInfo::Load_RawRundSuccessPercent(lua_State* L)
 {
 	return Load_KeyValue(L, "RawRuneSuccessPercent", &m_rawRuneSuccessPercent);
 }
 
+// OFFSET: 0x00464594
+// FUNCTION: fn_02884
 bool CRuneItemInfo::Load_RuneMastery_MakeSuccessPercent(lua_State* L)
 {
 	return Load_KeyValue(L, "RuneMastery_MakeSuccessPercent", &m_makeSuccessPercent);
 }
 
+// OFFSET: 0x0046457C
+// FUNCTION: fn_02883
 bool CRuneItemInfo::Load_RuneMastery_MakeMinCount(lua_State* L)
 {
 	return Load_KeyValue(L, "RuneMastery_MakeMinCount", &m_makeMinCount);
 }
 
+// OFFSET: 0x00464564
+// FUNCTION: fn_02882
 bool CRuneItemInfo::Load_RuneMastery_MakeMaxCount(lua_State* L)
 {
 	return Load_KeyValue(L, "RuneMastery_MakeMaxCount", &m_makeMaxCount);
 }
 
+// OFFSET: 0x004645AC
+// FUNCTION: fn_02885
 bool CRuneItemInfo::Load_RuneMastery_UseSuccessPercent(lua_State* L)
 {
 	return Load_KeyValue(L, "RuneMastery_UseSuccessPercent", &m_useSuccessPercent);
@@ -261,6 +271,8 @@ bool CRuneItemInfo::Load_RuneMasteryLevel_MakableItem(lua_State* L)
 	return true;
 }
 
+// OFFSET: 0x004643F2
+// FUNCTION: fn_02880
 bool CRuneItemInfo::Load_RuneItem_MaxCount(lua_State* L)
 {
 	return Load_KeyValue(L, "RuneItem_MaxCount", &m_itemMaxCount);
@@ -334,6 +346,8 @@ int CRuneItemInfo::GetMakableRuneItemByLevel(int in_Level)
 	return -1;
 }
 
+// OFFSET: 0x00463E06
+// FUNCTION: fn_02867
 int CRuneItemInfo::GetMakeSuccessPercentByLevel(int in_Level)
 {
 	if (in_Level < 1 || in_Level > 10)
