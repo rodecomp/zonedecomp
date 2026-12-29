@@ -223,6 +223,12 @@ bool CSkillTypeInfoMgr::IsFourthSkill(int in_SKID) const
 	return in_SKID >= 5201 && in_SKID <= 5388;
 }
 
+// FOLDED: fn_01348
+bool CSkillTypeInfoMgr::IsSpellConditionSkill(int in_SKID) const
+{
+	return false;
+}
+
 // OFFSET: 0x0067AA91
 // FUNCTION: fn_15881
 bool CSkillTypeInfoMgr::IsWarlockSkill(int in_SKID) const

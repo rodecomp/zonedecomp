@@ -4990,6 +4990,8 @@ int CPC::IsSkillEnable(int SKID, int level, CCharacter* target)
 				result = IsSkillEnable22_1(SKID, level, cause, target);
 			else if (g_skillTypeInfoMgr.IsSkillCategory((unsigned short)SKID, 5))
 				result = IsSkillEnable22_2(SKID, level, cause, target);
+			else if (g_skillTypeInfoMgr.IsSpellConditionSkill(SKID))
+				result = skillInfo->IsSpellConditionGratify(this, target, level, cause);
 		}
 		else
 			result = skillInfo->IsSpellConditionGratify(this, target, level, cause);

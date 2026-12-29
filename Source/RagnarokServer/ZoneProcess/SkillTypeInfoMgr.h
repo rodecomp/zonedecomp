@@ -56,6 +56,7 @@ public:
 	bool IsThirdSkill(int in_SKID) const;    // 0x67a435
 	bool IsFourthSkill(int in_SKID) const;   // 0x67a48b, name ours: the skills after the third jobs' (none is in this zone's skill table)
 	bool IsWarlockSkill(int in_SKID) const;  // 0x67aa91
+	bool IsSpellConditionSkill(int in_SKID) const;
 private:
 	FUNC_RESULT LoadSkillTree(const char* fileName);  // 0x67b70e
 	int LoadGDSkillTree();
