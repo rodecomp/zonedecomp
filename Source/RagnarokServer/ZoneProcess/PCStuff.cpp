@@ -142,6 +142,11 @@ PERSONAL_INFO::CPersonalFactor::CPersonalFactor()
 	this->Init();
 }
 
+// FOLDED: fn_00591
+PERSONAL_INFO::CPersonalFactor::~CPersonalFactor()
+{
+}
+
 // OFFSET: 0x005287B3
 // FUNCTION: fn_06281
 void PERSONAL_INFO::CPersonalFactor::Init()

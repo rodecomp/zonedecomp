@@ -61,7 +61,7 @@ namespace PERSONAL_INFO
 
 	public:
 		CPersonalFactor();
-		~CPersonalFactor() {}
+		~CPersonalFactor();
 	};
 
 	class CPersonalInfo

@@ -13,7 +13,7 @@ class CGVar
 	int m_character_data_save_interval_minute;
 	bool m_bIsMaskPlayerNameBSI;
 	bool m_bPartySharedBonus;  // +0x15: [SETTING] "party shared bonus", name ours
-	std::map<unsigned short, short> m_unknown18;  // +0x18: made at 0x68d434; nothing that reads it is found, so the types are not known
+	std::map<int, int> m_unknown18;
 	bool m_bFreeServer_Always_PK_in_Agit_Map;
 	bool m_bAgainstServerSiegeWarfare;
 	struct
