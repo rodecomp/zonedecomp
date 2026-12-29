@@ -23,6 +23,8 @@ const char g_iromFile[] =
 class CRandomPred
 {
 public:
+	// OFFSET: 0x006EED30
+	// FUNCTION: fn_18915
 	virtual ~CRandomPred() {}
 	int operator()(int in_Range) const  // std::random_shuffle
 	{
