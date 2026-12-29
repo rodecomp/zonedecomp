@@ -178,6 +178,7 @@ void CMonParameterMgr::LoadEventMonParameter()
 	SQLLEN cbInt = 0;
 	char name[24] = { 0 };
 	SQLLEN cbChar = SQL_NTS;
+	unsigned long nKeyWord;
 	SQLRETURN ret = Handler.ExecDirect("{call GetEventMonParameter}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
@@ -230,7 +231,7 @@ void CMonParameterMgr::LoadEventMonParameter()
 			return;
 		}
 
-		const unsigned long nKeyWord = this->GetJobID(name);
+		nKeyWord = this->GetJobID(name);
 		if (nKeyWord == -1)
 			continue;
 
