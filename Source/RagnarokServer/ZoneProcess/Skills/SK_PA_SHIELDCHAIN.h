@@ -12,7 +12,14 @@ public:
 	// 0x6595e6
 	// OFFSET: 0x006595E6
 	// FUNCTION: fn_14572
-	virtual short GetAttackRange(int level) { return level < 3 ? 7 : level < 5 ? 9 : 11; }
+	virtual short GetAttackRange(int level)
+	{
+		if (level < 3)
+			return 7;
+		if (level < 5)
+			return 9;
+		return 11;
+	}
 	// FOLDED: fn_13887
 	virtual short GetMaxLevel()
 	{

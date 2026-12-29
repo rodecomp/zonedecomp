@@ -370,7 +370,7 @@ public:
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);  // 0x464aa7
 	// OFFSET: 0x0061BE33
 	// FUNCTION: fn_14121
-	virtual int IsAvailableJob(short job) { return job == JT_KNIGHT; }
+	virtual int IsAvailableJob(short job) { return JT_KNIGHT == job; }
 	int GetVAL1(int in_SKLevel) const;
 	int GetVAL2(int in_SKLevel) const;
 };
