@@ -6,6 +6,9 @@
 class SK_DA_CARTSWING : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x00605363
+	// FUNCTION: fn_12617
+	SK_DA_CARTSWING() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_12171

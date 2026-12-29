@@ -6,6 +6,9 @@
 class SK_DA_RUNNER : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x00605783
+	// FUNCTION: fn_12641
+	SK_DA_RUNNER() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13887

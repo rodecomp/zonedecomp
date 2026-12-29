@@ -6,6 +6,9 @@
 class SK_DA_EXP : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x00605573
+	// FUNCTION: fn_12629
+	SK_DA_EXP() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_07692

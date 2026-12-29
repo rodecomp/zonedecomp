@@ -7,6 +7,9 @@
 class SK_LK_BERSERK : public SK_LORDKNIGHT
 {
 public:
+	// OFFSET: 0x00609FBE
+	// FUNCTION: fn_12952
+	SK_LK_BERSERK() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_07692

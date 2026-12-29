@@ -7,6 +7,9 @@
 class SK_LK_TENSIONRELAX : public SK_LORDKNIGHT
 {
 public:
+	// OFFSET: 0x0060A0F2
+	// FUNCTION: fn_12959
+	SK_LK_TENSIONRELAX() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_07692

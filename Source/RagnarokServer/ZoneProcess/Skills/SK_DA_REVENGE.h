@@ -6,6 +6,9 @@
 class SK_DA_REVENGE : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x0060572B
+	// FUNCTION: fn_12639
+	SK_DA_REVENGE() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_07692

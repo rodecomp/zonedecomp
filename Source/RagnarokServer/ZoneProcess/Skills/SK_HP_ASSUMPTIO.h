@@ -7,6 +7,9 @@
 class SK_HP_ASSUMPTIO : public SK_HIGHPRIEST
 {
 public:
+	// OFFSET: 0x006089D0
+	// FUNCTION: fn_12854
+	SK_HP_ASSUMPTIO() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

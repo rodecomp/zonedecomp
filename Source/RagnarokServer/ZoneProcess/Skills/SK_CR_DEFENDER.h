@@ -7,6 +7,9 @@
 class SK_CR_DEFENDER : public SK_CRUSADER
 {
 public:
+	// OFFSET: 0x006050CF
+	// FUNCTION: fn_12602
+	SK_CR_DEFENDER() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

@@ -6,6 +6,9 @@
 class SK_MB_B_WALLRUSH : public SK_GANGSI
 {
 public:
+	// OFFSET: 0x0060A436
+	// FUNCTION: fn_12978
+	SK_MB_B_WALLRUSH() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13890

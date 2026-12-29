@@ -6,6 +6,9 @@
 class SK_DE_FRONTATTACK : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x00605D4B
+	// FUNCTION: fn_12669
+	SK_DE_FRONTATTACK() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_12171

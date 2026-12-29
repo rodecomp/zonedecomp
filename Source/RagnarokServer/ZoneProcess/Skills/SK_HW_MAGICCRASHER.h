@@ -7,6 +7,9 @@
 class SK_HW_MAGICCRASHER : public SK_HIGHWIZARD
 {
 public:
+	// OFFSET: 0x00608EF8
+	// FUNCTION: fn_12884
+	SK_HW_MAGICCRASHER() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_07692

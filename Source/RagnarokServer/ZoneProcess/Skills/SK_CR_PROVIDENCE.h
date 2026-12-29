@@ -7,6 +7,9 @@
 class SK_CR_PROVIDENCE : public SK_CRUSADER
 {
 public:
+	// OFFSET: 0x006051AB
+	// FUNCTION: fn_12607
+	SK_CR_PROVIDENCE() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

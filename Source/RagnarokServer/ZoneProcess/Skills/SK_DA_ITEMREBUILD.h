@@ -6,6 +6,9 @@
 class SK_DA_ITEMREBUILD : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x0060564F
+	// FUNCTION: fn_12634
+	SK_DA_ITEMREBUILD() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13887

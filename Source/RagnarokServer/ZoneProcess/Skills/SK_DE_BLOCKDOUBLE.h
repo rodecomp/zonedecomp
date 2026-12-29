@@ -6,6 +6,9 @@
 class SK_DE_BLOCKDOUBLE : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x00605BEB
+	// FUNCTION: fn_12661
+	SK_DE_BLOCKDOUBLE() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_02598

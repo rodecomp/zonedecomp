@@ -6,6 +6,9 @@
 class SK_DA_EARPLUG : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x006054C3
+	// FUNCTION: fn_12625
+	SK_DA_EARPLUG() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13887

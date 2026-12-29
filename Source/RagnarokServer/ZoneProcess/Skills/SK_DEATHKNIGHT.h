@@ -7,6 +7,9 @@
 class SK_DEATHKNIGHT : public CSkillTypeInfo
 {
 public:
+	// OFFSET: 0x00605B3B
+	// FUNCTION: fn_12657
+	SK_DEATHKNIGHT() {}
 	virtual void Init() = 0;
 	// FOLDED: fn_12171
 	virtual short GetMaxLevel()

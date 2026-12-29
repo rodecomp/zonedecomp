@@ -6,6 +6,9 @@
 class SK_MB_B_DRIFT : public SK_GANGSI
 {
 public:
+	// OFFSET: 0x0060A35A
+	// FUNCTION: fn_12973
+	SK_MB_B_DRIFT() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13887

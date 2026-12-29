@@ -6,6 +6,9 @@
 class SK_DE_CHANGEATTACK : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x00605C6F
+	// FUNCTION: fn_12664
+	SK_DE_CHANGEATTACK() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13890

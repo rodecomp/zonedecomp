@@ -7,6 +7,9 @@
 class SK_LK_AURABLADE : public SK_LORDKNIGHT
 {
 public:
+	// OFFSET: 0x00609F92
+	// FUNCTION: fn_12951
+	SK_LK_AURABLADE() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

@@ -7,6 +7,9 @@
 class SK_CRUSADER : public CSkillTypeInfo
 {
 public:
+	// OFFSET: 0x0060501F
+	// FUNCTION: fn_12598
+	SK_CRUSADER() {}
 	virtual void Init() = 0;
 	// FOLDED: fn_12171
 	virtual short GetMaxLevel()

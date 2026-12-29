@@ -7,6 +7,9 @@
 class SK_CH_CHAINCRUSH : public SK_CHAMPION
 {
 public:
+	// OFFSET: 0x00604F17
+	// FUNCTION: fn_12592
+	SK_CH_CHAINCRUSH() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// OFFSET: 0x00617432

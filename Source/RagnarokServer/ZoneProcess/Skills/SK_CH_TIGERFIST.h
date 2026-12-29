@@ -7,6 +7,9 @@
 class SK_CH_TIGERFIST : public SK_CHAMPION
 {
 public:
+	// OFFSET: 0x00604F9B
+	// FUNCTION: fn_12595
+	SK_CH_TIGERFIST() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

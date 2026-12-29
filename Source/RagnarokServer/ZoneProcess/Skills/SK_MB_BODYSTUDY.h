@@ -6,6 +6,9 @@
 class SK_MB_BODYSTUDY : public SK_GANGSI
 {
 public:
+	// OFFSET: 0x0060A32E
+	// FUNCTION: fn_12972
+	SK_MB_BODYSTUDY() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_12171

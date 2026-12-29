@@ -6,6 +6,9 @@
 class SK_DE_FREEZER : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x00605D1F
+	// FUNCTION: fn_12668
+	SK_DE_FREEZER() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13890

@@ -6,6 +6,9 @@
 class SK_DA_TIMEOUT : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x006057DB
+	// FUNCTION: fn_12643
+	SK_DA_TIMEOUT() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_02598

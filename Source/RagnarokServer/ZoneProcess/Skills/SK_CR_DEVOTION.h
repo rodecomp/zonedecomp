@@ -7,6 +7,9 @@
 class SK_CR_DEVOTION : public SK_CRUSADER
 {
 public:
+	// OFFSET: 0x006050FB
+	// FUNCTION: fn_12603
+	SK_CR_DEVOTION() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

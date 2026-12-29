@@ -7,6 +7,9 @@
 class SK_BS_ADRENALINE2 : public SK_BLACKSMITH
 {
 public:
+	// OFFSET: 0x006048C8
+	// FUNCTION: fn_12556
+	SK_BS_ADRENALINE2() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_07692

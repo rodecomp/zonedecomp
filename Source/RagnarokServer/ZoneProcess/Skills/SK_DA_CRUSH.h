@@ -6,6 +6,9 @@
 class SK_DA_CRUSH : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x00605413
+	// FUNCTION: fn_12621
+	SK_DA_CRUSH() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13887

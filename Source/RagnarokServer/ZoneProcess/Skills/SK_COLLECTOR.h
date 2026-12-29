@@ -7,6 +7,9 @@
 class SK_COLLECTOR : public CSkillTypeInfo
 {
 public:
+	// OFFSET: 0x00604FC7
+	// FUNCTION: fn_12596
+	SK_COLLECTOR() {}
 	virtual void Init() = 0;
 	// FOLDED: fn_12171
 	virtual short GetMaxLevel()

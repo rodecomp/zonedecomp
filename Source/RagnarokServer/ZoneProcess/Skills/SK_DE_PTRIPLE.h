@@ -6,6 +6,9 @@
 class SK_DE_PTRIPLE : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x0060600B
+	// FUNCTION: fn_12685
+	SK_DE_PTRIPLE() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_07692

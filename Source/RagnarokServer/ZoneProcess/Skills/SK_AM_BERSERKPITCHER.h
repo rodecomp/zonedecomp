@@ -7,6 +7,9 @@
 class SK_AM_BERSERKPITCHER : public SK_LINKER
 {
 public:
+	// OFFSET: 0x00603B6E
+	// FUNCTION: fn_12491
+	SK_AM_BERSERKPITCHER() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_07692

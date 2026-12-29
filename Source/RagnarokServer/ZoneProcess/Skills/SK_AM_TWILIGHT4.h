@@ -6,6 +6,9 @@
 class SK_AM_TWILIGHT4 : public SK_LINKER
 {
 public:
+	// OFFSET: 0x00603F8E
+	// FUNCTION: fn_12515
+	SK_AM_TWILIGHT4() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3,
 	MSGpar::CVar par4);

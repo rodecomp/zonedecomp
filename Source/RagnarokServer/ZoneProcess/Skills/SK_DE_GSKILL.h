@@ -6,6 +6,9 @@
 class SK_DE_GSKILL : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x00605DFB
+	// FUNCTION: fn_12673
+	SK_DE_GSKILL() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 };

@@ -7,6 +7,9 @@
 class SK_HIGHWIZARD : public CSkillTypeInfo
 {
 public:
+	// OFFSET: 0x006088F4
+	// FUNCTION: fn_12849
+	SK_HIGHWIZARD() {}
 	virtual void Init() = 0;
 	// FOLDED: fn_12171
 	virtual short GetMaxLevel()

@@ -7,6 +7,9 @@
 class SK_LK_HEADCRUSH : public SK_LORDKNIGHT
 {
 public:
+	// OFFSET: 0x0060A042
+	// FUNCTION: fn_12955
+	SK_LK_HEADCRUSH() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

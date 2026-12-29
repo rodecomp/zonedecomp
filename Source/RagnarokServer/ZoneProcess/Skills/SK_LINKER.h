@@ -7,6 +7,9 @@
 class SK_LINKER : public CSkillTypeInfo
 {
 public:
+	// OFFSET: 0x00609F66
+	// FUNCTION: fn_12950
+	SK_LINKER() {}
 	virtual void Init() = 0;
 	// FOLDED: fn_12171
 	virtual short GetMaxLevel()

@@ -7,6 +7,9 @@
 class SK_HW_GANBANTEIN : public SK_HIGHWIZARD
 {
 public:
+	// OFFSET: 0x00608EA0
+	// FUNCTION: fn_12882
+	SK_HW_GANBANTEIN() {}
 	virtual void Init();
 	// FOLDED: fn_00608
 	virtual bool IsWarningPlane() { return true; }

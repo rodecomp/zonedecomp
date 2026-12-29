@@ -7,6 +7,9 @@
 class SK_LK_JOINTBEAT : public SK_LORDKNIGHT
 {
 public:
+	// OFFSET: 0x0060A06E
+	// FUNCTION: fn_12956
+	SK_LK_JOINTBEAT() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_12171

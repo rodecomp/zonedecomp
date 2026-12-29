@@ -6,6 +6,9 @@
 class SK_DE_PSPEED : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x00605FDF
+	// FUNCTION: fn_12684
+	SK_DE_PSPEED() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_12171

@@ -6,6 +6,9 @@
 class SK_DA_ZENYRANK : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x0060588B
+	// FUNCTION: fn_12647
+	SK_DA_ZENYRANK() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_07692

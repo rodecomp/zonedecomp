@@ -6,6 +6,9 @@
 class SK_DE_AURA : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x00605B93
+	// FUNCTION: fn_12659
+	SK_DE_AURA() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13890

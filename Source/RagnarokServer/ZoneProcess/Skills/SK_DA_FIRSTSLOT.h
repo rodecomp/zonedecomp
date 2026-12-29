@@ -6,6 +6,9 @@
 class SK_DA_FIRSTSLOT : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x006055CB
+	// FUNCTION: fn_12631
+	SK_DA_FIRSTSLOT() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13887

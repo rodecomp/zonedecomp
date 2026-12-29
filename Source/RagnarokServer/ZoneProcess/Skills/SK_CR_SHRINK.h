@@ -7,6 +7,9 @@
 class SK_CR_SHRINK : public SK_CRUSADER
 {
 public:
+	// OFFSET: 0x0060525B
+	// FUNCTION: fn_12611
+	SK_CR_SHRINK() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_07692

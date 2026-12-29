@@ -7,6 +7,9 @@
 class SK_HW_NAPALMVULCAN : public SK_HIGHWIZARD
 {
 public:
+	// OFFSET: 0x00608F50
+	// FUNCTION: fn_12886
+	SK_HW_NAPALMVULCAN() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

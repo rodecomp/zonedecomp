@@ -6,6 +6,9 @@
 class SK_DE_NIGHTMARE : public SK_DEATHKNIGHT
 {
 public:
+	// OFFSET: 0x00605E7F
+	// FUNCTION: fn_12676
+	SK_DE_NIGHTMARE() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_07692

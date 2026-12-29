@@ -7,6 +7,9 @@
 class SK_CH_PALMSTRIKE : public SK_CHAMPION
 {
 public:
+	// OFFSET: 0x00604F43
+	// FUNCTION: fn_12593
+	SK_CH_PALMSTRIKE() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_13887

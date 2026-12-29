@@ -7,6 +7,9 @@
 class SK_CHAMPION : public CSkillTypeInfo
 {
 public:
+	// OFFSET: 0x00604EEB
+	// FUNCTION: fn_12591
+	SK_CHAMPION() {}
 	virtual void Init() = 0;
 	// FOLDED: fn_12171
 	virtual short GetMaxLevel()

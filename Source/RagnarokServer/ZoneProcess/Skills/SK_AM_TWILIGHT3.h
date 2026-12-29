@@ -7,6 +7,9 @@
 class SK_AM_TWILIGHT3 : public SK_LINKER
 {
 public:
+	// OFFSET: 0x00603F62
+	// FUNCTION: fn_12514
+	SK_AM_TWILIGHT3() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_07692

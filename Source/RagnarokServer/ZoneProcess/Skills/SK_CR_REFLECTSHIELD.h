@@ -7,6 +7,9 @@
 class SK_CR_REFLECTSHIELD : public SK_CRUSADER
 {
 public:
+	// OFFSET: 0x006051D7
+	// FUNCTION: fn_12608
+	SK_CR_REFLECTSHIELD() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// OFFSET: 0x0061745E

@@ -6,6 +6,9 @@
 class SK_DA_HEADDEF : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x006055F7
+	// FUNCTION: fn_12632
+	SK_DA_HEADDEF() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13889

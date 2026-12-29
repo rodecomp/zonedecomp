@@ -7,6 +7,9 @@
 class SK_CH_SOULCOLLECT : public SK_CHAMPION
 {
 public:
+	// OFFSET: 0x00604F6F
+	// FUNCTION: fn_12594
+	SK_CH_SOULCOLLECT() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// FOLDED: fn_07692

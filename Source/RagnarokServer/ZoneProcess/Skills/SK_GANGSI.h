@@ -7,6 +7,9 @@
 class SK_GANGSI : public CSkillTypeInfo
 {
 public:
+	// OFFSET: 0x00606F9D
+	// FUNCTION: fn_12746
+	SK_GANGSI() {}
 	virtual void Init() = 0;
 	// FOLDED: fn_12171
 	virtual short GetMaxLevel()

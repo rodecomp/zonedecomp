@@ -7,6 +7,9 @@
 class SK_CR_HOLYCROSS : public SK_CRUSADER
 {
 public:
+	// OFFSET: 0x0060517F
+	// FUNCTION: fn_12606
+	SK_CR_HOLYCROSS() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4);
 	// OFFSET: 0x00617451

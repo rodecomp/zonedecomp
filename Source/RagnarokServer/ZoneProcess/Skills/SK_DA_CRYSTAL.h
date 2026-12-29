@@ -6,6 +6,9 @@
 class SK_DA_CRYSTAL : public SK_COLLECTOR
 {
 public:
+	// OFFSET: 0x0060543F
+	// FUNCTION: fn_12622
+	SK_DA_CRYSTAL() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_07692

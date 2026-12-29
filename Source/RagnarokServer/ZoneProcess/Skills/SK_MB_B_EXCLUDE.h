@@ -6,6 +6,9 @@
 class SK_MB_B_EXCLUDE : public SK_GANGSI
 {
 public:
+	// OFFSET: 0x0060A3B2
+	// FUNCTION: fn_12975
+	SK_MB_B_EXCLUDE() {}
 	virtual void Init();
 	virtual int OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3, MSGpar::CVar par4);
 	// FOLDED: fn_13887
