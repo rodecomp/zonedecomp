@@ -9900,9 +9900,8 @@ static inline BOOL IsPlayingWeapon(int in_Job, int in_WeaponClass)  // name ours
 		return in_WeaponClass == 13;
 	if (in_Job == JT_DANCER)
 	{
-		if (in_WeaponClass == 14)
-			return TRUE;
-		return FALSE;
+		if (in_WeaponClass != 14)
+			return FALSE;
 	}
 	return TRUE;
 }
@@ -15054,12 +15053,19 @@ void CPC::CommandPet(char in_Command)
 		short weight = g_itpMgr.GetItemWeight((ITEMID)pet->m_characterInfo.accessory);
 		if (weight < 0)
 			weight = 0;
-		if (m_pcitemInventoryMgr.GetBodyItemWeight() + weight > GetBodyMaxItemWeight())
-			m_pcitemInventoryMgr.NotifyAckAddItemToBody(PICKUP_OVERWEIGHT, NULL);
-		else if (m_pcitemInventoryMgr.GetBodyItemSize() > (short)(100 + m_pcitemInventoryMgr.m_BodyItemExtendSize) - 1)
-			m_pcitemInventoryMgr.NotifyAckAddItemToBody(PICKUP_OVERCOUNT, NULL);
-		else
-			pet->ModifyAccessary(0);
+		CPCItemInventoryMgr& inventory = m_pcitemInventoryMgr;
+		if (inventory.GetBodyItemWeight() + weight > GetBodyMaxItemWeight())
+		{
+			inventory.NotifyAckAddItemToBody(PICKUP_OVERWEIGHT, NULL);
+			break;
+		}
+		const short maxSize = (short)(inventory.m_BodyItemExtendSize + 100);
+		if (inventory.GetBodyItemSize() > maxSize - 1)
+		{
+			inventory.NotifyAckAddItemToBody(PICKUP_OVERCOUNT, NULL);
+			break;
+		}
+		pet->ModifyAccessary(0);
 		break;
 	}
 	}
