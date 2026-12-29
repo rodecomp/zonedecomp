@@ -15,6 +15,10 @@ struct MSG_TYPE_SKILLDATA;
 class CNpcElemental : public CNpcMob
 {
 public:
+	virtual void OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData,
+		MSGpar::CVar in_Var);
+	virtual void OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData,
+		MSGpar::CVar in_Var);
 	virtual int GetModifiedValueByEnemySize(int value);
 	virtual void NotifyParameter(unsigned short in_VarID, PARAMVALUE in_Count);
 	virtual void OnDead(unsigned long killer , int in_unknown1 = 0, int in_unknown2 = 0);
@@ -55,10 +59,8 @@ private:
 	void ChangeSP(int in_Amount);
 	void BroadcastHP();
 	struct ENEMY_INFO* SearchEnemyInfo(unsigned long in_AID);
-	void OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData,
-		MSGpar::CVar in_Var);
-	void OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData,
-		MSGpar::CVar in_Var);
+	void OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData, int in_Par4);
+	void OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData, int in_Par4);
 	void OnTouchedSkillObject(int in_Par1, int in_Par2, int in_Par3);
 	void OnADD_EXP(CCharacter* in_pSender, int in_Exp);
 	void OnSHARE_EXP(CCharacter* in_pSender, int in_Exp);

@@ -1,5 +1,5 @@
 // CNpcElemental (NPCElemental.cpp): the elemental a sorcerer summons. It works for its owner, the PC at m_myParentAID.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include <map>
 #include "PC.h"
@@ -43,11 +43,11 @@
 #include "Skills/SK_EL_WIND_STEP.h"
 #include "Skills/SK_EL_ZEPHYR.h"
 #include "Skills/SK_EL_POWER_OF_GAIA.h"
-#include "../shared/NCriticalErrorLog.h"
-#include "../../common/packet.h"
-#include <mmsystem.h>
+#include "NCriticalErrorLog.h"
+#include "ExpParameter.h"
 #include <string.h>
 #include "ZoneEnums.h"
+
 // OFFSET: 0x005866EB
 // FUNCTION: fn_08269
 CNpcElemental::CNpcElemental()
@@ -593,10 +593,10 @@ int CNpcElemental::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long
 		CCharacterMgr::GetObj()->SendMsg((CCharacter*)0, GetParentAID(), CM_ELEMENTAL_DELETE, 0, 0, 0, MSGpar::CVar());
 		break;
 	case CM_THIRDJOB_SKILL_OPERATE_TOCHARACTER:
-		CNpcElemental::OnThirdJobSkillOperateToCharacter((unsigned short)par1, par2, (MSG_TYPE_SKILLDATA*)par3, par4);
+		OnThirdJobSkillOperateToCharacter((unsigned short)par1, par2, (MSG_TYPE_SKILLDATA*)par3, static_cast<int>(par4));
 		break;
 	case CM_THIRDJOB_SKILL_ATTACK_TOCHARACTER:
-		CNpcElemental::OnThirdJobSkillAttackToCharacter((unsigned short)par1, par2, (MSG_TYPE_SKILLDATA*)par3, par4);
+		OnThirdJobSkillAttackToCharacter((unsigned short)par1, par2, (MSG_TYPE_SKILLDATA*)par3, static_cast<int>(par4));
 		break;
 	case CM_GET_GRID_IFEXPSHARE:
 		return OnGET_GRID_IFEXPSHARE(sender, par1, par2, par3, par4);
@@ -863,7 +863,6 @@ CActor::SKILL_RETURN CNpcElemental::EL_STONE_SHIELD(const MSG_TYPE_SKILLDATA& in
 	return SKILL_RETURN_SUCCESS;
 }
 
-
 // ---- remaining elemental buff skills ----
 
 // OFFSET: 0x005871E9
@@ -1051,7 +1050,7 @@ bool CNpcElemental::IsEnableThirdJobSkillOperate(int in_SKID, CCharacter* in_Tar
 // OFFSET: 0x0058A37F
 // FUNCTION: fn_08333
 void CNpcElemental::OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_Par2,
-	MSG_TYPE_SKILLDATA* in_pData, MSGpar::CVar in_Var)
+	MSG_TYPE_SKILLDATA* in_pData, int in_Par4)
 {
 	CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (!info)
@@ -1537,23 +1536,24 @@ CActor::SKILL_RETURN CNpcElemental::EL_ROCK_CRUSHER(CCharacter* in_Target, const
 		msg.SKID = SKID_EL_ROCK_CRUSHER_ATK;
 		msg.srcAID = GetAccountID();
 		msg.targetAID = in_Target->GetAccountID();
-		msg.m_HitCount = 1;
 		msg.m_SKLevel = (short)in_Data.skLevel;
 		msg.skLevel = (short)in_Data.skLevel;
 		msg.actionType = ACTION_SPLASH;
+		msg.m_HitCount = 1;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 		int percent = cpSK_EL_ROCK_CRUSHER_ATK->GetATKPercent(in_Data.skLevel);
 		SkillAttack(&msg, percent, 0x64, false);
-		int a = 0, d, b = 0;
-		owner->GetParameterValue(VAR_CLEVEL, a);
-		owner->GetParameterValue(VAR_JOBLEVEL, b);
-		d = 0;
-		in_Target->GetParameterValue(VAR_CLEVEL, a);  // base: replaces the owner's value
-		in_Target->GetParameterValue(VAR_VIT, d);
-		int s = d + b + a;
-		if (s > 0 && GetServerRandom(0, 0x4e20) % 100 < s)
-			in_Target->SetEffective(EFST_ROCK_CRUSHER_ATK, (a / 10) * 1000, 1, 0, 0, 0);
+		int level = 0;
+		int jobLevel = 0;
+		owner->GetParameterValue(VAR_CLEVEL, level);
+		owner->GetParameterValue(VAR_JOBLEVEL, jobLevel);
+		int vit = 0;
+		in_Target->GetParameterValue(VAR_CLEVEL, level);
+		in_Target->GetParameterValue(VAR_VIT, vit);
+		int chance = vit + jobLevel + level;
+		if (chance > 0 && GetServerRandom(0, 0x4e20) % 100 < chance)
+			in_Target->SetEffective(EFST_ROCK_CRUSHER_ATK, (level / 10) * 1000, 1, 0, 0, 0);
 	}
 	return SKILL_RETURN_SUCCESS;
 }
@@ -1611,7 +1611,7 @@ CActor::SKILL_RETURN CNpcElemental::EL_STONE_RAIN(CCharacter* in_Target, const M
 // OFFSET: 0x0058A23F
 // FUNCTION: fn_08332
 void CNpcElemental::OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData,
-	MSGpar::CVar in_Var)
+	int in_Par4)
 {
 	CCharacter* target = CCharacterMgr::GetObj()->FastFindCharacter(in_Par2);
 	if (target == NULL)
@@ -1664,4 +1664,20 @@ void CNpcElemental::NotifyParameter(unsigned short in_VarID, PARAMVALUE in_Count
 		m_npcUpdater.NotifyHPBar();
 		break;
 	}
+}
+
+// OFFSET: 0x0058A915
+// FUNCTION: fn_08339
+void CNpcElemental::OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData,
+	MSGpar::CVar in_Var)
+{
+	OnThirdJobSkillAttackToCharacter(in_SKID, in_Par2, in_pData, static_cast<int>(in_Var));
+}
+
+// OFFSET: 0x0058A91E
+// FUNCTION: fn_08340
+void CNpcElemental::OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_Par2, MSG_TYPE_SKILLDATA* in_pData,
+	MSGpar::CVar in_Var)
+{
+	OnThirdJobSkillOperateToCharacter(in_SKID, in_Par2, in_pData, static_cast<int>(in_Var));
 }
