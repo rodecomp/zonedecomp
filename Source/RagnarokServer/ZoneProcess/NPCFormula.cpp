@@ -205,14 +205,14 @@ int CNPC::ApplySkillAttack(CSkillTypeInfo* in_pInfo, int in_OriginalSKID, unsign
 // FUNCTION: fn_02576
 SKILLATTACK_INFO CNPC::GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg)
 {
-	if (in_msg->SKID == SKID_WZ_FROSTNOVA)
+	if (SKID_WZ_FROSTNOVA == in_msg->SKID)
 		in_msg->SKID = SKID_MG_FROSTDIVER;
 	if (CNPCFormula_SkillAttackSupport::IsEnableSkillAttack(this, in_cpTarget, in_msg) == false)
 		return SKILLATTACK_INFO(NULL, false, 0, PROPERTY_NOTHING, false);
 
 	CSkillTypeInfo* const info = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_msg->SKID);
 	const int skillProperty = info != NULL ? info->GetProperty() : 0;
-	const int property = in_msg->Property == -1 ? skillProperty : in_msg->Property;
+	const int property = in_msg->Property != -1 ? in_msg->Property : skillProperty;
 	const int pattern = info != NULL ? info->GetPattern() : -1;
 	int isRangeAttack = 0;
 	if (info != NULL)
