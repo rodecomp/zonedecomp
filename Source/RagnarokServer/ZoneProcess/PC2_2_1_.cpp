@@ -168,6 +168,8 @@ void CPC::ModifyDamage_EFST_DEVOTION(CNpcMercenary* const merc, int& damage, uns
 
 // on a melee hit: the Sage's Auto Spell casts its bolt; else the Monk's Triple Attack (not with a bow-type weapon
 // short of 3 arrows), else Sacrifice. Returns 0 when the normal attack is replaced
+// OFFSET: 0x004A5FF3
+// FUNCTION: fn_04478
 int CPC::AttackByAutoSpell(unsigned long in_AID, int in_isRangeAttack)
 {
 	if (m_mapRes != NULL && m_mapRes->IsItPossible(12))
@@ -179,7 +181,9 @@ int CPC::AttackByAutoSpell(unsigned long in_AID, int in_isRangeAttack)
 		int percent = g_skillTypeInfoMgr.SendMsg(this, SKID_SA_AUTOSPELL, SM_GETINFO_SKILL, level, 0, 0, MSGpar::CVar());
 		if (GetServerRandom(0, 20000) % 100 >= percent)
 			return 1;
-		int useLevel = GetEffective(EFST_SOULLINK, 0) == 0x10 ? level : level / 2;
+		int useLevel = level / 2;
+		if (GetEffective(EFST_SOULLINK, 0) == 0x10)
+			useLevel = level;
 		int maxLevel = m_pcSkill.GetSkillLevel(skill, 0);
 		if (useLevel > maxLevel)
 			useLevel = maxLevel;
@@ -196,7 +200,9 @@ int CPC::AttackByAutoSpell(unsigned long in_AID, int in_isRangeAttack)
 			pos.data2 = target->GetParameterValue64(VAR_CURYPOS);
 			g_skillTypeInfoMgr.SendMsg(this, skill, SM_USE_SKILL, useLevel, spCost, (int)&pos, MSGpar::CVar());
 		}
-		else if (g_skillTypeInfoMgr.IsSkillCategory(skill, 1))
+		else if (!g_skillTypeInfoMgr.IsSkillCategory(skill, 1))
+			g_skillTypeInfoMgr.SendMsg(this, skill, SM_USE_SKILL, useLevel, in_AID, spCost, MSGpar::CVar());
+		else
 		{
 			COMMAND_QUEUE command;
 			command.commandID = USE_SKILL_IN;
@@ -208,8 +214,6 @@ int CPC::AttackByAutoSpell(unsigned long in_AID, int in_isRangeAttack)
 			command.par4 = spCost;
 			InsertCommand(&command);
 		}
-		else
-			g_skillTypeInfoMgr.SendMsg(this, skill, SM_USE_SKILL, useLevel, in_AID, spCost, MSGpar::CVar());
 		return 1;
 	}
 
