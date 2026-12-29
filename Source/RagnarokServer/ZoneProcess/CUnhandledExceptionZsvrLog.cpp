@@ -7,26 +7,8 @@
 #define ZSVR_BUILD_DATE "Mar 23 2020"
 #define ZSVR_BUILD_TIME "16:02:03"
 
-#define LOG_TIME_FORMAT "%02d-%02d-%02d %02d:%02d:%02d.%03d "
 #define LOG_TIME(t) (t).wYear, (t).wMonth, (t).wDay, (t).wHour, (t).wMinute, (t).wSecond, (t).wMilliseconds
 
-namespace
-{
-void WriteClientPacket(FILE* in_fp, const char* in_pWhen, const CDumpAnalysisHelper::CLIENT_PACKET& in_Packet)
-{
-	fprintf(in_fp, LOG_TIME_FORMAT "CPCPacketHandler::DispatchPacket : %s : Header(%d) AID(%d) GID(%d)\n",
-		LOG_TIME(in_Packet.time), in_pWhen, in_Packet.header, in_Packet.AID, in_Packet.GID);
-}
-
-void WriteServerPacket(FILE* in_fp, const char* in_pClass, const char* in_pWhen,
-	const CDumpAnalysisHelper::SERVER_PACKET& in_Packet)
-{
-	fprintf(in_fp, LOG_TIME_FORMAT "%s::DispatchPacket : %s : Header(%d) Size(%d)\n", LOG_TIME(in_Packet.time), in_pClass,
-		in_pWhen, in_Packet.header, in_Packet.size);
-}
-}
-
-// 0x69160f
 // OFFSET: 0x0069160F
 // FUNCTION: fn_16469
 void UnhandledExceptionZsvrLogOutput()
@@ -39,20 +21,30 @@ void UnhandledExceptionZsvrLogOutput()
 	GetLocalTime(&now);
 	fprintf(fp, "-- zone server user log start line(%02d-%02d-%02d %02d:%02d:%02d.%03d)\n", LOG_TIME(now));
 	fprintf(fp, "Build : %s %s\n", ZSVR_BUILD_DATE, ZSVR_BUILD_TIME);
-	const CDumpAnalysisHelper* const helper = CDumpAnalysisHelper::GetObj();
-	if (helper != NULL)  // ours: the target reads it before it exists or after it has gone, too
-	{
-		WriteClientPacket(fp, "Late", helper->m_ClientPacket);
-		WriteClientPacket(fp, "JustBefore", helper->m_ClientPacketBefore);
-		WriteServerPacket(fp, "C2CharacterServerClientPacketHandler", "Late", helper->m_CharacterServerPacket);
-		WriteServerPacket(fp, "C2CharacterServerClientPacketHandler", "JustBefore", helper->m_CharacterServerPacketBefore);
-		WriteServerPacket(fp, "C2InterServerClientPacketHandler", "Late", helper->m_InterServerPacket);
-		WriteServerPacket(fp, "C2InterServerClientPacketHandler", "JustBefore", helper->m_InterServerPacketBefore);
-		fprintf(fp, LOG_TIME_FORMAT "NAsyncDBMgr::Process : Late : Type(%d) AID(%d) GID(%d)\n",
-			LOG_TIME(helper->m_AsyncDBWork.time), helper->m_AsyncDBWork.type, helper->m_AsyncDBWork.AID, helper->m_AsyncDBWork.GID);
-		fprintf(fp, LOG_TIME_FORMAT "NAsyncMgr::Process : Late : OjbectName(%s) key(%I64d)\n",
-			LOG_TIME(helper->m_AsyncWork.time), helper->m_AsyncWork.name, helper->m_AsyncWork.key);
-	}
+	fprintf(fp, "%02d-%02d-%02d %02d:%02d:%02d.%03d CPCPacketHandler::DispatchPacket : Late : Header(%d) AID(%d) GID(%d)\n",
+		LOG_TIME(CDumpAnalysisHelper::GetObj()->m_ClientPacket.time), CDumpAnalysisHelper::GetObj()->m_ClientPacket.header,
+		CDumpAnalysisHelper::GetObj()->m_ClientPacket.AID, CDumpAnalysisHelper::GetObj()->m_ClientPacket.GID);
+	fprintf(fp, "%02d-%02d-%02d %02d:%02d:%02d.%03d CPCPacketHandler::DispatchPacket : JustBefore : Header(%d) AID(%d) GID(%d)\n",
+		LOG_TIME(CDumpAnalysisHelper::GetObj()->m_ClientPacketBefore.time), CDumpAnalysisHelper::GetObj()->m_ClientPacketBefore.header,
+		CDumpAnalysisHelper::GetObj()->m_ClientPacketBefore.AID, CDumpAnalysisHelper::GetObj()->m_ClientPacketBefore.GID);
+	fprintf(fp, "%02d-%02d-%02d %02d:%02d:%02d.%03d C2CharacterServerClientPacketHandler::DispatchPacket : Late : Header(%d) Size(%d)\n",
+		LOG_TIME(CDumpAnalysisHelper::GetObj()->m_CharacterServerPacket.time), CDumpAnalysisHelper::GetObj()->m_CharacterServerPacket.header,
+		CDumpAnalysisHelper::GetObj()->m_CharacterServerPacket.size);
+	fprintf(fp, "%02d-%02d-%02d %02d:%02d:%02d.%03d C2CharacterServerClientPacketHandler::DispatchPacket : JustBefore : Header(%d) Size(%d)\n",
+		LOG_TIME(CDumpAnalysisHelper::GetObj()->m_CharacterServerPacketBefore.time), CDumpAnalysisHelper::GetObj()->m_CharacterServerPacketBefore.header,
+		CDumpAnalysisHelper::GetObj()->m_CharacterServerPacketBefore.size);
+	fprintf(fp, "%02d-%02d-%02d %02d:%02d:%02d.%03d C2InterServerClientPacketHandler::DispatchPacket : Late : Header(%d) Size(%d)\n",
+		LOG_TIME(CDumpAnalysisHelper::GetObj()->m_InterServerPacket.time), CDumpAnalysisHelper::GetObj()->m_InterServerPacket.header,
+		CDumpAnalysisHelper::GetObj()->m_InterServerPacket.size);
+	fprintf(fp, "%02d-%02d-%02d %02d:%02d:%02d.%03d C2InterServerClientPacketHandler::DispatchPacket : JustBefore : Header(%d) Size(%d)\n",
+		LOG_TIME(CDumpAnalysisHelper::GetObj()->m_InterServerPacketBefore.time), CDumpAnalysisHelper::GetObj()->m_InterServerPacketBefore.header,
+		CDumpAnalysisHelper::GetObj()->m_InterServerPacketBefore.size);
+	fprintf(fp, "%02d-%02d-%02d %02d:%02d:%02d.%03d NAsyncDBMgr::Process : Late : Type(%d) AID(%d) GID(%d)\n",
+		LOG_TIME(CDumpAnalysisHelper::GetObj()->m_AsyncDBWork.time), CDumpAnalysisHelper::GetObj()->m_AsyncDBWork.type,
+		CDumpAnalysisHelper::GetObj()->m_AsyncDBWork.AID, CDumpAnalysisHelper::GetObj()->m_AsyncDBWork.GID);
+	fprintf(fp, "%02d-%02d-%02d %02d:%02d:%02d.%03d NAsyncMgr::Process : Late : OjbectName(%s) key(%I64d)\n",
+		LOG_TIME(CDumpAnalysisHelper::GetObj()->m_AsyncWork.time), CDumpAnalysisHelper::GetObj()->m_AsyncWork.name,
+		CDumpAnalysisHelper::GetObj()->m_AsyncWork.key);
 	fprintf(fp, "-- zone server user log end line\n");
 	fclose(fp);
 }

@@ -21,8 +21,8 @@ CPCQuestRelationShip::~CPCQuestRelationShip()
 // FUNCTION: fn_17583
 bool CPCQuestRelationShip::InsertRelation(QUEST_HUNT_IDENT primaryKey, int foreginKey)
 {
-	m_relationship.insert(std::map<QUEST_HUNT_IDENT_U, unsigned int>::value_type(primaryKey, foreginKey));
-	m_foreginKey.insert(std::multimap<unsigned int, QUEST_HUNT_IDENT_U>::value_type(foreginKey, primaryKey));
+	m_relationship.insert(std::make_pair(primaryKey, foreginKey));
+	m_foreginKey.insert(std::make_pair(foreginKey, primaryKey));
 	return true;
 }
 

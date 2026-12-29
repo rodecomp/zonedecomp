@@ -237,7 +237,9 @@ void SetMapName(char* out , size_t size, const char* zone);
 class CStaticNPCAID
 {
 public:
-	CStaticNPCAID() : m_aid(CStaticNPCAIDGenerator::GetObj()->Alloc()) {}
+	// INLINED
+	explicit CStaticNPCAID(int in_AID) : m_aid(in_AID) {}
+	// INLINED
 	virtual ~CStaticNPCAID() { CStaticNPCAIDGenerator::GetObj()->Free(m_aid); }
 	int m_aid;
 };
@@ -288,7 +290,7 @@ bool CScriptEventHandler::FuncPutMob(const char* zone, int x, int y, int w, int 
 		}
 		info.dx = dx;
 		info.dy = dy;
-		CStaticNPCAID aid;
+		CStaticNPCAID aid(CStaticNPCAIDGenerator::GetObj()->Alloc());
 		if (aid.m_aid != 0)
 		{
 			CNPC* npc = AddNpc(aid.m_aid, mapName, &info);

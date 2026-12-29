@@ -184,9 +184,12 @@ int CPC::GetItemDef(int, int notClient)  // 0x57bdf4
 	if (GetEffective(EFST_DPUNISH, 0) != 1 && GetEffective(EFST_DEFENCE, 0) != 2)
 	{
 		const int plusPower = m_pcitemInventoryMgr.GetPlusPowerOfItem(0x7f);
-		const int itemDef = m_characterInfo.plusDEF + m_pcitemInventoryMgr.GetPlusPowerOfItem(0x83) + plusPower;
+		const int refinePower = m_pcitemInventoryMgr.GetPlusPowerOfItem(0x83);
+		const int itemDef = m_characterInfo.plusDEF + refinePower + plusPower;
 		int body = GetBodyState();
-		int a = body == 1 || body == 2 ? itemDef * 50 / 100 : itemDef;
+		int a = itemDef;
+		if (body == 1 || body == 2)
+			a = itemDef * 50 / 100;
 		int e = GetEffective(EFST_LKCONCENTRATION, 0);
 		if (e != 0)
 			a = (100 - e / 2) * a / 100;
@@ -496,78 +499,75 @@ void CPC::ProcessActionAttack(PACKET_ZC_NOTIFY_ACT3* in_pAct, int in_Flag)
 		return;
 	}
 
-	if (info.value1 <= 0 && info.value2 <= 0)
+	if (info.value1 > 0 || info.value2 > 0)
 	{
-		int damage = formula.GetActionAttackDamage(target, isRangeAttack, in_pAct);
-		LEFTDAMAGE leftDamage = 0;
-		if (damage > 0)
-			formula.MotivateSkillByActionAttack(target);
-		if (!AttackByAutoSpell(target->GetAccountID(), isRangeAttack))
-			return;
-		if (isRangeAttack == 0 && AttackByTripleAttack(target->GetAccountID()))
-			return;
-		CastFallingStar();
-		formula.ProcessAtkerEffectByAttack(target, damage, isRangeAttack, false);
-		target = formula.ModifyAttackDamage(target, damage, isRangeAttack, 0, 0, false, 1, property);
-		if (damage > 0 && in_pAct->count >= 2)
-		{
-			damage *= in_pAct->count;
-			in_pAct->action = in_pAct->action == ACTION_ATTACK_CRITICAL ? 13 : 8;  // 13: a critical hit of more than one
-		}
+		unsigned short skill = 0;
+		if (!formula.IsPhysicsATKHit(target, 100, 1, isRangeAttack, skill))
+			in_pAct->damage = 0;
+		static_cast<CPC*>(target)->ModifyDamage_ATKED(this, in_pAct->damage, isRangeAttack, 1, property, 0, 0);
+		LEFTDAMAGE noLeftDamage = 0;
+		formula.Check_ALL_LIGHTGUARD(target, in_pAct->damage, noLeftDamage);
 		if (!target->IsDamageMotionPossible())
-			in_pAct->action = in_pAct->action == ACTION_ATTACK_MULTIPLE ? 9 : 4;
-		if (leftDamage + damage > 0)
-		{
-			formula.Check_Kagerou_OboroWeapon(target, damage, leftDamage);
-			formula.Check_AssassinWeapon(target, damage, leftDamage);
-			formula.Check_SAFETYWALL(target, damage, leftDamage, isRangeAttack, 0, false, 0);
-			formula.Check_PNEUMA(target, damage, leftDamage, isRangeAttack, 0, false, 0);
-			formula.Check_MonsterType(target, damage, leftDamage, 0, false);
-			formula.Check_MAPPROPERTY(target, damage, leftDamage, isRangeAttack, 0, false);
-			formula.TargetReflectAttackDamage(target, damage, leftDamage, isRangeAttack, property);
-			formula.Check_ALL_LIGHTGUARD(target, damage, leftDamage);
-			DrainDamage(leftDamage + damage);
-		}
-		in_pAct->damage = damage;
-		in_pAct->leftDamage = leftDamage;
-
-		// a monster the player kills with one hit (ONE_KILL_MONSTER): it loses all its HP at once
-		if (target->GetType() == NPC_MOB_TYPE && GetInstantVar(CInstantVar::ONE_KILL_MONSTER) != 0)
-		{
-			int hp = 0;
-			target->GetParameterValue(VAR_HP, hp);
-			COMMAND_QUEUE command;
-			command.commandID = ATTACKED_IN;
-			command.executionTime = timeGetTime();
-			command.sender = target->GetAccountID();
-			command.par1 = hp;
-			command.par2 = 1;
-			target->InsertCommand(&command);
-		}
-		else if (leftDamage + damage > 0)
-			formula.InsertActionAttackCommandQueue(target, damage, leftDamage, in_pAct->attackMT, in_pAct->count,
-				isRangeAttack, property);
-
-		// a player under 0x22 or 0x15b shows a random number instead
-		if (target->GetType() == PC_TYPE && (target->GetEffective(EFST_ILLUSION, 0) != 0 || target->GetEffective(EFST_PYREXIA, 0) != 0))
-			in_pAct->damage = GetServerRandom(10000, 32000);
+			in_pAct->action = ACTION_ATTACK_NOMOTION;
+		formula.InsertActionImplicitAttackCommandQueue(target, in_pAct->damage,
+			info.value1 > 0 ? info.value1 : info.value2, in_pAct->attackMT, info.value2 > 0);
 		CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, 34, (int)in_pAct, 0, MSGpar::CVar());
-		in_pAct->damage = damage;
-		formula.PostWork_AfterActionAttack(leftDamage + damage, arrows);
+		formula.PostWork_AfterActionAttack(in_pAct->damage, arrows);
 		return;
 	}
 
-	unsigned short skill = 0;
-	if (!formula.IsPhysicsATKHit(target, 100, 1, isRangeAttack, skill))
-		in_pAct->damage = 0;
-	// the target adjusts the damage for this attacker (base 0x505b0f-0x505b24: eax = target, first argument = this)
-	static_cast<CPC*>(target)->ModifyDamage_ATKED(this, in_pAct->damage, isRangeAttack, 1, property, 0, 0);
-	LEFTDAMAGE noLeftDamage = 0;
-	formula.Check_ALL_LIGHTGUARD(target, in_pAct->damage, noLeftDamage);
+	int damage = formula.GetActionAttackDamage(target, isRangeAttack, in_pAct);
+	LEFTDAMAGE leftDamage = 0;
+	if (damage > 0)
+		formula.MotivateSkillByActionAttack(target);
+	if (!AttackByAutoSpell(target->GetAccountID(), isRangeAttack))
+		return;
+	if (isRangeAttack == 0 && AttackByTripleAttack(target->GetAccountID()))
+		return;
+	CastFallingStar();
+	formula.ProcessAtkerEffectByAttack(target, damage, isRangeAttack, false);
+	target = formula.ModifyAttackDamage(target, damage, isRangeAttack, 0, 0, false, 1, property);
+	if (damage > 0 && in_pAct->count >= 2)
+	{
+		damage *= in_pAct->count;
+		in_pAct->action = in_pAct->action == ACTION_ATTACK_CRITICAL ? 13 : 8;
+	}
 	if (!target->IsDamageMotionPossible())
-		in_pAct->action = ACTION_ATTACK_NOMOTION;
-	formula.InsertActionImplicitAttackCommandQueue(target, in_pAct->damage,
-		info.value1 > 0 ? info.value1 : info.value2, in_pAct->attackMT, info.value2 > 0);
+		in_pAct->action = in_pAct->action == ACTION_ATTACK_MULTIPLE ? 9 : 4;
+	if (leftDamage + damage > 0)
+	{
+		formula.Check_Kagerou_OboroWeapon(target, damage, leftDamage);
+		formula.Check_AssassinWeapon(target, damage, leftDamage);
+		formula.Check_SAFETYWALL(target, damage, leftDamage, isRangeAttack, 0, false, 0);
+		formula.Check_PNEUMA(target, damage, leftDamage, isRangeAttack, 0, false, 0);
+		formula.Check_MonsterType(target, damage, leftDamage, 0, false);
+		formula.Check_MAPPROPERTY(target, damage, leftDamage, isRangeAttack, 0, false);
+		formula.TargetReflectAttackDamage(target, damage, leftDamage, isRangeAttack, property);
+		formula.Check_ALL_LIGHTGUARD(target, damage, leftDamage);
+		DrainDamage(leftDamage + damage);
+	}
+	in_pAct->damage = damage;
+	in_pAct->leftDamage = leftDamage;
+
+	if (target->GetType() == NPC_MOB_TYPE && GetInstantVar(CInstantVar::ONE_KILL_MONSTER) != 0)
+	{
+		int hp = 0;
+		target->GetParameterValue(VAR_HP, hp);
+		COMMAND_QUEUE command;
+		command.commandID = ATTACKED_IN;
+		command.executionTime = timeGetTime();
+		command.sender = target->GetAccountID();
+		command.par1 = hp;
+		command.par2 = 1;
+		target->InsertCommand(&command);
+	}
+	else if (leftDamage + damage > 0)
+		formula.InsertActionAttackCommandQueue(target, damage, leftDamage, in_pAct->attackMT, in_pAct->count,
+			isRangeAttack, property);
+
+	if (target->GetType() == PC_TYPE && (target->GetEffective(EFST_ILLUSION, 0) != 0 || target->GetEffective(EFST_PYREXIA, 0) != 0))
+		in_pAct->damage = GetServerRandom(10000, 32000);
 	CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, 34, (int)in_pAct, 0, MSGpar::CVar());
-	formula.PostWork_AfterActionAttack(in_pAct->damage, arrows);
+	in_pAct->damage = damage;
+	formula.PostWork_AfterActionAttack(leftDamage + damage, arrows);
 }
