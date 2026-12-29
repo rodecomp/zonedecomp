@@ -535,7 +535,7 @@ void CExpParameter::GetExpParameter2()
 	handler.BindCol(1, SQL_C_SSHORT, &level, 0, &cbInt);
 	handler.BindCol(2, SQL_C_SBIGINT, &exp, 0, &cbInt);
 	int maxLevel = 0;
-	while ((ret = handler.Fetch()) != SQL_NO_DATA)
+	for (ret = handler.Fetch(); ret != SQL_NO_DATA; ret = handler.Fetch())
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
@@ -547,7 +547,8 @@ void CExpParameter::GetExpParameter2()
 			return;
 		}
 		m_expValue2[level] = exp;
-		maxLevel = std::max<int>(maxLevel, level);
+		if (maxLevel < level)
+			maxLevel = level;
 	}
 	m_maxLevel = maxLevel;
 }

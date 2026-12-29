@@ -13,7 +13,7 @@ inline bool IsThirdJob(unsigned short job)
 	return job >= JT_RUNE_KNIGHT && job <= JT_MADOGEAR_B ? true : false;
 }
 
-enum { MAX_CHARACTER_LEVEL = AEGIS_LEVEL7(185, 200) };  // 0x68eb24
+enum { MAX_CHARACTER_LEVEL = 200 };  // 0x68eb24
 int GetMaxCharacterLevel(int job);
 int GetMaxCharacterLevel();  // 0x68eb24, name ours: of any job
 
