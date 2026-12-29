@@ -108,6 +108,8 @@ struct WM_DANCE_WITH_WUGoperation : public SkillStuff::Operation_BT
 	int m_value1;
 	int m_value2;
 	int m_count;
+	// OFFSET: 0x004D6043
+	// FUNCTION: fn_04972
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		in_cpActor->SetEffective(EFST_DANCE_WITH_WUG, m_lifeTM, m_level, PAR_COMBINE_INT((short)m_count, (short)m_value1), m_value2, 0);
@@ -380,6 +382,8 @@ struct WA_MOONLIT_SERENADEoperation : public SkillStuff::Operation_BT
 	int m_level;
 	int m_efstLife;
 	int m_value;
+	// OFFSET: 0x004D5FD8
+	// FUNCTION: fn_04970
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		in_cpActor->SetEffective(EFST_MOONLIT_SERENADE, m_efstLife, m_level, m_value, 0, 0);
@@ -395,6 +399,8 @@ struct MI_ECHOSONGoperation : public SkillStuff::Operation_BT
 	int m_level;
 	int m_efstLife;
 	int m_value;
+	// OFFSET: 0x004D5F84
+	// FUNCTION: fn_04968
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		in_cpActor->SetEffective(EFST_ECHOSONG, m_efstLife, m_level, m_value, 0, 0);
@@ -592,6 +598,8 @@ struct MI_RUSH_WINDMILLoperation : public SkillStuff::Operation_BT
 	int m_level;
 	int m_efstLife;
 	int m_value;
+	// OFFSET: 0x004D5FAE
+	// FUNCTION: fn_04969
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		in_cpActor->SetEffective(EFST_RUSH_WINDMILL, m_efstLife, m_level, m_value, 0, 0);
@@ -660,6 +668,8 @@ struct WM_LERADS_DEWoperation : public SkillStuff::Operation_BT
 {
 public:
 	mutable std::vector<CPC*> m_targets;
+	// OFFSET: 0x004D6085
+	// FUNCTION: fn_04973
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		CPC* cpMemberPlayer = (CPC*)in_cpActor;
@@ -1039,6 +1049,8 @@ struct WM_BEYOND_OF_WARCRYoperation : public SkillStuff::Operation_BT
 	int m_lifeTM;
 	int m_value2;
 	int m_value3;
+	// OFFSET: 0x004D6002
+	// FUNCTION: fn_04971
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_owner, 0))
