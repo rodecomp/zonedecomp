@@ -24,7 +24,11 @@ public:
 		int operator()(const int in_Ind) const;
 		void Set(const int in_Ind, const int in_Value);
 		virtual void Init() { m_Tbl.clear(); }
+		// OFFSET: 0x0068498D
+		// FUNCTION: fn_16120
 		INDvar() {}
+		// OFFSET: 0x00685812
+		// FUNCTION: fn_16147
 		~INDvar() {}
 private:
 		std::map<int, int> m_Tbl;
@@ -57,6 +61,8 @@ private:
 	{
 	public:
 		NonKeySUMvar() : m_Sum(0) {}
+		// OFFSET: 0x006859D1
+		// FUNCTION: fn_16152
 		virtual ~NonKeySUMvar() {}
 		virtual void Init() { m_Sum = 0; }
 		int operator()() const { return m_Sum; }
@@ -72,6 +78,8 @@ private:
 		// OFFSET: 0x00684B1B
 		// FUNCTION: fn_16127
 		NonKeySUMvar_Restrict() : m_Sum(0), m_Limit(0) {}
+		// OFFSET: 0x00685ACA
+		// FUNCTION: fn_16155
 		virtual ~NonKeySUMvar_Restrict() {}
 		// OFFSET: 0x00686052
 		// FUNCTION: fn_16189
@@ -88,6 +96,8 @@ private:
 	class NonKeySUMvarArray : public Fvar
 	{
 	public:
+		// OFFSET: 0x00684AB1
+		// FUNCTION: fn_16125
 		NonKeySUMvarArray() {}
 		virtual ~NonKeySUMvarArray() {}
 		virtual void Init() { m_Tbl.clear(); }
@@ -101,7 +111,11 @@ private:
 	class NonKeySUMvarArray_Restrict : public Fvar
 	{
 	public:
-		NonKeySUMvarArray_Restrict() : m_Limit(0) {}
+		// OFFSET: 0x00684AE6
+		// FUNCTION: fn_16126
+		NonKeySUMvarArray_Restrict() {}
+		// OFFSET: 0x00685A6F
+		// FUNCTION: fn_16154
 		virtual ~NonKeySUMvarArray_Restrict() {}
 		virtual void Init() { m_Tbl.clear(); }
 		int operator()(const int in_Ind);  // 0x47985e
@@ -118,8 +132,14 @@ private:
 public:
 		int operator()() const { return m_Sum; }
 		void Set(const int in_Ind, const int in_Value);
+		// OFFSET: 0x00685FBE
+		// FUNCTION: fn_16183
 		virtual void Init() { m_Tbl.clear(); m_Sum = 0; }
+		// OFFSET: 0x00684B82
+		// FUNCTION: fn_16129
 		SUMvar() : m_Sum(0) {}
+		// OFFSET: 0x00685B60
+		// FUNCTION: fn_16157
 		~SUMvar() {}
 		void Reset(const int in_Ind);  // 0x479a5a
 private:
@@ -133,8 +153,13 @@ public:
 		int operator()() const { return m_Max; }
 		void Set(const int in_Ind, const int in_Value);
 		void Reset(const int in_Ind);
+		// FOLDED: fn_16183
 		virtual void Init() { m_Tbl.clear(); m_Max = 0; }
+		// OFFSET: 0x00684A37
+		// FUNCTION: fn_16123
 		MAXvar() : m_Max(0) {}
+		// OFFSET: 0x0068591B
+		// FUNCTION: fn_16150
 		~MAXvar() {}
 private:
 		std::map<int, int> m_Tbl;
@@ -150,7 +175,10 @@ public:
 		int GetCount() const { return m_Tbl.size(); }  // name ours
 		void Set(const int in_Ind, const int in_Value);
 		void Reset(const int in_Ind);
+		// FOLDED: fn_16183
 		virtual void Init() { m_Tbl.clear(); m_Min = 0; }
+		// OFFSET: 0x00684A74
+		// FUNCTION: fn_16124
 		MINvar() : m_Min(0) {}
 		~MINvar() {}
 private:
@@ -164,6 +192,7 @@ public:
 		bool operator()() const { return m_RefCnt != 0; }  // base compares with 0 at all nine call sites
 		void Set(const int in_Ind);
 		void Reset(const int in_Ind);
+		// FOLDED: fn_16183
 		virtual void Init() { m_Tbl.clear(); m_RefCnt = 0; }
 		BOOLvar() : m_RefCnt(0) {}
 		~BOOLvar() {}
@@ -185,6 +214,8 @@ public:
 		void Set(const int in_Ind, const int in_History, const int in_Value);
 		void Reset(const int in_Ind, const int in_History);
 		std::pair<bool, int> operator()(const int in_Ind) const;
+		// OFFSET: 0x006848B9
+		// FUNCTION: fn_16116
 		INDHISTORYvar() {}
 		~INDHISTORYvar() {}
 private:
@@ -205,11 +236,17 @@ public:
 			int Max;
 			std::vector<tagHistory> History;
 		};
+		// OFFSET: 0x00686032
+		// FUNCTION: fn_16185
 		virtual void Init() { m_Tbl.clear(); }
 		void Set(const int in_Ind, const int in_HistoryFactor, const int in_Value);
 		void Reset(const int in_Ind, const int in_HistoryFactor);
 		int operator()(const int in_Ind) const;
+		// OFFSET: 0x006848EE
+		// FUNCTION: fn_16117
 		INDMAXHISTORYvar() {}
+		// OFFSET: 0x00685701
+		// FUNCTION: fn_16144
 		~INDMAXHISTORYvar() {}
 private:
 		std::map<int, tagData> m_Tbl;
@@ -235,11 +272,17 @@ public:
 			lcData() {}
 			virtual ~lcData() {}
 		};
+		// OFFSET: 0x0068603A
+		// FUNCTION: fn_16186
 		virtual void Init() { m_Tbl.clear(); }
 		void Set(const int in_Ind, const int in_Factor, const int in_Value);
 		void Reset(const int in_Ind, const int in_Factor);
 		int operator()(const int in_Ind) const;
+		// OFFSET: 0x00684923
+		// FUNCTION: fn_16118
 		INDMINHISTORYvar() {}
+		// OFFSET: 0x0068575C
+		// FUNCTION: fn_16145
 		virtual ~INDMINHISTORYvar() {}
 private:
 		std::map<int, lcData> m_Tbl;
@@ -258,6 +301,8 @@ public:
 		void Set(const int in_HistoryFactor, const int in_Value);
 		void Reset(const int in_HistoryFactor);
 		virtual void Init() { m_History.clear(); m_Value = 0; }
+		// OFFSET: 0x00684884
+		// FUNCTION: fn_16115
 		HISTORYvar() {}
 		~HISTORYvar() {}
 private:
@@ -309,6 +354,8 @@ public:
 		// OFFSET: 0x00479A49
 		// FUNCTION: fn_03532
 		virtual void Init() { m_History.clear(); m_Max = 0; }
+		// OFFSET: 0x006858C8
+		// FUNCTION: fn_16149
 		virtual ~MAXHISTORYvar() {}
 		int operator()() const { return m_Max; }
 		void Set(const int in_Factor, const int in_Value);
@@ -322,10 +369,14 @@ public:
 	class INDSUMHISTORYvar : public Fvar
 	{
 public:
+		// OFFSET: 0x00686042
+		// FUNCTION: fn_16187
 		virtual void Init() { m_Tbl.clear(); }
 		void Set(const int in_Ind, const int in_HistoryFactor, const int in_Value);
 		void Reset(const int in_Ind, const int in_HistoryFactor);
 		int operator()(const int in_Ind) const;
+		// OFFSET: 0x00684958
+		// FUNCTION: fn_16119
 		INDSUMHISTORYvar() {}
 		~INDSUMHISTORYvar() {}
 private:
@@ -349,6 +400,8 @@ public:
 		// OFFSET: 0x00684B4D
 		// FUNCTION: fn_16128
 		PassiveSKHPSPRecovery() {}
+		// OFFSET: 0x00685B0D
+		// FUNCTION: fn_16156
 		~PassiveSKHPSPRecovery() {}
 private:
 
