@@ -195,6 +195,8 @@ bool NIDAllocator::NIDGenerator::isOK() const
 	return m_bOK;
 }
 
+// OFFSET: 0x006D529B
+// FUNCTION: fn_18229
 NIDAllocator::NIDGenerator::~NIDGenerator()
 {
 	for (IDCONTAINERITOR itor = m_IDContainer.begin(); itor != m_IDContainer.end(); ++itor)
