@@ -3,8 +3,6 @@
 #include "AegisChanges.h"
 #include "stdafx.h"
 #include "CHSvrIOPacketHandler.h"
-#include "../../common/PacketLengthExMgr.h"
-#include "../NetLib/PacketQueue.h"
 #include "CharacterMgr.h"
 #include "CPCFriendClass.h"
 #include "PCStuff.h"
@@ -18,19 +16,15 @@
 #include "AsyncDBWork/LogonPermitADBWork.h"
 #include "NCriticalErrorLog.h"
 #include "AsyncDBWork/NAsyncDBMgr.h"
-#include "../shared/ServerInfo.h"
+#include "ServerInfo.h"
 #include "ZoneEnums.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include <malloc.h>
-#include <mmsystem.h>
 #include <vector>
 #include "CDumpAnalysisHelper.h"
 
 extern HWND g_hWnd;
 #define HSVR_FILE AEGIS_FILE("HSvrIOPacketHandler.cpp")
-
-
-
 
 // OFFSET: 0x0067D495
 // FUNCTION: fn_15940
@@ -92,6 +86,15 @@ void CHSvrIOPacketHandler::OnResRemainTime(int in_Length)
 	}
 }
 
+// OFFSET: 0x0067D9C1
+// FUNCTION: fn_15948
+void CHSvrIOPacketHandler::OnHZ_CHAR_DELETED(const PACKET_HZ_CHAR_DELETED& in_Packet)
+{
+	CCharacterNameDictionary::GetObj()->OnDeleted(in_Packet.GID);
+}
+
+// OFFSET: 0x0067D9D9
+// FUNCTION: fn_15949
 void CHSvrIOPacketHandler::OnHZ_CHAR_NAME_CHANGED(const PACKET_HZ_CHAR_NAME_CHANGED& in_Packet)
 {
 	CCharacterNameDictionary::GetObj()->LoadingReplay(in_Packet.dwGID);

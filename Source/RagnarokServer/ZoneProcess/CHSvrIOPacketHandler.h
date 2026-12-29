@@ -1,8 +1,16 @@
 // CHSvrIOPacketHandler (HSvrIOPacketHandler.cpp, base build PDB; no source): the packet handler of the zone's
 // connection to the H server.
 #pragma once
-#include "../NetLib/PacketHandler.h"
+#include "ISvrIOPacketHandler.h"
 #include "HSvrIOPacketHandlerPackets.h"
+
+#pragma pack(push, 1)
+struct PACKET_HZ_CHAR_DELETED
+{
+	short PacketType;
+	unsigned long GID;
+};
+#pragma pack(pop)
 
 class CPC;
 
@@ -28,6 +36,7 @@ private:
 	void OnHZ_LOGON_TW(const PACKET_HZ_LOGON_TW& in_Packet);
 	void OnNotifyPCBangPlayingTime(int in_Length);
 	void OnHZ_CHAR_NAME_CHANGED(const PACKET_HZ_CHAR_NAME_CHANGED& in_Packet);
+	void OnHZ_CHAR_DELETED(const PACKET_HZ_CHAR_DELETED& in_Packet);
 	void OnHZ_USER_COUNT_REQ(const PACKET_HZ_USER_COUNT_REQ& in_Packet);
 	void OnHZ_AUTH_ACK(const PACKET_HZ_AUTH_ACK& in_Packet);
 	void OnXX_DISCONNECT(const PACKET_XX_DISCONNECT& in_Packet);
