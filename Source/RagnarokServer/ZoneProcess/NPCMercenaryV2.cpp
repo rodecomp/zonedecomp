@@ -1,6 +1,6 @@
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
 // CNpcMercenary: a hired mercenary (its contract time, faith, skills, devotion and enemies).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "NPCMercenaryV2Includes.h"
 #include "PACKET_ZC_NOTIFY_SKILL2.h"
@@ -935,8 +935,16 @@ unsigned long CNpcMercenary::GetLastTargetAID() { return m_lastTargetAID; }
 
 namespace {
 // The unit's .rdata (0x6f311c in the base): ChangeFAITH's effect amounts per faith step.
+// GLOBAL: gl_00799
 const int applyTBL_EFST_MER_FLEE[5] = { 15, 30, 45, 60, 75 };
+// GLOBAL: gl_03469
+const int applyTBL_EFST_MER_ATK[5] = { 15, 30, 45, 60, 75 };
+// GLOBAL: gl_00800
 const int applyTBL_EFST_MER_HP[5] = { 5, 10, 15, 20, 25 };
+// GLOBAL: gl_03470
+const int applyTBL_EFST_MER_SP[5] = { 5, 10, 15, 20, 25 };
+// GLOBAL: gl_03471
+const int applyTBL_EFST_MER_HIT[5] = { 15, 30, 45, 60, 75 };
 }
 
 // OFFSET: 0x0057383E
@@ -1212,18 +1220,18 @@ void CNpcMercenary::ChangeFAITH(const int in_ChangeValue)
 			InstanceCCharacterMgr()->SendMsg(NULL, this, CM_SETEFFECTIVE, 0x115, 300000, applyTBL_EFST_MER_FLEE[idx - 1], MSGpar::CVar());
 			break;
 		case 2:
-			InstanceCCharacterMgr()->SendMsg(NULL, this, CM_SETEFFECTIVE, 0x116, 300000, applyTBL_EFST_MER_FLEE[idx - 1], MSGpar::CVar());
+			InstanceCCharacterMgr()->SendMsg(NULL, this, CM_SETEFFECTIVE, 0x116, 300000, applyTBL_EFST_MER_ATK[idx - 1], MSGpar::CVar());
 			break;
 		case 3:
 			InstanceCCharacterMgr()->SendMsg(NULL, this, CM_SETEFFECTIVE, 0x117, 300000, applyTBL_EFST_MER_HP[idx - 1], MSGpar::CVar());
 			UpdateParameterValue(VAR_HP, GetMaxHP());
 			break;
 		case 4:
-			InstanceCCharacterMgr()->SendMsg(NULL, this, CM_SETEFFECTIVE, 0x118, 300000, applyTBL_EFST_MER_HP[idx - 1], MSGpar::CVar());
+			InstanceCCharacterMgr()->SendMsg(NULL, this, CM_SETEFFECTIVE, 0x118, 300000, applyTBL_EFST_MER_SP[idx - 1], MSGpar::CVar());
 			UpdateParameterValue(VAR_SP, GetMaxSP());
 			break;
 		case 5:
-			InstanceCCharacterMgr()->SendMsg(NULL, this, CM_SETEFFECTIVE, 0x119, 300000, applyTBL_EFST_MER_FLEE[idx - 1], MSGpar::CVar());
+			InstanceCCharacterMgr()->SendMsg(NULL, this, CM_SETEFFECTIVE, 0x119, 300000, applyTBL_EFST_MER_HIT[idx - 1], MSGpar::CVar());
 			break;
 		}
 	}
@@ -1321,6 +1329,8 @@ bool CNpcMercenary::IsSkillUsable(const unsigned short in_SKID)
 	return true;
 }
 
+// OFFSET: 0x00572B90
+// FUNCTION: fn_07758
 bool CNpcMercenary::IsSkillEnable(const int in_SKID, const int in_Level, CCharacter* const in_cpTarget)
 {
 	bool ret = true;
@@ -1334,36 +1344,28 @@ bool CNpcMercenary::IsSkillEnable(const int in_SKID, const int in_Level, CCharac
 		owner->SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL);
 		return false;
 	}
-	int errorCode = 0;
+	int errorCode;
 	switch (in_SKID)
 	{
 	case SKID_MA_SKIDTRAP:
+		errorCode = USESKILL_FAIL;
 		if (m_ActiveSkillCount.SKIDTRAP >= tagActiveSkillCount::MAXCOUNT_SKIDTRAP)
-		{
-			errorCode = USESKILL_FAIL;
-				ret = false;
-		}
+			ret = false;
 		break;
 	case SKID_MA_LANDMINE:
+		errorCode = USESKILL_FAIL;
 		if (m_ActiveSkillCount.LANDMINE >= tagActiveSkillCount::MAXCOUNT_LANDMINE)
-		{
-			errorCode = USESKILL_FAIL;
-				ret = false;
-		}
+			ret = false;
 		break;
 	case SKID_MA_SANDMAN:
+		errorCode = USESKILL_FAIL;
 		if (m_ActiveSkillCount.SANDMAN >= tagActiveSkillCount::MAXCOUNT_SANDMAN)
-		{
-			errorCode = USESKILL_FAIL;
-				ret = false;
-		}
+			ret = false;
 		break;
 	case SKID_MA_FREEZINGTRAP:
+		errorCode = USESKILL_FAIL;
 		if (m_ActiveSkillCount.FREEZINGTRAP >= tagActiveSkillCount::MAXCOUNT_FREEZINGTRAP)
-		{
-			errorCode = USESKILL_FAIL;
-				ret = false;
-		}
+			ret = false;
 		break;
 	case SKID_ML_DEVOTION:
 		if (in_cpTarget != owner)
