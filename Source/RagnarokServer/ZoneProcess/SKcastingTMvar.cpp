@@ -1,6 +1,7 @@
 // CSKcastingTMvar and its amount and permill lists (base build: SKcastingTMvar.obj).
 #include <algorithm>
 #include <functional>
+#include <numeric>
 #include <stdlib.h>
 #include "SKcastingTMvar.h"
 #include "NCriticalErrorLog.h"
@@ -116,23 +117,13 @@ namespace SKcastingTMvarStuff
 		} while (iter != m_Amounts.end());
 	}
 
-	// The sum's loop is inline code, not Get's own: a loop of Get's own with APPLYfunctor's 8-byte temporaries gives Get
-	// an alignment need (GLOSSARY) and an `and esp,-8` frame; the base build's Get has none (__EH_prolog3)
-	inline void AddAll(int& io_Sum, std::vector<int>& in_Datas)
-	{
-		for (std::vector<int>::iterator iter = in_Datas.begin(); iter != in_Datas.end(); ++iter)
-			io_Sum += *iter;
-	}
-
 	// OFFSET: 0x00535154
 	// FUNCTION: fn_06546
 	int CAmount::Get(const int in_SKID) const
 	{
-		int sum = 0;
 		std::vector<int> datas;
 		std::for_each(m_Amounts.begin(), m_Amounts.end(), APPLYfunctor(datas, in_SKID));
-		AddAll(sum, datas);
-		return sum;
+		return std::accumulate(datas.begin(), datas.end(), 0);
 	}
 
 	// OFFSET: 0x005351AE

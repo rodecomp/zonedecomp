@@ -79,6 +79,8 @@ public:
 		// OFFSET: 0x00534DAD
 		// FUNCTION: fn_06533
 		CPermill() {}
+		// OFFSET: 0x00534F06
+		// FUNCTION: fn_06538
 		virtual ~CPermill() {}
 	};
 }
