@@ -2687,74 +2687,41 @@ int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 	switch (id)
 	{
 	case VAR_CLEVEL:
-		if (m_characterInfo.clevel + value < 0)
-			m_characterInfo.clevel = 0;
-		else
-			m_characterInfo.clevel += value;
+		m_characterInfo.clevel = m_characterInfo.clevel + value < 0 ? 0 : static_cast<short>(m_characterInfo.clevel + value);
 		break;
 	case VAR_STR:
-		if (m_characterInfo.Str + value < 0)
-			m_characterInfo.Str = 0;
-		else
-			m_characterInfo.Str += value;
+		m_characterInfo.Str = m_characterInfo.Str + value < 0 ? 0 : static_cast<int>(m_characterInfo.Str + value);
 		break;
 	case VAR_AGI:
-		if (m_characterInfo.Agi + value < 0)
-			m_characterInfo.Agi = 0;
-		else
-			m_characterInfo.Agi += value;
+		m_characterInfo.Agi = m_characterInfo.Agi + value < 0 ? 0 : static_cast<int>(m_characterInfo.Agi + value);
 		break;
 	case VAR_VIT:
-		if (m_characterInfo.Vit + value < 0)
-			m_characterInfo.Vit = 0;
-		else
-			m_characterInfo.Vit += value;
+		m_characterInfo.Vit = m_characterInfo.Vit + value < 0 ? 0 : static_cast<int>(m_characterInfo.Vit + value);
 		break;
 	case VAR_INT:
-		if (m_characterInfo.Int + value < 0)
-			m_characterInfo.Int = 0;
-		else
-			m_characterInfo.Int += value;
+		m_characterInfo.Int = m_characterInfo.Int + value < 0 ? 0 : static_cast<int>(m_characterInfo.Int + value);
 		break;
 	case VAR_DEX:
-		if (m_characterInfo.Dex + value < 0)
-			m_characterInfo.Dex = 0;
-		else
-			m_characterInfo.Dex += value;
+		m_characterInfo.Dex = m_characterInfo.Dex + value < 0 ? 0 : static_cast<int>(m_characterInfo.Dex + value);
 		break;
 	case VAR_LUK:
-		if (m_characterInfo.Luk + value < 0)
-			m_characterInfo.Luk = 0;
-		else
-			m_characterInfo.Luk += value;
+		m_characterInfo.Luk = m_characterInfo.Luk + value < 0 ? 0 : static_cast<int>(m_characterInfo.Luk + value);
 		break;
 	case VAR_SPEED:
-		if (m_characterInfo.speed + value < 0)
-			m_characterInfo.speed = 0;
-		else
-			m_characterInfo.speed += value;
+		m_characterInfo.speed = m_characterInfo.speed + value < 0 ? 0 : static_cast<int>(m_characterInfo.speed + value);
 		break;
 	case VAR_MAXHP:
-		if (m_characterInfo.maxhp + value < 0)
-			m_characterInfo.maxhp = 0;
-		else
-			m_characterInfo.maxhp += value;
+		m_characterInfo.maxhp = m_characterInfo.maxhp + value < 0 ? 0 : static_cast<int>(m_characterInfo.maxhp + value);
 		UpdateParameterValue(VAR_HP, 0);
 		break;
 	case VAR_MAXSP:
 		UpdateParameterValue(VAR_SP, 0);
 		break;
 	case VAR_POINT:
-		if (m_characterInfo.jobpoint + value < 0)
-			m_characterInfo.jobpoint = 0;
-		else
-			m_characterInfo.jobpoint += value;
+		m_characterInfo.jobpoint = m_characterInfo.jobpoint + value < 0 ? 0 : static_cast<int>(m_characterInfo.jobpoint + value);
 		break;
 	case VAR_EXP:
-		if (m_characterInfo.exp + value < 0)
-			m_characterInfo.exp = 0;
-		else
-			m_characterInfo.exp += value;
+		m_characterInfo.exp = m_characterInfo.exp + value < 0 ? 0 : static_cast<int>(m_characterInfo.exp + value);
 		break;
 	case VAR_ASPD:
 	{
@@ -2782,10 +2749,7 @@ int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 	case VAR_SP:
 	case 203:
 	{
-		if (m_characterInfo.sp + value < 0)
-			m_characterInfo.sp = 0;
-		else
-			m_characterInfo.sp += value;
+		m_characterInfo.sp = m_characterInfo.sp + value < 0 ? 0 : static_cast<int>(m_characterInfo.sp + value);
 		const int maxSP = GetMaxSP();
 		if (m_characterInfo.sp > maxSP)
 			m_characterInfo.sp = maxSP;
@@ -2794,10 +2758,7 @@ int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 	case VAR_HP:
 	case 202:
 	{
-		if (m_characterInfo.hp + value < 0)
-			m_characterInfo.hp = 0;
-		else
-			m_characterInfo.hp += value;
+		m_characterInfo.hp = m_characterInfo.hp + value < 0 ? 0 : static_cast<int>(m_characterInfo.hp + value);
 		const int maxHP = GetMaxHP();
 		if (m_characterInfo.hp > maxHP)
 			m_characterInfo.hp = maxHP;
@@ -2877,16 +2838,19 @@ int CNPC::UpdateParameterValue(unsigned short id, PARAMVALUE value)
 		m_charBuff2.UpdateParameterValue(VAR_PLUSASPDPERCENT, value);
 		break;
 	case VAR_CHANGESPEED:
-		m_characterTimeInfo.ChangeSpeed = value > 0 ? value : 1;
+		if (value > 0)
+			m_characterTimeInfo.ChangeSpeed = value;
+		else
+			m_characterTimeInfo.ChangeSpeed = 1;
 		break;
 	case VAR_CHANGESPEEDTIME:
-		m_characterTimeInfo.ChangeSpeedTime = value < 0 ? 0 : value;
+		m_characterTimeInfo.ChangeSpeedTime = value < 0 ? 0 : static_cast<int>(value);
 		break;
 	case 210:
-		m_characterInfo.atk1 = m_characterInfo.atk1 + value < 0 ? 0 : m_characterInfo.atk1 + value;
+		m_characterInfo.atk1 = m_characterInfo.atk1 + value < 0 ? 0 : static_cast<int>(m_characterInfo.atk1 + value);
 		break;
 	case 211:
-		m_characterInfo.atk2 = m_characterInfo.atk2 + value < 0 ? 0 : m_characterInfo.atk2 + value;
+		m_characterInfo.atk2 = m_characterInfo.atk2 + value < 0 ? 0 : static_cast<int>(m_characterInfo.atk2 + value);
 		break;
 	default:
 		return 0;
