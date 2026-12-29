@@ -16,6 +16,12 @@ CEnumConditionStateMgr::CEnumConditionStateMgr()
 		m_bOK = true;
 }
 
+// OFFSET: 0x004245F9
+// FUNCTION: fn_01118
+CEnumConditionStateMgr::~CEnumConditionStateMgr()
+{
+}
+
 // FOLDED: fn_01124
 const bool CEnumConditionStateMgr::isOK() const
 {
@@ -75,6 +81,8 @@ bool CEnumConditionStateMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x004246DA
+// FUNCTION: fn_01122
 void CEnumConditionStateMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

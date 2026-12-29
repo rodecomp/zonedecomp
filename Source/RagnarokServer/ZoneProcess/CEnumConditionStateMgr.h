@@ -24,7 +24,7 @@ public:
 
 private:
 	CEnumConditionStateMgr();  // 0x4245b7
-	virtual ~CEnumConditionStateMgr() {}
+	virtual ~CEnumConditionStateMgr();
 	const bool isOK() const;  // 0x424925
 	bool Create();  // 0x424667
 	void AddAll();  // 0x4246f2
