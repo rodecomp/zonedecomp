@@ -390,6 +390,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Delete_LowerVer(NODBCCtrl
 	return RETURN_SUCCESS;
 }
 
+// OFFSET: 0x006DC4C9
+// FUNCTION: fn_18414
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_LowerVer(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
@@ -399,7 +401,7 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_LowerVer(NODBCCtrl& 
 	SQLRETURN ret = Handler.ExecDirect("{call GetSkill(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString(LP_FILE, 2474, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\logonpermitadbwork.cpp", 2474, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 
@@ -435,9 +437,8 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_LowerVer(NODBCCtrl& 
 		if (IsSecondJob(job))
 		{
 			int sppoint = m_CharacterInfo.m_data.sppoint;
-			int Left = m_CharacterInfo.m_data.joblevel - m_Skill3rdData.GetTotalSecondJobSkillLevel(job) - sppoint - 1;
-			int First = m_Skill3rdData.GetTotalFirstJobSkillLevel(job);
-			CSkill3rdData::tagSkill Skill(0x2774, 0,  1 - Left + First);
+			int joblevel = m_CharacterInfo.m_data.joblevel;
+			CSkill3rdData::tagSkill Skill(0x2774, 0, sppoint - joblevel + m_Skill3rdData.GetTotalSecondJobSkillLevel(job) + m_Skill3rdData.GetTotalFirstJobSkillLevel(job) + 2);
 			m_Skill3rdData.m_List.push_back(Skill);
 		}
 
