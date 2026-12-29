@@ -1252,7 +1252,7 @@ void CPC::OnNotifyMakableNewPoisonList()
 		short PacketType;
 		short PacketLength;
 	};
-	CListPacket<PACKET_ZC_MAKABLEITEMLIST, 0x20> packet;
+	CListPacket<PACKET_ZC_MAKABLEITEMLIST, 0x40> packet;
 	int level = m_pcSkill.GetSkillLevel(SKID_GC_RESEARCHNEWPOISON, 0);
 	for (int i = 1; i <= level; i++)
 	{
