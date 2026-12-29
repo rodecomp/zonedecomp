@@ -103,43 +103,45 @@ int CNPCFormula_SkillAttackSupport::GetSkillAttackDamage(CCharacter* target, int
 	return damage;
 }
 
+// OFFSET: 0x00578F49
+// FUNCTION: fn_07912
 bool CNPCFormula_SkillAttackSupport::Check_KAITE(CCharacter* target, int damage, PACKET_ZC_NOTIFY_SKILL2* packet,
 	CSkillTypeInfo* info, int type)
 {
-	if (damage <= 0 || target->GetType() != PC_TYPE || target->GetEffective(EFST_KAITE, 0) == 0 || info == NULL || type != 2
-		|| info->GetType() == SKILLTYPE_TOGROUND || GetServerRandom(0, 20000) % 2 != 0)
-		return false;
-
-	int level;
-	m_npc->GetParameterValue(VAR_CLEVEL, level);
-	int cls;
-	m_npc->GetParameterValue(VAR_CLASS, cls);
-
-	if (level < 80 && cls != 1)
+	if (damage > 0 && target->GetType() == PC_TYPE && target->GetEffective(EFST_KAITE, 0) != 0 && info != NULL && type == 2
+		&& info->GetType() != SKILLTYPE_TOGROUND && GetServerRandom(0, 20000) % 2 == 0)
 	{
-		target->OnShowEffect(0x1b6);
-		packet->attackMT = static_cast<CPC*>(target)->GetAttackMotionTime();
-		int attackedMT = 0;
-		m_npc->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
-		packet->attackedMT = attackedMT;
-		packet->AID = target->GetAccountID();
-		packet->targetID = m_npc->GetAccountID();
-		packet->damage = damage;
-		CCharacterMgr::GetObj()->SendMsg(NULL, m_npc, CM_SEND_DAMAGEPACKET, 0x21, (int)packet, 0, MSGpar::CVar());
+		int level;
+		m_npc->GetParameterValue(VAR_CLEVEL, level);
+		int cls;
+		m_npc->GetParameterValue(VAR_CLASS, cls);
 
-		COMMAND_QUEUE command;
-		command.commandID = ATTACKED_IN;
-		command.executionTime = timeGetTime() + packet->attackMT;
-		command.sender = target->GetAccountID();
-		command.par1 = damage;
-		command.par2 = packet->count;
-		m_npc->InsertCommand(&command);
+		if (level < 80 && cls != 1)
+		{
+			target->OnShowEffect(0x1b6);
+			packet->attackMT = static_cast<CPC*>(target)->GetAttackMotionTime();
+			int attackedMT = 0;
+			m_npc->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
+			packet->attackedMT = attackedMT;
+			packet->AID = target->GetAccountID();
+			packet->targetID = m_npc->GetAccountID();
+			packet->damage = damage;
+			CCharacterMgr::GetObj()->SendMsg(NULL, m_npc, CM_SEND_DAMAGEPACKET, 0x21, (int)packet, 0, MSGpar::CVar());
 
-		if (target->GetEffective(EFST_KAITE, 0) <= 1)
-			static_cast<CActor*>(target)->UpdateEffectiveTime(EFST_KAITE, -60000);
-		else
-			target->UpdateEffective(EFST_KAITE, -1, 0);
-		return true;
+			COMMAND_QUEUE command;
+			command.commandID = ATTACKED_IN;
+			command.executionTime = timeGetTime() + packet->attackMT;
+			command.sender = target->GetAccountID();
+			command.par1 = damage;
+			command.par2 = packet->count;
+			m_npc->InsertCommand(&command);
+
+			if (target->GetEffective(EFST_KAITE, 0) <= 1)
+				static_cast<CActor*>(target)->UpdateEffectiveTime(EFST_KAITE, -60000);
+			else
+				target->UpdateEffective(EFST_KAITE, -1, 0);
+			return true;
+		}
 	}
 
 	return false;  // ASB7: 0x578f49: state 261 no longer helps against bosses and high levels
