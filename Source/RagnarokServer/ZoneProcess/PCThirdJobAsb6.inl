@@ -657,8 +657,8 @@ CActor::SKILL_RETURN CPCFriendClass::NC_MAGMA_ERUPTION(CPC* in_cpPC, const MSG_T
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
-// 0x452a0e: an ice wall is hit too. Only a character gets the burning: the original asks the wall for it as well, through
-// CActor's functions, which a wall doesn't have.
+// OFFSET: 0x00452A0E
+// FUNCTION: fn_02604
 void CPCFriendClass::NC_MAGMA_ERUPTION_OnTouched(CPC* in_cpPC, unsigned long in_SkillAID, int in_xPos, int in_yPos,
 	CCharacter* in_cpTarget, int in_Level)
 {
@@ -689,7 +689,7 @@ void CPCFriendClass::NC_MAGMA_ERUPTION_OnTouched(CPC* in_cpPC, unsigned long in_
 	msg.actionType = ACTION_SPLASH;
 	msg.msgtype = 1;
 	msg.par1 = cpSK_NC_MAGMA_ERUPTION->GetDamageValue(in_Level);
-	if (in_cpPC->SkillAttack(&msg, 100, 100, false) != 0 && in_cpTarget->IsActor())
+	if (in_cpPC->SkillAttack(&msg, 100, 100, false) != 0)
 		in_cpPC->SetHandicapState(BODY_BURNNING, static_cast<CActor*>(in_cpTarget), cpSK_NC_MAGMA_ERUPTION->GetSuccessPercent(in_Level), 100, 0, 0, 0);
 }
 

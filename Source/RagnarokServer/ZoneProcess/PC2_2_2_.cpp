@@ -2198,6 +2198,8 @@ void CPC::OperSkillToChar22_2(int SKID, int targetAID, int par, MSGpar::CVar var
 #define HAS_ITEMS(id, n) (GetItemCount(id) >= (n))
 #define AM_MANUFACTURE(id, n) m_pcSkill.AM_ManufactureItem(id, 0, n, NULL)
 
+// OFFSET: 0x004B5F5C
+// FUNCTION: fn_04535
 void CPC::OperSkillToSelf22_2(int SKID, int targetAID, int par)
 {
 	MSG_TYPE4_FIVEDWORD* msg = (MSG_TYPE4_FIVEDWORD*)par;
