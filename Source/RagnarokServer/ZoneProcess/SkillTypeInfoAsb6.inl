@@ -1271,12 +1271,16 @@ int SK_WM_FRIGG_SONG::GetRecoveryHPValue(int in_SKLevel) const
 	return (RecoveryHPValueTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00672C52
+// FUNCTION: fn_15623
 int SK_SO_ELEMENTAL_SHIELD::GetDefenceCount(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* DefenceCountTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
 	return (DefenceCountTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00673909
+// FUNCTION: fn_15649
 int SK_SO_ELEMENTAL_SHIELD::GetLifeTM(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* LifeTMTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
