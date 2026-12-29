@@ -345,18 +345,31 @@ bool CPCDynamicNpc::ClearInUse(unsigned long in_AID)
 	return true;
 }
 
+namespace
+{
+struct CELL
+{
+	int xPos;
+	int yPos;
+	CELL() {}
+	CELL(int in_xPos, int in_yPos) : xPos(in_xPos), yPos(in_yPos) {}
+	CELL& operator=(const CELL& in_other) { xPos = in_other.xPos; yPos = in_other.yPos; return *this; }
+	bool operator==(const CELL& in_other) const { return xPos == in_other.xPos && yPos == in_other.yPos; }
+};
+}
+
 // OFFSET: 0x006FE168
 // FUNCTION: fn_19189
 CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 {
-	std::vector<PLACE> places;
+	std::vector<CELL> places;
 	for (int dx = -2; dx <= 2; ++dx)
 	{
 		for (int dy = -2; dy <= 2; ++dy)
 		{
 			if (m_owner->m_mapRes->IsDirectPath2(in_xPos, in_yPos, in_xPos + dx, in_yPos + dy, 1))
 			{
-				PLACE place;
+				CELL place;
 				place.xPos = in_xPos + dx;
 				place.yPos = in_yPos + dy;
 				places.push_back(place);
@@ -364,21 +377,27 @@ CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 		}
 	}
 
-	NEIGHBORHOOD_SECTION sections = {};
+	NEIGHBORHOOD_SECTION sections;
+	sections.section[0] = NULL;
+	sections.section[1] = NULL;
+	sections.section[2] = NULL;
+	sections.section[3] = NULL;
 	m_owner->m_mapRes->m_sectionMgr.GetNeighborhoodSections(in_xPos, in_yPos, 2, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
-		if (sections.section[i] == NULL)
+		std::vector<CCharacter*>* section = sections.section[i];
+		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 		{
 			CCharacter* character = *it;
 			if (character == NULL)
 				continue;
-			PLACE place = { 0, 0 };
-			character->GetParameterValue(VAR_CURXPOS, place.xPos);
-			character->GetParameterValue(VAR_CURYPOS, place.yPos);
-			std::vector<PLACE>::iterator found = std::find(places.begin(), places.end(), place);
+			int xPos = 0;
+			int yPos = 0;
+			character->GetParameterValue(VAR_CURXPOS, xPos);
+			character->GetParameterValue(VAR_CURYPOS, yPos);
+			std::vector<CELL>::iterator found = std::find(places.begin(), places.end(), CELL(xPos, yPos));
 			if (found != places.end())
 				places.erase(found);
 		}
@@ -393,7 +412,10 @@ CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 	}
 	CRandomPred pred;
 	std::random_shuffle(places.begin(), places.end(), pred);
-	return places[0];
+	PLACE place;
+	place.xPos = places[0].xPos;
+	place.yPos = places[0].yPos;
+	return place;
 }
 
 // OFFSET: 0x006FDD7A
