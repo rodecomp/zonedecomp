@@ -164,10 +164,12 @@ int CMapRes::Load(const char* fName, int mapID, int mapType)
 	return 1;
 }
 
-void CMapRes::SetClosing()
+// OFFSET: 0x0069918C
+// FUNCTION: fn_16736
+void CMapRes::SetClosing(const char* in_File, int in_Line, int in_State, unsigned long in_Time)
 {
 	if (m_asb6Unknown30 < 4)
-		m_asb6Unknown30 += 4;
+		m_asb6Unknown30 += in_State;
 }
 
 // The argument is the map type (base 0x5ec4c0: GetProperty(arg), arg into +0x3c, 0 into +0x38; CMapResMgr::Init

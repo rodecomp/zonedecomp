@@ -142,8 +142,7 @@ void CInstantMapCtrl::ProcDestroy(int in_Msg, int in_wParam, int in_lParam)
 	case MSG_REQUEST_DESTROY2:
 		break;
 	case MSG_TIMER:
-		timeGetTime();  // (sic)
-		m_cpInstantMapRes->SetClosing();
+		m_cpInstantMapRes->SetClosing("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x41c, 4, timeGetTime());
 		N3MessageMgr::GetObj()->Post(GetMyID(), MSG_DESTROY_KICK, 0, 0);
 		break;
 	case MSG_DESTROY_KICK:
@@ -195,7 +194,7 @@ void CInstantMapCtrl::ProcDestroy(int in_Msg, int in_wParam, int in_lParam)
 		m_State = 3;
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 1155,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 1155,
 			"myID(0x%X) State(%d) unknown message receive(Msg:0x%X)", GetMyID(), m_State, in_Msg);
 		break;
 	}

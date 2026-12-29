@@ -126,7 +126,7 @@ public:
 	void SectionMgrInit() { m_sectionMgr.Init(GetName(), GetWidth(), GetHeight(), 40, this); }
 	CMapTypeProperty* m_Property;
 	CArlimi_Check m_Arlimi_Check;  // +0x8
-	void SetClosing();  // 0x60ef41, name ours: the map is about to be deleted
+	void SetClosing(const char* in_File, int in_Line, int in_State, unsigned long in_Time);  // 0x60ef41, name ours: the map is about to be deleted
 	int m_asb6Unknown30;  // ASB6 +0x30: set to 0 in its constructor (0x6100fa); use unknown
 	int m_height;
 	int m_width;
