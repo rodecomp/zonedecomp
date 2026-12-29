@@ -1,13 +1,13 @@
 // The item lists of a player's mails (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CPCTemporaryMail.h"
 
-#include "../ITP.h"
-#include "../ITPMgr.h"
-#include "../IVItItem.h"
-#include "../ItemLog.h"
-#include "../PCItemInventoryMgr.h"
-#include "../CImitationInventory.h"
+#include "ITP.h"
+#include "ITPMgr.h"
+#include "IVItItem.h"
+#include "ItemLog.h"
+#include "PCItemInventoryMgr.h"
+#include "CImitationInventory.h"
 
 extern CItemLog g_itemLog;  // ItemLog.cpp
 
@@ -140,6 +140,7 @@ CPCTemporaryReadMail::enumCHECK CPCTemporaryReadMail::Check() const
 			{
 				if (m_owner->m_owner != NULL)
 					m_owner->m_owner->SendZCMsg(0xaee);
+				items.clear();
 				return CHECK_ARROW;
 			}
 		}
