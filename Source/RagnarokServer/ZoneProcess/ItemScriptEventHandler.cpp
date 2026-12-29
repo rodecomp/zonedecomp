@@ -1,5 +1,5 @@
 // CItemScriptEventHandler (base build: CItemScriptEventHandler.obj); ASB5.5 has it as CItemHandler in specialitemmgr.cpp
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "ItemScriptEventHandler.h"
 #include "ITPMgr.h"
@@ -43,6 +43,7 @@ void CItemScriptEventHandler::Free()
 // FUNCTION: fn_20283
 bool CItemScriptEventHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 {
+	CMsg req;
 	CMsg res;
 	switch (func)
 	{
@@ -55,11 +56,10 @@ bool CItemScriptEventHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 		msg.m_command = func;
 		msg.m_pad0 = m_nScanItem;
 		CCharacterMgr::GetObj()->SendCommand(m_ownerID, &msg);
-		return true;
+		break;
 	}
 	case SF_GetRefineLevel:
 	{
-		CMsg req;
 		req.SetMsgID(MSG_REQREFINELEVEL);
 		req.par1 = parm[0].GetNum();
 		if (w_cardItem != 0)
@@ -68,17 +68,17 @@ bool CItemScriptEventHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 			if (itp != NULL)
 			{
 				unsigned int location = itp->GetLocation(0);
-				if (location == LOCATION_HEAD3)
-					req.par1 = 11;  // 0x7247f2
-				else if (location == LOCATION_HEAD2)
-					req.par1 = 10;  // 0x7247e2
-				else if (location == LOCATION_HEAD)
+				if (location == LOCATION_HEAD)
 					req.par1 = 1;
+				else if (location == LOCATION_HEAD2)
+					req.par1 = 10;
+				else if (location == LOCATION_HEAD3)
+					req.par1 = 11;
 			}
 		}
 		CCharacterMgr::GetObj()->GetVar(m_ownerID, &req, &res);
 		ret = res.par1;
-		return true;
+		break;
 	}
 	case SF_AddDamageTM_Prop:
 	case SF_SubDamageTM_Prop:
@@ -98,7 +98,7 @@ bool CItemScriptEventHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 		if (count > 4)
 			msg.m_pad4 = parm[4].GetNum();
 		CCharacterMgr::GetObj()->SendCommand(m_ownerID, &msg);
-		return true;
+		break;
 	}
 	case SF_GetLocation:
 	{
@@ -107,7 +107,7 @@ bool CItemScriptEventHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 		msg.m_pad0 = w_index;
 		CCharacterMgr::GetObj()->SendCommand(m_ownerID, &msg);
 		ret = msg.m_statusID;
-		return true;
+		break;
 	}
 	case SF_SetAutoSpell2:
 	case SF_SetAutoSpell2_MLEATKED:
@@ -137,18 +137,17 @@ bool CItemScriptEventHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 	case SF_ResumeAutoSpell2_MAGATKED:
 	case SF_ResumeAutoSpell2_MLEATK:
 	case SF_ResumeAutoSpell2_RANGEATK:
+	{
+		TokenData data;
+		data = (int)m_Identity;
+		parm.push_back(data);
+	}
 	case SF_SetEquipTempValue:
 	case SF_GetEquipTempValue:
 	{
-		if (func < SF_SetEquipTempValue)  // 0x724884: the identity and the item for these, only the item for 0x319 and 0x31a
 		{
 			TokenData data;
-			data = (int)m_Identity;
-			parm.push_back(data);
-		}
-		{  // 0x7248b5: the item whose script runs
-			TokenData data;
-			data = m_nScanItem;
+			data.Set(m_nScanItem);
 			parm.push_back(data);
 		}
 		return CScriptEventHandler::OnFunc(func, parm, ret);
@@ -156,6 +155,7 @@ bool CItemScriptEventHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 	default:
 		return CScriptEventHandler::OnFunc(func, parm, ret);
 	}
+	return true;
 }
 
 // FOLDED: fn_01372

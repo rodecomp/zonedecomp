@@ -490,9 +490,10 @@ void CPartyBookingSystemMgr::CompleteDelete(unsigned long in_Index)
 	if (iter == m_PartyBookingList.end())
 		return;
 
-	unsigned long GID = iter->second.GID;
-	short MapID = iter->second.Detail.MapID;
-	short Level = iter->second.Detail.Level;
+	const PARTY_BOOKING_SERVER_INFO& Info = iter->second;
+	unsigned long GID = Info.GID;
+	short MapID = Info.Detail.MapID;
+	short Level = Info.Detail.Level;
 
 	std::map<unsigned long, unsigned long>::iterator GIDIter = m_GIDList.find(GID);
 	if (GIDIter != m_GIDList.end())
@@ -507,8 +508,8 @@ void CPartyBookingSystemMgr::CompleteDelete(unsigned long in_Index)
 	}
 	for (int i = 0; i < 6; ++i)
 	{
-		if (-1 != iter->second.Detail.Job[i])
-			m_JobListImpl.Delete(iter->second.Detail.Job[i], in_Index);
+		if (-1 != Info.Detail.Job[i])
+			m_JobListImpl.Delete(Info.Detail.Job[i], in_Index);
 	}
 
 	PACKET_ZC_PARTY_BOOKING_NOTIFY_DELETE packet;
