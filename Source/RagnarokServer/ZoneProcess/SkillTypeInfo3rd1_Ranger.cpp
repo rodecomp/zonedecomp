@@ -2,7 +2,7 @@
 // tokens 10009...), the Research Trap's stat message and the warg rider's skill list (base build PDB). The cpSK_RA_X
 // this unit: the skills' Init and the other OnMsg (SkillTypeBaseInfo, other units).
 
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include <algorithm>
 #include <vector>
@@ -304,6 +304,8 @@ int SK_RA_WUGRIDER::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, 
 
 namespace
 {
+// OFFSET: 0x0066A208
+// FUNCTION: fn_15343
 std::vector<int> GetUseableSKListWhenWUGRIDER()
 {
 	std::vector<int> list;

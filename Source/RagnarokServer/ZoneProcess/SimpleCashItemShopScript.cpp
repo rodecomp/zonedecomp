@@ -2,7 +2,7 @@
 #include "SimpleCashItemShopScript.h"
 #include <algorithm>
 #include "ITPMgr.h"
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 #include <string>
 #include <new>
 #include <windows.h>
@@ -184,6 +184,8 @@ bool CSimpleCashShopScript::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006A53CA
+// FUNCTION: fn_17084
 void CSimpleCashShopScript::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
