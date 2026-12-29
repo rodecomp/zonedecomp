@@ -1,9 +1,9 @@
 #include "MemorialDungeonMgr.h"
 #include "C2InterServerClient.h"
 #include "NCriticalErrorLog.h"
-#include "../../../common/packet.h"
+#include "ExpParameter.h"
 #include "AegisChanges.h"
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 #include <new>
 
 CMemorialDungeonMgr* CMemorialDungeonMgr::m_cpSelf = NULL;
@@ -31,6 +31,8 @@ CMemorialDungeonMgr::CMemorialDungeonMgr()
 		m_bOK = true;
 }
 
+// OFFSET: 0x0073B5D1
+// FUNCTION: fn_20877
 CMemorialDungeonMgr::~CMemorialDungeonMgr()
 {
 }
@@ -59,6 +61,8 @@ bool CMemorialDungeonMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0073B843
+// FUNCTION: fn_20882
 void CMemorialDungeonMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
