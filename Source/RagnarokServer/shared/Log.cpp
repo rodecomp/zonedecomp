@@ -22,6 +22,8 @@ CLog :: ~CLog()
 	Reset();
 }
 
+// OFFSET: 0x00767719
+// FUNCTION: fn_24754
 void	CLog :: Reset() 
 {
 	m_bufferCounter	= 0;
