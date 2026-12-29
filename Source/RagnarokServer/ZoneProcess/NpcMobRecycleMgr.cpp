@@ -5,8 +5,6 @@
 #include "NCriticalErrorLog.h"
 #include "ZoneEnums.h"
 
-extern const char g_infFile[];
-
 CNpcMobRecycleMgr* CNpcMobRecycleMgr::m_cpSelf = NULL;
 
 // OFFSET: 0x00568C36
@@ -39,7 +37,7 @@ bool CNpcMobRecycleMgr::CreateInstance()
 	{
 		return false;
 	}
-	int num = GetPrivateProfileIntA("NPCMOB", "recycle object generator num", 3000, g_infFile);
+	int num = GetPrivateProfileIntA("NPCMOB", "recycle object generator num", 3000, ".\\RO.inf");
 	if (num < 10)
 	{
 		num = 10;

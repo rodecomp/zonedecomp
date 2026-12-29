@@ -8,8 +8,6 @@
 #include <string.h>
 #include <new>
 
-extern const char g_infFile[];
-
 // SystemAIDgenerator (no source): the AID the system's async DB works run under, 1 to 100 in turn
 struct SystemAIDgenerator_T
 {
@@ -311,11 +309,11 @@ bool CCharacterNameDictionary::CreateInstance()
 	if (m_cpSelf != NULL)
 		return false;
 
-	int MinNameCardNum = GetPrivateProfileIntA("character name dictionary", "minimum name card number", 1000, g_infFile);
+	int MinNameCardNum = GetPrivateProfileIntA("character name dictionary", "minimum name card number", 1000, ".\\RO.inf");
 	int MaxNameCardNum = GetPrivateProfileIntA("character name dictionary", "maximum name card number", 10000,
-		g_infFile);
+		".\\RO.inf");
 	float DesireHitRate = static_cast<float>(GetPrivateProfileIntA("character name dictionary", "desire hit rate percent",
-		100, g_infFile)) / 100.0f;
+		100, ".\\RO.inf")) / 100.0f;
 	if (DesireHitRate > 1.0f)
 		DesireHitRate = 1.0f;
 

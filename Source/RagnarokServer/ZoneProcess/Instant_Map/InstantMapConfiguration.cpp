@@ -3,8 +3,6 @@
 #include <windows.h>
 #include "InstantMapConfiguration.h"
 
-extern const char g_infFile[];
-
 CInstantMapConfiguration* CInstantMapConfiguration::m_cpSelf = NULL;
 
 // OFFSET: 0x00739761
@@ -25,9 +23,9 @@ CInstantMapConfiguration::~CInstantMapConfiguration()
 // FUNCTION: fn_20807
 bool CInstantMapConfiguration::Create()
 {
-	m_FirstScriptEventRunSecond = GetPrivateProfileIntA("Instant Map", "second of first script event time out check", 30, g_infFile);
-	m_Allow = GetPrivateProfileIntA("Instant Map", "allow", 0, g_infFile) != 0;
-	m_expect_maximum_life_minute = GetPrivateProfileIntA("Instant Map", "expect maximum life minute", 300, g_infFile);
+	m_FirstScriptEventRunSecond = GetPrivateProfileIntA("Instant Map", "second of first script event time out check", 30, ".\\RO.inf");
+	m_Allow = GetPrivateProfileIntA("Instant Map", "allow", 0, ".\\RO.inf") != 0;
+	m_expect_maximum_life_minute = GetPrivateProfileIntA("Instant Map", "expect maximum life minute", 300, ".\\RO.inf");
 	return true;
 }
 
