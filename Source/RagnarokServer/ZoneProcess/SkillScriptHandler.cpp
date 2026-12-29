@@ -417,8 +417,11 @@ bool CSkillScriptHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 		return true;
 	}
 	case 0x2715:
-		m_skillTypeInfo->SetPattern(parm[0].GetNum());
+	{
+		TokenData& token = parm[0];
+		m_skillTypeInfo->SetPattern(token.GetNum());
 		return true;
+	}
 	case 0x2716:
 		if (FuncSkillSplash(parm))
 			return true;
