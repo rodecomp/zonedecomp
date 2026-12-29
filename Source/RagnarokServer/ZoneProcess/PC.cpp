@@ -9,6 +9,7 @@
 #include "ThreadText.h"
 #include <numeric>
 #include "CharacterMgr.h"
+#include "CListPacket.h"
 #include "PartyBookingPacket.h"
 #include "ITP.h"
 #include "IVItItem.h"
@@ -270,17 +271,11 @@ static bool IsBabyExpanded(short in_Job)  // 0x44a72b: the babies of the later j
 // FUNCTION: fn_02411
 bool IsBaby(short in_Job)
 {
-	if (in_Job >= JT_NOVICE_B && in_Job <= JT_SUPERNOVICE_B)
-		return true;
-	if (in_Job == JT_SUPERNOVICE2_B)
+	if ((in_Job >= JT_NOVICE_B && in_Job <= JT_SUPERNOVICE_B) || in_Job == JT_SUPERNOVICE2_B)
 		return true;
 	if (in_Job >= JT_STAR_EMPEROR_B && in_Job <= JT_SOUL_REAPER_B)
 		return true;
-	if (in_Job >= JT_RUNE_KNIGHT_B && in_Job <= JT_SHADOW_CHASER_B)
-		return true;
-	if (IsBabyExpanded(in_Job))
-		return true;
-	return false;
+	return (in_Job >= JT_RUNE_KNIGHT_B && in_Job <= JT_SHADOW_CHASER_B) || IsBabyExpanded(in_Job);
 }
 
 // OFFSET: 0x00488E1D
@@ -1581,17 +1576,21 @@ void CPC::ChangeItemMoveCount(bool in_isEnable)
 		m_itemMoveCount = 0;
 }
 
+struct CEquipmentEffectFinder
+{
+	// INLINED
+	CEquipmentEffectFinder(unsigned short in_Effect) : effect(in_Effect) {}
+	// INLINED
+	template <typename PAIR> bool operator()(const PAIR& in_Pair) const { return effect == in_Pair.second.effect; }
+
+	/* 0000 */ unsigned short effect;
+};
+
 // OFFSET: 0x0048D96E
 // FUNCTION: fn_04050
 bool CPC::CEquipmentEffects::IsExist(unsigned short in_Effect)
 {
-	std::map<int, EQUIPMENT_EFFECT>::iterator it = m_map.begin();
-	for (; it != m_map.end(); ++it)
-	{
-		if (in_Effect == it->second.effect)
-			break;
-	}
-	return m_map.end() != it;
+	return m_map.end() != std::find_if(m_map.begin(), m_map.end(), CEquipmentEffectFinder(in_Effect));
 }
 
 // OFFSET: 0x0047F67B
@@ -2782,13 +2781,17 @@ inline int CharacterInfo::AddMoney(int in_Money)
 {
 	if (money < 0)
 		money = 0;
-	const int total = money + in_Money;
 	if (in_Money >= 0)
-		money = total >= 0 ? total : 0x7fffffff;
-	else if (total < 0)
+	{
+		if (money + in_Money >= 0)
+			money = money + in_Money;
+		else
+			money = 0x7fffffff;
+	}
+	else if (money + in_Money < 0)
 		money = 0;
 	else
-		money = total;
+		return money = money + in_Money;
 	return money;
 }
 
@@ -6051,20 +6054,17 @@ void CPC::ChangeJob(int in_Job)
 // FUNCTION: fn_04362
 inline void TransformFloatPosCellPos(float in_Pos, int& out_Cell, int& out_Sub)
 {
-	int cell;
-	int sub;
 	if (in_Pos <= 0.0f)
 	{
-		cell = sub = 0;
+		out_Cell = 0;
+		out_Sub = 0;
 	}
 	else
 	{
 		in_Pos += 0.5f;
-		cell = (int)in_Pos;
-		sub = (int)((in_Pos - cell) * 16.0f);
+		out_Cell = (int)in_Pos;
+		out_Sub = (int)((in_Pos - out_Cell) * 16.0f);
 	}
-	out_Cell = cell;
-	out_Sub = sub;
 }
 
 // OFFSET: 0x00482BE8
@@ -7752,24 +7752,23 @@ bool CPC::IsGroundEffective(int in_Index, int& out_SKID, bool& out_bFlag)
 // FUNCTION: fn_04198
 void CPC::OnResetStat()
 {
-	short job = m_characterInfo.job;
-	short point = (short)g_statpointPerLevel.GetStatpointPerLevel(m_characterInfo.clevel);
-	m_pcitemInventoryMgr.m_equipedItem.EndAllItemEffects();  // 0x49822b
-	m_characterInfo.jobpoint = point;
+	m_pcitemInventoryMgr.m_equipedItem.EndAllItemEffects();
+	m_characterInfo.jobpoint = (short)g_statpointPerLevel.GetStatpointPerLevel(m_characterInfo.clevel);
+	const short job = m_characterInfo.job;
 	if ((job >= JT_NOVICE_H && job <= JT_DANCER_H) || (job >= JT_RUNE_KNIGHT_H && job <= JT_GUILLOTINE_CROSS_H) || (job >= JT_ROYAL_GUARD_H && job <= JT_SHADOW_CHASER_H))
-		m_characterInfo.jobpoint = point - (short)g_statpointPerLevel.GetStatpointPerLevel(1) + 100;
+		m_characterInfo.jobpoint += 100 - (short)g_statpointPerLevel.GetStatpointPerLevel(1);
 	m_characterInfo.Str = 1;
 	m_characterInfo.Agi = 1;
 	m_characterInfo.Int = 1;
 	m_characterInfo.Dex = 1;
 	m_characterInfo.Vit = 1;
 	m_characterInfo.Luk = 1;
-	m_pcClientUpdater.NotifyParameter(VAR_DEX, GetDexValue());
-	m_pcClientUpdater.NotifyParameter(VAR_STR, GetStrValue());
-	m_pcClientUpdater.NotifyParameter(VAR_INT, GetIntValue());
-	m_pcClientUpdater.NotifyParameter(VAR_LUK, GetLukValue());
-	m_pcClientUpdater.NotifyParameter(VAR_AGI, GetAgiValue());
-	m_pcClientUpdater.NotifyParameter(VAR_VIT, GetVitValue());
+	m_pcClientUpdater.NotifyParameter(VAR_DEX, 0);
+	m_pcClientUpdater.NotifyParameter(VAR_STR, 0);
+	m_pcClientUpdater.NotifyParameter(VAR_INT, 0);
+	m_pcClientUpdater.NotifyParameter(VAR_LUK, 0);
+	m_pcClientUpdater.NotifyParameter(VAR_AGI, 0);
+	m_pcClientUpdater.NotifyParameter(VAR_VIT, 0);
 	m_pcClientUpdater.NotifyParameter(VAR_POINT, m_characterInfo.jobpoint);
 	m_pcClientUpdater.NotifyParameter(VAR_MAXWEIGHT, GetBodyMaxItemWeight());
 	OnStandardStatChange(17);
@@ -8422,36 +8421,38 @@ void CPC::KnuckBack(CCharacter* in_cpTarget, short in_Distance, int in_Delay, sh
 // FUNCTION: fn_04144
 void CPC::OnDamageEquipment(int in_Location)
 {
-	IVItEquipItem* item;
-	CITP* itp;
-	if (in_Location == LOCATION_LARM)
+	IVItEquipItem* item = NULL;
+	switch (in_Location)
 	{
-		if (GetEffective(EFST_PROTECTSHIELD, 0) != 0)
-			return;
-		item = m_pcitemInventoryMgr.GetEquipedItem(LOCATION_LARM);
-		if (item == NULL)
-			return;
-		itp = g_itpMgr.GetITP(item->m_ID);
-		if (itp == NULL || itp->GetType() != TYPE_ARMOR)
-			return;
-	}
-	else if (in_Location == LOCATION_HEAD2)
+	case LOCATION_HEAD2:
 	{
 		if (GetEffective(EFST_PROTECTHELM, 0) != 0)
 			return;
 		item = m_pcitemInventoryMgr.GetEquipedItem(LOCATION_HEAD2);
 		if (item == NULL)
 			return;
-		itp = g_itpMgr.GetITP(item->m_ID);
-		if (itp == NULL)
+		CITP* itp = g_itpMgr.GetITP(item->m_ID);
+		if (itp == NULL || itp->IsDamagable())
 			return;
+		break;
 	}
-	else
+	case LOCATION_LARM:
+	{
+		if (GetEffective(EFST_PROTECTSHIELD, 0) != 0)
+			return;
+		item = m_pcitemInventoryMgr.GetEquipedItem(LOCATION_LARM);
+		if (item == NULL)
+			return;
+		CITP* itp = g_itpMgr.GetITP(item->m_ID);
+		if (itp == NULL || itp->GetType() != TYPE_ARMOR || itp->IsDamagable())
+			return;
+		break;
+	}
+	default:
 		return;
-	if (itp->IsDamagable())
-		return;
+	}
 	item->m_isDamaged = true;
-	m_pcitemInventoryMgr.NotifyEquipItemInfo(item->GetIndex(), item->m_isDamaged, item->GetRefiningLevel(), item->m_slotInfo, *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption);
+	m_pcitemInventoryMgr.NotifyEquipItemInfo(item->GetIndex(), true, item->GetRefiningLevel(), item->m_slotInfo, *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption);
 	m_pcitemInventoryMgr.TakeOffEquip(in_Location);
 	if (in_Location == LOCATION_LARM)
 		CheckWeaponState();
@@ -9602,8 +9603,13 @@ extern int g_Free_Server;
 
 namespace
 {
+// OFFSET: 0x00486941
+// FUNCTION: fn_03846
 std::pair<int, int> EXCEPTION_IsTarget_CheckMonsterOwner(CPC* in_cpPlayer, CNPC* in_cpMonster, unsigned long in_Flag)
 {
+	const unsigned long creatorAID = in_cpMonster->GetMyCreatorPCAID();
+	if (creatorAID != 0 && CCharacterMgr::GetObj()->FindCharacter(creatorAID, PC_TYPE) == NULL)
+		return std::pair<int, int>(1, 0);
 	if (in_cpMonster->m_myParentAID != 0)
 	{
 		CCharacter* owner = CCharacterMgr::GetObj()->FindCharacter(in_cpMonster->m_myParentAID, NPC_TYPE);
@@ -10869,46 +10875,59 @@ void CPC::OnMakeFamilyAfter(int in_Index, unsigned long in_FatherGID, unsigned l
 {
 	CPC* father = CCharacterMgr::GetObj()->FindPCByGID(in_FatherGID);
 	CPC* mother = CCharacterMgr::GetObj()->FindPCByGID(in_MotherGID);
-	// 0x49705d: the gift of a grown-up baby (ChangeBabyToAdult) goes, and the job changes first
 	m_pcitemInventoryMgr.OnSetBodyItem(0, 3932, 0);
 	SYSTEMTIME babyTime = {};
 	GetLocalTime(&babyTime);
-	if (m_characterInfo.job < 23)
-		m_characterInfo.job += 4023;
+	if (m_characterInfo.job < JT_SUPERNOVICE)
+		m_characterInfo.job += JT_NOVICE_B - JT_NOVICE;
+	else if (m_characterInfo.job == JT_SUPERNOVICE)
+		m_characterInfo.job = JT_SUPERNOVICE_B;
 	else
 	{
 		switch (m_characterInfo.job)
 		{
-		case JT_SUPERNOVICE:
-			m_characterInfo.job = JT_SUPERNOVICE_B;
-			break;
-		case JT_GUNSLINGER:
-			m_characterInfo.job = JT_GUNSLINGER_B;
-			break;
-		case JT_NINJA:
-			m_characterInfo.job = JT_NINJA_B;
-			break;
 		case JT_TAEKWON:
 			m_characterInfo.job = JT_TAEKWON_B;
 			break;
 		case JT_STAR:
 			m_characterInfo.job = JT_STAR_B;
 			break;
+		case JT_NINJA:
+			m_characterInfo.job = JT_NINJA_B;
+			break;
+		case JT_GUNSLINGER:
+			m_characterInfo.job = JT_GUNSLINGER_B;
+			break;
 		case JT_LINKER:
 			m_characterInfo.job = JT_LINKER_B;
-			break;
-		case JT_DO_SUMMONER:
-			m_characterInfo.job = JT_DO_SUMMONER_B;
-			break;
-		case JT_STAR_EMPEROR:
-			m_characterInfo.job = JT_STAR_EMPEROR_B;
 			break;
 		case JT_SOUL_REAPER:
 			m_characterInfo.job = JT_SOUL_REAPER_B;
 			break;
+		case JT_STAR_EMPEROR:
+			m_characterInfo.job = JT_STAR_EMPEROR_B;
+			break;
+		case JT_DO_SUMMONER:
+			m_characterInfo.job = JT_DO_SUMMONER_B;
+			break;
 		}
 	}
-	m_pcClientUpdater.NotifySpriteChange(this, 0, m_characterInfo.job);
+#pragma pack(push, 1)
+	struct PACKET_ZC_SPRITE_CHANGE2
+	{
+		short PacketType;
+		unsigned long GID;
+		unsigned char type;
+		__int64 value;
+	};
+#pragma pack(pop)
+	PACKET_ZC_SPRITE_CHANGE2 packet = { 0 };
+	packet.PacketType = HEADER_ZC_SPRITE_CHANGE2;
+	packet.GID = m_pcClientUpdater.GetAccountID();
+	packet.type = 0;
+	packet.value = m_characterInfo.job;
+	Send(sizeof(packet), (char*)&packet);
+	MultiCast((char*)&packet, sizeof(packet));
 	if (father != NULL)
 	{
 		father->SetFamilyInfo(in_Index, in_FatherGID, in_MotherGID, m_characterInfo.characterID, father->GetNamePtr(),
@@ -10930,66 +10949,65 @@ void CPC::OnMakeFamilyAfter(int in_Index, unsigned long in_FatherGID, unsigned l
 	m_pcSkill.AddSkillFromNPCEvent(5065, 1, 0);
 	m_pcSkill.NotifyAllSkillInfo();
 
-
 	int maxStatus = GetMaxStatusValue(m_characterInfo.job);
 	if (m_characterInfo.Str > maxStatus)
 	{
-		do
+		while (m_characterInfo.Str > maxStatus)
 		{
 			--m_characterInfo.Str;
 			m_characterInfo.jobpoint += (short)GetStatusUpgradeCostImpl(m_characterInfo.Str);
-		} while (m_characterInfo.Str > maxStatus);
-		m_pcClientUpdater.NotifyParameter(VAR_STR, GetStrValue());
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_STR, 0);
 		m_pcClientUpdater.NotifyParameter(VAR_POINT, m_characterInfo.jobpoint);
 	}
 	if (m_characterInfo.Agi > maxStatus)
 	{
-		do
+		while (m_characterInfo.Agi > maxStatus)
 		{
 			--m_characterInfo.Agi;
 			m_characterInfo.jobpoint += (short)GetStatusUpgradeCostImpl(m_characterInfo.Agi);
-		} while (m_characterInfo.Agi > maxStatus);
-		m_pcClientUpdater.NotifyParameter(VAR_AGI, GetAgiValue());
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_AGI, 0);
 		m_pcClientUpdater.NotifyParameter(VAR_POINT, m_characterInfo.jobpoint);
 	}
 	if (m_characterInfo.Vit > maxStatus)
 	{
-		do
+		while (m_characterInfo.Vit > maxStatus)
 		{
 			--m_characterInfo.Vit;
 			m_characterInfo.jobpoint += (short)GetStatusUpgradeCostImpl(m_characterInfo.Vit);
-		} while (m_characterInfo.Vit > maxStatus);
-		m_pcClientUpdater.NotifyParameter(VAR_VIT, GetVitValue());
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_VIT, 0);
 		m_pcClientUpdater.NotifyParameter(VAR_POINT, m_characterInfo.jobpoint);
 	}
 	if (m_characterInfo.Int > maxStatus)
 	{
-		do
+		while (m_characterInfo.Int > maxStatus)
 		{
 			--m_characterInfo.Int;
 			m_characterInfo.jobpoint += (short)GetStatusUpgradeCostImpl(m_characterInfo.Int);
-		} while (m_characterInfo.Int > maxStatus);
-		m_pcClientUpdater.NotifyParameter(VAR_INT, GetIntValue());
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_INT, 0);
 		m_pcClientUpdater.NotifyParameter(VAR_POINT, m_characterInfo.jobpoint);
 	}
 	if (m_characterInfo.Dex > maxStatus)
 	{
-		do
+		while (m_characterInfo.Dex > maxStatus)
 		{
 			--m_characterInfo.Dex;
 			m_characterInfo.jobpoint += (short)GetStatusUpgradeCostImpl(m_characterInfo.Dex);
-		} while (m_characterInfo.Dex > maxStatus);
-		m_pcClientUpdater.NotifyParameter(VAR_DEX, GetDexValue());
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_DEX, 0);
 		m_pcClientUpdater.NotifyParameter(VAR_POINT, m_characterInfo.jobpoint);
 	}
 	if (m_characterInfo.Luk > maxStatus)
 	{
-		do
+		while (m_characterInfo.Luk > maxStatus)
 		{
 			--m_characterInfo.Luk;
 			m_characterInfo.jobpoint += (short)GetStatusUpgradeCostImpl(m_characterInfo.Luk);
-		} while (m_characterInfo.Luk > maxStatus);
-		m_pcClientUpdater.NotifyParameter(VAR_LUK, GetLukValue());
+		}
+		m_pcClientUpdater.NotifyParameter(VAR_LUK, 0);
 		m_pcClientUpdater.NotifyParameter(VAR_POINT, m_characterInfo.jobpoint);
 	}
 
@@ -12692,14 +12710,17 @@ void SendZCMsgText(CPC* in_pPC, unsigned short in_msg, int in_color, const char*
 #pragma pack(push, 1)
 	struct Head { short PacketType; short PacketLength; unsigned short msg; int color; };
 #pragma pack(pop)
-	std::vector<char> buf(sizeof(Head) + strlen(in_text) + 1);
-	Head* head = (Head*)&buf[0];
-	head->PacketType = 0xa6f;
-	head->PacketLength = (short)buf.size();
-	head->msg = in_msg;
-	head->color = in_color;
-	memcpy(head + 1, in_text, strlen(in_text) + 1);
-	in_pPC->Send((int)buf.size(), &buf[0]);
+	CListPacket<Head> packet;
+	packet.GetHeader()->PacketType = 0xa6f;
+	packet.GetHeader()->msg = in_msg;
+	packet.GetHeader()->color = in_color;
+	packet.Add(in_text, strlen(in_text));
+	{
+		const char end = 0;
+		packet.Add(&end, sizeof(end));
+	}
+	packet.GetHeader()->PacketLength = (short)packet.size();
+	in_pPC->Send(packet.GetHeader()->PacketLength, (char*)packet.GetHeader());
 }
 
 // 0x486c95: members are called by AID and GID; one who has switched calls off stays, and the master is told
@@ -16835,8 +16856,7 @@ void CPC::GetPushedPosition2(int in_xPos, int in_yPos, int in_Dir, int in_Distan
 // FUNCTION: fn_03960
 void CPC::GetBackwardPosition(int in_xPos, int in_yPos, int in_Dir, int in_Distance, PosInfo& out_Pos)
 {
-	CMapRes* mapRes = m_mapRes;
-	if (mapRes == NULL)
+	if (m_mapRes == NULL)
 	{
 		out_Pos.x = in_xPos;
 		out_Pos.y = in_yPos;
@@ -16845,12 +16865,13 @@ void CPC::GetBackwardPosition(int in_xPos, int in_yPos, int in_Dir, int in_Dista
 	int i;
 	for (i = 1; i <= in_Distance; ++i)
 	{
-		if (!mapRes->IsMovableCell(in_xPos - g_backpedalTable[in_Dir][0] * i, in_yPos - g_backpedalTable[in_Dir][1] * i)
-			|| !mapRes->IsArrowCrossCell(in_xPos - g_backpedalTable[in_Dir][0] * i, in_yPos - g_backpedalTable[in_Dir][1] * i))
+		if (!m_mapRes->IsMovableCell(in_xPos - GetDirectionX(in_Dir) * i, in_yPos - GetDirectionY(in_Dir) * i))
+			break;
+		if (!m_mapRes->IsArrowCrossCell(in_xPos - GetDirectionX(in_Dir) * i, in_yPos - GetDirectionY(in_Dir) * i))
 			break;
 	}
-	out_Pos.x = in_xPos - g_backpedalTable[in_Dir][0] * (i - 1);
-	out_Pos.y = in_yPos - g_backpedalTable[in_Dir][1] * (i - 1);
+	out_Pos.x = in_xPos - GetDirectionX(in_Dir) * (i - 1);
+	out_Pos.y = in_yPos - GetDirectionY(in_Dir) * (i - 1);
 }
 
 // in_Count cells from in_Dest away from in_Src: along x when the line is flat (slope within 1/3), along y when it is
