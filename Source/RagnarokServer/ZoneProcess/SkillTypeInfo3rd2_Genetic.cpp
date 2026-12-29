@@ -689,12 +689,16 @@ int SK_GN_MAKEBOMB::GetMultiplyFactor(int in_SKLevel) const
 	return (MultiplyFactorTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066E519
+// FUNCTION: fn_15475
 int SK_GN_S_PHARMACY::GetProductCnt(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* ProductCntTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
 	return (ProductCntTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066E709
+// FUNCTION: fn_15479
 int SK_GN_S_PHARMACY::GetStandardManufactureFactor(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* StandardManufactureFactorTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
