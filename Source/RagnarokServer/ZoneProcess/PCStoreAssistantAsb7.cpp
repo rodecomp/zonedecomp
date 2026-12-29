@@ -1,8 +1,8 @@
 // The player's side of the store assistants (ASB7; CStoreAssistant.h has the declarations): the two skills, the choice of
 // the place and the goods, and the opening. The client's packets come from PCPacketHandlerAsb7.inc.
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
+#include "AegisChanges.h"
 #include "PC.h"  // first: winsock2.h before windows.h
+#include "ExpParameter.h"
 #include "CStoreAssistant.h"
 
 #include "AsyncDBWork/NAsyncWork.h"
@@ -24,7 +24,7 @@
 #include "SkillTypeInfoMgr.h"
 #include "Skills/SkillTypeInfoAsb7.h"
 #include "ZoneEnums.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "NCriticalErrorLog.h"
 #include <algorithm>
 #include <malloc.h>
 #include <new>
@@ -95,7 +95,7 @@ bool RequestInsertVending(CPC* in_pPC, const short in_xPos, const short in_yPos,
 	look.headpalette = in_pPC->m_characterInfo.headpalette;
 	look.job = in_pPC->m_characterInfo.job;
 	look.weapon = static_cast<int>(in_pPC->m_characterInfo.weapon);
-	look.shield = static_cast<int>(in_pPC->m_characterInfo.weapon >> 32);
+	look.shield = reinterpret_cast<const int*>(&in_pPC->m_characterInfo.weapon)[1];
 	look.sex = in_pPC->m_characterInfo.sex;
 	look.robe = in_pPC->m_characterInfo.robe;
 	look.body = in_pPC->m_characterInfo.bodyStyle;
@@ -149,14 +149,18 @@ int CPCItemInventoryMgr::OpenAssistantBuying(const short in_xPos, const short in
 	look.job = m_owner->m_characterInfo.job;
 	look.robe = m_owner->m_characterInfo.robe;
 	look.weapon = static_cast<int>(m_owner->m_characterInfo.weapon);
-	look.shield = static_cast<int>(m_owner->m_characterInfo.weapon >> 32);
+	look.shield = reinterpret_cast<const int*>(&m_owner->m_characterInfo.weapon)[1];
 	look.sex = m_owner->m_characterInfo.sex;
 	look.robe = m_owner->m_characterInfo.robe;
 	look.body = m_owner->m_characterInfo.bodyStyle;
 	m_owner->AddMoney(-static_cast<int>(in_Zeny));
-	insert->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), ++g_MCStoreUniqueID, m_owner->GetMapName(),
-		m_owner->m_characterInfo.characterName, in_StoreName, in_xPos, in_yPos,
-		m_owner->m_InstantVar((CInstantVar::enumVAR)IVAR_ASSISTANT_EXPIRY), in_Zeny, in_List, look);
+	{
+		const std::string name = m_owner->m_characterInfo.characterName;
+		const std::string mapName = m_owner->GetMapName();
+		const int expiry = static_cast<int>(m_owner->m_InstantVar((CInstantVar::enumVAR)IVAR_ASSISTANT_EXPIRY));
+		insert->Init(m_owner->GetAccountID(), m_owner->GetCharacterID(), ++g_MCStoreUniqueID, mapName, name, in_StoreName, in_xPos, in_yPos,
+			expiry, in_Zeny, in_List, look);
+	}
 	CAsyncWorkMgr::GetObj()->Request(work);
 	return StoreAssistant::RESULT_OK;
 }
@@ -357,7 +361,11 @@ void StoreAssistant::ReqDismiss(CPC* in_pPC, const unsigned long in_AID)
 // FUNCTION: fn_05885
 bool StoreAssistant::IsNearOther(const int in_xPos, const int in_yPos, CMapRes* in_pMapRes)
 {
-	NEIGHBORHOOD_SECTION sections = { 0 };
+	NEIGHBORHOOD_SECTION sections;
+	sections.section[0] = NULL;
+	sections.section[1] = NULL;
+	sections.section[2] = NULL;
+	sections.section[3] = NULL;
 	in_pMapRes->m_sectionMgr.GetNeighborhoodSections(in_xPos, in_yPos, NEAR_RANGE, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
@@ -385,7 +393,7 @@ bool StoreAssistant::IsNearOther(const int in_xPos, const int in_yPos, CMapRes* 
 				character->GetParameterValue(VAR_CURXPOS, x);
 				character->GetParameterValue(VAR_CURYPOS, y);
 				if (abs(in_xPos - x) <= NEAR_RANGE && abs(in_yPos - y) <= NEAR_RANGE
-					&& !static_cast<CNPC*>(character)->IsCinematic())
+					&& !static_cast<CNPC*>(character)->m_isDynamic)
 					return true;
 			}
 		}
