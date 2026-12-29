@@ -930,10 +930,10 @@ void CITPMgr::GetArmor(unsigned long type)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 2528, NULL);
+			handler.OutputErrorString(g_itpFile, 2528, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 2532, "CITPMgr::GetArmor, %s, RET = %d\n", query, ret);
+		NCriticalErrorLog::GetObj()->WriteFmt(g_itpFile, 2532, "CITPMgr::GetArmor, %s, RET = %d\n", query, ret);
 		char message[128] = { 0 };
 		sprintf_s(message, sizeof(message), "CITPMgr::GetArmor, %s failed", query);
 		FailLoadItemDB(message, "DB Load Error");
@@ -943,7 +943,7 @@ void CITPMgr::GetArmor(unsigned long type)
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 2544, NULL);
+			handler.OutputErrorString(g_itpFile, 2544, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetArmor, ::SQLFetch failed", "DB Load Error");
 		}
