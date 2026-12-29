@@ -275,6 +275,8 @@ __forceinline void EncodePosDirInline(int in_X, int in_Y, int in_Dir, unsigned c
 	out_Buf[2] = (unsigned char)((in_Y << 4) | (in_Dir & 0xf));
 }
 
+// OFFSET: 0x00565AC9
+// FUNCTION: fn_07383
 void SendPacket_ZC_NOTIFY_MOVEENTRY8(CPC* in_pToPlayer, CNPC* in_pNewNPC, const NpcInfo* in_NpcInfo, int in_EffectState,
 	CHostPathInfo* in_PathInfo)
 {
