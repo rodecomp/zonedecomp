@@ -79,7 +79,16 @@ bool CFTLexicalAnaysis::Init()
 	while (true)
 	{
 		FTLARETURN ret = Anaysis();
-		if (ret.m_Code != FTLARETURN::RETURNCODE_SUCCESS)
+		if (ret.m_Code == FTLARETURN::RETURNCODE_SUCCESS)
+		{
+			m_TokenList.push_back(ret.m_Token);
+			if (ret.m_Token.GetType() == CFTToken::EOF_)
+			{
+				m_CurReadyTokenItor = m_TokenList.begin();
+				return true;
+			}
+		}
+		else
 		{
 			if (m_TokenList.empty())
 			{
@@ -88,8 +97,8 @@ bool CFTLexicalAnaysis::Init()
 			else
 			{
 				std::vector<CFTToken> lastTokens;
-				std::vector<CFTToken>::reverse_iterator iter = m_TokenList.rbegin();
-				for (int count = 0; iter != m_TokenList.rend(); ++iter)
+				int count = 0;
+				for (std::vector<CFTToken>::reverse_iterator iter = m_TokenList.rbegin(); iter != m_TokenList.rend(); ++iter)
 				{
 					if (count >= 10)
 						break;
@@ -110,13 +119,6 @@ bool CFTLexicalAnaysis::Init()
 				MessageBoxA(NULL, text.c_str(), GetFileName().c_str(), 0);
 			}
 			return false;
-		}
-
-		m_TokenList.push_back(ret.m_Token);
-		if (ret.m_Token.GetType() == CFTToken::EOF_)
-		{
-			m_CurReadyTokenItor = m_TokenList.begin();
-			return true;
 		}
 	}
 }
@@ -292,6 +294,7 @@ CFTLexicalAnaysis::FTLARETURN CFTLexicalAnaysis::StringAnaysisV2()
 		Value += ch;
 		PreCh = ch;
 	}
+	return FTLARETURN(FTLARETURN::RETURNCODE_ERROR);
 }
 
 // OFFSET: 0x006A2F14
@@ -327,6 +330,7 @@ CFTLexicalAnaysis::FTLARETURN CFTLexicalAnaysis::SymbolAnaysisV2()
 		}
 		Value += ch;
 	}
+	return FTLARETURN(FTLARETURN::RETURNCODE_ERROR);
 }
 
 // OFFSET: 0x006A297A
@@ -362,6 +366,7 @@ CFTLexicalAnaysis::FTLARETURN CFTLexicalAnaysis::NumberAnaysisV2()
 		}
 		Value += ch;
 	}
+	return FTLARETURN(FTLARETURN::RETURNCODE_ERROR);
 }
 
 // OFFSET: 0x006A2340
@@ -431,4 +436,5 @@ CFTLexicalAnaysis::FTLARETURN CFTLexicalAnaysis::Anaysis()
 		}
 		return FTLARETURN(FTLARETURN::RETURNCODE_ERROR);
 	}
+	return FTLARETURN(FTLARETURN::RETURNCODE_ERROR);
 }
