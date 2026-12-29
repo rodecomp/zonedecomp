@@ -2,12 +2,12 @@
 // name (CAsyncWorkRecycleObjectPoolMgr::Create). The class names are the target's (RTTI and the source files' names in
 // its log), members are ours, the offsets ASB7's. ASB7 only.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include "NAsyncWork.h"
-#include "../AdvancedDBLog/LogDBWorks.h"
-#include "../IVItItem.h"
-#include "../Player/Inventory/CItemDBFmtBuffer.h"
+#include "AdvancedDBLog/LogDBWorks.h"
+#include "IVItItem.h"
+#include "Player/Inventory/CItemDBFmtBuffer.h"
 #include <string>
 #include <vector>
 
@@ -26,12 +26,12 @@ struct READ_MAIL_ITEM  // 0x3b bytes: an item in packet 0x9eb
 	bool isIdentified;
 	bool isDamaged;
 	unsigned char refiningLevel;
-	int slot[4];
+	EQUIPSLOTINFO slot;
 	int reserved;  // +0x19: 0
 	unsigned char type;  // CITP::GetType
 	short viewID;
 	short bindOnEquip;  // 1: binds when worn, 2: bound
-	ITEM_RANDOM_OPTION randomOption[MAX_ITEM_RANDOM_OPTION];
+	ITEM_RANDOM_OPTIONS randomOption;
 };
 #pragma pack(pop)
 }
@@ -470,7 +470,7 @@ public:
 private:
 	// 0x6ca8bf: the items for the client; an unknown one ends the list
 	static void GetItems(const unsigned char* in_pItems, const unsigned short in_Length,
-		std::vector<RODEX_SYSTEM::READ_MAIL_ITEM>* out_pItems, const unsigned short in_Version);
+		std::vector<RODEX_SYSTEM::READ_MAIL_ITEM>* out_pItems, const int in_Version);
 
 	int m_Result;
 	unsigned long m_AID;

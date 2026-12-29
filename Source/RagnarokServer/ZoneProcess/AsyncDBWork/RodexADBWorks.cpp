@@ -1,22 +1,22 @@
 // The database works of the mail system RODEX (ASB7, see the header), in the order of the target.
 #define _USE_32BIT_TIME_T  // time_t as the zone has it (CDateTime(long))
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "RodexADBWorks.h"
 
-#include "../CharacterMgr.h"
-#include "../CRecycleARItemMgr.h"
-#include "../CZoneProcessLocalConfigMgr.h"
-#include "../GVar.h"
-#include "../ITP.h"
-#include "../ITPMgr.h"
-#include "../IVItItem.h"
-#include "../Player/Inventory/CReadBufferAddapter.h"
-#include "../Rodex/CRodexMgr.h"
+#include "CharacterMgr.h"
+#include "CRecycleARItemMgr.h"
+#include "CZoneProcessLocalConfigMgr.h"
+#include "GVar.h"
+#include "ITP.h"
+#include "ITPMgr.h"
+#include "IVItItem.h"
+#include "Player/Inventory/CReadBufferAddapter.h"
+#include "Rodex/CRodexMgr.h"
 #include "ZoneEnums.h"
-#include "../../shared/CDateTime.h"
-#include "../../shared/NCriticalErrorLog.h"
-#include "../../shared/NODBCSession.h"
-#include "../../shared/ServerInfo.h"
+#include "CDateTime.h"
+#include "NCriticalErrorLog.h"
+#include "NODBCSession.h"
+#include "ServerInfo.h"
 #include <stdlib.h>
 #include <time.h>
 
@@ -39,7 +39,7 @@ enum { ITEM_FORMAT_MIN = 5 };  // the oldest item DB format a mail may have
 
 // the sum that goes with a mail's zeny, from its title's first four letters; name ours. In place in the target
 #define RODEX_ZENY_CODE(zeny, title) \
-	((zeny) ^ (__int64)abs((title)[1] * (title)[3] + (title)[2] * (title)[0]) ^ 0x2948d4fabI64)
+	((zeny) ^ (__int64)abs((title)[2] * (title)[0] + (title)[1] * (title)[3]) ^ 0x2948d4fabI64)
 
 #define RODEX_IS_ERROR(ret) (SQL_SUCCESS != (ret) && SQL_SUCCESS_WITH_INFO != (ret))
 
@@ -1705,8 +1705,7 @@ bool CGlobalDBReadRoDex::Operate()
 		CITP* const itp = g_itpMgr.GetITP(ITID);
 		if (itp != NULL)
 		{
-			RODEX_SYSTEM::READ_MAIL_ITEM entry;
-			memset(&entry, 0, sizeof(entry));
+			RODEX_SYSTEM::READ_MAIL_ITEM entry = { 0 };
 			entry.ITID = ITID;
 			entry.count = (short)count;
 			entry.type = (unsigned char)itp->GetType();
@@ -1748,57 +1747,6 @@ void CCharDBReadRoDex::Reset()
 }
 
 // 0x6ca8bf
-void CCharDBReadRoDex::GetItems(const unsigned char* in_pItems, const unsigned short in_Length,
-	std::vector<RODEX_SYSTEM::READ_MAIL_ITEM>* out_pItems, const unsigned short in_Version)
-{
-	CReadBufferAddapter reader(in_pItems, in_Length);
-	while (reader.GetReadBytes() < reader.GetDataBytes())
-	{
-		const ITEMID ITID = CItemDBViewITID()(reader, in_Version);
-		const int type = g_itpMgr.GetInventoryItemType(ITID);
-		CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocBlankInventoryItem(type);
-		if (item.get() == NULL)
-			return;
-		switch (type)
-		{
-		case INVENTORYITEMTYPE_NORMALITEM:
-		case INVENTORYITEMTYPE_NORMALARROWITEM:
-		case INVENTORYITEMTYPE_EQUIPITEM:
-		case INVENTORYITEMTYPE_CASHPOINTITEM:
-			item->LoadItem(reader, in_Version);
-			break;
-		default:
-			NCriticalErrorLog::GetObj()->WriteFmt("CCharDBReadRodex.cpp", 0x166, "Error unknown Inventory Item Type  ITID=%d",
-				ITID);
-			return;
-		}
-		RODEX_SYSTEM::READ_MAIL_ITEM entry;
-		memset(&entry, 0, sizeof(entry));
-		entry.count = item->m_count;
-		entry.ITID = item->m_ID;
-		entry.isIdentified = item->m_isIdentified;
-		if (type == INVENTORYITEMTYPE_EQUIPITEM)
-		{
-			CITP* const itp = g_itpMgr.GetITP(ITID);
-			if (itp == NULL)
-				return;
-			IVItEquipItem* const equip = static_cast<IVItEquipItem*>(item.get());
-			entry.count = 1;
-			entry.refiningLevel = equip->GetRefiningLevel();
-			entry.type = (unsigned char)itp->GetType();
-			memcpy(entry.slot, equip->m_slotInfo.info, sizeof(entry.slot));
-			if (itp->IsBindOnEquip())
-				entry.bindOnEquip = equip->m_isBind ? 2 : 1;
-			else
-				entry.bindOnEquip = 0;
-			entry.isDamaged = equip->m_isDamaged;
-			static_assert(sizeof(entry.randomOption) == sizeof(equip->m_randomOption), "the random options");
-			memcpy(entry.randomOption, equip->m_randomOption, sizeof(entry.randomOption));
-			entry.viewID = itp->GetClass();
-		}
-		out_pItems->push_back(entry);
-	}
-}
 
 // 0x6caabd: a mail that can't be read gives no answer
 // OFFSET: 0x006CAABD
