@@ -53,6 +53,8 @@ namespace
 class CTask_TOXIN : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9D8B
+	// FUNCTION: fn_09295
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int hp = 0;
@@ -147,6 +149,8 @@ namespace
 class CTask_MAGICMUSHROOM : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9963
+	// FUNCTION: fn_09288
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int job = 0;
@@ -232,6 +236,8 @@ namespace
 class CTask_PYREXIA : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9BC7
+	// FUNCTION: fn_09292
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int attackMT = 0;
@@ -324,6 +330,8 @@ namespace
 class CTask_LEECHESEND : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9832
+	// FUNCTION: fn_09287
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int job = 0;
@@ -398,6 +406,8 @@ namespace
 class CTask_WEAPONBLOCKING : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9E92
+	// FUNCTION: fn_09296
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		in_cpActor->UpdateParameterValue(VAR_SP, -3);
@@ -560,6 +570,8 @@ namespace
 class CTask_OVERHEAT : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9A5C
+	// FUNCTION: fn_09290
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		if (in_cpActor->GetEffective(EFST_OVERHEAT_LIMITPOINT, 1) <= 0)
@@ -678,6 +690,8 @@ namespace
 class CTask_MAGNETICFIELD : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9A34
+	// FUNCTION: fn_09289
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		in_cpActor->UpdateParameterValue(VAR_SP, -m_SP);
@@ -765,6 +779,8 @@ namespace
 class CTask_STEALTHFIELD_MASTER : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9D0A
+	// FUNCTION: fn_09294
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int maxSP = 0;
@@ -1012,6 +1028,8 @@ namespace
 class CTask_RA_CAMOUFLAGE : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9C88
+	// FUNCTION: fn_09293
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
