@@ -164,6 +164,8 @@ int CAgitMapRes::OpenHour_SiegeMode(short in_type, unsigned long in_hour)
 }
 
 // base build AgitMapRes.obj ??0CAgitMapRes@@QAE@H@Z: the members are set to what the cut stores
+// OFFSET: 0x00696043
+// FUNCTION: fn_16619
 CAgitMapRes::CAgitMapRes(int in_mapType) : CMapRes(in_mapType)
 {
 	m_economy = 1;
