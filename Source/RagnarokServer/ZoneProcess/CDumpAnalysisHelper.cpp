@@ -7,8 +7,6 @@
 #include <string.h>
 #include <time.h>
 
-#pragma comment(lib, "psapi.lib")
-
 CDumpAnalysisHelper* CDumpAnalysisHelper::m_cpSelf = NULL;
 
 namespace
@@ -25,31 +23,41 @@ unsigned long GetPagefileUsage()
 	CloseHandle(process);
 	return result ? counters.PagefileUsage : 0;
 }
-
-template <typename T> void InitRecord(T& out_Record)
-{
-	memset(&out_Record, 0, sizeof(out_Record));
-	GetLocalTime(&out_Record.time);
-}
 }
 
 // OFFSET: 0x00424A4E
 // FUNCTION: fn_01129
 CDumpAnalysisHelper::CDumpAnalysisHelper()
-	: m_bOK(false), m_MaxPagefileUsage(0), m_ProcessTime64(0), m_ProcessThreadID(0), m_pPCVirtualTable(NULL)
+	: m_MaxPagefileUsage(0), m_ProcessThreadID(0), m_pPCVirtualTable(NULL)
 {
-	InitRecord(m_ClientPacket);
-	InitRecord(m_ClientPacketBefore);
-	InitRecord(m_CharacterServerPacket);
-	InitRecord(m_CharacterServerPacketBefore);
-	InitRecord(m_InterServerPacket);
-	InitRecord(m_InterServerPacketBefore);
-	InitRecord(m_AsyncDBWork);
-	InitRecord(m_AsyncWork);
+	m_bOK = false;
 	GetLocalTime(&m_ProcessTime);
 	m_bOK = true;
 }
 
+// OFFSET: 0x00424AE8
+// FUNCTION: fn_01130
+CDumpAnalysisHelper::CLIENT_PACKET::CLIENT_PACKET() : AID(0), GID(0), header(0)
+{
+	GetLocalTime(&time);
+}
+
+// FOLDED: fn_01130
+CDumpAnalysisHelper::ASYNC_DB_WORK::ASYNC_DB_WORK() : type(0), AID(0), GID(0)
+{
+	GetLocalTime(&time);
+}
+
+// OFFSET: 0x00424B01
+// FUNCTION: fn_01131
+CDumpAnalysisHelper::ASYNC_WORK::ASYNC_WORK() : key(0)
+{
+	GetLocalTime(&time);
+	name[0] = 0;
+}
+
+// OFFSET: 0x00424B1B
+// FUNCTION: fn_01132
 CDumpAnalysisHelper::~CDumpAnalysisHelper()
 {
 }

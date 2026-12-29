@@ -15,12 +15,17 @@ public:
 		unsigned long AID;
 		unsigned long GID;
 		int header;
+
+		CLIENT_PACKET();
 	};
 	struct SERVER_PACKET
 	{
 		SYSTEMTIME time;
 		int header;
 		int size;
+
+		// INLINED
+		SERVER_PACKET() : header(0), size(0) { GetLocalTime(&time); }
 	};
 	struct ASYNC_DB_WORK
 	{
@@ -28,12 +33,16 @@ public:
 		int type;
 		unsigned long AID;
 		unsigned long GID;  // always 0
+
+		ASYNC_DB_WORK();
 	};
 	struct ASYNC_WORK
 	{
 		SYSTEMTIME time;
 		__int64 key;
 		char name[0x40];
+
+		ASYNC_WORK();
 	};
 
 	static bool CreateInstance();  // 0x424b47
