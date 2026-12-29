@@ -17,9 +17,13 @@ CLog :: CLog()
 	strcpy(m_logDir, "");
 }
 
-CLog :: ~CLog() 
+// OFFSET: 0x007676E9
+// FUNCTION: fn_22286
+CLog :: ~CLog()
 {
-	Reset();
+	m_bufferCounter = 0;
+	m_logFName[0] = '\0';
+	m_logDir[0] = '\0';
 }
 
 // OFFSET: 0x00767719
