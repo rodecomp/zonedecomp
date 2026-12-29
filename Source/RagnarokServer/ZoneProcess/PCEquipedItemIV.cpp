@@ -1136,9 +1136,12 @@ int CPCEquipedItemIV::IsEquipable(WEARLOCATION& io_Location, IVItItem* item, uns
 			break;
 		}
 		case 4:
-			if (0 >= m_owner->m_owner->m_pcSkill.GetSkillLevel(SKID_AS_VENOMKNIFE, 0))
+		{
+			CPC* const pc = m_owner->m_owner;
+			if (0 >= pc->m_pcSkill.GetSkillLevel(SKID_AS_VENOMKNIFE, 0))
 				return 0;
 			break;
+		}
 		default:
 			return 0;
 		}
