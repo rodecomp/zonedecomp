@@ -2,7 +2,7 @@
 // conditions, OnMsg and Init (base build PDB). The cpSK_X globals, the stubs of the units without source and the
 // (SkillTypeBaseInfo, other units).
 
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "stdafx.h"
 #include <windows.h>
@@ -21,7 +21,7 @@
 #include "Path.h"
 #include "Skill.h"
 #include "NCriticalErrorLog.h"
-#include "../../common/luautility/nlua.h"
+#include "NLuaMonsterAIMgr.h"
 #include "PC_SKILL_INFO.h"
 #include "MSG_TYPE.h"
 #include "ZoneEnums.h"
@@ -609,13 +609,12 @@ int SK_SC_DIMENSIONDOOR::IsSpellConditionGratify(CCharacter* ch, CCharacter* tar
 std::pair<bool, int> SK_SC_MAELSTROM::IsSpellConditionGratify2nd(CCharacter* ch, CCharacter* target, const int level,
 	const int par) const
 {
-	if (par != 0)
-	{
-		int result = 10;
-		if (!this->IsSpellConditionGratify(ch, target, level, result))
-			return std::pair<bool, int>(false, result);
-	}
-	return std::pair<bool, int>(true, 0);
+	if (0 == par)
+		return std::make_pair(true, 0);
+	int result = 10;
+	if (!IsSpellConditionGratify(ch, target, level, result))
+		return std::make_pair(false, result);
+	return std::make_pair(true, 0);
 }
 
 // OFFSET: 0x00671FBD
@@ -838,18 +837,24 @@ int SK_SC_REPRODUCE::OnMsg(CCharacter* sender, unsigned short SKID, int MsgID, i
 	return 0;
 }
 
+// FOLDED: fn_15361
 int SK_WM_GLOOMYDAY::OnMsg(CCharacter* sender, unsigned short SKID, int MsgID, int skLevel, int targetID, int spCost, MSGpar::CVar par4)
 {
-	if (MsgID == SM_USE_SKILL)
+	switch (MsgID)
 	{
-		MSG_TYPE_SKILLDATA skilldata;
-		skilldata.SKID = SKID;
-		skilldata.skLevel = skLevel;
-		skilldata.spCost = spCost;
-		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_THIRDJOB_SKILL_OPERATE_TOCHARACTER, SKID, targetID, (int)&skilldata, par4);
-	}
-	else
+	case SM_USE_SKILL:
+		{
+			MSG_TYPE_SKILLDATA skilldata;
+			skilldata.SKID = SKID;
+			skilldata.skLevel = skLevel;
+			skilldata.spCost = spCost;
+			CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_THIRDJOB_SKILL_OPERATE_TOCHARACTER, SKID, targetID, (int)&skilldata, par4);
+		}
+		break;
+	default:
 		CSkillTypeInfo::OnMsg(sender, SKID, MsgID, skLevel, targetID, spCost, MSGpar::CVar());
+		break;
+	}
 	return 0;
 }
 // OFFSET: 0x00671995
@@ -885,6 +890,8 @@ int SK_SC_AUTOSHADOWSPELL::GetAutoSpellLevel(int in_SKLevel, int in_Level) const
 	static STRUCT_SK_INTVALUE* AutoSpellLevelTbl = (STRUCT_SK_INTVALUE*)GetInfo(10028);
 	return in_Level > (AutoSpellLevelTbl)->value.GetValue(in_SKLevel - 1) ? (AutoSpellLevelTbl)->value.GetValue(in_SKLevel - 1) : in_Level;
 }
+// OFFSET: 0x00671729
+// FUNCTION: fn_15583
 int SK_SC_FEINTBOMB::GetSplashAtkRange(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* SplashAtkRangeTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
@@ -1051,33 +1058,45 @@ bool SK_SC_MAELSTROM::Suction(CSkill* const in_cpSkill, const unsigned long in_A
 }
 
 // ICF twins of SK_WM_GLOOMYDAY::OnMsg (one body at 0x5b7a06 in the base build; npcevent69)
+// FOLDED: fn_15361
 int SK_SR_CRESCENTELBOW_AUTOSPELL::OnMsg(CCharacter* sender, unsigned short SKID, int MsgID, int skLevel, int targetID, int spCost, MSGpar::CVar par4)
 {
-	if (MsgID == SM_USE_SKILL)
+	switch (MsgID)
 	{
-		MSG_TYPE_SKILLDATA skilldata;
-		skilldata.SKID = SKID;
-		skilldata.skLevel = skLevel;
-		skilldata.spCost = spCost;
-		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_THIRDJOB_SKILL_OPERATE_TOCHARACTER, SKID, targetID, (int)&skilldata, par4);
-	}
-	else
+	case SM_USE_SKILL:
+		{
+			MSG_TYPE_SKILLDATA skilldata;
+			skilldata.SKID = SKID;
+			skilldata.skLevel = skLevel;
+			skilldata.spCost = spCost;
+			CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_THIRDJOB_SKILL_OPERATE_TOCHARACTER, SKID, targetID, (int)&skilldata, par4);
+		}
+		break;
+	default:
 		CSkillTypeInfo::OnMsg(sender, SKID, MsgID, skLevel, targetID, spCost, MSGpar::CVar());
+		break;
+	}
 	return 0;
 }
 
+// FOLDED: fn_15361
 int SK_SC_STRIPACCESSARY::OnMsg(CCharacter* sender, unsigned short SKID, int MsgID, int skLevel, int targetID, int spCost, MSGpar::CVar par4)
 {
-	if (MsgID == SM_USE_SKILL)
+	switch (MsgID)
 	{
-		MSG_TYPE_SKILLDATA skilldata;
-		skilldata.SKID = SKID;
-		skilldata.skLevel = skLevel;
-		skilldata.spCost = spCost;
-		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_THIRDJOB_SKILL_OPERATE_TOCHARACTER, SKID, targetID, (int)&skilldata, par4);
-	}
-	else
+	case SM_USE_SKILL:
+		{
+			MSG_TYPE_SKILLDATA skilldata;
+			skilldata.SKID = SKID;
+			skilldata.skLevel = skLevel;
+			skilldata.spCost = spCost;
+			CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_THIRDJOB_SKILL_OPERATE_TOCHARACTER, SKID, targetID, (int)&skilldata, par4);
+		}
+		break;
+	default:
 		CSkillTypeInfo::OnMsg(sender, SKID, MsgID, skLevel, targetID, spCost, MSGpar::CVar());
+		break;
+	}
 	return 0;
 }
 
