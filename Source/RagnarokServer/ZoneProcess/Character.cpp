@@ -9,7 +9,6 @@
 #include "Actor.h"
 #include "NPC.h"
 
-
 // OFFSET: 0x00683699
 // FUNCTION: fn_16113
 CCharacter::CCharacter()
@@ -121,10 +120,19 @@ CCharacter::CCharacter()
 	m_fvars.push_back(&m_fvars_AttackedDamagePercent_RNG);
 	m_fvars.push_back(&m_fvars_AttackDamagePercent_RNG);
 	m_fvars.push_back(&m_fvars_ResistHandicapState);
-	for (int i = 0; i < _countof(m_fvarb_ImmuneProperty); ++i)
-		m_fvars.push_back(&m_fvarb_ImmuneProperty[i]);
-	for (int i = 0; i < _countof(m_fvarb_DamageHeal); ++i)
-		m_fvars.push_back(&m_fvarb_DamageHeal[i]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[0]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[1]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[2]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[3]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[4]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[5]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[6]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[7]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[8]);
+	m_fvars.push_back(&m_fvarb_ImmuneProperty[9]);
+	m_fvars.push_back(&m_fvarb_DamageHeal[0]);
+	m_fvars.push_back(&m_fvarb_DamageHeal[1]);
+	m_fvars.push_back(&m_fvarb_DamageHeal[2]);
 	m_fvars_AttackedWeaponPowerPercent_Race.SetLimit(-restriction);
 	m_fvars_AttackedRangeWeaponPowerPercent.SetLimit(-restriction);
 	m_fvars.push_back(&m_fvars_AttackedWeaponPowerPercent_Race);

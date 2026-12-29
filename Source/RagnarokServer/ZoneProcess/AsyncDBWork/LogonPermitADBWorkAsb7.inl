@@ -118,17 +118,17 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadQuestEventInfoEx(NODBCCtrl& in
 	Handler.BindCol(8, SQL_C_SBIGINT, &quest.m_hunt_3_target, 0, &cb);
 	Handler.BindCol(9, SQL_C_SLONG, &quest.m_hunt_3_count, 0, &cb);
 	Handler.BindCol(10, SQL_C_TYPE_TIMESTAMP, &PlayTime, 8, &cbTime);
-	while (SQL_NO_DATA != (ret = Handler.Fetch()))
+	while ((ret = Handler.Fetch()) != SQL_NO_DATA)
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 			return RETURN_ERROR;
 		CDateTime Time(PlayTime.year, PlayTime.month, PlayTime.day, PlayTime.hour, PlayTime.minute, PlayTime.second, 0);
 		quest.m_playTime = Time;
-		if (quest.m_hunt_1_target != 0 && (unsigned char)(quest.m_hunt_1_target >> 32) == 0)
+		if (0 != quest.m_hunt_1_target && 0 == ((quest.m_hunt_1_target >> 32) & 0xff))
 			quest.m_hunt_1_target = MakeQuestHuntIdent(quest.m_qid, 0);
-		if (quest.m_hunt_2_target != 0 && (unsigned char)(quest.m_hunt_2_target >> 32) == 0)
+		if (0 != quest.m_hunt_2_target && 0 == ((quest.m_hunt_2_target >> 32) & 0xff))
 			quest.m_hunt_2_target = MakeQuestHuntIdent(quest.m_qid, 1);
-		if (quest.m_hunt_3_target != 0 && (unsigned char)(quest.m_hunt_3_target >> 32) == 0)
+		if (0 != quest.m_hunt_3_target && 0 == ((quest.m_hunt_3_target >> 32) & 0xff))
 			quest.m_hunt_3_target = MakeQuestHuntIdent(quest.m_qid, 2);
 		m_questExData.m_List.push_back(quest);
 	}
