@@ -589,6 +589,8 @@ CItemList::CItemList()
 	m_itemNum = 0;
 }
 
+// OFFSET: 0x006F6D09
+// FUNCTION: fn_24756
 CItemList::~CItemList()
 {
 	m_itemNum = 0;
