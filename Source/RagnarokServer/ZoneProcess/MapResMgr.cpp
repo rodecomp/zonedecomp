@@ -90,10 +90,12 @@ void CMapResMgr::DestroyInstance()
 	}
 }
 
+// OFFSET: 0x0069B348
+// FUNCTION: fn_16818
 std::pair<bool, std::string> CMapResMgr::Init(int in_ZSID)
 {
-	NCriticalErrorLog::GetObj()->WriteFmt("MapResMgr.cpp", 79, "my ZSID = %d", in_ZSID);
-	NCriticalErrorLog::GetObj()->WriteFmt("MapResMgr.cpp", 80, "map loading start...");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 79, "my ZSID = %d", in_ZSID);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 80, "map loading start...");
 	std::vector<int> ids = CMapInfoMgr::GetObj()->GetMapIDList();
 	for (std::vector<int>::const_iterator it = ids.begin(); it != ids.end(); ++it)
 	{
@@ -122,20 +124,19 @@ std::pair<bool, std::string> CMapResMgr::Init(int in_ZSID)
 		if (map->Load(info.second.Name, info.second.MapID, info.second.type))
 		{
 			map->m_sectionMgr.Init(map->GetName(), map->GetWidth(), map->GetHeight(), 40, map);
-			const std::string name(map->GetName());
-			m_map[name] = map;
-			NCriticalErrorLog::GetObj()->WriteFmt("MapResMgr.cpp", 121, "map loading %s ...ok", map->GetName());
+			m_map[static_cast<const std::string&>(map->GetName())] = map;
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 121, "map loading %s ...ok", map->GetName());
 		}
 		else
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("MapResMgr.cpp", 125, "map loading %s ...fail", info.second.Name);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 125, "map loading %s ...fail", info.second.Name);
 			delete map;
 			char buf[0x104] = { 0 };
 			_snprintf_s(buf, sizeof(buf), _TRUNCATE, "map loading %s ...fail", info.second.Name);
 			MessageBoxA(0, buf, "MapLoad", 0);
 		}
 	}
-	NCriticalErrorLog::GetObj()->WriteFmt("MapResMgr.cpp", 134, "map loading end...");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 134, "map loading end...");
 	std::pair<bool, std::vector<AGIT_DBINFO> > agits = InstanceCAgitDB()->Get();
 	if (!agits.first)
 		return std::make_pair(false, "check Agit DB table");
@@ -320,14 +321,14 @@ __declspec(noinline) bool CMapResMgr::InstantMapAdd(CMapRes* const in_pMapRes)
 // FUNCTION: fn_16826
 void CMapResMgr::OutputAll() const
 {
-	NCriticalErrorLog::GetObj()->WriteFmt("MapResMgr.cpp", 550, "[MD] mapres list start");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 550, "[MD] mapres list start");
 	for (std::map<std::string, CMapRes*>::const_iterator it = m_map.begin(); it != m_map.end(); ++it)
 	{
 		std::string name = it->first;
 		CMapRes* mapRes = it->second;
-		NCriticalErrorLog::GetObj()->WriteFmt("MapResMgr.cpp", 555, "[MD] %s : 0x%08X", name.c_str(), (unsigned int)mapRes);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 555, "[MD] %s : 0x%08X", name.c_str(), (unsigned int)mapRes);
 	}
-	NCriticalErrorLog::GetObj()->WriteFmt("MapResMgr.cpp", 557, "[MD] mapres list end");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 557, "[MD] mapres list end");
 }
 
 // OFFSET: 0x0069B8CD
