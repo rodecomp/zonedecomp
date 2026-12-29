@@ -1,14 +1,14 @@
 // CItemRandomOptMgr (ASB7, see the header).
-#include "../../shared/AegisChanges.h"
-#include "../ScriptFunc.h"
+#include "AegisChanges.h"
+#include "ScriptFunc.h"
 #include "ZoneEnums.h"
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "CItemRandomOptMgr.h"
 
-#include "../CharacterMgr.h"
-#include "../ITZMsg.h"
-#include "../ZoneProcessStuff.h"
-#include "../../shared/NCriticalErrorLog.h"
+#include "CharacterMgr.h"
+#include "ITZMsg.h"
+#include "ZoneProcessStuff.h"
+#include "NCriticalErrorLog.h"
 #include <algorithm>
 #include <new>
 
@@ -120,63 +120,179 @@ ROPT_GLUE3(OnSubDamageProperty_TARGET, OnSubDamageProperty_TARGET, "OnSubDamageP
 ROPT_GLUE3(OnAddMDamageProperty_USER, OnAddMDamageProperty_USER, "OnAddMDamageProperty_USER")
 ROPT_GLUE3(OnSubMDamageProperty_USER, OnSubMDamageProperty_USER, "OnSubMDamageProperty_USER")
 ROPT_GLUE3(OnAddMDamageProperty_TARGET, OnAddMDamageProperty_TARGET, "OnAddMDamageProperty_TARGET")
+// OFFSET: 0x006F4FF4
+// FUNCTION: fn_18999
 ROPT_GLUE3(OnSubMDamageProperty_TARGET, OnSubMDamageProperty_TARGET, "OnSubMDamageProperty_TARGET")
+// OFFSET: 0x006F176C
+// FUNCTION: fn_18948
 ROPT_GLUE2(OnAddBodyAttr, OnAddBodyAttr, "OnAddBodyAttr")
+// OFFSET: 0x006F41C4
+// FUNCTION: fn_18986
 ROPT_GLUE2(OnSubBodyAttr, OnAddBodyAttr, "OnSubBodyAttr")
+// OFFSET: 0x006F2E32
+// FUNCTION: fn_18968
 ROPT_GLUE3(OnAddRaceTolerace, OnAddRaceTolerace, "OnAddRaceTolerace")
+// OFFSET: 0x006F588A
+// FUNCTION: fn_19006
 ROPT_GLUE3(OnSubRaceTolerace, OnSubRaceTolerace, "OnSubRaceTolerace")
+// OFFSET: 0x006F2BBE
+// FUNCTION: fn_18966
 ROPT_GLUE3(OnAddRaceDamage, OnAddRaceDamage, "OnAddRaceDamage")
+// OFFSET: 0x006F5616
+// FUNCTION: fn_19004
 ROPT_GLUE3(OnSubRaceDamage, OnSubRaceDamage, "OnSubRaceDamage")
+// OFFSET: 0x006F2CF8
+// FUNCTION: fn_18967
 ROPT_GLUE3(OnAddRaceMDamage, OnAddRaceMDamage, "OnAddRaceMDamage")
+// OFFSET: 0x006F5750
+// FUNCTION: fn_19005
 ROPT_GLUE3(OnSubRaceMDamage, OnSubRaceMDamage, "OnSubRaceMDamage")
+// OFFSET: 0x006F2A84
+// FUNCTION: fn_18965
 ROPT_GLUE3(OnAddRaceCriPercent, OnAddRaceCriPercent, "OnAddRaceCriPercent")
+// OFFSET: 0x006F54DC
+// FUNCTION: fn_19003
 ROPT_GLUE3(OnSubRaceCriPercent, OnSubRaceCriPercent, "OnSubRaceCriPercent")
+// OFFSET: 0x006F3CDC
+// FUNCTION: fn_18982
 ROPT_GLUE3(OnSetIgnoreDefRacePercent, OnSetIgnoreDefRacePercent, "OnSetIgnoreDefRacePercent")
+// OFFSET: 0x006F37F4
+// FUNCTION: fn_18978
 ROPT_GLUE3(OnResetIgnoreDefRacePercent, OnResetIgnoreDefRacePercent, "OnResetIgnoreDefRacePercent")
+// OFFSET: 0x006F3F50
+// FUNCTION: fn_18984
 ROPT_GLUE3(OnSetIgnoreMDefRacePercent, OnSetIgnoreMDefRacePercent, "OnSetIgnoreMDefRacePercent")
+// OFFSET: 0x006F3A68
+// FUNCTION: fn_18980
 ROPT_GLUE3(OnResetIgnoreMDefRacePercent, OnResetIgnoreMDefRacePercent, "OnResetIgnoreMDefRacePercent")
+// OFFSET: 0x006F18DE
+// FUNCTION: fn_18950
 ROPT_GLUE3(OnAddClassDamage_TARGET, OnAddClassDamage_TARGET, "OnAddClassDamage_TARGET")
+// OFFSET: 0x006F4336
+// FUNCTION: fn_18988
 ROPT_GLUE3(OnSubClassDamage_TARGET, OnSubClassDamage_TARGET, "OnSubClassDamage_TARGET")
+// OFFSET: 0x006F1A18
+// FUNCTION: fn_18951
 ROPT_GLUE3(OnAddClassDamage_USER, OnAddClassDamage_USER, "OnAddClassDamage_USER")
+// OFFSET: 0x006F4470
+// FUNCTION: fn_18989
 ROPT_GLUE3(OnSubClassDamage_USER, OnSubClassDamage_USER, "OnSubClassDamage_USER")
+// OFFSET: 0x006F1B52
+// FUNCTION: fn_18952
 ROPT_GLUE3(OnAddClassMDamage, OnAddClassMDamage, "OnAddClassMDamage")
+// OFFSET: 0x006F45AA
+// FUNCTION: fn_18990
 ROPT_GLUE3(OnSubClassMDamage, OnSubClassMDamage, "OnSubClassMDamage")
+// OFFSET: 0x006F3BA2
+// FUNCTION: fn_18981
 ROPT_GLUE3(OnSetIgnoreDefClassPercent, OnSetIgnoreDefClassPercent, "OnSetIgnoreDefClassPercent")
+// OFFSET: 0x006F36BA
+// FUNCTION: fn_18977
 ROPT_GLUE3(OnResetIgnoreDefClassPercent, OnResetIgnoreDefClassPercent, "OnResetIgnoreDefClassPercent")
+// OFFSET: 0x006F3E16
+// FUNCTION: fn_18983
 ROPT_GLUE3(OnSetIgnoreMDefClassPercent, OnSetIgnoreMDefClassPercent, "OnSetIgnoreMDefClassPercent")
+// OFFSET: 0x006F392E
+// FUNCTION: fn_18979
 ROPT_GLUE3(OnResetIgnoreMDefClassPercent, OnResetIgnoreMDefClassPercent, "OnResetIgnoreMDefClassPercent")
+// OFFSET: 0x006F203A
+// FUNCTION: fn_18956
 ROPT_GLUE3(OnAddDamageSizeTARGET, OnAddDamageSizeTARGET, "OnAddDamage_Size_TARGET")
+// OFFSET: 0x006F4A92
+// FUNCTION: fn_18994
 ROPT_GLUE3(OnSubDamageSizeTARGET, OnSubDamageSizeTARGET, "OnSubDamage_Size_TARGET")
+// OFFSET: 0x006F2174
+// FUNCTION: fn_18957
 ROPT_GLUE3(OnAddDamageSizeUSER, OnAddDamageSizeUSER, "OnAddDamage_Size_USER")
+// OFFSET: 0x006F4BCC
+// FUNCTION: fn_18995
 ROPT_GLUE3(OnSubDamageSizeUSER, OnSubDamageSizeUSER, "OnSubDamage_Size_USER")
+// OFFSET: 0x006F2810
+// FUNCTION: fn_18963
 ROPT_GLUE3(OnAddMDamageSizeTARGET, OnAddMDamageSizeTARGET, "OnAddMDamage_Size_TARGET")
+// OFFSET: 0x006F5268
+// FUNCTION: fn_19001
 ROPT_GLUE3(OnSubMDamageSizeTARGET, OnSubMDamageSizeTARGET, "OnSubMDamage_Size_TARGET")
+// OFFSET: 0x006F294A
+// FUNCTION: fn_18964
 ROPT_GLUE3(OnAddMDamageSizeUSER, OnAddMDamageSizeUSER, "OnAddMDamage_Size_USER")
+// OFFSET: 0x006F53A2
+// FUNCTION: fn_19002
 ROPT_GLUE3(OnSubMDamageSizeUSER, OnSubMDamageSizeUSER, "OnSubMDamage_Size_USER")
+// OFFSET: 0x006F35E0
+// FUNCTION: fn_18976
 ROPT_GLUE2(OnPerfectDamage, OnPerfectDamage, "OnPerfectDamage")
+// OFFSET: 0x006F1C8C
+// FUNCTION: fn_18953
 ROPT_GLUE3(OnAddDamageCri, OnAddDamageCri, "OnAddDamageCri")
+// OFFSET: 0x006F46E4
+// FUNCTION: fn_18991
 ROPT_GLUE3(OnSubDamageCri, OnSubDamageCri, "OnSubDamageCri")
+// OFFSET: 0x006F2F6C
+// FUNCTION: fn_18969
 ROPT_GLUE3(OnAddRangeAttackDamage, OnAddRangeAttackDamage, "OnAddRangeAttackDamage")
+// OFFSET: 0x006F59C4
+// FUNCTION: fn_19007
 ROPT_GLUE3(OnSubRangeAttackDamage, OnSubRangeAttackDamage, "OnSubRangeAttackDamage")
+// OFFSET: 0x006F24C2
+// FUNCTION: fn_18960
 ROPT_GLUE2(OnAddHealValue, OnAddHealValue, "OnAddHealValue")
+// OFFSET: 0x006F4F1A
+// FUNCTION: fn_18998
 ROPT_GLUE2(OnSubHealValue, OnSubHealValue, "OnSubHealValue")
+// OFFSET: 0x006F23E8
+// FUNCTION: fn_18959
 ROPT_GLUE2(OnAddHealModifyPercent, OnAddHealModifyPercent, "OnAddHealModifyPercent")
+// OFFSET: 0x006F4E40
+// FUNCTION: fn_18997
 ROPT_GLUE2(OnSubHealModifyPercent, OnSubHealModifyPercent, "OnSubHealModifyPercent")
+// OFFSET: 0x006F32BA
+// FUNCTION: fn_18972
 ROPT_GLUE2(OnAddSpellCastTime, OnAddSpellCastTime, "OnAddSpellCastTime")
+// OFFSET: 0x006F5D12
+// FUNCTION: fn_19010
 ROPT_GLUE2(OnSubSpellCastTime, OnSubSpellCastTime, "OnSubSpellCastTime")
+// OFFSET: 0x006F3394
+// FUNCTION: fn_18973
 ROPT_GLUE2(OnAddSpellDelayTime, OnAddSpellDelayTime, "OnAddSpellDelayTime")
+// OFFSET: 0x006F5DEC
+// FUNCTION: fn_19011
 ROPT_GLUE2(OnSubSpellDelayTime, OnSubSpellDelayTime, "OnSubSpellDelayTime")
+// OFFSET: 0x006F30A6
+// FUNCTION: fn_18970
 ROPT_GLUE2(OnAddSPConsumption, OnAddSPConsumption, "OnAddSPConsumption")
+// OFFSET: 0x006F5AFE
+// FUNCTION: fn_19008
 ROPT_GLUE2(OnSubSPConsumption, OnSubSPConsumption, "OnSubSPConsumption")
+// OFFSET: 0x006F22AE
+// FUNCTION: fn_18958
 ROPT_GLUE3(OnAddHPDrain, OnAddHPDrain, "OnSubSPConsumption")
+// OFFSET: 0x006F4D06
+// FUNCTION: fn_18996
 ROPT_GLUE3(OnSubHPDrain, OnSubHPDrain, "OnSubSPConsumption")
+// OFFSET: 0x006F3180
+// FUNCTION: fn_18971
 ROPT_GLUE3(OnAddSPDrain, OnAddSPDrain, "OnSubSPConsumption")
+// OFFSET: 0x006F5BD8
+// FUNCTION: fn_19009
 ROPT_GLUE3(OnSubSPDrain, OnSubSPDrain, "OnSubSPConsumption")
+// OFFSET: 0x006F346E
+// FUNCTION: fn_18974
 ROPT_GLUE2(OnAddWeaponAttr, OnAddWeaponAttr, "OnAddWeaponAttr")
+// OFFSET: 0x006F5EC6
+// FUNCTION: fn_19012
 ROPT_GLUE2(OnSubWeaponAttr, OnSubWeaponAttr, "OnSubWeaponAttr")
+// OFFSET: 0x006F3548
+// FUNCTION: fn_18975
 ROPT_GLUE1(OnAddWeaponIndestructible, OnAddWeaponIndestructible, "OnAddWeaponIndestructible")
+// OFFSET: 0x006F5FA0
+// FUNCTION: fn_19013
 ROPT_GLUE1(OnSubWeaponIndestructible, OnSubWeaponIndestructible, "OnSubWeaponIndestructible")
+// OFFSET: 0x006F1846
+// FUNCTION: fn_18949
 ROPT_GLUE1(OnAddBodyIndestructible, OnAddBodyIndestructible, "OnAddBodyIndestructible")
+// OFFSET: 0x006F429E
+// FUNCTION: fn_18987
 ROPT_GLUE1(OnSubBodyIndestructible, OnSubBodyIndestructible, "OnSubBodyIndestructible")
 
 // OFFSET: 0x006F0999
@@ -586,7 +702,8 @@ bool CItemRandomOptMgr::RandomInsertOption(std::string in_Group, int in_Index, u
 	return true;
 }
 
-// Only the random table and the first must table (0x6f040b)
+// OFFSET: 0x006F040B
+// FUNCTION: fn_18931
 void CItemRandomOptMgr::SortGroup(std::string in_Group)
 {
 	OptionTable::iterator iter = m_MustTable1.find(in_Group);
@@ -594,18 +711,19 @@ void CItemRandomOptMgr::SortGroup(std::string in_Group)
 	{
 		CRandomPred pred;
 		std::random_shuffle(iter->second.begin(), iter->second.end(), pred);
-		std::sort(iter->second.begin(), iter->second.end(), CRandomPred());
+		std::sort(iter->second.begin(), iter->second.end(), pred);
 	}
 	iter = m_RandomTable.find(in_Group);
 	if (iter != m_RandomTable.end())
 	{
 		CRandomPred pred;
 		std::random_shuffle(iter->second.begin(), iter->second.end(), pred);
-		std::sort(iter->second.begin(), iter->second.end(), CRandomPred());
+		std::sort(iter->second.begin(), iter->second.end(), pred);
 	}
 }
 
-// One option from the slot's own must table: the first of the shuffled lines that hits its rate, else the table's first
+// OFFSET: 0x006EF004
+// FUNCTION: fn_18920
 bool CItemRandomOptMgr::SelectMustOption(ITEM_RANDOM_OPTION* out_Option, std::string in_Group, int in_Slot)
 {
 	OptionTable::iterator iter;
@@ -641,10 +759,11 @@ bool CItemRandomOptMgr::SelectMustOption(ITEM_RANDOM_OPTION* out_Option, std::st
 	}
 
 	std::vector<lcOption> shuffled = iter->second;
+	bool result = true;
 	CRandomPred pred;
 	std::random_shuffle(shuffled.begin(), shuffled.end(), pred);
-	std::vector<lcOption>::iterator line;
-	for (line = shuffled.begin(); line != shuffled.end(); ++line)
+	std::vector<lcOption>::iterator line = shuffled.begin();
+	for (; line != shuffled.end(); ++line)
 	{
 		if (GetServerRandom(0, 20000) % 10000 <= line->m_Rate)
 			break;
@@ -653,14 +772,17 @@ bool CItemRandomOptMgr::SelectMustOption(ITEM_RANDOM_OPTION* out_Option, std::st
 	{
 		line = iter->second.begin();
 		if (line == iter->second.end())
-			return false;
+			result = false;
 	}
-	ITEM_RANDOM_OPTION option;
-	option.index = (short)line->m_Index;
-	option.value = (short)GetServerRandom(line->m_Min, line->m_Max);
-	option.param = line->m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line->m_MaxParam) : 0;
-	out_Option[in_Slot] = option;
-	return true;
+	if (result)
+	{
+		ITEM_RANDOM_OPTION option;
+		option.index = (short)line->m_Index;
+		option.value = (short)GetServerRandom(line->m_Min, line->m_Max);
+		option.param = line->m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line->m_MaxParam) : 0;
+		out_Option[in_Slot] = option;
+	}
+	return result;
 }
 
 // OFFSET: 0x006EF1A0
@@ -693,8 +815,10 @@ CItemRandomOptMgr::lcItemOption CItemRandomOptMgr::MakeItemOption(std::string in
 	std::vector<lcOption> shuffled = iter->second;
 	CRandomPred pred;
 	std::random_shuffle(shuffled.begin(), shuffled.end(), pred);
-	for (std::vector<lcOption>::const_iterator line = shuffled.begin(); line != shuffled.end() && filled < count; ++line)
+	for (std::vector<lcOption>::const_iterator line = shuffled.begin(); line != shuffled.end(); ++line)
 	{
+		if (filled >= count)
+			break;
 		if (GetServerRandom(0, 20000) % 10000 > line->m_Rate)
 			continue;
 		ITEM_RANDOM_OPTION option;
