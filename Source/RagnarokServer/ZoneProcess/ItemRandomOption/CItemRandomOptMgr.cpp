@@ -26,6 +26,8 @@ public:
 	// OFFSET: 0x006EED30
 	// FUNCTION: fn_18915
 	virtual ~CRandomPred() {}
+	// INLINED
+	CRandomPred() {}
 	int operator()(int in_Range) const  // std::random_shuffle
 	{
 		unsigned int value = GetServerRandom(0, 20000);
@@ -37,10 +39,20 @@ public:
 	}
 };
 
+// INLINED
+inline void SetResult(CItemRandomOptMgr::lcItemOption& out_Result, bool in_bOK, const ITEM_RANDOM_OPTIONS& in_Options)
+{
+	out_Result.m_bOK = in_bOK;
+	*(ITEM_RANDOM_OPTIONS*)out_Result.m_Option = in_Options;
+}
+
 struct lcOptionData  // the five options at a time
 {
 	ITEM_RANDOM_OPTION option[MAX_ITEM_RANDOM_OPTION];
 };
+
+// GLOBAL: gl_03843
+ITEM_RANDOM_OPTIONS g_emptyOption;
 }
 
 // The functions that take a character ID and one or two numbers: ASB7's 69 of them differ only in the names. The tag
@@ -709,18 +721,16 @@ bool CItemRandomOptMgr::RandomInsertOption(std::string in_Group, int in_Index, u
 void CItemRandomOptMgr::SortGroup(std::string in_Group)
 {
 	OptionTable::iterator iter = m_MustTable1.find(in_Group);
-	if (iter != m_MustTable1.end())
+	if (m_MustTable1.end() != iter)
 	{
-		CRandomPred pred;
-		std::random_shuffle(iter->second.begin(), iter->second.end(), pred);
-		std::sort(iter->second.begin(), iter->second.end(), pred);
+		std::random_shuffle(iter->second.begin(), iter->second.end(), CRandomPred());
+		std::sort(iter->second.begin(), iter->second.end(), [](const lcOption& in_A, const lcOption& in_B) { return in_A.m_Rate > in_B.m_Rate; });
 	}
 	iter = m_RandomTable.find(in_Group);
-	if (iter != m_RandomTable.end())
+	if (m_RandomTable.end() != iter)
 	{
-		CRandomPred pred;
-		std::random_shuffle(iter->second.begin(), iter->second.end(), pred);
-		std::sort(iter->second.begin(), iter->second.end(), pred);
+		std::random_shuffle(iter->second.begin(), iter->second.end(), CRandomPred());
+		std::sort(iter->second.begin(), iter->second.end(), [](const lcOption& in_A, const lcOption& in_B) { return in_A.m_Rate > in_B.m_Rate; });
 	}
 }
 
