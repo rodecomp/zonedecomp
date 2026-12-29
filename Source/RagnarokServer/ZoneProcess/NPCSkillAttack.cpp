@@ -1587,220 +1587,132 @@ std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_x
 void CNPC::OnGroundSkill(int in_SKID, int in_TargetAID, int in_Par)
 {
 	MSG_TYPE5_SIXDWORD* data = (MSG_TYPE5_SIXDWORD*)in_Par;
-	int msgX = (int)data->data1;  // the skills that move the place change it for the packet too
-	int msgY = (int)data->data2;
-	const int msgLevel = (int)data->data6;
-	bool notify = true;
-	bool motion = true;
+	int xPos = (int)data->data1;
+	int yPos = (int)data->data2;
+	const int SKLevel = (int)data->data6;
 	ReduceSPByUseSkill(data->data5);
-	unsigned long aid = m_characterInfo.accountID;
-	MSG_TYPE2_THREEDWORD msg(0, 0, 0);
-	msg.data1 = in_SKID;
-	msg.data2 = msgLevel;
+	bool notify = true;
 
 	switch (in_SKID)
 	{
 	case SKID_AC_SHOWER:
 	{
-		SplashAttack(data->data3, (short)msgX, (short)msgY, 1, 2, 2, aid, &msg, data->data3, 1);
+		MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
+		skillInfo.data1 = SKID_AC_SHOWER;
+		skillInfo.data2 = SKLevel;
+		SplashAttack(data->data3, (short)xPos, (short)yPos, 1, 2, 2, m_characterInfo.accountID, &skillInfo, data->data3, 1);
 		break;
 	}
-	case SKID_AL_PNEUMA:
+	case SKID_BS_HAMMERFALL:
 	{
-		msgX = m_pathInfo.m_moveInfo.xPos;  // 0x556992
-		msgY = m_pathInfo.m_moveInfo.yPos;
-		for (int a = -1; a <= 1; ++a)
+		if (SKLevel == 10)
 		{
-			for (int b = -1; b <= 1; ++b)
-			{
-				if (CCharacterMgr::GetObj()->GetSkillByJob(0x85, msgX + a, msgY + b, m_mapRes) != NULL
-					|| CCharacterMgr::GetObj()->GetSkillByJob(0x7e, msgX + a, msgY + b, m_mapRes) != NULL)
-				{
-					notify = false;
-					motion = false;
-					goto done;
-				}
-			}
+			MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
+			skillInfo.data1 = SKID_BS_HAMMERFALL;
+			skillInfo.data2 = SKLevel;
+			SplashAttack(100, (short)xPos, (short)yPos, 0, 12, 2, m_characterInfo.accountID, &skillInfo, 1000, (int)data->data4);
 		}
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		CCharacterMgr::GetObj()->CreateSkill3(0x85, m_mapRes, msgX, msgY, group, -1, aid, timeGetTime() + data->data4, (short)msgLevel, 0x19, 0x2710, 0, 0);
-		break;
-	}
-	case SKID_MG_THUNDERSTORM:
-		MG_THUNDERSTORM(this, msgX, msgY, msgLevel, 0);
-		break;
-	case SKID_MG_FIREWALL:
-	{
-		MG_FIREWALL(msgLevel, msgX, msgY, (int) data->data4);
-		break;
-		CCharacter* target = CCharacterMgr::GetObj()->FastFindCharacter(in_TargetAID);
-		if (target == NULL)
+		else
 		{
-			notify = false;
-			motion = false;
-			break;
+			MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
+			skillInfo.data1 = SKID_BS_HAMMERFALL;
+			skillInfo.data2 = SKLevel;
+			SplashAttack(100, (short)xPos, (short)yPos, 0, 2, 2, m_characterInfo.accountID, &skillInfo, data->data3, (int)data->data4);
 		}
-		int tx, ty;
-		target->GetParameterValue(VAR_CURXPOS, tx);
-		target->GetParameterValue(VAR_CURYPOS, ty);
-		if (m_mapRes->IsDirectPath(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, tx, ty, 0) == 0)
-		{
-			notify = false;
-			motion = false;
-			break;
-		}
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		int cells[8];
-		int n = GetFireWallNeighborCells((short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, tx, ty, cells);
-		NPC_CREATE_SKILL(tx, ty, 0x7f, timeGetTime() + data->data4, msgLevel, 0x12, msgLevel + 4, 0, 0);
-		for (int i = 0; i < n * 2; i += 2)
-			NPC_CREATE_SKILL(cells[i], cells[i + 1], 0x7f, timeGetTime() + data->data4, msgLevel, 0x12, msgLevel + 4, 0, 0);
 		break;
 	}
 	case SKID_MG_SAFETYWALL:
 	{
-		if (CCharacterMgr::GetObj()->GetSkillByJob(0x85, msgX, msgY, m_mapRes) != NULL
-			|| CCharacterMgr::GetObj()->GetSkillByJob(0x7e, msgX, msgY, m_mapRes) != NULL)
-		{
-			notify = false;
-			motion = false;
-			break;
-		}
-		int amount = GetMaxSP() + m_characterInfo.Int * 0x41 + msgLevel * 0x12c;
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		NPC_CREATE_SKILL(msgX, msgY, 0x7e, timeGetTime() + data->data4, msgLevel, 0xc, data->data3, amount, 0);
-		break;
-	}
-	case SKID_PR_SANCTUARY:
-	{
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		for (int a = -2; a <= 2; ++a)
-		{
-			for (int b = -2; b <= 2; ++b)
-			{
-				if ((a == 2 || a == -2) && (b == 2 || b == -2))
-					continue;
-				NPC_CREATE_SKILL(msgX + a, msgY + b, 0x83, timeGetTime() + data->data4, msgLevel, 0x46, 1, 0, 0);
-			}
-		}
-		m_npcSkill.m_sanctuaryCnt = msgLevel + 3;
-		break;
-	}
-	case SKID_WZ_FIREPILLAR:
-	case SKID_AM_DEMONSTRATION:
-	{
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		NPC_CREATE_SKILL(msgX, msgY, in_SKID == SKID_WZ_FIREPILLAR ? 0x87 : 0xb1, timeGetTime() + data->data4, msgLevel, in_SKID, 1, 0, 0);
+		const CSkill* const pneuma = CCharacterMgr::GetObj()->GetSkillByJob(0x85, xPos, yPos, m_mapRes);
+		const CSkill* const safetyWall = CCharacterMgr::GetObj()->GetSkillByJob(0x7e, xPos, yPos, m_mapRes);
+		if (pneuma != NULL || safetyWall != NULL)
+			return;
+		const int amount = m_characterInfo.Int * 65 + GetMaxSP() + SKLevel * 300;
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		NPC_CREATE_SKILL(xPos, yPos, 0x7e, timeGetTime() + data->data4, SKLevel, SKID_MG_SAFETYWALL, data->data3, amount, 0);
 		break;
 	}
 	case SKID_WZ_METEOR:
 	{
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		if (msgLevel == 10)
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		if (SKLevel == 10)
 		{
-			for (int i = 1; i <= 0x1e; ++i)
+			for (int i = 0; i < 30; ++i)
 			{
-				int y = msgY + GetServerRandom(0, 0x4e20) % 0x21 - 0x10;
-				int x = msgX + GetServerRandom(0, 0x4e20) % 0x21 - 0x10;
-				NPC_CREATE_SKILL(x, y, 0x86, timeGetTime() + 0x2710, msgLevel, 0x53, i, 0, 0);
+				NPC_CREATE_SKILL(xPos - 16 + GetServerRandom(0, 20000) % 33, yPos - 16 + GetServerRandom(0, 20000) % 33, 0x86,
+					timeGetTime() + 10000, SKLevel, SKID_WZ_METEOR, i + 1, 0, 0);
 			}
 		}
 		else
 		{
-			for (int i = 1; i <= data->data3; ++i)
+			for (int i = 0; i < data->data3; ++i)
 			{
-				int y = msgY + GetServerRandom(0, 0x4e20) % 7 - 3;
-				int x = msgX + GetServerRandom(0, 0x4e20) % 7 - 3;
-				NPC_CREATE_SKILL(x, y, 0x86, timeGetTime() + 0x2710, msgLevel, 0x53, i, 0, 0);
+				NPC_CREATE_SKILL(xPos - 3 + GetServerRandom(0, 20000) % 7, yPos - 3 + GetServerRandom(0, 20000) % 7, 0x86,
+					timeGetTime() + 10000, SKLevel, SKID_WZ_METEOR, i + 1, 0, 0);
 			}
 		}
-		m_npcSkill.m_fsmReleaseTime = timeGetTime() + GetAttackMotionTime();
+		const int motionTime = GetAttackMotionTime();
+		m_npcSkill.m_fsmReleaseTime = timeGetTime() + motionTime;
 		return;
 	}
 	case SKID_WZ_VERMILION:
 	{
-		int n = msgLevel == 10 ? 7 : 5;
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		int n = SKLevel != 10 ? 5 : 7;
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		for (int a = -n; a <= n; ++a)
 			for (int b = -n; b <= n; ++b)
-				NPC_CREATE_SKILL(msgX + a, msgY + b, 0x86, timeGetTime() + 0xfa0, msgLevel, 0x55, 1, 0, 0);
-		break;
-	}
-	case SKID_WZ_ICEWALL:
-	{
-		PosInfo cells[5];
-		GetIceWallNeighborCells((short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, msgX, msgY, 2, cells);
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		int count = 0;
-		for (int i = 0; i < 5; ++i)
-		{
-			if (NPC_CREATE_SKILL(cells[i].x, cells[i].y, 0x8d, timeGetTime() + data->data3, msgLevel, 0x57, data->data4, 0, 0) != NULL)
-				++count;
-		}
-		if (count == 0)
-		{
-			notify = false;
-			motion = false;
-		}
+				NPC_CREATE_SKILL(xPos + a, yPos + b, 0x86, timeGetTime() + 0xfa0, SKLevel, 0x55, 1, 0, 0);
 		break;
 	}
 	case SKID_WZ_STORMGUST:
 	{
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		for (int a = -4; a <= 4; ++a)
 			for (int b = -4; b <= 4; ++b)
-				NPC_CREATE_SKILL(msgX + a, msgY + b, 0x86, timeGetTime() + data->data4, msgLevel, 0x59, 1, 0, 0);
+				NPC_CREATE_SKILL(xPos + a, yPos + b, 0x86, timeGetTime() + data->data4, SKLevel, 0x59, 1, 0, 0);
 		break;
 	}
 	case SKID_WZ_HEAVENDRIVE:
 	{
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		for (int a = -2; a <= 2; ++a)
 			for (int b = -2; b <= 2; ++b)
-				NPC_CREATE_SKILL(msgX + a, msgY + b, 0x86, timeGetTime() + 0xc8, msgLevel, 0x5b, 1, 0, 0);
+				NPC_CREATE_SKILL(xPos + a, yPos + b, 0x86, timeGetTime() + 0xc8, SKLevel, 0x5b, 1, 0, 0);
 		break;
 	}
 	case SKID_WZ_QUAGMIRE:
 	{
 		if (CCharacterMgr::GetObj()->FastFindCharacter(in_TargetAID) == NULL)
-		{
-			notify = false;
-			motion = false;
-			break;
-		}
+			return;
 		int count = 0;
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		for (int a = -2; a <= 2; ++a)
 		{
 			for (int b = -2; b <= 2; ++b)
 			{
-				if (NPC_CREATE_SKILL(msgX + a, msgY + b, 0x8e, timeGetTime() + data->data4, msgLevel, 0x5c, 1, 0, 0) != NULL)
+				if (NPC_CREATE_SKILL(xPos + a, yPos + b, 0x8e, timeGetTime() + data->data4, SKLevel, 0x5c, 1, 0, 0) != NULL)
 					++count;
 			}
 		}
-		if (count == 0)
-		{
-			m_npcSkill.m_fsmReleaseTime = timeGetTime() + GetAttackMotionTime();
-			return;
-		}
-		NotifyGroundSkillUsing(0x5c, (short)msgLevel, (short)msgX, (short)msgY, timeGetTime());
-		m_npcSkill.m_fsmReleaseTime = timeGetTime() + GetAttackMotionTime();
+		if (count != 0)
+			NotifyGroundSkillUsing(SKID_WZ_QUAGMIRE, (short)SKLevel, (short)xPos, (short)yPos, timeGetTime());
+		const int motionTime = GetAttackMotionTime();
+		m_npcSkill.m_fsmReleaseTime = timeGetTime() + motionTime;
 		return;
 	}
-	case SKID_BS_HAMMERFALL:
+	case SKID_AS_VENOMDUST:
 	{
-		int e, i;
-		if (msgLevel == 10)
+		PosInfo pos;
+		GetParameterValue(VAR_CURXPOS, pos.x);
+		GetParameterValue(VAR_CURYPOS, pos.y);
+		m_mapRes->GetRandomPos(pos.x, pos.y, 1, 3, GetAccountID());
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		NPC_CREATE_SKILL(pos.x, pos.y, 0x92, timeGetTime() + data->data4, SKLevel, 0x8c, 1, 0, 0);
+		for (int i = -1; i <= 1; i += 2)
 		{
-			e = 0xc;
-			i = 0x3e8;
+			NPC_CREATE_SKILL(pos.x + i, pos.y, 0x92, timeGetTime() + data->data4, SKLevel, 0x8c, 1, 0, 0);
+			NPC_CREATE_SKILL(pos.x, pos.y + i, 0x92, timeGetTime() + data->data4, SKLevel, 0x8c, 1, 0, 0);
 		}
-		else
-		{
-			e = 2;
-			i = data->data3;
-		}
-		SplashAttack(0x64, (short)msgX, (short)msgY, 0, e, 2, aid, &msg, i, data->data4);
 		break;
 	}
 	case SKID_HT_SKIDTRAP: case SKID_HT_LANDMINE: case SKID_HT_ANKLESNARE: case SKID_HT_SHOCKWAVE: case SKID_HT_SANDMAN: case SKID_HT_FLASHER: case SKID_HT_FREEZINGTRAP: case SKID_HT_CLAYMORETRAP:
@@ -1816,28 +1728,74 @@ void CNPC::OnGroundSkill(int in_SKID, int in_TargetAID, int in_Par)
 		case SKID_HT_SANDMAN: case SKID_MA_SANDMAN: job = JT_TRAP_SANDMAN; break;
 		case SKID_HT_FLASHER: job = JT_TRAP_FLASHER; break;
 		case SKID_HT_FREEZINGTRAP: case SKID_MA_FREEZINGTRAP: job = JT_TRAP_FREEZINGTRAP; break;
-		default: job = JT_TRAP_CLAYMORETRAP; break;
+		case SKID_HT_CLAYMORETRAP: job = JT_TRAP_CLAYMORETRAP; break;
+		default: return;
 		}
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		CSkill* obj = NPC_CREATE_SKILL(msgX, msgY, (unsigned char)job, timeGetTime() + data->data4, msgLevel, in_SKID, 0xdac, 0, 0);
-		if (obj != NULL && GetType() == 9)  // base: the caster's own type (esi), not the trap's
-			CCharacterMgr::GetObj()->SendMsg(this, aid, CM_MODIFY_SKILLCOUNT, in_SKID, 0, 1, MSGpar::CVar());
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		CSkill* obj = NPC_CREATE_SKILL(xPos, yPos, job, timeGetTime() + data->data4, SKLevel, in_SKID, 0xdac, 0, 0);
+		if (obj != NULL && GetType() == 9)
+			CCharacterMgr::GetObj()->SendMsg(this, m_characterInfo.accountID, CM_MODIFY_SKILLCOUNT, in_SKID, 0, 1, MSGpar::CVar());
 		break;
 	}
-	case SKID_AS_VENOMDUST:
+	case SKID_MG_FIREWALL:
+		MG_FIREWALL(SKLevel, xPos, yPos, (int)data->data4);
+		break;
+	case SKID_MG_THUNDERSTORM:
+		MG_THUNDERSTORM(this, xPos, yPos, SKLevel, 0);
+		break;
+	case SKID_AL_PNEUMA:
 	{
-		int px, py;
-		GetParameterValue(VAR_CURXPOS, px);
-		GetParameterValue(VAR_CURYPOS, py);
-		GetAccountID();
-		m_mapRes->GetRandomPos(px, py, 1, 3, 0);
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		NPC_CREATE_SKILL(px, py, 0x92, timeGetTime() + data->data4, msgLevel, 0x8c, 1, 0, 0);
-		for (int i = -1; i <= 1; i += 2)
+		xPos = m_pathInfo.m_moveInfo.xPos;
+		yPos = m_pathInfo.m_moveInfo.yPos;
+		for (int x = -1; x <= 1; ++x)
 		{
-			NPC_CREATE_SKILL(px + i, py, 0x92, timeGetTime() + data->data4, msgLevel, 0x8c, 1, 0, 0);
-			NPC_CREATE_SKILL(px, py + i, 0x92, timeGetTime() + data->data4, msgLevel, 0x8c, 1, 0, 0);
+			for (int y = -1; y <= 1; ++y)
+			{
+				const CSkill* const pneuma = CCharacterMgr::GetObj()->GetSkillByJob(0x85, xPos + x, yPos + y, m_mapRes);
+				const CSkill* const safetyWall = CCharacterMgr::GetObj()->GetSkillByJob(0x7e, xPos + x, yPos + y, m_mapRes);
+				if (pneuma != NULL || safetyWall != NULL)
+					return;
+			}
 		}
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		CCharacterMgr::GetObj()->CreateSkill3(0x85, m_mapRes, xPos, yPos, group, -1, m_characterInfo.accountID, timeGetTime() + data->data4,
+			(short)SKLevel, SKID_AL_PNEUMA, 10000, 0, 0);
+		break;
+	}
+	case SKID_PR_SANCTUARY:
+	{
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		for (int a = -2; a <= 2; ++a)
+		{
+			for (int b = -2; b <= 2; ++b)
+			{
+				if (abs(a) == 2 && abs(b) == 2)
+					continue;
+				NPC_CREATE_SKILL(xPos + a, yPos + b, 0x83, timeGetTime() + data->data4, SKLevel, 0x46, 1, 0, 0);
+			}
+		}
+		m_npcSkill.m_sanctuaryCnt = SKLevel + 3;
+		break;
+	}
+	case SKID_WZ_FIREPILLAR:
+	{
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		NPC_CREATE_SKILL(xPos, yPos, 0x87, timeGetTime() + data->data4, SKLevel, SKID_WZ_FIREPILLAR, 1, 0, 0);
+		break;
+	}
+	case SKID_WZ_ICEWALL:
+	{
+		PosInfo cells[5];
+		GetIceWallNeighborCells((short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, xPos, yPos, 2, cells);
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		int count = 0;
+		for (int i = 0; i < 5; ++i)
+		{
+			if (NPC_CREATE_SKILL(cells[i].x, cells[i].y, 0x8d, timeGetTime() + data->data3, SKLevel, 0x57, data->data4, 0, 0) != NULL)
+				++count;
+		}
+		if (count == 0)
+			return;
 		break;
 	}
 	case SKID_CR_GRANDCROSS:
@@ -1845,47 +1803,79 @@ void CNPC::OnGroundSkill(int in_SKID, int in_TargetAID, int in_Par)
 	{
 		PosInfo pos[30] = { 0 };
 		int n = GetGrandCrossPos(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 3, pos);
-		aid = GetAccountID();
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		const unsigned long AID = GetAccountID();
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		for (int i = 0; i < n; ++i)
-			NPC_CREATE_SKILL(pos[i].x, pos[i].y, 0x86, timeGetTime() + data->data4, msgLevel, in_SKID, in_SKID == SKID_CR_GRANDCROSS ? 1 : 3, 0, 0);
+			CCharacterMgr::GetObj()->CreateSkill2(group, pos[i].x, pos[i].y, m_mapRes, 0x86, AID, timeGetTime() + data->data4,
+				(short)SKLevel, in_SKID, in_SKID != SKID_CR_GRANDCROSS ? 3 : 1, 0, 0, -1);
 		SetEffective(EFST_NOACTION, data->data4, 1, 0, 0, 0);
 		break;
 	}
 	case SKID_MO_BODYRELOCATION:
 	{
-		m_mapRes->GetRandomPosByRange(msgX, msgY, 1, 1, GetAccountID());  // 0x5579a5: the packet gets the new place
-		OnMoveStop(msgX, msgY, 1, 0);
+		m_mapRes->GetRandomPosByRange(xPos, yPos, 1, 1, GetAccountID());
+		OnMoveStop(xPos, yPos, 1, 0);
 		break;
 	}
 	case SKID_SA_LANDPROTECTOR:
-		SA_LANDPROTECTOR(msgLevel, msgX, msgY, data->data4);
+		SA_LANDPROTECTOR(SKLevel, xPos, yPos, data->data4);
 		break;
 	// the common end tells the clients once more, as in ASB6
-	case SKID_NPC_VENOMFOG: AEGIS_NPCSKILL(this, VENOMFOG, msgLevel); break;
-	case SKID_NPC_COMET: AEGIS_NPCSKILL(this, COMET, msgLevel); break;
-	case SKID_NPC_ICEMINE: AEGIS_NPCSKILL(this, ICEMINE, msgLevel); break;
-	case SKID_NPC_FLAMECROSS: AEGIS_NPCSKILL(this, FLAMECROSS, msgLevel); break;
-	case SKID_NPC_STORMGUST2: AEGIS_NPCSKILL(this, STORMGUST2, msgLevel, data->data4); break;
-	case SKID_NPC_LEX_AETERNA: AEGIS_NPCSKILL(this, LEX_AETERNA, msgLevel); break;
-	case SKID_NPC_DRAGONBREATH: AEGIS_NPCSKILL(this, DRAGONBREATH, msgLevel, msgX, msgY); break;
-	case SKID_NPC_MAGMA_ERUPTION: AEGIS_NPCSKILL(this, MAGMA_ERUPTION, msgLevel, msgX, msgY); break;
-	case SKID_NPC_PSYCHIC_WAVE: AEGIS_NPCSKILL(this, PSYCHIC_WAVE, msgLevel, msgX, msgY); break;
-	case SKID_NPC_RAYOFGENESIS: AEGIS_NPCSKILL(this, RAYOFGENESIS, msgLevel, msgX, msgY); break;
-	case SKID_WL_EARTHSTRAIN: AEGIS_NPCSKILL(this, EARTHSTRAIN, msgLevel); break;
-	case SKID_NPC_CLOUD_KILL: CLOUD_KILL(msgLevel, msgX, msgY); break;
-	case SKID_NPC_EVILLAND2: EVILLAND2(msgLevel, msgX, msgY); break;
+	case SKID_AM_DEMONSTRATION:
+	{
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+		NPC_CREATE_SKILL(xPos, yPos, 0xb1, timeGetTime() + data->data4, SKLevel, SKID_AM_DEMONSTRATION, 1, 0, 0);
+		break;
+	}
+	case SKID_NPC_VENOMFOG:
+		VENOMFOG(SKLevel);
+		break;
+	case SKID_NPC_COMET:
+		COMET(SKLevel);
+		break;
+	case SKID_NPC_ICEMINE:
+		ICEMINE(SKLevel);
+		break;
+	case SKID_NPC_FLAMECROSS:
+		FLAMECROSS(SKLevel);
+		break;
+	case SKID_NPC_STORMGUST2:
+		STORMGUST2(SKLevel, (int)data->data4);
+		break;
+	case SKID_NPC_LEX_AETERNA:
+		LEX_AETERNA(SKLevel);
+		break;
+	case SKID_NPC_DRAGONBREATH:
+		DRAGONBREATH(SKLevel, xPos, yPos);
+		break;
+	case SKID_NPC_MAGMA_ERUPTION:
+		MAGMA_ERUPTION(SKLevel, xPos, yPos);
+		break;
+	case SKID_NPC_PSYCHIC_WAVE:
+		PSYCHIC_WAVE(SKLevel, xPos, yPos);
+		break;
+	case SKID_NPC_RAYOFGENESIS:
+		RAYOFGENESIS(SKLevel, xPos, yPos);
+		break;
+	case SKID_WL_EARTHSTRAIN:
+		EARTHSTRAIN(SKLevel);
+		break;
+	case SKID_NPC_CLOUD_KILL:
+		CLOUD_KILL(SKLevel, xPos, yPos);
+		break;
+	case SKID_NPC_EVILLAND2:
+		EVILLAND2(SKLevel, xPos, yPos);
+		break;
 	default:
 		if (GetCharSkill()->OnGroundSkill(this, in_TargetAID, in_SKID, data) != -1)
 			notify = false;
 		break;
 	}
 
-done:
-	if (motion)
-		m_npcSkill.m_fsmReleaseTime = timeGetTime() + GetAttackMotionTime();
-	if (notify)
-		NotifyGroundSkillUsing((unsigned short)in_SKID, (short)msgLevel, (short)msgX, (short)msgY, timeGetTime());
+	const int motionTime = GetAttackMotionTime();
+	m_npcSkill.m_fsmReleaseTime = timeGetTime() + motionTime;
+	if (notify == true)
+		NotifyGroundSkillUsing((unsigned short)in_SKID, (short)SKLevel, (short)xPos, (short)yPos, timeGetTime());
 }
 
 
@@ -2845,7 +2835,8 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		return;
 
 	SKILLATTACK_MSG msg;
-	msg.SKID = (unsigned short)SKID;
+	const unsigned short skillID = (unsigned short)SKID;
+	msg.SKID = skillID;
 	msg.targetAID = targetAID;
 	msg.m_HitCount = (short)data->data3;
 	msg.m_SKLevel = (short)data->data5;
@@ -2885,23 +2876,30 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		break;
 	}
 	case SKID_MG_SOULSTRIKE:
+		SkillAttack(&msg, 100, 100, false);
+		break;
 	case SKID_MG_COLDBOLT:
 	case SKID_MG_FIREBOLT:
 	case SKID_NPC_DARKSTRIKE:
 		SkillAttack(&msg, 100, 100, false);
 		break;
 	case SKID_MG_LIGHTNINGBOLT:
-		SkillAttack(&msg, (GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 25 : 0) + 100, 100, false);
+	{
+		const int percent = GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 125 : 100;
+		SkillAttack(&msg, percent, 100, false);
 		break;
+	}
 	case SKID_MG_FIREBALL:
 	{
 		int damage = data->data1;
-		int range = 2;
+		int range;
 		if (msg.m_SKLevel == 10)
 		{
 			damage = 1000;
 			range = 3;
 		}
+		else
+			range = 2;
 		SkillAttack(&msg, damage, 100, false);
 		MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
 		skillInfo.data1 = CASE_SKID(SKID_MG_FIREBALL);
@@ -2911,8 +2909,8 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 	}
 	case SKID_MG_FROSTDIVER:
 	{
-		int damage = data->data1;
 		int power = (msg.m_SKLevel + 10) * 10;
+		int damage = data->data1;
 		if (msg.m_SKLevel == 10)
 		{
 			power = 500;
@@ -2948,19 +2946,26 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		SkillAttack(&msg, data->data1, data->data2, false);
 		break;
 	case SKID_WZ_JUPITEL:
+	{
 		if (data->data5 == 10)
 			msg.m_HitCount = 30;
-		if (SkillAttack(&msg, (GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 25 : 0) + 100, 100, false))
+		const int percent = GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 125 : 100;
+		if (SkillAttack(&msg, percent, 100, false))
 		{
+			PosInfo pushed;
 			PosInfo from;
 			from.x = m_pathInfo.m_moveInfo.xPos;
 			from.y = m_pathInfo.m_moveInfo.yPos;
-			GetPushedPosition(from, pos, data->data5 == 10 ? 14 : data->data2, from);
-			msg.m_Cell1 = (short)from.x;
-			msg.m_Cell2 = (short)from.y;
-			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, from.x, from.y, 1 , MSGpar::CVar());
+			if (data->data5 == 10)
+				GetPushedPosition(from, pos, 14, pushed);
+			else
+				GetPushedPosition(from, pos, (int)data->data2, pushed);
+			msg.m_Cell1 = (short)pushed.x;
+			msg.m_Cell2 = (short)pushed.y;
+			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, pushed.x, pushed.y, 1 , MSGpar::CVar());
 		}
 		break;
+	}
 	case SKID_WZ_WATERBALL:
 	{
 		int range = 0;
@@ -3011,35 +3016,16 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, pushed.x, pushed.y, 1 , MSGpar::CVar());
 		}
 		break;
-	case SKID_TF_SPRINKLESAND:
-		if (SkillAttack(&msg, data->data1, data->data2, false))
-			SetHandicapState(HEALTH_BLIND, target, 150, GetAttackMotionTime(), 0, 0 LAST0);
-		break;
 	case SKID_TF_THROWSTONE:
 		msg.msgtype = 1;
 		msg.par1 = 30;
 		if (SkillAttack(&msg, 100, 100, false))
 			SetHandicapState(BODY_STUN, target, 50, GetAttackMotionTime(), 0, 0 LAST0);
 		break;
-	case SKID_NPC_PIERCINGATT:
-	{
-		short chance = (short)(GetAttackSuccessPercent(target, g_skillTypeInfoMgr.GetSkillPattern(SKID_NPC_PIERCINGATT),
-			0, 0) * data->data2 / 100);
-		if (GetServerRandom(0, 20000) % 100 < chance)
-		{
-			int def;
-			target->GetParameterValue(VAR_STATUSDEFPOWER, def);
-			int damage = GetAttackPoint(target, SKID_NPC_PIERCINGATT, 0, true) - def;
-			if (damage < 0)
-				damage = 1;
-			msg.msgtype = 1;
-			msg.par1 = damage;
-			SkillAttack(&msg, 100, 100, false);
-		}
-		else
-			NotifyMissSkill(CASE_SKID(SKID_NPC_PIERCINGATT), targetAID, GetAccountID(), 0);
+	case SKID_TF_SPRINKLESAND:
+		if (SkillAttack(&msg, data->data1, data->data2, false))
+			SetHandicapState(HEALTH_BLIND, target, 150, GetAttackMotionTime(), 0, 0 LAST0);
 		break;
-	}
 	case SKID_NPC_MENTALBREAKER:
 		if (SkillAttack(&msg, 100, data->data2, false) && data->data2 > GetServerRandom(0, 20000) % 100)
 		{
@@ -3054,10 +3040,6 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		msg.par1 = (m_characterInfo.atk2 + m_characterInfo.atk1) * m_characterInfo.ATKPercent / 100;
 		msg.par1 = (__int64)CActorFormula_CommonSupport(this).GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, SKID_NPC_CRITICALSLASH) * msg.par1 / 100;  // 0x55e168: whole numbers
 		SkillAttack(&msg, 100, 100, false);
-		break;
-	case SKID_NPC_COMBOATTACK:
-		msg.m_Flag = 1;
-		SkillAttack(&msg, data->data1, data->data2, false);
 		break;
 	case SKID_NPC_GUIDEDATTACK:
 		SetEffective(EFST_CONCENTRATION, 15000, data->data5 * 20, 0, 0, 0);
@@ -3086,15 +3068,37 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 	case SKID_NPC_CURSEATTACK:
 		if (SkillAttack(&msg, 100, data->data1, false))
 			SetHandicapState(HEALTH_CURSE, target, data->data2, GetAttackMotionTime() + 100,
-				30000 - msg.m_SKLevel * 20000 / 100, 0, 0);
+				30000 - msg.m_SKLevel * 200, 0, 0);
 		break;
 	case SKID_NPC_SLEEPATTACK:
 		if (SkillAttack(&msg, 100, data->data1, false))
 			SetHandicapState(BODY_SLEEP, target, data->data2, GetAttackMotionTime() + 100, 0, 0 LAST0);
 		break;
+	case SKID_NPC_PIERCINGATT:
+	{
+		short chance = (short)(GetAttackSuccessPercent(target, g_skillTypeInfoMgr.GetSkillPattern(skillID),
+			0, 0) * data->data2 / 100);
+		if (GetServerRandom(0, 20000) % 100 < chance)
+		{
+			const int def = (int)target->GetParameterValue64(VAR_STATUSDEFPOWER);
+			int damage = GetAttackPoint(target, SKID_NPC_PIERCINGATT, 0, true) - def;
+			if (damage < 0)
+				damage = 1;
+			msg.msgtype = 1;
+			msg.par1 = damage;
+			SkillAttack(&msg, 100, 100, false);
+		}
+		else
+			NotifyMissSkill(skillID, targetAID, GetAccountID(), 0);
+		break;
+	}
 	case SKID_NPC_MAGICALATTACK:
 		if (SkillAttack(&msg, 100, 100, false))
 			SetEffective(EFST_MAGICATTACK, 15000, 1, 0, 0, 0);
+		break;
+	case SKID_NPC_COMBOATTACK:
+		msg.m_Flag = 1;
+		SkillAttack(&msg, data->data1, data->data2, false);
 		break;
 	case SKID_NPC_ENERGYDRAIN:
 		SkillAttack(&msg, 200, 100, false);
@@ -3109,20 +3113,20 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 			SkillAttack(&msg, 100, 100, false);
 		}
 		else
-			NotifyMissSkill(CASE_SKID(SKID_NPC_DARKBREATH), targetAID, GetAccountID(), 0);
+			NotifyMissSkill(skillID, targetAID, GetAccountID(), 0);
 		break;
 	case SKID_NPC_DARKBLESSING:
 	{
-		int rate = GetAttackSuccessPercent(target, g_skillTypeInfoMgr.GetSkillPattern(SKID_NPC_DARKBLESSING), 0, 0);
+		int rate = GetAttackSuccessPercent(target, g_skillTypeInfoMgr.GetSkillPattern(skillID), 0, 0);
 		if (GetServerRandom(0, 20000) % 100 < rate)
 		{
 			int hp;
 			target->GetParameterValue(VAR_HP, hp);
 			target->UpdateParameterValue(VAR_HP, 1 - hp);
-			NotifyMissSkill(CASE_SKID(SKID_NPC_DARKBLESSING), targetAID, GetAccountID(), -30000);
+			NotifyMissSkill(skillID, targetAID, GetAccountID(), -30000);
 		}
 		else
-			NotifyMissSkill(CASE_SKID(SKID_NPC_DARKBLESSING), targetAID, GetAccountID(), 0);
+			NotifyMissSkill(skillID, targetAID, GetAccountID(), 0);
 		break;
 	}
 	case SKID_RG_INTIMIDATE:
@@ -3160,7 +3164,9 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		target->GetParameterValue(VAR_VIT, vit);
 		int atk = GetAttackPoint(target, SKID_AM_ACIDTERROR, 0, true) * data->data1 / 100;
 		int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_AM_ACIDTERROR, 0) * data->data1 / 100;
-		int damage = matk + atk - GetModifiedTargetTotalDEF(target) - GetModifiedTargetTotalMDEF(target);
+		const int def = GetModifiedTargetTotalDEF(target);
+		const int mdef = GetModifiedTargetTotalMDEF(target);
+		const int damage = atk + (matk - def) - mdef;
 		msg.par1 = damage;
 		if (damage < 1)
 			msg.par1 = 1;
@@ -3175,10 +3181,11 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		{
 			SetHandicapState(BODY_STUN, target, data->data2, GetAttackMotionTime() + 100, 0, 0 LAST0);
 			PosInfo from;
+			PosInfo pushed;
 			from.x = msg.m_Cell1;
 			from.y = msg.m_Cell2;
-			GetPushedPosition(from, pos, data->data5 + 4, from);
-			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, from.x, from.y, 1 , MSGpar::CVar());
+			GetPushedPosition(from, pos, data->data5 + 4, pushed);
+			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, pushed.x, pushed.y, 1 , MSGpar::CVar());
 		}
 		break;
 	case SKID_CR_HOLYCROSS:
@@ -3194,12 +3201,13 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		if (SkillAttack(&msg, 100, 100, false))
 		{
 			PosInfo from;
+			PosInfo pushed;
 			from.x = m_pathInfo.m_moveInfo.xPos;
 			from.y = m_pathInfo.m_moveInfo.yPos;
-			GetPushedPosition(from, pos, data->data2, from);
-			msg.m_Cell1 = (short)from.x;
-			msg.m_Cell2 = (short)from.y;
-			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, from.x, from.y, 1 , MSGpar::CVar());
+			GetPushedPosition(from, pos, data->data2, pushed);
+			msg.m_Cell1 = (short)pushed.x;
+			msg.m_Cell2 = (short)pushed.y;
+			CCharacterMgr::GetObj()->SendMsg(this, target, CM_KNOCKBACK, pushed.x, pushed.y, 1 , MSGpar::CVar());
 		}
 		break;
 	case SKID_NPC_ARMORBRAKE:
@@ -3226,7 +3234,7 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		CR_ACIDDEMONSTRATION(target, data, msg);
 		break;
 	case SKID_NPC_DANCINGBLADE:
-		AEGIS_NPCSKILL(this, DANCINGBLADE, msg.targetAID, data->data5);
+		AEGIS_NPCSKILL(this, DANCINGBLADE, msg.targetAID, msg.skLevel);
 		break;
 	case SKID_NPC_DANCINGBLADE_ATK:
 		AEGIS_NPCSKILL(this, DANCINGBLADE_ATK, target, msg, (const int*)data->data4);
@@ -3253,7 +3261,7 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		POISON_BUSTER(data->data5, target);
 		break;
 	case SKID_NPC_WIDECRITICALWOUND:
-		Actor_ThirdJobSkillAttackToCharacter(SKID_NPC_WIDECRITICALWOUND, target, NULL, &msg);
+		Actor_ThirdJobSkillAttackToCharacter(skillID, target, NULL, &msg);
 		break;
 	case SKID_NPC_BLEEDING2:
 		BLEEDING2(data->data5, target, &msg);
