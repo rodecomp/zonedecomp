@@ -396,10 +396,13 @@ int SK_AB_CLEARANCE::IsSpellConditionGratify(CCharacter* ch, CCharacter* target,
 		return 0;
 	if (target->GetType() == PC_TYPE)
 	{
-		if (ch->GetType() == PC_TYPE && (((CPC*)ch)->IsMyPartyMember(target->GetAccountID()) || ch == target))
-			return 1;
+		if (ch->GetType() != PC_TYPE || (!((CPC*)ch)->IsMyPartyMember(target->GetAccountID()) && ch != target))
+		{
+			result = 11;
+			return 0;
+		}
 	}
-	if (target->GetType() != NPC_MOB_TYPE)
+	else if (target->GetType() != NPC_MOB_TYPE)
 	{
 		result = 11;
 		return 0;
@@ -602,18 +605,24 @@ int SK_AB_LAUDARAMUS::GetLUKplusValue(int in_SKLevel) const
 	return (LUKplusValueTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066496C
+// FUNCTION: fn_15164
 int SK_AB_ADORAMUS::GetBLINDLifeTM(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* BLINDLifeTMTbl = (STRUCT_SK_INTVALUE*)GetInfo(10009);
 	return (BLINDLifeTMTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00664A64
+// FUNCTION: fn_15166
 int SK_AB_ADORAMUS::GetDECAGILifeTM(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* DECAGILifeTMTbl = (STRUCT_SK_INTVALUE*)GetInfo(10010);
 	return (DECAGILifeTMTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x006649E8
+// FUNCTION: fn_15165
 int SK_AB_ADORAMUS::GetDECAGIAmount(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* DECAGIAmountTbl = (STRUCT_SK_INTVALUE*)GetInfo(10028);
@@ -626,12 +635,16 @@ int SK_AB_ORATIO::GetLifeTime(int in_SKLevel) const
 	return (LifeTimeTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00665830
+// FUNCTION: fn_15192
 int SK_AB_ORATIO::GetSaintPropertyResistDecPercent(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* SaintPropertyResistDecPercentTbl = (STRUCT_SK_INTVALUE*)GetInfo(10010);
 	return (SaintPropertyResistDecPercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x006648F0
+// FUNCTION: fn_15163
 int SK_AB_ORATIO::GetApplyRatio(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* AppyRatioTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
@@ -672,12 +685,16 @@ int SK_AB_DUPLELIGHT::GetLifeTime(int in_SKLevel) const
 	return (LifeTimeTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00665928
+// FUNCTION: fn_15194
 int SK_AB_DUPLELIGHT_MELEE::GetSpellPercent(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* SpellPercentTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
 	return (SpellPercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x006658AC
+// FUNCTION: fn_15193
 int SK_AB_DUPLELIGHT_MAGIC::GetSpellPercent(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* SpellPercentTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);

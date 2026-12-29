@@ -1,7 +1,7 @@
 // SkillTypeInfo3rd2_Sura.obj: the Sura skills' value tables and cast conditions (base build PDB). Each table is read
 // once through the skill information found at startup (`push cpSK_X; call GetInfo`).
 
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "ZoneProcessStuff.h"
@@ -160,12 +160,16 @@ int SK_SR_EARTHSHAKER::GetRadisRange(int in_SKLevel) const
 	return (RadisRangeTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x006759B8
+// FUNCTION: fn_15719
 int SK_SR_EARTHSHAKER::GetStunDelayTime(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* StunDelayTimeTbl = (STRUCT_SK_INTVALUE*)GetInfo(10010);
 	return (StunDelayTimeTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00675AB0
+// FUNCTION: fn_15721
 int SK_SR_EARTHSHAKER::GetStunPercent(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* StunPercentTbl = (STRUCT_SK_INTVALUE*)GetInfo(10028);
@@ -1112,12 +1116,12 @@ int SK_SR_ASSIMILATEPOWER::OnMsg(CCharacter* sender, unsigned short SKID, int Ms
 // FUNCTION: fn_15736
 int SK_SR_POWERVELOCITY::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, const int level, int& result) const
 {
-	if (target == NULL || ch == target)
+	if (target == NULL || ch == target || target->GetType() != PC_TYPE)
 	{
 		result = 11;
 		return 0;
 	}
-	if (target->GetType() == PC_TYPE && IsSpiritJobOfItsOwn(static_cast<CPC*>(target)->m_characterInfo.job))
+	if (IsSpiritJobOfItsOwn(static_cast<CPC*>(target)->m_characterInfo.job))
 	{
 		result = 10;
 		return 0;

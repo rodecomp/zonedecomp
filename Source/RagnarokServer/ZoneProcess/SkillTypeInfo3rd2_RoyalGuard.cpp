@@ -380,6 +380,8 @@ int SK_LG_EXEEDBREAK::OnMsg(CCharacter* sender, unsigned short SKID, int MsgID, 
 	return 0;
 }
 
+// OFFSET: 0x0066F315
+// FUNCTION: fn_15506
 int SK_LG_OVERBRAND_BRANDISH::GetKnockBackDistance(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* KnockBackDistanceTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
@@ -648,12 +650,16 @@ int SK_LG_EARTHDRIVE::GetAttackCount(int in_SKLevel)
 	return (AttackCountTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066F489
+// FUNCTION: fn_15509
 int SK_LG_EARTHDRIVE::GetPenaltyPercent(int in_SKLevel)
 {
 	static STRUCT_SK_INTVALUE* PenaltyPercentTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10028);
 	return (PenaltyPercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x0066EFB1
+// FUNCTION: fn_15499
 int SK_LG_EARTHDRIVE::GetDelayTime(int in_SKLevel)
 {
 	static STRUCT_SK_INTVALUE* DelayTimeTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10029);

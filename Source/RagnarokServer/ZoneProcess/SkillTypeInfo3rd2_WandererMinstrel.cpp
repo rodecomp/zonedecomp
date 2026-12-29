@@ -2,9 +2,8 @@
 // script), cast conditions, OnMsg, Init and the Chorus/Reverberation helpers (base build PDB). The cpSK_X globals, the
 // other skills' Init and OnMsg (SkillTypeBaseInfo, other units).
 
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
-#include "../../common/packet.h"
 #include <vector>
 #include <utility>
 #include "PC.h"
@@ -17,6 +16,7 @@
 #include "CInstantVar.h"
 #include "FactorVAR.h"
 #include "PCSkill.h"
+#include "PartyBookingPacket.h"
 #include "PC_SKILL_INFO.h"
 #include "MSG_TYPE.h"
 #include "ZoneEnums.h"
@@ -129,6 +129,8 @@ int SK_WM_DOMINION_IMPULSE::GetApplyRange(int in_SKLevel) const
 	return (ApplyRangeTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x006780EE
+// FUNCTION: fn_15799
 int SK_WM_SEVERE_RAINSTORM::GetTotalAtkCnt(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* TotalAtkCntTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
@@ -816,6 +818,8 @@ short GetThirdJobGroup(short job);
 
 namespace
 {
+// OFFSET: 0x0067707C
+// FUNCTION: fn_15765
 int GetCHORUSReduceSPAmount(int sp, int memberCount)
 {
 	const int percent = memberCount >= 5 ? 50 : memberCount * 10;

@@ -1289,6 +1289,8 @@ int SK_SO_ELEMENTAL_SHIELD::GetShieldHP(int in_SKLevel) const
 	return (ShieldHPTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00674D9C
+// FUNCTION: fn_15694
 int SK_SR_FLASHCOMBO::GetLifeTM(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* LifeTMTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
@@ -1303,6 +1305,8 @@ int SK_SR_FLASHCOMBO::GetNeedSpiritCount(int in_SKLevel) const
 	return (NeedSpiritCountTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x00674A38
+// FUNCTION: fn_15687
 int SK_SR_FLASHCOMBO::GetPlusATK(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* PlusATKTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10028);
