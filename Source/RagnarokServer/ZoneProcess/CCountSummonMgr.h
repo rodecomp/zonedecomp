@@ -59,13 +59,15 @@ public:
 
 private:
 	CCountSummonMgr();  // 0x422d6b
-	virtual ~CCountSummonMgr() {}
+	// OFFSET: 0x00423006
+	// FUNCTION: fn_01069
+	virtual ~CCountSummonMgr() { m_Table.clear(); }
 	bool Init();  // 0x42336a
 	bool LoadLuaFile();  // 0x423375
 	bool Count(unsigned short& inout_Count, unsigned short in_Max, lcEvent& in_Event, int in_xPos, int in_yPos,
 		int in_MapID);  // 0x42320f
-	bool Summon(const std::string& in_MobName, const char* in_NpcName, int in_PositionType, int in_xPos, int in_yPos,
-		int in_MapID, bool in_isEventOnly);  // 0x4236a3
+	bool Summon(const std::string& in_MobName, const char* in_NpcName, const int& in_PositionType, int in_xPos, int in_yPos,
+		int in_MapID, bool in_isEventOnly);
 	void Reset(lcEvent& in_Event);  // 0x423293
 
 private:

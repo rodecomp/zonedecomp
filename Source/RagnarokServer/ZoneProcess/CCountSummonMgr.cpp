@@ -1,5 +1,5 @@
 // CCountSummonMgr (ASB7, see the header).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"  // first: winsock2.h before windows.h
 #include "CCountSummonMgr.h"
@@ -12,9 +12,9 @@
 #include "NpcObj.h"
 #include "NpcSvr.h"
 #include "PACKET_NZ_NEWNPC.h"
-#include "../shared/CMapInfoMgr.h"
-#include "../../common/luautility/NLuaState.h"
-#include "../shared/ThreadText.h"
+#include "CMapInfoMgr.h"
+#include "NLuaMonsterAIMgr.h"
+#include "ThreadText.h"
 #include <new>
 #include <stdio.h>
 #include <string.h>
@@ -139,6 +139,8 @@ bool CCountSummonMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00423352
+// FUNCTION: fn_01078
 void CCountSummonMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -166,25 +168,30 @@ bool CCountSummonMgr::LoadLuaFile()
 		return false;
 	luaL_openlibs(L);
 	lua_register(L, "CountSummon_InsertMonsterInfo", LuaGlueFunc_CountSummon_InsertMonsterInfo);
-	bool isRun = false;
-	if (luaL_loadfile(L, m_FileName.c_str()) == 0 && lua_pcall(L, 0, 0, 0) == 0)
-	{
-		lua_getglobal(L, "main");
-		isRun = lua_pcall(L, 0, 2, 0) == 0;
-		if (isRun && !lua_isstring(L, -1))
-		{
-			MessageBoxA(NULL, "second return value is not string...", "CCountEvent::LoadLuaFile()", MB_OK);
-			return false;
-		}
-	}
-	if (!isRun)
+	if (luaL_loadfile(L, m_FileName.c_str()) != 0)
 	{
 		MessageBoxA(NULL, lua_tostring(L, -1), "CCountEvent::LoadLuaFile()", MB_OK);
 		return false;
 	}
+	if (lua_pcall(L, 0, 0, 0) != 0)
+	{
+		MessageBoxA(NULL, lua_tostring(L, -1), "CCountEvent::LoadLuaFile()", MB_OK);
+		return false;
+	}
+	lua_getglobal(L, "main");
+	if (lua_pcall(L, 0, 2, 0) != 0)
+	{
+		MessageBoxA(NULL, lua_tostring(L, -1), "CCountEvent::LoadLuaFile()", MB_OK);
+		return false;
+	}
+	if (!lua_isstring(L, -1))
+	{
+		MessageBoxA(NULL, "second return value is not string...", "CCountEvent::LoadLuaFile()", MB_OK);
+		return false;
+	}
 	if (!lua_toboolean(L, -2))
 	{
-		const std::string msg = std::string("error found unknown item :") + lua_tostring(L, -1);
+		const std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(L, -1));
 		MessageBoxA(NULL, msg.c_str(), "CCountEvent::LoadLuaFile()", MB_OK);
 		return false;
 	}
@@ -195,7 +202,15 @@ bool CCountSummonMgr::LoadLuaFile()
 // FUNCTION: fn_01074
 void CCountSummonMgr::Insert(int in_MapID, const lcEvent& in_Event)
 {
-	m_Table[in_MapID].push_back(in_Event);
+	std::map<int, std::vector<lcEvent> >::iterator found = m_Table.find(in_MapID);
+	if (m_Table.end() == found)
+	{
+		std::vector<lcEvent> events;
+		events.push_back(in_Event);
+		m_Table.insert(std::map<int, std::vector<lcEvent> >::value_type(in_MapID, events));
+	}
+	else
+		found->second.push_back(in_Event);
 }
 
 // OFFSET: 0x004234F2
@@ -283,54 +298,67 @@ void CCountSummonMgr::Reset(lcEvent& in_Event)
 	in_Event.isSummoned = false;
 }
 
-bool CCountSummonMgr::Summon(const std::string& in_MobName, const char* in_NpcName, int in_PositionType, int in_xPos,
-	int in_yPos, int in_MapID, bool in_isEventOnly)
+// OFFSET: 0x004236A3
+// FUNCTION: fn_01083
+bool CCountSummonMgr::Summon(const std::string& in_MobName, const char* in_NpcName, const int& in_PositionType,
+	int in_xPos, int in_yPos, int in_MapID, bool in_isEventOnly)
 {
 	if (strncmp(in_NpcName, "0", 2) != 0)
 	{
-		char label[] = "CountSummon";
+		char label[16] = "CountSummon";
 		CZNPC2Msg msg;
+		msg.SetMsgID(ZNPC2MSG_CALLEVENT);
 		msg.par1 = 6;
 		msg.par2 = (int)label;
-		msg.SetMsgID(ZNPC2MSG_CALLEVENT);
 		CNpc* npc = g_npcSvr.GetNpcFromName(in_NpcName);
 		if (npc == NULL)
 			return false;
 		g_npcSvr.SendMsg(0, npc->m_id, &msg);
 	}
-	if (in_isEventOnly)
-		return true;
-
-	std::pair<bool, CMapInfo> info = CMapInfoMgr::GetObj()->GetMapInfo(in_MapID);
-	if (!info.first)
-		return false;
-	CMapRes* mapRes = g_mapResMgr.GetMapRes(info.second.Name);
-	if (mapRes == NULL)
-		return false;
-	int x = 0;
-	int y = 0;
-	if (in_PositionType == POSITION_LAST_DEAD || in_PositionType == POSITION_FIXED)
+	if (!in_isEventOnly)
 	{
-		x = in_xPos;
-		y = in_yPos;
-	}
-	else
-		mapRes->GetRandomPos(x, y);
+		std::pair<bool, CMapInfo> info = CMapInfoMgr::GetObj()->GetMapInfo(in_MapID);
+		if (!info.first)
+			return false;
+		CMapRes* mapRes = g_mapResMgr.GetMapRes(info.second.Name);
+		if (mapRes == NULL)
+			return false;
+		int x = 0;
+		int y = 0;
+		switch (in_PositionType)
+		{
+		case POSITION_RANDOM:
+			mapRes->GetRandomPos(x, y);
+			break;
+		case POSITION_LAST_DEAD:
+		case POSITION_FIXED:
+			x = in_xPos;
+			y = in_yPos;
+			break;
+		default:
+			mapRes->GetRandomPos(x, y);
+			break;
+		}
 
-	PACKET_NZ_NEWNPC packet;
-	memset(&packet, 0, sizeof(packet));
-	packet.xPos = (short)x;
-	packet.yPos = (short)y;
-	packet.force = true;
-	packet.spriteType = (short)g_monParameter.GetJobID(in_MobName);
-	packet.npcType = (unsigned char)g_monParameter.GetMonsterType(packet.spriteType);
-	packet.RegenMinTime = 1;
-	packet.RegenMaxTime = 1;
-	_snprintf_s(packet.mapName, sizeof(packet.mapName), _TRUNCATE, "%s", info.second.Name);
-	const char* name = g_monParameter.GetMonsterName(packet.spriteType);
-	if (name == NULL)
-		return false;
-	_snprintf_s(packet.NPCName, sizeof(packet.NPCName), _TRUNCATE, "%s", name);
-	CCharacterMgr::GetObj()->AddNPC(&packet, 0, 0);
+		PACKET_NZ_NEWNPC packet;
+		memset(&packet, 0, sizeof(packet));
+		packet.xPos = (short)x;
+		packet.yPos = (short)y;
+		packet.xSize = 0;
+		packet.ySize = 0;
+		packet.force = true;
+		packet.spriteType = (short)g_monParameter.GetJobID(in_MobName);
+		packet.direction = 0;
+		packet.npcType = (unsigned char)g_monParameter.GetMonsterType(packet.spriteType);
+		packet.RegenMinTime = 1;
+		packet.RegenMaxTime = 1;
+		packet.RegenType = 0;
+		_snprintf_s(packet.mapName, sizeof(packet.mapName), _TRUNCATE, "%s", info.second.Name);
+		const char* name = g_monParameter.GetMonsterName(packet.spriteType);
+		if (name == NULL)
+			return false;
+		_snprintf_s(packet.NPCName, sizeof(packet.NPCName), _TRUNCATE, "%s", name);
+		CCharacterMgr::GetObj()->AddNPC(&packet, 0, 0);
+	}
 	return true;
 }
