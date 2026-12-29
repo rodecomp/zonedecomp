@@ -116,6 +116,8 @@
 #include "NpcSvr.h"
 #include "NpcHomun.h"
 #include "ItemRandomOption/CItemRandomOptMgr.h"
+#include "LapineBox/CLapineBoxMgr.h"
+#include "UIDGenerator.h"
 #include "CSmeltingSystem.h"
 #include "MAKABLEITEM_INFO.h"
 #include "CZNPC2Msg.h"
@@ -251,6 +253,48 @@ struct PACKET_ZC_PC_PURCHASE_RESULT
 {
 	short PacketType;
 	unsigned char result;
+};
+
+struct PACKET_CZ_REQ_RANDOM_COMBINE_ITEM
+{
+	short PacketType;
+	short PacketLength;
+	int boxITID;
+};
+
+struct RANDOM_COMBINE_ITEM
+{
+	unsigned short index;
+	unsigned short count;
+};
+
+struct PACKET_CZ_REQ_RANDOM_UPGRADE_ITEM
+{
+	short PacketType;
+	int boxITID;
+	unsigned short index;
+};
+
+struct PACKET_ZC_ACK_LAPINE
+{
+	short PacketType;
+	short result;
+};
+
+struct PACKET_ZC_RANDOM_UPGRADE_ITEM
+{
+	short PacketType;
+	unsigned short index;
+	short refiningLevel;
+	EQUIPSLOTINFO slot;
+	ITEM_RANDOM_OPTIONS randomOption;
+};
+
+struct PACKET_ZC_MSG_COLOR
+{
+	short PacketType;
+	short msgID;
+	int color;
 };
 #pragma pack(pop)
 
@@ -12289,6 +12333,384 @@ void CPC::OnCM_WARP_BETWEENSERVER()
 	ForceSend(sizeof(packet), (char*)&packet);
 }
 
+// OFFSET: 0x00492060
+// FUNCTION: fn_04126
+void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
+{
+	const int itemsLength = in_Length - (int)sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM);
+	if (itemsLength % (int)sizeof(RANDOM_COMBINE_ITEM) != 0)
+	{
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8d23, 4, timeGetTime());
+		return;
+	}
+
+	const RANDOM_COMBINE_ITEM* const items = (const RANDOM_COMBINE_ITEM*)(in_pPacket + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
+	const int itemCount = itemsLength / (int)sizeof(RANDOM_COMBINE_ITEM);
+	if (itemCount == 0)
+	{
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8d2e, 4, timeGetTime());
+		return;
+	}
+
+	PACKET_ZC_ACK_LAPINE ackPacket = { 0xa50, 0 };
+	const int boxITID = ((const PACKET_CZ_REQ_RANDOM_COMBINE_ITEM*)in_pPacket)->boxITID;
+	if (GetOtherOpenWindows(OPENWINDOW_LAPINEBOX) != 0)
+	{
+		ackPacket.result = 1;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+
+	IVItItem* const box = m_pcitemInventoryMgr.SearchItemByID(BODY, boxITID);
+	if (box == NULL)
+	{
+		ackPacket.result = 2;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+	if (itemCount != (int)CLapineDdukddakBoxMgr::GetObj()->GetNeedCount(boxITID))
+	{
+		ackPacket.result = 8;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+
+	const RANDOM_COMBINE_ITEM* sourceItem = items;
+	for (int i = 0; i < itemCount; ++i, ++sourceItem)
+	{
+		const unsigned short index = sourceItem->index;
+		const unsigned short count = sourceItem->count;
+		IVItItem* const item = m_pcitemInventoryMgr.SearchItem(BODY, index);
+		if (item == NULL || item->m_count <= 0)
+		{
+			ackPacket.result = 3;
+			Send(sizeof(ackPacket), (char*)&ackPacket);
+			return;
+		}
+		const int error = CLapineDdukddakBoxMgr::GetObj()->CheckSourceItem(boxITID, item->m_ID, count);
+		if (error != 0)
+		{
+			ackPacket.result = (short)error;
+			Send(sizeof(ackPacket), (char*)&ackPacket);
+			return;
+		}
+		if (!item->m_isIdentified)
+		{
+			ackPacket.result = 4;
+			Send(sizeof(ackPacket), (char*)&ackPacket);
+			return;
+		}
+		if (item->m_count < count || m_pcitemInventoryMgr.IsSwapEquipItem(index, true))
+		{
+			ackPacket.result = 5;
+			Send(sizeof(ackPacket), (char*)&ackPacket);
+			return;
+		}
+		const unsigned short needRefine = CLapineDdukddakBoxMgr::GetObj()->GetNeedRefine(boxITID);
+		if (needRefine != 0 && item->GetType() == INVENTORYITEMTYPE_EQUIPITEM && needRefine > item->GetRefiningLevel())
+		{
+			ackPacket.result = 9;
+			Send(sizeof(ackPacket), (char*)&ackPacket);
+			return;
+		}
+	}
+
+	const int maxItemSize = (short)(m_pcitemInventoryMgr.m_BodyItemExtendSize + 100);
+	if (maxItemSize <= m_pcitemInventoryMgr.GetBodyItemSize())
+	{
+		PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0x624, 0xff };
+		Send(sizeof(packet), (char*)&packet);
+		return;
+	}
+	const int maxWeight = GetBodyMaxItemWeight() > 1 ? GetBodyMaxItemWeight() : 1;
+	if (m_pcitemInventoryMgr.GetBodyItemWeight() * 100 / maxWeight >= 80)
+	{
+		PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xb68, 0xff };
+		Send(sizeof(packet), (char*)&packet);
+		return;
+	}
+
+	const CLapineDdukddakBoxMgr::lcPick pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
+	const unsigned short refiningLevel = pick.m_Refine;
+	const int newCount = pick.m_Count;
+	const int newITID = pick.m_ITID;
+	if (newITID == 0)
+	{
+		ackPacket.result = 10;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+
+	{
+		std::vector<CImitationInventory::lcItem> newItems;
+		CImitationInventory::lcItem imitationItem = { newITID, newCount, 0, 0, 0 };
+		const int inventoryType = g_itpMgr.GetInventoryItemType(newITID);
+		if (inventoryType == 3 || inventoryType == 8)
+			imitationItem.UniqueID = CUIDGenerator::GetObj()->Get();
+		newItems.push_back(imitationItem);
+		switch (CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(), m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, newItems).GetResult())
+		{
+		case CImitationInventory::RESULT_OK:
+			break;
+		case CImitationInventory::RESULT_WEIGHT:
+			{
+				PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xa4e, 0xff };
+				Send(sizeof(packet), (char*)&packet);
+			}
+		case CImitationInventory::RESULT_PLACE:
+		case CImitationInventory::RESULT_RUNE_COUNT:
+		case CImitationInventory::RESULT_COUNT:
+			{
+				PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xa4d, 0xff };
+				Send(sizeof(packet), (char*)&packet);
+			}
+		default:
+			return;
+		}
+	}
+
+	const RANDOM_COMBINE_ITEM* consumeItem = items;
+	for (int i = 0; i < itemCount; ++i, ++consumeItem)
+	{
+		const int count = consumeItem->count;
+		IVItItem* const item = m_pcitemInventoryMgr.SearchItem(BODY, consumeItem->index);
+		if (item == NULL)
+		{
+			ackPacket.result = 3;
+			Send(sizeof(ackPacket), (char*)&ackPacket);
+			return;
+		}
+		ConsumeItem(0, count, item, 8);
+		AEGIS_ADDITEMLOG(0x3b, this, NULL, item, 0, count, 0, "", 0);
+	}
+	ConsumeItem(0, 1, box, 0);
+	AEGIS_ADDITEMLOG(0x3b, this, NULL, box, 0, 1, 0, "", 0);
+
+	CARItemPtr newItem = CRecycleARItemMgr::GetObj()->AllocInventoryItem(newITID, 1);
+	if (newItem.get() == NULL)
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8e33,
+			"OnCZ_REQ_RANDOM_COMBINE_ITEM AllocInventoryItem error AID=%d GID=%d ITID=%d", GetAccountID(), GetCharacterID(), newITID);
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8e34, 4, timeGetTime());
+		return;
+	}
+	const int newItemType = newItem->GetType();
+	if (newItemType == 3 || newItemType == 8)
+		newItem->SetUniqueIdentityNumV2(CUIDGenerator::GetObj()->Get());
+	newItem->m_isIdentified = true;
+	newItem->m_count = (short)newCount;
+
+	IVItItem* const added = m_pcitemInventoryMgr.Add(newItem, 0, 0, 0, 0);
+	if (added == NULL)
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8e5a,
+			"OnCZ_REQ_RANDOM_COMBINE_ITEM m_pcitemInventoryMgr.Add error AID=%d GID=%d ITID=%d", GetAccountID(), GetCharacterID(), newITID);
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8e5b, 4, timeGetTime());
+		return;
+	}
+	if (added->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
+	{
+		if (refiningLevel != 0)
+			((IVItEquipItem*)added)->m_refiningLevel = (unsigned char)refiningLevel;
+		const std::string optionGroup = CLapineDdukddakBoxMgr::GetObj()->GetOptionGroup(boxITID);
+		if (optionGroup.size() > 0)
+		{
+			const CItemRandomOptMgr::lcItemOption option = CItemRandomOptMgr::GetObj()->MakeItemOption(optionGroup);
+			if (option.m_bOK == true)
+				added->SetRandomOption(option.m_Option);
+		}
+	}
+	m_pcitemInventoryMgr.NotifyAckAddItemToBody(PICKUP_SUCCEED, newItem);
+	m_pcitemInventoryMgr.RefreshItemWeight();
+	AEGIS_ADDITEMLOG(0x3a, this, NULL, added, 0, added->m_count, 0, "", 0);
+	Send(sizeof(ackPacket), (char*)&ackPacket);
+}
+
+// OFFSET: 0x0049284E
+// FUNCTION: fn_04127
+void CPC::OnLapineUpgrade(int in_Length, const char* in_pPacket)
+{
+	const PACKET_CZ_REQ_RANDOM_UPGRADE_ITEM* const request = (const PACKET_CZ_REQ_RANDOM_UPGRADE_ITEM*)in_pPacket;
+	const int boxITID = request->boxITID;
+	const unsigned short index = request->index;
+	PACKET_ZC_ACK_LAPINE ackPacket = { 0xab7, 0 };
+	if (GetOtherOpenWindows(0x80000) != 0)
+	{
+		ackPacket.result = 1;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+	const int maxWeight = GetBodyMaxItemWeight() > 1 ? GetBodyMaxItemWeight() : 1;
+	if (m_pcitemInventoryMgr.GetBodyItemWeight() * 100 / maxWeight >= 80)
+	{
+		PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xb68, 0xff };
+		Send(sizeof(packet), (char*)&packet);
+		return;
+	}
+
+	IVItItem* const box = m_pcitemInventoryMgr.SearchItemByID(BODY, boxITID);
+	if (box == NULL)
+	{
+		ackPacket.result = 2;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+	IVItItem* const item = m_pcitemInventoryMgr.SearchItem(BODY, index);
+	if (item == NULL)
+	{
+		ackPacket.result = 3;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+	if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
+	{
+		ackPacket.result = 5;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+	const unsigned short refiningLevel = item->GetRefiningLevel();
+	if (refiningLevel < CLapineUpgradeBoxMgr::GetObj()->GetNeedRefine(boxITID))
+	{
+		ackPacket.result = 8;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+	const unsigned short optionCount = item->GetRandomOptionCount();
+	const unsigned short needOptionCount = CLapineUpgradeBoxMgr::GetObj()->GetNeedOptionCount(boxITID);
+	if (optionCount < needOptionCount)
+	{
+		ackPacket.result = 9;
+		Send(sizeof(ackPacket), (char*)&ackPacket);
+		return;
+	}
+	if (CLapineUpgradeBoxMgr::GetObj()->IsNoCard(boxITID) == true)
+	{
+		CITP* const itp = g_itpMgr.GetITP(item->m_ID);
+		if (itp == NULL)
+		{
+			ackPacket.result = 12;
+			Send(sizeof(ackPacket), (char*)&ackPacket);
+			return;
+		}
+		for (int slot = 3; slot >= itp->GetMaxSlot(); --slot)
+		{
+			if (item->m_slotInfo.info[slot] != 0)
+			{
+				ackPacket.result = 12;
+				Send(sizeof(ackPacket), (char*)&ackPacket);
+				return;
+			}
+		}
+	}
+
+	int failureITID = 0;
+	int failureCount = 0;
+	const bool isSuccess = CLapineUpgradeBoxMgr::GetObj()->IsSuccess(boxITID);
+	if (isSuccess)
+	{
+		PACKET_ZC_RANDOM_UPGRADE_ITEM packet;
+		memset(&packet.randomOption, 0, sizeof(packet.randomOption));
+		packet.PacketType = 0xab9;
+		packet.index = index;
+		const std::pair<int, std::string> pick = CLapineUpgradeBoxMgr::GetObj()->PickSuccess(boxITID);
+		if (pick.first > -1)
+		{
+			((IVItEquipItem*)item)->m_refiningLevel = (unsigned char)pick.first;
+			packet.refiningLevel = (short)pick.first;
+		}
+		else
+		{
+			packet.refiningLevel = refiningLevel;
+		}
+		packet.slot = item->m_slotInfo;
+		AEGIS_ADDITEMLOG(0x3f, this, NULL, item, 0, 1, 0, "", 0);
+		if (pick.second.size() > 0)
+		{
+			const CItemRandomOptMgr::lcItemOption option = CItemRandomOptMgr::GetObj()->MakeItemOption(pick.second);
+			if (option.m_bOK == true)
+			{
+				item->SetRandomOption(option.m_Option);
+				packet.randomOption = *(const ITEM_RANDOM_OPTIONS*)option.m_Option;
+			}
+		}
+		else
+		{
+			packet.randomOption = *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption;
+		}
+		AEGIS_ADDITEMLOG(0x40, this, NULL, item, 0, 1, 0, "", 0);
+		Send(sizeof(packet), (char*)&packet);
+	}
+	else
+	{
+		const CLapineUpgradeBoxMgr::lcFailurePick pick = CLapineUpgradeBoxMgr::GetObj()->PickFailure(boxITID);
+		failureITID = pick.m_ITID;
+		failureCount = pick.m_Count;
+		if (failureITID == 0)
+		{
+			ackPacket.result = 10;
+			Send(sizeof(ackPacket), (char*)&ackPacket);
+			return;
+		}
+
+		std::vector<CImitationInventory::lcItem> newItems;
+		CImitationInventory::lcItem imitationItem = { failureITID, failureCount, 0, 0, 0 };
+		const int inventoryType = g_itpMgr.GetInventoryItemType(failureITID);
+		if (inventoryType == 3 || inventoryType == 8)
+			imitationItem.UniqueID = CUIDGenerator::GetObj()->Get();
+		newItems.push_back(imitationItem);
+		switch (CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(), m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, newItems).GetResult())
+		{
+		case CImitationInventory::RESULT_OK:
+			break;
+		case CImitationInventory::RESULT_WEIGHT:
+			{
+				PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xa4e, 0xff };
+				Send(sizeof(packet), (char*)&packet);
+			}
+		case CImitationInventory::RESULT_PLACE:
+		case CImitationInventory::RESULT_RUNE_COUNT:
+		case CImitationInventory::RESULT_COUNT:
+			{
+				PACKET_ZC_MSG_COLOR packet = { 0x9cd, 0xa4d, 0xff };
+				Send(sizeof(packet), (char*)&packet);
+			}
+			break;
+		}
+	}
+
+	ConsumeItem(0, 1, box, 0);
+	AEGIS_ADDITEMLOG(ITEMLOG_USEITEM, this, NULL, box, 0, 1, 0, "", 0);
+	if (!isSuccess)
+	{
+		ConsumeItem(0, 1, item, 10);
+		AEGIS_ADDITEMLOG(0x3f, this, NULL, item, 0, 1, 0, "", 0);
+
+		CARItemPtr newItem = CRecycleARItemMgr::GetObj()->AllocInventoryItem(failureITID, 1);
+		if (newItem.get() == NULL)
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8faa,
+				"OnCZ_REQ_RANDOM_COMBINE_ITEM AllocInventoryItem error AID=%d GID=%d ITID=%d", GetAccountID(), GetCharacterID(), failureITID);
+			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8fab, 4, timeGetTime());
+			return;
+		}
+		const int newItemType = newItem->GetType();
+		if (newItemType == 3 || newItemType == 8)
+			newItem->SetUniqueIdentityNumV2(CUIDGenerator::GetObj()->Get());
+		newItem->m_isIdentified = true;
+		newItem->m_count = (short)failureCount;
+		if (m_pcitemInventoryMgr.Add(newItem, 0, 0, 0, 1) == NULL)
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8fd2,
+				"OnCZ_REQ_RANDOM_COMBINE_ITEM m_pcitemInventoryMgr.Add error AID=%d GID=%d ITID=%d", GetAccountID(), GetCharacterID(), failureITID);
+			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x8fd3, 4, timeGetTime());
+			return;
+		}
+		m_pcitemInventoryMgr.NotifyAckAddItemToBody(PICKUP_SUCCEED, newItem);
+	}
+	Send(sizeof(ackPacket), (char*)&ackPacket);
+	m_pcitemInventoryMgr.RefreshItemWeight();
+}
+
 // OFFSET: 0x00484A8B
 // FUNCTION: fn_03823
 void CPC::ConcludeExchangeItem()
@@ -12965,7 +13387,6 @@ void CPC::OPSkillToRangeGuild(int SKID, int target, int par)
 }
 
 #include "ITEM_INFO.h"
-#include "UIDGenerator.h"
 void CopyEquipItemSlotInfo(EQUIPSLOTINFO* out_Slot, EQUIPSLOTINFO* in_Slot);
   // ZoneProcessStuff.cpp, no source
 

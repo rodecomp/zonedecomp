@@ -21,24 +21,10 @@ struct RANDOM_COMBINE_ITEM
 	unsigned short index;
 	unsigned short count;
 };
-struct PACKET_CZ_REQ_RANDOM_UPGRADE_ITEM  // 0xab6
-{
-	short PacketType;
-	int boxITID;
-	unsigned short index;
-};
 struct PACKET_ZC_ACK_LAPINE  // 0xa50 and 0xab7
 {
 	short PacketType;
 	short result;  // 0: done, 1: another window is open, 2: no box, 3: no such item, 4: not identified, 5: not enough of it
-};
-struct PACKET_ZC_RANDOM_UPGRADE_ITEM  // 0xab9: the item after it, 47 bytes
-{
-	short PacketType;
-	unsigned short index;
-	short refiningLevel;
-	EQUIPSLOTINFO slot;
-	ITEM_RANDOM_OPTION randomOption[MAX_ITEM_RANDOM_OPTION];
 };
 struct PACKET_ZC_ACK_EXTEND_BODYITEM_SIZE  // 0xb15
 {
@@ -119,204 +105,6 @@ __forceinline bool Box_CanHave(CPC* const in_pPC, const int in_ITID, const int i
 	}
 	return false;
 }
-
-// a new item for the player; NULL: it did not go into the inventory (in_line: the target's)
-CARItemPtr Box_AddItem(CPC* const in_pPC, const int in_ITID, const int in_Count, const int in_IsForced,
-	const int in_line, IVItItem*& out_pAdded)
-{
-	CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(in_ITID, (short)in_Count);
-	if (item.get() == NULL)
-		return CARItemPtr(NULL);
-	item->m_isIdentified = true;
-	if (Box_HasUniqueID(in_ITID))
-		item->SetUniqueIdentityNumV2(CUIDGenerator::GetObj()->Get());
-	out_pAdded = in_pPC->m_pcitemInventoryMgr.Add(item, 0, 0, 0, in_IsForced);
-	if (out_pAdded == NULL)
-	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", in_line,
-			"OnCZ_REQ_RANDOM_COMBINE_ITEM m_pcitemInventoryMgr.Add error AID=%d GID=%d ITID=%d", in_pPC->GetAccountID(),
-			in_pPC->GetCharacterID(), in_ITID);
-		in_pPC->AddErrorCnt("PC.cpp", in_line + 1, 4, timeGetTime());
-	}
-	return item;
-}
-}
-
-// ASB7 0x492060
-void CPCPacketHandler::OnCZ_REQ_RANDOM_COMBINE_ITEM(const char* const in_pPacket, const int in_Length)
-{
-	const int itemsLength = in_Length - (int)sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM);
-	if (itemsLength % (int)sizeof(RANDOM_COMBINE_ITEM) != 0)
-	{
-		m_pc->AddErrorCnt("PC.cpp", 0x8d23, 4, timeGetTime());
-		return;
-	}
-	const int count = itemsLength / (int)sizeof(RANDOM_COMBINE_ITEM);
-	if (count <= 0)  // the exe asks for 0 only
-	{
-		m_pc->AddErrorCnt("PC.cpp", 0x8d2e, 4, timeGetTime());
-		return;
-	}
-	const int boxITID = ((const PACKET_CZ_REQ_RANDOM_COMBINE_ITEM*)in_pPacket)->boxITID;
-	const RANDOM_COMBINE_ITEM* const items = (const RANDOM_COMBINE_ITEM*)(in_pPacket + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
-	CPCItemInventoryMgr& inventory = m_pc->m_pcitemInventoryMgr;
-	CLapineDdukddakBoxMgr* const boxMgr = CLapineDdukddakBoxMgr::GetObj();
-	const short HEADER = 0xa50;
-
-	if (m_pc->GetOtherOpenWindows(CPC::OPENWINDOW_LAPINEBOX) != 0)
-		return Box_SendResult(m_pc, HEADER, 1);
-	IVItItem* const box = inventory.SearchItemByID(BODY, boxITID);
-	if (box == NULL)
-		return Box_SendResult(m_pc, HEADER, 2);
-	if (count != (int)boxMgr->GetNeedCount(boxITID))
-		return Box_SendResult(m_pc, HEADER, 8);
-	for (int i = 0; i < count; ++i)
-	{
-		IVItItem* const item = inventory.SearchItem(BODY, items[i].index);
-		if (item == NULL || item->m_count <= 0)
-			return Box_SendResult(m_pc, HEADER, 3);
-		const int error = boxMgr->CheckSourceItem(boxITID, item->m_ID, items[i].count);
-		if (error != 0)
-			return Box_SendResult(m_pc, HEADER, (short)error);
-		if (!item->m_isIdentified)
-			return Box_SendResult(m_pc, HEADER, 4);
-		if (item->m_count < items[i].count || inventory.IsSwapEquipItem(items[i].index, true))
-			return Box_SendResult(m_pc, HEADER, 5);
-		const unsigned short needRefine = boxMgr->GetNeedRefine(boxITID);
-		if (needRefine != 0 && item->GetType() == INVENTORYITEMTYPE_EQUIPITEM && needRefine > item->GetRefiningLevel())
-			return Box_SendResult(m_pc, HEADER, 9);
-	}
-	if (100 + inventory.m_BodyItemExtendSize
-		<= inventory.m_equipedItem.GetSize() + inventory.m_exchangeItem.GetSize() + inventory.m_bodyItem.GetSize())
-		return Box_SendMsg(m_pc, 0x624);
-	if (Box_IsTooHeavy(m_pc))
-		return Box_SendMsg(m_pc, 0xb68);
-	const CLapineDdukddakBoxMgr::lcPick pick = boxMgr->PickResult(boxITID);
-	if (pick.m_ITID == 0)
-		return Box_SendResult(m_pc, HEADER, 10);
-	if (!Box_CanHave(m_pc, pick.m_ITID, (short)pick.m_Count))
-		return;
-
-	for (int i = 0; i < count; ++i)
-	{
-		IVItItem* const item = inventory.SearchItem(BODY, items[i].index);
-		if (item == NULL)
-			return Box_SendResult(m_pc, HEADER, 3);
-		m_pc->ConsumeItem(0, items[i].count, item, 8);
-		AEGIS_ADDITEMLOG(0x3b, m_pc, NULL, item, 0, items[i].count, 0, "", 0);
-	}
-	m_pc->ConsumeItem(0, 1, box, 0);
-	AEGIS_ADDITEMLOG(0x3b, m_pc, NULL, box, 0, 1, 0, "", 0);
-
-	IVItItem* added = NULL;
-	const CARItemPtr newItem = Box_AddItem(m_pc, pick.m_ITID, pick.m_Count, 0, 0x8e5a, added);
-	if (added == NULL)
-		return;
-	if (added->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
-	{
-		if (pick.m_Refine != 0)
-			((IVItEquipItem*)added)->m_refiningLevel = (unsigned char)pick.m_Refine;
-		const std::string group = boxMgr->GetOptionGroup(boxITID);
-		if (!group.empty())
-		{
-			const CItemRandomOptMgr::lcItemOption option = CItemRandomOptMgr::GetObj()->MakeItemOption(group);
-			if (option.m_bOK)
-				added->SetRandomOption(option.m_Option);
-		}
-	}
-	inventory.NotifyAckAddItemToBody(PICKUP_SUCCEED, newItem);  // an equipment item is added itself, a stack gets the count
-	inventory.RefreshItemWeight();
-	AEGIS_ADDITEMLOG(0x3a, m_pc, NULL, added, 0, added->m_count, 0, "", 0);
-	Box_SendResult(m_pc, HEADER, 0);
-}
-
-// ASB7 0x49284e
-void CPCPacketHandler::OnLapineUpgrade(const char* const in_pPacket)
-{
-	const PACKET_CZ_REQ_RANDOM_UPGRADE_ITEM& in_Packet = *(const PACKET_CZ_REQ_RANDOM_UPGRADE_ITEM*)in_pPacket;
-	const int boxITID = in_Packet.boxITID;
-	CPCItemInventoryMgr& inventory = m_pc->m_pcitemInventoryMgr;
-	CLapineUpgradeBoxMgr* const boxMgr = CLapineUpgradeBoxMgr::GetObj();
-	const short HEADER = 0xab7;
-
-	if (m_pc->GetOtherOpenWindows(0x80000) != 0)
-		return Box_SendResult(m_pc, HEADER, 1);
-	if (Box_IsTooHeavy(m_pc))
-		return Box_SendMsg(m_pc, 0xb68);
-	IVItItem* const box = inventory.SearchItemByID(BODY, boxITID);
-	if (box == NULL)
-		return Box_SendResult(m_pc, HEADER, 2);
-	IVItItem* const item = inventory.SearchItem(BODY, in_Packet.index);
-	if (item == NULL)
-		return Box_SendResult(m_pc, HEADER, 3);
-	if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
-		return Box_SendResult(m_pc, HEADER, 5);
-	if (item->GetRefiningLevel() < boxMgr->GetNeedRefine(boxITID))
-		return Box_SendResult(m_pc, HEADER, 8);
-	int optionCount = 0;
-	for (int i = 0; i < MAX_ITEM_RANDOM_OPTION; ++i)
-		if (item->m_randomOption[i].index != 0)
-			++optionCount;
-	if (optionCount < boxMgr->GetNeedOptionCount(boxITID))
-		return Box_SendResult(m_pc, HEADER, 9);
-	if (boxMgr->IsNoCard(boxITID))  // nothing in the places behind the item's own slots
-	{
-		CITP* const itp = g_itpMgr.GetITP(item->m_ID);
-		if (itp == NULL)
-			return Box_SendResult(m_pc, HEADER, 12);
-		for (int i = 3; i >= itp->GetMaxSlot() && i >= 0; --i)
-			if (item->m_slotInfo.info[i] != 0)
-				return Box_SendResult(m_pc, HEADER, 12);
-	}
-
-	const bool isSuccess = boxMgr->IsSuccess(boxITID);
-	CLapineUpgradeBoxMgr::lcFailurePick failure = { 0, 0 };
-	if (isSuccess)
-	{
-		PACKET_ZC_RANDOM_UPGRADE_ITEM packet = { 0xab9, in_Packet.index };
-		static_assert(sizeof(packet) == 47, "0xab9");
-		const std::pair<int, std::string> pick = boxMgr->PickSuccess(boxITID);
-		if (pick.first > -1)
-			((IVItEquipItem*)item)->m_refiningLevel = (unsigned char)pick.first;
-		packet.refiningLevel = item->GetRefiningLevel();
-		packet.slot = item->m_slotInfo;
-		AEGIS_ADDITEMLOG(0x3f, m_pc, NULL, item, 0, 1, 0, "", 0);
-		bool isOptionSent = true;
-		if (!pick.second.empty())
-		{
-			const CItemRandomOptMgr::lcItemOption option = CItemRandomOptMgr::GetObj()->MakeItemOption(pick.second);
-			if (option.m_bOK)
-				item->SetRandomOption(option.m_Option);
-			else
-				isOptionSent = false;  // the packet has none then, as in the exe; the item keeps its own
-		}
-		if (isOptionSent)
-			memcpy(packet.randomOption, item->m_randomOption, sizeof(packet.randomOption));
-		AEGIS_ADDITEMLOG(0x40, m_pc, NULL, item, 0, 1, 0, "", 0);
-		m_pc->Send(sizeof(packet), (char*)&packet);
-	}
-	else
-	{
-		failure = boxMgr->PickFailure(boxITID);
-		if (failure.m_ITID == 0)
-			return Box_SendResult(m_pc, HEADER, 10);
-		Box_CanHave(m_pc, failure.m_ITID, failure.m_Count);  // only told: the exe goes on
-	}
-
-	m_pc->ConsumeItem(0, 1, box, 0);
-	AEGIS_ADDITEMLOG(2, m_pc, NULL, box, 0, 1, 0, "", 0);
-	if (!isSuccess)
-	{
-		m_pc->ConsumeItem(0, 1, item, 10);
-		AEGIS_ADDITEMLOG(0x3f, m_pc, NULL, item, 0, 1, 0, "", 0);
-		IVItItem* added = NULL;
-		const CARItemPtr newItem = Box_AddItem(m_pc, failure.m_ITID, failure.m_Count, 1, 0x8fd2, added);
-		if (added == NULL)
-			return;
-		inventory.NotifyAckAddItemToBody(PICKUP_SUCCEED, newItem);
-	}
-	Box_SendResult(m_pc, HEADER, 0);
-	inventory.RefreshItemWeight();
 }
 
 // ASB7 0x5169bd: may the player have more places? The client then asks again with 0xb16 or closes with 0xb19
@@ -577,9 +365,9 @@ bool CPCPacketHandler::DispatchPacketBox(short in_Header, int in_Length)
 			std::vector<char> buffer(in_Length < 8 ? 8 : in_Length);
 			m_recvQueue->GetData(in_Length, &buffer[0]);
 			if (in_Header == 0xa4f)
-				OnCZ_REQ_RANDOM_COMBINE_ITEM(&buffer[0], in_Length);
+				m_pc->OnCZ_REQ_RANDOM_COMBINE_ITEM(in_Length, &buffer[0]);
 			else
-				OnLapineUpgrade(&buffer[0]);
+				m_pc->OnLapineUpgrade(in_Length, &buffer[0]);
 		}
 		return true;
 	}

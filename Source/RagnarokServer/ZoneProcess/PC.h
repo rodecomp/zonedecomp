@@ -1015,6 +1015,8 @@ public:
 	void OnResurrection(int, int);
 	void OnMoveStop(int, int, int, bool);
 	void OnCM_KNOCKBACK(int, int, int, bool);
+	void OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket);
+	void OnLapineUpgrade(int in_Length, const char* in_pPacket);
 	void OnMoveFast(int in_xPos, int in_yPos, int in_Dir);
 	void NotifyUpdateInfoToNeighbors();  // name ours
 	int IsAttackableRange(CCharacter*);

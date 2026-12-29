@@ -392,10 +392,8 @@ private:
 	void OnCloseStorePassword(const short& in_Packet);
 	// PCPacketHandlerBoxAsb7.inc
 	bool DispatchPacketBox(short in_Header, int in_Length);
-	void OnCZ_REQ_RANDOM_COMBINE_ITEM(const char* const in_pPacket, const int in_Length);
 	void OnReqRandomCombineItem(const int in_Length, const char* const in_pPacket);  // 0x516f8b
 	bool GM_RandomCombineItem(CPC* const in_pPC, const char* const in_command);  // name ours
-	void OnLapineUpgrade(const char* const in_pPacket);
 	void OnAskExtendBodyItemSize(const short& in_packet);
 	void OnCZ_BARGAIN_SALE_ITEM_COUNT(const struct PACKET_CZ_REQ_COUNT_BARGAIN_SALE_ITEM& in_packet);  // 0x515d25
 	void OnCZ_REQ_EXTEND_BODYITEM_SIZE(const short& in_packet);
