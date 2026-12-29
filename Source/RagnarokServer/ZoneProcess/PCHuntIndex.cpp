@@ -23,6 +23,8 @@ void CNode::Init(unsigned long mobGID)
 	m_mobGID = mobGID;
 }
 
+// OFFSET: 0x006BF034
+// FUNCTION: fn_17561
 void CNode::Clear()
 {
 	m_map.clear();
@@ -51,12 +53,14 @@ bool CNode::Set(unsigned long questID, QUEST_HUNT_IDENT ident)
 	return true;
 }
 
+// OFFSET: 0x006BF14C
+// FUNCTION: fn_17568
 int CNode::GetALLList(std::map<QUEST_HUNT_IDENT, unsigned int>& out)
 {
 	int count = 0;
 	for (std::map<QUEST_HUNT_IDENT, unsigned int>::iterator iter = m_map.begin(); iter != m_map.end(); ++iter)
 	{
-		out.insert(std::map<QUEST_HUNT_IDENT, unsigned int>::value_type(iter->first, iter->second));
+		out.insert(std::make_pair(iter->first, iter->second));
 		++count;
 	}
 	return count;
@@ -153,7 +157,7 @@ void CPCHuntIndexEX::EraseQuest(unsigned int questID)
 	for (std::map<__int64, unsigned int>::iterator iter = m_map.begin(); iter != m_map.end();)
 	{
 		if (iter->second == questID)
-			m_map.erase(iter++);
+			iter = m_map.erase(iter);
 		else
 			++iter;
 	}
@@ -174,6 +178,8 @@ void CPCHuntIndexEX::Clear()
 	m_map.clear();
 }
 
+// OFFSET: 0x006BF086
+// FUNCTION: fn_17564
 void CPCHuntIndexEX::Erase(__int64 ident)
 {
 	m_map.erase(ident);
