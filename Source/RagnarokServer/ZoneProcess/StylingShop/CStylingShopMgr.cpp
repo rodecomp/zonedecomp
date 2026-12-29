@@ -307,7 +307,7 @@ void CStylingShopMgr::BuyStyle(CPC* in_pPC, unsigned short in_HeadPalette, unsig
 				"CStylingShopMgr::BuyStyle. Style[%d], ShopID[%d], AID[%d]", styleType, shopID, in_pPC->GetAccountID());
 			return;
 		}
-		if (IsCostumeVar(varID))
+		if (varID == STYLEVAR_ACCESSORY || varID == STYLEVAR_ACCESSORY2 || varID == STYLEVAR_ACCESSORY3)
 		{
 			if (in_pPC->IsCurrentEquipItemID(GetCostumeLocation(styleType), info->m_Value) == true)
 				continue;
