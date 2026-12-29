@@ -73,6 +73,16 @@ union SKILLDATA
 	};
 };
 
+union SKILLDATA_RESET
+{
+	struct
+	{
+		/* 0000 */ short SKID;
+		/* 0002 */ short level;
+	};
+	/* 0000 */ int value;
+};
+
 // the plus attack range bonus applies to these skills (Arrow Shower, Double Strafe, Charge Arrow, Blitz Beat, Spear
 // Stab-like range skills): the decompile lists 0x2f, 0x2e, 499, 0x81, 0x94
 __forceinline bool P1_IsPlusAttRangeSkill(unsigned short in_SKID)
@@ -343,20 +353,24 @@ int CPCSkill::AddSkill(unsigned short in_SKID, PC_SKILL_INFO* in_pInfo, SKILLINF
 			PC_SKILL_INFO* plagiarism = GetSkill(SKID_RG_PLAGIARISM, 0);
 			if (plagiarism != NULL)
 			{
-				const int data = plagiarism->Data;
-				if (static_cast<short>(LOWORD(data)) == in_SKID && static_cast<int>((data & 0xffff0000) << 8) > 0)
+				SKILLDATA data;
+				data.value = plagiarism->Data;
+				if (data.SKID == in_SKID && data.level > 0)
 				{
-					plagiarism->Data = 0;
+					const SKILLDATA_RESET reset = { 0, 0 };
+					plagiarism->Data = reset.value;
 					plagiarism->bDBupdateWhenLogout = true;
 				}
 			}
 			PC_SKILL_INFO* reproduce = GetSkill(SKID_SC_REPRODUCE, 0);
 			if (reproduce != NULL)
 			{
-				const int data = reproduce->Data;
-				if (static_cast<short>(LOWORD(data)) == in_SKID && static_cast<int>((data & 0xffff0000) << 8) > 0)
+				SKILLDATA data;
+				data.value = reproduce->Data;
+				if (data.SKID == in_SKID && data.level > 0)
 				{
-					reproduce->Data = 0;
+					const SKILLDATA_RESET reset = { 0, 0 };
+					reproduce->Data = reset.value;
 					reproduce->bDBupdateWhenLogout = true;
 				}
 			}
@@ -1481,16 +1495,18 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 		switch (it->ID)
 		{
 		case SKID_NV_TRICKDEAD:
-			if (category == 0)
-				AddSkill((unsigned short)it->ID, &info, NULL, false);
-			else
+			if (category != 0)
+			{
 				Skill3rd::Delete(AID, GID, it->ID, 3);
+				continue;
+			}
 			break;
 		case SKID_SM_MOVINGRECOVERY:
-			if (category == 1 || category == 7 || category == 0xe)
-				AddSkill((unsigned short)it->ID, &info, NULL, false);
-			else
+			if (category != 1 && category != 7 && category != 0xe)
+			{
 				Skill3rd::Delete(AID, GID, it->ID, 3);
+				continue;
+			}
 			break;
 		case SKID_WE_CALLALLFAMILY:
 		case SKID_WE_ONEFOREVER:
@@ -1498,17 +1514,13 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 		case SKID_WE_BABY:
 		case SKID_WE_CALLPARENT:
 		case SKID_WE_CALLBABY:
-			if (m_pc->m_familyInfo.familyIndex != 0)
-			{
-				if (info.level < 1)
-					info.level = 1;
-				AddSkill((unsigned short)it->ID, &info, NULL, false);
-			}
-			break;
-		default:
-			AddSkill((unsigned short)it->ID, &info, NULL, false);
+			if (m_pc->m_familyInfo.familyIndex == 0)
+				continue;
+			if (info.level < 1)
+				info.level = 1;
 			break;
 		}
+		AddSkill((unsigned short)it->ID, &info, NULL, false);
 	}
 
 	int sppoint;
@@ -1545,7 +1557,9 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 			const int n = skillPointTotal - sppoint - GetTotalFirstJobSkillLevel() - 1;
 			PC_SKILL_INFO info;
 			info.type = 0;
-			info.level = ((unsigned int)n <= 2) ? n : 0;
+			info.level = 0;
+			if ((unsigned int)n <= 2)
+				info.level = n;
 			AddSkill(SKID_AL_TELEPORT, &info, NULL, true);
 		}
 		break;
@@ -1565,7 +1579,9 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 		{
 			PC_SKILL_INFO info;
 			info.type = 0;
-			info.level = (GetSkillLevel(SKID_AL_RUWACH, 0) >= 1) ? 2 : 0;
+			info.level = 0;
+			if (GetSkillLevel(SKID_AL_RUWACH, 0) >= 1)
+				info.level = 2;
 			AddSkill(SKID_AL_TELEPORT, &info, NULL, true);
 		}
 		break;
@@ -1616,8 +1632,8 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 			if (GetSkill(SKID, 0) != NULL)
 				continue;
 			PC_SKILL_INFO info;
-			info.type = 0;
 			info.level = 0;
+			info.type = 0;
 			AddSkill(SKID, &info, NULL, true);
 		}
 	}
@@ -1625,10 +1641,10 @@ bool CPCSkill::LoadSkill3rd_Parse(std::vector<CLogonPermitADBWork::CSkill3rdData
 	PC_SKILL_INFO* stored = GetSkill(SKID_SC_REPRODUCE, 0);
 	if (stored != NULL)
 	{
-		const short skid = (short)stored->Data;
-		const int level = (stored->Data << 8) >> 24;
-		if (skid != 0 && level != 0)
-			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_SKILL_ADDIMITATION3rd, skid, level | 0xff00, 0x8ed, MSGpar::CVar());
+		SKILLDATA data;
+		data.value = stored->Data;
+		if (data.SKID != 0 && data.level != 0)
+			CCharacterMgr::GetObj()->SendMsg(NULL, m_pc, CM_SKILL_ADDIMITATION3rd, data.SKID, data.level | 0xff00, 0x8ed, MSGpar::CVar());
 	}
 
 	if (!LoadSkill3rd_Correction())
@@ -2166,7 +2182,7 @@ int CPCSkill::GetPassiveSkillPlusAttackPower(CITP* in_cpWeapon, CCharacter* in_c
 		break;
 	}
 	result += g_skillTypeInfoMgr.SendMsg(m_pc, SKID_BS_WEAPONRESEARCH, SM_GETINFO_SKILL, m_pc->m_pcSkill.GetSkillLevel(SKID_BS_WEAPONRESEARCH, 0), 0, 0, MSGpar::CVar());
-	if (m_pc->m_pcSkill.GetSkillLevel(SKID_BS_HILTBINDING, 0) > 0)
+	if (0 < m_pc->m_pcSkill.GetSkillLevel(SKID_BS_HILTBINDING, 0))
 		result += 4;
 
 	switch (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job)) {
@@ -2235,6 +2251,9 @@ int CPCSkill::GetPassiveSkillPlusAttackPower(CITP* in_cpWeapon, CCharacter* in_c
 		}
 		break;
 	}
+	case JT_GENETIC:
+		result += m_pc->GetEffective(EFST_GN_CARTBOOST, 2);
+		break;
 	case JT_MECHANIC:
 	{
 		if (m_pc->GetEffectState() & EFFECTSTATE_MADOGEAR)
@@ -2244,9 +2263,6 @@ int CPCSkill::GetPassiveSkillPlusAttackPower(CITP* in_cpWeapon, CCharacter* in_c
 			result += SK_NC_RESEARCHFE::GetPlusATKamountByFIREorGROUND(level);
 		break;
 	}
-	case JT_GENETIC:
-		result += m_pc->GetEffective(EFST_GN_CARTBOOST, 2);
-		break;
 	}
 
 	return result;
@@ -2613,20 +2629,22 @@ void CPCSkill::DeleteSkillFromItemServer(unsigned short in_SKID, int in_Level)
 				Skill3rd::Delete(m_pc->GetAccountID(), m_pc->GetCharacterID(), in_SKID, CSkill3rdDeleteADBWork::WHAT_SKILL);  // 0x7084b9
 			m_skill.erase(it);
 			NotifySkillInfoDelete(in_SKID);
-			return;
 		}
-		const int level = skill.level;
-		skill.type = 0;
-		skill.disposableLevel = 0;
-		PCSKILL41_PKT_SKILLINFO_UPDATE2 packet = { 0 };
-		packet.PacketType = HEADER_ZC_SKILLINFO_UPDATE2;
-		packet.SKID = in_SKID;
-		packet.type = -1 == skill.skillUseType ? info->GetType() : skill.skillUseType;
-		packet.level = (short)level;
-		packet.spcost = info->GetSPCost((unsigned short)level);
-		packet.attackRange = info->GetAttackRange(level);
-		packet.upgradable = info->IsNextLevelUpgradable((unsigned short)level, (unsigned char)m_pc->m_characterInfo.job);
-		m_pc->Send(sizeof(packet), (const char*)&packet);
+		else
+		{
+			const int level = skill.level;
+			skill.type = 0;
+			skill.disposableLevel = 0;
+			PCSKILL41_PKT_SKILLINFO_UPDATE2 packet = { 0 };
+			packet.PacketType = HEADER_ZC_SKILLINFO_UPDATE2;
+			packet.SKID = in_SKID;
+			packet.type = -1 == skill.skillUseType ? info->GetType() : skill.skillUseType;
+			packet.level = (short)level;
+			packet.spcost = info->GetSPCost((unsigned short)level);
+			packet.attackRange = info->GetAttackRange(level);
+			packet.upgradable = info->IsNextLevelUpgradable((unsigned short)level, (unsigned char)m_pc->m_characterInfo.job);
+			m_pc->Send(sizeof(packet), (const char*)&packet);
+		}
 	}
 }
 
