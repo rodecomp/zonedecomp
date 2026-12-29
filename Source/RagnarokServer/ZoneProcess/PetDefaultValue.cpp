@@ -31,6 +31,8 @@ CPetDefaultValue::~CPetDefaultValue()
 		delete[] m_array;
 }
 
+// OFFSET: 0x005668B3
+// FUNCTION: fn_07403
 bool CPetDefaultValue::Load(const char* const fileName)
 {
 	FILE* fp = fopen(fileName, "rt");
