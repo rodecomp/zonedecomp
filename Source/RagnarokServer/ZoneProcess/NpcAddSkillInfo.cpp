@@ -78,6 +78,8 @@ std::vector<NPCSKILLINFO*>* CNPCAddSkillInfo::InsertNewSkill(int job, int state)
 	return found->second;
 }
 
+// OFFSET: 0x00450D5E
+// FUNCTION: fn_02563
 int CNPCAddSkillInfo::SetSkillInfo(NPCSKILLINFO* info, char** const words)
 {
 	info->fsm = -1;
@@ -111,30 +113,41 @@ int CNPCAddSkillInfo::SetSkillInfo(NPCSKILLINFO* info, char** const words)
 		index += 2;
 	}
 
-	char** word = &words[index];
-	info->condition = GetKeyWord(*word);
-	if (info->condition == -1)
+	info->condition = GetKeyWord(words[index]);
+	if (info->condition != -1)
 	{
-		if (**word != '\0')
-			return 0;
-		info->conditionValue = 0;
-		return 1;
+		switch (info->condition)
+		{
+		case 0:
+		case 2:
+		case 3:
+		case 6:
+		case 9:
+		case 14:
+		case 16:
+		case 17:
+		case 18:
+		case 21:
+			info->conditionValue = atoi(words[index + 1]);
+			break;
+		case 7:
+			info->conditionValue = g_skillTypeInfoMgr.GetSKID(words[index + 1]);
+			break;
+		case 19:
+			info->conditionValue = g_monParameter.GetJobID(std::string(words[index + 1]));
+			break;
+		case 20:
+			info->conditionValue = EStateTypeInfoMgr::GetObj()->GetEStateID(words[index + 1]);
+			break;
+		default:
+			info->conditionValue = GetKeyWord(words[index + 1]);
+			break;
+		}
 	}
-
-	if (info->condition == 0 || info->condition == 6 || info->condition == 3 || info->condition == 9 ||
-		info->condition == 2 || info->condition == 14)
-		info->conditionValue = atoi(words[index + 1]);
-	else if (info->condition == 7)
-		info->conditionValue = g_skillTypeInfoMgr.GetSKID(words[index + 1]);
-	// 0x450e0f: a number for these, a job's name for IF_JOBCHECK, a state's for IF_EFSTCHECK
-	else if (info->condition == 16 || info->condition == 17 || info->condition == 18 || info->condition == 21)
-		info->conditionValue = atoi(words[index + 1]);
-	else if (info->condition == 19)
-		info->conditionValue = g_monParameter.GetJobID(std::string(words[index + 1]));
-	else if (info->condition == 20)
-		info->conditionValue = EStateTypeInfoMgr::GetObj()->GetEStateID(words[index + 1]);
+	else if (*words[index] != '\0')
+		return 0;
 	else
-		info->conditionValue = GetKeyWord(words[index + 1]);
+		info->conditionValue = 0;
 	return 1;
 }
 
