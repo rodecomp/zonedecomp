@@ -699,6 +699,8 @@ struct HandicapStateToleranceData
 };
 
 // the table, in the base build's order (built once, into GetHandicapStateData's static)
+// OFFSET: 0x0056BB32
+// FUNCTION: fn_07571
 std::map<int, HandicapStateToleranceData> GetHandicapStateDataTbl()
 {
 	std::map<int, HandicapStateToleranceData> rTbl;
@@ -733,6 +735,8 @@ HandicapStateToleranceData GetHandicapStateData(int in_State)
 }
 
 // whether the state can take hold, and the chance (per mil) and time left after the target's tolerance
+// OFFSET: 0x0056C0C5
+// FUNCTION: fn_07573
 std::tr1::tuple<bool, int, int> GetHandicapStateToleranceFactor(int in_State, int in_Percent, int in_Time,
 	CCharacter* in_cpSource, CCharacter* in_cpTarget)
 {
@@ -882,6 +886,8 @@ bool CActor::IsHandicapState(int in_State)
 namespace
 {
 // the handicap states 32-35 and the effect states that carry them
+// OFFSET: 0x0056CE71
+// FUNCTION: fn_07591
 std::map<int, int> HandicapStateMatchEfstList()
 {
 	std::map<int, int> rList;

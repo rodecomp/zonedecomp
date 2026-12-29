@@ -11,7 +11,7 @@
 #include "PetDefaultValue.h"
 #include "ZoneProcessStuff.h"
 #include "ItemServer/specialitemmgr.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #define g_characterMgr (*CCharacterMgr::GetObj())
 #include <mmsystem.h>
 #include "ZoneEnums.h"
@@ -65,6 +65,8 @@ CNpcPet::CNpcPet()
 	m_type = 7;
 }
 
+// OFFSET: 0x0054B5EE
+// FUNCTION: fn_07043
 CNpcPet::~CNpcPet()
 {
 }
@@ -247,6 +249,8 @@ ITEMID CNpcPet::GetPetFoodKind()
 	return m_petInfo->nFoodID;
 }
 
+// OFFSET: 0x0054BBE9
+// FUNCTION: fn_07059
 void CNpcPet::ModifyLocation(int in_xPos, int in_yPos)
 {
 	m_npcUpdater.InitPosition(in_xPos, in_yPos, 0);
@@ -471,6 +475,8 @@ void CNpcPet::OnTimerPet()
 	}
 }
 
+// OFFSET: 0x0054BA46
+// FUNCTION: fn_07056
 int CNpcPet::IsWearable(ITEMID in_ITID)
 {
 	return g_petDefaultValue.IsWearableItem(in_ITID, m_characterInfo.job);

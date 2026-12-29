@@ -98,6 +98,8 @@ namespace
 class CTask_CheckMobRespawn : public MapResScheduler::CTask
 {
 public:
+	// OFFSET: 0x00567656
+	// FUNCTION: fn_07431
 	virtual bool operator()(CMapRes* in_cpMapRes)
 	{
 		if (m_IsRegen == 0)
@@ -109,6 +111,8 @@ public:
 		m_Time = timeGetTime() + 10000;
 		return false;
 	}
+	// OFFSET: 0x00567247
+	// FUNCTION: fn_07419
 	CTask_CheckMobRespawn(unsigned int in_MobAID, unsigned int in_NpcAID)
 		: CTask(0, timeGetTime()), m_MobAID(in_MobAID), m_NpcAID(in_NpcAID)
 	{
@@ -124,6 +128,8 @@ public:
 	}
 	virtual ~CTask_CheckMobRespawn() {}
 private:
+	// OFFSET: 0x005685DC
+	// FUNCTION: fn_07462
 	bool RemoveTomb(CMapRes* in_cpMapRes)
 	{
 		CNPC* npc = (CNPC*)CCharacterMgr::GetObj()->FindCharacter(m_NpcAID, 5);

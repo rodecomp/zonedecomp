@@ -2,7 +2,7 @@
 // OnThirdJobSkillOperateToCharacter and the other PCThirdJob.obj dispatchers call them. The cpSK_ pointers the base
 // build keeps as named globals (the SkillTypeInfo3rd1_ units read them) are globals here, set once by a guarded static
 // the way the base sets them; the others are function-local statics in the base too.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "TestTrace.h"
@@ -52,7 +52,7 @@
 #include "Skills/SK_RA_AIMEDBOLT.h"
 #include "Skills/SK_RA_FEARBREEZE.h"
 #include "Skills/SK_RA_SENSITIVEKEEN.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <list>
@@ -737,6 +737,8 @@ CActor::SKILL_RETURN CPC::NC_VULCANARM(CCharacter* in_cpTarget, const MSG_TYPE_S
 		? SKILL_RETURN_SUCCESS : SKILL_RETURN_FAIL;  // as the base build compares it
 }
 
+// OFFSET: 0x004BFAAC
+// FUNCTION: fn_04658
 CActor::SKILL_RETURN CPC::GC_CREATENEWPOISON(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	this->ReduceSPByUseSkill(in_Data.spCost);
@@ -756,6 +758,8 @@ CActor::SKILL_RETURN CPC::NC_ACCELERATION(const MSG_TYPE_SKILLDATA& in_Data)
 	return SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x004C0CD2
+// FUNCTION: fn_04676
 CActor::SKILL_RETURN CPC::NC_F_SIDESLIDE(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	this->ReduceSPByUseSkill(in_Data.spCost);
@@ -767,6 +771,8 @@ CActor::SKILL_RETURN CPC::NC_F_SIDESLIDE(const MSG_TYPE_SKILLDATA& in_Data)
 	return SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x004C0A59
+// FUNCTION: fn_04673
 CActor::SKILL_RETURN CPC::NC_B_SIDESLIDE(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	this->ReduceSPByUseSkill(in_Data.spCost);
