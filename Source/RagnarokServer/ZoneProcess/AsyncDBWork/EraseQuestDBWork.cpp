@@ -9,6 +9,8 @@ CEraseQuestDBWork::CEraseQuestDBWork()
 {
 }
 
+// OFFSET: 0x006E006D
+// FUNCTION: fn_18530
 CEraseQuestDBWork::~CEraseQuestDBWork()
 {
 }
@@ -72,6 +74,8 @@ CEraseQuestDBWorkEX::CEraseQuestDBWorkEX()
 {
 }
 
+// OFFSET: 0x006E00AF
+// FUNCTION: fn_18531
 CEraseQuestDBWorkEX::~CEraseQuestDBWorkEX()
 {
 }
