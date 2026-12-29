@@ -33,7 +33,7 @@ public:
 	void Clear();
 	void EraseHuntIdent(unsigned long mobGID, unsigned int questID, QUEST_HUNT_IDENT ident);
 	bool AddHuntList(unsigned int questID, unsigned long mobGID, QUEST_HUNT_IDENT ident);
-	int GetHuntAllInfo(unsigned int mobGID, std::map<QUEST_HUNT_IDENT, unsigned int>& out);
+	int GetHuntAllInfo(unsigned long mobGID, std::map<QUEST_HUNT_IDENT, unsigned int>& out);
 
 private:
 	std::map<unsigned long, CNode*> m_map;

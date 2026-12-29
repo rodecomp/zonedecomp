@@ -17,6 +17,8 @@ CNode::~CNode()
 	this->Clear();
 }
 
+// OFFSET: 0x006BF204
+// FUNCTION: fn_17571
 void CNode::Init(unsigned long mobGID)
 {
 	this->Clear();
@@ -131,15 +133,17 @@ bool CPCHuntIndex::AddHuntList(unsigned int questID, unsigned long mobGID, QUEST
 		{
 			node->Init(mobGID);
 			node->Set(questID, ident);
-			m_map.insert(std::map<unsigned long, CNode*>::value_type(mobGID, node));
+			m_map.insert(std::make_pair(mobGID, node));
 			return true;
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("PCHuntIndex.cpp", 200, "Memory Alloc Fail!!(q_21)");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pchuntindex.cpp", 200, "Memory Alloc Fail!!(q_21)");
 	}
 	return false;
 }
 
-int CPCHuntIndex::GetHuntAllInfo(unsigned int mobGID, std::map<QUEST_HUNT_IDENT, unsigned int>& out)
+// OFFSET: 0x006BF1AE
+// FUNCTION: fn_17569
+int CPCHuntIndex::GetHuntAllInfo(unsigned long mobGID, std::map<QUEST_HUNT_IDENT, unsigned int>& out)
 {
 	std::map<unsigned long, CNode*>::const_iterator iter = m_map.find(mobGID);
 	if (iter != m_map.end())
@@ -185,6 +189,8 @@ void CPCHuntIndexEX::Erase(__int64 ident)
 	m_map.erase(ident);
 }
 
+// OFFSET: 0x006BF1EA
+// FUNCTION: fn_17570
 int CPCHuntIndexEX::GetAll(std::map<__int64, unsigned int>& out) const
 {
 	out = m_map;
