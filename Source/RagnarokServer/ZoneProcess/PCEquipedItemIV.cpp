@@ -201,23 +201,20 @@ CARItemPtr CPCEquipedItemIV::Remove(short index, short count)
 {
 	IVItItem* item = SearchItemByIndex(index);
 	if (item == 0)
-		return CARItemPtr();
-	if (item != 0)
+		return EmptyItemPtr();
+	EndItemEffect(item, false);
+	if (item->IsEffectApplied(ITEMEFFECT_STATUS) == true)
 	{
-		EndItemEffect(item, false);
-		if (item->IsEffectApplied(ITEMEFFECT_STATUS) == true)
-		{
-			RemoveItemStatus(item);
-			item->ResetEffectApplied(ITEMEFFECT_STATUS);
-		}
-		ProcessItemPropertyOnTakeOff(item);
-		if (g_itpMgr.GetITP(item->m_ID) != 0)
-		{
-			if (item->GetType() == INVENTORYITEMTYPE_NORMALARROWITEM)
-				item->SetWearState(0);
-			else if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
-				item->SetWearState(0);
-		}
+		RemoveItemStatus(item);
+		item->ResetEffectApplied(ITEMEFFECT_STATUS);
+	}
+	ProcessItemPropertyOnTakeOff(item);
+	if (g_itpMgr.GetITP(item->m_ID) != 0)
+	{
+		if (item->GetType() == INVENTORYITEMTYPE_NORMALARROWITEM)
+			item->SetWearState(0);
+		else if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
+			item->SetWearState(0);
 	}
 	return CPCItemInventory::Remove(index, count);
 }
