@@ -616,7 +616,7 @@ private:
 	void ModifyDamage_EFST_DEVOTION(CNpcMercenary* const merc, int& damage, unsigned long& aid, int a, int b,
 		unsigned short skill);  // PC.obj, no source
 public:
-	int AttackByAutoSpell(unsigned long in_AID, int in_isRangeAttack);  // 0x4a5ff3
+	int AttackByAutoSpell(unsigned long in_AID, char in_isRangeAttack);  // 0x4a5ff3
 	bool AttackByTripleAttack(unsigned long in_AID);  // 0x57b9b3, name ours
 	void CastFallingStar();  // 0x57bafb, name ours
 	virtual void ModifyAttackPowerByEffective(CCharacter* target, int type, int& power);  // PC2_2(1).cpp, last vtable slot

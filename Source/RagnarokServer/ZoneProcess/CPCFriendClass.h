@@ -155,7 +155,6 @@ public:
 	static CActor::SKILL_RETURN GS_MAGICALBULLET(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data);
 	static CActor::SKILL_RETURN GS_GROUNDDRIFT(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data);
 	static void GS_GROUNDDRIFT_OnTouched(int in_xPos, int in_yPos, CPC* in_cpPC, unsigned long in_SkillAID, int in_Level, int in_Unit);
-	static void HW_GRAVITATION(CPC* in_cpPC, int in_xPos, int in_yPos, int in_Level, int in_Hits);
 	static CActor::SKILL_RETURN MO_BLADESTOP(CPC* in_cpPC, const MSG_TYPE4_FIVEDWORD& in_Data);
 	// the Soul Reaper (PCSoulReaperAsb7.inc)
 	static CActor::SKILL_RETURN SP_SOULFAIRY(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data);

@@ -170,7 +170,7 @@ void CPC::ModifyDamage_EFST_DEVOTION(CNpcMercenary* const merc, int& damage, uns
 // short of 3 arrows), else Sacrifice. Returns 0 when the normal attack is replaced
 // OFFSET: 0x004A5FF3
 // FUNCTION: fn_04478
-int CPC::AttackByAutoSpell(unsigned long in_AID, int in_isRangeAttack)
+int CPC::AttackByAutoSpell(unsigned long in_AID, char in_isRangeAttack)
 {
 	if (m_mapRes != NULL && m_mapRes->IsItPossible(12))
 		return 1;
@@ -185,8 +185,7 @@ int CPC::AttackByAutoSpell(unsigned long in_AID, int in_isRangeAttack)
 		if (GetEffective(EFST_SOULLINK, 0) == 0x10)
 			useLevel = level;
 		int maxLevel = m_pcSkill.GetSkillLevel(skill, 0);
-		if (useLevel > maxLevel)
-			useLevel = maxLevel;
+		useLevel = useLevel > maxLevel ? maxLevel : useLevel;
 		int spCost = g_skillTypeInfoMgr.GetSkillSPCost(skill, (short)useLevel) * 2 / 3;
 		if (GetSP() < spCost)
 			return 1;
@@ -666,9 +665,7 @@ int CPC::MoveForward(unsigned long AID, int& x, int& y, int dir, int dist, int f
 {
 	if (m_mapRes == NULL)
 		return 0;
-	int step = 1;
-	if (flag == 1)
-		step = dist;
+	const int step = flag == 1 ? dist : 1;
 	int i;
 	for (i = 0; i < dist; i += step)
 	{
@@ -678,9 +675,9 @@ int CPC::MoveForward(unsigned long AID, int& x, int& y, int dir, int dist, int f
 		{
 		case 1: dx = -step; dy = step; break;
 		case 0: dy = step; break;
-		case 3: dy = -step; dx = -step; break;
+		case 3: dy = -step;
 		case 2: dx = -step; break;
-		case 5: dx = step; dy = -step; break;
+		case 5: dx = step;
 		case 4: dy = -step; break;
 		case 7: dy = step; dx = step; break;
 		case 6: dx = step; break;
@@ -1333,7 +1330,7 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 	const int SKID = (int)data->data3;
 	int cellX = data->data4 >> 16;
 	int cellY = data->data4 & 0xffff;
-	switch (SKID)
+	switch ((int)data->data3)
 	{
 	case SKID_CR_GRANDCROSS:
 		{
@@ -1364,7 +1361,8 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 			msg.par1 = damage;
 			msg.msgtype = 1;
 			msg.actionType = ACTION_SPLASH;
-			msg.par1 = CActorFormula_CommonSupport::ApplySkillDamagePercent(this, target, SKID_CR_GRANDCROSS, msg.par1);
+			CActorFormula_CommonSupport formula(this);
+			msg.par1 = (__int64)(formula.GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, SKID_CR_GRANDCROSS) * msg.par1 / 100.0);
 			if (SkillAttack(&msg, 100, 100, false) && type == NPC_MOB_TYPE)
 			{
 				int race;
@@ -1609,6 +1607,77 @@ std::pair<bool, int> CPC::TK_JUMPKICK(int in_SKLevel, int in_HitCount, int perce
 
 namespace
 {
+struct HW_GRAVITATIONoperation : public SkillStuff::OperationCharacter_BT
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+
+	// INLINED
+	explicit HW_GRAVITATIONoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x004A4D89
+	// FUNCTION: fn_04472
+	virtual void operator()(CCharacter* in_cpCharacter) const
+	{
+		if (in_cpCharacter->IsTarget(m_cpPC, 0) == 0 || m_cpPC == in_cpCharacter)
+			return;
+		int monsterClass;
+		in_cpCharacter->GetParameterValue(VAR_CLASS, monsterClass);
+		if (monsterClass == 4)
+			return;
+		int bodyState = BODYSTATE_NORMAL;
+		in_cpCharacter->GetParameterValue(VAR_BODYSTATE, bodyState);
+		if (bodyState == BODYSTATE_IMPRISON)
+			CCharacterMgr::GetObj()->SendMsg(m_cpPC, in_cpCharacter, CM_SETINVINCIBLE, 500, SKID_HW_GRAVITATION, 0, MSGpar::CVar());
+		else
+			m_List.push_back(in_cpCharacter);
+	}
+
+	// OFFSET: 0x004B1DF6
+	// FUNCTION: fn_04517
+	void final(int in_SKLevel, int in_ATKPercent, int in_HitCount) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_HW_GRAVITATION;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
+		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
+		msg.Property = 0;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_HitCount = (short)in_HitCount;
+		for (std::vector<CCharacter*>::const_iterator it = m_List.begin(); it != m_List.end(); ++it)
+		{
+			int percent = in_ATKPercent;
+			int job;
+			(*it)->GetParameterValue(VAR_JOB, job);
+			if (job == JT_EMPELIUM)
+				percent = m_cpPC->GetGuildSkillLevel(SKID_GD_APPROVAL) >= 1 ? 400 : 0;
+			if ((*it)->GetType() == NPC_MOB_TYPE && percent > 1)
+			{
+				if (static_cast<CNPC*>(*it)->IsMustDamageOne(0, 1))
+					percent = 1;
+			}
+			CCharacter* target = *it;
+			msg.targetAID = target->GetAccountID();
+			std::vector<CSkill*> skills;
+			CCharacterMgr::GetObj()->GetSkillList((int)target->GetParameterValue64(VAR_CURXPOS), (int)target->GetParameterValue64(VAR_CURYPOS),
+				skills, NULL, target->GetMapRes());
+			for (std::vector<CSkill*>::const_iterator skill = skills.begin(); skill != skills.end(); ++skill)
+			{
+				CSkill* ground = *skill;
+				if (SKID_SA_LANDPROTECTOR == ground->GetSKID() && !CSkill::IsIgnoreLANDPROTECTOR(SKID_HW_GRAVITATION))
+					return;
+				if (SKID_SU_CN_POWDERING == ground->GetSKID())
+					CCharacterMgr::GetObj()->SendMsg(NULL, ground, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
+			}
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
+		}
+	}
+};
+
 // the targets of Napalm Vulcan (0x43f489, 0x4b1fad); the name is ours
 struct HW_NAPALMVULCANoperation : public SkillStuff::OperationCharacter_BT
 {
@@ -1676,17 +1745,16 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 	SKILLATTACK_MSG attack;
 	attack.SKID = (unsigned short)SKID;
 	attack.targetAID = targetAID;
+	attack.actionType = ACTION_SKILL;
 	attack.m_HitCount = (short)msg->data3;
 	attack.m_SKLevel = (short)msg->data5;
 	attack.skLevel = (short)msg->data5;
 	attack.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
-	attack.actionType = ACTION_SKILL;
 	attack.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 
-	int xPos;
-	int yPos;
-	target->GetParameterValue(VAR_CURXPOS, xPos);
-	target->GetParameterValue(VAR_CURYPOS, yPos);
+	PosInfo pos;
+	target->GetParameterValue(VAR_CURXPOS, pos.x);
+	target->GetParameterValue(VAR_CURYPOS, pos.y);
 
 	int result = 0;
 	switch (SKID)
@@ -1752,7 +1820,8 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 			ResetEffective(EFST_BLADESTOP, 0);
 		}
 		attack.par1 = GetNormalAttackPower(target, 0x10, 0, 0, 0, 0) * msg->data1 / 100;
-		attack.par1 = CActorFormula_CommonSupport::ApplySkillDamagePercent(this, target, SKID_MO_INVESTIGATE, attack.par1);
+		CActorFormula_CommonSupport formula(this);
+		attack.par1 = (__int64)(formula.GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, SKID_MO_INVESTIGATE) * attack.par1 / 100.0);
 		attack.msgtype = 1;
 		result = SkillAttack(&attack, 100, 100, false);
 		if (result == 1)
@@ -1870,8 +1939,8 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		const float levelRate = m_characterInfo.clevel / 100.0f;
 		int str = 0;
 		GetParameterValue(VAR_STR, str);
-		const float percent = (float)(str * 2 + msg->data1);
-		result = SkillAttack(&attack, (int)(percent * max(1.0f, levelRate)), 100, false);
+		const int percent = (int)((float)(str * 2 + msg->data1) * max(1.0f, levelRate));
+		result = SkillAttack(&attack, percent, 100, false);
 		KnuckBack(target, 3, 150, 1);
 		break;
 	}
@@ -1886,7 +1955,7 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 	}
 	case SKID_TK_JUMPKICK:
 	{
-		const std::pair<bool, int> kick = TK_JUMPKICK(msg->data5, msg->data3, msg->data1, target, xPos, yPos);
+		const std::pair<bool, int> kick = TK_JUMPKICK(msg->data5, msg->data3, msg->data1, target, pos.x, pos.y);
 		if (kick.first == true)
 			return;
 		result = kick.second;
@@ -1948,7 +2017,7 @@ void SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(CPC* const in_cpPlayer, int in_
 // a ground skill's cells: the later zones number the cells of one use and give the skill's own number, 2005 has neither
 #define NEW_SKILL_GROUP unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 #define CREATE_SKILL(skid, x, y, job, AID, time, order) g_characterMgr.CreateSkill2(group, x, y, m_mapRes, job, AID, \
-	timeGetTime() + time, (short)data->data6, skid, 1, order, 0, -1)
+	timeGetTime() + time, (short)msgLevel, skid, 1, order, 0, -1)
 #define CASE_SKID(skid) skid
 // OFFSET: 0x004A7F48
 // FUNCTION: fn_04501
@@ -1964,67 +2033,6 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 
 	switch (SKID)
 	{
-	case SKID_SA_LANDPROTECTOR:
-		SA_LANDPROTECTOR(msgLevel, msgSP, msgX, msgY, data->data4);
-		break;
-	case SKID_SA_VOLCANO:
-	case SKID_SA_DELUGE:
-	case SKID_SA_VIOLENTGALE:
-		{
-			// a new zone takes the time the old ones had left
-			int time = data->data4;
-			int oldZones = 0;
-			if (m_pcSkill.m_specialZoneList.size() != 0)
-			{
-				for (std::list<unsigned long>::iterator it = m_pcSkill.m_specialZoneList.begin();
-					 it != m_pcSkill.m_specialZoneList.end(); ++it)
-				{
-					CSkill* zone = (CSkill*)g_characterMgr.FindCharacter(*it, 3);
-					if (zone == NULL)
-						continue;
-					if (zone->GetSKID() != SKID_SA_LANDPROTECTOR)
-					{
-						oldZones++;
-						time = zone->m_expireTime - timeGetTime();
-					}
-					g_characterMgr.SendMsg(this, zone, CM_SKILL_EXPIRETIME, 0, 0, 0 , MSGpar::CVar());
-				}
-			}
-			if (msgSP != 0 && oldZones == 0)
-			{
-				if (!IsExistItem(717, 1, true))  // 0x4a8120: ASB7 takes the blue one
-				{
-					SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(this, SKID, 717, 1);
-					return;
-				}
-				// an elemental's chance to keep the yellow gemstone, in thousandths
-				int keepPermil = m_fvarindmaxhistory_UseSkill_ConsumItem_CancelPermil(SKID);
-				if (GetServerRandom(0, 20000) % 1000 >= keepPermil && !ConsumeItemForSkill(717, 1))
-					return;
-			}
-			UpdateParameterValue(VAR_SP, -msgSP);
-			m_pcSkill.m_specialZoneList.clear();
-			unsigned long AID = GetAccountID();
-			int created = 0;
-			unsigned short jobs[3] = { JT_VOLCANO, JT_DELUGE, JT_VIOLENTGALE };
-			int job = jobs[SKID - SKID_SA_VOLCANO];
-			unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-			for (int i = -3; i <= 3; i++)
-			{
-				for (int j = -3; j <= 3; j++)
-				{
-					if (g_characterMgr.CreateSkill2(group, msgX + i, msgY + j, m_mapRes, job, AID,
-							timeGetTime() + time, (short)msgLevel, (unsigned short)SKID, 1, 0, 0, -1) != NULL)
-						created++;
-				}
-			}
-			if (oldZones == 0 && created > 0)
-				SetEffective(EFST_GROUNDMAGIC, time, 1, 0, 0, 1);  // 0x4a82e3: as long as the field
-		}
-		goto done;
-	case SKID_MO_BODYRELOCATION:
-		MO_BODYRELOCATION(msgSP, msgX, msgY, in_Dir);
-		goto done;
 	case SKID_CR_GRANDCROSS:
 		{
 			if (m_characterInfo.magicImmune != 0)
@@ -2066,6 +2074,68 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			}
 		}
 		break;
+	case SKID_SA_LANDPROTECTOR:
+		SA_LANDPROTECTOR(msgLevel, msgSP, msgX, msgY, data->data4);
+		break;
+	case SKID_SA_VOLCANO:
+	case SKID_SA_DELUGE:
+	case SKID_SA_VIOLENTGALE:
+		{
+			// a new zone takes the time the old ones had left
+			int time = data->data4;
+			int oldZones = 0;
+			if (m_pcSkill.m_specialZoneList.size() != 0)
+			{
+				for (std::list<unsigned long>::iterator it = m_pcSkill.m_specialZoneList.begin(), end = m_pcSkill.m_specialZoneList.end();
+					 it != end; ++it)
+				{
+					CSkill* zone = (CSkill*)g_characterMgr.FindCharacter(*it, 3);
+					if (zone == NULL)
+						continue;
+					if (zone->GetSKID() != SKID_SA_LANDPROTECTOR)
+					{
+						oldZones++;
+						time = zone->m_expireTime;
+						time -= timeGetTime();
+					}
+					g_characterMgr.SendMsg(this, zone, CM_SKILL_EXPIRETIME, 0, 0, 0 , MSGpar::CVar());
+				}
+			}
+			if (msgSP != 0 && oldZones == 0)
+			{
+				if (!IsExistItem(717, 1, true))  // 0x4a8120: ASB7 takes the blue one
+				{
+					SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(this, SKID, 717, 1);
+					return;
+				}
+				// an elemental's chance to keep the yellow gemstone, in thousandths
+				int keepPermil = m_fvarindmaxhistory_UseSkill_ConsumItem_CancelPermil(SKID);
+				if (GetServerRandom(0, 20000) % 1000 >= keepPermil && !ConsumeItemForSkill(717, 1))
+					return;
+			}
+			UpdateParameterValue(VAR_SP, -msgSP);
+			m_pcSkill.m_specialZoneList.clear();
+			unsigned long AID = GetAccountID();
+			int created = 0;
+			unsigned short jobs[3] = { JT_VOLCANO, JT_DELUGE, JT_VIOLENTGALE };
+			unsigned short job = jobs[SKID - SKID_SA_VOLCANO];
+			unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+			for (int i = -3; i <= 3; i++)
+			{
+				for (int j = -3; j <= 3; j++)
+				{
+					if (g_characterMgr.CreateSkill2(group, msgX + i, msgY + j, m_mapRes, job, AID,
+							timeGetTime() + time, (short)msgLevel, (unsigned short)SKID, 1, 0, 0, -1) != NULL)
+						created++;
+				}
+			}
+			if (oldZones == 0 && created > 0)
+				SetEffective(EFST_GROUNDMAGIC, time, 1, 0, 0, 1);  // 0x4a82e3: as long as the field
+		}
+		break;
+	case SKID_MO_BODYRELOCATION:
+		MO_BODYRELOCATION(msgSP, msgX, msgY, in_Dir);
+		break;
 	case SKID_PA_GOSPEL:
 		UpdateParameterValue(VAR_SP, -msgSP);
 		if (GetEffective(EFST_GOSPEL, 0) != 0 && GetEffective(EFST_GOSPEL, 0) <= 10)
@@ -2077,7 +2147,7 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			SetBodyStateTimeInfo(0, 0, 0);
 			SetHealthStateTimeInfo(0, 0, 0);
 			ResetAllEffective(2);
-			m_pcSkill.m_specialZoneList.clear();
+			m_pcSkill.m_specialZoneList.erase(m_pcSkill.m_specialZoneList.begin(), m_pcSkill.m_specialZoneList.end());
 			NEW_SKILL_GROUP
 			// a cross of cells: the centre lines are three cells wide
 			for (int i = -3; i <= 3; i++)
@@ -2110,7 +2180,7 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			if (created != 0)
 				m_pcSkill.SetLimitedSkill(SKID_PF_FOGWALL, 1);
 		}
-		goto done;
+		break;
 	case SKID_PF_SPIDERWEB:
 		{
 			CCharacter* target = g_characterMgr.FindCharacter(targetAID, 4);
@@ -2139,7 +2209,7 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 		break;
 	case SKID_HW_GANBANTEIN:
 		{
-			if (GetItemCount(717) == 0 || GetItemCount(715) == 0)
+			if (GetItemCount(717) <= 0 || GetItemCount(715) <= 0)
 			{
 				SkillUseAck(CASE_SKID(SKID_HW_GANBANTEIN), 0, false, USESKILL_FAIL);
 				return;
@@ -2166,8 +2236,14 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 		}
 		break;
 	case SKID_HW_GRAVITATION:
-		CPCFriendClass::HW_GRAVITATION(this, msgX, msgY, msgLevel, (int)data->data3);
-		UpdateParameterValue(VAR_SP, -msgSP);
+		{
+			const int value = g_skillTypeInfoMgr.SendMsg(NULL, SKID_HW_GRAVITATION, SM_GETINFO_SKILL, msgLevel, 0, 0, MSGpar::CVar());
+			const int percent = (int)(max(100, m_characterInfo.clevel) / 100.0 * value);
+			HW_GRAVITATIONoperation op(this);
+			SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, msgX, msgY, 2), op);
+			op.final(msgLevel, percent, (int)data->data3);
+			UpdateParameterValue(VAR_SP, -msgSP);
+		}
 		break;
 	default:
 		if (GetCharSkill()->OnGroundSkill(this, targetAID, SKID, data) != -1)
@@ -2175,22 +2251,12 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			SkillUseAck(SKID, 0, false, USESKILL_FAIL);
 			return;
 		}
-		goto done;
+		break;
 	}
 
-	NotifyGroundSkillUsing((unsigned short)SKID, (short)msgLevel, (short)msgX, (short)msgY,
-		timeGetTime());
-	if (SKID != SKID_HP_BASILICA)
-		BeginSkillPostDelay((unsigned short)SKID, msgLevel);
-	m_pcBattle.CheckSkillSpecialOption(SKID, this, (short)msgX, (short)msgY);
-	return;
-
-done:
-	// the zones, the fog wall and the skill table's ground skills: the same, but body relocation isn't announced
 	if (SKID != SKID_MO_BODYRELOCATION)
-		NotifyGroundSkillUsing((unsigned short)SKID, (short)msgLevel, (short)msgX, (short)msgY,
-			timeGetTime());
-	BeginSkillPostDelay((unsigned short)SKID, msgLevel);
+		NotifyGroundSkillUsing(SKID, (short)msgLevel, (short)msgX, (short)msgY, timeGetTime());
+	BeginSkillPostDelay(SKID, msgLevel);
 	m_pcBattle.CheckSkillSpecialOption(SKID, this, (short)msgX, (short)msgY);
 }
 

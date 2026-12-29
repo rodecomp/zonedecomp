@@ -6,15 +6,6 @@
 #include "MyRect.h"
 #include "CMyPoint.h"
 
-// 0x4a3cf2: a client message for a skill
-void SendZCSkillMsg(CPC* in_pPC, unsigned short in_SKID, int in_Msg)
-{
-#pragma pack(push, 1)
-	struct { short PacketType; unsigned short SKID; int msg; } packet = { 0x7e6, in_SKID, in_Msg };
-#pragma pack(pop)
-	in_pPC->Send(sizeof(packet), (const char*)&packet);
-}
-
 namespace
 {
 struct WARP_AREA
@@ -99,7 +90,7 @@ CActor::SKILL_RETURN CPCFriendClass::WE_CALLALLFAMILY(CPC* in_cpPC, const MSG_TY
 	const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(x, y, 0, in_cpPC->GetMapRes(), true);
 	if (freePos.first == false)
 	{
-		SendZCSkillMsg(in_cpPC, SKID_WE_CALLALLFAMILY, 0xb89);
+		SendPacket_ZC_MSG_SKILL(in_cpPC, SKID_WE_CALLALLFAMILY, 0xb89);
 		return CActor::SKILL_RETURN_FAIL;
 	}
 	x = freePos.second.x();
@@ -829,88 +820,6 @@ int CPCFriendClass::MO_FINGEROFFENSIVE(CPC* in_cpPC, unsigned long in_TargetAID,
 			in_cpPC->m_pcSkill.MinusSpirits(cpSK_MO_FINGEROFFENSIVE->GetVAL1(in_Level));
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
-}
-
-namespace
-{
-// 0x4a4d89
-struct HW_GRAVITATIONoperation : public SkillStuff::OperationCharacter_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-
-	explicit HW_GRAVITATIONoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpCharacter) const
-	{
-		if (in_cpCharacter->IsTarget(m_cpPC, 0) == 0 || m_cpPC == in_cpCharacter)
-			return;
-		int monsterClass;
-		in_cpCharacter->GetParameterValue(VAR_CLASS, monsterClass);
-		if (monsterClass == 4)
-			return;
-		int bodyState = BODYSTATE_NORMAL;
-		in_cpCharacter->GetParameterValue(VAR_BODYSTATE, bodyState);
-		if (bodyState == BODYSTATE_IMPRISON)
-			CCharacterMgr::GetObj()->SendMsg(m_cpPC, in_cpCharacter, CM_SETINVINCIBLE, 500, SKID_HW_GRAVITATION, 0, MSGpar::CVar());
-		else
-			m_List.push_back(in_cpCharacter);
-	}
-
-	// 0x4b1df6
-	void final(int in_SKLevel, int in_ATKPercent, int in_HitCount) const
-	{
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_HW_GRAVITATION;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
-		msg.Property = 0;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_HitCount = (short)in_HitCount;
-		for (std::vector<CCharacter*>::const_iterator it = m_List.begin(); it != m_List.end(); ++it)
-		{
-			int percent = in_ATKPercent;
-			int job;
-			(*it)->GetParameterValue(VAR_JOB, job);
-			if (job == JT_EMPELIUM)
-				percent = m_cpPC->GetGuildSkillLevel(SKID_GD_APPROVAL) >= 1 ? 400 : 0;
-			if ((*it)->GetType() == NPC_MOB_TYPE && percent > 1)
-			{
-				if (static_cast<CNPC*>(*it)->IsMustDamageOne(0, 1))
-					percent = 1;
-			}
-			CCharacter* target = *it;
-			msg.targetAID = target->GetAccountID();
-			std::vector<CSkill*> skills;
-			CCharacterMgr::GetObj()->GetSkillList((int)target->GetParameterValue64(VAR_CURXPOS), (int)target->GetParameterValue64(VAR_CURYPOS),
-				skills, NULL, target->GetMapRes());
-			for (std::vector<CSkill*>::const_iterator skill = skills.begin(); skill != skills.end(); ++skill)
-			{
-				CSkill* ground = *skill;
-				if (SKID_SA_LANDPROTECTOR == ground->GetSKID() && !CSkill::IsIgnoreLANDPROTECTOR(SKID_HW_GRAVITATION))
-					return;  // the others are spared too
-				if (SKID_SU_CN_POWDERING == ground->GetSKID())
-					CCharacterMgr::GetObj()->SendMsg(NULL, ground, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
-			}
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
-		}
-	}
-};
-}
-
-// 0x4a7f48's own part: Gravitation Field strikes once, when it is cast; no gemstone
-void CPCFriendClass::HW_GRAVITATION(CPC* in_cpPC, int in_xPos, int in_yPos, int in_Level, int in_Hits)
-{
-	const int value = g_skillTypeInfoMgr.SendMsg(NULL, SKID_HW_GRAVITATION, SM_GETINFO_SKILL, in_Level, 0, 0, MSGpar::CVar());
-	const int clevel = RLLevelOf(in_cpPC) > 100 ? RLLevelOf(in_cpPC) : 100;
-	const int percent = (int)(clevel / 100.0 * value);
-	const HW_GRAVITATIONoperation op(in_cpPC);
-	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->m_mapRes, in_xPos, in_yPos, 2), op);
-	op.final(in_Level, percent, in_Hits);
 }
 
 // 0x4b832b: without the spheres it needs nothing happens; no SP is taken

@@ -99,5 +99,4 @@ namespace PERSONAL_INFO
 void SendZCMsgText(CPC* in_pPC, unsigned short in_msg, int in_color, const char* in_text);
 // PCCommonSkillsAsb7.inc
 class CMyPoint;
-void SendZCSkillMsg(CPC* in_pPC, unsigned short in_SKID, int in_Msg);
 std::pair<bool, CMyPoint> FindFreeCallPos(int in_xPos, int in_yPos, int in_Range, CMapRes* in_cpMapRes, bool in_WithCentre);
