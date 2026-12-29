@@ -421,11 +421,11 @@ bool CPCPacketHandler::GM_RandomCombineItem(CPC* const in_pPC, const char* const
 		return false;
 	char buffer[1024];
 	PACKET_CZ_REQ_RANDOM_COMBINE_ITEM* const packet = (PACKET_CZ_REQ_RANDOM_COMBINE_ITEM*)buffer;
-	RANDOM_COMBINE_ITEM* item = (RANDOM_COMBINE_ITEM*)(buffer + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
-	memset(item, 0, sizeof(buffer) - sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
+	memset(buffer + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM), 0, sizeof(buffer) - sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
 	packet->boxITID = boxITID;
 	packet->PacketType = 0xa4f;
 	packet->PacketLength = sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM);
+	RANDOM_COMBINE_ITEM* item = (RANDOM_COMBINE_ITEM*)(buffer + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
 	unsigned short length;
 	do
 	{
@@ -434,15 +434,15 @@ bool CPCPacketHandler::GM_RandomCombineItem(CPC* const in_pPC, const char* const
 		if (itemID == 0)
 			return false;
 		size_t index;
-		const unsigned short count = (unsigned short)std::stoi(std::string((word + 1)->c_str()), &index);
+		const unsigned short count = (unsigned short)std::stoi((word + 1)->c_str(), &index);
 		if (1 > count)
 			return false;
 		const RANDOM_COMBINE_ITEM source = { (unsigned short)itemID, count };
 		memcpy_s(item, sizeof(*item), &source, sizeof(source));
 		length = (unsigned short)(packet->PacketLength + sizeof(RANDOM_COMBINE_ITEM));
 		packet->PacketLength = length;
-		++item;
 		word += 2;
+		++item;
 	} while (word != words.end());
 	OnReqRandomCombineItem((short)length, buffer);
 	return true;
