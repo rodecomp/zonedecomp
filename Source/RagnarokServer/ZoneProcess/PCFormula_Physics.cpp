@@ -390,6 +390,8 @@ int CPC::GetAttackMotionTime()
 	return m_pcproperty->m_propertys.attackMotionTime;
 }
 
+// OFFSET: 0x0057B8D9
+// FUNCTION: fn_07957
 void CPC::ApplyExtraDEF(int& value, CCharacter* target)
 {
 	value += GetEffective(EFST_SUN_COMFORT, 0);
@@ -397,14 +399,13 @@ void CPC::ApplyExtraDEF(int& value, CCharacter* target)
 	percent += GetEffective(EFST_CAMOUFLAGE, 2) * -5;
 	if (target->GetType() == PC_TYPE)
 	{
-		const int race = ((CPC*)target)->GetRaceInfo(this, CRACE_INFO::FIELD_IGNOREDEFPERCENT, 0);
+		const int race = static_cast<CPC*>(target)->GetRaceInfo(this, CRACE_INFO::FIELD_IGNOREDEFPERCENT, 0);
 		int y = 0;
 		GetParameterValue(VAR_CLASS, y);
-		percent -= static_cast<CPC*>(target)->m_characterInfo.classInfo[y * 3 + 2] + race;
+		percent -= (short)static_cast<CPC*>(target)->m_characterInfo.classInfo[y * 3 + 2] + race;
 	}
 	// 0x57b959: neither percent takes more than all of it
-	if (percent < -100)
-		percent = -100;
+	percent = percent < -100 ? -100 : percent;
 	value = value * percent / 100 + value;
 	value = (int)(max(0.0f, m_characterInfo.extDEFPercent) * value / 100.0f);
 	value = max(0, m_characterInfo.DEFFluctuation) * value / 100;
