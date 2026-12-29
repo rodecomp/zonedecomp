@@ -285,6 +285,8 @@ struct AB_CONVENIO_Operation : public SkillStuff::OperationCharacter_BT
 	int m_yPos;
 
 	AB_CONVENIO_Operation(CPC* in_cpPC, int in_xPos, int in_yPos) : m_cpPC(in_cpPC), m_xPos(in_xPos), m_yPos(in_yPos) {}
+	// OFFSET: 0x004B8C1C
+	// FUNCTION: fn_04552
 	~AB_CONVENIO_Operation() {}
 	virtual void operator()(CCharacter* in_cpCharacter) const
 	{

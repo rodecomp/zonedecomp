@@ -1,7 +1,7 @@
 // PC3rd1_Archbishop.obj: the Arch Bishop's skills that need a unit of their own (base build PDB; Epiclesis, Renovatio,
 // Secrament, Expiatio, Canto Candidus, Clementia, Praefatio, Lauda Agnus, Lauda Ramus, Judex, Adoramus, Silentium,
 // Clearance, Cheal) and SkillStuff::PartyOperation. The skill pointers other units reference are globals.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "NPC.h"
@@ -546,7 +546,8 @@ struct AB_ADORAMUS_Operation : public SkillStuff::Operation_BT
 };
 }
 
-// 0x4b93e9
+// OFFSET: 0x004B93E9
+// FUNCTION: fn_04565
 CActor::SKILL_RETURN CPC::AB_ADORAMUS(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data, SKILLATTACK_MSG& in_Msg)
 {
 	static SK_AB_ADORAMUS* cpAB_ADORAMUS = (SK_AB_ADORAMUS*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_ADORAMUS);
