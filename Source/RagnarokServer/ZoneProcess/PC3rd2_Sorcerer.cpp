@@ -1044,26 +1044,27 @@ public:
 
 namespace
 {
-class SO_DIAMONDDUSToperation : public SkillStuff::OperationCharacter_BT  // over all characters: an ice wall is hit too
+class SO_DIAMONDDUSToperation : public SkillStuff::OperationCharacter_BT
 {
 public:
+	// OFFSET: 0x004CE1D4
+	// FUNCTION: fn_04860
 	virtual void operator()(CCharacter* in_cpCharacter) const
 	{
-		CActor* const in_cpActor = static_cast<CActor*>(in_cpCharacter);
-		if (in_cpActor == m_cpPC)
+		if (in_cpCharacter == m_cpPC)
 			return;
-		if (!in_cpActor->IsTarget(m_cpPC, 0))
+		if (!in_cpCharacter->IsTarget(m_cpPC, 0))
 			return;
-		if (in_cpActor->GetType() == SKILL_TYPE)
+		if (IsOn_SA_LANDPROTECTOR(in_cpCharacter))
+			return;
+		if (in_cpCharacter->GetType() == SKILL_TYPE)
 		{
-			if (SKID_WZ_ICEWALL != reinterpret_cast<CSkill*>(in_cpActor)->GetSKID())
+			if (SKID_WZ_ICEWALL != reinterpret_cast<CSkill*>(in_cpCharacter)->GetSKID())
 				return;
 		}
-		else if (!in_cpActor->IsActor())
+		else if (!in_cpCharacter->IsActor())
 			return;
-		if (IsOn_SA_LANDPROTECTOR(in_cpActor))
-			return;
-		const_cast<std::vector<CActor*>&>(m_list).push_back(in_cpActor);
+		const_cast<std::vector<CCharacter*>&>(m_list).push_back(in_cpCharacter);
 	}
 	SO_DIAMONDDUSToperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 	// OFFSET: 0x004D3568
@@ -1080,9 +1081,9 @@ public:
 		int time = (in_Level + 5) * 2000;
 		msg.m_HitCount = 5;
 		msg.m_Flag = 1;
-		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
+		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
-			CActor* actor = *it;
+			CActor* actor = static_cast<CActor*>(*it);
 			msg.targetAID = actor->GetAccountID();
 			if (!static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_Damage, 100, false))
 				continue;
@@ -1091,7 +1092,6 @@ public:
 				int v = 0;
 				actor->GetParameterValue(VAR_STANDARD_VIT, v);
 				int resist = v * 1000 / 10;
-				// the target takes each resistance off the shared time: it stays shorter for the actors after it
 				if (time > resist)
 				{
 					time -= resist;
@@ -1101,7 +1101,7 @@ public:
 		}
 	}
 	CPC* m_cpPC;
-	std::vector<CActor*> m_list;
+	std::vector<CCharacter*> m_list;
 };
 }
 
