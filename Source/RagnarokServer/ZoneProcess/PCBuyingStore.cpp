@@ -3,6 +3,8 @@
 #include <string.h>
 #include "SSIMgr.h"
 
+extern "C" int __cdecl _memcpy_s(void* destination, size_t destinationSize, const void* source, size_t sourceSize);
+
 unsigned long CPCBuyingStore::m_GeratorID;
 
 // OFFSET: 0x0052E8B1
@@ -52,10 +54,12 @@ bool CPCBuyingStore::SetItem(const ITEMID ITID, const int price, const short cou
 	return true;
 }
 
+// OFFSET: 0x0052E941
+// FUNCTION: fn_06355
 void CPCBuyingStore::CreateStore(const char* storeName, const int nMoney)
 {
 	m_isStoreOpen = true;
-	memcpy_s(m_StoreName, sizeof(m_StoreName), storeName, sizeof(m_StoreName) - 1);
+	_memcpy_s(m_StoreName, sizeof(m_StoreName), storeName, sizeof(m_StoreName) - 1);
 	m_StoreName[sizeof(m_StoreName) - 1] = '\0';
 	m_nLimitMoney = nMoney;
 	m_ID = ++m_GeratorID;
