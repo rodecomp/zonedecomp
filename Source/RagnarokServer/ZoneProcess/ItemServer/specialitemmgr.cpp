@@ -172,7 +172,7 @@ void CSpecialItemMgr::SendMsg(unsigned long in_ITID, unsigned long in_Msg, unsig
 
 	if (GetItemSpecialStatus(&send, &receive, (in_ITID & 0xffffff) + 0x1000000))
 	{
-		msg.m_pad6 = in_ITID;
+		msg.m_ITID = in_ITID;
 		for (int i = 0; i < 10; ++i)
 		{
 			if (m_funcs[i] > 0)

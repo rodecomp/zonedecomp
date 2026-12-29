@@ -4,8 +4,6 @@
 #pragma once
 #include "AegisBuilds.h"
 
-// ASB7's scripts count in 64 bits (__ZONESCRIPT_INT64, 2017/06/22): the five parameters are __int64 and the command is
-// at +0x28 (0x43dd4b clears the parameters; 0x6ec5a8 and its 67 twins fill them). +0x2c is inferred for m_pad6.
 typedef __int64 AEGIS_ITZPAR;
 
 class CITZMsg
@@ -27,6 +25,6 @@ public:
 	AEGIS_ITZPAR m_pad3;
 	AEGIS_ITZPAR m_pad4;
 	int m_command;
-	int m_pad6;  // not set by the constructor
-	AEGIS_ITZPAR m_unknown30;  // the record has 0x38 bytes (two of them in 0x465e8d, 0x59e126's frame); no reader found
+	int m_unknown2C;
+	int m_ITID;
 };

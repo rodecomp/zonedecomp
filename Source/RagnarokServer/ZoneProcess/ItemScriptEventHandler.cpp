@@ -85,7 +85,7 @@ bool CItemScriptEventHandler::OnFunc(int func, ParmQ& parm, TokenData& ret)
 	{
 		CITZMsg msg;
 		msg.m_command = func;
-		msg.m_pad6 = m_nScanItem;
+		msg.m_ITID = m_nScanItem;
 		int count = (int)parm.size();
 		if (count > 0)
 			msg.m_pad0 = parm[0].GetNum();
