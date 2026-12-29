@@ -12,6 +12,8 @@ CUserBlockMgr::CUserBlockMgr()
 {
 }
 
+// OFFSET: 0x006BF82B
+// FUNCTION: fn_17593
 CUserBlockMgr::~CUserBlockMgr()
 {
 }

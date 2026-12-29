@@ -7,11 +7,15 @@
 #include "PCHuntIndex.h"
 #include "NCriticalErrorLog.h"
 
+// OFFSET: 0x006BED0F
+// FUNCTION: fn_17549
 CNode::CNode()
 {
 	this->Clear();
 }
 
+// OFFSET: 0x006BED9B
+// FUNCTION: fn_17552
 CNode::~CNode()
 {
 	this->Clear();

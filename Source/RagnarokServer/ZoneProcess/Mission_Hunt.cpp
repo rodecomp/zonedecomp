@@ -70,6 +70,8 @@ int CHuntInfo::GetCount()
 	return m_huntCount;
 }
 
+// OFFSET: 0x006BE952
+// FUNCTION: fn_17540
 int CHuntInfo::PlusOneCount()
 {
 	if (m_maxCount > m_huntCount)
