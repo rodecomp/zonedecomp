@@ -140,6 +140,8 @@ namespace
 class CTask_EL_WAIT : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582A03
+	// FUNCTION: fn_08134
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int maxHP = 0;
@@ -223,6 +225,8 @@ private:
 class CTask_EL_PYROTECHNIC : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x0058282D
+	// FUNCTION: fn_08129
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -245,6 +249,8 @@ private:
 class CTask_EL_HEATER : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582771
+	// FUNCTION: fn_08127
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -267,6 +273,8 @@ private:
 class CTask_EL_TROPIC : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582947
+	// FUNCTION: fn_08132
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -431,6 +439,8 @@ private:
 class CTask_EL_PETROLOGY : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005827CF
+	// FUNCTION: fn_08128
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -477,6 +487,8 @@ private:
 class CTask_EL_UPHEAVAL : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005829A5
+	// FUNCTION: fn_08133
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -547,6 +559,8 @@ private:
 class CTask_EL_WATER_SCREEN : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582B87
+	// FUNCTION: fn_08136
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -569,6 +583,8 @@ private:
 class CTask_EL_WATER_DROP : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x00582B29
+	// FUNCTION: fn_08135
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -635,6 +651,8 @@ private:
 class CTask_EL_SOLID_SKIN : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x0058288B
+	// FUNCTION: fn_08130
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
@@ -657,6 +675,8 @@ private:
 class CTask_EL_STONE_SHIELD : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005828E9
+	// FUNCTION: fn_08131
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int sp = 0;
