@@ -731,7 +731,8 @@ void CPC::OnAckStorePassword(PACKET_CZ_ACK_STORE_PASSWORD& packet)
 			AsyncLoadStore(false, m_pcitemInventoryMgr.m_storeItem.GetStoreNumber(), GetStoreName());
 			return;
 		}
-		if (++info.ErrorCount >= g_storePasswordPanaltyCount)
+		info.ErrorCount += 1;
+		if (info.ErrorCount >= g_storePasswordPanaltyCount)
 		{
 			info.PanaltyTime = _time32(NULL) + g_storePasswordPanaltyTime;
 			info.ErrorCount = 0;
@@ -781,7 +782,8 @@ void CPC::OnAckStorePassword(PACKET_CZ_ACK_STORE_PASSWORD& packet)
 			SendStorePasswordResult(this, PASSWORD_SAVED, (short)info.ErrorCount);
 			return;
 		}
-		if (++info.ErrorCount >= g_storePasswordPanaltyCount)
+		info.ErrorCount += 1;
+		if (info.ErrorCount >= g_storePasswordPanaltyCount)
 		{
 			info.PanaltyTime = _time32(NULL) + g_storePasswordPanaltyTime;
 			info.ErrorCount = 0;

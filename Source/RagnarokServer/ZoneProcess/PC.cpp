@@ -12362,7 +12362,7 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 			return;
 		const unsigned short itemType = itp->GetType();
 		work->Init(GetAccountID(), GetCharacterID(), m_characterInfo.characterName, GetGDID(), in_pItem->GetID(), in_pItem->GetCount(),
-			in_Action, 0, 0, in_pItem->IsIdentified(), itemType, in_pItem->m_slotInfo.info[0],
+			in_Action, 0, 0, in_pItem->IsIdentified() ? 1 : 0, itemType, in_pItem->m_slotInfo.info[0],
 			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3] , 0);
 		break;
 	}
@@ -12376,7 +12376,7 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 			return;
 		const unsigned short itemType = itp->GetType();
 		work->Init(GetAccountID(), GetCharacterID(), m_characterInfo.characterName, GetGDID(), in_pItem->GetID(), in_pItem->GetCount(),
-			in_Action, 0, 0, in_pItem->IsIdentified(), itemType, in_pItem->m_slotInfo.info[0],
+			in_Action, 0, 0, in_pItem->IsIdentified() ? 1 : 0, itemType, in_pItem->m_slotInfo.info[0],
 			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3] , 0);
 		break;
 	}
@@ -12390,7 +12390,7 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 			return;
 		const unsigned short itemType = itp->GetType();
 		work->Init(GetAccountID(), GetCharacterID(), m_characterInfo.characterName, GetGDID(), in_pItem->GetID(), 1,
-			in_Action, static_cast<const IVItEquipItem*>(in_pItem)->GetRefiningLevel(), in_pItem->GetUniqueIdentityNumV2(), in_pItem->IsIdentified(), itemType, in_pItem->m_slotInfo.info[0],
+			in_Action, static_cast<const IVItEquipItem*>(in_pItem)->GetRefiningLevel(), in_pItem->GetUniqueIdentityNumV2(), in_pItem->IsIdentified() ? 1 : 0, itemType, in_pItem->m_slotInfo.info[0],
 			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3] , 0);
 		break;
 	}
@@ -12404,7 +12404,7 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 			return;
 		const unsigned short itemType = itp->GetType();
 		work->Init(GetAccountID(), GetCharacterID(), m_characterInfo.characterName, GetGDID(), in_pItem->GetID(), in_pItem->GetCount(),
-			in_Action, 0, 0, in_pItem->IsIdentified(), itemType, in_pItem->m_slotInfo.info[0],
+			in_Action, 0, 0, in_pItem->IsIdentified() ? 1 : 0, itemType, in_pItem->m_slotInfo.info[0],
 			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3] , 0);
 		break;
 	}
