@@ -1245,17 +1245,13 @@ void CPC::SetEffectByGospel(CCharacter* target)
 	case 40:
 	case 41:
 		{
-			int damage;
+			const int random = GetServerRandom(0, 20000);
+			int damage = effect == 40 ? random % 5000 + 3000 : random % 4000 + 1500;
 			if (effect == 40)
 			{
-				damage = GetServerRandom(0, 20000) % 5000 + 3000;
 				damage -= GetModifiedTargetTotalDEF(target);
 				if (damage < 0)
 					damage = 0;
-			}
-			else
-			{
-				damage = GetServerRandom(0, 20000) % 4000 + 1500;
 			}
 			SKILLATTACK_MSG msg;
 			msg.SKID = SKID_PA_GOSPEL;
@@ -1330,12 +1326,14 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 	if (target == NULL)
 		return;
 	int type = target->GetType();
-	if (type != PC_TYPE && type != NPC_MOB_TYPE
-		&& (type != SKILL_TYPE || static_cast<CSkill*>(target)->GetSKID() != SKID_WZ_ICEWALL))
+	if (type != PC_TYPE && type != NPC_MOB_TYPE && type != SKILL_TYPE)
 		return;
+	if (type == SKILL_TYPE && SKID_WZ_ICEWALL != static_cast<CSkill*>(target)->GetSKID())
+		return;
+	const int SKID = (int)data->data3;
 	int cellX = data->data4 >> 16;
 	int cellY = data->data4 & 0xffff;
-	switch (data->data3)
+	switch (SKID)
 	{
 	case SKID_CR_GRANDCROSS:
 		{
@@ -1357,7 +1355,7 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 
 			SKILLATTACK_MSG msg;
 			msg.targetAID = target->GetAccountID();
-			msg.SKID = (unsigned short)data->data3;
+			msg.SKID = (unsigned short)SKID;
 			msg.m_SKLevel = (short)data->data2;
 			msg.skLevel = (short)data->data2;
 			msg.m_HitCount = 1;
@@ -1376,7 +1374,7 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 				if (cls != 1 && (target->IsRightProperty(PROPERTY_UNDEAD) || race == RACETYPE_DEVIL))
 					SetHandicapState(HEALTH_BLIND, target, 1000, 0, 0, 0, 0);
 			}
-			g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 300, data->data3, 0, MSGpar::CVar());
+			g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 300, SKID, 0, MSGpar::CVar());
 		}
 		break;
 	case SKID_SA_VOLCANO:
@@ -1504,7 +1502,7 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 		}
 		break;
 	default:
-		GetCharSkill()->OnTouchedSkillObj(this, target, data->data3, data);
+		GetCharSkill()->OnTouchedSkillObj(this, target, SKID, data);
 		break;
 	}
 }
@@ -2448,7 +2446,7 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 	int targetType;
 	int job;
 	int cls;
-	int result;
+	int result = 1;
 	target->GetParameterValue(VAR_ISMAGICIMMUNE, magicImmune);
 	if (magicImmune != 0 && g_skillTypeInfoMgr.GetSkillPattern((unsigned short)SKID) == 2)
 		return;
@@ -2479,7 +2477,10 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		{
 			int mapType = m_mapRes->m_mapType;
 			if (!m_mapRes->IsAgit() && mapType != 0 && !IsItPossible(0))
-				goto fail;
+			{
+				result = 0;
+				break;
+			}
 			if (target->GetEffective(EFST_MAGICROD, 0) != 0)
 			{
 				GetParameterValue(VAR_MAXSP, maxSP);
@@ -2507,10 +2508,14 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		}
 		else
 		{
-			goto fail;
+			result = 0;
+			break;
 		}
 		if (cmd == NULL)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)cmd->par1) == NULL)
 			return;
 		int sp = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1,
@@ -2546,8 +2551,6 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		if (data->data4 == 0)
 			data->data3 = 0;
 		result = OperSkillToChar22_1_SA_family(SKID, data->data5, data->data4, data->data3, data->data2, data->data1, target);
-		if (result == 0)
-			goto fail;
 		break;
 	case SKID_SA_FORTUNE:
 	{
@@ -2555,7 +2558,10 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		m_pcSkill.m_skillCondition = 0;
 		if (targetType != NPC_MOB_TYPE)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		int level;
 		target->GetParameterValue(VAR_CLEVEL, level);
 		UpdateParameterValue(VAR_MONEY, level * 100);
@@ -2645,13 +2651,9 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 	case SKID_SA_ELEMENTFIRE:
 	case SKID_SA_ELEMENTWIND:
 		result = m_pcBattle.SK_SA_ElementalCHG(data, target);
-		if (result == 0)
-			goto fail;
 		break;
 	case SKID_MO_KITRANSLATION:
 		result = m_pcBattle.SK_MO_KITranslation(data, target);
-		if (result == 0)
-			goto fail;
 		break;
 	case SKID_MO_ABSORBSPIRITS:
 	{
@@ -2661,11 +2663,20 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			CPC* pc = static_cast<CPC*>(target);
 			amount = pc->m_pcSkill.GetNumOfSpirits();
 			if (amount == 0)
-				goto fail;
+			{
+				result = 0;
+				break;
+			}
 			if (target != this && !IsTarget(target, 0))
-				goto fail;
+			{
+				result = 0;
+				break;
+			}
 			if (GetCategoryThirdJob(pc->m_characterInfo.job) == JT_SOUL_REAPER || GetCategoryThirdJob(pc->m_characterInfo.job) == JT_GUNSLINGER)
-				goto fail;
+			{
+				result = 0;
+				break;
+			}
 			pc->m_pcSkill.ResetSpirits();
 			amount *= 7;
 		}
@@ -2674,7 +2685,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			if (targetType != NPC_MOB_TYPE || GetServerRandom(0, 20000) % 100 >= 20 || cls == 1 || cls == 2)
 			{
 				UpdateParameterValue(VAR_SP, -data->data4);
-				goto fail;
+				result = 0;
+				break;
 			}
 			int level;
 			target->GetParameterValue(VAR_CLEVEL, level);
@@ -2709,17 +2721,35 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		target->GetParameterValue(VAR_CLEVEL, targetLevel);
 		GetParameterValue(VAR_CLEVEL, myLevel);
 		if (targetType != PC_TYPE)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) == JT_CRUSADER)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (!IsMyPartyMember(targetAID))
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (abs(targetLevel - myLevel) > 10)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (!IsMyArea(target, data->data1))
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (target->GetState() == CHARACTER_STATE_DEAD)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, EFST_DEVOTION, data->data2, GetAccountID(), MSGpar::CVar());
 		break;
 	}
@@ -2763,14 +2793,20 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		if (mobClass == 2)
 			return;
 		if (targetType != NPC_MOB_TYPE)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (static_cast<CNPC*>(target)->m_npcType == 0x1d)
 			return;
 		int mobJob;
 		target->GetParameterValue(VAR_JOB, mobJob);
 		int mob = g_summonMobBySkillTable.GetRandomMatch(SKID_SA_CLASSCHANGE);
 		if (mob == -1 || g_monParameter.GetMonsterName(mob) == NULL)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		SummonMobList list;
 		list.num = 1;
 		list.summonMob.clear();
@@ -2785,11 +2821,17 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		m_pcSkill.m_skillCondition = 0;
 		if (targetType != NPC_MOB_TYPE)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		int mobClass;
 		target->GetParameterValue(VAR_CLASS, mobClass);
 		if (mobClass == 1)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		int mobJob;
 		target->GetParameterValue(VAR_JOB, mobJob);
 		SummonMobList list;
@@ -2817,9 +2859,15 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			}
 		}
 		if (GetServerRandom(0, 20000) % 100 >= data->data1)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (data->data4 != 0 && !ConsumeItemForSkill(715, 1))
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (targetType == PC_TYPE)
 		{
@@ -2829,15 +2877,17 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			if (GetCategorySecondJob(pc->m_characterInfo.job) == JT_LINKER)
 				break;
 			pc->ResetAllEffective(1);
-			g_characterMgr.SendMsg(NULL, target, CM_TIME_BODYSTATE, 0, 0, 0, MSGpar::CVar());
-			g_characterMgr.SendMsg(NULL, target, CM_TIME_HEALTHSTATE, 0, 0, 0, MSGpar::CVar());
 		}
 		else if (targetType == NPC_MOB_TYPE)
 		{
 			static_cast<CNpcMob*>(target)->ResetEffectiveByDispel();
-			g_characterMgr.SendMsg(NULL, target, CM_TIME_BODYSTATE, 0, 0, 0, MSGpar::CVar());
-			g_characterMgr.SendMsg(NULL, target, CM_TIME_HEALTHSTATE, 0, 0, 0, MSGpar::CVar());
 		}
+		else
+		{
+			break;
+		}
+		g_characterMgr.SendMsg(NULL, target, CM_TIME_BODYSTATE, 0, 0, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(NULL, target, CM_TIME_HEALTHSTATE, 0, 0, 0, MSGpar::CVar());
 		break;
 	case SKID_HP_ASSUMPTIO:
 		if (target->GetType() == PC_TYPE)
@@ -2895,7 +2945,10 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -data->data4);
 		CPC* pc = static_cast<CPC*>(target);
 		if (GetCategorySecondJob(pc->m_characterInfo.job) != JT_ALCHEMIST)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_ALCHEMIST, data->data5, 0, 1);
 		pc->m_pcSkill.AddSkillFromItemServer(SKID_AM_BERSERKPITCHER, 1, 1, -1);
 		if (pc->m_pcSkill.GetSkillLevel(SKID_AM_PHARMACY, 0) >= 10)
@@ -2919,6 +2972,7 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			}
 		}
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	}
 	case SKID_SL_MONK:
@@ -2926,9 +2980,13 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_MONK)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_MONK, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	case SKID_SL_STAR:
 	{
@@ -2937,11 +2995,15 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -data->data4);
 		CPC* pc = static_cast<CPC*>(target);
 		if (GetCategorySecondJob(pc->m_characterInfo.job) != JT_STAR)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_STAR, data->data5, 0, 1);
 		if (pc->m_pcSkill.GetSkillLevel(SKID_SG_KNOWLEDGE, 0) >= 9)
 			pc->m_pcSkill.AddSkillFromItemServer(SKID_SG_FUSION, 1, 1, -1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	}
 	case SKID_SL_SAGE:
@@ -2949,18 +3011,13 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_SAGE)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_SAGE, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
-		break;
-	case SKID_SL_CRUSADER:
-		if (targetType != PC_TYPE)
-			return;
-		UpdateParameterValue(VAR_SP, -data->data4);
-		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_CRUSADER)
-			goto fail;
-		target->SetEffective(EFST_SOULLINK, data->data1, JT_CRUSADER, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	case SKID_SL_SUPERNOVICE:
 	{
@@ -2969,7 +3026,10 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -data->data4);
 		CPC* pc = static_cast<CPC*>(target);
 		if (GetCategorySecondJob(pc->m_characterInfo.job) != JT_SUPERNOVICE)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (GetServerRandom(0, 20000) % 100 == 1)
 		{
 			pc->m_characterInfo.neverDie = 0;
@@ -2981,6 +3041,7 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_SUPERNOVICE, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	}
 	case SKID_SL_KNIGHT:
@@ -2990,11 +3051,15 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -data->data4);
 		CPC* pc = static_cast<CPC*>(target);
 		if (GetCategorySecondJob(pc->m_characterInfo.job) != JT_KNIGHT)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_KNIGHT, data->data5, 0, 1);
 		if (pc->m_pcSkill.GetSkillLevel(SKID_KN_TWOHANDQUICKEN, 0) >= 10)
 			pc->m_pcSkill.AddSkillFromItemServer(SKID_KN_ONEHAND, 1, 1, -1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	}
 	case SKID_SL_WIZARD:
@@ -3002,18 +3067,26 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_WIZARD)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_WIZARD, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	case SKID_SL_PRIEST:
 		if (targetType != PC_TYPE)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_PRIEST)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_PRIEST, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	case SKID_SL_BARDDANCER:
 	{
@@ -3022,7 +3095,10 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -data->data4);
 		CPC* pc = static_cast<CPC*>(target);
 		if (GetCategorySecondJob(pc->m_characterInfo.job) != JT_BARD && GetCategorySecondJob(pc->m_characterInfo.job) != JT_DANCER)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (GetCategorySecondJob(pc->m_characterInfo.job) == JT_BARD)
 		{
 			if (pc->m_pcSkill.GetSkillLevel(SKID_BA_WHISTLE, 0) >= 10)
@@ -3047,6 +3123,7 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_BARD, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	}
 	case SKID_SL_ROGUE:
@@ -3054,18 +3131,26 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_ROGUE)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_ROGUE, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	case SKID_SL_ASSASIN:
 		if (targetType != PC_TYPE)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_ASSASSIN)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_ASSASSIN, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	case SKID_SL_BLACKSMITH:
 	{
@@ -3074,11 +3159,15 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -data->data4);
 		CPC* pc = static_cast<CPC*>(target);
 		if (GetCategorySecondJob(pc->m_characterInfo.job) != JT_BLACKSMITH)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_BLACKSMITH, data->data5, 0, 1);
 		if (pc->m_pcSkill.GetSkillLevel(SKID_BS_ADRENALINE, 0) >= 5)
 			pc->m_pcSkill.AddSkillFromItemServer(SKID_BS_ADRENALINE2, 1, 1, -1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	}
 	case SKID_SL_HUNTER:
@@ -3088,11 +3177,15 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -data->data4);
 		CPC* pc = static_cast<CPC*>(target);
 		if (GetCategorySecondJob(pc->m_characterInfo.job) != JT_HUNTER)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (pc->m_pcSkill.GetSkillLevel(SKID_AC_DOUBLE, 0) >= 10)
 			pc->m_pcSkill.AddSkillFromItemServer(SKID_HT_POWER, 1, 1, -1);
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_HUNTER, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	}
 	case SKID_SL_SOULLINKER:
@@ -3100,11 +3193,31 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_LINKER)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (target == this)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_LINKER, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
+		break;
+	case SKID_SL_CRUSADER:
+		if (targetType != PC_TYPE)
+			return;
+		UpdateParameterValue(VAR_SP, -data->data4);
+		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_CRUSADER)
+		{
+			result = 0;
+			break;
+		}
+		target->SetEffective(EFST_SOULLINK, data->data1, JT_CRUSADER, data->data5, 0, 1);
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	case SKID_SL_HIGH:
 	{
@@ -3113,11 +3226,18 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -data->data4);
 		CPC* pc = static_cast<CPC*>(target);
 		if (pc->m_characterInfo.job < JT_SWORDMAN_H || pc->m_characterInfo.job > JT_THIEF_H)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		if (pc->m_characterInfo.clevel >= 70)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_SWORDMAN_H, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	}
 	case SKID_SL_GUNNER:
@@ -3125,32 +3245,44 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_GUNSLINGER)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_GUNSLINGER, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 	case SKID_SL_NINJA:
 		if (targetType != PC_TYPE)
 			return;
 		UpdateParameterValue(VAR_SP, -data->data4);
 		if (GetCategorySecondJob(static_cast<CPC*>(target)->m_characterInfo.job) != JT_NINJA)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_NINJA, data->data5, 0, 1);
 		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
+		result = 1;
 		break;
 
 	default:
 		if (GetCharSkill()->OperSkillToChar(this, target, SKID, data) != -1)
-			goto fail;
+		{
+			result = 0;
+			break;
+		}
 		break;
+	}
+	if (result == 0)
+	{
+		SkillUseAck((unsigned short)SKID, 0, false, USESKILL_FAIL);
+		return;
 	}
 	NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, data->data5, true);
 	BeginSkillPostDelay((unsigned short)SKID, data->data5);
 	m_pcBattle.CheckSkillSpecialOption(SKID, target, 0, 0);
-	return;
-
-fail:
-	SkillUseAck((unsigned short)SKID, 0, false, USESKILL_FAIL);
 }
 
 // the property each Seven Wind level gives (TK_SEVENWIND's EFST value)
