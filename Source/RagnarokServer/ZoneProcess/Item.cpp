@@ -1,5 +1,5 @@
 #include "AegisChanges.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include "stdafx.h"
 #include <windows.h>
 #include <string.h>
@@ -338,14 +338,21 @@ void CItem::CheckCommandQueue()
 	{
 		if (it->executionTime == 0)
 		{
-			it = m_commandQueue.erase(it);
+			std::list<COMMAND_QUEUE>::iterator next = m_commandQueue.erase(it);
+			it = next;
 		}
 		else if (it->executionTime <= timeGetTime())
 		{
 			if (InstanceCCharacterMgr()->FindCharacter(it->sender, 0) != NULL)
-				it = m_commandQueue.erase(it);
+			{
+				std::list<COMMAND_QUEUE>::iterator next = m_commandQueue.erase(it);
+				it = next;
+			}
 			else
-				it = m_commandQueue.erase(it);
+			{
+				std::list<COMMAND_QUEUE>::iterator next = m_commandQueue.erase(it);
+				it = next;
+			}
 		}
 		else
 		{

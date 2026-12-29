@@ -1,12 +1,11 @@
 // The test of packages that a GM command starts, and the evolution of pets, which a GM command can ask for as well (ASB7
 // PCPacketHandler.cpp: 0x5145be, 0x52334b; PC.cpp: 0x4990f6, 0x4991dd, 0x49e920). The functions' names are ours, the tasks' are Gravity's (RTTI).
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
+#include "AegisChanges.h"
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
 #include "PC.h"  // first: winsock2.h before windows.h
 #include "PCPacketHandler.h"
+#include "ExpParameter.h"
 
-#include "../NetLib/PacketQueue.h"
 #include "Achievement/CAchievementMgr.h"
 #include "ActorScheduler.h"
 #include "AdvancedDBLog/LogDBWorks.h"
@@ -27,8 +26,8 @@
 #include "UIDGenerator.h"
 #include "ZoneEnums.h"
 #include "ZoneScript.h"
-#include "../shared/NCriticalErrorLog.h"
-#include "../shared/ThreadText.h"
+#include "NCriticalErrorLog.h"
+#include "ThreadText.h"
 #include <algorithm>
 #include <map>
 #include <memory>
@@ -111,7 +110,7 @@ bool CTask_TestUnpackPackage::operator()(CActor* in_cpActor)
 	if (in_cpActor->GetType() != PC_TYPE)
 		return true;
 	CPC* const pc = static_cast<CPC*>(in_cpActor);
-	if (pc->m_isValid == 0)
+	if (!pc->IsValid())
 	{
 		NEO_PACKAGEITEM::CTestNeoPackageItem::GetObj()->End();
 		return false;

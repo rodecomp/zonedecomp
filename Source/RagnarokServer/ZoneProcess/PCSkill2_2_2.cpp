@@ -363,10 +363,9 @@ int CPCSkill::AM_IsMakableItemByItem(const int in_ITID)
 	return 0;
 }
 
-int CPCSkill::AM_ManufactureItem(const int in_ITID, unsigned long type, int in_Count, MAKABLEITEM_INFO* in_pInfo)
-
 // OFFSET: 0x0070639E
 // FUNCTION: fn_19504
+int CPCSkill::AM_ManufactureItem(const int in_ITID, unsigned long type, int in_Count, MAKABLEITEM_INFO* in_pInfo)
 {
 	if (g_itpMgr.GetITP(in_ITID) == NULL)
 		return 0;
@@ -379,15 +378,16 @@ int CPCSkill::AM_ManufactureItem(const int in_ITID, unsigned long type, int in_C
 	if (homun != NULL)
 		rate += g_skillTypeInfoMgr.SendMsg(NULL, SKID_HVAN_INSTRUCT, SM_GETINFO_SKILL2, homun->GetSKLevel(0x1f4f), 0, 0 , MSGpar::CVar());
 
+	struct MATERIAL
+	{
+		ITEMID ITID;
+		unsigned short count;
+	};
 	struct RECIPE
 	{
 		ITEMID ITID;
 		unsigned short kinds;
-		struct
-		{
-			ITEMID ITID;
-			unsigned short count;
-		} material[4];
+		MATERIAL material[4];
 	};
 	RECIPE recipes[20] = {
 		{ 0x1f5, 2, { { 0x1fb, 1 }, { 0x445, 1 } } },
@@ -419,7 +419,8 @@ int CPCSkill::AM_ManufactureItem(const int in_ITID, unsigned long type, int in_C
 		int k;
 		for (k = 0; k < recipes[i].kinds; ++k)
 		{
-			if (m_pc->GetItemCount(recipes[i].material[k].ITID) < recipes[i].material[k].count * in_Count)
+			const MATERIAL& material = recipes[i].material[k];
+			if (m_pc->GetItemCount(material.ITID) < material.count * in_Count)
 				return 0;
 		}
 		for (k = 0; k < recipes[i].kinds; ++k)
