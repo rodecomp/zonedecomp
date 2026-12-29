@@ -238,7 +238,7 @@ private:
 	bool m_bOK;  // +0x28
 };
 
-class NAsyncWorkThread : public WORKOBJECT, public N3Inter, public WORKTHREAD
+class NAsyncWorkThread : public WORKOBJECT, public NSYSTEM::NInter, public WORKTHREAD
 {
 public:
 	enum

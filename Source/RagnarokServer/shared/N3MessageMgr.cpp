@@ -3,6 +3,8 @@
 #include "N3Inter.h"
 #include "N3SyncObject.h"
 #include "NSystemAsb6.h"
+#include "NMessageMgr.h"
+#include "NSystemAsb6.h"
 #include <new>
 
 N3MessageMgr* N3MessageMgr::m_cpSelf = NULL;
@@ -84,6 +86,29 @@ bool N3MessageMgr::Post(const unsigned int in_ToInter, const unsigned int in_Msg
 		return false;
 	itor->second->Receive(in_Msg, in_wParam, in_lParam);
 	return true;
+}
+
+// OFFSET: 0x0076AF4C
+// FUNCTION: fn_22409
+bool NMessageMgr::Insert(const unsigned int in_hID, NSYSTEM::NInter* in_cpInter)
+{
+	N3SyncObject sync(m_CS);
+	OBJCONTAINER::value_type value(in_hID, in_cpInter);
+	std::pair<OBJCONTAINERITOR, bool> ret = m_ObjContainer.insert(value);
+	return ret.second;
+}
+
+// OFFSET: 0x0076AFAC
+// FUNCTION: fn_22410
+void NMessageMgr::Remove(const unsigned int in_hID, NSYSTEM::NInter* in_cpInter)
+{
+	N3SyncObject sync(m_CS);
+	OBJCONTAINER::const_iterator itor = m_ObjContainer.find(in_hID);
+	if (itor == m_ObjContainer.end())
+		return;
+	if (itor->second != in_cpInter)
+		return;
+	m_ObjContainer.erase(itor);
 }
 
 #include "NMessageMgrAsb6.inl"

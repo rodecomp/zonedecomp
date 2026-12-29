@@ -10,7 +10,6 @@
 #include "stdafx.h"
 #include <map>
 #include <tuple>
-#include "N3Inter.h"
 #include "NSystemAsb6.h"
 
 namespace TIME_EVENT_NOTIFY
@@ -101,7 +100,7 @@ namespace TIME_EVENT_NOTIFY
 		TIMEEVENTLIST m_List;     // +0x20
 	};
 
-	class CTimeEventThread : public EVENTOBJECT, public N3Inter, public EVENTTHREAD
+	class CTimeEventThread : public EVENTOBJECT, public NSYSTEM::NInter, public EVENTTHREAD
 	{
 	public:
 		enum

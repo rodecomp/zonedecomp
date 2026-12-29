@@ -5,7 +5,10 @@
 #include <windows.h>
 #include <map>
 
-class N3Inter;
+namespace NSYSTEM
+{
+	class NInter;
+}
 
 class NMessageMgr
 {
@@ -14,14 +17,14 @@ private:
 	CRITICAL_SECTION m_CS;
 	bool m_bOK;
 
-	typedef std::map<unsigned int, N3Inter* const> OBJCONTAINER;
+	typedef std::map<unsigned int, NSYSTEM::NInter* const> OBJCONTAINER;
 	typedef OBJCONTAINER::iterator OBJCONTAINERITOR;
 	OBJCONTAINER m_ObjContainer;
 
 public:
 	bool isOK() const { return m_bOK; }
-	bool Insert(const unsigned int in_hID, N3Inter* in_cpInter);
-	void Remove(const unsigned int in_hID, N3Inter* in_cpInter);
+	bool Insert(const unsigned int in_hID, NSYSTEM::NInter* in_cpInter);
+	void Remove(const unsigned int in_hID, NSYSTEM::NInter* in_cpInter);
 	bool Post(const unsigned int in_ToInter, const unsigned int in_Msg, const unsigned int in_wParam,
 		const unsigned int in_lParam);
 
