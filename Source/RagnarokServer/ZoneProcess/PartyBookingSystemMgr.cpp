@@ -26,11 +26,16 @@ int GetMaxCharacterLevel();  // ExpParameter.h
 
 namespace
 {
-	int GetLevelRange()  // 0x6c0d7b
+	// OFFSET: 0x006C0D7B
+	// FUNCTION: fn_17642
+	int GetLevelRange()
 	{
 		static int s_range = GetMaxCharacterLevel() / 10;
 		return s_range;
 	}
+
+	// OFFSET: 0x006C0EF7
+	// FUNCTION: fn_17644
 	bool IsAllDefault(short in_MapID, short in_Level, short in_Job)
 	{
 		if (0 != in_MapID)
@@ -42,6 +47,8 @@ namespace
 		return true;
 	}
 
+	// OFFSET: 0x006C0F19
+	// FUNCTION: fn_17645
 	bool IsValidDetail(const CPartyBookingSystemMgr::PARTY_BOOKING_SERVER_INFO& in_Info, short in_MapID,
 		short in_Level, short in_Job, unsigned long in_LastIndex)
 	{
@@ -113,6 +120,8 @@ bool CPartyBookingSystemMgr::Load(const char* in_pFileDSN, const char* in_pPassw
 	return result;
 }
 
+// OFFSET: 0x006C07BC
+// FUNCTION: fn_17633
 void CPartyBookingSystemMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -138,14 +147,23 @@ void CPartyBookingSystemMgr::Destroy()
 	m_SearchWorkList.clear();
 }
 
+// OFFSET: 0x006C0FC1
+// FUNCTION: fn_17647
 void CPartyBookingSystemMgr::Process()
+{
+	ProcessExpire();
+}
+
+// OFFSET: 0x006C0FC6
+// FUNCTION: fn_17648
+void CPartyBookingSystemMgr::ProcessExpire()
 {
 	if (m_PartyBookingList.size() == 0)
 		return;
 
-	std::map<unsigned long, PARTY_BOOKING_SERVER_INFO>::iterator iter = m_PartyBookingList.begin();
-	if (iter->second.ExpireTime + 180000 < time(NULL))
-		RequestDelete(iter->second.Index);
+	const PARTY_BOOKING_SERVER_INFO& Info = m_PartyBookingList.begin()->second;
+	if (Info.ExpireTime + 180000 < time(NULL))
+		RequestDelete(Info.Index);
 }
 
 // OFFSET: 0x006C0D07
@@ -158,7 +176,6 @@ const unsigned long CPartyBookingSystemMgr::GetIndex(unsigned long in_GID)
 
 	return iter->second;
 }
-
 
 // OFFSET: 0x006C1301
 // FUNCTION: fn_17656
@@ -285,8 +302,7 @@ void CPartyBookingSystemMgr::RequestSearch(CPC* const in_cpPlayer, short in_MapI
 		if (work == NULL)
 			return;
 
-		if (m_SearchWorkList.insert(std::map<unsigned long, CPartyBookingSearchWork*>::value_type(AID, work)).second
-			== false)
+		if (m_SearchWorkList.insert(std::make_pair(AID, work)).second == false)
 		{
 			CObjectRecycleMgr<CPartyBookingSearchWork>::Instance()->Put(work);
 			return;

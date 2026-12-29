@@ -41,6 +41,7 @@ public:
 private:
 	bool Load(const char* in_pFileDSN, const char* in_pPassword);
 	bool GetAllPartyBooking();
+	void ProcessExpire();
 	void Destroy();
 public:
 	void RequestRegister(CPC* const in_cpPlayer, const PARTY_BOOKING_DETAIL& in_Detail);
