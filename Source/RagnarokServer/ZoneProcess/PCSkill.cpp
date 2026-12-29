@@ -435,6 +435,15 @@ int CPCSkill::AddSkill(unsigned short in_SKID, PC_SKILL_INFO* in_pInfo, SKILLINF
 // FUNCTION: fn_19509
 void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsigned long in_Flag, int in_Count)
 {
+	union SKILLDATA
+	{
+		int value;
+		struct
+		{
+			int SKID : 16;
+			int level : 8;
+		};
+	};
 	CSkillTypeInfo* ti = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (ti != NULL)
 	{
@@ -445,29 +454,27 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			PC_SKILL_INFO* plagiarism = GetSkill(SKID_RG_PLAGIARISM, 0);
 			if (plagiarism != NULL && plagiarism->level > 0)
 			{
-				// Data packs the copied skill: SKID in the low word, its level in the high word's low byte
-				const int copied = plagiarism->Data;
-				const short copiedSKID = static_cast<short>(LOWORD(copied));
-				if (copiedSKID == in_SKID && (copied << 8) >> 24 > 0)
+				SKILLDATA data;
+				data.value = plagiarism->Data;
+				if (data.SKID == in_SKID && data.level > 0)
 				{
-					DeleteSkill(LOWORD(copied), 0);
-					NotifySkillInfoDelete(copiedSKID);
-					plagiarism->Data = 0;
+					DeleteSkill(data.value, 0);
+					NotifySkillInfoDelete(data.SKID);
 					plagiarism->bDBupdateWhenLogout = true;
+					plagiarism->Data = 0;
 				}
 			}
 			PC_SKILL_INFO* reproduce = GetSkill(SKID_SC_REPRODUCE, 0);
 			if (reproduce != NULL)
 			{
-				// Data packs the copied skill: SKID in the low word, its level in the high word's low byte
-				const int copied = reproduce->Data;
-				const short copiedSKID = static_cast<short>(LOWORD(copied));
-				if (copiedSKID == in_SKID && (copied << 8) >> 24 > 0)
+				SKILLDATA data;
+				data.value = reproduce->Data;
+				if (data.SKID == in_SKID && data.level > 0)
 				{
-					DeleteSkill(LOWORD(copied), 0);
-					NotifySkillInfoDelete(copiedSKID);
-					reproduce->Data = 0;
+					DeleteSkill(data.value, 0);
+					NotifySkillInfoDelete(data.SKID);
 					reproduce->bDBupdateWhenLogout = true;
+					reproduce->Data = 0;
 				}
 			}
 		}
@@ -478,7 +485,6 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 		info.orgDispLevel = level;
 		info.disposableLevel = level;
 		info.skillUseType = static_cast<short>(in_Count);
-
 		old = GetSkill(in_SKID, 0);
 		if (old != NULL)
 		{
@@ -500,7 +506,7 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			DYNAMIC_SKILLINFO dynamic;
 			dynamic.SKID = in_SKID;
 			dynamic.orgDispLevel = level;
-			m_dynamicSkill.push_back(dynamic);
+			m_dynamicSkill.emplace_back(dynamic);
 		}
 
 		SKILLINFO skillInfo = { 0 };
