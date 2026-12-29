@@ -562,9 +562,9 @@ int CAgitMapRes::SetProperty(int in_key, int in_value)
 	{
 		// 0x69782f: the flags of every castle of this guild, in the towns too. The callers cut the number to 16 bits
 		// (0x69bb7d), so that a guild above 32767 has none
-		for (std::map<std::string, FLAG_INFO*>::iterator it = m_agitTable.begin(); it != m_agitTable.end(); ++it)
+		for (const std::pair<const std::string, FLAG_INFO*>& entry : m_agitTable)
 		{
-			FLAG_INFO* const info = it->second;
+			FLAG_INFO* const info = entry.second;
 			if (in_value == info->GDID)
 			{
 				for (CNPC* const flag : info->vt)
@@ -1250,9 +1250,12 @@ void CAgitMapRes::TimerProc(long in_time, unsigned long in_msg)
 		NpcGetProperty(1, 0, &value, 0);
 		if (value == 1)
 			NpcSetProperty(1, 0, 0);
-		Schedule(CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion), 3);
-		Schedule((long)time(NULL) + 120, 8);
-		Schedule(CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion) - *(volatile unsigned long*)&g_agitExpelGuildTime * 60, 9);
+		{
+			const long next = CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion);
+			Schedule(next, 3);
+			Schedule(next - g_agitExpelGuildTime * 60, 9);
+			Schedule((long)time(NULL) + 120, 8);
+		}
 		break;
 	case 5:
 		Save(true);
