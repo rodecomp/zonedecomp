@@ -74,7 +74,12 @@ struct lcCheckBargainSales
 			if (BARGAIN_SALE_TAB != iter->tab)
 				continue;
 			const std::pair<bool, BARGAIN_SALE_ITEM> item = CCashBargainSaleMgr::GetObj()->Get(iter->itemID);
-			if (item.first == false || item.second.state != BARGAIN_SALE_ITEM::STATE_SALE)
+			if (item.first == false)
+			{
+				SendBuyResult(in_pPC, 0, 0, 11);
+				return false;
+			}
+			if (item.second.state != BARGAIN_SALE_ITEM::STATE_SALE)
 			{
 				SendBuyResult(in_pPC, 0, 0, 11);
 				return false;
