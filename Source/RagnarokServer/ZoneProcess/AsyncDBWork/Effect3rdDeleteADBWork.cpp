@@ -49,9 +49,10 @@ bool CEffect3rdDeleteADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		return true;
 	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_UNKNOWN;
-		return false;
+		break;
 	default:
 		m_Result = RESULT_ERROR_UNKNOWN;
-		return false;
+		break;
 	}
+	return false;
 }

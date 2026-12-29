@@ -905,7 +905,9 @@ void CMapRes::SetString(std::string in_key, std::string in_value)
 std::string CMapRes::GetString(std::string in_key) const
 {
 	std::map<std::string, std::string>::const_iterator it = m_strings.find(in_key);
-	return it == m_strings.end() ? std::string("0") : it->second;  // 0x6994a9
+	if (it != m_strings.end())
+		return it->second;
+	return "0";
 }
 
 #include "CMyPoint.h"

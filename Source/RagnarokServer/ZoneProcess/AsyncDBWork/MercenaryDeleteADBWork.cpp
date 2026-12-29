@@ -25,17 +25,19 @@ CMercenaryDeleteADBWork::~CMercenaryDeleteADBWork()
 bool CMercenaryDeleteADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 {
 	m_Result = RESULT_SUCCESS;
+	bool ret = false;
 	switch (this->Delete(in_ODBCCtrl))
 	{
 	case RETURN_SUCCESS:
 		return true;
 	case RETURN_ERROR_ODBC:
-		m_Result = RESULT_ERROR_MERCENARY_DELETE;
-		return false;
+		break;
 	default:
-		m_Result = RESULT_ERROR_MERCENARY_DELETE;
-		return true;
+		ret = true;
+		break;
 	}
+	m_Result = RESULT_ERROR_MERCENARY_DELETE;
+	return ret;
 }
 
 // OFFSET: 0x006DCFA6

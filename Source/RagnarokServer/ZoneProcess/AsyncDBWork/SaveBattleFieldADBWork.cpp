@@ -24,17 +24,19 @@ CSaveBattleFieldADBWork::~CSaveBattleFieldADBWork()
 bool CSaveBattleFieldADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 {
 	m_Result = RESULT_SUCCESS;
+	bool ret = false;
 	switch (this->SaveBattleFieldInfo(in_ODBCCtrl))
 	{
 	case RETURN_SUCCESS:
 		return true;
 	case RETURN_ERROR_ODBC:
-		m_Result = RESULT_ERROR_SAVE_BATTLEFIELD;
-		return false;
+		break;
 	default:
-		m_Result = RESULT_ERROR_SAVE_BATTLEFIELD;
-		return true;
+		ret = true;
+		break;
 	}
+	m_Result = RESULT_ERROR_SAVE_BATTLEFIELD;
+	return ret;
 }
 
 // OFFSET: 0x006DF36A
