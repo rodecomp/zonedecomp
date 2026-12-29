@@ -38,7 +38,7 @@
 #include "ZoneEnums.h"
 #include "SkillID.h"
 #include "SkillTypeInfoMgr.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #define g_characterMgr (*CCharacterMgr::GetObj())
 
 extern CItemLog g_itemLog;  // ItemLog.cpp
@@ -239,21 +239,29 @@ void CNpcEvt::OnMapMove(CMsg *msg)
 }
 
 // 0x5497b7, 0x5497f8: the character that the message comes from, not one the message names
+// OFFSET: 0x005497B7
+// FUNCTION: fn_06980
 void CNpcEvt::OnDisableItemMove(unsigned long aid)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_DISABLEITEMMOVE, 0, 0, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x005497F8
+// FUNCTION: fn_06982
 void CNpcEvt::OnEnableItemMove(unsigned long aid)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_ENABLEITEMMOVE, 0, 0, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x0054AA7D
+// FUNCTION: fn_07020
 void CNpcEvt::OnSuccessRefItem(int aid, int position)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_SUCCESSOFITEMREF, position, 0, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x00549862
+// FUNCTION: fn_06985
 void CNpcEvt::OnFailedRefItem(int aid, int position)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_FAILUREOFITEMREF, position, 0, 0, MSGpar::CVar());
@@ -289,11 +297,15 @@ void CNpcEvt::OnSetFeeZeny(int aid, int zeny)
 		room->SetFee(zeny);
 }
 
+// OFFSET: 0x0054A8EF
+// FUNCTION: fn_07013
 void CNpcEvt::OnSetFeeItem(int aid, int itid, int count)
 {
 	GetMyRoom();
 }
 
+// OFFSET: 0x0054A93F
+// FUNCTION: fn_07016
 void CNpcEvt::OnSetLevel(int aid, int low, int high)
 {
 	CRoom *room = GetMyRoom();
@@ -308,16 +320,22 @@ void CNpcEvt::OnSetExJob(int aid, int job)
 		room->AddExJob(job);
 }
 
+// OFFSET: 0x0054A7A5
+// FUNCTION: fn_07009
 void CNpcEvt::OnResetStat(int aid)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_RESET_STAT, 0, 0, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x0054A787
+// FUNCTION: fn_07008
 void CNpcEvt::OnResetSkill(int aid)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_RESET_SKILL, 0, 0, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x0054A97F
+// FUNCTION: fn_07018
 void CNpcEvt::OnShowImage(unsigned long aid, int image, int type)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_SHOW_IMAGE, image, type, 0, MSGpar::CVar());
@@ -410,6 +428,8 @@ void CNpcEvt::OnDLG_Write(unsigned long aid)
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_DLG_WRITE, GetAccountID(), 0, 0 , MSGpar::CVar());
 }
 
+// OFFSET: 0x0054A4BB
+// FUNCTION: fn_07002
 void CNpcEvt::OnNude(unsigned long aid)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_NUDE, 0, 0, 0, MSGpar::CVar());
@@ -422,6 +442,8 @@ void CNpcEvt::OnCartOn(unsigned long aid)
 		static_cast<CPC*>(pc)->AsyncLoadCart(true);
 }
 
+// OFFSET: 0x0054A49D
+// FUNCTION: fn_07001
 void CNpcEvt::OnNotifyStoredItem(unsigned long aid)
 {
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_NOTIFY_STOREDITEM, 0, 0, 0, MSGpar::CVar());
@@ -434,16 +456,22 @@ void CNpcEvt::OnMenu(unsigned long aid, int a, int b)
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_MENU_LIST, GetAccountID(), a, b , MSGpar::CVar());
 }
 
+// OFFSET: 0x0054A95C
+// FUNCTION: fn_07017
 void CNpcEvt::OnShowDigit(unsigned long aid, int digit)
 {
 	CCharacterMgr::GetObj()->SendMsg((CCharacter *)0, aid, CM_SHOWDIGIT, digit, 0, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x00549816
+// FUNCTION: fn_06983
 void CNpcEvt::OnEnableSkill(unsigned long aid, int skill, int level)
 {
 	CCharacterMgr::GetObj()->SendMsg((CCharacter *)0, aid, CM_NPCEVENTADDSKILL, skill, level, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x005497D5
+// FUNCTION: fn_06981
 void CNpcEvt::OnDisableSkill(unsigned long aid, int skill)
 {
 	CCharacterMgr::GetObj()->SendMsg((CCharacter *)0, aid, CM_NPCEVENTDELETESKILL, skill, 0, 0, MSGpar::CVar());
@@ -887,11 +915,15 @@ void CNpcEvt::OnWaitDialog2(unsigned long aid, int value)
 	CCharacterMgr::GetObj()->SendMsg(this, aid, CM_WAIT_DIALOG2, value, GetAccountID(), 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x0054A766
+// FUNCTION: fn_07007
 void CNpcEvt::OnReloadMobileEvent(unsigned long aid, CMsg* msg)
 {
 	CCharacterMgr::GetObj()->SendMsg(NULL, aid, CM_NPCEVENT_RELOADMOBILEEVENT, 0, 0, 0, MSGpar::CVar());
 }
 
+// OFFSET: 0x0054983B
+// FUNCTION: fn_06984
 void CNpcEvt::OnEventItem(unsigned long aid, int par1, int par2, int par3)
 {
 	CCharacterMgr::GetObj()->SendMsg(NULL, aid, CM_QUEST_EVENTITEM, par1, par2, par3, MSGpar::CVar());
