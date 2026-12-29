@@ -17723,25 +17723,6 @@ void CPC::GetSplashCells2(PosInfo in_Src, PosInfo in_Dest, int in_Count, PosInfo
 	}
 }
 
-// CNPC's twins of the two above (the same code; the base build keeps the folded copy in PC.obj by CNPC's name)
-void CNPC::GetPushedPosition2(int in_xPos, int in_yPos, int in_Dir, int in_Distance, PosInfo& out_Pos)
-{
-	if (m_mapRes == NULL)
-	{
-		out_Pos.x = in_xPos;
-		out_Pos.y = in_yPos;
-		return;
-	}
-	int i;
-	for (i = 1; i <= in_Distance; ++i)
-	{
-		if (!m_mapRes->IsMovableCell(in_xPos - GetDirectionX(in_Dir) * i, in_yPos - GetDirectionY(in_Dir) * i))
-			break;
-	}
-	out_Pos.x = in_xPos - GetDirectionX(in_Dir) * (i - 1);
-	out_Pos.y = in_yPos - GetDirectionY(in_Dir) * (i - 1);
-}
-
 // OFFSET: 0x0048B37C
 // FUNCTION: fn_03973
 void CNPC::GetSplashCells2(PosInfo in_Src, PosInfo in_Dest, int in_Count, PosInfo* out_Cells)

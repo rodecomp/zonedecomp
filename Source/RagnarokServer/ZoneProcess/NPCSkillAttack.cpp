@@ -1302,6 +1302,25 @@ static __forceinline int AegisNpcDirection(int dx, int dy)
 	return dy == 0 ? 6 : 5;
 }
 
+// FOLDED: fn_03959
+void CNPC::GetPushedPosition2(int in_xPos, int in_yPos, int in_Dir, int in_Distance, PosInfo& out_Pos)
+{
+	if (m_mapRes == NULL)
+	{
+		out_Pos.x = in_xPos;
+		out_Pos.y = in_yPos;
+		return;
+	}
+	int i;
+	for (i = 1; i <= in_Distance; ++i)
+	{
+		if (!m_mapRes->IsMovableCell(in_xPos - GetDirectionX(in_Dir) * i, in_yPos - GetDirectionY(in_Dir) * i))
+			break;
+	}
+	out_Pos.x = in_xPos - GetDirectionX(in_Dir) * (i - 1);
+	out_Pos.y = in_yPos - GetDirectionY(in_Dir) * (i - 1);
+}
+
 // MO_EXTREMITYFIST: the target takes the skill hit, then is pushed 3 cells away from the NPC.
 // OFFSET: 0x00550972
 // FUNCTION: fn_07169
@@ -1319,8 +1338,10 @@ void CNPC::MO_EXTREMITYFIST(CCharacter* target, SKILLATTACK_MSG* msg)
 	target->GetParameterValue(VAR_CURXPOS, targetPos.x);
 	target->GetParameterValue(VAR_CURYPOS, targetPos.y);
 	int srcX = m_pathInfo.m_moveInfo.xPos;
+	int dx = targetPos.x - srcX;
 	int srcY = m_pathInfo.m_moveInfo.yPos;
-	int dir = AegisNpcDirection(targetPos.x - srcX, targetPos.y - srcY);
+	int dy = targetPos.y - srcY;
+	int dir = AegisNpcDirection(dx, dy);
 	PosInfo pos;
 	GetPushedPosition2(srcX, srcY, dir, 3, pos);
 	CCharacterMgr::GetObj()->SendMsg(this, this, CM_MOVE_STOP, pos.x, pos.y, 3, MSGpar::CVar());  // the NPC itself moves
@@ -3479,9 +3500,8 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 		}
 		else
 		{
-			int percent = GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 105 : 80;
-			percent += msg.m_SKLevel * 20;
-			SkillAttack(&msg, percent, 100, false);
+			const int plusPercent = GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 25 : 0;
+			SkillAttack(&msg, msg.m_SKLevel * 20 + 80 + plusPercent, 100, false);
 		}
 		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 1000, SKID_WZ_VERMILION, 0, MSGpar::CVar());
 		break;
@@ -3836,12 +3856,12 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 			return;
 		msg.SKID = (unsigned short)SKID;
 		msg.targetAID = target->GetAccountID();
-		msg.m_Cell1 = (short)xPos;
-		msg.m_Cell2 = (short)yPos;
 		msg.actionType = ACTION_SPLASH;
 		msg.m_SKLevel = (short)SKLevel;
 		msg.m_HitCount = 1;
 		msg.srcAID = skillAID;
+		msg.m_Cell1 = (short)xPos;
+		msg.m_Cell2 = (short)yPos;
 		const int percent = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_DEMONSTRATION, SM_GETINFO_SKILL, SKLevel, 1, 0, MSGpar::CVar());
 		const int atk = GetAttackPoint(target, 0, 0);
 		const int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_AM_DEMONSTRATION, 0);
@@ -3903,7 +3923,8 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 		target->GetParameterValue(VAR_CURXPOS, x);
 		int y = 0;
 		target->GetParameterValue(VAR_CURYPOS, y);
-		target->UpdateParameterValue(VAR_SP, -(cpSK_NPC_UGLYDANCE->GetDamage(SKLevel) * SKLevel));
+		const int damage = cpSK_NPC_UGLYDANCE->GetDamage(SKLevel) * SKLevel;
+		target->UpdateParameterValue(VAR_SP, -damage);
 		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 3000, SKID_NPC_UGLYDANCE, 0, MSGpar::CVar());
 		break;
 	}
