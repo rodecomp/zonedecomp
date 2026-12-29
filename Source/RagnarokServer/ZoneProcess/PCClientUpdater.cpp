@@ -2747,26 +2747,27 @@ void CPCClientUpdater::NotifyForceOfVanguardInfo(CPC* other, short state)
 // FUNCTION: fn_05392
 void CPCClientUpdater::NotifyShieldInfo(CPC* other)
 {
-	PACKET_ZC_MILLENNIUMSHIELD outpacket;
 	int millennium = (int)m_pc->m_pcSkill.m_millenniumShieldList.size();
 	int vanguard = (int)m_pc->m_pcSkill.m_forceOfVanguard.size();
 	if (millennium < 1 && vanguard < 1)
 	{
 		if (m_pc->GetEffective(EFST_DIMENSION2, 0) < 1)
 			return;
-		outpacket.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
-		outpacket.state = 0;
+		PACKET_ZC_MILLENNIUMSHIELD outpacket = { HEADER_ZC_MILLENNIUMSHIELD };
 		outpacket.AID = m_pc->GetAccountID();
 		outpacket.num = (short)(m_pc->GetEffective(EFST_DIMENSION2, 1) > 0 ? 2 : 1);
+		outpacket.state = 0;
+		other->Send(sizeof(outpacket), (char*)&outpacket);
 	}
 	else
 	{
+		PACKET_ZC_MILLENNIUMSHIELD outpacket;
 		outpacket.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
 		outpacket.AID = m_pc->GetAccountID();
-		outpacket.num = (short)(millennium > 0 ? millennium : vanguard);
+		outpacket.num = millennium > 0 ? (short)millennium : (short)vanguard;
 		outpacket.state = 0;
+		other->Send(sizeof(outpacket), (char*)&outpacket);
 	}
-	other->Send(10, (char*)&outpacket);
 }
 
 // OFFSET: 0x004ECFD9
