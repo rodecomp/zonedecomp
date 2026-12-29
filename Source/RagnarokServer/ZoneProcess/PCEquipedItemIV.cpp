@@ -1096,6 +1096,20 @@ namespace
 		packet.color = 0xff;
 		pc->Send(sizeof(packet), (char*)&packet);
 	}
+
+	// INLINED
+	inline void SendMsgColor(CPC* pc, unsigned short msg, unsigned long color)
+	{
+#pragma pack(push, 1)
+		struct
+		{
+			unsigned short PacketType;
+			unsigned short msg;
+			unsigned long color;
+		} packet = { 0x9cd, msg, color };
+#pragma pack(pop)
+		pc->Send(sizeof(packet), (char*)&packet);
+	}
 }
 
 // OFFSET: 0x0052FC51
@@ -1127,10 +1141,7 @@ int CPCEquipedItemIV::IsEquipable(WEARLOCATION& io_Location, IVItItem* item, uns
 			CITP* weapon = GetITPEquipedWeapon();
 			if (weapon == 0 || itp->m_ammoGroup != weapon->m_ammoGroup)
 			{
-#pragma pack(push, 1)
-				struct { unsigned short PacketType; unsigned short msg; unsigned long color; } packet = { 0x9cd, MSI_FAIL_NEED_EQUIPPED_BOW, 0xff };
-#pragma pack(pop)
-				m_owner->m_owner->Send(sizeof(packet), (char*)&packet);
+				SendMsgColor(m_owner->m_owner, MSI_FAIL_NEED_EQUIPPED_BOW, 0xff);
 				return 0;
 			}
 			break;
@@ -1147,7 +1158,7 @@ int CPCEquipedItemIV::IsEquipable(WEARLOCATION& io_Location, IVItItem* item, uns
 		}
 		break;
 	case TYPE_CANNONBALL:
-		if (!(notify & 1))
+		if (false == (notify & 1))
 		{
 			CPC* pc = m_owner->m_owner;
 			if (JT_MECHANIC == GetThirdJobGroup((unsigned short)pc->m_characterInfo.job))
@@ -1177,10 +1188,7 @@ int CPCEquipedItemIV::IsEquipable(WEARLOCATION& io_Location, IVItItem* item, uns
 		if (weapon == 0 || !g_jobCodeForItem.IsJobForEquip(job, itp->GetAvailableJobCode())
 			|| weapon->m_ammoGroup != itp->m_ammoGroup)
 		{
-#pragma pack(push, 1)
-			struct { unsigned short PacketType; unsigned short msg; unsigned long color; } packet = { 0x9cd, MSI_WRONG_BULLET, 0xff };
-#pragma pack(pop)
-			m_owner->m_owner->Send(sizeof(packet), (char*)&packet);
+			SendMsgColor(m_owner->m_owner, MSI_WRONG_BULLET, 0xff);
 			return 0;
 		}
 		break;
