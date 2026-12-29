@@ -6923,17 +6923,18 @@ bool CNpcEvent::FuncSkillOrder(const char* in_mobName, int in_kind, int in_SKID,
 			if (in_xPos == 0 || in_yPos == 0)
 			{
 				CCharacter* enemy = CCharacterMgr::GetObj()->FindCharacter(mob->GetEnemyAID(), 0);
-				if (enemy == NULL)
-					break;
-				__int64 pos[2] = { 0 };
-				pos[0] = enemy->GetParameterValue64(61);
-				pos[1] = enemy->GetParameterValue64(62);
-				g_skillTypeInfoMgr.SendMsg(mob, in_SKID, SM_USE_SKILL, in_level, 0, (int)pos, MSGpar::CVar());
+				if (enemy != NULL)
+				{
+					MSG_TYPE1_TWODWORD pos = { 0 };
+					pos.data1 = enemy->GetParameterValue64(VAR_CURXPOS);
+					pos.data2 = enemy->GetParameterValue64(VAR_CURYPOS);
+					g_skillTypeInfoMgr.SendMsg(mob, in_SKID, SM_USE_SKILL, in_level, 0, (int)&pos, MSGpar::CVar());
+				}
 			}
 			else
 			{
-				__int64 pos[2] = { in_xPos, in_yPos };
-				g_skillTypeInfoMgr.SendMsg(mob, in_SKID, SM_USE_SKILL, in_level, 0, (int)pos, MSGpar::CVar());
+				MSG_TYPE1_TWODWORD pos = { in_xPos, in_yPos };
+				g_skillTypeInfoMgr.SendMsg(mob, in_SKID, SM_USE_SKILL, in_level, 0, (int)&pos, MSGpar::CVar());
 			}
 			break;
 		}
