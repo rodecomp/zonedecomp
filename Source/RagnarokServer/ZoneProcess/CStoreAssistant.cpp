@@ -891,10 +891,10 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 		return;
 	}
 
-	const int money = in_pPC->m_characterInfo.money;
 	int weight = 0;
 	__int64 totalPrice = 0;
 	__int64 totalTax = 0;
+	const int money = in_pPC->m_characterInfo.money;
 	const int maxWeight = in_pPC->GetBodyMaxItemWeight();
 	for (std::vector<STORE_ASSISTANT_PURCHASE>::iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
@@ -916,30 +916,31 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 		if (maxWeight < weight)
 		{
 			PACKET_PURCHASE_RESULT_FROMMC packet;
+			packet.result = 2;
 			packet.PacketType = HEADER_ZC_PC_PURCHASE_RESULT_FROMMC;
 			packet.index = index;
 			packet.curcount = 0;
-			packet.result = 2;
 			in_pPC->Send(sizeof(packet), reinterpret_cast<const char*>(&packet));
 			return;
 		}
+		const int price = static_cast<int>(stock->price);
 		if (count > item->GetCount())
 		{
 			PACKET_PURCHASE_RESULT_FROMMC packet;
+			packet.result = 4;
 			packet.PacketType = HEADER_ZC_PC_PURCHASE_RESULT_FROMMC;
 			packet.index = index;
 			packet.curcount = item->GetCount();
-			packet.result = 4;
 			in_pPC->Send(sizeof(packet), reinterpret_cast<const char*>(&packet));
 			return;
 		}
-		if (money < count * static_cast<int>(stock->price))
+		if (money < count * price)
 		{
 			PACKET_PURCHASE_RESULT_FROMMC packet;
+			packet.result = 1;
 			packet.PacketType = HEADER_ZC_PC_PURCHASE_RESULT_FROMMC;
 			packet.index = index;
 			packet.curcount = item->GetCount();
-			packet.result = 1;
 			in_pPC->Send(sizeof(packet), reinterpret_cast<const char*>(&packet));
 			return;
 		}
