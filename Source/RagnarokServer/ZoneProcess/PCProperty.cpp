@@ -39,8 +39,10 @@ void CPCProperty::UpdateStatusAttPower()
 	int luk = m_pc->GetLukValue();
 	int clevel = m_pc->m_characterInfo.clevel;
 	CITP* weapon = m_pc->GetITPEquipedWeapon();
-	m_propertys.statusAttPower = (int)((weapon != NULL && weapon->IsRangeWeapon() ? str / 5.0 + dex : dex / 5.0 + str)
-		+ luk / 3.0 + clevel * 0.25);
+	if (weapon != NULL && weapon->IsRangeWeapon())
+		m_propertys.statusAttPower = (int)(str / 5.0 + dex + luk / 3.0 + clevel * 0.25);
+	else
+		m_propertys.statusAttPower = (int)(dex / 5.0 + str + luk / 3.0 + clevel * 0.25);
 	if (m_pc->GetITPEquipedWeapon() == NULL)
 		this->UpdateItemAttPower();
 }
@@ -49,12 +51,14 @@ void CPCProperty::UpdateStatusAttPower()
 // FUNCTION: fn_07519
 void CPCProperty::UpdateItemAttPower()
 {
-	int rhandPower = m_pc->m_pcitemInventoryMgr.GetPlusPowerOfItem(0x95);
-	int lhandPower = m_pc->m_pcitemInventoryMgr.GetPlusPowerOfItem(0x96);
+	int rhandPower = m_pc->GetPlusPowerOfItem(0x95);
+	int lhandPower = m_pc->GetPlusPowerOfItem(0x96);
 	bool isBow = false;
 	CITP* weapon = m_pc->GetITPEquipedWeapon();
 	if (weapon != NULL && weapon->IsRangeWeapon())
 		isBow = true;
+
+	int weaponLevel = 1;
 
 	m_propertys.rhandPowerMin = 0;
 	m_propertys.rhandPowerMax = 0;
@@ -63,10 +67,8 @@ void CPCProperty::UpdateItemAttPower()
 
 	if (rhandPower != 0)
 	{
-		int weaponLevel = 1;
-		CITP* itp = m_pc->GetITPEquipedWeapon();
-		if (itp != NULL)
-			weaponLevel = itp->GetItemLevel();
+		if (weapon != NULL)
+			weaponLevel = weapon->GetItemLevel();
 		if (isBow)
 		{
 			const int stat = m_pc->GetDexValue();
@@ -251,10 +253,11 @@ void CPCProperty::UpdateAvoidableSucPerOnClient()
 	int skillBonus2 = 0;
 	if (skLevel2 != 0)
 		skillBonus2 = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_MO_DODGE, 0xe, skLevel2, 0, 0, MSGpar::CVar());
-	int penalty = (m_pc->GetEffective(EFST_SPIDERWEB, 0) != 0) ? 50 : 0;
+	const int penalty = (m_pc->GetEffective(EFST_SPIDERWEB, 0) != 0) ? 50 : 0;
+	const short dodge = m_pc->m_characterInfo.extDodgePercent;
+	const int buff = m_pc->m_charBuff2.GetParameterValue(VAR_BASICAVOIDANCE);
 
-	m_propertys.basicAvoidance = clevel + agi + luk / 5 + (short)m_pc->m_characterInfo.extDodgePercent - penalty
-		+ m_pc->m_charBuff2.GetParameterValue(VAR_BASICAVOIDANCE) + skillBonus2 + skillBonus + 100;
+	m_propertys.basicAvoidance = clevel + agi + luk / 5 + dodge - penalty + buff + skillBonus2 + skillBonus + 100;
 	m_propertys.basicAvoidance -= m_propertys.basicAvoidance * this->GetAvoidDecPercent() / 100;
 }
 
@@ -293,8 +296,10 @@ void CPCProperty::UpdateAttSucPercentOnClient()
 	int clevel = m_pc->m_characterInfo.clevel;
 	int dex = m_pc->GetDexValue();
 	int luk = m_pc->GetLukValue();
-	m_propertys.basicHit = clevel + dex + luk / 3 + (short)m_pc->m_characterInfo.hitPercent
-		+ (m_pc->GetEffective(EFST_LKCONCENTRATION, 0) + m_pc->m_charBuff2.GetParameterValue(VAR_HITSUCCESSVALUE)) + 175;
+	CPC* const pc = m_pc;
+	const short hit = pc->m_characterInfo.hitPercent;
+	const int bonus = pc->m_charBuff2.GetParameterValue(VAR_HITSUCCESSVALUE) + pc->GetEffective(EFST_LKCONCENTRATION, 0);
+	m_propertys.basicHit = clevel + dex + luk / 3 + hit + bonus + 175;
 	m_propertys.basicHit -= m_propertys.basicHit * this->GetBasicHitDecPercent() / 100;
 }
 

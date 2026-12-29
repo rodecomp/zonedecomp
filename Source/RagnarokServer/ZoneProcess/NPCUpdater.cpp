@@ -2,7 +2,7 @@
 #include "AegisChanges.h"
 #include "GameNames.h"
 #include "stdafx.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include <winsock2.h>
 #include <mmsystem.h>
 #include <stdlib.h>
@@ -32,6 +32,7 @@
 #include "EFFECTIVE_INFO.h"
 #include "NPCMercenaryV2.h"
 #include "CVarLenPacketPtr.h"
+#include "CObjectAIDGenerator.h"
 #include "MSGpar.h"
 #include "PCSkill.h"
 #include "SkillID.h"
@@ -341,20 +342,20 @@ void SendPacket_ZC_NOTIFY_MOVEENTRY8(CPC* in_pToPlayer, CNPC* in_pNewNPC, const 
 		packet->tail.isBoss = g_mvpInfo.GetInfo(in_NpcInfo->job) != NULL ? 2 : 1;
 	else
 		packet->tail.isBoss = 0;
+	int dir = 0;
 	float xPos = 0.0f;
 	float yPos = 0.0f;
+	in_PathInfo->GetPos(in_pNewNPC->GetSpeed(), timeGetTime(), xPos, yPos, dir);
 	{
-		int dir = 0;
-		in_PathInfo->GetPos(in_pNewNPC->GetSpeed(), timeGetTime(), xPos, yPos, dir);
+		int sx = 0;
+		int sy = 0;
+		int xsubcell = 0;
+		int ysubcell = 0;
+		TransformFloatPosCellPos(xPos, sx, xsubcell);
+		TransformFloatPosCellPos(yPos, sy, ysubcell);
+		EncodeSrcDst(sx, sy, in_PathInfo->m_moveInfo.dxPos, in_PathInfo->m_moveInfo.dyPos, xsubcell, ysubcell,
+			packet->MoveData);
 	}
-	int sx = 0;
-	int sy = 0;
-	int xsubcell = 0;
-	int ysubcell = 0;
-	TransformFloatPosCellPos(xPos, sx, xsubcell);
-	TransformFloatPosCellPos(yPos, sy, ysubcell);
-	EncodeSrcDst(sx, sy, in_PathInfo->m_moveInfo.dxPos, in_PathInfo->m_moveInfo.dyPos, xsubcell, ysubcell,
-		packet->MoveData);
 	if (in_pNewNPC->m_myParentAID != 0)
 		packet->head.GID = in_pNewNPC->m_myParentAID;
 	memcpy_s(packet + 1, size - sizeof(PACKET_ZC_NOTIFY_MOVEENTRY11), CharName.c_str(), CharName.size());
@@ -545,7 +546,7 @@ int CNPCUpdater::SetAccountID(int AID)
 {
 	if (AID == 0)
 	{
-		AID = CCharacterMgr::GetObj()->GetAID();
+		AID = CObjectAIDGenerator::GetObj()->Alloc();
 		if (AID == 0)
 			return 0;
 		m_npc->m_characterInfo.IsRegen = 0;
@@ -572,75 +573,84 @@ void CNPCUpdater::SetMyOwner(CNPC* npc)
 // FUNCTION: fn_07352
 void CNPCUpdater::CheckMove()
 {
-	int state = m_npc->m_pathInfo.m_moveInfo.state;
-	if (state == 0 || state == 3)
+	switch (m_npc->m_pathInfo.m_moveInfo.state)
 	{
-		if (m_npc->m_pathInfo.m_moveInfo.state == 0)
+	case 0:
+	{
+		float xPos;
+		float yPos;
+		int dir;
+		const unsigned long now = timeGetTime();
+		const int currentCell = m_npc->m_pathInfo.GetPos(m_npc->GetSpeed(), now, xPos, yPos, dir);
+		if (currentCell == -2)
+			return;
+		int xCell;
 		{
-			float xPos;
-			float yPos;
-			int dir;
-			int xtemp;
-			int xM;
-			int ytemp;
-			int yM;
-			const unsigned long now = timeGetTime();
-			int currentCell = m_npc->m_pathInfo.GetPos(m_npc->GetSpeed(), now, xPos, yPos, dir);
-			if (currentCell == -2)
-				return;
-			TransformFloatPosCellPos(xPos, xtemp, xM);
-			TransformFloatPosCellPos(yPos, ytemp, yM);
-			if (xtemp != m_npc->m_pathInfo.m_moveInfo.xPos || ytemp != m_npc->m_pathInfo.m_moveInfo.yPos)
-			{
-				if (!m_npc->m_mapRes->IsMovableCell((int)xPos, (int)yPos))
-				{
-					NotifyStopMove(0);
-					return;
-				}
-				std::vector<CCharacter*>* before = m_npc->m_mapRes->GetSectionByCellPos(
-					m_npc->m_pathInfo.m_moveInfo.xPos, m_npc->m_pathInfo.m_moveInfo.yPos);
-				std::vector<CCharacter*>* after = m_npc->m_mapRes->GetSectionByCellPos(xtemp, ytemp);
-				if (before != after && !m_npc->m_mapRes->MoveCharacter(before, after, m_npc))
-					return;
-				m_npc->m_pathInfo.m_moveInfo.xPos = xtemp;
-				m_npc->m_pathInfo.m_moveInfo.yPos = ytemp;
-				if (m_npc->GetEffective(EFST_NPC_PROPERTYWALK, 0) != 0)
-					m_npc->PropertyWalkCell(xtemp, ytemp);
-			}
-			m_npc->m_pathInfo.m_moveInfo.dir = (char)dir;
-			if (currentCell != -1)
-				m_npc->m_pathInfo.SetStartCellNumber(currentCell);
-			else
-			{
-				m_npc->m_pathInfo.m_moveInfo.state = 1;
-				m_npc->m_pathInfo.SetStartCellNumber(0);
-				int exPos = m_npc->m_pathInfo.m_moveInfo.xPos;
-				int eyPos = m_npc->m_pathInfo.m_moveInfo.yPos;
-				if (!m_npc->m_mapRes->GetEmptyPosition(m_npc->GetAccountID(), exPos, eyPos))
-				{
-#pragma pack(push, 1)
-					struct
-					{
-						short PacketType;
-						unsigned char dest[3];
-					} move;  // PACKET_CZ_REQUEST_MOVE
-#pragma pack(pop)
-					move.PacketType = HEADER_CZ_REQUEST_MOVE;
-					move.dest[0] = (unsigned char)(exPos >> 2);
-					move.dest[1] = (unsigned char)((eyPos >> 4) & 0x3f | exPos << 6);
-					move.dest[2] = (unsigned char)(eyPos << 4);
-					m_npc->OnMove((PACKET_CZ_REQUEST_MOVE*)&move);
-					return;
-				}
-				m_npc->m_npcStateUpdater.ProcessInput(0, 5, 0);
-			}
+			int cell;
+			int sub;
+			TransformFloatPosCellPos(xPos, cell, sub);
+			xCell = cell;
 		}
+		int yCell;
+		{
+			int cell;
+			int sub;
+			TransformFloatPosCellPos(yPos, cell, sub);
+			yCell = cell;
+		}
+		if (xCell != m_npc->m_pathInfo.m_moveInfo.xPos || yCell != m_npc->m_pathInfo.m_moveInfo.yPos)
+		{
+			if (!m_npc->m_mapRes->IsMovableCell((int)xPos, (int)yPos))
+			{
+				NotifyStopMove(0);
+				return;
+			}
+			std::vector<CCharacter*>* before = m_npc->m_mapRes->GetSectionByCellPos(
+				m_npc->m_pathInfo.m_moveInfo.xPos, m_npc->m_pathInfo.m_moveInfo.yPos);
+			std::vector<CCharacter*>* after = m_npc->m_mapRes->GetSectionByCellPos(xCell, yCell);
+			if (before != after && !m_npc->m_mapRes->MoveCharacter(before, after, m_npc))
+				return;
+			m_npc->m_pathInfo.m_moveInfo.xPos = xCell;
+			m_npc->m_pathInfo.m_moveInfo.yPos = yCell;
+			if (m_npc->GetEffective(EFST_NPC_PROPERTYWALK, 0) != 0)
+				m_npc->PropertyWalkCell(xCell, yCell);
+		}
+		m_npc->m_pathInfo.m_moveInfo.dir = (char)dir;
+		if (currentCell != -1)
+			m_npc->m_pathInfo.SetStartCellNumber(currentCell);
+		else
+		{
+			m_npc->m_pathInfo.m_moveInfo.state = 1;
+			m_npc->m_pathInfo.SetStartCellNumber(0);
+			int exPos = m_npc->m_pathInfo.m_moveInfo.xPos;
+			int eyPos = m_npc->m_pathInfo.m_moveInfo.yPos;
+			if (!m_npc->m_mapRes->GetEmptyPosition(m_npc->GetAccountID(), exPos, eyPos))
+			{
+#pragma pack(push, 1)
+				struct
+				{
+					short PacketType;
+					unsigned char dest[3];
+				} move;
+#pragma pack(pop)
+				move.PacketType = HEADER_CZ_REQUEST_MOVE;
+				move.dest[0] = (unsigned char)(exPos >> 2);
+				move.dest[1] = (unsigned char)((eyPos >> 4) & 0x3f | exPos << 6);
+				move.dest[2] = (unsigned char)(eyPos << 4);
+				m_npc->OnMove((PACKET_CZ_REQUEST_MOVE*)&move);
+				return;
+			}
+			m_npc->m_npcStateUpdater.ProcessInput(0, 5, 0);
+		}
+	}
+	case 3:
 		if (!m_npc->m_npcSkill.m_PlayingSkillList.empty())
 			m_npc->m_npcSkill.SetPosPlayingSkill((short)m_npc->m_pathInfo.m_moveInfo.xPos,
 				(short)m_npc->m_pathInfo.m_moveInfo.yPos);
 		m_npc->NotifyInfoToSection();
 		if (m_npc->m_pathInfo.m_moveInfo.state == 3)
 			m_npc->m_pathInfo.m_moveInfo.state = 1;
+		break;
 	}
 }
 
@@ -669,9 +679,12 @@ void CNPCUpdater::NotifyUpdateInfo(CPC* other)
 	switch (m_npc->m_neighborCache.GetUpdateInfo(m_npc, other))
 	{
 	case 0:
-		SendPacket_ZC_NOTIFY_MOVEENTRY8(other, m_npc, &m_npc->m_characterInfo, m_npc->GetEffectState(), &m_npc->m_pathInfo);
+	{
+		CNPC* const npc = m_npc;
+		SendPacket_ZC_NOTIFY_MOVEENTRY8(other, m_npc, &npc->m_characterInfo, npc->GetEffectState(), &npc->m_pathInfo);
 		NotifyOptionalInfo(other, 0);
 		break;
+	}
 	case 1:
 	{
 		int effectState = m_npc->GetEffectState();
@@ -712,10 +725,13 @@ void CNPCUpdater::NotifyUpdateInfo(CPC* other)
 		break;
 	}
 	case 3:
-		SendPacket_ZC_NOTIFY_NEWENTRY6(other, m_npc, &m_npc->m_characterInfo, m_npc->GetEffectState(),
-			m_npc->m_pathInfo.m_moveInfo.dxPos, m_npc->m_pathInfo.m_moveInfo.dyPos, m_npc->m_pathInfo.m_moveInfo.dir);
+	{
+		CNPC* const npc = m_npc;
+		SendPacket_ZC_NOTIFY_NEWENTRY6(other, m_npc, &npc->m_characterInfo, npc->GetEffectState(),
+			npc->m_pathInfo.m_moveInfo.dxPos, npc->m_pathInfo.m_moveInfo.dyPos, npc->m_pathInfo.m_moveInfo.dir);
 		NotifyOptionalInfo(other, 3);
 		break;
+	}
 	}
 }
 
@@ -1003,38 +1019,48 @@ struct ServerRandomIndex  // CRandomPred in the exe
 // FUNCTION: fn_07364
 CCharacter* CNPCUpdater::GetNeighborEnemyOfCreator(int range)
 {
-	const unsigned long creatorAID = m_npc->GetMyCreatorPCAID();
-	if (creatorAID == 0)
+	if (m_npc->GetMyCreatorPCAID() == 0)
 		return NULL;
-	CCharacter* creator = CCharacterMgr::GetObj()->FastFindCharacter(creatorAID);
+	CCharacter* creator = CCharacterMgr::GetObj()->FastFindCharacter(m_npc->GetMyCreatorPCAID());
 	if (creator == NULL || creator->GetState() == CHARACTER_STATE_DEAD || m_npc->m_mapRes == NULL)
 		return NULL;
 
-	NEIGHBORHOOD_SECTION sections = {};
+	NEIGHBORHOOD_SECTION sections;
+	sections.section[0] = NULL;
+	sections.section[1] = NULL;
+	sections.section[2] = NULL;
+	sections.section[3] = NULL;
 	m_npc->m_mapRes->m_sectionMgr.GetNeighborhoodSections(m_npc->m_pathInfo.m_moveInfo.xPos,
 		m_npc->m_pathInfo.m_moveInfo.yPos, range, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
-		if (sections.section[i] == NULL)
+		std::vector<CCharacter*>* const section = sections.section[i];
+		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 		{
 			CCharacter* ch = *it;
-			if (ch == NULL || ch->GetAccountID() == creatorAID || creator->IsTarget(ch, 0) == 0)
+			if (ch == NULL)
+				continue;
+			const unsigned long accountID = ch->GetAccountID();
+			if (accountID == m_npc->GetMyCreatorPCAID() || creator->IsTarget(ch, 0) == 0)
 				continue;
 			if (ch->GetType() == NPC_MOB_TYPE)
 			{
-				if (ch == m_npc)
+				if (m_npc == ch)
 					continue;
 				const unsigned long otherAID = static_cast<CNPC*>(ch)->GetMyCreatorPCAID();
-				if (otherAID == creatorAID || !m_npc->IsMyArea(ch, m_npc->m_characterInfo.attackRange)
+				if (otherAID == m_npc->GetMyCreatorPCAID())
+					continue;
+				const short attackRange = m_npc->m_characterInfo.attackRange;
+				if (!m_npc->IsMyArea(ch, attackRange)
 					|| ch->IsAvoidable(0, 0, 0) || !m_npc->IsDirectPath(ch, 0))
 					continue;
 				CCharacter* otherCreator = CCharacterMgr::GetObj()->FindCharacter(otherAID, PC_TYPE);
 				if (otherCreator != NULL && otherCreator->IsTarget(creator, 0) == 0)
 					continue;
-				int job = 0;
-				int value = 0;
+				int job;
+				int value;
 				ch->GetParameterValue(VAR_JOB, job);
 				if (job == JT_EMPELIUM)
 					continue;
@@ -1044,7 +1070,8 @@ CCharacter* CNPCUpdater::GetNeighborEnemyOfCreator(int range)
 			}
 			else if (ch->GetType() == PC_TYPE)
 			{
-				if (m_npc->IsMyArea(ch, m_npc->m_characterInfo.attackRange) && !ch->IsAvoidable(0, 0, 0)
+				const short attackRange = m_npc->m_characterInfo.attackRange;
+				if (m_npc->IsMyArea(ch, attackRange) && !ch->IsAvoidable(0, 0, 0)
 					&& m_npc->IsDirectPath(ch, 0))
 					return ch;
 			}
@@ -1170,30 +1197,35 @@ CCharacter* CNPCUpdater::GetNeighborEnemy(int range)
 	result.section[1] = NULL;
 	result.section[2] = NULL;
 	result.section[3] = NULL;
-	m_npc->m_mapRes->m_sectionMgr.GetNeighborhoodSections(m_npc->m_pathInfo.m_moveInfo.xPos,
+	m_npc->m_mapRes->GetNeighborhoodSections(m_npc->m_pathInfo.m_moveInfo.xPos,
 		m_npc->m_pathInfo.m_moveInfo.yPos, range, &result);
 	unsigned long alchemistAID = m_npc->GetMyCreatorPCAID();
 	CCharacter* alchemist = NULL;
 	if (alchemistAID != 0)
 		alchemist = CCharacterMgr::GetObj()->FindCharacter(alchemistAID, 0);
 	int count = 0;
-	int k = 0;
-	for (; count < 30 && k < 4; k++)
+	for (int k = 0; k < 4; ++k)
 	{
-		if (result.section[k] == NULL)
+		if (count >= 30)
+			break;
+		std::vector<CCharacter*>* const section = result.section[k];
+		if (section == NULL)
 			continue;
-		std::vector<CCharacter*>::iterator end = result.section[k]->end();
-		for (std::vector<CCharacter*>::iterator it = result.section[k]->begin(); it != end; ++it)
+		std::vector<CCharacter*>::iterator it = section->begin();
+		std::vector<CCharacter*>::iterator end = section->end();
+		for (; it != end; ++it)
 		{
 			if (count >= 30)
 				break;
-			CCharacter* ch = *it;
+			CCharacter* const ch = *it;
 			if (ch == NULL || ch == m_npc)
 				continue;
-			int type = ch->GetType();
-			if (type == PC_TYPE)
+			switch (ch->GetType())
 			{
-				if (g_zoneScript.CheckAccount((((CPC*)ch))->GetAccountName(), (((CPC*)ch))->GetAccountID(), 0x13) != 0)
+			case PC_TYPE:
+			{
+				CPC* const pc = static_cast<CPC*>(ch);
+				if (g_zoneScript.CheckAccount(pc->GetAccountName(), pc->GetAccountID(), 0x13) != 0)
 					continue;
 				if (!IsMyArea(ch, range))
 					continue;
@@ -1211,47 +1243,51 @@ CCharacter* CNPCUpdater::GetNeighborEnemy(int range)
 					if (alchemist->IsTarget(ch, 0) == 0)
 						continue;
 				}
-				else if (m_npc->GetType() == 10)
+				else if (m_npc->GetType() == NPC_ELEMENTAL_TYPE)
 				{
 					if (ch->IsTarget(m_npc, 0) == 0)
 						continue;
 				}
+				break;
 			}
-			else if (type == NPC_MOB_TYPE)
+			case NPC_MOB_TYPE:
 			{
-				int job = ((CNPC*)ch)->m_characterInfo.job;
-				if (!((job >= 2042 && job <= 2046) || job == JT_KO_KAGE) && m_npc->GetType() != 10)
+				const short job = static_cast<CNPC*>(ch)->m_characterInfo.job;
+				if (!((job >= 2042 && job <= 2046) || job == JT_KO_KAGE) && m_npc->GetType() != NPC_ELEMENTAL_TYPE)
 					continue;
 				if (!IsMyArea(ch, range))
 					continue;
+				break;
 			}
-			else if (type == NPC_HO_TYPE)
-			{
+			case NPC_HO_TYPE:
 				if (!IsMyArea(ch, range))
 					continue;
-			}
-			else if (type == NPC_MERSOL_TYPE || type == NPC_ELEMENTAL_TYPE || type == NPC_ABR_TYPE)
-			{
+				break;
+			case NPC_MERSOL_TYPE:
+			case NPC_ELEMENTAL_TYPE:
+			case NPC_ABR_TYPE:
 				if (!IsMyArea(ch, range))
 					continue;
 				if (ch->IsInitingState() != 0)
 					continue;
 				if (ch->GetEffective(EFST_BLOCKING_PLAY, 0) != 0)
 					continue;
-			}
-			else
+				break;
+			default:
 				continue;
+			}
 			if (ch->GetEffective(EFST_STEALTHFIELD, 0) != 0)
 				continue;
 			int isEnemy;
-			if (m_npc->IsTargetInBattleField(ch, 0, isEnemy) && isEnemy != 1)
-				continue;
-			chs[count++] = ch;
+			if (m_npc->IsTargetInBattleField(ch, 0, isEnemy) == false)
+				chs[count++] = ch;
+			else if (isEnemy == 1)
+				chs[count++] = ch;
 		}
 	}
 	if (count == 0)
 		return NULL;
-	return chs[GetServerRandom(0, 20000) % count];  // 0x5645b1
+	return chs[GetServerRandom(0, 20000) % count];
 }
 
 // OFFSET: 0x00564197
@@ -1526,10 +1562,9 @@ void CNPCUpdater::GiveExpToPC()
 				it = m_attackPC.erase(it);
 		}
 	}
-	int size = (std::max)((int)m_attackPC.size() - 1, 0);  // 0x565045
-	if (size >= 20)
-		size = 20;
-	float percent = (float)(size * 5.0f / 100.0f);
+	int size = __max((int)m_attackPC.size() - 1, 0);
+	size = __min(size, 20);
+	const float percent = size * 5.0f / 100.0f;
 	float leftexp = m_npc->m_characterInfo.exp * percent + m_npc->m_characterInfo.exp;
 	float leftjobexp = m_npc->m_characterInfo.jexp * percent + m_npc->m_characterInfo.jexp;
 	int plusPercent = m_npc->GetEffective(EFST_EXPUP, 0);  // 0x565090
@@ -1538,8 +1573,8 @@ void CNPCUpdater::GiveExpToPC()
 		leftexp = (float)(int)(leftexp * (plusPercent / 100.0));
 		leftjobexp = (float)(int)(leftjobexp * (plusPercent / 100.0));
 	}
-	unsigned long mvpAID = 0;
 	MVPINFO* mvpInfo = GetMVPInfo();
+	unsigned long mvpAID = 0;
 	if (mvpInfo != NULL)
 	{
 		mvpAID = GetMVP();
@@ -1568,7 +1603,8 @@ void CNPCUpdater::GiveExpToPC()
 		UpdateAchievement(mvp, ACHEVENT_GET_MVP, 1);  // 0x565231
 		}
 	}
-	if (m_npc->m_TombInfo.bUse)
+	const bool isTomb = m_npc->m_TombInfo.bUse;
+	if (isTomb)
 	{
 		if (mvpAID == 0)
 			mvpAID = GetMVP();
@@ -1927,9 +1963,9 @@ void CNPCUpdater::AddBossHuntingLog(unsigned long in_Killer)
 		else
 		{
 			// a homunculus', mercenary's or elemental's owner stands for it
+			unsigned long ownerAID = 0;
 			int AID = iter->AID;
 			int GID = iter->GID;
-			unsigned long ownerAID = 0;
 			if (type == NPC_HO_TYPE || type == NPC_MERSOL_TYPE || type == NPC_ELEMENTAL_TYPE)
 				ownerAID = ((CNPC*)character)->GetParentAID();
 			CCharacter* owner = CCharacterMgr::GetObj()->FindCharacter(ownerAID, 0);

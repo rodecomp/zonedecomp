@@ -1,7 +1,7 @@
 // PCFormula.obj: a player's skill attack and the damage it takes (base build PDB, no source). Logic checked against
 // the cut. LTCG passes most arguments in registers and drops unused ones.
 #include "AegisChanges.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include "ITP.h"
 #include "GameNames.h"
 #include <winsock2.h>
@@ -168,12 +168,13 @@ struct OB_OBOROGENSOU_TRANSITION_ATKoperation : public SkillStuff::Operation_BT
 	{
 		if (m_list.empty())
 			return false;
+		const unsigned long now = timeGetTime();
 		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
 			CActor* actor = *it;
 			COMMAND_QUEUE command;
 			command.commandID = USE_OB_OBOROGENSOU_TRANSITION_ATK;
-			command.executionTime = timeGetTime() + 100;
+			command.executionTime = now + 100;
 			command.sender = m_cpSelf->GetAccountID();
 			command.par1 = in_Damage;
 			command.par2 = actor->GetAccountID();
@@ -343,10 +344,7 @@ int CPC::ApplySkillAttack(int in_OriginalSKID, int in_Property, int in_Pattern, 
 		formula.Check_ALL_LIGHTGUARD_Skill(in_cpTarget, in_Damage, in_msg->SKID);
 	}
 
-	PACKET_ZC_NOTIFY_SKILL2 packet;
-	packet.damage = 0;
-	packet.attackMT = 0;
-	packet.attackedMT = 0;
+	PACKET_ZC_NOTIFY_SKILL2 packet = {};
 	packet.PacketType = HEADER_ZC_NOTIFY_SKILL2;
 	packet.startTime = timeGetTime();
 	packet.AID = in_msg->srcAID != 0 ? in_msg->srcAID : m_characterInfo.accountID;
@@ -366,10 +364,10 @@ int CPC::ApplySkillAttack(int in_OriginalSKID, int in_Property, int in_Pattern, 
 	}
 	if (!in_cpTarget->IsDamageMotionPossible())
 	{
-		if (packet.action == ACTION_SPLASH)
-			packet.action = 14;
+		if (packet.action != ACTION_SPLASH)
+			packet.action = packet.action != ACTION_ATTACK_MULTIPLE ? 4 : 9;
 		else
-			packet.action = packet.action == ACTION_ATTACK_MULTIPLE ? 9 : 4;
+			packet.action = 14;
 	}
 
 	if (in_Damage > 0)
@@ -410,29 +408,30 @@ int CPC::ApplySkillAttack(int in_OriginalSKID, int in_Property, int in_Pattern, 
 		if (targetChanged)
 		{
 			packet.level = -1;
-			packet.attackMT = 0;
 			packet.SKID = 0;
+			packet.attackMT = 0;
 			packet.AID = in_cpTarget->GetAccountID();
 			packet.targetID = in_cpTarget->GetAccountID();
 			CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, sizeof(packet), (int)&packet, 0, MSGpar::CVar());
 		}
 		packet.damage = in_Damage;
 	}
-	if (packet.damage <= 0)
-		return 0;
-
-	switch (in_msg->SKID)
+	if (packet.damage > 0)
 	{
-	case SKID_MB_B_GAIN:
-		NotifyRecoveryValue2(VAR_HP, (in_msg->skLevel + 3) * packet.damage * 30 / 100, GetMaxHP());
-		break;
-	case SKID_WL_EARTHSTRAIN:
-		ActivateStripSkill(this, in_cpTarget, in_msg->skLevel);
-		break;
+		switch (in_msg->SKID)
+		{
+		case SKID_MB_B_GAIN:
+			NotifyRecoveryValue2(VAR_HP, (in_msg->skLevel + 3) * packet.damage * 30 / 100, GetMaxHP());
+			break;
+		case SKID_WL_EARTHSTRAIN:
+			ActivateStripSkill(this, in_cpTarget, in_msg->skLevel);
+			break;
+		}
+		formula.InsertSkillAttackCommandQueue(in_cpTarget, in_msg, packet.damage, in_Pattern, in_Property, in_isRangeAttack);
+		m_pcBattle.CheckSkillHandicap(in_msg->SKID, in_cpTarget, 1);
+		return 1;
 	}
-	formula.InsertSkillAttackCommandQueue(in_cpTarget, in_msg, packet.damage, in_Pattern, in_Property, in_isRangeAttack);
-	m_pcBattle.CheckSkillHandicap(in_msg->SKID, in_cpTarget, 1);
-	return 1;
+	return 0;
 }
 
 // OFFSET: 0x00458192
