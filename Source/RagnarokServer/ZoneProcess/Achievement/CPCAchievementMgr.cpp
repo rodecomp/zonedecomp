@@ -63,6 +63,8 @@ public:
 	explicit CTask_SendAllAchievement(const std::vector<ACHIEVEMENT_DATA>& in_List)
 		: ActorScheduler::CTask(0x77, timeGetTime()), m_Next(0), m_List(in_List) {}
 
+	// OFFSET: 0x0043574F
+	// FUNCTION: fn_01650
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		CPC* const pc = static_cast<CPC*>(in_cpActor);
@@ -107,6 +109,8 @@ private:
 	std::vector<ACHIEVEMENT_DATA> m_List;  // +0x10
 };
 
+// OFFSET: 0x004353CE
+// FUNCTION: fn_01646
 CTask_SendAllAchievement::~CTask_SendAllAchievement()
 {
 }
@@ -119,6 +123,8 @@ public:
 	virtual ~CTask_CheckAchievementFirstLogin() {}
 	CTask_CheckAchievementFirstLogin() : ActorScheduler::CTask(0x78, timeGetTime()) {}
 
+	// OFFSET: 0x0043548C
+	// FUNCTION: fn_01649
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		CPC* const pc = static_cast<CPC*>(in_cpActor);
