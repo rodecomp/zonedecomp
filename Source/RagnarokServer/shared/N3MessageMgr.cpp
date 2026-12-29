@@ -15,6 +15,8 @@ N3MessageMgr::N3MessageMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x007543FC
+// FUNCTION: fn_21799
 N3MessageMgr::~N3MessageMgr()
 {
 	::DeleteCriticalSection(&m_CS);

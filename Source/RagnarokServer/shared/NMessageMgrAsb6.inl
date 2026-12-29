@@ -12,6 +12,8 @@ NMessageMgr::NMessageMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x0076AE53
+// FUNCTION: fn_22405
 NMessageMgr::~NMessageMgr()
 {
 	::DeleteCriticalSection(&m_CS);
