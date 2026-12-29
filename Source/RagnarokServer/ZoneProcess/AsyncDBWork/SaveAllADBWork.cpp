@@ -17,6 +17,8 @@ namespace Skill3rd
 
 namespace
 {
+// OFFSET: 0x006DEFE2
+// FUNCTION: fn_18481
 NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID, int in_Rotate,
 	unsigned char* const in_pData)
 {
@@ -37,6 +39,8 @@ NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 	return NAsyncDBWork::RETURN_SUCCESS;
 }
 
+	// OFFSET: 0x006DEDC1
+	// FUNCTION: fn_18479
 	NAsyncDBWork::enumRETURN UpdateElemental(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
 		const ElementalStuff::ESummaryData& in_SummaryData)
 	{
@@ -58,6 +62,8 @@ NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 		return NAsyncDBWork::RETURN_SUCCESS;
 	}
 
+	// OFFSET: 0x006DEE8F
+	// FUNCTION: fn_18480
 	NAsyncDBWork::enumRETURN UpdateElementalEffect(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
 		const std::vector<Effect3rd::tagEffect3rdDBFmt>& in_List)
 	{
@@ -117,6 +123,8 @@ NAsyncDBWork::enumRETURN SaveShortCutKey(NODBCCtrl& in_ODBCCtrl, const unsigned 
 		return std::make_pair(true, false);
 	}
 
+	// OFFSET: 0x006DF0D6
+	// FUNCTION: fn_18482
 	NAsyncDBWork::enumRETURN UpdateWarpInfoData(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
 		const std::vector<WARP_POSITION>& in_WarpList)
 	{
