@@ -174,7 +174,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 		m_pcClientUpdater.OnCloseDialog(par1);
 		break;
 	case CM_NAVIGATION_ACTIVE:
-		m_pcClientUpdater.OnNavigationActive((__int64)par1, par2, par3);
+		m_pcClientUpdater.OnNavigationActive(par1, par2, par3);
 		break;
 	case CM_MENU_LIST:
 		m_pcClientUpdater.OnMenuList(par1, par2, par3);
@@ -414,7 +414,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 		OnVending(par1, par2, par3);
 		break;
 	case CM_SKILL_BUYING_STORE:
-		OnBuyingStore(par1, par2, par3, par4);
+		OnBuyingStore(par1, par2, par3);
 		break;
 	case CM_NOTIFY_ITEMINFO_INBUYUNG_STORE:
 		OnNotifyItemInfoInBuyingStore(par1);
@@ -451,7 +451,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 		OnDlgWrite(par1);
 		break;
 	case CM_DLG_WRITE_STR:
-		OnOpenDialogWriteStr(par1);
+		OnDlgWriteStr(par1);
 		break;
 	case CM_NUDE:
 		m_pcitemInventoryMgr.TakeOffAllEquip();

@@ -68,7 +68,7 @@ private:
 	void OnWaitDialog(int);
 	void OnWaitDialog2(int, int);
 	void OnCloseDialog(int);
-	void OnNavigationActive(int, int, __int64);
+	void OnNavigationActive(__int64, int, int);
 	void OnProgress(unsigned long, unsigned long);
 	void OnPorgressCancel();
 	void OnMenuList(int, int, __int64);

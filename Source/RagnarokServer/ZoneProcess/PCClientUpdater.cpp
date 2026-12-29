@@ -2134,7 +2134,7 @@ void CPCClientUpdater::OnCloseDialog(int par1)
 
 // OFFSET: 0x004EE314
 // FUNCTION: fn_05411
-void CPCClientUpdater::OnNavigationActive(int par1, int par2, __int64 par3)
+void CPCClientUpdater::OnNavigationActive(__int64 par1, int par2, int par3)
 {
 	PACKET_ZC_NAVIGATION_ACTIVE outpacket = { 0 };
 	const unsigned char* in = (const unsigned char*)par1;  // the inter-server request: the map name first

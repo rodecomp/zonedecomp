@@ -2094,6 +2094,30 @@ void CPC::OnOpenDialogWriteStr(unsigned long in_NAID)
 	Send(sizeof(packet), (char*)&packet);
 }
 
+// FOLDED: fn_00632
+void CPC::OnUnknownMsg43(int, __int64)
+{
+}
+
+// FOLDED: fn_00632
+void CPC::OnUnknownMsg47(int, int, int)
+{
+}
+
+// FOLDED: fn_00632
+void CPC::OnUnknownMsg95(int, int, int)
+{
+}
+
+// FOLDED: fn_04155
+void CPC::OnDlgWriteStr(unsigned long in_NAID)
+{
+	PACKET_ZC_OPEN_EDITDLGSTR packet;
+	packet.PacketType = HEADER_ZC_OPEN_EDITDLGSTR;
+	packet.NAID = in_NAID;
+	Send(sizeof(packet), (char*)&packet);
+}
+
 // OFFSET: 0x004989A9
 // FUNCTION: fn_04210
 void CPC::OnShowImage(int in_Type, int in_Image)

@@ -947,9 +947,9 @@ private:
 	void OPSkillToRangeGuild(int, int, int);
 	void OPSkillToGuild(int, int, int);
 	void OPSkillToGuild2(int, int, int, MSGpar::CVar);  // 0x49bdb4, name ours
-	void OnUnknownMsg43(int, __int64) {}  // 0x410cf7: messages 43 and 47 do nothing; names ours
-	void OnUnknownMsg47(int, int, int) {}
-	void OnUnknownMsg95(int, int, int) {}  // 0x506415, CM_SPATTSKILL_TOCHAR22_1; name ours
+	void OnUnknownMsg43(int, __int64);  // 0x410cf7: messages 43 and 47 do nothing; names ours
+	void OnUnknownMsg47(int, int, int);
+	void OnUnknownMsg95(int, int, int);  // 0x506415, CM_SPATTSKILL_TOCHAR22_1; name ours
 	void OnProcessEffectAttack(CCharacter* in_pAttacker, int in_Damage, int in_isMelee, int in_isSkill);  // 0x5052b4, name ours
 	void AttSkillToChar22_1(int, int, int);  // PC2_2(1).cpp
 	void SPAttSkillToChar22_2(int, int, int);  // PC2_2_2_.cpp
@@ -1008,7 +1008,7 @@ private:
 	void OnSgFriend(int, int, int);
 	void OnVending(int, int, int);
 public:
-	void OnBuyingStore(int, int, PARAMVALUE, MSGpar::CVar);  // PC0rd0.cpp
+	void OnBuyingStore(int, int, PARAMVALUE);  // PC0rd0.cpp
 	void OnReqClickToBuyingStore(unsigned long in_AID);
 	void OnNotifyItemInfoInBuyingStore(unsigned long in_AID);
 	void OpenSearchStoreInfo(int in_OpenType, int in_LimitSearchCnt);
@@ -1143,6 +1143,7 @@ private:
 	void OnUseBossPerception(unsigned long);
 	void OnNotifyBossInfo(char*);
 	void OnOpenDialogWriteStr(unsigned long);
+	void OnDlgWriteStr(unsigned long);
 	void ApplyHealSkillPercent(__int64&);
 	bool IsAttackHit(CCharacter* target, int a, int b, int pattern);  // PCFormula_Physics.obj (no source yet)
 	int GetPlusPropertyDamageWithBlackSmithWeapon(CCharacter* target, int a, int b, int c, int d, unsigned short skill);  // PC.obj, no source
