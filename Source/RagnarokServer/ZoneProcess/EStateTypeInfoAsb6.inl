@@ -53,50 +53,6 @@ public:
 	}
 };
 
-// 0x55f188: Full Throttle takes a share of the SP every second and ends when there is not enough
-class CTask_FULL_THROTTLE : public ActorScheduler::CTask
-{
-public:
-	const int m_SPPercent;
-
-	CTask_FULL_THROTTLE(int in_SPPercent) : CTask(103, timeGetTime()), m_SPPercent(in_SPPercent) {}
-	virtual ~CTask_FULL_THROTTLE() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		int maxSP = 0;
-		int sp = 0;
-		in_cpActor->GetParameterValue(VAR_MAXSP, maxSP);
-		const int amount = (int)(m_SPPercent * maxSP / 100.0);
-		in_cpActor->GetParameterValue(VAR_SP, sp);
-		if (amount > sp)
-		{
-			in_cpActor->UpdateEffectiveTime(EFST_FULL_THROTTLE, 0);
-			return true;
-		}
-		in_cpActor->UpdateParameterValue(VAR_SP, -amount);
-		m_Time += 1000;
-		return false;
-	}
-};
-
-// 0x55f56f: the player pants every two seconds
-class CTask_REBOUND : public ActorScheduler::CTask
-{
-public:
-	CTask_REBOUND() : CTask(104, timeGetTime()) {}
-	virtual ~CTask_REBOUND() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		if (in_cpActor->GetType() != PC_TYPE)
-			return true;
-		static_cast<CPC*>(in_cpActor)->OnEmotion(ET_SWEAT);
-		m_Time += 2000;
-		return false;
-	}
-};
-
 // 0x561ec4: King's Grace heals every second
 class CTask_KINGS_GRACE : public ActorScheduler::CTask
 {

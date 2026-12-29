@@ -42,45 +42,6 @@ public:
 	}
 };
 
-// 0x43def8: every second 100 poison damage from the one who twisted the roots
-class CTask_SV_ROOTTWIST : public ActorScheduler::CTask
-{
-public:
-	const unsigned long m_CreatorAID;
-
-	CTask_SV_ROOTTWIST(unsigned long in_CreatorAID) : CTask(0x7a, timeGetTime()), m_CreatorAID(in_CreatorAID)
-	{
-		m_Time = timeGetTime() + 1000;
-	}
-	virtual ~CTask_SV_ROOTTWIST() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		CCharacter* creator = CCharacterMgr::GetObj()->FindCharacter(m_CreatorAID, 0);
-		if (creator == NULL)
-			return true;
-
-		SKILLATTACK_MSG msg;
-		msg.SKID = 5030;
-		msg.srcAID = in_cpActor->GetAccountID();
-		msg.targetAID = in_cpActor->GetAccountID();
-		msg.msgtype = 1;
-		msg.m_SKLevel = -1;
-		msg.actionType = ACTION_SPLASH;
-		msg.Property = 5;
-		msg.par1 = 100;
-		int xPos = 0;
-		int yPos = 0;
-		in_cpActor->GetParameterValue(VAR_CURXPOS, xPos);
-		in_cpActor->GetParameterValue(VAR_CURYPOS, yPos);
-		msg.m_Cell1 = (short)xPos;
-		msg.m_Cell2 = (short)yPos;
-		static_cast<CActor*>(creator)->SkillAttack(&msg, 100, 100, false);
-		m_Time += 1000;
-		return false;
-	}
-};
-
 // 0x43dda5: val1 percent of the max HP every second
 class CTask_BITESCAR : public ActorScheduler::CTask
 {
@@ -2613,23 +2574,6 @@ struct PACKET_ZC_CLAIRVOYANCE_STATE
 	bool isOn;
 };
 #pragma pack(pop)
-
-// on the air all SP goes back every 10 ms
-class CTask_ONAIR : public ActorScheduler::CTask
-{
-public:
-	CTask_ONAIR() : CTask(0x54, timeGetTime()) { m_Time += 10; }
-	virtual ~CTask_ONAIR() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		int maxSP = 0;
-		in_cpActor->GetParameterValue(VAR_MAXHP, maxSP);
-		in_cpActor->UpdateParameterValue(VAR_HP, maxSP);
-		m_Time += 10;
-		return false;
-	}
-};
 }
 
 // OFFSET: 0x005A91F3

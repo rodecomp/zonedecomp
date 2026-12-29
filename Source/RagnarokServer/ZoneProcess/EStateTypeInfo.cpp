@@ -1281,6 +1281,117 @@ void ESTATE_SWING::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, i
 	in_cpActor->UpdateParameterValue(VAR_ASPD, 0);
 }
 
+namespace
+{
+class CTask_FULL_THROTTLE : public ActorScheduler::CTask
+{
+public:
+	const int m_SPPercent;
+
+	CTask_FULL_THROTTLE(int in_SPPercent) : CTask(103, timeGetTime()), m_SPPercent(in_SPPercent) {}
+	// INLINED
+	virtual ~CTask_FULL_THROTTLE() {}
+
+	// OFFSET: 0x005AD633
+	// FUNCTION: fn_09451
+	virtual bool operator()(CActor* in_cpActor)
+	{
+		int maxSP = 0;
+		int sp = 0;
+		in_cpActor->GetParameterValue(VAR_MAXSP, maxSP);
+		const int amount = (int)(m_SPPercent * maxSP / 100.0);
+		in_cpActor->GetParameterValue(VAR_SP, sp);
+		if (amount > sp)
+		{
+			in_cpActor->UpdateEffectiveTime(EFST_FULL_THROTTLE, 0);
+			return true;
+		}
+		in_cpActor->UpdateParameterValue(VAR_SP, -amount);
+		m_Time += 1000;
+		return false;
+	}
+};
+
+class CTask_REBOUND : public ActorScheduler::CTask
+{
+public:
+	CTask_REBOUND() : CTask(104, timeGetTime()) {}
+	// INLINED
+	virtual ~CTask_REBOUND() {}
+
+	// OFFSET: 0x005ADC1C
+	// FUNCTION: fn_09459
+	virtual bool operator()(CActor* in_cpActor)
+	{
+		if (in_cpActor->GetType() != PC_TYPE)
+			return true;
+		static_cast<CPC*>(in_cpActor)->OnEmotion(ET_SWEAT);
+		m_Time += 2000;
+		return false;
+	}
+};
+
+class CTask_SV_ROOTTWIST : public ActorScheduler::CTask
+{
+public:
+	const unsigned long m_CreatorAID;
+
+	CTask_SV_ROOTTWIST(unsigned long in_CreatorAID) : CTask(0x7a, timeGetTime()), m_CreatorAID(in_CreatorAID)
+	{
+		m_Time = timeGetTime() + 1000;
+	}
+	// INLINED
+	virtual ~CTask_SV_ROOTTWIST() {}
+
+	// OFFSET: 0x0043DEF8
+	// FUNCTION: fn_01937
+	virtual bool operator()(CActor* in_cpActor)
+	{
+		CCharacter* creator = CCharacterMgr::GetObj()->FindCharacter(m_CreatorAID, 0);
+		if (creator == NULL)
+			return true;
+
+		SKILLATTACK_MSG msg;
+		msg.SKID = 5030;
+		msg.srcAID = in_cpActor->GetAccountID();
+		msg.targetAID = in_cpActor->GetAccountID();
+		msg.actionType = ACTION_SPLASH;
+		msg.Property = 5;
+		msg.par1 = 100;
+		int xPos = 0;
+		msg.msgtype = 1;
+		int yPos = 0;
+		msg.m_SKLevel = -1;
+		in_cpActor->GetParameterValue(VAR_CURXPOS, xPos);
+		in_cpActor->GetParameterValue(VAR_CURYPOS, yPos);
+		msg.m_Cell1 = (short)xPos;
+		msg.m_Cell2 = (short)yPos;
+		static_cast<CActor*>(creator)->SkillAttack(&msg, 100, 100, false);
+		m_Time += 1000;
+		return false;
+	}
+};
+
+class CTask_ONAIR : public ActorScheduler::CTask
+{
+public:
+	CTask_ONAIR() : CTask(0x54, timeGetTime()) { m_Time += 10; }
+	// INLINED
+	virtual ~CTask_ONAIR() {}
+
+	// OFFSET: 0x005ADBE3
+	// FUNCTION: fn_09458
+	virtual bool operator()(CActor* in_cpActor)
+	{
+		int maxSP = 0;
+		in_cpActor->GetParameterValue(VAR_MAXHP, maxSP);
+		in_cpActor->UpdateParameterValue(VAR_HP, maxSP);
+		m_Time += 10;
+		return false;
+	}
+};
+}
+
 #include "EStateTypeInfoAsb6.inl"
 #include "Rodex/CRodexMgr.h"
 #include "TimeEventNotify.h"
