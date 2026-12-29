@@ -2,7 +2,7 @@
 // Magnetic Field, Stealth Field, Neutral Barrier, Hovering, Shape Shift, Arms Cannon, Flame Launcher, Cold Slower).
 // The six cpSK_ pointers the other units read are globals set by a guarded static; the others are function-local
 // statics in the base too.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "ActorFormula_CommonSupport.h"
@@ -69,7 +69,7 @@
 #include "Skills/SK_NC_FLAMELAUNCHER.h"
 #include "Skills/SK_NC_COLDSLOWER.h"
 #include "Skills/SK_NC_ARMSCANNON.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <list>
@@ -136,6 +136,8 @@ namespace
 
 struct NC_MAGNETICFIELDoperation : public SkillStuff::Operation_BT
 {
+	// OFFSET: 0x004BC0BE
+	// FUNCTION: fn_04606
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		in_cpActor->SetEffective(EFST_MAGNETICFIELD, m_LifeTM, m_SKLevel, m_ReduceSP, 0, 0);

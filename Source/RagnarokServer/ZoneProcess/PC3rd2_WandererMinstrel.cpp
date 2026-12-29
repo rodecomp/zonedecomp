@@ -1,7 +1,7 @@
 // PC3rd2_WandererMinstrel.obj: the Wanderer and Minstrel skills of CPC (base build PDB) and the PAR_ helpers that pack
 // two shorts into an effect state value. The skill-type-info pointers are function-local statics that write a global
 // (defined in the skill type info stand-ins).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ScriptFunc.h"
 #include "GameNames.h"
 #include <vector>
@@ -238,6 +238,8 @@ CActor::SKILL_RETURN CPC::WM_REVERBERATION(const MSG_TYPE_SKILLDATA& in_Data)
 	return CCharacterMgr::GetObj()->CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), in_Data.xPos, in_Data.yPos, m_mapRes, 0xda, GetAccountID(), cpSK_WM_REVERBERATION->GetLifeTime(in_Data.skLevel) + timeGetTime(), (unsigned short)in_Data.skLevel, SKID_WM_REVERBERATION, count, 0, 0, -1) ? SKILL_RETURN_SUCCESS : SKILL_RETURN_FAIL;
 }
 
+// OFFSET: 0x004D7EA0
+// FUNCTION: fn_05003
 void CPC::WM_REVERBERATION_OnTouched(CCharacter* in_cpOther, int in_Level, int in_c)
 {
 	SK_WM_REVERBERATION::OperationWM_REVERBERATION(this, in_c);

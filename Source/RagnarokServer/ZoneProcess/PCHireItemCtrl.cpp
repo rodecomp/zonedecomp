@@ -18,6 +18,8 @@ CPCHireItemCtrl::CPCHireItemCtrl() : m_cpMyOwnerPC(NULL)
 {
 }
 
+// OFFSET: 0x006A4B99
+// FUNCTION: fn_17065
 CPCHireItemCtrl::~CPCHireItemCtrl()
 {
 }

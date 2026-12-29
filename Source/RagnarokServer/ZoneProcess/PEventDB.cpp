@@ -17,6 +17,8 @@ CPEventDB::~CPEventDB()
 {
 }
 
+// OFFSET: 0x00438DF2
+// FUNCTION: fn_01778
 bool CPEventDB::CreateInstance()
 {
 	if (m_cpSelf != NULL)

@@ -20,7 +20,7 @@
 #include "AsyncDBWork/ElementalDeleteADBWork.h"
 #include "AsyncDBWork/LogonPermitADBWork.h"
 #include "AsyncDBWork/SaveAllADBWork.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "NCriticalErrorLog.h"
 
 
 namespace
@@ -102,6 +102,8 @@ ElementalStuff::ESummaryData CreateElemenatlSummaryData(CPC* in_cpPlayer, const 
 }
 
 // the elementals' monster (sprite) IDs by kind and scale
+// OFFSET: 0x0058B35B
+// FUNCTION: fn_08354
 std::map<int, std::map<int, int> > GetElementalSpriteTbl()
 {
 	std::map<int, std::map<int, int> > Tbl;

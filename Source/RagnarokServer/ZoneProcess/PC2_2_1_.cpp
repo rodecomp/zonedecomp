@@ -51,7 +51,7 @@
 #include "PetDefaultValue.h"
 #include "NPCSkill.h"
 #include "PACKET_ZC_SKILLMSG.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include "PACKET_ZC_STARSKILL.h"
 #include "MakerRankMgr.h"
 #include "PCStuff.h"
@@ -2316,6 +2316,8 @@ int CPC::OperSkillToChar22_1_SA_family(int SKID, int level, int spCost, int ITID
 }
 
 // a gospel that's down to its last ten levels takes its zone down
+// OFFSET: 0x004ADFCC
+// FUNCTION: fn_04506
 void CPC::ResetEffectByGospel(int val)
 {
 	if (val <= 10)

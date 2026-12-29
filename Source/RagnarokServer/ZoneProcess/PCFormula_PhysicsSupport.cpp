@@ -1,6 +1,6 @@
 // PCFormula_PhysicsSupport.obj: a player's physical damage formula steps and action attack steps (base build PDB).
 // phys43 (#230) started it, formula44 (#236) and formula45 (#238) finished it: all functions in source, see
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "PCFormula_PhysicsSupport.h"
@@ -75,6 +75,8 @@ public:
 
 	typedef std::map<int, std::tr1::shared_ptr<lcPhysicsBaseATKPowerModifier> > ModifierMap;
 
+	// OFFSET: 0x0057DC4D
+	// FUNCTION: fn_08007
 	ModifierMap GetModifierTbl()
 	{
 		ModifierMap tbl;

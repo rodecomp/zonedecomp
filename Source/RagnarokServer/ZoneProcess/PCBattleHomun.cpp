@@ -9,6 +9,8 @@ CPCBattleHomun::CPCBattleHomun()
 	this->Reset();
 }
 
+// OFFSET: 0x00592F50
+// FUNCTION: fn_08544
 CPCBattleHomun::~CPCBattleHomun()
 {
 }

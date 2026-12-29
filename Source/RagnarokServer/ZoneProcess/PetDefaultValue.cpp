@@ -6,6 +6,8 @@
 #include "AegisChanges.h"
 
 
+// OFFSET: 0x005667D7
+// FUNCTION: fn_07398
 void CHECK_MINMAX(int& value, int min, int max)
 {
 	if (value < min)

@@ -26,6 +26,8 @@ CPCItem::CPCItem()
 {
 }
 
+// OFFSET: 0x004EF919
+// FUNCTION: fn_05449
 CPCItem::~CPCItem()
 {
 }

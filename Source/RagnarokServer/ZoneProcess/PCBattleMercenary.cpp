@@ -9,6 +9,8 @@ CPCBattleMercenary::CPCBattleMercenary()
 	this->Clear();
 }
 
+// OFFSET: 0x005752A4
+// FUNCTION: fn_07807
 CPCBattleMercenary::~CPCBattleMercenary()
 {
 }
