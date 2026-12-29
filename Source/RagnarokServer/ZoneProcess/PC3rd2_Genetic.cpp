@@ -174,6 +174,8 @@ struct GN_CARTCANNONoperation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_list;
+	// OFFSET: 0x004C5685
+	// FUNCTION: fn_04738
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_cpPC, 0) && in_cpActor != m_cpPC)
@@ -430,6 +432,8 @@ public:
 	int m_range;
 	int m_count;
 	int m_level;
+	// OFFSET: 0x004C55BE
+	// FUNCTION: fn_04737
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int ex = GetServerRandom(0, 20000) % (2 * m_range) + m_x - m_range;
@@ -448,6 +452,8 @@ public:
 		m_Time += 250;
 		return false;
 	}
+	// OFFSET: 0x004C5553
+	// FUNCTION: fn_04736
 	CTask_GN_CRAZYWEED(int in_x, int in_y, int in_range, int in_count, int in_level)
 		: CTask(0x1a, timeGetTime()), m_x(in_x), m_y(in_y), m_range(in_range), m_count(in_count), m_level(in_level)
 	{
@@ -564,6 +570,8 @@ void CPC::GN_DEMONIC_FIRE_OnTouched(CCharacter* in_cpTarget, int in_SKLevel, int
 // ---- GN_FIRE_EXPANSION ----
 namespace
 {
+// OFFSET: 0x004C6858
+// FUNCTION: fn_04755
 void GN_FIRE_EXPANSION_LEVEL1(CPC* in_cpPC, CSkill* in_cpSkill)
 {
 	int a = 0, b = 0;
@@ -583,6 +591,8 @@ struct GN_FIRE_EXPANSION_LEVEL2operation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpPC;
 	int m_Amount;
+	// OFFSET: 0x004C56B9
+	// FUNCTION: fn_04739
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		static SK_GN_DEMONIC_FIRE* cpSK_GN_DEMONIC_FIRE = (SK_GN_DEMONIC_FIRE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GN_DEMONIC_FIRE);
@@ -613,6 +623,8 @@ struct GN_FIRE_EXPANSION_LEVEL5operation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpPC;
 	int m_Amount;
+	// OFFSET: 0x004C5819
+	// FUNCTION: fn_04740
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_cpPC, 0) && m_cpPC != in_cpActor)
@@ -631,6 +643,8 @@ struct GN_FIRE_EXPANSION_LEVEL5operation : public SkillStuff::Operation_BT
 	GN_FIRE_EXPANSION_LEVEL5operation(CPC* in_cpPC, int in_Amount) : m_cpPC(in_cpPC), m_Amount(in_Amount) {}
 };
 
+// OFFSET: 0x004C68DE
+// FUNCTION: fn_04756
 void GN_FIRE_EXPANSION_LEVEL2(CPC* in_cpPC, CSkill* in_cpSkill)
 {
 	static SK_GN_DEMONIC_FIRE* cpSK_GN_DEMONIC_FIRE = (SK_GN_DEMONIC_FIRE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GN_DEMONIC_FIRE);
@@ -642,6 +656,8 @@ void GN_FIRE_EXPANSION_LEVEL2(CPC* in_cpPC, CSkill* in_cpSkill)
 	in_cpSkill->SetExpireTime(0);
 }
 
+// OFFSET: 0x004C69F5
+// FUNCTION: fn_04757
 void GN_FIRE_EXPANSION_LEVEL3(CPC* in_cpPC, CSkill* in_cpSkill)
 {
 	CCharacterMgr::GetObj()->CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), in_cpSkill->GetxPos(), in_cpSkill->GetyPos(), in_cpPC->GetMapRes(),
@@ -649,6 +665,8 @@ void GN_FIRE_EXPANSION_LEVEL3(CPC* in_cpPC, CSkill* in_cpSkill)
 	in_cpSkill->SetExpireTime(0);
 }
 
+// OFFSET: 0x004C6AA6
+// FUNCTION: fn_04758
 void GN_FIRE_EXPANSION_LEVEL4(CPC* in_cpPC, CSkill* in_cpSkill)
 {
 	CCharacterMgr::GetObj()->CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), in_cpSkill->GetxPos(), in_cpSkill->GetyPos(), in_cpPC->GetMapRes(),
@@ -822,6 +840,8 @@ struct GN_MANDRAGORAoperation : public SkillStuff::Operation_BT
 	int m_SuccessPercent;
 	int m_ReduceINT;
 	int m_ReduceSP;
+	// OFFSET: 0x004C58AE
+	// FUNCTION: fn_04741
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (!in_cpActor->IsTarget(m_cpPC, 0) || m_cpPC == in_cpActor)
