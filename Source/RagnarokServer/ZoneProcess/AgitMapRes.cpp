@@ -1012,6 +1012,8 @@ int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 }
 
 // the other guilds' members are sent out of the castle map, then the flag at +0x810 is cleared
+// OFFSET: 0x00696511
+// FUNCTION: fn_16631
 void CAgitMapRes::ExpelOtherGuild()
 {
 	CCharacterMgr::GetObj()->ExpelOtherGuild(m_mapID, m_guildID);
