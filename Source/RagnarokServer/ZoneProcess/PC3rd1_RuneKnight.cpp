@@ -121,17 +121,18 @@ CActor::SKILL_RETURN CPC::RK_HUNDREDSPEAR(CCharacter* in_cpTarget, MSG_TYPE_SKIL
 	in_pMsg->m_Flag = 1;
 	CITP* weapon = GetITPEquipedWeapon();
 	const int weight = weapon != NULL ? weapon->m_weight : 0;
+	float f = (float)(m_characterInfo.clevel - 100) / 200.0f + 1.0f;
 	const int base = in_pData->skLevel * 80 + 600;
 	const int limit = max(0, 10000 - weight);
 	const int bonus = m_pcSkill.GetSkillLevel(SKID_LK_SPIRALPIERCE, 0) * 50;
-	float f = (float)(m_characterInfo.clevel - 100) / 200.0f + 1.0f;
 	int percent = (int)(f * (limit / 10 + base)) + bonus;
 	if (this->SkillAttack(in_pMsg, percent, 100, false) == 1)
 	{
 		int knockLevel = (short)m_pcSkill.GetSkillLevel(SKID_KN_SPEARBOOMERANG, 1);
 		if (knockLevel > 0)
 		{
-			int chance = ((STRUCT_SK_INTVALUE*)cpRK_HUNDREDSPEAR->GetInfo(0x2719))->value.GetValue(in_pData->skLevel - 1);
+			STRUCT_SK_INTVALUE* info = (STRUCT_SK_INTVALUE*)cpRK_HUNDREDSPEAR->GetInfo(0x2719);
+			int chance = info->value.GetValue(in_pData->skLevel - 1);
 			if (chance > GetServerRandom(0, 20000) % 100)
 			{
 				KnockBack(in_cpTarget, 6);

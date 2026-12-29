@@ -109,8 +109,7 @@ CActor::SKILL_RETURN CPC::GC_COUNTERSLASH(const MSG_TYPE_SKILLDATA& in_Data)
 	int damage = (int)((double)(m_characterInfo.clevel) / 120.0 * (double)((in_Data.skLevel + 2) * 150)
 		+ (double)(2 * p0) + (double)(4 * p1));
 	MSG_TYPE2_THREEDWORD pos(in_Data.SKID, in_Data.skLevel, 0);  // SplashAttack reads all three
-	int range = in_Data.skLevel > 5 ? 2 : 1;
-	this->SplashAttack(damage, (short)x, (short)y, 1, range, range, this->GetAccountID(), &pos, 0, 1);
+	this->SplashAttack(damage, (short)x, (short)y, 1, in_Data.skLevel > 5 ? 2 : 1, in_Data.skLevel > 5 ? 2 : 1, this->GetAccountID(), &pos, 0, 1);
 	return SKILL_RETURN_SUCCESS;
 }
 
