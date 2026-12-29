@@ -12,7 +12,7 @@ class CExpVar
 	PARAMVALUE m_value;
 
 public:
-	CExpVar() : m_value(0) {}
+	CExpVar();
 	void Init();  // 0x42dc64
 	virtual ~CExpVar();
 	operator PARAMVALUE() const { return m_value; }
