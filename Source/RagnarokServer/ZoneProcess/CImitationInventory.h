@@ -25,7 +25,7 @@ public:
 		int Count;
 		__int64 UniqueID;
 		int HireExpireDate;  // +0x10: a rental item always takes a place of its own
-		int MakerGID;  // +0x14: card slots 2 and 3 of a named item
+		int MakerGID = 0;  // +0x14: card slots 2 and 3 of a named item
 
 		// OFFSET: 0x004452B2
 		// FUNCTION: fn_02227

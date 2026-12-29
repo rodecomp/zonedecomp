@@ -42,13 +42,17 @@ void CImitationInventory::Add(lcItem in_Item)
 	if (item == NULL)
 	{
 		item = m_Inventory.GetEquipedArrow();
-		if (item == NULL || in_Item.ITID != item->GetID())
+		if (item != NULL && in_Item.ITID == item->GetID())
 		{
-			m_List.push_back(in_Item);
 			m_Weight += g_itpMgr.GetItemWeight(in_Item.ITID) * in_Item.Count;
-			++m_Count;
+			in_Item.Count += item->GetCount();
+			m_List.push_back(in_Item);
 			return;
 		}
+		m_List.push_back(in_Item);
+		m_Weight += g_itpMgr.GetItemWeight(in_Item.ITID) * in_Item.Count;
+		++m_Count;
+		return;
 	}
 	m_Weight += g_itpMgr.GetItemWeight(in_Item.ITID) * in_Item.Count;
 	in_Item.Count += item->GetCount();
@@ -92,14 +96,17 @@ CImitationExchangeInventory::CImitationExchangeInventory(CPCItemInventoryMgr& in
 // FUNCTION: fn_02229
 void CImitationExchangeInventory::Add(const lcItem in_Item)
 {
-	if (in_Item.HireExpireDate == 0)
+	if (in_Item.HireExpireDate != 0)
 	{
-		const std::vector<lcItem>::iterator iter = std::find(m_List.begin(), m_List.end(), in_Item);
-		if (iter != m_List.end())
-		{
-			iter->Count += in_Item.Count;
-			return;
-		}
+		m_List.push_back(in_Item);
+		++m_Count;
+		return;
+	}
+	const std::vector<lcItem>::iterator iter = std::find(m_List.begin(), m_List.end(), in_Item);
+	if (iter != m_List.end())
+	{
+		iter->Count += in_Item.Count;
+		return;
 	}
 	m_List.push_back(in_Item);
 	++m_Count;
