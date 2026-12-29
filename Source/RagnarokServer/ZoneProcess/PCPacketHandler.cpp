@@ -1210,7 +1210,9 @@ void CPCPacketHandler::OnCZ_CONFIG(const PACKET_CZ_CONFIG& in_packet)
 	case PACKET_CZ_CONFIG::CONFIG_OPEN_EQUIPMENT_WINDOW:
 		{
 			m_pc->m_characterInfo.bOpenEquipmentWin = in_packet.Value != 0;
-			PACKET_ZC_CONFIG packet = { 0x2d9, PACKET_CZ_CONFIG::CONFIG_OPEN_EQUIPMENT_WINDOW, 0 };
+			PACKET_ZC_CONFIG packet = { 0 };
+			packet.PacketType = 0x2d9;
+			packet.Config = PACKET_CZ_CONFIG::CONFIG_OPEN_EQUIPMENT_WINDOW;
 			packet.Value = m_pc->m_characterInfo.bOpenEquipmentWin;
 			m_pc->Send(sizeof(packet), (char*)&packet);
 		}
@@ -1218,7 +1220,9 @@ void CPCPacketHandler::OnCZ_CONFIG(const PACKET_CZ_CONFIG& in_packet)
 	case 1:
 		{
 			m_pc->m_characterInfo.bCallConfig = in_packet.Value != 0;
-			PACKET_ZC_CONFIG packet = { 0x2d9, 1, 0 };
+			PACKET_ZC_CONFIG packet = { 0 };
+			packet.PacketType = 0x2d9;
+			packet.Config = 1;
 			packet.Value = m_pc->m_characterInfo.bCallConfig;
 			m_pc->Send(sizeof(packet), (char*)&packet);
 		}
@@ -3050,23 +3054,46 @@ void CPCPacketHandler::OnReqName(unsigned long in_AID)
 	if (pc == NULL)
 	{
 		g_characterMgr.SendMsg(m_pc, in_AID, CM_REQ_NAME, 0, 0, 0, MSGpar::CVar());
-		return;
 	}
-	if (IsSetting(2) != 0 && pc->IsCrazyKiller() != 0)
+	else
 	{
-		struct { short PacketType; unsigned long AID; unsigned long value; } crazy;
-		crazy.PacketType = HEADER_ZC_NOTIFY_CRAZYKILLER;
-		crazy.AID = in_AID;
-		crazy.value = pc->IsCrazyKiller();
-		m_pc->Send(10, (char *)&crazy);
-	}
-	int guildID = 0;
-	pc->GetParameterValue(VAR_GDID, guildID);
-	const int titleID = pc->m_characterInfo.titleID;
-	if (guildID > 0)
-	{
-		CGuild* guild = g_ZGuildMgr.SearchGuild(guildID);
-		if (guild != NULL)
+		if (IsSetting(2) != 0 && pc->IsCrazyKiller() != 0)
+		{
+			struct { short PacketType; unsigned long AID; unsigned long value; } crazy;
+			crazy.PacketType = HEADER_ZC_NOTIFY_CRAZYKILLER;
+			crazy.AID = in_AID;
+			crazy.value = pc->IsCrazyKiller();
+			m_pc->Send(10, (char *)&crazy);
+		}
+		int guildID = 0;
+		pc->GetParameterValue(VAR_GDID, guildID);
+		const int titleID = pc->m_characterInfo.titleID;
+		if (guildID > 0)
+		{
+			CGuild* guild = g_ZGuildMgr.SearchGuild(guildID);
+			if (guild != NULL)
+			{
+				PACKET_ZC_ACK_REQNAMEALL_TITLE packet;
+				memset(packet.CName, 0, 4 * 24);
+				packet.PacketType = 0xa30;
+				packet.AID = in_AID;
+				packet.titleID = titleID;
+				memcpy_s(packet.CName, 24, pc->m_characterInfo.characterName, 24);
+				packet.CName[23] = 0;
+				memcpy_s(packet.GName, 24, guild->m_guildName, 24);
+				packet.GName[23] = 0;
+				memcpy_s(packet.PName, 24, pc->m_characterInfo.partyID, 24);
+				packet.PName[23] = 0;
+				char* posName = guild->GetPosName(guild->GetGuildPosID(pc->GetCharacterID()));
+				if (posName != 0)
+					memcpy_s(packet.RName, 24, posName, 24);
+				packet.RName[23] = 0;
+				m_pc->Send(sizeof(packet), (char *)&packet);
+				return;
+			}
+		}
+		const int clanID = pc->GetEffective(EFST_CLAN_INFO, 0);
+		if (clanID > 0)
 		{
 			PACKET_ZC_ACK_REQNAMEALL_TITLE packet;
 			memset(packet.CName, 0, 4 * 24);
@@ -3075,21 +3102,14 @@ void CPCPacketHandler::OnReqName(unsigned long in_AID)
 			packet.titleID = titleID;
 			memcpy_s(packet.CName, 24, pc->m_characterInfo.characterName, 24);
 			packet.CName[23] = 0;
-			memcpy_s(packet.GName, 24, guild->m_guildName, 24);
-			packet.GName[23] = 0;
 			memcpy_s(packet.PName, 24, pc->m_characterInfo.partyID, 24);
 			packet.PName[23] = 0;
-			char* posName = guild->GetPosName(guild->GetGuildPosID(pc->GetCharacterID()));
-			if (posName != 0)
-				memcpy_s(packet.RName, 24, posName, 24);
+			const std::string clanName = CClanSystem::GetObj()->GetClanName(clanID);
+			memcpy_s(packet.RName, 24, clanName.c_str(), clanName.size());
 			packet.RName[23] = 0;
 			m_pc->Send(sizeof(packet), (char *)&packet);
 			return;
 		}
-	}
-	const int clanID = pc->GetEffective(EFST_CLAN_INFO, 0);
-	if (clanID > 0)
-	{
 		PACKET_ZC_ACK_REQNAMEALL_TITLE packet;
 		memset(packet.CName, 0, 4 * 24);
 		packet.PacketType = 0xa30;
@@ -3099,22 +3119,8 @@ void CPCPacketHandler::OnReqName(unsigned long in_AID)
 		packet.CName[23] = 0;
 		memcpy_s(packet.PName, 24, pc->m_characterInfo.partyID, 24);
 		packet.PName[23] = 0;
-		const std::string clanName = CClanSystem::GetObj()->GetClanName(clanID);
-		memcpy_s(packet.RName, 24, clanName.c_str(), clanName.size());
-		packet.RName[23] = 0;
 		m_pc->Send(sizeof(packet), (char *)&packet);
-		return;
 	}
-	PACKET_ZC_ACK_REQNAMEALL_TITLE packet;
-	memset(packet.CName, 0, 4 * 24);
-	packet.PacketType = 0xa30;
-	packet.AID = in_AID;
-	packet.titleID = titleID;
-	memcpy_s(packet.CName, 24, pc->m_characterInfo.characterName, 24);
-	packet.CName[23] = 0;
-	memcpy_s(packet.PName, 24, pc->m_characterInfo.partyID, 24);
-	packet.PName[23] = 0;
-	m_pc->Send(sizeof(packet), (char *)&packet);
 }
 #pragma pack(pop)
 
@@ -5771,37 +5777,38 @@ bool GM_BossInfo(CPC* in_pc, const char* in_pCmd)
 {
 	if (strcmp(in_pCmd, g_cmdBossInfo) != 0)
 		return false;
-	if (in_pc->m_mapRes == NULL)
+	if (in_pc->GetMapRes() == NULL)
 		return true;
 	if (g_zoneScript.CheckAccount(in_pc->GetAccountName(), in_pc->GetAccountID(), 4) == false)
 		return true;
 
-	SendGMWhisper(in_pc, "MapID:%d, Map:%s", in_pc->m_mapRes->GetID(), in_pc->m_mapRes->GetName());
-	CNPC* const boss = g_characterMgr.FindBossInMap(in_pc->m_mapRes->GetID());
+	SendGMWhisper(in_pc, "MapID:%d, Map:%s", in_pc->GetMapRes()->GetID(), in_pc->GetMapRes()->GetName());
+	CNPC* const boss = g_characterMgr.FindBossInMap(in_pc->GetMapRes()->GetID());
 	if (boss == NULL)
 	{
-		SendGMWhisper(in_pc, "No Boss In Map, MapID:%d, Map:%s", in_pc->m_mapRes->GetID(), in_pc->m_mapRes->GetName());
-		return true;
-	}
-
-	int x = 0;
-	int y = 0;
-	boss->GetParameterValue(VAR_CURXPOS, x);
-	boss->GetParameterValue(VAR_CURYPOS, y);
-	SendGMWhisper(in_pc, "isRegen:%d, AID:%d, Name:%s, x:%d, y:%d, FSM:%d, isValid:%d, GetState:%d", boss->IsRegen(), boss->GetAccountID(),
-		boss->m_characterInfo.accountName, x, y, boss->GetCurrentFSMState(), boss->m_characterInfo.isValid, boss->GetState());
-
-	if (boss->m_currentState == DEAD_ST || boss->m_characterInfo.isValid == 0 || boss->GetState() == CHARACTER_STATE_DEAD)
-	{
-		const CNpcMob* const mob = static_cast<CNpcMob*>(boss);
-		SendGMWhisper(in_pc, "%s RegenTime[%.2d:%.2d]", boss->m_characterInfo.accountName, mob->m_bossInfo.regenSystemTime.wHour,
-			mob->m_bossInfo.regenSystemTime.wMinute);
-		const unsigned long now = timeGetTime();
-		SendGMWhisper(in_pc, "CurrentTime[%d], DeadTime[%d], RevivalTerm[%d], CurTerm[%d]", now, boss->GetDeadTime(), boss->GetRevivalTerm(),
-			now - boss->GetDeadTime());
+		SendGMWhisper(in_pc, "No Boss In Map, MapID:%d, Map:%s", in_pc->GetMapRes()->GetID(), in_pc->GetMapRes()->GetName());
 	}
 	else
-		SendGMWhisper(in_pc, "%s is alive [%d, %d]", boss->m_characterInfo.accountName, x, y);
+	{
+		int x = 0;
+		int y = 0;
+		boss->GetParameterValue(VAR_CURXPOS, x);
+		boss->GetParameterValue(VAR_CURYPOS, y);
+		SendGMWhisper(in_pc, "isRegen:%d, AID:%d, Name:%s, x:%d, y:%d, FSM:%d, isValid:%d, GetState:%d", boss->IsRegen(), boss->GetAccountID(),
+			boss->m_characterInfo.accountName, x, y, boss->GetCurrentFSMState(), boss->m_characterInfo.isValid, boss->GetState());
+
+		if (boss->m_currentState == DEAD_ST || boss->m_characterInfo.isValid == 0 || boss->GetState() == CHARACTER_STATE_DEAD)
+		{
+			const CNpcMob* const mob = static_cast<CNpcMob*>(boss);
+			SendGMWhisper(in_pc, "%s RegenTime[%.2d:%.2d]", boss->m_characterInfo.accountName, mob->m_bossInfo.regenSystemTime.wHour,
+				mob->m_bossInfo.regenSystemTime.wMinute);
+			const unsigned long now = timeGetTime();
+			SendGMWhisper(in_pc, "CurrentTime[%d], DeadTime[%d], RevivalTerm[%d], CurTerm[%d]", now, boss->GetDeadTime(), boss->GetRevivalTerm(),
+				now - boss->GetDeadTime());
+		}
+		else
+			SendGMWhisper(in_pc, "%s is alive [%d, %d]", boss->m_characterInfo.accountName, x, y);
+	}
 	return true;
 }
 
@@ -5971,9 +5978,11 @@ bool GM_PackageItemTest(CPC* in_pc, const char* in_pCmd)
 	packet->PacketLength = packet.size();
 	in_pc->Send((unsigned short)packet->PacketLength, packet);
 	if (g_summonItemTable.IsExistKey(ITID))
+	{
 		in_pc->TestUnpackSummonItem(ITID, count, isToDB > 0);
-	else
-		in_pc->TestUnpackPackage(ITID, count, isToDB > 0);
+		return true;
+	}
+	in_pc->TestUnpackPackage(ITID, count, isToDB > 0);
 	return true;
 }
 }
@@ -6627,14 +6636,15 @@ void CPCPacketHandler::OnReqJoinGuild()
 	request.AID = packet.AID;
 	request.MyAID = packet.MyAID;
 	CCharacter *other = g_characterMgr.FindCharacter(packet.AID, 0);
-	if (other == 0)
-		return;
-	int otherGID = 0;
-	other->GetParameterValue(VAR_CHARACTERID, otherGID);
-	request.GID = otherGID;
-	request.MyGID = packet.MyGID;
-	request.PacketType = HEADER_ZI_REQ_JOIN_GUILD;
-	g_characterMgr.SendToIServer(18, (char *)&request);
+	if (other != NULL)
+	{
+		int otherGID = 0;
+		other->GetParameterValue(VAR_CHARACTERID, otherGID);
+		request.GID = otherGID;
+		request.MyGID = packet.MyGID;
+		request.PacketType = HEADER_ZI_REQ_JOIN_GUILD;
+		g_characterMgr.SendToIServer(18, (char *)&request);
+	}
 }
 
 // ---- OnJoinGuild
@@ -8559,6 +8569,17 @@ void CPCPacketHandler::OnReqClickToBuyingStore(int in_Length)
 }
 #pragma pack(pop)
 
+#pragma pack(push, 1)
+struct PACKET_CZ_REQ_TRADE_BUYING_STORE
+{
+	/* 0000 */ short PacketType;
+	/* 0002 */ short PacketLength;
+	/* 0004 */ unsigned long makerAID;
+	/* 0008 */ unsigned long UniqueID;
+	/* 000C */ STORE_ASSISTANT_SELL list[1];
+};
+#pragma pack(pop)
+
 // OFFSET: 0x0051EC9D
 // FUNCTION: fn_06130
 void CPCPacketHandler::OnReqTradeBuyingStore(int in_Length)
@@ -8572,10 +8593,11 @@ void CPCPacketHandler::OnReqTradeBuyingStore(int in_Length)
 		return;
 	}
 	char buf[0x34 + 10] = { 0 };
+	const PACKET_CZ_REQ_TRADE_BUYING_STORE* const packet = (const PACKET_CZ_REQ_TRADE_BUYING_STORE*)buf;
 	m_recvQueue->GetData(in_Length, buf);
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
 		return;
-	const unsigned long AID = *(unsigned long *)(buf + 4);
+	const unsigned long AID = packet->makerAID;
 	const unsigned long type = AID < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0;
 	bool isSameMap;
 	if (m_pc->m_SSI_OpenType == 1)
@@ -8586,10 +8608,10 @@ void CPCPacketHandler::OnReqTradeBuyingStore(int in_Length)
 		return;
 	if (type == STORE_ASSISTANT_TYPE)
 	{
-		const STORE_ASSISTANT_SELL* const list = (const STORE_ASSISTANT_SELL*)(buf + 12);
+		const STORE_ASSISTANT_SELL* const list = packet->list;
 		const std::vector<STORE_ASSISTANT_SELL> items(list, list + listLength / sizeof(STORE_ASSISTANT_SELL));
-		CStoreAssistant* const assistant = static_cast<CStoreAssistant*>(CCharacterMgr::GetObj()->FindCharacter(AID, type));
-		assistant->Sell(m_pc, *(unsigned long*)(buf + 8), items);
+		CStoreAssistant* const assistant = static_cast<CStoreAssistant*>(CCharacterMgr::GetObj()->FindCharacter(packet->makerAID, type));
+		assistant->Sell(m_pc, packet->UniqueID, items);
 		return;
 	}
 	m_pc->m_pcitemInventoryMgr.ReqTradeBuyingStore(buf, in_Length);
@@ -8767,15 +8789,13 @@ void CPCPacketHandler::OnSSIListItemClick(int in_Length)
 			notFound.PacketType = HEADER_ZC_SEARCH_STORE_INFO_FAILED;
 			notFound.result = 4;
 			m_pc->Send(3, (char *)&notFound);
+			return;
 		}
-		else
-		{
-			struct { short PacketType; short x; short y; } found;
-			found.PacketType = HEADER_ZC_SSILIST_ITEM_CLICK_ACK;
-			found.x = pos.x;
-			found.y = pos.y;
-			m_pc->Send(6, (char *)&found);
-		}
+		struct { short PacketType; short x; short y; } found;
+		found.PacketType = HEADER_ZC_SSILIST_ITEM_CLICK_ACK;
+		found.x = pos.x;
+		found.y = pos.y;
+		m_pc->Send(6, (char *)&found);
 	}
 	else if (m_pc->m_SSI_OpenType == 1)
 	{
@@ -8904,8 +8924,12 @@ void CPCPacketHandler::OnCZSePcBuyCashItemList(int in_Length)
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 24192, 4, timeGetTime());
 		return;
 	}
-	if (g_cashShopPasswordCheck == 1 && m_pc->m_CashPasswordInfo.bIsAuth == false)
-		return;
+	if (g_cashShopPasswordCheck == 1)
+	{
+		const bool isAuth = m_pc->m_CashPasswordInfo.bIsAuth;
+		if (isAuth == false)
+			return;
+	}
 	CASH_BUY_ITEM fill = { 0 };
 	std::vector<CASH_BUY_ITEM> items(packet.count, fill);
 	m_recvQueue->GetData(listSize, (char *)&items[0]);
@@ -9802,6 +9826,7 @@ void CPCPacketHandler::OnCZ_REQ_MERGE_ITEM(int in_Length, const char* in_pBuf)
 			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x657e, 4, timeGetTime());
 			return;
 		}
+		const short *p = (const short *)(in_pBuf + 4);
 		count /= 2;
 		if (count <= 1)
 		{
@@ -9809,7 +9834,6 @@ void CPCPacketHandler::OnCZ_REQ_MERGE_ITEM(int in_Length, const char* in_pBuf)
 			return;
 		}
 		std::vector<short> items;
-		const short *p = (const short *)(in_pBuf + 4);
 		for (int i = 0; i < count; i++, p++)
 			items.push_back(*p);
 		m_pc->m_pcitemInventoryMgr.MergeItem(items);
