@@ -26,22 +26,6 @@ CCollection::~CCollection()
 {
 }
 
-namespace
-{
-bool GetCollectionITID(lua_State* L, std::string in_Name, ITEMID& out_ITID)
-{
-	const ITEMID ITID = g_itpMgr.GetITID(in_Name.c_str());
-	if (0 == ITID)
-	{
-		lua_pushboolean(L, false);
-		lua_pushstring(L, MakeFormatString("[%s] is not found", in_Name.c_str()).c_str());
-		return false;
-	}
-	out_ITID = ITID;
-	return true;
-}
-}
-
 // 0x53e973: InsertTBL(monster, box, item1, rate1, item2, rate2, item3, rate3)
 // OFFSET: 0x00593A5E
 // FUNCTION: fn_08574

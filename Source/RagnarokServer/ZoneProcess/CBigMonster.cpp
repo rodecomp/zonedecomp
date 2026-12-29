@@ -4,6 +4,7 @@
 #include "CBigMonster.h"
 #include "MonParameterMgr.h"  // first: ODBC.h before windows.h
 #include "Character.h"
+#include "ITPMgr.h"
 #include "ZoneEnums.h"
 #include <new>
 #include <stdarg.h>
@@ -179,6 +180,24 @@ int CBigMonster::GetRadius(CCharacter* in_cpCharacter) const
 			return iter->second;
 	}
 	return 0;
+}
+
+namespace
+{
+// OFFSET: 0x0059376E
+// FUNCTION: fn_08568
+bool GetCollectionITID(lua_State* L, std::string in_Name, ITEMID& out_ITID)
+{
+	const ITEMID ITID = g_itpMgr.GetITID(in_Name.c_str());
+	if (0 == ITID)
+	{
+		lua_pushboolean(L, false);
+		lua_pushstring(L, MakeFormatString("[%s] is not found", in_Name.c_str()).c_str());
+		return false;
+	}
+	out_ITID = ITID;
+	return true;
+}
 }
 
 #include "MapTypeProperty.h"
