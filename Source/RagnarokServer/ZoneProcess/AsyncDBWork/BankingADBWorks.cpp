@@ -251,18 +251,21 @@ bool CBankingWithdrawADBWork::ExecQuery(NODBCCtrl&)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\CBankingWithdrawADBWork.cpp", 0xc4, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbankingwithdrawadbwork.cpp", 0xc4, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		m_Result = RESULT_ERROR;
 		return true;
 	}
 	// the procedure's return value comes with the end of its results
-	while (SQL_NO_DATA != (ret = Handler.MoreResults()))
+	while (true)
 	{
+		ret = Handler.MoreResults();
+		if (SQL_NO_DATA == ret)
+			break;
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\CBankingWithdrawADBWork.cpp", 209, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbankingwithdrawadbwork.cpp", 209, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 			m_Result = RESULT_ERROR;
 			return true;
