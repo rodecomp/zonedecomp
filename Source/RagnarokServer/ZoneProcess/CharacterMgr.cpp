@@ -29,8 +29,8 @@
 #include "CZNPC2Msg.h"
 #include "Inventory.h"
 #include "ZGuildMgr.h"
-#include "../NetLib/AsyncStream.h"
-#include "../../common/packet.h"
+#include "Client/C2StreamObject.h"
+#include "PartyBookingPacket.h"
 #include "MapRes.h"
 #include "SectionMgr.h"
 #include "ZoneEnums.h"
@@ -130,6 +130,8 @@ void CCharacterMgr::Destroy()
 	}
 }
 
+// OFFSET: 0x00598B65
+// FUNCTION: fn_08730
 bool CCharacterMgr::CreateInstance()
 {
 	if (m_cpSelf != NULL)
@@ -1305,6 +1307,8 @@ void CCharacterMgr::FinalDungeon_Item(const std::string in_mapName)
 		RemoveCharacter(*iter);
 }
 
+// OFFSET: 0x005993DD
+// FUNCTION: fn_08740
 int CCharacterMgr::FinalDungeon_NpcEvent(CMapRes* const in_cpMapRes)  // 0x545b25
 {
 	return g_npcSvr.FinalNpcEvent(in_cpMapRes);

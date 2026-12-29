@@ -226,6 +226,8 @@ bool CEntryLobbyMgr::CreateInstance()
 }
 
 // 0x6742b1
+// OFFSET: 0x00743559
+// FUNCTION: fn_21183
 void CEntryLobbyMgr::DestroyInstance()
 {
 	if (m_cpSelf == NULL)
@@ -763,6 +765,8 @@ bool CEntryQueueMgr::CreateInstance()
 }
 
 // 0x67668b
+// OFFSET: 0x0074562F
+// FUNCTION: fn_21264
 void CEntryQueueMgr::DestroyInstance()
 {
 	if (m_cpSelf == NULL)
