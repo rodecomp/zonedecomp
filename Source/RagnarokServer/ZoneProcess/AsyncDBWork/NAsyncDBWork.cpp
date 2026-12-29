@@ -196,16 +196,22 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveCharacterInfo(NODBCCtrl& in_ODBCCtrl,
 	return RETURN_SUCCESS;
 }
 
+// OFFSET: 0x006D3642
+// FUNCTION: fn_18177
 NAsyncDBWork::enumRETURN NAsyncDBWork::SaveCharacterInfoEx2(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
 	const CHARINFO_EX2& in_Info)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
 	SQLINTEGER cbInt = 0;
+	std::string Query = "{ call usp_update_charinfoex2( ?";
 	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&in_GID, 0, &cbInt);
 	Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&in_Info.titleID, 0, &cbInt);
+	Query += ", ?";
 	Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_SSHORT, SQL_SMALLINT, 0, 0, (SQLPOINTER)&in_Info.BodyItemExtendSize, 0,
 		&cbInt);
-	SQLRETURN ret = Handler.ExecDirect("{ call usp_update_charinfoex2( ?,?,? ) }");
+	Query += ", ?";
+	Query += " )}";
+	SQLRETURN ret = Handler.ExecDirect(Query);
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 832, NULL);
@@ -214,6 +220,8 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveCharacterInfoEx2(NODBCCtrl& in_ODBCCt
 	return RETURN_SUCCESS;
 }
 
+// OFFSET: 0x006D40E6
+// FUNCTION: fn_18183
 NAsyncDBWork::enumRETURN NAsyncDBWork::SaveSwapEquipItem(NODBCCtrl& in_ODBCCtrl, const unsigned long in_GID,
 	std::vector<tagSwapEquipItem> in_List)
 {
@@ -233,17 +241,19 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveSwapEquipItem(NODBCCtrl& in_ODBCCtrl,
 
 	NODBCHandler Handler(in_ODBCCtrl);
 	SQLINTEGER cbInt = 0;
-	tagSwapEquipItem Item;
+	__int64 UniqueNumber = 0;
+	int Position = 0;
 	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&in_GID, 0, &cbInt);
-	Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT, 0, 0, &Item.UniqueNumber, 0, &cbInt);
-	Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &Item.Position, 0, &cbInt);
+	Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SBIGINT, SQL_BIGINT, 0, 0, &UniqueNumber, 0, &cbInt);
+	Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &Position, 0, &cbInt);
 	for (std::vector<tagSwapEquipItem>::iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
-		Item = *iter;
+		UniqueNumber = iter->UniqueNumber;
+		Position = iter->Position;
 		SQLRETURN ret = Handler.ExecDirect("{call usp_SwapEquipItemInfo_update2(?, ?,?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1917, NULL);
+			Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1917, Handler.GetErrorString().c_str());
 			return RETURN_ERROR_ODBC;
 		}
 	}
