@@ -1044,6 +1044,8 @@ void CRoDexMgr::RequestMailList(CPC* in_pPC, const __int64 in_ID, const __int64 
 	}
 }
 
+// OFFSET: 0x0043270C
+// FUNCTION: fn_01599
 void CRoDexMgr::Send(CPC* in_pPC, const char* in_Receiver, const __int64 in_Zeny, const char* in_Sender,
 	const char* in_Title, const char* in_Body, const __int64 in_Fee, const unsigned long in_ReceiverGID)
 {
@@ -1056,9 +1058,9 @@ void CRoDexMgr::Send(CPC* in_pPC, const char* in_Receiver, const __int64 in_Zeny
 	NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::CharDBWriteRoDex);
 	if (work.Get() != NULL)
 	{
-		CCharDBWriteRoDex* const mail = static_cast<CCharDBWriteRoDex*>(work.Get());
-		mail->Init(in_pPC->GetAccountID(), in_pPC->GetCharacterID(), in_ReceiverGID, in_Receiver, in_Sender, in_Zeny,
+		static_cast<CCharDBWriteRoDex*>(work.Get())->Init(in_pPC->GetAccountID(), in_pPC->GetCharacterID(), in_ReceiverGID, in_Receiver, in_Sender, in_Zeny,
 			in_pPC->GetMapID(), in_Title, in_Body);
+		CCharDBWriteRoDex* const mail = static_cast<CCharDBWriteRoDex*>(work.Get());
 		if (in_pPC->m_pcitemInventoryMgr.m_writeMail.GetSize() > 0)
 		{
 			if (!in_pPC->m_pcitemInventoryMgr.IsValidWriteMail())
