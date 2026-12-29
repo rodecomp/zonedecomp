@@ -6771,6 +6771,8 @@ std::vector<int> GetMyHealthStateList(const int in_HealthState);  // other unit
 int GetIndexFromBitFlag(int in_Flag);
   // other unit
 
+// OFFSET: 0x0049F829
+// FUNCTION: fn_04323
 void CPC::SetHealthState(short state)
 {
 	if (state == 0)
@@ -6784,7 +6786,7 @@ void CPC::SetHealthState(short state)
 		}
 		if (m_characterPInfo.healthState & HEALTHSTATE_BLOODING)
 			ResetEffective(EFST_BLOODING, 0);
-		m_characterPInfo.healthState = (char)m_characterPInfo.healthState & HEALTHSTATE_ANGELUS;
+		m_characterPInfo.healthState &= HEALTHSTATE_ANGELUS;
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
 		UpdateParameterValue(VAR_BASICAVOIDANCE, 0);
 		UpdateParameterValue(VAR_BASICHIT, 0);
@@ -6795,38 +6797,45 @@ void CPC::SetHealthState(short state)
 	m_characterPInfo.healthState |= state;
 	switch (state)
 	{
-	case EFFECTSTATE_PUSHCART2:
+	case HEALTHSTATE_HEAVYPOISON:
 		UpdateParameterValue(VAR_HP, GetMaxHP() * -15 / 100);
-	case EFFECTSTATE_SIGHT:
-		m_pcBattle.SetDEFPercentInfo(-1, 30000 - GetVitValue() * 30000 / 100, -25);
+	case HEALTHSTATE_POISON:
+	{
+		const int percent = 100 - GetVitValue();
+		m_pcBattle.SetDEFPercentInfo(-1, percent * 300, -25);
 		break;
-	case EFFECTSTATE_BURROW:
+	}
+	case HEALTHSTATE_CURSE:
 	{
 		int luk;
 		GetParameterValue(VAR_LUK, luk);
 		m_pcBattle.SetATKPercentInfo(-2, 9999, -25);
 		CCharacterMgr::GetObj()->SendMsg(this, this, CM_LUK_CHANGE, -luk, 9999, 181, MSGpar::CVar());
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
+		if (GetAccountID() == GetEffective(EFST_SOULUNITY, 2))
+		{
+			ResetEffectOfTargets(EFST_SOULUNITY);
+			ResetEffective(EFST_SOULUNITY, 0);
+		}
 		break;
 	}
-	case EFFECTSTATE_HIDING:
+	case HEALTHSTATE_SILENCE:
 		if (GetEffective(EFST_GOSPEL, 0) != 0 && GetEffective(EFST_GOSPEL, 0) <= 10)
 			ResetEffective(EFST_GOSPEL, 0);
+		if (GetAccountID() == GetEffective(EFST_SOULUNITY, 2))
+		{
+			ResetEffectOfTargets(EFST_SOULUNITY);
+			ResetEffective(EFST_SOULUNITY, 0);
+		}
 		break;
-	case EFFECTSTATE_BIRD:
+	case HEALTHSTATE_BLIND:
 		UpdateParameterValue(VAR_BASICAVOIDANCE, 0);
 		UpdateParameterValue(VAR_BASICHIT, 0);
 		break;
-	case EFFECTSTATE_PUSHCART3:
+	case HEALTHSTATE_FEAR:
 		UpdateParameterValue(VAR_BASICAVOIDANCE, 0);
 		UpdateParameterValue(VAR_BASICHIT, 0);
 		break;
-	}
-	// 0x49f9d7: the curse and the silence end the soul unity the player itself holds
-	if ((state == 2 || state == 4) && GetEffective(EFST_SOULUNITY, 2) == (int)GetAccountID())
-	{
-		ResetEffectOfTargets(EFST_SOULUNITY);
-		ResetEffective(EFST_SOULUNITY, 0);
 	}
 	MultiCastStateInfo();
 }
