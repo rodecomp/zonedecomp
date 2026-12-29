@@ -22,7 +22,7 @@ public:
 	static void DestroyInstance();  // 0x426c80
 	static CSmeltingSystem* GetObj() { return m_cpSelf; }
 
-	const std::vector<lcMaterial>& GetMaterials(int in_ITID) const;  // 0x426db8: an empty list if the item isn't known
+	const std::vector<lcMaterial>& GetMaterials(int in_ITID);  // 0x426db8: an empty list if the item isn't known
 	int GetLevel(int in_ITID) const;  // 0x426d20: 0 if the item isn't known
 	int GetSkill(int in_ITID) const;  // 0x426d51: the skill that makes the weapon's type, 0 if none does
 	std::string GetRankTableName(int in_Value) const;  // 0x426ca5: the last table with a range that holds the value, or ""
@@ -30,7 +30,7 @@ public:
 	// OFFSET: 0x00426E6C
 	// FUNCTION: fn_01238
 	void InsertRankTable(std::string in_Name, const std::vector<int>& in_Ranges) { m_RankTables[in_Name] = in_Ranges; }  // 0x426e6c
-	void Insert(int in_ITID, short in_Level, const std::vector<lcMaterial>& in_Materials);  // 0x426eba
+	void Insert(int in_ITID, int in_Level, const std::vector<lcMaterial>& in_Materials);  // 0x426eba
 
 private:
 	// OFFSET: 0x00426A36

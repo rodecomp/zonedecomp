@@ -1,5 +1,5 @@
 // CSmeltingSystem (ASB7, see the header).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"  // first: winsock2.h before windows.h
 #include "CSmeltingSystem.h"
@@ -7,7 +7,7 @@
 #include "ITP.h"
 #include "ITPMgr.h"
 #include "SkillID.h"
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 #include <new>
 #include <stdarg.h>
 #include <stdio.h>
@@ -104,7 +104,7 @@ static int LuaGlueFunc_InsertSmeltingInfo(lua_State* L)  // 0x4274cb
 	const int ITID = g_itpMgr.GetITID(name.c_str());
 	if (ITID == 0)
 		LUA_RESULT(L, false, MakeFormatString("SmeltingItem [%s] is not found!", name.c_str()).c_str())
-	CSmeltingSystem::GetObj()->Insert(ITID, (short)level, materials);
+	CSmeltingSystem::GetObj()->Insert(ITID, level, materials);
 	LUA_RESULT(L, true, MakeFormatString("good").c_str())
 }
 
@@ -122,6 +122,8 @@ bool CSmeltingSystem::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00426C80
+// FUNCTION: fn_01233
 void CSmeltingSystem::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -142,13 +144,18 @@ bool CSmeltingSystem::LoadLuaFile()
 	luaL_openlibs(L);
 	lua_register(L, "InsertRankTblName", LuaGlueFunc_InsertRankTblName);
 	lua_register(L, "InsertSmeltingInfo", LuaGlueFunc_InsertSmeltingInfo);
-	bool isRun = luaL_loadfile(L, m_FileName.c_str()) == 0 && lua_pcall(L, 0, 0, 0) == 0;
-	if (isRun)
+	if (luaL_loadfile(L, m_FileName.c_str()))
 	{
-		lua_getglobal(L, "main");
-		isRun = lua_pcall(L, 0, 2, 0) == 0;
+		MessageBoxA(NULL, lua_tostring(L, -1), title, MB_OK);
+		return false;
 	}
-	if (!isRun)
+	if (lua_pcall(L, 0, 0, 0))
+	{
+		MessageBoxA(NULL, lua_tostring(L, -1), title, MB_OK);
+		return false;
+	}
+	lua_getglobal(L, "main");
+	if (lua_pcall(L, 0, 2, 0))
 	{
 		MessageBoxA(NULL, lua_tostring(L, -1), title, MB_OK);
 		return false;
@@ -169,19 +176,20 @@ bool CSmeltingSystem::LoadLuaFile()
 
 // OFFSET: 0x00426EBA
 // FUNCTION: fn_01239
-void CSmeltingSystem::Insert(int in_ITID, short in_Level, const std::vector<lcMaterial>& in_Materials)
+void CSmeltingSystem::Insert(int in_ITID, int in_Level, const std::vector<lcMaterial>& in_Materials)
 {
 	m_Materials[in_ITID] = in_Materials;
-	m_Levels[in_ITID] = in_Level;
+	m_Levels[in_ITID] = (short)in_Level;
 }
 
 // OFFSET: 0x00426DB8
 // FUNCTION: fn_01237
-const std::vector<CSmeltingSystem::lcMaterial>& CSmeltingSystem::GetMaterials(int in_ITID) const
+const std::vector<CSmeltingSystem::lcMaterial>& CSmeltingSystem::GetMaterials(int in_ITID)
 {
 	static const std::vector<lcMaterial> empty;
-	const std::map<int, std::vector<lcMaterial> >::const_iterator iter = m_Materials.find(in_ITID);
-	return iter != m_Materials.end() ? iter->second : empty;
+	if (m_Materials.end() != m_Materials.find(in_ITID))
+		return m_Materials[in_ITID];
+	return empty;
 }
 
 // OFFSET: 0x00426D20
@@ -223,11 +231,9 @@ std::string CSmeltingSystem::GetRankTableName(int in_Value) const
 	std::string name;
 	for (std::map<std::string, std::vector<int> >::const_iterator iter = m_RankTables.begin(); iter != m_RankTables.end(); ++iter)
 	{
-		const std::vector<int>& ranges = iter->second;
-		// a range without its end isn't looked at; the target would read past the list
-		for (size_t i = 0; i + 1 < ranges.size(); i += 2)
+		for (std::vector<int>::const_iterator range = iter->second.begin(); range != iter->second.end(); range += 2)
 		{
-			if (ranges[i] <= in_Value && ranges[i + 1] >= in_Value)
+			if (range[0] <= in_Value && range[1] >= in_Value)
 			{
 				name = iter->first;
 				break;
