@@ -991,6 +991,8 @@ int CSummonMobBySkillTable::StringToKey(char* s)
 	return g_skillTypeInfoMgr.GetSKID(s);
 }
 
+// OFFSET: 0x004700C2
+// FUNCTION: fn_03272
 int CSummonMobBySkillTable::StringToDest(char* s)
 {
 	return g_monParameter.GetJobID(s);

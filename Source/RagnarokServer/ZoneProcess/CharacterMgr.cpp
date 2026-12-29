@@ -1326,13 +1326,6 @@ int CCharacterMgr::FinalDungeon_NpcEvent(CMapRes* const in_cpMapRes)  // 0x545b2
 	return g_npcSvr.FinalNpcEvent(in_cpMapRes);
 }
 
-// OFFSET: 0x004700C2
-// FUNCTION: fn_03272
-void CCharacterMgr::FinalDungeon_NpcEvent(const char* mapName)
-{
-	g_npcSvr.FinalNpcEvent(mapName);
-}
-
 void CCharacterMgr::FinalDungeon_Npc(const std::string in_mapName)
 {
 	if (in_mapName.size() == 0)
