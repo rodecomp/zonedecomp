@@ -5,7 +5,6 @@
 #if _MSC_VER < 1600
 #include <math.h>  // fabs: VC2010 gets it with the STL headers
 #endif
-#line 3
 #include <vector>
 #include <map>
 #include <set>
@@ -896,6 +895,8 @@ struct KG_KAGEHUMIoperation : public SkillStuff::Operation_BT
 };
 }
 
+// OFFSET: 0x0052BC0C
+// FUNCTION: fn_06306
 CActor::SKILL_RETURN CPCFriendClass::KG_KAGEHUMI(CPC* in_cpPlayer, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KG_KAGEHUMI* cpSK_KG_KAGEHUMI = (SK_KG_KAGEHUMI*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KG_KAGEHUMI);
@@ -910,26 +911,28 @@ CActor::SKILL_RETURN CPCFriendClass::KG_KAGEHUMI(CPC* in_cpPlayer, const MSG_TYP
 	for (std::vector<CActor*>::iterator it = operation.m_list.begin(); it != operation.m_list.end(); ++it)
 	{
 		CActor* a = *it;
-		// OFFSET: 0x0052BE63
-		// FUNCTION: fn_06308
-		if (a->GetType() == PC_TYPE && operation.IsApplyTarget(a) == true)
+		if (a->GetType() != PC_TYPE)
+			continue;
+		if (operation.IsApplyTarget(a) == true)
 			a->SetEffective(EFST_KG_KAGEHUMI, tm, 1, 0, 0, 0);
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052BE63
+// FUNCTION: fn_06308
 CActor::SKILL_RETURN CPCFriendClass::KG_KYOMU(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KG_KYOMU* cpSK_KG_KYOMU = (SK_KG_KYOMU*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KG_KYOMU);
 	in_cpPlayer->ReduceSPByUseSkill(in_Data.spCost);
 	in_cpPlayer->ConsumeItemForSkill(0x1d64, 1);
-	// OFFSET: 0x0052BD8C
-	// FUNCTION: fn_06307
 	in_cpPlayer->Broadcast_ZC_NOTIFY_SKILL2(in_cpTarget->GetAccountID(), in_Data.SKID, in_Data.skLevel);
 	static_cast<CActor*>(in_cpTarget)->SetEffective(EFST_KYOMU, cpSK_KG_KYOMU->GetContinuousTM(in_Data.skLevel), in_Data.skLevel, 0, 0, 0);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
+// OFFSET: 0x0052BD8C
+// FUNCTION: fn_06307
 CActor::SKILL_RETURN CPCFriendClass::KG_KAGEMUSYA(CPC* in_cpPlayer, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_KG_KAGEMUSYA* cpSK_KG_KAGEMUSYA = (SK_KG_KAGEMUSYA*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_KG_KAGEMUSYA);
