@@ -1,14 +1,14 @@
 // CAchievementMgr, CAchievement (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CAchievementMgr.h"
 
 #include "CPCAchievementMgr.h"
-#include "../CScriptEnumMgr.h"
-#include "../ITPMgr.h"
-#include "../MonParameterMgr.h"
-#include "../SkillTypeInfoMgr.h"
-#include "../../shared/ThreadText.h"
-#include "../../../common/luautility/NLuaState.h"
+#include "CScriptEnumMgr.h"
+#include "ITPMgr.h"
+#include "MonParameterMgr.h"
+#include "SkillTypeInfoMgr.h"
+#include "ThreadText.h"
+#include "NLuaMonsterAIMgr.h"
 #include <algorithm>
 #include <new>
 #include <string.h>
@@ -383,8 +383,8 @@ public:
 			return;
 		if (own->AddCount(iter->index, in_Count, iter->target) == true)
 		{
-			const TABLE::const_iterator end = m_Table.end();
-			for (iter = m_Table.begin(); iter != end; ++iter)
+			iter = m_Table.begin();
+			for (const TABLE::const_iterator end = m_Table.end(); iter != end; ++iter)
 			{
 				if (!own->IsReached(iter->index, iter->target))
 					break;
@@ -412,8 +412,8 @@ public:
 			return;
 		if (own->SetCount(iter->index, in_Value, iter->target) == true)
 		{
-			const TABLE::const_iterator end = m_Table.end();
-			for (iter = m_Table.begin(); iter != end; ++iter)
+			iter = m_Table.begin();
+			for (const TABLE::const_iterator end = m_Table.end(); iter != end; ++iter)
 			{
 				if (!own->IsReached(iter->index, iter->target))
 					break;
@@ -2238,6 +2238,8 @@ bool CAchievementMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0041450C
+// FUNCTION: fn_00717
 void CAchievementMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -2681,10 +2683,13 @@ std::pair<bool, std::string> CAchievementMgr::InsertMsg(const int in_ID, const s
 	return std::make_pair(true, "good");
 }
 
+// FOLDED: fn_00742
 CAchievement* CAchievementMgr::Get(const int in_ID) const
 {
-	std::map<int, CAchievement*>::const_iterator iter = m_List.find(in_ID);
-	return iter != m_List.end() ? iter->second : NULL;
+	const std::map<int, CAchievement*>::const_iterator iter = m_List.find(in_ID);
+	if (iter != m_List.end())
+		return iter->second;
+	return NULL;
 }
 
 // OFFSET: 0x004145BE
@@ -2818,8 +2823,8 @@ int CAchievementMgr::UpdateJob(CPCAchievementMgr& in_List, const int in_Job, con
 	if (iter == m_CheckJobList.end())
 		return 0;
 	const std::vector<int> jobs = iter->second;
-	for (const int job : jobs)
-		count += Update(in_List, ACHEVENT_CHANGE_JOB, 1, job);
+	for (std::vector<int>::const_iterator job = jobs.begin(); job != jobs.end(); ++job)
+		count += Update(in_List, ACHEVENT_CHANGE_JOB, 1, *job);
 	return count;
 }
 
