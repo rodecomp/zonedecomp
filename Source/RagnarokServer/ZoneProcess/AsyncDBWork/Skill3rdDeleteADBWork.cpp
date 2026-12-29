@@ -63,17 +63,38 @@ NAsyncDBWork::enumRETURN CSkill3rdDeleteADBWork::Skill3rd_DeleteCoolTime(NODBCCt
 bool CSkill3rdDeleteADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 {
 	m_Result = RESULT_ERROR_UNKNOWN;
-	if ((m_What & WHAT_SKILL) && this->Skill3rd_Delete(in_ODBCCtrl, m_GID, m_SKID) != RETURN_SUCCESS)
-		return false;
-	// with nothing to delete the result stays RESULT_ERROR_UNKNOWN
+
 	if (m_What & WHAT_SKILL)
-	m_Result = RESULT_SUCCESS;
-	if ((m_What & WHAT_COOLTIME) && this->Skill3rd_DeleteCoolTime(in_ODBCCtrl, m_GID, m_SKID) != RETURN_SUCCESS)
 	{
-		m_Result = RESULT_ERROR_UNKNOWN;
-		return false;
+		switch (this->Skill3rd_Delete(in_ODBCCtrl, m_GID, m_SKID))
+		{
+		case RETURN_SUCCESS:
+			m_Result = RESULT_SUCCESS;
+			break;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		}
 	}
+
 	if (m_What & WHAT_COOLTIME)
-	m_Result = RESULT_SUCCESS;
+	{
+		switch (this->Skill3rd_DeleteCoolTime(in_ODBCCtrl, m_GID, m_SKID))
+		{
+		case RETURN_SUCCESS:
+			m_Result = RESULT_SUCCESS;
+			break;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		}
+	}
+
 	return true;
 }

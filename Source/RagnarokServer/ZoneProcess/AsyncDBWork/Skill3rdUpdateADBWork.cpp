@@ -40,13 +40,7 @@ bool CSkill3rdUpdateADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	{
 	case RETURN_SUCCESS:
 		m_Result = RESULT_SUCCESS;
-		if (m_RemainMS > 0
-			&& this->Skill3rd_UpdateCoolTime(in_ODBCCtrl, m_GID, m_ID, m_RemainMS, m_TotalMS) != RETURN_SUCCESS)
-		{
-			m_Result = RESULT_ERROR_UNKNOWN;
-			return false;
-		}
-		return true;
+		break;
 	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_UNKNOWN;
 		return false;
@@ -54,4 +48,22 @@ bool CSkill3rdUpdateADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		m_Result = RESULT_ERROR_UNKNOWN;
 		return false;
 	}
+
+	if (m_RemainMS > 0)
+	{
+		switch (this->Skill3rd_UpdateCoolTime(in_ODBCCtrl, m_GID, m_ID, m_RemainMS, m_TotalMS))
+		{
+		case RETURN_SUCCESS:
+			m_Result = RESULT_SUCCESS;
+			break;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_UNKNOWN;
+			return false;
+		}
+	}
+
+	return true;
 }
