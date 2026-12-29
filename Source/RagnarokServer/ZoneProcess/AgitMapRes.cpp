@@ -978,7 +978,10 @@ int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 		npc->OnChangeDefense(m_defense, 1);
 		if (m_guildID == 0)
 		{
-			*isRegistered = CSiegeMgr::GetObj()->IsExist(m_siegeTimeVersion) == true;
+			if (CSiegeMgr::GetObj()->IsExist(m_siegeTimeVersion) == true)
+				*isRegistered = 1;
+			else
+				*isRegistered = 0;
 			break;
 		}
 		if (CSiegeMgr::GetObj()->IsSiege(m_siegeTimeVersion) == true)
