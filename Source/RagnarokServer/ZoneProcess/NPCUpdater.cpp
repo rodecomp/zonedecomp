@@ -1675,6 +1675,8 @@ void CNPCUpdater::GiveExpToPC()
 	}
 }
 
+// OFFSET: 0x00564181
+// FUNCTION: fn_07358
 MVPINFO* CNPCUpdater::GetMVPInfo()
 {
 	return g_mvpInfo.GetInfo(m_npc->m_characterInfo.job);
