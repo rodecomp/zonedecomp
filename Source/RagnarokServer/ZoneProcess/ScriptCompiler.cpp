@@ -246,6 +246,8 @@ bool CScriptCompiler::InitItemScript()
 	return true;
 }
 
+// OFFSET: 0x006A96DC
+// FUNCTION: fn_17211
 bool CScriptCompiler::InitNpcScript()
 {
 	if (!this->SetAsm(GetScriptFileName(SCRIPT_FILE_NPC_ASM)))
@@ -267,7 +269,7 @@ bool CScriptCompiler::InitNpcScript()
 		this->Error("Can't Open %s", GetScriptFileName(SCRIPT_FILE_NPC_LIST_TXT));
 		return false;
 	}
-	NCriticalErrorLog::GetObj()->WriteFmt("ScriptCompiler.cpp", 227,
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scriptcompiler.cpp", 227,
 		"=========== Init NPC Script Start ===========");
 	char line[256];
 	line[0] = 0;
@@ -278,13 +280,13 @@ bool CScriptCompiler::InitNpcScript()
 		if (name[0] != 0 && strncmp(name, "//", 2) != 0 && strncmp(name, "; ", 1) != 0)
 		{
 			list.push_back(g_pathDataNpc.SetFileName(name));
-			NCriticalErrorLog::GetObj()->WriteFmt("ScriptCompiler.cpp", 254,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scriptcompiler.cpp", 254,
 				(const char*)g_pathDataNpc.SetFileName(name));
 		}
 		line[0] = 0;
 	}
 	fclose(fp);
-	NCriticalErrorLog::GetObj()->WriteFmt("ScriptCompiler.cpp", 257,
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scriptcompiler.cpp", 257,
 		"=========== Init NPC Script End ===========");
 	for (std::deque<std::string>::iterator iter = list.begin(); iter != list.end(); iter++)
 	{
