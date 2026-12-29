@@ -29,9 +29,8 @@
 #include <set>
 #include "PCPacketHandlerPackets.h"
 #include "ZoneEnums.h"
-#include <mmsystem.h>
+#include <timeapi.h>
 #include <string.h>
-#include "../../common/luautility/nlua.h"
 
 #define g_characterMgr (*InstanceCCharacterMgr())
 
@@ -147,13 +146,18 @@ int LuaGlueFunc_Skill(lua_State* L)
 	return lua_yield(L, 0);
 }
 
+// OFFSET: 0x0073D54E
+// FUNCTION: fn_20947
 int LuaGlueFunc_IsRechargeTime(lua_State* L)
 {
-	CNPC* npc = (CNPC*)g_characterMgr.FastFindCharacter(lua_tointeger(L, 1));
-	if (npc != NULL && npc->GetState() != CHARACTER_STATE_DEAD && npc->IsRechargeTime() != 0)
-		lua_pushboolean(L, 1);
-	else
+	const int id = lua_tointeger(L, 1);
+	CNPC* npc = (CNPC*)CCharacterMgr::GetObj()->FastFindCharacter(id);
+	if (npc == NULL || npc->GetState() == CHARACTER_STATE_DEAD || npc->IsRechargeTime() == 0)
+	{
 		lua_pushboolean(L, 0);
+		return lua_yield(L, 1);
+	}
+	lua_pushboolean(L, 1);
 	return lua_yield(L, 1);
 }
 
@@ -200,37 +204,44 @@ int LuaGlueFunc_SummaryUpdate(lua_State* L)
 	return lua_yield(L, 5);
 }
 
+// OFFSET: 0x0073CFF1
+// FUNCTION: fn_20941
 int LuaGlueFunc_GetAttackRange(lua_State* L)
 {
-	CNPC* npc = (CNPC*)g_characterMgr.FastFindCharacter(lua_tointeger(L, 1));
+	const int id = lua_tointeger(L, 1);
+	CNPC* npc = (CNPC*)CCharacterMgr::GetObj()->FastFindCharacter(id);
 	if (npc != NULL)
+	{
 		lua_pushinteger(L, npc->m_characterInfo.attackRange);
-	else
-		lua_pushinteger(L, -1);
+		return lua_yield(L, 1);
+	}
+	lua_pushinteger(L, -1);
 	return lua_yield(L, 1);
 }
 
+// OFFSET: 0x0073D747
+// FUNCTION: fn_20950
 int LuaGlueFunc_Move(lua_State* L)
 {
-	unsigned long id = lua_tointeger(L, 1);
-	int x = lua_tointeger(L, 2);
-	int y = lua_tointeger(L, 3);
-	CNPC* npc = (CNPC*)g_characterMgr.FastFindCharacter(id);
-	if (npc != NULL && npc->GetState() != CHARACTER_STATE_DEAD)
-	{
-		PACKET_CZ_REQUEST_MOVE packet = { 0 };
-		packet.dest[0] = (unsigned char)(x >> 2);
-		packet.dest[1] = (unsigned char)((x << 6) | ((y >> 4) & 0x3f));
-		packet.dest[2] = (unsigned char)(y << 4);
-		if (AegisSvc46Glue::Move(npc, &packet))
-			lua_pushboolean(L, 1);
-		else
-			lua_pushboolean(L, 0);
-	}
-	else
+	const int id = lua_tointeger(L, 1);
+	const int x = lua_tointeger(L, 2);
+	const int y = lua_tointeger(L, 3);
+	CNPC* npc = (CNPC*)CCharacterMgr::GetObj()->FastFindCharacter(id);
+	if (npc == NULL || npc->GetState() == CHARACTER_STATE_DEAD)
 	{
 		lua_pushboolean(L, 0);
+		return lua_yield(L, 1);
 	}
+	PACKET_CZ_REQUEST_MOVE packet = { 0 };
+	packet.dest[0] = (unsigned char)(x >> 2);
+	packet.dest[1] = (unsigned char)((x << 6) | ((y >> 4) & 0x3f));
+	packet.dest[2] = (unsigned char)(y << 4);
+	if (AegisSvc46Glue::Move(npc, &packet) == 0)
+	{
+		lua_pushboolean(L, 0);
+		return lua_yield(L, 1);
+	}
+	lua_pushboolean(L, 1);
 	return lua_yield(L, 1);
 }
 
@@ -318,13 +329,18 @@ int LuaGlueFunc_GetAsyncMsg(lua_State* L)
 	return lua_yield(L, 0);
 }
 
+// OFFSET: 0x0073D0D9
+// FUNCTION: fn_20943
 int LuaGlueFunc_GetNeighborNum(lua_State* L)
 {
-	CCharacter* ch = g_characterMgr.FastFindCharacter(lua_tointeger(L, 1));
+	const int id = lua_tointeger(L, 1);
+	CCharacter* ch = CCharacterMgr::GetObj()->FastFindCharacter(id);
 	if (ch != NULL)
+	{
 		lua_pushinteger(L, ch->m_neighborCache.GetNum());
-	else
-		lua_pushinteger(L, 0);
+		return lua_yield(L, 1);
+	}
+	lua_pushinteger(L, 0);
 	return lua_yield(L, 1);
 }
 
@@ -355,6 +371,8 @@ int LuaGlueFunc_DebugMsg(lua_State* L)
 	return lua_yield(L, 0);
 }
 
+// OFFSET: 0x0073D11E
+// FUNCTION: fn_20944
 int LuaGlueFunc_GetObjects(lua_State* L)
 {
 	int id = lua_tointeger(L, 1);
@@ -376,9 +394,10 @@ int LuaGlueFunc_GetObjects(lua_State* L)
 		self->m_mapRes->m_sectionMgr.GetNeighborhoodSections(cx, cy, range, &ns);
 		for (int i = 0; i < 4; i++)
 		{
-			if (ns.section[i] == NULL)
+			std::vector<CCharacter*>* section = ns.section[i];
+			if (section == NULL)
 				continue;
-			for (std::vector<CCharacter*>::iterator it = ns.section[i]->begin(); it != ns.section[i]->end(); ++it)
+			for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 			{
 				CCharacter* obj = *it;
 				if (obj == NULL || self == obj)
@@ -422,9 +441,12 @@ int LuaGlueFunc_GetObjects(lua_State* L)
 	return lua_yield(L, 1);
 }
 
+// OFFSET: 0x0073D3BA
+// FUNCTION: fn_20946
 int LuaGlueFunc_GetV(lua_State* L)
 {
-	CCharacter* ch = g_characterMgr.FastFindCharacter(lua_tointeger(L, 1));
+	const int id = lua_tointeger(L, 1);
+	CCharacter* ch = CCharacterMgr::GetObj()->FastFindCharacter(id);
 	if (ch == NULL)
 	{
 		lua_pushnil(L);
@@ -435,7 +457,8 @@ int LuaGlueFunc_GetV(lua_State* L)
 		keys.push_back(lua_tointeger(L, idx));
 	for (std::vector<int>::iterator it = keys.begin(); it != keys.end(); ++it)
 	{
-		switch (*it)
+		const int key = *it;
+		switch (key)
 		{
 		case 0xc6:
 		{
@@ -458,8 +481,7 @@ int LuaGlueFunc_GetV(lua_State* L)
 		}
 		case 0xc7:
 		{
-			int type = ch->GetType();
-			if (type == NPC_TYPE || type == NPC_MOB_TYPE)
+			if (ch->GetType() == NPC_TYPE || ch->GetType() == NPC_MOB_TYPE)
 				lua_pushnumber(L, (double)((CNPC*)ch)->m_currentState);
 			else
 				lua_pushnil(L);
@@ -468,7 +490,7 @@ int LuaGlueFunc_GetV(lua_State* L)
 		default:
 		{
 			int val = 0;
-			ch->GetParameterValue(*it, val);
+			ch->GetParameterValue(key, val);
 			lua_pushnumber(L, (double)val);
 			break;
 		}
@@ -477,28 +499,41 @@ int LuaGlueFunc_GetV(lua_State* L)
 	return lua_yield(L, (int)keys.size());
 }
 
+// OFFSET: 0x0073CD75
+// FUNCTION: fn_20937
 int LuaGlueFunc_Chat(lua_State* L)
 {
-	int id = lua_tointeger(L, 1);
-	int color = mylua_tocolor(L, 2);
+	const int id = lua_tointeger(L, 1);
+	const int color = mylua_tocolor(L, 2);
 	const char* text = lua_tolstring(L, 3, 0);
-	CCharacter* ch = g_characterMgr.FastFindCharacter(id);
-	if (ch != NULL)
+	CCharacter* ch = CCharacterMgr::GetObj()->FastFindCharacter(id);
+	if (ch == NULL)
+		return lua_yield(L, 0);
+	switch (ch->GetType())
 	{
-		int type = ch->GetType();
-		if (type == NPC_MOB_TYPE || type == NPC_ELEMENTAL_TYPE)
-			((CNPC*)ch)->Chat(text, color);
+	case NPC_MOB_TYPE:
+	case NPC_ELEMENTAL_TYPE:
+		((CNPC*)ch)->Chat(text, color);
+		break;
 	}
 	return lua_yield(L, 0);
 }
 
+// OFFSET: 0x0073CE85
+// FUNCTION: fn_20939
 int LuaGlueFunc_Emotion(lua_State* L)
 {
-	int id = lua_tointeger(L, 1);
-	int emotion = lua_tointeger(L, 2);
-	CCharacter* ch = g_characterMgr.FastFindCharacter(id);
-	if (ch != NULL && ch->GetType() == NPC_MOB_TYPE)
+	const int id = lua_tointeger(L, 1);
+	const int emotion = lua_tointeger(L, 2);
+	CCharacter* ch = CCharacterMgr::GetObj()->FastFindCharacter(id);
+	if (ch == NULL)
+		return lua_yield(L, 0);
+	switch (ch->GetType())
+	{
+	case NPC_MOB_TYPE:
 		((CNPC*)ch)->OnEmotion(emotion);
+		break;
+	}
 	return lua_yield(L, 0);
 }
 
@@ -528,14 +563,18 @@ int LuaGlueFunc_Teleport(lua_State* L)
 	return lua_yield(L, 0);
 }
 
+// OFFSET: 0x0073D379
+// FUNCTION: fn_20945
 int LuaGlueFunc_GetOwnerAID(lua_State* L)
 {
-	int id = lua_tointeger(L, 1);
-	CCharacter* ch = g_characterMgr.FindCharacter(id, 1);
+	const int id = lua_tointeger(L, 1);
+	CCharacter* ch = CCharacterMgr::GetObj()->FindCharacter(id, 1);
 	if (ch != NULL)
+	{
 		lua_pushinteger(L, ((CNPC*)ch)->GetParentAID());
-	else
-		lua_pushinteger(L, 0);
+		return lua_yield(L, 1);
+	}
+	lua_pushinteger(L, 0);
 	return lua_yield(L, 1);
 }
 
