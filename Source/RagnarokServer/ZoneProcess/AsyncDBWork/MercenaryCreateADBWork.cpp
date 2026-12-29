@@ -28,7 +28,7 @@ bool CMercenaryCreateADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	switch (this->Create(in_ODBCCtrl))
 	{
 	case RETURN_SUCCESS:
-		return true;
+		break;
 	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_MERCENARY_CREATE;
 		return false;
@@ -36,6 +36,8 @@ bool CMercenaryCreateADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		m_Result = RESULT_ERROR_MERCENARY_CREATE;
 		return true;
 	}
+
+	return true;
 }
 
 // OFFSET: 0x006DCDA1
