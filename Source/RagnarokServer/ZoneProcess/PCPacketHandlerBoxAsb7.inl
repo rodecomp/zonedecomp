@@ -69,6 +69,12 @@ __forceinline void Box_SendResult(CPC* const in_pPC, const short in_Header, cons
 }
 
 // INLINED
+__forceinline short Box_GetCount(const IVItItem* const in_pItem)
+{
+	return in_pItem->m_count;
+}
+
+// INLINED
 __forceinline bool Box_IsTooHeavy(CPC* const in_pPC)
 {
 	const int maxWeight = in_pPC->GetBodyMaxItemWeight() > 1 ? in_pPC->GetBodyMaxItemWeight() : 1;
@@ -218,6 +224,8 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6d27, 4, timeGetTime());
 		return;
 	}
+	const RANDOM_COMBINE_ITEM* check = (const RANDOM_COMBINE_ITEM*)(in_pPacket + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
+	const RANDOM_COMBINE_ITEM* consume = check;
 	const int count = itemsLength / (int)sizeof(RANDOM_COMBINE_ITEM);
 	if (count == 0)
 	{
@@ -225,77 +233,146 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 		return;
 	}
 	const int boxITID = ((const PACKET_CZ_REQ_RANDOM_COMBINE_ITEM*)in_pPacket)->boxITID;
-	const RANDOM_COMBINE_ITEM* const items = (const RANDOM_COMBINE_ITEM*)(in_pPacket + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
-	const short HEADER = 0xa50;
+	PACKET_ZC_ACK_LAPINE result = { 0xa50, 0 };
 
 	if (m_pc->GetOtherOpenWindows(CPC::OPENWINDOW_LAPINEBOX) != 0)
-		return Box_SendResult(m_pc, HEADER, 1);
+	{
+		result.result = 1;
+		m_pc->Send(sizeof(result), (char*)&result);
+		return;
+	}
 	IVItItem* const box = m_pc->m_pcitemInventoryMgr.SearchItemByID(BODY, boxITID);
 	if (box == NULL)
-		return Box_SendResult(m_pc, HEADER, 2);
-	if (count != (int)CLapineDdukddakBoxMgr::GetObj()->GetNeedCount(boxITID))
-		return Box_SendResult(m_pc, HEADER, 8);
-	for (int i = 0; i < count; ++i)
 	{
-		IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(BODY, items[i].index);
-		if (item == NULL || item->m_count <= 0)
-			return Box_SendResult(m_pc, HEADER, 3);
-		const int error = CLapineDdukddakBoxMgr::GetObj()->CheckSourceItem(boxITID, item->m_ID, items[i].count);
+		result.result = 2;
+		m_pc->Send(sizeof(result), (char*)&result);
+		return;
+	}
+	if (count != (int)CLapineDdukddakBoxMgr::GetObj()->GetNeedCount(boxITID))
+	{
+		result.result = 8;
+		m_pc->Send(sizeof(result), (char*)&result);
+		return;
+	}
+	for (int i = 0; i < count; ++i, ++check)
+	{
+		const unsigned short index = check->index;
+		const unsigned short itemCount = check->count;
+		IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(BODY, index);
+		if (item == NULL || Box_GetCount(item) <= 0)
+		{
+			result.result = 3;
+			m_pc->Send(sizeof(result), (char*)&result);
+			return;
+		}
+		const int error = CLapineDdukddakBoxMgr::GetObj()->CheckSourceItem(boxITID, item->m_ID, itemCount);
 		if (error != 0)
-			return Box_SendResult(m_pc, HEADER, (short)error);
+		{
+			result.result = (short)error;
+			m_pc->Send(sizeof(result), (char*)&result);
+			return;
+		}
 		if (!item->m_isIdentified)
-			return Box_SendResult(m_pc, HEADER, 4);
-		if (item->m_count < items[i].count)
-			return Box_SendResult(m_pc, HEADER, 5);
+		{
+			result.result = 4;
+			m_pc->Send(sizeof(result), (char*)&result);
+			return;
+		}
+		if (Box_GetCount(item) < itemCount)
+		{
+			result.result = 5;
+			m_pc->Send(sizeof(result), (char*)&result);
+			return;
+		}
 		const unsigned short needRefine = CLapineDdukddakBoxMgr::GetObj()->GetNeedRefine(boxITID);
 		if (needRefine != 0 && item->GetType() == INVENTORYITEMTYPE_EQUIPITEM && needRefine > item->GetRefiningLevel())
-			return Box_SendResult(m_pc, HEADER, 9);
+		{
+			result.result = 9;
+			m_pc->Send(sizeof(result), (char*)&result);
+			return;
+		}
 	}
-	if ((short)(100 + m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize) <= m_pc->m_pcitemInventoryMgr.GetBodyItemSize())
+	const int maxSize = (short)(m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100);
+	if (maxSize <= m_pc->m_pcitemInventoryMgr.GetBodyItemSize())
 		return Box_SendMsg(m_pc, 0x624);
-	if (Box_IsTooHeavy(m_pc))
+	const int maxWeight = m_pc->GetBodyMaxItemWeight() > 1 ? m_pc->GetBodyMaxItemWeight() : 1;
+	if (m_pc->m_pcitemInventoryMgr.GetBodyItemWeight() * 100 / maxWeight >= MAX_WEIGHT_PERCENT)
 		return Box_SendMsg(m_pc, 0xb68);
-	const CLapineDdukddakBoxMgr::lcPick pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
-	if (pick.m_ITID == 0)
-		return Box_SendResult(m_pc, HEADER, 10);
-	if (!Box_CanHave(m_pc, pick.m_ITID, (short)pick.m_Count))
-		return;
-
-	for (int i = 0; i < count; ++i)
+	const CLapineDdukddakBoxMgr::lcPick& pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
+	const unsigned short pickCount = (unsigned short)pick.m_Count;
+	const int pickITID = pick.m_ITID;
+	const unsigned short pickRefine = pick.m_Refine;
+	if (pickITID == 0)
 	{
-		IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(BODY, items[i].index);
+		result.result = 10;
+		m_pc->Send(sizeof(result), (char*)&result);
+		return;
+	}
+	{
+		std::vector<CImitationInventory::lcItem> list;
+		CImitationInventory::lcItem item = { pickITID, (short)pickCount, 0, 0, 0 };
+		const int itemType = g_itpMgr.GetInventoryItemType(pickITID);
+		if (itemType == 3 || itemType == 8)
+			item.UniqueID = CUIDGenerator::GetObj()->Get();
+		list.push_back(item);
+		const int error = CImitationInventory(m_pc->m_pcitemInventoryMgr, m_pc->GetBodyMaxItemWeight(), m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, list).GetResult();
+		switch (error)
+		{
+		case CImitationInventory::RESULT_OK:
+			break;
+		case CImitationInventory::RESULT_WEIGHT:
+			Box_SendMsg(m_pc, 0xa4e);
+		case CImitationInventory::RESULT_PLACE:
+		case CImitationInventory::RESULT_RUNE_COUNT:
+		case CImitationInventory::RESULT_COUNT:
+			Box_SendMsg(m_pc, 0xa4d);
+		default:
+			return;
+		}
+	}
+
+	for (int i = 0; i < count; ++i, ++consume)
+	{
+		const unsigned short index = consume->index;
+		const unsigned short itemCount = consume->count;
+		IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(BODY, index);
 		if (item == NULL)
-			return Box_SendResult(m_pc, HEADER, 3);
-		m_pc->ConsumeItem(0, items[i].count, item, 8);
+		{
+			result.result = 3;
+			m_pc->Send(sizeof(result), (char*)&result);
+			return;
+		}
+		m_pc->ConsumeItem(0, itemCount, item, 8);
 	}
 	m_pc->ConsumeItem(0, 1, box, 0);
 
-	CARItemPtr newItem = CRecycleARItemMgr::GetObj()->AllocInventoryItem(pick.m_ITID, 1);
+	CARItemPtr newItem = CRecycleARItemMgr::GetObj()->AllocInventoryItem(pickITID, 1);
 	if (newItem.get() == NULL)
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6e41,
 			"OnCZ_REQ_RANDOM_COMBINE_ITEM AllocInventoryItem error AID=%d GID=%d ITID=%d", m_pc->GetAccountID(),
-			m_pc->GetCharacterID(), pick.m_ITID);
+			m_pc->GetCharacterID(), pickITID);
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6e42, 4, timeGetTime());
 		return;
 	}
-	if (newItem->GetType() == 3 || newItem->GetType() == 8)
+	const int newType = newItem->GetType();
+	if (newType == 3 || newType == 8)
 		newItem->SetUniqueIdentityNumV2(CUIDGenerator::GetObj()->Get());
 	newItem->m_isIdentified = true;
-	newItem->m_count = (short)pick.m_Count;
+	newItem->m_count = pickCount;
 	IVItItem* const added = m_pc->m_pcitemInventoryMgr.Add(newItem, 0, 0, 0, 0);
 	if (added == NULL)
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6e68,
 			"OnCZ_REQ_RANDOM_COMBINE_ITEM m_pcitemInventoryMgr.Add error AID=%d GID=%d ITID=%d", m_pc->GetAccountID(),
-			m_pc->GetCharacterID(), pick.m_ITID);
+			m_pc->GetCharacterID(), pickITID);
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6e69, 4, timeGetTime());
 		return;
 	}
 	if (added->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
 	{
-		if (pick.m_Refine != 0)
-			((IVItEquipItem*)added)->m_refiningLevel = (unsigned char)pick.m_Refine;
+		if (pickRefine > 0)
+			((IVItEquipItem*)added)->m_refiningLevel = (unsigned char)pickRefine;
 		const std::string group = CLapineDdukddakBoxMgr::GetObj()->GetOptionGroup(boxITID);
 		if (!group.empty())
 		{
@@ -306,8 +383,11 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 	}
 	m_pc->m_pcitemInventoryMgr.NotifyAckAddItemToBody(PICKUP_SUCCEED, newItem);
 	m_pc->m_pcitemInventoryMgr.RefreshItemWeight();
-	AEGIS_ADDITEMLOG(0x3a, m_pc, NULL, added, 0, added->m_count, 0, "", 0);
-	Box_SendResult(m_pc, HEADER, 0);
+	CLogDBWorkPtr itemLogWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
+	CItemLogDB* const itemLogDB = static_cast<CItemLogDB*>(itemLogWork.get());
+	if (itemLogDB != NULL && itemLogDB->SetItemLog(0x3a, m_pc, NULL, added, 0, Box_GetCount(added), 0, 0, "", 0))
+		CAdvancedDBLogMgr::GetObj()->Request(itemLogWork);
+	m_pc->Send(sizeof(result), (char*)&result);
 }
 
 // 0x50c823, name ours: "rndcbn box item count item count ..." opens a lapine box without its window
@@ -315,45 +395,50 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 // FUNCTION: fn_05869
 bool CPCPacketHandler::GM_RandomCombineItem(CPC* const in_pPC, const char* const in_command)
 {
-	if (!g_zoneScript.CheckAccount((in_pPC)->GetAccountName(), (in_pPC)->GetAccountID(), 4))
+	if (!g_zoneScript.CheckAccount(in_pPC->GetAccountName(), in_pPC->GetAccountID(), 4))
 		return false;
-	std::istringstream stream((std::string(in_command)));
-	const std::vector<std::string> words((std::istream_iterator<std::string>(stream)), std::istream_iterator<std::string>());
+	const std::string command = in_command;
+	std::istringstream stream(command);
+	std::vector<std::string> words;
+	std::copy(std::istream_iterator<std::string>(stream), std::istream_iterator<std::string>(), std::back_inserter(words));
 	std::vector<std::string>::const_iterator word = words.begin();
-	if (word == words.end() || strstr(word->c_str(), "rndcbn") == NULL)
+	if (words.end() == word || strstr(word->c_str(), "rndcbn") == NULL)
 		return false;
-	if (++word == words.end())
+	++word;
+	if (words.end() == word)
 		return false;
 	const int boxITID = g_itpMgr.GetITID(word->c_str());
 	if (boxITID == 0)
 		return false;
-	if (++word == words.end())
+	++word;
+	if (words.end() == word)
 		return false;
-	struct
-	{
-		PACKET_CZ_REQ_RANDOM_COMBINE_ITEM head;
-		RANDOM_COMBINE_ITEM item[254];
-	} packet;
-	memset(packet.item, 0, sizeof(packet.item));
-	packet.head.boxITID = boxITID;
-	packet.head.PacketType = 0xa4f;
-	packet.head.PacketLength = sizeof(packet.head);
-	for (int i = 0; word != words.end(); ++i)
+	char buffer[1024];
+	PACKET_CZ_REQ_RANDOM_COMBINE_ITEM* const packet = (PACKET_CZ_REQ_RANDOM_COMBINE_ITEM*)buffer;
+	RANDOM_COMBINE_ITEM* item = (RANDOM_COMBINE_ITEM*)(buffer + sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
+	memset(item, 0, sizeof(buffer) - sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM));
+	packet->boxITID = boxITID;
+	packet->PacketType = 0xa4f;
+	packet->PacketLength = sizeof(PACKET_CZ_REQ_RANDOM_COMBINE_ITEM);
+	unsigned short length;
+	do
 	{
 		const std::string name = *word;
 		const int itemID = g_itpMgr.GetITID(word->c_str());
 		if (itemID == 0)
 			return false;
-		++word;
-		const unsigned short count = (unsigned short)std::stoi(word->c_str());
-		if (count < 1)
+		size_t index;
+		const unsigned short count = (unsigned short)std::stoi(std::string((word + 1)->c_str()), &index);
+		if (1 > count)
 			return false;
-		const RANDOM_COMBINE_ITEM item = { (unsigned short)itemID, count };
-		memcpy_s(&packet.item[i], sizeof(packet.item[i]), &item, sizeof(item));
-		packet.head.PacketLength += sizeof(RANDOM_COMBINE_ITEM);
-		++word;
-	}
-	OnReqRandomCombineItem(packet.head.PacketLength, (const char*)&packet);
+		const RANDOM_COMBINE_ITEM source = { (unsigned short)itemID, count };
+		memcpy_s(item, sizeof(*item), &source, sizeof(source));
+		length = (unsigned short)(packet->PacketLength + sizeof(RANDOM_COMBINE_ITEM));
+		packet->PacketLength = length;
+		++item;
+		word += 2;
+	} while (word != words.end());
+	OnReqRandomCombineItem((short)length, buffer);
 	return true;
 }
 
