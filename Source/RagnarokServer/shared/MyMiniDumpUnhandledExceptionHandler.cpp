@@ -41,6 +41,8 @@ namespace
 			}
 		}
 
+		// OFFSET: 0x00768BE5
+		// FUNCTION: fn_22312
 		BOOL Write(const char* in_pFmt, ...)
 		{
 			char buffer[1024] = {0};
@@ -99,14 +101,14 @@ bool CMyMiniDumpUnhandledExceptionHandler::CreateInstance(void (*in_pOutputFunc)
 		return false;
 	}
 
-	DeleteOldDumps();
+	m_cpSelf->DeleteOldDumps();
 	return true;
 }
 
 namespace
 {
 // 0x6964c7: the newest name first
-struct DUMP_FILE_ORDER
+struct DUMP_FILE_ORDER : public std::binary_function<std::string, std::string, bool>
 {
 	// OFFSET: 0x007682DF
 	// FUNCTION: fn_22307

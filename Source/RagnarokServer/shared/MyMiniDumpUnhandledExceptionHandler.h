@@ -11,7 +11,7 @@ class CMyMiniDumpUnhandledExceptionHandler
 	static void (*m_pOutputFunc)();
 	bool m_bOK;
 	static LONG __stdcall UnhandledExceptionHandler(EXCEPTION_POINTERS* in_pExceptionInfo);
-	static void DeleteOldDumps();  // name ours
+	void DeleteOldDumps();  // name ours
 public:
 	static bool CreateInstance(void (*in_pOutputFunc)());
 	static void DestroyInstance();
