@@ -29,6 +29,8 @@ struct PACKET_ZC_SPIRITS_ATTRIBUTE
 
 namespace
 {
+	// OFFSET: 0x0070C479
+	// FUNCTION: fn_19601
 	void Send_PACKET_ZC_SPIRITS(CPC* const in_cpPlayer, const int in_Num)
 	{
 		PACKET_ZC_SPIRITS packet = { 0 };
@@ -39,6 +41,8 @@ namespace
 		in_cpPlayer->MultiCast(reinterpret_cast<char*>(&packet), sizeof(packet));
 	}
 
+	// OFFSET: 0x0070C33D
+	// FUNCTION: fn_19599
 	void SendPacketZC_SPIRITS_ATTRIBUTE(CPC* const in_cpPlayer, const int in_SpiritsType, const int in_Num)
 	{
 		PACKET_ZC_SPIRITS_ATTRIBUTE packet = { 0 };
@@ -51,6 +55,8 @@ namespace
 	}
 
 	// the charm's element (its spirits type) to the skill whose history keeps the attack property
+	// OFFSET: 0x007095F6
+	// FUNCTION: fn_19555
 	std::map<int, int> InitCharmTypeInfo()
 	{
 		std::map<int, int> mapinfo;

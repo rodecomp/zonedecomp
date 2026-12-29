@@ -22,6 +22,8 @@
 
 namespace
 {
+	// OFFSET: 0x0070873B
+	// FUNCTION: fn_19531
 	std::set<int> GetImpossibleImitationSKTbl()
 	{
 		std::set<int> tbl;
@@ -57,6 +59,8 @@ namespace
 		return tbl;
 	}
 
+	// OFFSET: 0x00709C17
+	// FUNCTION: fn_19565
 	bool IsPossibleImitationSK(const int in_SKID)
 	{
 		static std::set<int> ImpossibleTbl = GetImpossibleImitationSKTbl();
