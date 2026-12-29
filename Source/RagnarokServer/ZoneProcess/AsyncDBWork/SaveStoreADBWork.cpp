@@ -9,6 +9,8 @@ CSaveStoreADBWork::CSaveStoreADBWork()
 	m_storeNumber = 1;  // 0x64fee9
 }
 
+// OFFSET: 0x006DF835
+// FUNCTION: fn_18503
 CSaveStoreADBWork::~CSaveStoreADBWork()
 {
 }

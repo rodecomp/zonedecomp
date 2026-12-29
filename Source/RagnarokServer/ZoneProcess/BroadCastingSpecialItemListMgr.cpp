@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CBroadCastingSpecialItemListMgr* CBroadCastingSpecialItemListMgr::m_cpSelf = NULL;
 
@@ -101,6 +101,8 @@ bool CBroadCastingSpecialItemListMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x005950BB
+// FUNCTION: fn_08614
 void CBroadCastingSpecialItemListMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

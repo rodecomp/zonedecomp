@@ -2,7 +2,7 @@
 #include "MercenaryDeleteADBWork.h"
 #include "NCriticalErrorLog.h"
 #include "AegisChanges.h"
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 // OFFSET: 0x006DCEF1
 // FUNCTION: fn_18430
@@ -14,6 +14,8 @@ CMercenaryDeleteADBWork::CMercenaryDeleteADBWork(const unsigned long in_AID, con
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006DCF42
+// FUNCTION: fn_18431
 CMercenaryDeleteADBWork::~CMercenaryDeleteADBWork()
 {
 }

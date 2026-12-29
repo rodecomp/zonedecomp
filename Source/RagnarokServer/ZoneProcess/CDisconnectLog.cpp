@@ -13,6 +13,8 @@ CDisconnectLog::CDisconnectLog()
 		m_bOK = true;
 }
 
+// OFFSET: 0x00683384
+// FUNCTION: fn_16099
 CDisconnectLog::~CDisconnectLog()
 {
 }

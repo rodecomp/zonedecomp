@@ -1,7 +1,7 @@
 // LTCG passes the constructor's `this` on the stack, Destory's in edi and the generator's Alloc and Free theirs in
 // esi; GetGroupID(ID) takes the ID in eax.
 #include "NIDAllocator.h"
-#include "../NSyncObject.h"
+#include "NSyncObject.h"
 
 NIDAllocator* NIDAllocator::m_cpSelf = NULL;
 
@@ -17,6 +17,8 @@ NIDAllocator::NIDAllocator()
 	m_bOK = true;
 }
 
+// OFFSET: 0x006D5238
+// FUNCTION: fn_18228
 NIDAllocator::~NIDAllocator()
 {
 	Destory();

@@ -12,6 +12,8 @@ CSkill3rdUpdateADBWork::CSkill3rdUpdateADBWork(const unsigned long in_AID, const
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006DFD90
+// FUNCTION: fn_18519
 CSkill3rdUpdateADBWork::~CSkill3rdUpdateADBWork()
 {
 }

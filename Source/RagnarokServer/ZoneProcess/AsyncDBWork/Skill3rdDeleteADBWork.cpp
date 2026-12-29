@@ -12,6 +12,8 @@ CSkill3rdDeleteADBWork::CSkill3rdDeleteADBWork(const unsigned long in_AID, const
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006DF9A3
+// FUNCTION: fn_18508
 CSkill3rdDeleteADBWork::~CSkill3rdDeleteADBWork()
 {
 }

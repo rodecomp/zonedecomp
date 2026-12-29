@@ -1,6 +1,6 @@
 // CSaveBattleFieldADBWork: made by CPC's battlefield code (no source).
 #include "SaveBattleFieldADBWork.h"
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 #include "AegisChanges.h"
 
 // OFFSET: 0x006DF273
@@ -13,6 +13,8 @@ CSaveBattleFieldADBWork::CSaveBattleFieldADBWork(const unsigned long in_AID, con
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006DF2D4
+// FUNCTION: fn_18484
 CSaveBattleFieldADBWork::~CSaveBattleFieldADBWork()
 {
 }

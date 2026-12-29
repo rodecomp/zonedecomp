@@ -10,6 +10,8 @@ CTranscendentJobADBWork::CTranscendentJobADBWork(const unsigned long in_AID, con
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006DFECB
+// FUNCTION: fn_18524
 CTranscendentJobADBWork::~CTranscendentJobADBWork()
 {
 }

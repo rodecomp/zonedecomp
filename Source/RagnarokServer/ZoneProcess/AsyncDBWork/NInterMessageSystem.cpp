@@ -3,7 +3,7 @@
 // LTCG propagates.
 #include "NInterMessageSystem.h"
 #include "NInter.h"
-#include "../NSyncObject.h"
+#include "NSyncObject.h"
 
 NInterMessageSystem* NInterMessageSystem::m_cpSelf = NULL;
 
@@ -16,6 +16,8 @@ NInterMessageSystem::NInterMessageSystem()
 	m_bOK = true;
 }
 
+// OFFSET: 0x006D59B5
+// FUNCTION: fn_18255
 NInterMessageSystem::~NInterMessageSystem()
 {
 	::DeleteCriticalSection(&m_CS);

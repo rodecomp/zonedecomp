@@ -13,6 +13,8 @@ CSkill3rdResetADBWork::CSkill3rdResetADBWork(const unsigned long in_AID, const u
 	this->NAsyncDBWork::Init(in_AID);
 }
 
+// OFFSET: 0x006DFC15
+// FUNCTION: fn_18514
 CSkill3rdResetADBWork::~CSkill3rdResetADBWork()
 {
 }
