@@ -11,16 +11,19 @@ namespace
 class CStringCrypt : public NStringCrypt  // its RTTI name
 {
 public:
-	CStringCrypt(const std::string in_Key);
+	CStringCrypt(const unsigned long in_Seed, const unsigned long in_Multiplier, const unsigned long in_Increment, const std::string in_Key);
 	virtual ~CStringCrypt();
 };
 
-// 0x41694a
-CStringCrypt::CStringCrypt(const std::string in_Key) : NStringCrypt(in_Key)
+// OFFSET: 0x0043C410
+// FUNCTION: fn_01878
+CStringCrypt::CStringCrypt(const unsigned long in_Seed, const unsigned long in_Multiplier, const unsigned long in_Increment, const std::string in_Key)
+	: NStringCrypt(in_Seed, in_Multiplier, in_Increment, in_Key)
 {
 }
 
-// 0x4169c0
+// OFFSET: 0x0043C481
+// FUNCTION: fn_01879
 CStringCrypt::~CStringCrypt()
 {
 }
@@ -46,7 +49,7 @@ CZoneProcessConfigMgr::CZoneProcessConfigMgr()
 // FUNCTION: fn_01892
 std::pair<bool, std::string> CZoneProcessConfigMgr::Init()
 {
-	const CStringCrypt crypt("G1F2AEBJKNHLCD3IM");
+	const CStringCrypt crypt(0x0a5c0a01, 0x40b00502, 0x030ed253, "G1F2AEBJKNHLCD3IM");
 	{
 		char dbPwd[0x80] = { 0 };
 		GetPrivateProfileStringA("ETC", "DB", "", dbPwd, sizeof(dbPwd), ".\\RO.inf");
