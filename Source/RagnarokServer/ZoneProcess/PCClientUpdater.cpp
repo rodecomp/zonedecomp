@@ -32,7 +32,7 @@ void TIME_EVENT_NOTIFY::CTimeEventNotifyMgr::AddLevelUpRecovery(unsigned int in_
 	GetObj()->AddEvent(100, 1, in_AID, 524288, 0, 0, 0);
 	GetObj()->AddEvent(100, 1, in_AID, 1048576, 0, 0, 0);
 	GetObj()->AddEvent(100, 1, in_AID, 2097152, 0, 0, 0);
-	if (in_Recover)
+	if (in_Recover == true)
 		GetObj()->AddEvent(200, 2, in_AID, 0, 0, 0, 0);
 }
 
@@ -2749,11 +2749,12 @@ void CPCClientUpdater::NotifyShieldInfo(CPC* other)
 {
 	int millennium = (int)m_pc->m_pcSkill.m_millenniumShieldList.size();
 	int vanguard = (int)m_pc->m_pcSkill.m_forceOfVanguard.size();
-	if (millennium < 1 && vanguard < 1)
+	if (millennium <= 0 && vanguard <= 0)
 	{
-		if (m_pc->GetEffective(EFST_DIMENSION2, 0) < 1)
+		if (m_pc->GetEffective(EFST_DIMENSION2, 0) <= 0)
 			return;
-		PACKET_ZC_MILLENNIUMSHIELD outpacket = { HEADER_ZC_MILLENNIUMSHIELD };
+		PACKET_ZC_MILLENNIUMSHIELD outpacket = { 0 };
+		outpacket.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
 		outpacket.AID = m_pc->GetAccountID();
 		outpacket.num = (short)(m_pc->GetEffective(EFST_DIMENSION2, 1) > 0 ? 2 : 1);
 		outpacket.state = 0;

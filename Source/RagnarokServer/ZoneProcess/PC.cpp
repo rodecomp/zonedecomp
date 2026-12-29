@@ -1913,30 +1913,34 @@ void CPC::SendShieldInfo()
 	const int shieldCount = (int)m_pcSkill.m_millenniumShieldList.size();
 	const int vanguardCount = (int)m_pcSkill.m_forceOfVanguard.size();
 #pragma pack(push, 1)
-	struct
+	struct SHIELD_PACKET
 	{
 		short PacketType;
 		unsigned long AID;
 		short num;
 		short state;
-	} packet;
+	};
 #pragma pack(pop)
 	if (shieldCount <= 0 && vanguardCount <= 0)
 	{
 		if (GetEffective(EFST_DIMENSION2, 0) <= 0)
 			return;
+		SHIELD_PACKET packet = { 0 };
 		packet.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
 		packet.AID = m_characterInfo.accountID;
 		packet.num = GetEffective(EFST_DIMENSION2, 1) > 0 ? 2 : 1;
+		packet.state = 0;
+		Send(sizeof(packet), (char*)&packet);
 	}
 	else
 	{
+		SHIELD_PACKET packet;
 		packet.PacketType = HEADER_ZC_MILLENNIUMSHIELD;
 		packet.AID = m_characterInfo.accountID;
 		packet.num = (short)(shieldCount > 0 ? shieldCount : vanguardCount);
+		packet.state = 0;
+		Send(sizeof(packet), (char*)&packet);
 	}
-	packet.state = 0;
-	Send(sizeof(packet), (char*)&packet);
 }
 
 // 0x49e78b
@@ -10078,17 +10082,17 @@ int CPC::IsTarget(CCharacter* in_cpTarget, unsigned long in_Flag)
 		}
 	}
 }
+// INLINED
 
 static inline BOOL IsPlayingWeapon(int in_Job, int in_WeaponClass)  // name ours
 {
 	if (in_Job == JT_BARD)
 		return in_WeaponClass == 13;
-	if (in_Job == JT_DANCER)
-	{
-		if (in_WeaponClass != 14)
-			return FALSE;
-	}
-	return TRUE;
+	if (in_Job != JT_DANCER)
+		return TRUE;
+	if (in_WeaponClass == 14)
+		return TRUE;
+	return FALSE;
 }
 
 static inline bool IsKnuckleOrBook(unsigned short in_WeaponType)  // name ours
@@ -10101,7 +10105,7 @@ static inline bool IsKnuckleOrBook(unsigned short in_WeaponType)  // name ours
 void CPC::CheckWeaponState()
 {
 	CITP* weapon = GetITPEquipedWeapon();
-	int weaponType = -1;
+	short weaponType = -1;
 	int weaponClass = 0;
 	if (weapon != NULL)
 	{
@@ -10128,8 +10132,7 @@ void CPC::CheckWeaponState()
 		ResetEffective(EFST_ADRENALINE, 0);
 	if (GetEffective(EFST_BDPLAYING, 0) != 0)
 	{
-		const bool cancel = !IsPlayingWeapon(GetCategorySecondJob(m_characterInfo.job), weaponClass);
-		if (cancel)
+		if (!IsPlayingWeapon(GetCategorySecondJob(m_characterInfo.job), weaponClass))
 		{
 			const unsigned long partnerAID = m_pcSkill.GetPartnerAID();
 			g_characterMgr.SendMsg(NULL, partnerAID, CM_PLAYSKILL_CANCEL, 0, 0, 0 , MSGpar::CVar());
@@ -15455,7 +15458,8 @@ int CPC::GetModifiedTargetItemMDEF(CCharacter* in_cpTarget)
 	int mdef = (int)in_cpTarget->GetParameterValue64(VAR_MAGICITEMDEFPOWER);
 	int cls;
 	in_cpTarget->GetParameterValue(VAR_CLASS, cls);
-	const int percent = GetRaceInfo(in_cpTarget, CRACE_INFO::FIELD_IGNOREMDEFPERCENT, 0) + *(short*)((char*)m_characterInfo.classInfo + cls * 12 + 6);
+	int percent = GetRaceInfo(in_cpTarget, CRACE_INFO::FIELD_IGNOREMDEFPERCENT, 0);
+	percent += *(short*)((char*)m_characterInfo.classInfo + cls * 12 + 6);
 	if (percent != 0)
 		mdef += percent * mdef / -100;
 	return mdef;
