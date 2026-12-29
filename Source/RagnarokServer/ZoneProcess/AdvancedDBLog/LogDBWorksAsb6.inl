@@ -1982,9 +1982,9 @@ void CMacroDetectorLogDB::SetReportLog(int in_ReporterGID, const char* in_Report
 	m_Key = static_cast<int>(time(NULL));
 	m_Type = 1;
 	m_ReporterGID = in_ReporterGID;
-	_snprintf_s(m_ReporterName, sizeof(m_ReporterName), _TRUNCATE, "%s", in_ReporterName);
 	m_AID = in_AID;
 	m_GID = in_GID;
+	_snprintf_s(m_ReporterName, sizeof(m_ReporterName), _TRUNCATE, "%s", in_ReporterName);
 	_snprintf_s(m_Name, sizeof(m_Name), _TRUNCATE, "%s", in_Name);
 	m_ImageID = in_ImageID;
 }

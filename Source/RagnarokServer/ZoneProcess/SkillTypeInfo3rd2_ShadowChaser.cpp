@@ -942,14 +942,14 @@ std::vector<int> SK_SC_AUTOSHADOWSPELL::GetImitationSKlist(CPC* in_pc) const
 	if (plagiarism != NULL)
 	{
 		const int data = plagiarism->Data;
-		if (static_cast<short>(LOWORD(data)) != 0 && static_cast<int>((data & 0xffff0000) << 8) > 0 && IsAllowSkill(in_pc, LOWORD(data)))
+		if (0 != static_cast<short>(data) && static_cast<int>((data & 0xffff0000) << 8) > 0 && IsAllowSkill(in_pc, LOWORD(data)))
 			list.push_back(static_cast<short>(LOWORD(data)));
 	}
 	const PC_SKILL_INFO* const reproduce = in_pc->m_pcSkill.GetSkill(SKID_SC_REPRODUCE, 0);
 	if (reproduce != NULL)
 	{
 		const int data = reproduce->Data;
-		if (static_cast<short>(LOWORD(data)) != 0 && static_cast<int>((data & 0xffff0000) << 8) > 0 && IsAllowSkill(in_pc, LOWORD(data)))
+		if (0 != static_cast<short>(data) && static_cast<int>((data & 0xffff0000) << 8) > 0 && IsAllowSkill(in_pc, LOWORD(data)))
 			list.push_back(static_cast<short>(LOWORD(data)));
 	}
 	return list;
