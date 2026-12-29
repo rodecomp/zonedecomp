@@ -1756,22 +1756,23 @@ CSkill* CCharacterMgr::CreateSkill2(const unsigned int in_SKGroupUniqueID, const
 		return NULL;
 
 	CSkill* skill = AllocSkill(in_Name);
-	if (skill == NULL)
+	if (skill != NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CharacterMgr.cpp", 0xe76,
-			"CreatorAID : %d, SKID : %d, Called Function : %s, AllocSkill fail", in_CreatorAID, in_SKID,
-			"CCharacterMgr::CreateSkill2");
-		return NULL;
-	}
-
-	skill->Init2(in_SKGroupUniqueID, in_installXpos, in_installYpos, in_cpMapRes, in_Job, in_CreatorAID,
-		in_ExpiredTime, in_Level, in_SKID, in_par1, in_par2, in_RadiusRange, 0, 0);
-	if (AddCharacter(skill))
-		return skill;
+		skill->Init2(in_SKGroupUniqueID, in_installXpos, in_installYpos, in_cpMapRes, in_Job, in_CreatorAID,
+			in_ExpiredTime, in_Level, in_SKID, in_par1, in_par2, in_RadiusRange, 0, 0);
+		if (AddCharacter(skill))
+			return skill;
 
 		Free(skill);
-		return NULL;
 	}
+	else
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0xe76,
+			"CreatorAID : %d, SKID : %d, Called Function : %s, AllocSkill fail", in_CreatorAID, in_SKID,
+			"CCharacterMgr::CreateSkill2");
+	}
+	return NULL;
+}
 
 // OFFSET: 0x00598E5B
 // FUNCTION: fn_08734
