@@ -28,6 +28,8 @@ NSyncObject::~NSyncObject()
 	LeaveCriticalSection(&m_CS);
 }
 
+// OFFSET: 0x0076EDF1
+// FUNCTION: fn_22513
 NMessageQueue::NMessageQueue()
 : m_hSemaphore(NULL), m_bOK(false)
 {
@@ -37,6 +39,8 @@ NMessageQueue::NMessageQueue()
 		m_bOK = true;
 }
 
+// OFFSET: 0x0076EE55
+// FUNCTION: fn_22514
 NMessageQueue::~NMessageQueue()
 {
 	if (m_hSemaphore != NULL)
@@ -47,6 +51,8 @@ NMessageQueue::~NMessageQueue()
 	DeleteCriticalSection(&m_CS);
 }
 
+// OFFSET: 0x0076EF62
+// FUNCTION: fn_22517
 void NMessageQueue::Put(const unsigned int in_Message, const unsigned int in_wParam, const unsigned int in_lParam)
 {
 	NSyncObject sync(m_CS);
@@ -54,6 +60,8 @@ void NMessageQueue::Put(const unsigned int in_Message, const unsigned int in_wPa
 	ReleaseSemaphore(m_hSemaphore, 1, NULL);
 }
 
+// OFFSET: 0x0076EEE1
+// FUNCTION: fn_22516
 std::tr1::tuple<bool, const unsigned int, const unsigned int, const unsigned int> NMessageQueue::Get()
 {
 	NSyncObject sync(m_CS);
@@ -66,6 +74,8 @@ std::tr1::tuple<bool, const unsigned int, const unsigned int, const unsigned int
 		data.m_wParam, data.m_lParam);
 }
 
+// OFFSET: 0x0076EC0A
+// FUNCTION: fn_22506
 NThread::NThread(const std::string in_Name) : m_State(STATE_NONE), m_Name(in_Name)
 {
 	m_hThread = NULL;
@@ -73,6 +83,8 @@ NThread::NThread(const std::string in_Name) : m_State(STATE_NONE), m_Name(in_Nam
 	m_bOK = true;
 }
 
+// OFFSET: 0x0076EC62
+// FUNCTION: fn_22507
 NThread::~NThread()
 {
 	this->End();
@@ -166,13 +178,18 @@ bool NThread::Begin()
 	return true;
 }
 
+// GLOBAL: gl_03600
 unsigned int NObject::m_LastID = 0;
 
+// OFFSET: 0x0076EBCA
+// FUNCTION: fn_22503
 NObject::NObject()
 {
 	m_MyID = ++m_LastID;
 }
 
+// OFFSET: 0x0076EBE1
+// FUNCTION: fn_22504
 NObject::~NObject()
 {
 }
