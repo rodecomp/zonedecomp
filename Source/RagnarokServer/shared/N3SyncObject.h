@@ -3,6 +3,7 @@
 #define _N3SYSNCOBJECT_H
 
 #include <windows.h>
+#include "NSystemAsb6.h"
 class N3SyncObject
 {
 	private:

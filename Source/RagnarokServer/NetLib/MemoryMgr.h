@@ -177,7 +177,7 @@ CMemoryMgr<T>::~CMemoryMgr()
 template<class T>
 bool CMemoryMgr<T>::Init(int in_Cnt)
 {
-	N3SyncObject sync(m_cs);
+	NSYSTEM::NSyncObject sync(m_cs);
 
 	if (m_MemoryPool != NULL)
 	{
@@ -208,7 +208,7 @@ bool CMemoryMgr<T>::Init(int in_Cnt)
 template<class T>
 T* CMemoryMgr<T>::Alloc()
 {
-	N3SyncObject sync(m_cs);
+	NSYSTEM::NSyncObject sync(m_cs);
 
 	for (int i = 0; i < m_MemoryCnt; ++i)
 	{
@@ -232,7 +232,7 @@ T* CMemoryMgr<T>::Alloc()
 template<class T>
 void CMemoryMgr<T>::Free(T* in_pObject)
 {
-	N3SyncObject sync(m_cs);
+	NSYSTEM::NSyncObject sync(m_cs);
 	__int64 alignmentNeed = 0;
 
 	for (int i = 0; i < m_MemoryCnt; ++i)
@@ -250,7 +250,7 @@ void CMemoryMgr<T>::Free(T* in_pObject)
 template<class T>
 void CMemoryMgr<T>::Reset()
 {
-	N3SyncObject sync(m_cs);
+	NSYSTEM::NSyncObject sync(m_cs);
 
 	for (int i = 0; i < m_MemoryCnt; ++i)
 		m_MemoryPool[i].m_bUsed = false;
@@ -261,7 +261,7 @@ void CMemoryMgr<T>::Reset()
 template<class T>
 int CMemoryMgr<T>::GetAllocSize() const
 {
-	N3SyncObject sync(const_cast<CRITICAL_SECTION&>(m_cs));
+	NSYSTEM::NSyncObject sync(const_cast<CRITICAL_SECTION&>(m_cs));
 
 	int count = 0;
 	for (int i = 0; i < m_MemoryCnt; ++i)
@@ -277,7 +277,7 @@ int CMemoryMgr<T>::GetAllocSize() const
 template<class T>
 int CMemoryMgr<T>::GetFreeSize() const
 {
-	N3SyncObject sync(const_cast<CRITICAL_SECTION&>(m_cs));
+	NSYSTEM::NSyncObject sync(const_cast<CRITICAL_SECTION&>(m_cs));
 
 	int count = 0;
 	for (int i = 0; i < m_MemoryCnt; ++i)
