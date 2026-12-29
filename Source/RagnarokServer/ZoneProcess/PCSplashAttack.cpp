@@ -24,7 +24,7 @@
 #include "Skills/SK_NC_COLDSLOWER.h"
 #include "Skills/SK_RK_WINDCUTTER.h"
 #include <math.h>
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include "NpcPet.h"
 #include "Skill.h"
 #include "PCBattle.h"
@@ -42,7 +42,7 @@
 #include "PCFormula_CommonSupport.h"
 #define g_characterMgr (*CCharacterMgr::GetObj())
 #include <windows.h>
-#include <mmsystem.h>
+#include <timeapi.h>
 #include <algorithm>
 #include <list>
 #include <map>

@@ -19,23 +19,28 @@ public:
 	{
 		this->NAsyncDBWork::Init(in_AID);
 	}
+	// OFFSET: 0x006CE78E
+	// FUNCTION: fn_18049
 	virtual ~CSaveCharacterInfoExADBWork() {}
 
 private:
+	// OFFSET: 0x006CE7F2
+	// FUNCTION: fn_18051
 	virtual bool ExecQuery(NODBCCtrl& in_ODBCCtrl)  // 0x6ce7f2
 	{
+		bool result = true;
 		m_Result = RESULT_SUCCESS;
 		switch (this->SaveCharacterInfoEx2(in_ODBCCtrl, m_GID, m_Info))
 		{
 		case RETURN_SUCCESS:
-			return true;
+			break;
 		case RETURN_ERROR_ODBC:
-			m_Result = RESULT_ERROR;
-			return false;
+			result = false;
 		default:
 			m_Result = RESULT_ERROR;
-			return true;
+			break;
 		}
+		return result;
 	}
 
 private:

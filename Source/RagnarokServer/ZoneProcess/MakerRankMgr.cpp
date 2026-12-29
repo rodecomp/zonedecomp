@@ -7,7 +7,7 @@
 #include "MakerRankPacket.h"
 #include "CharacterMgr.h"
 #include "PC.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 
 extern CMakerRankDB g_makerRankDB;
 

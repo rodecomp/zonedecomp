@@ -1,29 +1,14 @@
 // CDumpAnalysisHelper (ASB7, see the header).
 #include "PC.h"  // first: winsock2.h before windows.h
 #include "CDumpAnalysisHelper.h"
+#include "GVar.h"
 
 #include <new>
-#include <psapi.h>
 #include <string.h>
 #include <time.h>
 
 CDumpAnalysisHelper* CDumpAnalysisHelper::m_cpSelf = NULL;
 
-namespace
-{
-// 0x68d7a9 (in the scheduler identity's file there)
-unsigned long GetPagefileUsage()
-{
-	PROCESS_MEMORY_COUNTERS counters;
-	memset(&counters, 0, sizeof(counters));
-	const HANDLE process = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, GetCurrentProcessId());
-	if (process == NULL)
-		return 0;
-	const BOOL result = GetProcessMemoryInfo(process, &counters, sizeof(counters));
-	CloseHandle(process);
-	return result ? counters.PagefileUsage : 0;
-}
-}
 
 // OFFSET: 0x00424A4E
 // FUNCTION: fn_01129
@@ -104,6 +89,8 @@ bool CDumpAnalysisHelper::Init()
 	return true;
 }
 
+// OFFSET: 0x00424D39
+// FUNCTION: fn_01142
 void CDumpAnalysisHelper::Process()
 {
 	static __int64 checkTime = _time64(NULL);
@@ -112,9 +99,8 @@ void CDumpAnalysisHelper::Process()
 	if (checkTime + 600 < m_ProcessTime64)  // sic: the mark runs ahead of the clock, so nearly every turn measures (0x424d9d)
 		return;
 	checkTime += 600;
-	const unsigned long usage = GetPagefileUsage() >> 20;
-	if (m_MaxPagefileUsage < usage)
-		m_MaxPagefileUsage = usage;
+	const unsigned long usage = CGVar::GetObj()->GetUsedMemoryBytes() >> 20;
+	m_MaxPagefileUsage = usage > m_MaxPagefileUsage ? usage : m_MaxPagefileUsage;
 }
 
 // OFFSET: 0x00424D04

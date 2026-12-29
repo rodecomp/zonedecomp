@@ -185,6 +185,8 @@ int CMakerRankMgr::GetMakerPower(unsigned long GID, int type)
 	return 0;
 }
 
+// OFFSET: 0x0074C095
+// FUNCTION: fn_21495
 void CMakerRankMgr::SendRanking(CPC* pc, int type)
 {
 	std::map<int, MAKER_RANKING_LIST>::iterator iter = m_rankings.find(type);
@@ -195,7 +197,9 @@ void CMakerRankMgr::SendRanking(CPC* pc, int type)
 	packet.PacketType = HEADER_ZC_ACK_RANKING;
 	packet.type = (short)type;
 	std::vector<MAKER_RANKING> list = iter->second.list;
-	const int count = (int)(std::min)(list.size(), (size_t)10);  // 0x74c11a: the packet holds ten
+	int count = 10;
+	if (list.size() < 10)
+		count = list.size();
 	for (int i = 0; i < count; ++i)
 	{
 		if (list[i].GID == 0)
