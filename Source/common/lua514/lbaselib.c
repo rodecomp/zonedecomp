@@ -206,6 +206,8 @@ static int luaB_rawset (lua_State *L) {
 }
 
 
+// OFFSET: 0x007759A4
+// FUNCTION: fn_22720
 static int luaB_gcinfo (lua_State *L) {
   lua_pushinteger(L, lua_getgccount(L));
   return 1;
@@ -655,6 +657,8 @@ static int luaB_cocreate (lua_State *L) {
 }
 
 
+// OFFSET: 0x00775FA8
+// FUNCTION: fn_22737
 static int luaB_cowrap (lua_State *L) {
   luaB_cocreate(L);
   lua_pushcclosure(L, luaB_auxwrap, 1);
@@ -662,11 +666,15 @@ static int luaB_cowrap (lua_State *L) {
 }
 
 
+// OFFSET: 0x00775FCA
+// FUNCTION: fn_22738
 static int luaB_yield (lua_State *L) {
   return lua_yield(L, lua_gettop(L));
 }
 
 
+// OFFSET: 0x00775FE3
+// FUNCTION: fn_22739
 static int luaB_corunning (lua_State *L) {
   if (lua_pushthread(L))
     lua_pushnil(L);  /* main thread is not a coroutine */

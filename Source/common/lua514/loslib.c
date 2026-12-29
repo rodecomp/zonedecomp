@@ -75,6 +75,8 @@ static int os_tmpname (lua_State *L) {
 }
 
 
+// OFFSET: 0x00777B20
+// FUNCTION: fn_22812
 static int os_getenv (lua_State *L) {
   lua_pushstring(L, getenv(luaL_checkstring(L, 1)));  /* if NULL push nil */
   return 1;
@@ -241,6 +243,8 @@ static int os_setlocale (lua_State *L) {
 }
 
 
+// OFFSET: 0x00777EF9
+// FUNCTION: fn_22818
 static int os_exit (lua_State *L) {
   exit(luaL_optint(L, 1, EXIT_SUCCESS));
 }
@@ -264,6 +268,8 @@ static const luaL_Reg syslib[] = {
 
 
 
+// OFFSET: 0x00777FAB
+// FUNCTION: fn_22821
 LUALIB_API int luaopen_os (lua_State *L) {
   luaL_register(L, LUA_OSLIBNAME, syslib);
   return 1;

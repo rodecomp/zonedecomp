@@ -159,6 +159,8 @@ static int io_close (lua_State *L) {
 }
 
 
+// OFFSET: 0x00776DB2
+// FUNCTION: fn_22769
 static int io_gc (lua_State *L) {
   FILE *f = *tofilep(L);
   /* ignore closed files */
@@ -180,6 +182,8 @@ static int io_tostring (lua_State *L) {
 }
 
 
+// OFFSET: 0x00776E1B
+// FUNCTION: fn_22771
 static int io_open (lua_State *L) {
   const char *filename = luaL_checkstring(L, 1);
   const char *mode = luaL_optstring(L, 2, "r");
@@ -193,6 +197,8 @@ static int io_open (lua_State *L) {
 ** this function has a separated environment, which defines the
 ** correct __close for 'popen' files
 */
+// OFFSET: 0x00776E79
+// FUNCTION: fn_22772
 static int io_popen (lua_State *L) {
   const char *filename = luaL_checkstring(L, 1);
   const char *mode = luaL_optstring(L, 2, "r");
@@ -246,11 +252,15 @@ static int g_iofile (lua_State *L, int f, const char *mode) {
 }
 
 
+// OFFSET: 0x00776F06
+// FUNCTION: fn_22774
 static int io_input (lua_State *L) {
   return g_iofile(L, IO_INPUT, "r");
 }
 
 
+// OFFSET: 0x00776F1D
+// FUNCTION: fn_22775
 static int io_output (lua_State *L) {
   return g_iofile(L, IO_OUTPUT, "w");
 }
@@ -422,11 +432,15 @@ static int g_read (lua_State *L, FILE *f, int first) {
 }
 
 
+// OFFSET: 0x00776FD1
+// FUNCTION: fn_22778
 static int io_read (lua_State *L) {
   return g_read(L, getiofile(L, IO_INPUT), 1);
 }
 
 
+// OFFSET: 0x00776FF0
+// FUNCTION: fn_22779
 static int f_read (lua_State *L) {
   return g_read(L, tofile(L), 2);
 }
@@ -477,11 +491,15 @@ static int g_write (lua_State *L, FILE *f, int arg) {
 }
 
 
+// OFFSET: 0x0077700C
+// FUNCTION: fn_22780
 static int io_write (lua_State *L) {
   return g_write(L, getiofile(L, IO_OUTPUT), 1);
 }
 
 
+// OFFSET: 0x0077702B
+// FUNCTION: fn_22781
 static int f_write (lua_State *L) {
   return g_write(L, tofile(L), 2);
 }

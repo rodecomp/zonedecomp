@@ -48,6 +48,8 @@ static int db_setmetatable (lua_State *L) {
 }
 
 
+// OFFSET: 0x00779F87
+// FUNCTION: fn_22899
 static int db_getfenv (lua_State *L) {
   luaL_checkany(L, 1);
   lua_getfenv(L, 1);
@@ -210,11 +212,15 @@ static int auxupvalue (lua_State *L, int get) {
 }
 
 
+// OFFSET: 0x0077A33D
+// FUNCTION: fn_22904
 static int db_getupvalue (lua_State *L) {
   return auxupvalue(L, 1);
 }
 
 
+// OFFSET: 0x0077A34E
+// FUNCTION: fn_22905
 static int db_setupvalue (lua_State *L) {
   luaL_checkany(L, 3);
   return auxupvalue(L, 0);
@@ -428,6 +434,8 @@ static const luaL_Reg dblib[] = {
 };
 
 
+// OFFSET: 0x0077A974
+// FUNCTION: fn_22914
 LUALIB_API int luaopen_debug (lua_State *L) {
   luaL_register(L, LUA_DBLIBNAME, dblib);
   return 1;

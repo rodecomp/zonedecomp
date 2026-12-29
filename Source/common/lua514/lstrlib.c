@@ -71,6 +71,8 @@ static int str_reverse (lua_State *L) {
 }
 
 
+// OFFSET: 0x007781C0
+// FUNCTION: fn_22828
 static int str_lower (lua_State *L) {
   size_t l;
   size_t i;
@@ -84,6 +86,8 @@ static int str_lower (lua_State *L) {
 }
 
 
+// OFFSET: 0x00778264
+// FUNCTION: fn_22829
 static int str_upper (lua_State *L) {
   size_t l;
   size_t i;
@@ -585,6 +589,8 @@ static int str_find_aux (lua_State *L, int find) {
 }
 
 
+// OFFSET: 0x00778562
+// FUNCTION: fn_22834
 static int str_find (lua_State *L) {
   return str_find_aux(L, 1);
 }

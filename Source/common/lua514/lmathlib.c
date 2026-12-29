@@ -103,36 +103,50 @@ static int math_modf (lua_State *L) {
   return 2;
 }
 
+// OFFSET: 0x00779ADE
+// FUNCTION: fn_22882
 static int math_sqrt (lua_State *L) {
   lua_pushnumber(L, sqrt(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779B06
+// FUNCTION: fn_22883
 static int math_pow (lua_State *L) {
   lua_pushnumber(L, pow(luaL_checknumber(L, 1), luaL_checknumber(L, 2)));
   return 1;
 }
 
+// OFFSET: 0x00779B3D
+// FUNCTION: fn_22884
 static int math_log (lua_State *L) {
   lua_pushnumber(L, log(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779B65
+// FUNCTION: fn_22885
 static int math_log10 (lua_State *L) {
   lua_pushnumber(L, log10(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779B8D
+// FUNCTION: fn_22886
 static int math_exp (lua_State *L) {
   lua_pushnumber(L, exp(luaL_checknumber(L, 1)));
   return 1;
 }
 
+// OFFSET: 0x00779BB5
+// FUNCTION: fn_22887
 static int math_deg (lua_State *L) {
   lua_pushnumber(L, luaL_checknumber(L, 1)/RADIANS_PER_DEGREE);
   return 1;
 }
 
+// OFFSET: 0x00779BDB
+// FUNCTION: fn_22888
 static int math_rad (lua_State *L) {
   lua_pushnumber(L, luaL_checknumber(L, 1)*RADIANS_PER_DEGREE);
   return 1;
@@ -218,6 +232,8 @@ static int math_random (lua_State *L) {
 }
 
 
+// OFFSET: 0x00779E62
+// FUNCTION: fn_22894
 static int math_randomseed (lua_State *L) {
   srand(luaL_checkint(L, 1));
   return 0;
