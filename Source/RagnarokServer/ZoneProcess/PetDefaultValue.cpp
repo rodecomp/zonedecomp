@@ -134,8 +134,9 @@ int CPetDefaultValue::GetPetEgg(const int in_Kind) const
 // FUNCTION: fn_07400
 int CPetDefaultValue::GetKindOfPetEgg(ITEMID in_ITID) const
 {
-	for (std::map<int, PET_INFO*>::const_iterator iter = m_table.begin(); iter != m_table.end(); ++iter)
+	std::map<int, PET_INFO*>::const_iterator iter = m_table.begin();
+	for (; iter != m_table.end(); ++iter)
 		if (iter->second->nPetEgg == in_ITID)
-			return iter->second->iKind;
-	return 0;
+			break;
+	return iter != m_table.end() ? iter->second->iKind : 0;
 }
