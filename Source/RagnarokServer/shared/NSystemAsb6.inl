@@ -1,5 +1,6 @@
 // ASB6 0x69f1ea-0x69f683 and 0x686844-0x686885 (see NSystemAsb6.h), included by N3MessageMgr.cpp.
 #include "NSystemAsb6.h"
+#include "N3SyncObject.h"
 #include <process.h>
 
 // OFFSET: 0x00755009
@@ -18,13 +19,15 @@ N2SyncObject::~N2SyncObject()
 
 namespace NSYSTEM
 {
-// OFFSET: 0x0076EB4A
-// FUNCTION: fn_22500
+// OFFSET: 0x0075A81F
+// FUNCTION: fn_22086
 NSyncObject::NSyncObject(CRITICAL_SECTION& in_CS) : m_CS(in_CS)
 {
 	EnterCriticalSection(&m_CS);
 }
 
+// OFFSET: 0x0075A83F
+// FUNCTION: fn_22087
 NSyncObject::~NSyncObject()
 {
 	LeaveCriticalSection(&m_CS);
@@ -57,7 +60,7 @@ NMessageQueue::~NMessageQueue()
 // FUNCTION: fn_22517
 void NMessageQueue::Put(const unsigned int in_Message, const unsigned int in_wParam, const unsigned int in_lParam)
 {
-	NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	m_Queue.push_back(lcData(in_Message, in_wParam, in_lParam));
 	ReleaseSemaphore(m_hSemaphore, 1, NULL);
 }
@@ -66,7 +69,7 @@ void NMessageQueue::Put(const unsigned int in_Message, const unsigned int in_wPa
 // FUNCTION: fn_22516
 std::tr1::tuple<bool, const unsigned int, const unsigned int, const unsigned int> NMessageQueue::Get()
 {
-	NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	if (m_Queue.empty())
 		return std::tr1::tuple<bool, const unsigned int, const unsigned int, const unsigned int>(false, 0, 0, 0);
 
