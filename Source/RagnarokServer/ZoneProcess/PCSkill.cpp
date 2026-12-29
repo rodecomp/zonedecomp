@@ -86,7 +86,7 @@ __forceinline bool P1_IsPlusAttRangeSkill(unsigned short in_SKID)
 __forceinline int P1_GetJobTier(int in_Job)
 {
 	int tier = 0;
-	if (static_cast<unsigned short>(in_Job - 4252) <= 47)
+	if (static_cast<unsigned int>(in_Job - 4252) <= 47)
 		tier = 4;
 	else
 	if (static_cast<unsigned short>(in_Job - 0xfd6) <= 0x3a)
@@ -1358,7 +1358,7 @@ int CPCSkill::IsEnableSkill(unsigned short in_SKID, short in_Level)
 	if (ti == NULL)
 		return 0;
 
-	int jobLevel = 0;
+	int jobLevel;
 	m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
 
 	std::map<unsigned short, int>* tree = g_skillTypeInfoMgr.GetLowerSkillTreeInfo(job, in_SKID);
@@ -2001,7 +2001,7 @@ void CPCSkill::SetPlusItemWeight(int weight)
 // FUNCTION: fn_19539
 int CPCSkill::GetPlusItemWeight()
 {
-	return m_pc->m_fvars_MaxItemWeight_INC_Amount() + m_plusItemWeightBySkill + m_plusItemWeight;  // 0x7090ec
+	return m_pc->m_fvars_MaxItemWeight_INC_Amount() + m_plusItemWeightBySkill + m_plusItemWeight;
 }
 
 // OFFSET: 0x007086C6
@@ -2569,7 +2569,7 @@ void CPCSkill::DeleteSkillFromItemServer(unsigned short in_SKID, int in_Level)
 	CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("Player\\Skill\\CPCSkill.cpp", 0x1848, "not found skilltypeinfo GID(%d) SKID(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0x1848, "not found skilltypeinfo GID(%d) SKID(%d)",
 			m_pc->GetCharacterID(), in_SKID);
 		return;
 	}
@@ -2582,7 +2582,7 @@ void CPCSkill::DeleteSkillFromItemServer(unsigned short in_SKID, int in_Level)
 		packet.SKID = in_SKID;
 		packet.type = -1 == skill.skillUseType ? info->GetType() : skill.skillUseType;
 		packet.level = (short)skill.disposableLevel;
-		packet.spcost = info->GetSPCost((short)in_Level);
+		packet.spcost = info->GetSPCost(in_Level);
 		packet.attackRange = info->GetAttackRange(in_Level);
 		packet.upgradable = 0;
 		m_pc->Send(sizeof(packet), (char*)&packet);
@@ -2607,9 +2607,9 @@ void CPCSkill::DeleteSkillFromItemServer(unsigned short in_SKID, int in_Level)
 		packet.SKID = in_SKID;
 		packet.type = -1 == skill.skillUseType ? info->GetType() : skill.skillUseType;
 		packet.level = (short)level;
-		packet.spcost = info->GetSPCost((short)level);
+		packet.spcost = info->GetSPCost((unsigned short)level);
 		packet.attackRange = info->GetAttackRange(level);
-		packet.upgradable = info->IsNextLevelUpgradable((short)level, (char)m_pc->m_characterInfo.job);
+		packet.upgradable = info->IsNextLevelUpgradable((unsigned short)level, (unsigned char)m_pc->m_characterInfo.job);
 		m_pc->Send(sizeof(packet), (const char*)&packet);
 	}
 }
