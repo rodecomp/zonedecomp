@@ -12,8 +12,6 @@
 #include "NODBCSession.h"
 #include <stdio.h>
 
-static const char* const g_File = "CheckAttendance\\CAsyncWorkCheckAttendanceUpdate.cpp";
-
 // OFFSET: 0x006E5CE8
 // FUNCTION: fn_18723
 CAsyncWorkCheckAttendanceUpdate::~CAsyncWorkCheckAttendanceUpdate()
@@ -79,7 +77,7 @@ bool CAsyncWorkCheckAttendanceUpdate::Operate()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt(g_File, 0x47, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\checkattendance\\casyncworkcheckattendanceupdate.cpp", 0x47, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		m_Result = 1;
@@ -99,19 +97,17 @@ void CAsyncWorkCheckAttendanceUpdate::Answer()
 	const int waitID = pc->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (waitID == 0)
 	{
-		pc->AddErrorCnt(g_File, 0x5b, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt(g_File, 0x5c, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\checkattendance\\casyncworkcheckattendanceupdate.cpp", 0x5b, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\checkattendance\\casyncworkcheckattendanceupdate.cpp", 0x5c, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			pc->GetEffective(EFST_NOACTION_WAIT, 0), pc->GetEffective(EFST_NOACTION_WAIT, 1), pc->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
 	}
 	if (waitID != (int)m_WaitID)
 		return;
 	pc->ResetEffective(EFST_NOACTION_WAIT, waitID);
-	if (!m_isReward)
+	if (m_isReward != true)
 		return;
 
-	PACKET_ZC_CHECK_ATTENDANCE packet;
-	packet.PacketType = 0xaf0;
 	if (m_Result == 0)
 	{
 		const std::pair<int, int> reward = CCheckAttendanceMgr::GetObj()->GetReward(m_Count);
@@ -119,16 +115,22 @@ void CAsyncWorkCheckAttendanceUpdate::Answer()
 			return;
 		char title[0x33];
 		char body[0x33];
-		sprintf_s(title, sizeof(title), "<NR><MSG>3456,%d</MSG>", m_Count);
-		sprintf_s(body, sizeof(body), "<MSG>3456,%d</MSG>", m_Count);
+		_snprintf(title, sizeof(title), "<NR><MSG>3456,%d</MSG>", m_Count);
+		_snprintf(body, sizeof(body), "<MSG>3456,%d</MSG>", m_Count);
 		RODEX_SYSTEM::CRoDexMgr::GetObj()->SendSystemMail(pc, "<MSG>3455</MSG>", title, body, reward.first, reward.second);
+
+		PACKET_ZC_CHECK_ATTENDANCE packet;
+		packet.PacketType = 0xaf0;
 		packet.result = 0;
 		packet.count = m_Count;
+		pc->Send(sizeof(packet), (const char*)&packet);
 	}
 	else
 	{
+		PACKET_ZC_CHECK_ATTENDANCE packet;
+		packet.PacketType = 0xaf0;
 		packet.result = 1;
 		packet.count = pc->m_attendanceCount;
+		pc->Send(sizeof(packet), (const char*)&packet);
 	}
-	pc->Send(sizeof(packet), (const char*)&packet);
 }
