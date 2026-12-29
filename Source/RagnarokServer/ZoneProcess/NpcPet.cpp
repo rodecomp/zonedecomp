@@ -416,24 +416,29 @@ int CNpcPet::GetPetFG(int in_Fullness)
 // FUNCTION: fn_07048
 int CNpcPet::GetPerformanceNo(int in_Relationship)
 {
+	int no = 0;
 	if (m_fullnessGrade == 0 || m_fullnessGrade == 1)
 		return 0;
 
 	int rand = GetServerRandom(0, 20000) % 100;
-	int no = 0;
 	switch (GetPetRG(in_Relationship))
 	{
 	case 0:
 		no = rand >= 80;
 		break;
 	case 1:
-		no = rand < 50 ? 0 : (rand >= 90) + 1;
+		if (rand >= 50)
+			no = rand < 90 ? 1 : 2;
 		break;
 	case 2:
-		no = rand < 20 ? 0 : (rand >= 80) + 1;
+		if (rand >= 20)
+			no = rand < 80 ? 1 : 2;
 		break;
 	case 3:
-		no = rand < 50 ? 1 : (rand >= 90) + 2;
+		if (rand < 50)
+			no = 1;
+		else
+			no = rand < 90 ? 2 : 3;
 		break;
 	case 4:
 		if (rand < 20)
