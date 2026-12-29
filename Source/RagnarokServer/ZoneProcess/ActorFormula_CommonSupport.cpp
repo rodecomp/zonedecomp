@@ -736,7 +736,7 @@ int CActorFormula_CommonSupport::GetFinalDamageATKPercent_AfterApplyTargetMDEF(C
 	{
 		if (m_actor->GetType() == PC_TYPE)
 			percent = ((CPC*)m_actor)->m_pcBattle.GetDamagePercent_SKID(skill, 1) + 100;
-		if (target->GetType() == PC_TYPE)
+		if (target != NULL && target->GetType() == PC_TYPE)
 			percent += ((CPC*)target)->m_pcBattle.GetDamagePercent_SKID(skill, 0);
 	}
 	return percent;
@@ -934,7 +934,10 @@ void CActorFormula_CommonSupport::Check_LIGHTGUARD(CCharacter* target, int& dama
 	const int time = target->GetEffective(EFST_ALL_LIGHTGUARD, 1);
 	int maxHP = 0;
 	target->GetParameterValue(VAR_MAXHP, maxHP);
-	const int limit = (int)(std::max)(1.0, (double)(maxHP * percent) / 100.0);
+	double value = (double)(maxHP * percent) / 100.0;
+	if (value < 1.0)
+		value = 1.0;
+	const int limit = (int)value;
 	damage = (std::min)(damage, limit);
 	target->SetEffective(EFST_ALL_LIGHTGUARD_DELAY, time, 1, 0, 0, 0);
 }
