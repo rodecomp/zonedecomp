@@ -329,7 +329,7 @@ bool CPCQuestEvent::Add_HuntingMissionEx(unsigned long in_questID, __int64 in_hu
 		return false;
 	const int maxCount = g_questEventMgr.GetMaxCountByIdent(in_questID, in_huntIdent);
 	const TDATA_HUNT* hunt = g_questEventMgr.GetHunt(in_questID, in_huntIdent);
-	if (!hunt || !hunt->HasOption())
+	if (!hunt || (hunt->flag == 0 && hunt->minLevel == 0 && hunt->maxLevel == 0))
 		return false;
 	h->SetMissionEx(in_huntIdent, in_questID, 0, hunt->minLevel, hunt->maxLevel, hunt->flag, maxCount, in_count);
 	m_hunt_relation.InsertRelation(in_huntIdent, in_questID);
@@ -690,7 +690,7 @@ void CPCQuestEvent::SendHuntingQuest(bool in_isAll, unsigned long in_questID)
 				CHuntInfo* h = m_huntMgr.Get(*k);
 				if (h)
 				{
-					PACKET_QUEST_HUNT_PROGRESS e = {0, 0};
+					PACKET_QUEST_HUNT_PROGRESS e = {0};
 					e.questID = h->GetQuestID();
 					e.mobGID = h->GetMobGID();
 					e.maxCount = (unsigned short)h->GetMaxCount();
