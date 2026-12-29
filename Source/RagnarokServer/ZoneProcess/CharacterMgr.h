@@ -192,6 +192,7 @@ private:
 	CNPC* FindNPCByAID(unsigned long AID);
 	CItem* SearchItem(unsigned long AID);
 	CSkill* SearchSkill(unsigned long AID);
+	void SendToAllPC(int len, char* buf);
 	bool Create();  // 0x598ad9, name ours: the two maps of the players
 	void Destroy();  // 0x5991e4, name ours
 	CCharacter* SearchPCFromIndexInfo(unsigned long AID);

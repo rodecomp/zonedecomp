@@ -78,6 +78,16 @@ int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGr
 	unsigned long& io_ExpiredTime);
 }
 
+class CStaticNPCAID
+{
+public:
+	// INLINED
+	CStaticNPCAID(const int in_AID) : m_aid(in_AID) {}
+	// INLINED
+	virtual ~CStaticNPCAID() { CObjectAIDGenerator::GetObj()->Free(m_aid); }
+
+	/* 0004 */ int m_aid;
+};
 
 // OFFSET: 0x00597DE2
 // FUNCTION: fn_08701
@@ -243,15 +253,15 @@ CSkill* CCharacterMgr::AllocSkill(const std::string in_Name)
 CStoreAssistant* CCharacterMgr::AllocStoreAssistant()
 {
 	CStoreAssistant* assistant = m_storeAssistantPool.Alloc();
-	if (assistant == NULL)
-		return NULL;
-	const unsigned long AID = CObjectAIDGenerator::GetObj()->Alloc();
-	if (AID == 0)
+	if (assistant != NULL)
 	{
-		m_storeAssistantPool.Free(assistant);  // ours: the target loses the assistant it has taken
-		return NULL;
+		CStaticNPCAID aid(CObjectAIDGenerator::GetObj()->Alloc());
+		if (aid.m_aid == 0)
+			return NULL;
+
+		assistant->SetAccountID(aid.m_aid);
+		aid.m_aid = 0;
 	}
-	assistant->SetAccountID(AID);
 	return assistant;
 }
 // OFFSET: 0x00599851
@@ -1347,6 +1357,8 @@ void CCharacterMgr::FinalDungeon_Npc(const std::string in_mapName)
 	}
 }
 
+// OFFSET: 0x0059BA45
+// FUNCTION: fn_08798
 void CCharacterMgr::ProcessAllCharacter()
 {
 	if (g_IsDisconnectAll == true || !C2InterServerClient::GetObj()->isAuth())
@@ -1370,7 +1382,7 @@ void CCharacterMgr::ProcessAllCharacter()
 					++NumPlayerValidCount;
 
 				if (g_IsDisconnectAll == true)
-					pc->AddErrorCnt("CharacterMgr.cpp", 0xa36, 4, timeGetTime());
+					pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0xa36, 4, timeGetTime());
 			}
 		}
 
@@ -1383,7 +1395,7 @@ void CCharacterMgr::ProcessAllCharacter()
 	for (CPC* pc = m_pPCSessionMap->First(); pc != NULL; pc = m_pPCSessionMap->Next(pc->GetLoginKey()))
 	{
 		if (!CDumpAnalysisHelper::GetObj()->IsPCVirtualTable(pc))
-			NCriticalErrorLog::GetObj()->WriteFmt("CharacterMgr.cpp", 0xa4b,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0xa4b,
 				"[blreo] hm.... cpc class virtual function table pointer");
 		if (pc->AsyncMonopolyProcess())
 			continue;
@@ -1395,7 +1407,7 @@ void CCharacterMgr::ProcessAllCharacter()
 		}
 
 		if (pc->GetErrorCount() < 4 && pc->OnProcess() != -1)
-			pc->AddErrorCnt("CharacterMgr.cpp", 0xa63, 4, timeGetTime());
+			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0xa63, 4, timeGetTime());
 
 		if (pc->m_isValid == TRUE)
 			++NumPlayerValidCount;
@@ -1403,38 +1415,28 @@ void CCharacterMgr::ProcessAllCharacter()
 
 	m_curValidPlayChar = NumPlayerValidCount;  // the number of the disconnected stays, 0x59bb32
 
-	std::map<unsigned long, CSkill*>::iterator iterSkill = m_skill.begin();
+	std::map<unsigned long, CSkill*>::const_iterator iterSkill = m_skill.begin();
 	while (iterSkill != m_skill.end())
 	{
 		// a skill whose OnProcess fails is marked and leaves at the next round, as an NPC does
-		CSkill* asb6Skill = iterSkill->second;
-		if (asb6Skill == NULL)
-			continue;  // as in the original: the loop stays at an empty entry (there is never one)
-		if ((unsigned int)asb6Skill->GetErrorCount() >= MAX_ERROR_TOLERANCE)
-		{
-			asb6Skill->OnDisappear();
-			Free(asb6Skill);
-			iterSkill = m_skill.erase(iterSkill);
-		}
-		else
-		{
-			if (asb6Skill->OnProcess() != -1)
-				asb6Skill->AddErrorCnt("CharacterMgr.cpp", 0xaec, 4, timeGetTime());
-			++iterSkill;
-		}
-		continue;
 		CSkill* skill = iterSkill->second;
-		if (skill->OnProcess() != -1)
+		if (skill == NULL)
+			continue;  // as in the original: the loop stays at an empty entry (there is never one)
+		if ((unsigned int)skill->GetErrorCount() >= MAX_ERROR_TOLERANCE)
 		{
 			skill->OnDisappear();
 			Free(skill);
 			iterSkill = m_skill.erase(iterSkill);
 		}
 		else
+		{
+			if (skill->OnProcess() != -1)
+				skill->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0xaec, 4, timeGetTime());
 			++iterSkill;
+		}
 	}
 
-	std::map<unsigned long, CItem*>::iterator itemIter = m_item.begin();
+	std::map<unsigned long, CItem*>::const_iterator itemIter = m_item.begin();
 	while (itemIter != m_item.end())
 	{
 		CItem* item = itemIter->second;
@@ -1448,7 +1450,7 @@ void CCharacterMgr::ProcessAllCharacter()
 			++itemIter;
 	}
 
-	std::map<int, CNPC*>::iterator npcIter = m_npcMap.begin();
+	std::map<int, CNPC*>::const_iterator npcIter = m_npcMap.begin();
 	while (npcIter != m_npcMap.end())
 	{
 		CNPC* npc = npcIter->second;
@@ -1463,17 +1465,17 @@ void CCharacterMgr::ProcessAllCharacter()
 			npcIter = m_npcMap.erase(npcIter);
 		}
 	}
-	std::map<unsigned long, CStoreAssistant*>::iterator assistantIter = m_storeAssistant.begin();
+	std::map<unsigned long, CStoreAssistant*>::const_iterator assistantIter = m_storeAssistant.begin();
 	while (assistantIter != m_storeAssistant.end())
 	{
 		CStoreAssistant* const assistant = assistantIter->second;
-		if (assistant->OnProcess() == -1)
+		if (assistant->OnProcess() != -1)
 		{
-			++assistantIter;
-			continue;
+			Free(assistant);
+			assistantIter = m_storeAssistant.erase(assistantIter);
 		}
-		Free(assistant);
-		assistantIter = m_storeAssistant.erase(assistantIter);
+		else
+			++assistantIter;
 	}
 }
 
@@ -1513,6 +1515,13 @@ void CCharacterMgr::BroadCast(CBroadCastFunc& in_func)
 // OFFSET: 0x00598AD0
 // FUNCTION: fn_08728
 void CCharacterMgr::BroadCast(int len, char* buf)
+{
+	SendToAllPC(len, buf);
+}
+
+// OFFSET: 0x005989D8
+// FUNCTION: fn_08725
+void CCharacterMgr::SendToAllPC(int len, char* buf)
 {
 	for (CPC* pc = m_pPCSessionMap->First(); pc != NULL; pc = m_pPCSessionMap->Next(pc->GetLoginKey()))
 	{
@@ -2285,17 +2294,25 @@ std::vector<CSkill*> CCharacterMgr::GetSkillList(const CMyRect& in_Rect, CMapRes
 	std::vector<CSkill*> list;
 	if (in_cpMapRes == NULL)
 		return list;
-	NEIGHBORHOOD_SECTION sections = {};
-	in_cpMapRes->m_sectionMgr.GetNeighborhoodSections(in_Rect.centerXpos(), in_Rect.centerYpos(), 15, &sections);
-	for (int i = 0; i < 4; ++i)
+	const int yPos = in_Rect.centerYpos();
+	const int xPos = in_Rect.centerXpos();
+	NEIGHBORHOOD_SECTION sections;
+	sections.section[0] = NULL;
+	sections.section[1] = NULL;
+	sections.section[2] = NULL;
+	sections.section[3] = NULL;
+	in_cpMapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, 15, &sections);
+	for (unsigned int i = 0; i < 4; ++i)
 	{
-		if (sections.section[i] == NULL)
+		std::vector<CCharacter*>* const section = sections.section[i];
+		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 		{
-			if (*it == NULL || (*it)->GetType() != SKILL_TYPE || *it == in_cpExcept)
+			CCharacter* const character = *it;
+			if (character == NULL || character->GetType() != SKILL_TYPE || character == in_cpExcept)
 				continue;
-			CSkill* const skill = static_cast<CSkill*>(*it);
+			CSkill* const skill = static_cast<CSkill*>(character);
 			if ((skill->m_groupFlag & 1) == 0 && skill->IsIntersection(in_Rect))
 				list.push_back(skill);
 		}
