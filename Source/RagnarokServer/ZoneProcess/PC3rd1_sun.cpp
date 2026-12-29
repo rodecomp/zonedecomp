@@ -964,23 +964,24 @@ CActor::SKILL_RETURN CPC::NC_DISJOINT(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	this->ConsumeItemByUseSkill(6186, 1, true);
 	if (!SK_NC_FAW::IsMyFAW(this, in_cpTarget))
 	{
-		// the FAW's owner AID; see SkillTypeInfo3rd1_Mechanic.cpp
-		unsigned long ownerAID = static_cast<CNPC*>(in_cpTarget)->GetMyCreatorPCAID();
 		int percent = 50;
+		unsigned long ownerAID = static_cast<CNPC*>(in_cpTarget)->GetMyCreatorPCAID();
 		CCharacter* owner = CCharacterMgr::GetObj()->FindCharacter(ownerAID, PC_TYPE);
 		if (owner != NULL)
 		{
 			int ownerLevel = 0;
 			owner->GetParameterValue(VAR_CLEVEL, ownerLevel);
-			percent += ((CPC*)(this))->m_characterInfo.clevel - ownerLevel;
+			percent += m_characterInfo.clevel - ownerLevel;
 			if (percent <= 0)
 				percent = 0;
 		}
-		if (GetServerRandom(0, 20000) % 100 >= percent)
+		if (GetServerRandom(0, 20000) % 100 < percent)
+			CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget->GetAccountID(), CM_DISAPPEAR, 1, 0, 0, MSGpar::CVar());
+		else
 			return SKILL_RETURN_FAIL;
 	}
-
-	CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget->GetAccountID(), CM_DISAPPEAR, 1, 0, 0, MSGpar::CVar());
+	else
+		CCharacterMgr::GetObj()->SendMsg(this, in_cpTarget->GetAccountID(), CM_DISAPPEAR, 1, 0, 0, MSGpar::CVar());
 	return SKILL_RETURN_SUCCESS;
 }
 

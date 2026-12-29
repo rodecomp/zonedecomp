@@ -209,9 +209,9 @@ bool CTask_GetAllRodex::operator()(CActor* in_cpActor)  // 0x43060d
 	if (in_cpActor->GetType() != PC_TYPE)
 		return true;
 	CPC* const pc = static_cast<CPC*>(in_cpActor);
-	if (pc->m_isValid == 0)
+	if (!pc->IsValid())
 		return true;
-	if (pc->m_mapRes == NULL)
+	if (pc->GetMapRes() == NULL)
 		return true;
 	const int remaining = m_Count - m_Sent;
 	const int count = remaining > MAX_MAIL ? MAX_MAIL : remaining;
