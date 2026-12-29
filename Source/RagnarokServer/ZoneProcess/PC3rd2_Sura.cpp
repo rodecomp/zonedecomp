@@ -337,6 +337,8 @@ CActor::SKILL_RETURN CPC::SR_GENTLETOUCH_QUIET(CCharacter* in_cpTarget, MSG_TYPE
 }
 
 // LTCG in the base build: this in ebx (first stack slot), target in edi, pData on the stack.
+// OFFSET: 0x004D4A67
+// FUNCTION: fn_04953
 CActor::SKILL_RETURN CPC::SR_GENTLETOUCH_CURE(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_pData)
 {
 	static SK_SR_GENTLETOUCH_CURE* cpSK_SR_GENTLETOUCH_CURE = (SK_SR_GENTLETOUCH_CURE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SR_GENTLETOUCH_CURE);
@@ -351,9 +353,7 @@ CActor::SKILL_RETURN CPC::SR_GENTLETOUCH_CURE(CCharacter* in_cpTarget, const MSG
 	const int heal = (int)(((double)in_pData.skLevel / 100.0) * (double)sp + (double)(in_pData.skLevel * 120));
 	in_cpTarget->UpdateParameterValue(VAR_HP, heal);
 	}
-	int base = GetDexValue() + m_characterInfo.clevel;
-	double chance = base * 0.25;
-	chance += in_pData.skLevel * 5;
+	const double chance = in_pData.skLevel * 5 + (GetDexValue() + m_characterInfo.clevel) * 0.25;
 	int cut = (int)(chance - (double)GetServerRandom(1, 10));
 	if (GetServerRandom(0, 20000) % 100 < cut)
 	{

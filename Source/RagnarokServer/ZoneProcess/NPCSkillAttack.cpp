@@ -1207,13 +1207,15 @@ void CNPC::PA_PRESSURE(CCharacter* target, MSG_TYPE4_FIVEDWORD* msg)
 	}
 }
 
+// OFFSET: 0x0055D8BC
+// FUNCTION: fn_07278
 void CNPC::SummonMonster(SummonMobList* summonList, unsigned short skill, int a, int b)
 {
-	if (summonList == NULL || summonList->summonMob.size() == 0)  // the original doesn't look for NULL (0x55d8c8)
+	if (summonList->summonMob.size() == 0)
 		return;
 	const int num = summonList->num;
 	SummonMobList::MOB_LIST::iterator it = summonList->summonMob.begin();
-	for (int i = 0; i < num; ++i)
+	for (int i = 1; i <= num; ++i)
 	{
 		// fewer kinds than monsters: start the list again
 		if (it == summonList->summonMob.end())
