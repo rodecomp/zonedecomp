@@ -58,8 +58,6 @@ struct GAT_CELL
 };
 }
 
-
-
 // OFFSET: 0x0069A1F0
 // FUNCTION: fn_16773
 int CMapRes::Load(const char* fName, int mapID, int mapType)
@@ -138,16 +136,15 @@ int CMapRes::Load(const char* fName, int mapID, int mapType)
 		GAT_CELL* cells = new GAT_CELL[width * height];
 		fread(cells, width * height * sizeof(GAT_CELL), 1, gat);
 		fclose(gat);
-		m_height = height;
 		m_width = width;
+		m_height = height;
 		m_TileInfo = new unsigned char[width * height];
 		for (int x = 0; x < m_width; x++)
 		{
 			for (int y = 0; y < m_height; y++)
 			{
 				int index = m_width * y + x;
-				const GAT_CELL& cell = cells[index];
-				const int type = cell.type;
+				const int type = cells[index].type;
 				m_TileInfo[index] = 0;
 				if (type == 5)
 				{
@@ -158,7 +155,7 @@ int CMapRes::Load(const char* fName, int mapID, int mapType)
 					m_TileInfo[index] |= 1;
 				else
 					m_TileInfo[index] |= 2;
-				if (cell.height[0] > water)
+				if (cells[index].height[0] > water)
 					m_TileInfo[index] |= 4;
 			}
 		}
@@ -239,7 +236,6 @@ inline unsigned char CMapRes::GetTileInfo(int xPos, int yPos) const
 	return m_TileInfo[xPos + yPos * m_width];
 }
 
-
 // OFFSET: 0x0069A0FA
 // FUNCTION: fn_16765
 int CMapRes::IsMovableCell(int xPos, int yPos) const
@@ -305,11 +301,9 @@ void CMapRes::GetRandomPos(int& x, int& y, int minRange, int maxRange, unsigned 
 		{
 			if (i != 0 || j != 0)
 			{
-				int range = maxRange - minRange;
-				int rx = range > 1 ? range : 1;
-				int nx = (GetServerRandom(0, 20000) % rx + minRange) * i * signX + x;
-				int ry = range > 1 ? range : 1;
-				int ny = (GetServerRandom(0, 20000) % ry + minRange) * j * signY + y;
+				int range = maxRange - minRange > 1 ? maxRange - minRange : 1;
+				int nx = (GetServerRandom(0, 20000) % range + minRange) * i * signX + x;
+				int ny = (GetServerRandom(0, 20000) % range + minRange) * j * signY + y;
 				if (nx > 6 && nx < m_width - 6 && ny > 6 && ny < m_height - 6 && (GetTileInfo(nx, ny) & 1) == 0)
 				{
 					x = nx;
@@ -395,22 +389,22 @@ void CMapRes::Broadcast(const BROADCAST_INFO* info)
 {
 	if (info == NULL || info->text == NULL)
 		return;
-	unsigned int copyLen = strlen(info->text) > 256 ? 256 : strlen(info->text);
+	const int copyLen = (int)strlen(info->text) > 256 ? 256 : (int)strlen(info->text);
 	char* buf;
-	int len;
 	if (HEADER_ZC_BROADCAST == info->command)
 	{
-		len = copyLen + 5;
+		const int len = copyLen + 5;
 		buf = (char*)_malloca(len);
 		if (buf == NULL)
 			return;
 		*(short*)buf = HEADER_ZC_BROADCAST;
 		*(short*)(buf + 2) = (short)len;
 		memcpy_s(buf + 4, len - 4, info->text, copyLen);
+		buf[copyLen + 4] = 0;
 	}
 	else
 	{
-		len = copyLen + 17;
+		const int len = copyLen + 17;
 		buf = (char*)_malloca(len);
 		if (buf == NULL)
 			return;
@@ -422,8 +416,8 @@ void CMapRes::Broadcast(const BROADCAST_INFO* info)
 		*(short*)(buf + 12) = info->fontAlign;
 		*(short*)(buf + 14) = info->fontY;
 		memcpy_s(buf + 16, len - 16, info->text, copyLen);
+		buf[copyLen + 16] = 0;
 	}
-	buf[len - 1] = 0;
 	Send(*(unsigned short*)(buf + 2), buf, info->flag, info->param);
 	_freea(buf);
 }
