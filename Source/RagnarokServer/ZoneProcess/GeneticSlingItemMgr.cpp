@@ -1,6 +1,6 @@
 // GeneticSlingItemMgr.obj: the Genetic's sling items (base build PDB; item IDs 0x3081.. are eaten, 0x33cc.. thrown).
 // LTCG gives the helpers their own registers.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ScriptFunc.h"
 #include <winsock2.h>
 #include <windows.h>
@@ -23,6 +23,7 @@ CGeneticSlingItemMgr* CGeneticSlingItemMgr::m_cpSelf = NULL;
 
 namespace
 {
+// INLINED
 __forceinline void SendDamage(CActor* in_cpFirst, CActor* in_cpSecond, int in_Damage, int in_ITID)
 {
 	COMMAND_QUEUE command;
@@ -38,33 +39,43 @@ __forceinline void SendDamage(CActor* in_cpFirst, CActor* in_cpSecond, int in_Da
 	command.par7 = MSGpar::PutInts(in_Damage, in_ITID);
 	in_cpFirst->InsertCommand(&command);
 }
-__forceinline void AddStatus(CPC* in_cpPlayer, int in_Status, int in_Amount)
+// INLINED
+__forceinline void AddStatus(CActor* in_cpActor, int in_Status, int in_Amount)
 {
 	CITZMsg msg(0, 0x10);
 	msg.m_pad0 = in_Status;
 	msg.m_statusID = in_Amount;
-	CCharacterMgr::GetObj()->SendCommand(in_cpPlayer->GetAccountID(), &msg);
+	CCharacterMgr::GetObj()->SendCommand(in_cpActor->GetAccountID(), &msg);
 }
-__forceinline void TakeStatus(CPC* in_cpPlayer, int in_Status, int in_Amount)
+// INLINED
+__forceinline void TakeStatus(CActor* in_cpActor, int in_Status, int in_Amount)
 {
 	CITZMsg msg(0, 0x11);
 	msg.m_pad0 = 0;
 	msg.m_statusID = in_Status;
 	msg.m_amount = abs(in_Amount);
-	CCharacterMgr::GetObj()->SendCommand(in_cpPlayer->GetAccountID(), &msg);
+	CCharacterMgr::GetObj()->SendCommand(in_cpActor->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059E3FF
+// FUNCTION: fn_08873
 __declspec(noinline) void OnConsume_II_SAVAGE_STEAK(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_SAVAGE_STEAK, 0x493e0, 1, 0, 0, 0);
 }
+// OFFSET: 0x0059DEBA
+// FUNCTION: fn_08858
 __declspec(noinline) void OnConsume_II_COCKTAIL_WARG_BLOOD(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_COCKTAIL_WARG_BLOOD, 0x493e0, 1, 0, 0, 0);
 }
+// OFFSET: 0x0059E3DB
+// FUNCTION: fn_08872
 __declspec(noinline) void OnConsume_II_PUTTI_TAILS_NOODLES(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_PUTTI_TAILS_NOODLES, 0x493e0, 1, 0, 0, 0);
 }
+// OFFSET: 0x0059EB9C
+// FUNCTION: fn_08883
 __declspec(noinline) void OnThrow_II_DARK_LUMP(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	int a = 0;
@@ -75,6 +86,8 @@ __declspec(noinline) void OnThrow_II_DARK_LUMP(CActor* in_cpFirst, CActor* in_cp
 	in_cpFirst->GetParameterValue(VAR_STR, c);
 	SendDamage(in_cpFirst, in_cpSecond, (b + c + a) / 3, 0x33d1);
 }
+// OFFSET: 0x0059EAD2
+// FUNCTION: fn_08882
 __declspec(noinline) void OnThrow_II_DARK_HARD_LUMP(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	int a = 0;
@@ -85,6 +98,8 @@ __declspec(noinline) void OnThrow_II_DARK_HARD_LUMP(CActor* in_cpFirst, CActor* 
 	in_cpFirst->GetParameterValue(VAR_STR, c);
 	SendDamage(in_cpFirst, in_cpSecond, (a + b + c) / 2, 0x33d2);
 }
+// OFFSET: 0x0059F676
+// FUNCTION: fn_08909
 __declspec(noinline) void OnThrow_II_VERY_HARD_LUMP(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	int a = 0;
@@ -95,10 +110,14 @@ __declspec(noinline) void OnThrow_II_VERY_HARD_LUMP(CActor* in_cpFirst, CActor* 
 	in_cpFirst->GetParameterValue(VAR_STR, c);
 	SendDamage(in_cpFirst, in_cpSecond, c + b + a, 0x33d3);
 }
+// OFFSET: 0x0059ED3E
+// FUNCTION: fn_08885
 __declspec(noinline) void OnThrow_II_MYSTERIOUS_POWDER(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	in_cpSecond->SetEffective(EFST_MYSTERIOUS_POWDER, 0x2710, 1, 0, 0, 0);
 }
+// OFFSET: 0x0059E925
+// FUNCTION: fn_08880
 __declspec(noinline) void OnThrow_II_APPLE_BOMB(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	int a = 0;
@@ -109,6 +128,8 @@ __declspec(noinline) void OnThrow_II_APPLE_BOMB(CActor* in_cpFirst, CActor* in_c
 	in_cpFirst->GetParameterValue(VAR_CLEVEL, c);
 	SendDamage(in_cpFirst, in_cpSecond, (a + b + 0x12c) * (c / 100), 0x33cc);
 }
+// OFFSET: 0x0059F739
+// FUNCTION: fn_08910
 __declspec(noinline) void OnThrow_II_YAJI_BOMB(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	int a = 0;
@@ -120,6 +141,8 @@ __declspec(noinline) void OnThrow_II_YAJI_BOMB(CActor* in_cpFirst, CActor* in_cp
 	in_cpFirst->GetParameterValue(VAR_CLEVEL, c);
 	SendDamage(in_cpFirst, in_cpSecond, (a + b + 0x320) * (c / 100), 0x33cd);
 }
+// OFFSET: 0x0059EC67
+// FUNCTION: fn_08884
 __declspec(noinline) void OnThrow_II_MELON_BOMB(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	int a = 0;
@@ -191,6 +214,8 @@ __declspec(noinline) void OnThrow_II_PINE_BOMB(CActor* in_cpFirst, CActor* in_cp
 	}
 }
 
+// OFFSET: 0x0059E9FB
+// FUNCTION: fn_08881
 __declspec(noinline) void OnThrow_II_BANANA_BOMB(CActor* in_cpFirst, CActor* in_cpSecond)
 {
 	int a = 0;
@@ -202,6 +227,8 @@ __declspec(noinline) void OnThrow_II_BANANA_BOMB(CActor* in_cpFirst, CActor* in_
 	int d = 0;
 	SendDamage(in_cpFirst, in_cpSecond, (b + a + 0x36d) * (c / 100), 0x33d0);
 }
+// OFFSET: 0x0059F2E8
+// FUNCTION: fn_08896
 __declspec(noinline) void OnThrow_II_THROW_HP_POTION_SMALL(CActor* in_cpFirst, CActor* in_cpTarget)
 {
 	int p = 0;
@@ -212,6 +239,8 @@ __declspec(noinline) void OnThrow_II_THROW_HP_POTION_SMALL(CActor* in_cpFirst, C
 	msg.m_pad0 = 1;
 	CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059F268
+// FUNCTION: fn_08895
 __declspec(noinline) void OnThrow_II_THROW_HP_POTION_MIDDLE(CActor* in_cpFirst, CActor* in_cpTarget)
 {
 	int p = 0;
@@ -222,6 +251,8 @@ __declspec(noinline) void OnThrow_II_THROW_HP_POTION_MIDDLE(CActor* in_cpFirst, 
 	msg.m_pad0 = 2;
 	CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059F1E8
+// FUNCTION: fn_08894
 __declspec(noinline) void OnThrow_II_THROW_HP_POTION_LARGE(CActor* in_cpFirst, CActor* in_cpTarget)
 {
 	int p = 0;
@@ -232,6 +263,8 @@ __declspec(noinline) void OnThrow_II_THROW_HP_POTION_LARGE(CActor* in_cpFirst, C
 	msg.m_pad0 = 5;
 	CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059F57F
+// FUNCTION: fn_08907
 __declspec(noinline) void OnThrow_II_THROW_SP_POTION_SMALL(CActor* in_cpFirst, CActor* in_cpTarget)
 {
 	int p = 0;
@@ -242,6 +275,8 @@ __declspec(noinline) void OnThrow_II_THROW_SP_POTION_SMALL(CActor* in_cpFirst, C
 	msg.m_pad0 = 2;
 	CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059F505
+// FUNCTION: fn_08906
 __declspec(noinline) void OnThrow_II_THROW_SP_POTION_MIDDLE(CActor* in_cpFirst, CActor* in_cpTarget)
 {
 	int p = 0;
@@ -252,6 +287,8 @@ __declspec(noinline) void OnThrow_II_THROW_SP_POTION_MIDDLE(CActor* in_cpFirst, 
 	msg.m_pad0 = 4;
 	CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059F488
+// FUNCTION: fn_08905
 __declspec(noinline) void OnThrow_II_THROW_SP_POTION_LARGE(CActor* in_cpFirst, CActor* in_cpTarget)
 {
 	int p = 0;
@@ -262,19 +299,27 @@ __declspec(noinline) void OnThrow_II_THROW_SP_POTION_LARGE(CActor* in_cpFirst, C
 	msg.m_pad0 = 8;
 	CCharacterMgr::GetObj()->SendCommand(in_cpTarget->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059E089
+// FUNCTION: fn_08862
 __declspec(noinline) void OnConsume_II_EXTRACT_WHITE_POTION_Z(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_EXTRACT_WHITE_POTION_Z, 0x7a120, 0x14, 0, 0, 0);
 	TakeStatus(in_cpPlayer, 5, 1000);
 }
+// OFFSET: 0x0059E065
+// FUNCTION: fn_08861
 __declspec(noinline) void OnConsume_II_EXTRACT_SALAMINE_JUICE(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_EXTRACT_SALAMINE_JUICE, 0x7a120, 0xa, 0, 0, 0);
 }
+// OFFSET: 0x0059E102
+// FUNCTION: fn_08863
 __declspec(noinline) void OnConsume_II_FULL_SWING_K(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_FULL_SWING_K, 0x7a120, 0x32, 0, 0, 0);
 }
+// OFFSET: 0x0059DEDE
+// FUNCTION: fn_08859
 __declspec(noinline) void OnConsume_II_CURE_FREE(CPC* in_cpPlayer)
 {
 	AddStatus(in_cpPlayer, 0x8, 100);
@@ -285,26 +330,38 @@ __declspec(noinline) void OnConsume_II_CURE_FREE(CPC* in_cpPlayer)
 	in_cpPlayer->ResetEffective(EFST_PROPERTYUNDEAD, 0);
 	TakeStatus(in_cpPlayer, 5, 500);
 }
+// OFFSET: 0x0059E393
+// FUNCTION: fn_08870
 __declspec(noinline) void OnConsume_II_MUSTLE_M(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_MUSTLE_M, 0x7a120, 5, 0, 0, 0);
 }
+// OFFSET: 0x0059E36F
+// FUNCTION: fn_08869
 __declspec(noinline) void OnConsume_II_MINOR_BBQ(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_MINOR_BBQ, 0x493e0, 1, 0, 0, 0);
 }
+// OFFSET: 0x0059E423
+// FUNCTION: fn_08874
 __declspec(noinline) void OnConsume_II_SIROMA_ICE_TEA(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_SIROMA_ICE_TEA, 0x493e0, 1, 0, 0, 0);
 }
+// OFFSET: 0x0059E041
+// FUNCTION: fn_08860
 __declspec(noinline) void OnConsume_II_DROCERA_HERB_STEAMED(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_DROCERA_HERB_STEAMED, 0x493e0, 1, 0, 0, 0);
 }
+// OFFSET: 0x0059E3B7
+// FUNCTION: fn_08871
 __declspec(noinline) void OnConsume_II_OVERDONE_FOOD(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_STOMACHACHE, 0xea60, 1, 0, 0, 0);
 }
+// OFFSET: 0x0059E27C
+// FUNCTION: fn_08866
 __declspec(noinline) void OnConsume_II_HP_POTION_SMALL(CPC* in_cpPlayer)
 {
 	int p = 0;
@@ -325,6 +382,8 @@ __declspec(noinline) void OnConsume_II_HP_POTION_SMALL(CPC* in_cpPlayer)
 	}
 	CCharacterMgr::GetObj()->SendCommand(in_cpPlayer->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059E1D1
+// FUNCTION: fn_08865
 __declspec(noinline) void OnConsume_II_HP_POTION_MIDDLE(CPC* in_cpPlayer)
 {
 	int p = 0;
@@ -345,6 +404,8 @@ __declspec(noinline) void OnConsume_II_HP_POTION_MIDDLE(CPC* in_cpPlayer)
 	}
 	CCharacterMgr::GetObj()->SendCommand(in_cpPlayer->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059E126
+// FUNCTION: fn_08864
 __declspec(noinline) void OnConsume_II_HP_POTION_LARGE(CPC* in_cpPlayer)
 {
 	int p = 0;
@@ -365,6 +426,8 @@ __declspec(noinline) void OnConsume_II_HP_POTION_LARGE(CPC* in_cpPlayer)
 	}
 	CCharacterMgr::GetObj()->SendCommand(in_cpPlayer->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059E594
+// FUNCTION: fn_08877
 __declspec(noinline) void OnConsume_II_SP_POTION_SMALL(CPC* in_cpPlayer)
 {
 	int p = 0;
@@ -385,6 +448,8 @@ __declspec(noinline) void OnConsume_II_SP_POTION_SMALL(CPC* in_cpPlayer)
 	}
 	CCharacterMgr::GetObj()->SendCommand(in_cpPlayer->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059E4EE
+// FUNCTION: fn_08876
 __declspec(noinline) void OnConsume_II_SP_POTION_MIDDLE(CPC* in_cpPlayer)
 {
 	int p = 0;
@@ -405,6 +470,8 @@ __declspec(noinline) void OnConsume_II_SP_POTION_MIDDLE(CPC* in_cpPlayer)
 	}
 	CCharacterMgr::GetObj()->SendCommand(in_cpPlayer->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059E447
+// FUNCTION: fn_08875
 __declspec(noinline) void OnConsume_II_SP_POTION_LARGE(CPC* in_cpPlayer)
 {
 	int p = 0;
@@ -425,22 +492,134 @@ __declspec(noinline) void OnConsume_II_SP_POTION_LARGE(CPC* in_cpPlayer)
 	}
 	CCharacterMgr::GetObj()->SendCommand(in_cpPlayer->GetAccountID(), &msg);
 }
+// OFFSET: 0x0059E63B
+// FUNCTION: fn_08878
 __declspec(noinline) void OnConsume_II_VITATA_500(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_VITATA_500, 0x7a120, 0x14, 5, 0, 0);
 	TakeStatus(in_cpPlayer, 7, 200);
 }
+// OFFSET: 0x0059DE96
+// FUNCTION: fn_08857
 __declspec(noinline) void OnConsume_II_BOOST500(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_BOOST500, 0x7a120, 0xa, 0, 0, 0);
 }
+// OFFSET: 0x0059E34B
+// FUNCTION: fn_08868
 __declspec(noinline) void OnConsume_II_MANA_PLUS(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_MANA_PLUS, 0x7a120, 0x32, 0, 0, 0);
 }
+// OFFSET: 0x0059E327
+// FUNCTION: fn_08867
 __declspec(noinline) void OnConsume_II_LIFE_FORCE_F(CPC* in_cpPlayer)
 {
 	in_cpPlayer->SetEffective(EFST_LIFE_FORCE_F, 0x7a120, 5, 0, 0, 0);
+}
+// OFFSET: 0x0059EF57
+// FUNCTION: fn_08887
+__declspec(noinline) void OnThrow_II_THROW_BOOST500(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_BOOST500, 0x7a120, 0xa, 0, 0, 0);
+}
+// OFFSET: 0x0059EF7B
+// FUNCTION: fn_08888
+__declspec(noinline) void OnThrow_II_THROW_COCKTAIL_WARG_BLOOD(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_COCKTAIL_WARG_BLOOD, 0x493e0, 1, 0, 0, 0);
+}
+// OFFSET: 0x0059EFA0
+// FUNCTION: fn_08889
+__declspec(noinline) void OnThrow_II_THROW_CURE_FREE(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	AddStatus(in_cpTarget, 0x8, 100);
+	AddStatus(in_cpTarget, 0xc, 100);
+	AddStatus(in_cpTarget, 0x6, 100);
+	AddStatus(in_cpTarget, 0x7, 100);
+	in_cpTarget->ResetEffective(EFST_MASK, 0);
+	in_cpTarget->ResetEffective(EFST_PROPERTYUNDEAD, 0);
+	TakeStatus(in_cpTarget, 5, 500);
+}
+// OFFSET: 0x0059F103
+// FUNCTION: fn_08890
+__declspec(noinline) void OnThrow_II_THROW_DROCERA_HERB_STEAMED(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_DROCERA_HERB_STEAMED, 0x493e0, 1, 0, 0, 0);
+}
+// OFFSET: 0x0059F127
+// FUNCTION: fn_08891
+__declspec(noinline) void OnThrow_II_THROW_EXTRACT_SALAMINE_JUICE(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_EXTRACT_SALAMINE_JUICE, 0x7a120, 0xa, 0, 0, 0);
+}
+// OFFSET: 0x0059F14B
+// FUNCTION: fn_08892
+__declspec(noinline) void OnThrow_II_THROW_EXTRACT_WHITE_POTION_Z(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_EXTRACT_WHITE_POTION_Z, 0x7a120, 0x14, 0, 0, 0);
+	TakeStatus(in_cpTarget, 5, 1000);
+}
+// OFFSET: 0x0059F1C4
+// FUNCTION: fn_08893
+__declspec(noinline) void OnThrow_II_THROW_FULL_SWING_K(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_FULL_SWING_K, 0x7a120, 0x32, 0, 0, 0);
+}
+// OFFSET: 0x0059F368
+// FUNCTION: fn_08897
+__declspec(noinline) void OnThrow_II_THROW_LIFE_FORCE_F(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_LIFE_FORCE_F, 0x7a120, 5, 0, 0, 0);
+}
+// OFFSET: 0x0059F38C
+// FUNCTION: fn_08898
+__declspec(noinline) void OnThrow_II_THROW_MANA_PLUS(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_MANA_PLUS, 0x7a120, 0x32, 0, 0, 0);
+}
+// OFFSET: 0x0059F3B0
+// FUNCTION: fn_08899
+__declspec(noinline) void OnThrow_II_THROW_MINOR_BBQ(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_MINOR_BBQ, 0x493e0, 1, 0, 0, 0);
+}
+// OFFSET: 0x0059F3D4
+// FUNCTION: fn_08900
+__declspec(noinline) void OnThrow_II_THROW_MUSTLE_M(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_MUSTLE_M, 0x7a120, 5, 0, 0, 0);
+}
+// OFFSET: 0x0059F3F8
+// FUNCTION: fn_08901
+__declspec(noinline) void OnThrow_II_THROW_OVERDONE_FOOD(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_STOMACHACHE, 0xea60, 1, 0, 0, 0);
+}
+// OFFSET: 0x0059F41C
+// FUNCTION: fn_08902
+__declspec(noinline) void OnThrow_II_THROW_PUTTI_TAILS_NOODLES(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_PUTTI_TAILS_NOODLES, 0x493e0, 1, 0, 0, 0);
+}
+// OFFSET: 0x0059F440
+// FUNCTION: fn_08903
+__declspec(noinline) void OnThrow_II_THROW_SAVAGE_STEAK(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_SAVAGE_STEAK, 0x493e0, 1, 0, 0, 0);
+}
+// OFFSET: 0x0059F464
+// FUNCTION: fn_08904
+__declspec(noinline) void OnThrow_II_THROW_SIROMA_ICE_TEA(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_SIROMA_ICE_TEA, 0x493e0, 1, 0, 0, 0);
+}
+// OFFSET: 0x0059F5FC
+// FUNCTION: fn_08908
+__declspec(noinline) void OnThrow_II_THROW_VITATA_500(CActor* in_cpFirst, CActor* in_cpTarget)
+{
+	in_cpTarget->SetEffective(EFST_VITATA_500, 0x7a120, 0x14, 5, 0, 0);
+	TakeStatus(in_cpTarget, 7, 200);
 }
 }  // namespace
 
@@ -649,6 +828,8 @@ bool CGeneticSlingItemMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0059DCC8
+// FUNCTION: fn_08855
 void CGeneticSlingItemMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
