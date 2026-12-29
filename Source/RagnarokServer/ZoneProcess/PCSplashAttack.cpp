@@ -154,6 +154,8 @@ std::vector<lcMySplashCH> GetSplashAttackCHList(CPC* in_cpPC, int in_Kind, PosIn
 
 // The percent of a skill's damage to every other player near a cell (the implicit splash)
 
+// OFFSET: 0x0052819E
+// FUNCTION: fn_06272
 void CPC::SplashImplicitAttack(int in_Percent, short in_x, short in_y, int in_Range, unsigned long in_ExcludeAID, bool in_IsHeal)
 {
 	if (m_mapRes == NULL)
@@ -182,8 +184,8 @@ void CPC::SplashImplicitAttack(int in_Percent, short in_x, short in_y, int in_Ra
 				continue;
 			if (!this->IsTarget(this, 0))
 				continue;
-			int px = 0;
-			int py = 0;
+			int px;
+			int py;
 			ch->GetParameterValue(VAR_CURXPOS, px);
 			ch->GetParameterValue(VAR_CURYPOS, py);
 			if (abs(in_x - px) > in_Range || abs(in_y - py) > in_Range)
@@ -197,44 +199,42 @@ void CPC::SplashImplicitAttack(int in_Percent, short in_x, short in_y, int in_Ra
 		if (ch == NULL)
 			continue;
 		unsigned long aid = ch->GetAccountID();
-		unsigned char msg[0x22];
-		memset(msg + 2, 0, sizeof(msg) - 2);
-		*(short*)(msg + 0) = 0x8c8;
-		*(int*)(msg + 2) = m_characterInfo.accountID;
-		*(int*)(msg + 6) = (int)aid;
-		*(int*)(msg + 0xe) = this->GetAttackMotionTime();
-		int v0 = 0;
-		ch->GetParameterValue(VAR_ATTACKEDMT, v0);
-		*(int*)(msg + 0x12) = v0;
-		if (in_IsHeal)
-			msg[0x1a] = 1;
-		msg[0x1d] = 0;
+		PACKET_ZC_NOTIFY_ACT3 packet = { 0 };
+		packet.PacketType = HEADER_ZC_NOTIFY_ACT3;
+		packet.GID = m_characterInfo.accountID;
+		packet.targetGID = aid;
+		packet.attackMT = this->GetAttackMotionTime();
+		int attackedMT;
+		ch->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
+		packet.attackedMT = attackedMT;
+		packet.action = 0;
 		COMMAND_QUEUE cmd;
-		int v = 0;
-		ch->GetParameterValue(in_IsHeal ? 8 : 6, v);
-		int damage = (int)(float)((double)(v * in_Percent) / 100.0);
-		if (!in_IsHeal)
+		int value = 0;
+		if (in_IsHeal)
 		{
-			// 0x5283c4: status 791 limits the part of the maximum HP that is taken
-			const int limit = ch->GetEffective(EFST_ALL_LIGHTGUARD, 0);
-			if (limit > 0)
+			packet.IsSPDamage = 1;
+			cmd.commandID = IMPLICIT_ATTACKED_SP_IN;
+			ch->GetParameterValue(8, value);
+			packet.damage = (int)(float)(value * in_Percent / 100.0);
+		}
+		else
+		{
+			cmd.commandID = IMPLICIT_ATTACKED_HP_IN;
+			ch->GetParameterValue(6, value);
+			packet.damage = (int)(float)(value * in_Percent / 100.0);
+			const int limitPercent = ch->GetEffective(EFST_ALL_LIGHTGUARD, 0);
+			if (limitPercent > 0)
 			{
-				double most = (double)(limit * v) / 100.0;
-				if (most <= 1.0)
-					most = 1.0;
-				if ((int)most < damage)
-					damage = (int)most;
+				const int limit = (int)__max(1.0, limitPercent * value / 100.0);
+				packet.damage = __min(limit, packet.damage);
 			}
 		}
-		*(int*)(msg + 0x16) = damage;
-		cmd.commandID = in_IsHeal ? IMPLICIT_ATTACKED_SP_IN : IMPLICIT_ATTACKED_HP_IN;
-		// The base calls GetAttackMotionTime once and reuses the packet field.
-		cmd.executionTime = timeGetTime() + *(int*)(msg + 0xe) + 10;
+		cmd.executionTime = timeGetTime() + packet.attackMT + 10;
 		cmd.sender = m_characterInfo.accountID;
-		cmd.par1 = damage;
-		cmd.par2 = (int)aid;
+		cmd.par1 = packet.damage;
+		cmd.par2 = aid;
 		ch->InsertCommand(&cmd);
-		CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, 0x22, (int)msg, 0, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, sizeof(packet), (int)&packet, 0, MSGpar::CVar());
 	}
 }
 
