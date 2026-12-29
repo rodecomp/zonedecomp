@@ -3,7 +3,6 @@
 // itself), their drops (Getmonmakingitem; item names through g_itpMgr), the event monsters' when g_isEventMonsterOn,
 // and SpawnSetInfo.scp. The error log names the file and line.
 #include "AegisChanges.h"
-#include "../../common/JobNames.h"
 #include "MonParameterMgr.h"  // first: ODBC.h before windows.h
 #include <stdio.h>
 #include <string.h>
@@ -123,12 +122,9 @@ void CMonParameterMgr::LoadSpawnInfo()
 	if (date != 20020627)
 		MessageBoxA(NULL, "spawnsetinfo.scp old version?", "error", MB_OK);
 
-	do
-	{
+	fgets(buf, 1024, fp);
+	while ((strstr(buf, "//") != NULL || strlen(buf) < 5) && !feof(fp))
 		fgets(buf, 1024, fp);
-		if (strstr(buf, "//") == NULL && strlen(buf) >= 5)
-			break;
-	} while (!feof(fp));
 
 	while (!feof(fp))
 	{
@@ -141,33 +137,32 @@ void CMonParameterMgr::LoadSpawnInfo()
 			sprintf_s(message, sizeof(message), "wrong monster mastername [%s] ", masterName);
 			MessageBoxA(NULL, message, "SpawnSetInfo.scp  error", MB_OK);
 		}
-		info.spriteType = this->GetJobID(slaveName);
-		if (info.spriteType == -1)
+		unsigned long slaveType = this->GetJobID(slaveName);
+		if (slaveType == -1)
 		{
 			char message[128] = { 0 };
 			sprintf_s(message, sizeof(message), "wrong monster slavename [%s] -> master[%s] ", slaveName, masterName);
 			MessageBoxA(NULL, message, "SpawnSetInfo.scp  error", MB_OK);
 		}
-		info.npcType = g_fsmMgr.GetKeyWord(npcTypeName);
-		if (info.npcType == -1)
+		int npcType = g_fsmMgr.GetKeyWord(npcTypeName);
+		if (npcType == -1)
 		{
 			char message[128] = { 0 };
 			sprintf_s(message, sizeof(message), "wrong monster type [%s] -> master[%s] slave[%s] ", npcTypeName,
 				masterName, slaveName);
 			MessageBoxA(NULL, message, "SpawnSetInfo.scp  error", MB_OK);
 		}
+		info.spriteType = slaveType;
+		info.npcType = npcType;
 		if (count >= 1 && count <= 15)
 			info.count = count;
 		else
 			info.count = 3;
 		m_spawnSetData[masterType] = info;
 
-		do
-		{
+		fgets(buf, 256, fp);
+		while ((strstr(buf, "//") != NULL || strlen(buf) < 5) && !feof(fp))
 			fgets(buf, 256, fp);
-			if (strstr(buf, "//") == NULL && strlen(buf) >= 5)
-				break;
-		} while (!feof(fp));
 	}
 
 	fclose(fp);

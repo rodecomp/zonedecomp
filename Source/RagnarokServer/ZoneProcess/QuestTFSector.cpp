@@ -114,7 +114,9 @@ int CQuestTFSector::LineComfile(const char* line, int size)
 			{
 				token.Delete(quotePos + 1);
 				delim = '"';
-				*arg = CQVar(token.SubStr(token.FindToken(delim)));
+				quotePos = token.FindToken(delim);
+				CQVar value(token.SubStr(quotePos));
+				*arg = value;
 			}
 			text.Delete(end + 1);
 			++arg;

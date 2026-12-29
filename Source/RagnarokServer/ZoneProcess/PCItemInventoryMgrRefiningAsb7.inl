@@ -31,28 +31,29 @@ void CPCItemInventoryMgr::RefineItem(const unsigned short in_index, const int in
 	IVItItem* const material = SearchItemByID(0, in_materialITID);
 	if (material == NULL)
 		return;
-	const int itemLevel = itp->GetItemLevel();
-	const int oldLevel = item->GetRefiningLevel();
+	const unsigned char itemLevel = itp->GetItemLevel();
+	const unsigned char oldLevel = item->GetRefiningLevel();
 	if (oldLevel >= MAX_REFINING_LEVEL)
 		return;
 
-	CRefiningUIMgr& refining = CRefiningMgr::GetObj()->GetUIMgr();
-	const CRefiningUIMgr::lcRefiningInfo info = refining.GetRefiningInfo(itp->GetLocation(m_owner->m_characterInfo.job),
-		(unsigned char)itemLevel, (unsigned char)oldLevel, in_materialITID);
+	const CRefiningUIMgr::lcRefiningInfo info = CRefiningMgr::GetObj()->GetUIMgr().GetRefiningInfo(
+		itp->GetLocation(m_owner->m_characterInfo.job), itemLevel, oldLevel, in_materialITID);
 	// as in the exe: for an item that is no material every member is -1 and it goes on, with that percent and price
 	const int percent = m_owner->GetPlusRefinerySuccessPercent() + info.m_Percent;
-	if (m_owner->m_characterInfo.money < info.m_Price)
+	const int price = info.m_Price;
+	const int downLevel = info.m_DownLevel;
+	if (m_owner->m_characterInfo.money < price)
 	{
 		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4b5e, 4, timeGetTime());
 		return;
 	}
-	m_owner->AddMoney(-info.m_Price);
+	m_owner->AddMoney(-price);
 	{
 		CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
 		CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 		if (itemLogDB != NULL)
 		{
-			itemLogDB->SetMoneyLog(0x12, m_owner, NULL, info.m_Price, 0, 0, 0);
+			itemLogDB->SetMoneyLog(0x12, m_owner, NULL, price, 0, 0, 0);
 			CAdvancedDBLogMgr::GetObj()->Request(logWork);
 		}
 	}
@@ -70,42 +71,42 @@ void CPCItemInventoryMgr::RefineItem(const unsigned short in_index, const int in
 		DeleteItem(0, blessingIndex, (short)need);
 		m_owner->NotifyDeleteItemFromBody(blessingIndex, (short)need, 0);
 	}
-	const unsigned short materialIndex = material->m_index;
 	AEGIS_ADDITEMLOG(0x11, m_owner, NULL, material, 0, 1, 0, "", 0);
+	const unsigned short materialIndex = material->m_index;
 	DeleteItem(0, materialIndex, 1);
 	m_owner->NotifyDeleteItemFromBody(materialIndex, 1, 0);
 
-	unsigned char newLevel = (unsigned char)oldLevel;
 	packet.PacketType = HEADER_ZC_ACK_ITEMREFINING;
-	if (GetServerRandom(0, 20000) % 100 < percent)
-	{
-		++newLevel;
-		m_owner->MulticastEffect(3);
-		packet.result = RESULT_SUCCESS;
-	}
-	else
+	unsigned char newLevel = oldLevel;
+	if (GetServerRandom(0, 20000) % 100 >= percent)
 	{
 		if (in_isUseBlessing)
 			packet.result = RESULT_BLESSED;
-		else if (info.m_DownLevel > 0)
+		else if (downLevel > 0)
 		{
-			newLevel = (unsigned char)(oldLevel - info.m_DownLevel);
+			newLevel = oldLevel - downLevel;
 			packet.result = RESULT_LEVEL_DOWN;
 		}
 		else
 			packet.result = RESULT_BROKEN;
 		m_owner->MulticastEffect(2);
 	}
+	else
+	{
+		newLevel = oldLevel + 1;
+		m_owner->MulticastEffect(3);
+		packet.result = RESULT_SUCCESS;
+	}
 	packet.index = item->m_index;
 	packet.refiningLevel = newLevel;
 	m_owner->Send(sizeof(packet), (char*)&packet);
 
-	const int ITID = item->m_ID;
-	if (packet.result == RESULT_BROKEN)
+	if (RESULT_BROKEN == packet.result)
 	{
-		const __int64 uniqueID = item->m_unique_identity_number;  // the exe reads it after the delete
 		const unsigned short index = item->m_index;
+		const int ITID = item->m_ID;
 		const int isDeleted = DeleteItem(0, index, 1);
+		const __int64 uniqueID = item->m_unique_identity_number;
 		m_owner->NotifyDeleteItemFromBody(index, 1, 2);
 		CAdvancedDBLogMgr::GetObj()->SetRefiningLog(m_owner, 0, ITID, isDeleted == 0 ? 1000 : oldLevel, uniqueID, 0);
 		UpdateAchievement(m_owner, ACHEVENT_FAIL_REFINING, 1);
@@ -113,32 +114,40 @@ void CPCItemInventoryMgr::RefineItem(const unsigned short in_index, const int in
 	else
 	{
 		static_cast<IVItEquipItem*>(item)->m_refiningLevel = newLevel;
-		refining.SendMaterialList(m_owner, itp->GetLocation(m_owner->m_characterInfo.job), in_index, (unsigned char)itemLevel,
+		CRefiningMgr::GetObj()->GetUIMgr().SendMaterialList(m_owner, itp->GetLocation(m_owner->m_characterInfo.job), in_index, itemLevel,
 			newLevel);
+		CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CRefiningLogDB"));
+		CRefiningLogDB* refiningLogDB = static_cast<CRefiningLogDB*>(logWork.get());
+		if (refiningLogDB != NULL)
 		{
-			CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CRefiningLogDB"));
-			CRefiningLogDB* refiningLogDB = static_cast<CRefiningLogDB*>(logWork.get());
-			if (refiningLogDB != NULL)
-			{
-				refiningLogDB->SetRefiningLog(m_owner, 1, ITID, newLevel, item->m_unique_identity_number, 0);
-				CAdvancedDBLogMgr::GetObj()->Request(logWork);
-			}
+			refiningLogDB->SetRefiningLog(m_owner, 1, item->m_ID, newLevel, item->m_unique_identity_number, 0);
+			CAdvancedDBLogMgr::GetObj()->Request(logWork);
 		}
-		if (packet.result == RESULT_SUCCESS)
+		if (RESULT_SUCCESS == packet.result)
 		{
 			if (CPC::GetCategorySecondJob(m_owner->m_characterInfo.job) == JOB_BLACKSMITH && item->GetRefiningLevel() >= 10
 				&& itp->IsWeapon() && itemLevel != 4 && item->GetMakerGID() == m_owner->GetCharacterID())
 				(*CMakerRankMgr::GetObj()).UpdateMakerRank(m_owner, 0, itemLevel, m_owner->m_makerRankPoint);
 			if (itp->IsWeapon())
 				UpdateAchievement(m_owner, ACHEVENT_REFINING_WEAPON, 1, itemLevel, newLevel);
-			else if (itp->GetType() == TYPE_ARMOR)
+			else if (TYPE_ARMOR == itp->GetType())
 				UpdateAchievement(m_owner, ACHEVENT_REFINING_ARMOR, 1, newLevel);
 		}
 	}
 
-	const bool isSuccess = packet.result == RESULT_SUCCESS;
-	const CRefiningUIMgr::lcBroadcast broadcast = refining.GetBroadcast((unsigned char)oldLevel);
-	if (isSuccess ? broadcast.m_bSuccess : broadcast.m_bFail)
-		TIME_EVENT_NOTIFY::CTimeEventNotifyMgr::GetObj()->AddEvent(BROADCAST_DELAY, TIME_EVENT_NOTIFY::EVENT_REFINING,
-			m_owner->GetAccountID(), ITID, isSuccess, isSuccess ? newLevel : oldLevel);
+	{
+		const CRefiningUIMgr::lcBroadcast broadcast = CRefiningMgr::GetObj()->GetUIMgr().GetBroadcast(oldLevel);
+		if ((broadcast.m_bSuccess && RESULT_SUCCESS == packet.result) || (broadcast.m_bFail && RESULT_SUCCESS != packet.result))
+		{
+			int isSuccess = 0;
+			int level = oldLevel;
+			if (RESULT_SUCCESS == packet.result)
+			{
+				isSuccess = 1;
+				level = newLevel;
+			}
+			TIME_EVENT_NOTIFY::CTimeEventNotifyMgr::GetObj()->AddEvent(BROADCAST_DELAY, TIME_EVENT_NOTIFY::EVENT_REFINING,
+				m_owner->GetAccountID(), item->m_ID, isSuccess, level);
+		}
+	}
 }

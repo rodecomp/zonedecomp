@@ -140,7 +140,10 @@ bool CPCItemInventoryMgr::SeparateCard(unsigned long in_location, int in_slot)
 	IVItItem* added = Add(item, 0, 0, 1, 0);
 	if (added == NULL)
 		return false;
-	AEGIS_ADDITEMLOG(0x2a, m_owner, NULL, added, 0, added->GetCount(), 0, "", 0);
+	CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
+	CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
+	if (itemLogDB != NULL && itemLogDB->SetItemLog(0x2a, m_owner, NULL, added, 0, added->GetCount(), 0, 0, "", 0))
+		CAdvancedDBLogMgr::GetObj()->Request(logWork);
 	return true;
 }
 
