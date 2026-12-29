@@ -1649,6 +1649,8 @@ struct HW_NAPALMVULCANoperation : public SkillStuff::OperationCharacter_BT
 	}
 };
 }
+// OFFSET: 0x004A533F
+// FUNCTION: fn_04477
 void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 {
 	MSG_TYPE4_FIVEDWORD* msg = (MSG_TYPE4_FIVEDWORD*)par;
@@ -1684,7 +1686,6 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 	target->GetParameterValue(VAR_CURXPOS, xPos);
 	target->GetParameterValue(VAR_CURYPOS, yPos);
 
-	const int statLevel = m_characterInfo.clevel;  // its renewal percents grow with the level from 100 on
 	int result = 0;
 	switch (SKID)
 	{
@@ -1696,7 +1697,7 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 			KnuckBack(target, (short)(msg->data5 + 4), 150, 1);
 		}
 		break;
-	case SKID_CR_SHIELDBOOMERANG:  // 0x4a5519: no attack power in it, only the shield and the skill's level
+	case SKID_CR_SHIELDBOOMERANG:
 	{
 		IVItEquipItem* shield = m_pcitemInventoryMgr.GetEquipedItem(LOCATION_LARM);
 		if (shield == NULL)
@@ -1712,7 +1713,7 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		result = SkillAttack(&attack, percent, 100, false);
 		if (GetEffective(EFST_SOULLINK, 0) == JT_CRUSADER)
 		{
-			SetEffective(EFST_POSTDELAY, 350, 1, 0, 0, 0);  // the crusader's soul link: no post delay of its own
+			SetEffective(EFST_POSTDELAY, 350, 1, 0, 0, 0);
 			return;
 		}
 		break;
@@ -1744,7 +1745,7 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 			target = g_characterMgr.FindCharacter(aid, 4);
 			if (target == NULL)
 				return;
-			msg->data1 = (__int64)((float)msg->data1 * 1.5f);  // 0x4a56c3: half as much again out of Blade Stop
+			msg->data1 = (__int64)((float)msg->data1 * 1.5f);
 			attack.targetAID = aid;
 			ResetEffective(EFST_BLADESTOP, 0);
 		}
@@ -1752,7 +1753,7 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		attack.par1 = CActorFormula_CommonSupport::ApplySkillDamagePercent(this, target, SKID_MO_INVESTIGATE, attack.par1);
 		attack.msgtype = 1;
 		result = SkillAttack(&attack, 100, 100, false);
-		if (result == 1)  // 0x4a577f: a miss keeps the spirit
+		if (result == 1)
 			m_pcSkill.MinusSpirits(1);
 		break;
 	}
@@ -1762,7 +1763,7 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 	case SKID_MO_EXTREMITYFIST:
 		result = MO_EXTREMITYFIST(target, msg->data5, msg->data3, msg->data1);
 		break;
-	case SKID_PA_PRESSURE:  // 0x4a57f1: an attack like the others, and it takes no SP from the target
+	case SKID_PA_PRESSURE:
 	{
 		if (!target->IsTarget(this, 0))
 			return;
@@ -1780,7 +1781,7 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		attack.Property = 0;
 		attack.srcAID = GetAccountID();
 		attack.m_Flag = 1;
-		SkillAttack(&attack, (int)(max(100, statLevel) / 100.0 * msg->data1), 100, false);
+		SkillAttack(&attack, (int)(max(100, m_characterInfo.clevel) / 100.0 * msg->data1), 100, false);
 		result = 1;
 		break;
 	}
@@ -1790,8 +1791,8 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		if (GetServerRandom(0, 20000) % 100 < GetAttackSuccessPercent(target, g_skillTypeInfoMgr.GetSkillPattern(SKID), 0))
 		{
 			int atk = GetNormalAttackPower(target, 1, 0, 0, 0, 0);
-			int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_HW_MAGICCRASHER, 0) / 5;
-			damage = atk + matk - GetModifiedTargetTotalDEF(target);
+			int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_HW_MAGICCRASHER, 0);
+			damage = atk + matk / 5 - GetModifiedTargetTotalDEF(target);
 			if (damage <= 0)
 				damage = 1;
 		}
@@ -1860,21 +1861,21 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		result = SkillAttack(&attack, msg->data1, 100, false);
 		break;
 	}
-	case SKID_CH_PALMSTRIKE:  // 0x4a5ca8: twice the STR on top, and the level
+	case SKID_CH_PALMSTRIKE:
 	{
 		if (GetState() == CHARACTER_STATE_DEAD)
 			return;
-		const float levelRate = statLevel / 100.0f;
+		const float levelRate = m_characterInfo.clevel / 100.0f;
 		int str = 0;
 		GetParameterValue(VAR_STR, str);
 		const float percent = (float)(str * 2 + msg->data1);
-		result = SkillAttack(&attack, (int)(percent * max(levelRate, 1.0f)), 100, false);
+		result = SkillAttack(&attack, (int)(percent * max(1.0f, levelRate)), 100, false);
 		KnuckBack(target, 3, 150, 1);
 		break;
 	}
 	case SKID_HW_NAPALMVULCAN:
 	{
-		const int percent = (int)(max(100, statLevel) / 100.0 * msg->data1);
+		const int percent = (int)(max(100, m_characterInfo.clevel) / 100.0 * msg->data1);
 		HW_NAPALMVULCANoperation op(this);
 		SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, target->GetParameterValue64(VAR_CURXPOS),
 			target->GetParameterValue64(VAR_CURYPOS), 1), op);
@@ -1893,27 +1894,26 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		result = m_pcBattle.SK_MO_Balkyoung(msg, &attack, target);
 		break;
 	case SKID_NPC_WIDECRITICALWOUND:
-		Actor_ThirdJobSkillAttackToCharacter(SKID_NPC_WIDECRITICALWOUND, target, NULL, &attack);
+		Actor_ThirdJobSkillAttackToCharacter(SKID, target, NULL, &attack);
 		break;
 	case SKID_PA_SHIELDCHAIN:
 	{
 		IVItEquipItem* shield = m_pcitemInventoryMgr.GetEquipedItem(LOCATION_LARM);
 		if (shield == NULL)
 		{
-			SkillUseAck(SKID_PA_SHIELDCHAIN, 0, false, USESKILL_FAIL);
+			SkillUseAck(SKID, 0, false, USESKILL_FAIL);
 			return;
 		}
 		CITP* itp = g_itpMgr.GetITP(shield->m_ID);
 		if (itp == NULL || itp->GetType() != TYPE_ARMOR)
 		{
-			SkillUseAck(SKID_PA_SHIELDCHAIN, 0, false, USESKILL_FAIL);
+			SkillUseAck(SKID, 0, false, USESKILL_FAIL);
 			return;
 		}
-		// 0x4a5ee3: the damage is the skill's value, the weight and the refining, by the level; no attack or defence power
 		if (GetAttackSuccessPercent(target, g_skillTypeInfoMgr.GetSkillPattern(SKID), 1) + msg->data2 >
 			GetServerRandom(0, 20000) % 100)
 		{
-			const int level = max(100, statLevel);
+			const int level = max(100, m_characterInfo.clevel);
 			attack.par1 = (__int64)((double)(msg->data1 + itp->m_weight / 10 + shield->GetRefiningLevel() * 4) * (level / 100.0));
 			attack.m_Flag = 1;
 		}
@@ -1921,15 +1921,15 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		{
 			attack.par1 = 0;
 		}
-		attack.msgtype = 0;  // 0x4a5fbe: the damage goes as the percent
+		attack.msgtype = 0;
 		result = SkillAttack(&attack, (int)attack.par1, 100, false);
 		break;
 	}
 	default:
-		if (GetCharSkill()->AttSkillToChar(this, target, SKID, msg, &attack) == -1)
-			result = 1;
-		else
+		if (GetCharSkill()->AttSkillToChar(this, target, SKID, msg, &attack) != -1)
 			SkillUseAck(SKID, 0, false, USESKILL_FAIL);
+		else
+			result = 1;
 		break;
 	}
 
@@ -3164,6 +3164,8 @@ struct AegisComboDelayPacket
 // the combo's numbers are 90 higher in the later zones
 #define COMBO_VALUE(n) ((n) + 90)
 
+// OFFSET: 0x004AADB0
+// FUNCTION: fn_04505
 void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)par;
@@ -3217,7 +3219,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			return;
 		}
 		SetEffective(EFST_DEFENDER, 180000, msgLevel, 0, 0, 0);
-		// the devoted players get the Defender too
 		for (std::list<unsigned long>::iterator it = m_devotionList.begin(); it != m_devotionList.end(); ++it)
 		{
 			CCharacter* ch = g_characterMgr.FindCharacter(*it, 0);
@@ -3238,7 +3239,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		return;
 
 	case SKID_MO_CALLSPIRITS:
-		if (GetCategoryThirdJob(m_characterInfo.job) == JT_SOUL_REAPER)  // 0x4ab004
+		if (GetCategoryThirdJob(m_characterInfo.job) == JT_SOUL_REAPER)
 			return;
 		if (m_pcSkill.GetNumOfSpirits() >= GetEnableMaxNumSpirits(msgLevel))
 			return;
@@ -3251,7 +3252,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		int aid = GetTargetAID();
 		if (aid == 0)
 		{
-			// the combo follows a Root (Blade Stop)
 			aid = GetEffective(EFST_BLADESTOP, 0);
 			if (aid <= 0)
 				return;
@@ -3267,7 +3267,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			msgSP = 2;
 		UpdateParameterValue(VAR_SP, -msgSP);
 
-		// 0x4ab0f7: with knuckles on, the combo hits six times and harder
 		int hitCount = (int)data->data3;
 		int percent = (int)data->data1;
 		CITP* const weapon = GetITPEquipedWeapon();
@@ -3342,7 +3341,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		packet.delayTime = delay;
 
 		bool combo = false;
-		if (m_pcSkill.GetSkillLevel(SKID_MO_EXTREMITYFIST, 0) && m_pcSkill.GetNumOfSpirits() >= 1  // 0x4ab348
+		if (m_pcSkill.GetSkillLevel(SKID_MO_EXTREMITYFIST, 0) && m_pcSkill.GetNumOfSpirits() >= 1
 			&& GetEffective(EFST_EXPLOSIONSPIRITS, 0))
 		{
 			m_pcSkill.NotifySkillInfo_FakeType(SKID_MO_EXTREMITYFIST, 4);
@@ -3370,7 +3369,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 
 		if (GetEffective(EFST_SOULLINK, 0) == 15)
 		{
-			// the Monk spirit makes the finish a splash
 			MSG_TYPE2_THREEDWORD splash(0, 0, 0);
 			splash.data1 = SKID;
 			splash.data2 = msgLevel;
@@ -3422,24 +3420,23 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		COMMAND_QUEUE* cmd = SearchCommand(USE_SKILL_IN);
 		if (cmd != NULL)
 		{
-			spCost = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1, (short)cmd->par3);
+			spCost = g_skillTypeInfoMgr.GetSkillSPCost(cmd->par1, cmd->par3);
 		}
 		else
 		{
 			cmd = SearchCommand(USE_GROUNDSKILL_IN);
 			if (cmd == NULL)
 				return;
-			spCost = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1, (short)cmd->par4);
+			spCost = g_skillTypeInfoMgr.GetSkillSPCost(cmd->par1, cmd->par4);
 		}
-		// part of the cancelled spell's SP comes back
-		UpdateParameterValue(VAR_SP, data->data1 * spCost / -100);
+		const int amount = (int)(data->data1 * spCost / -100);
+		UpdateParameterValue(VAR_SP, amount);
 		CancelCasting(1);
 		break;
 	}
 
 	case SKID_SA_AUTOSPELL:
-		// 0x4ab640: the chosen spell is the message's first value, and the items' options for the skill are asked
-		if (m_pcSkill.GetSkill((unsigned short)data->data1, 0) == NULL)
+		if (m_pcSkill.GetSkill(data->data1, 0) == NULL)
 			return;
 		SetEffective(EFST_AUTOSPELL, (m_pcSkill.GetSkillLevel((unsigned short)SKID, 0) + 3) * 30000, (int)data->data1, 0, 0, 0);
 		m_pcBattle.CheckSkillSpecialOption(SKID, this, 0, 0);
@@ -3483,7 +3480,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		SA_ABRACADABRA(SKID, msgSP, msgLevel);
 		break;
 
-	// the Abracadabra lottery's own skills: each runs once per draw
 	case SKID_SA_SUMMONMONSTER:
 		if (m_pcSkill.m_skillCondition == 0)
 			return;
@@ -3563,7 +3559,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		int amount = 0;
 		if (partner->GetEffective(EFST_BERSERK, 0) <= 0)
 		{
-			// a tenth of the husband's max HP goes to the wife
 			int maxHP;
 			GetParameterValue(VAR_MAXHP, maxHP);
 			if (maxHP < 10) return;
@@ -3586,7 +3581,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		int amount = 0;
 		if (partner->GetEffective(EFST_BERSERK, 0) <= 0)
 		{
-			// a tenth of the wife's max SP goes to the husband
 			int maxSP;
 			GetParameterValue(VAR_MAXSP, maxSP);
 			if (maxSP < 10) return;
@@ -3599,7 +3593,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		if (GetCategorySecondJob(m_characterInfo.job) == JT_SUPERNOVICE && m_marriageInfo.bMarried
 			&& m_characterInfo.sex == 0 && GetServerRandom(0, 20000) % 100 < 10)
 		{
-			partner->SetEffective(EFST_STATUSONE, 300000, SKID_WE_FEMALE, 1, 0, 0);  // 0x4abad5
+			partner->SetEffective(EFST_STATUSONE, 300000, SKID_WE_FEMALE, 1, 0, 0);
 			SetEffective(EFST_STATUSONE, 300000, SKID_WE_FEMALE, -1, 0, 0);
 		}
 		NotifyUseSkill((unsigned short)SKID, partnerAID, m_characterInfo.accountID, (AEGIS_USESKILL_LEVEL)amount, true);
@@ -3612,7 +3606,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			return;
 		if (IsItPossible(2) == 0)
 		{
-			// ZC_ACK_ITEMUSE-like refusal: not on this map
 			struct
 			{
 				short PacketType;
@@ -3625,12 +3618,10 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		}
 		int x = m_pathInfo.m_moveInfo.xPos;
 		int y = m_pathInfo.m_moveInfo.yPos;
-		if (m_mapRes == NULL)
-			return;
-		const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(x, y, 1, m_mapRes, false);  // 0x4aadb0
+		const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(x, y, 1, m_mapRes, false);
 		if (!freePos.first)
 		{
-			SendZCSkillMsg(this, (unsigned short)SKID, 0xb89);
+			SendPacket_ZC_MSG_SKILL(this, SKID, 2953);
 			return;
 		}
 		x = freePos.second.x();
@@ -3668,10 +3659,10 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 	case SKID_LK_CONCENTRATION:
 	{
 		UpdateParameterValue(VAR_SP, -msgSP);
-		int time = 60000;  // 0x4abce5
+		int time = 60000;
 		ResetEffective(EFST_LKCONCENTRATION, 0);
 		SetEffective(EFST_LKCONCENTRATION, time, data->data1, 0, 0, 0);
-		m_fvarshistory_INC_ItemATK_Percent.Set(SKID_LK_CONCENTRATION, data->data2);  // 0x4abcf2
+		m_fvarshistory_INC_ItemATK_Percent.Set(SKID_LK_CONCENTRATION, data->data2);
 		m_pcBattle.SetDEFPercentInfo(SKID_LK_CONCENTRATION, time, -data->data3);
 		UpdateParameterValue(VAR_ITEMDEFPOWER, 0);
 		SetEffective(EFST_ENDURE, time, 1, 0, 0, 0);
@@ -3702,7 +3693,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		SetEffective(EFST_SACRIFICE, 9999, 5, 0, 0, 0);
 		break;
 
-	case SKID_HP_BASILICA:  // 0x4abeb5
+	case SKID_HP_BASILICA:
 		UpdateParameterValue(VAR_SP, -msgSP);
 		SetEffective(EFST_BASILICA_BUFF, data->data1, msgLevel, 0, 0, 0);
 		break;
@@ -3739,17 +3730,17 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			return;
 		}
 		UpdateParameterValue(VAR_SP, -msgSP);
-		// the strike lands a second and a half later (CPC::ProcessPalmStrike)
 		PalmStrikeInfo info;
 		info.AID = targetAID;
 		info.level = msgLevel;
-		m_palmstrikeList.insert(std::pair<const unsigned long, PalmStrikeInfo>(timeGetTime() + 1500, info));
+		m_palmstrikeList.insert(std::make_pair(timeGetTime() + 1500, info));
 		break;
 	}
 
 	case SKID_CH_TIGERFIST:
 	{
-		CCharacter* target = g_characterMgr.FindCharacter(GetTargetAID(), 4);
+		const unsigned long aid = GetTargetAID();
+		CCharacter* target = g_characterMgr.FindCharacter(aid, 4);
 		if (target == NULL)
 			return;
 		if (GetEffective(EFST_SOULLINK, 0) == 15)
@@ -3763,14 +3754,13 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		msg.skLevel = (short)msgLevel;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.targetAID = target->GetAccountID();
+		msg.targetAID = aid;
 		msg.actionType = ACTION_SKILL;
-		float levelRate = max(m_characterInfo.clevel / 100.0f, 1.0f);  // 0x4ac0d4
-		SkillAttack(&msg, (int)((float)data->data1 * levelRate), 100, false);
+		const float levelRate = m_characterInfo.clevel / 100.0f;
+		SkillAttack(&msg, (int)((float)data->data1 * max(1.0f, levelRate)), 100, false);
 
 		if (GetServerRandom(0, 20000) % 100 < data->data2)
 		{
-			// the target is held: shorter for bosses and agile targets, never under the floor
 			int minTime = (m_characterInfo.clevel + 100) * 30;
 			int time = msgLevel * 4000;
 			if (target->GetType() == NPC_MOB_TYPE)
@@ -3839,7 +3829,8 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 
 	case SKID_CH_CHAINCRUSH:
 	{
-		CCharacter* target = g_characterMgr.FindCharacter(GetTargetAID(), 4);
+		const unsigned long aid = GetTargetAID();
+		CCharacter* target = g_characterMgr.FindCharacter(aid, 4);
 		if (target == NULL)
 			return;
 		if (GetEffective(EFST_SOULLINK, 0) == 15)
@@ -3853,12 +3844,12 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		msg.skLevel = (short)msgLevel;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.targetAID = target->GetAccountID();
+		msg.targetAID = aid;
 		msg.actionType = ACTION_SKILL;
 		msg.m_Flag = 1;
-		float levelRate = max(m_characterInfo.clevel / 100.0f, 1.0f);  // 0x4ac36c
-		SkillAttack(&msg, (int)((float)data->data1 * levelRate), 100, false);
-		m_pcSkill.MinusSpirits(1);  // 0x4ac3a5
+		const float levelRate = m_characterInfo.clevel / 100.0f;
+		SkillAttack(&msg, (int)((float)data->data1 * max(1.0f, levelRate)), 100, false);
+		m_pcSkill.MinusSpirits(1);
 
 		int agi;
 		int dex;
@@ -3912,17 +3903,17 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		int maxSP;
 		GetParameterValue(VAR_MAXSP, maxSP);
 		UpdateParameterValue(VAR_SP, -maxSP * 10 / 100);
-		// the parents nearby are kept from losing experience
-		unsigned long parents[2] = { m_familyInfo.father, m_familyInfo.mother };
-		for (int i = 0; i < 2; ++i)
+		CPC* const father = g_characterMgr.FindPCByGID(m_familyInfo.father);
+		if (father != NULL && father->m_mapRes == m_mapRes && IsMyArea(father, 9))
 		{
-			CPC* parent = g_characterMgr.FindPCByGID(parents[i]);
-			if (parent != NULL && parent->m_mapRes == m_mapRes && IsMyArea(parent, 9))
-			{
-				g_characterMgr.SendMsg(this, parent, CM_SETEFFECTIVE, EFST_PROTECTEXP, 120000, 1 , MSGpar::CVar());
-				NotifyUseSkill((unsigned short)SKID, parent->GetAccountID(), m_characterInfo.accountID,
-					(short)msgLevel, true);
-			}
+			g_characterMgr.SendMsg(this, father, CM_SETEFFECTIVE, EFST_PROTECTEXP, 120000, 1, MSGpar::CVar());
+			NotifyUseSkill((unsigned short)SKID, father->GetAccountID(), m_characterInfo.accountID, (short)msgLevel, true);
+		}
+		CPC* const mother = g_characterMgr.FindPCByGID(m_familyInfo.mother);
+		if (mother != NULL && mother->m_mapRes == m_mapRes && IsMyArea(mother, 9))
+		{
+			g_characterMgr.SendMsg(this, mother, CM_SETEFFECTIVE, EFST_PROTECTEXP, 120000, 1, MSGpar::CVar());
+			NotifyUseSkill((unsigned short)SKID, mother->GetAccountID(), m_characterInfo.accountID, (short)msgLevel, true);
 		}
 		return;
 	}
@@ -3930,7 +3921,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 	case SKID_WE_CALLBABY:
 		if (m_familyInfo.baby == 0)
 			return;
-		// fall through
 	case SKID_WE_CALLPARENT:
 	{
 		if (IsItPossible(2) == 0)
@@ -3952,7 +3942,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(x, y, 1, m_mapRes, false);
 		if (!freePos.first)
 		{
-			SendZCSkillMsg(this, (unsigned short)SKID, 0xb89);
+			SendPacket_ZC_MSG_SKILL(this, SKID, 2953);
 			return;
 		}
 		x = freePos.second.x();
@@ -4021,7 +4011,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		UpdateParameterValue(VAR_SP, -msgSP);
 		if (GetEffective(EFST_RUN, 0))
 		{
-			// stopping bare-handed after a long enough run gives the STR bonus
 			if (GetEquipItem(LOCATION_RARM) == NULL && timeGetTime() - m_characterTimeInfo.SPLastHealTime <= 800)
 				SetEffective(EFST_STRUP, 150000, 1, 0, 0, 1);
 			ResetEffective(EFST_RUN, 0);
@@ -4047,9 +4036,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 	case SKID_TK_READYCOUNTER:
 		if (GetCategorySecondJob(m_characterInfo.job) == JT_LINKER)
 			return;
-		// fall through
 	case SKID_TK_DODGE:
-		// the stances toggle
 		UpdateParameterValue(VAR_SP, -msgSP);
 		if (GetEffective(data->data1, 0))
 		{
@@ -4070,7 +4057,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		SplashAttack(data->data1, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 0, 2, 2,
 			m_characterInfo.accountID, &splash, data->data1, 1);
 		ResetEffective(EFST_STORMKICK_READY, 0);
-		// a ranked Taekwon keeps the other stances ready
 		if (m_characterInfo.job == JT_TAEKWON && (*CMakerRankMgr::GetObj()).GetMakerPower(m_characterInfo.characterID, 2) == 1)
 		{
 			SetEffective(EFST_DOWNKICK_READY, 1000, 1, 0, 0, 0);
@@ -4085,7 +4071,8 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 	{
 		if (GetCategorySecondJob(m_characterInfo.job) == JT_LINKER)
 			return;
-		CCharacter* target = g_characterMgr.FindCharacter(GetTargetAID(), 4);
+		const unsigned long aid = GetTargetAID();
+		CCharacter* target = g_characterMgr.FindCharacter(aid, 4);
 		if (target == NULL)
 			return;
 		UpdateParameterValue(VAR_SP, -msgSP);
@@ -4096,7 +4083,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		msg.skLevel = (short)msgLevel;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.targetAID = target->GetAccountID();
+		msg.targetAID = aid;
 		msg.actionType = ACTION_SKILL;
 		msg.m_Flag = 1;
 		if (SkillAttack(&msg, data->data1, 100, false))
@@ -4116,7 +4103,8 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 	{
 		if (GetCategorySecondJob(m_characterInfo.job) == JT_LINKER)
 			return;
-		CCharacter* target = g_characterMgr.FindCharacter(GetTargetAID(), 4);
+		const unsigned long aid = GetTargetAID();
+		CCharacter* target = g_characterMgr.FindCharacter(aid, 4);
 		if (target == NULL)
 			return;
 		UpdateParameterValue(VAR_SP, -msgSP);
@@ -4127,12 +4115,11 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		msg.skLevel = (short)msgLevel;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.targetAID = target->GetAccountID();
+		msg.targetAID = aid;
 		msg.actionType = ACTION_SKILL;
 		msg.m_Flag = 1;
 		if (SkillAttack(&msg, data->data1, 100, false) != 0)
 		{
-			// the kick spreads around the target
 			int x;
 			int y;
 			target->GetParameterValue(VAR_CURXPOS, x);
@@ -4140,7 +4127,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			MSG_TYPE2_THREEDWORD splash(0, 0, 0);
 			splash.data1 = SKID;
 			splash.data2 = msgLevel;
-			SplashAttack(data->data1, (short)x, (short)y, 1, 1, 1, target->GetAccountID(), &splash, data->data1, 1);
+			SplashAttack(data->data1, (short)x, (short)y, 1, 1, 1, aid, &splash, data->data1, 1);
 		}
 		ResetEffective(EFST_TURNKICK_READY, 0);
 		if (m_characterInfo.job == JT_TAEKWON && (*CMakerRankMgr::GetObj()).GetMakerPower(m_characterInfo.characterID, 2) == 1)
@@ -4157,7 +4144,8 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 	{
 		if (GetCategorySecondJob(m_characterInfo.job) == JT_LINKER)
 			return;
-		CCharacter* target = g_characterMgr.FindCharacter(GetTargetAID(), 4);
+		const unsigned long aid = GetTargetAID();
+		CCharacter* target = g_characterMgr.FindCharacter(aid, 4);
 		if (target == NULL)
 			return;
 		UpdateParameterValue(VAR_SP, -msgSP);
@@ -4168,14 +4156,13 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		msg.skLevel = (short)msgLevel;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.targetAID = target->GetAccountID();
+		msg.targetAID = aid;
 		msg.actionType = ACTION_SKILL;
 		msg.m_Flag = 1;
 		SkillAttack(&msg, data->data1, data->data2, false);
 		ResetEffective(EFST_COUNTER_READY, 0);
 		if (GetEffective(EFST_FRIEND, 0))
 		{
-			// the Star Gladiator's friends in the party: monks nearby get the bonus
 			for (std::list<unsigned long>::iterator it = m_groupMember.begin(); it != m_groupMember.end(); ++it)
 			{
 				CCharacter* ch = g_characterMgr.FindCharacter(*it, 0);
@@ -4208,7 +4195,6 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		bool jumped = false;
 		if (IsSiegeMode() || IsItPossible(1))
 		{
-			// diagonal jumps go two thirds as far
 			if (m_pathInfo.m_moveInfo.dir % 2)
 				dist = dist * 2 / 3;
 			if (MoveForward(m_characterInfo.accountID, x, y, m_pathInfo.m_moveInfo.dir, dist + 1, 1))
@@ -4242,9 +4228,8 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 	{
 		int place = SKID - SKID_SG_SUN_WARM;
 		const char* warmMap = m_pcSkill.m_warpInfo[place].mapName;
-		// only on the remembered map (or anywhere under the Knowledge of Sun, Moon and Stars)
 		if (warmMap == NULL || GetEffective(EFST_SG_WARM, 0) != 0
-			|| (strcmp(warmMap, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
+			|| (strcmp(m_pcSkill.m_warpInfo[place].mapName, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
 		{
 			ResetStatusAmount(SKID_SL_STAR, 0);
 			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
@@ -4276,12 +4261,11 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		int place = SKID - SKID_SG_SUN_COMFORT;
 		const char* comfortMap = m_pcSkill.m_warpInfo[place].mapName;
 		if (comfortMap == NULL
-			|| (strcmp(comfortMap, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
+			|| (strcmp(m_pcSkill.m_warpInfo[place].mapName, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
 		{
 			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
 			return;
 		}
-		// each comfort has its days of the month (base reads SYSTEMTIME.wDay): sun even, moon odd, star every 5th
 		SYSTEMTIME st;
 		GetLocalTime(&st);
 		bool wrongDay;
@@ -4321,7 +4305,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		for (int i = 1; i < 8; ++i)
 			ResetEffective(efstTbl[i], 0);
 		SetEffective(efstTbl[msgLevel], 300000, 1, 0, 0, 1);
-		int property = PropetyTbl[(msgLevel >= 1 && msgLevel <= 7) ? msgLevel - 1 : 0];
+		int property = PropetyTbl[(msgLevel >= 1 && msgLevel <= _countof(PropetyTbl)) ? msgLevel - 1 : 0];
 		SetEffective(EFST_TK_SEVENWIND, 301000, property, 0, 0, 0);
 		break;
 	}
@@ -4332,13 +4316,13 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		{
 			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, true);
 			ResetEffectState(EFFECTSTATE_STAR2);
-			m_pcClientUpdater.NotifySpriteChange(this, 0, m_characterInfo.job);  // base: type 0 (job sprite), value = job
+			m_pcClientUpdater.NotifySpriteChange(this, 0, m_characterInfo.job);
 		}
 		else if (GetEffective(EFST_SOULLINK, 0) == JT_STAR)
 		{
 			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, true);
 			SetEffectStateTimeInfo(data->data1, 0x8000);
-			m_pcClientUpdater.NotifySpriteChange(this, 0, m_characterInfo.job);  // base: type 0 (job sprite), value = job
+			m_pcClientUpdater.NotifySpriteChange(this, 0, m_characterInfo.job);
 			ResetEffective(EFST_SOULLINK, 0);
 		}
 		else
@@ -4353,20 +4337,18 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		if (m_characterInfo.job != JT_TAEKWON)
 			break;
 		UpdateParameterValue(VAR_SP, -msgSP);
-		// the mission target is kept in the first warp slot: xPos the monster, yPos the kill count
-		WARP_POSITION& mission = m_pcSkill.m_warpInfo[0];
 		char newMission = 0;
-		if (mission.yPos == 0 && mission.xPos != 0 && GetServerRandom(0, 20000) % 100 == 27)
+		if (m_pcSkill.m_warpInfo[0].yPos == 0 && m_pcSkill.m_warpInfo[0].xPos != 0 && GetServerRandom(0, 20000) % 100 == 27)
 			newMission = 1;
 		PACKET_ZC_STARSKILL packet;
-		if (mission.yPos < 100 && mission.xPos != 0 && newMission != 1)
+		if (m_pcSkill.m_warpInfo[0].yPos < 100 && m_pcSkill.m_warpInfo[0].xPos != 0 && newMission != 1)
 		{
-			const char* name = g_monParameter.GetMonsterName(mission.xPos);
+			const char* name = g_monParameter.GetMonsterName(m_pcSkill.m_warpInfo[0].xPos);
 			if (name == NULL)
 				break;
 			memcpy_s(packet.mapName, sizeof(packet.mapName), name, 24);
 			packet.mapName[23] = 0;
-			packet.monsterID = mission.xPos;
+			packet.monsterID = m_pcSkill.m_warpInfo[0].xPos;
 		}
 		else
 		{
@@ -4379,14 +4361,12 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 				MONPARAMETER* param = g_monParameter.GetMonParameter(monster);
 				if (param == NULL)
 					continue;
-				// a plain monster that gives experience and has a sane HP
 				if (param->_class == 0)
 					flag = 1;
 				if (param->exp > 0)
 					++flag;
 				if (param->HP > 0 && param->HP < 30000)
 					++flag;
-				// 1220..1247 are never chosen; a continue here would test the flag and accept them
 				if ((unsigned int)(monster - 1220) <= 27)
 				{
 					flag = 0;
@@ -4401,12 +4381,12 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			memcpy_s(packet.mapName, sizeof(packet.mapName), name, 24);
 			packet.mapName[23] = 0;
 			packet.monsterID = monster;
-			mission.xPos = (short)monster;
-			mission.yPos = 0;
+			m_pcSkill.m_warpInfo[0].xPos = (short)monster;
+			m_pcSkill.m_warpInfo[0].yPos = 0;
 		}
 		packet.PacketType = HEADER_ZC_STARSKILL;
 		packet.result = 20;
-		packet.star = (unsigned char)mission.yPos;
+		packet.star = (unsigned char)m_pcSkill.m_warpInfo[0].yPos;
 		Send(sizeof(packet), (const char*)&packet);
 		break;
 	}
@@ -4455,7 +4435,8 @@ struct PACKET_ZC_BLADESTOP_PC  // 0x1d1
 }
 
 
-// sets the status effect index (EFST) for time ms (9999: no end) and sends its state; 0 when it is refused
+// OFFSET: 0x004AFE79
+// FUNCTION: fn_04510
 bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool isSendClient , bool in_isEnter, int in_TotalMS)
 {
 	if (time == 0)
@@ -4488,7 +4469,6 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_SPEARQUICKEN:
 	case EFST_ADRENALINE2:
 	case EFST_ONEHANDQUICKEN:
-		// 0x4b0163: the faster attack replaces the slower kinds
 		if (index == 161 && GetEffective(EFST_ONEHANDQUICKEN, 0))
 			ResetEffective(EFST_ONEHANDQUICKEN, 0);
 		if ((index == 161 || index == 2) && GetEffective(EFST_TWOHANDQUICKEN, 0))
@@ -4535,7 +4515,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	case EFST_WEAPONPROPERTY:
 		ResetEffective(EFST_WEAPONPROPERTY, 0);
-		isSendClient = 1;  // ASB7 0x4b0142: always
+		isSendClient = 1;
 		break;
 	case EFST_PARTYFLEE:
 	case EFST_EPICLESIS:
@@ -4656,16 +4636,15 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	}
 
 	EFFECTIVE_INFO info;
+	info.time = (time == 9999) ? 9999 : timeGetTime() + time;
 	if (in_TotalMS == -1)
 		in_TotalMS = time;
-	info.TotalMS = in_TotalMS;  // 0x4b0005
-	info.time = (time == 9999) ? 9999 : timeGetTime() + time;
+	info.TotalMS = in_TotalMS;
 	info.val[0] = val1;
 	info.val[1] = val2;
 	info.val[2] = val3;
 	info.Attr = attr;
 	info.bDeleteDBWhenReset = 0;
-	// 0x4b0034: an effect that is set again keeps its mark "stored in the database"
 	if (const EFFECTIVE_INFO* old = GetEffectiveInfo(index))
 		info.bDeleteDBWhenReset = old->bDeleteDBWhenReset;
 	std::map<int, EFFECTIVE_INFO>& effectiveList = m_effectiveList;
@@ -4679,9 +4658,11 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	case EFST_DUPLELIGHT:
 	{
+		// GLOBAL: gl_03884
 		static const SK_AB_DUPLELIGHT_MELEE* cpSK_AB_DUPLELIGHT_MELEE
 			= static_cast<const SK_AB_DUPLELIGHT_MELEE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_DUPLELIGHT_MELEE));
 		m_pcBattle.SetAutoSpell2_MLEATK(1, SKID_AB_DUPLELIGHT_MELEE, val1, cpSK_AB_DUPLELIGHT_MELEE->GetSpellPercent(val1), 350);
+		// GLOBAL: gl_03885
 		static const SK_AB_DUPLELIGHT_MAGIC* cpSK_AB_DUPLELIGHT_MAGIC
 			= static_cast<const SK_AB_DUPLELIGHT_MAGIC*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_DUPLELIGHT_MAGIC));
 		m_pcBattle.SetAutoSpell2_MLEATK(1, SKID_AB_DUPLELIGHT_MAGIC, val1, cpSK_AB_DUPLELIGHT_MAGIC->GetSpellPercent(val1), 350);
@@ -4689,18 +4670,20 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	}
 	case EFST_EXPIATIO:
 	{
+		// GLOBAL: gl_03886
 		static const SK_AB_EXPIATIO* cpSK_AB_EXPIATIO
 			= static_cast<const SK_AB_EXPIATIO*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_EXPIATIO));
 		int percent = cpSK_AB_EXPIATIO->GetIgnoreDEFPercent(val1);
-		for (int i = 0; i < 7; ++i)  // 0x4ae2c3
+		for (int i = 0; i < 7; ++i)
 			*reinterpret_cast<short*>(&m_characterInfo.classInfo[i * 3 + 2]) += (short)percent;
 		percent = cpSK_AB_EXPIATIO->GetIgnoreMDEFPercent(val1);
-		for (int i = 0; i < 7; ++i)  // 0x4b0546: the short at +6
+		for (int i = 0; i < 7; ++i)
 			reinterpret_cast<short*>(&m_characterInfo.classInfo[i * 3 + 1])[1] += (short)percent;
 		break;
 	}
 	case EFST_ORATIO:
 	{
+		// GLOBAL: gl_03887
 		static const SK_AB_ORATIO* cpSK_AB_ORATIO
 			= static_cast<const SK_AB_ORATIO*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_ORATIO));
 		m_resistByProperty.Set(6, -(cpSK_AB_ORATIO->GetSaintPropertyResistDecPercent(val1)));
@@ -4735,8 +4718,8 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_INC_AGI:
 		ResetEffective(EFST_DEC_AGI, 0);
 		OnChangeStatusAmount(SKID_AL_INCAGI, VAR_AGI, time, val1 + 2);
-		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
 		UpdateParameterValue(VAR_PLUSASPDPERCENT, val1);
+		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
 		break;
 	case EFST_RUN:
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
@@ -4877,7 +4860,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_PROVIDENCE:
 		m_resistByProperty.Set(6, val1);
 		SetRaceInfo(6, CRACE_INFO::FIELD_RESISTBYRACE, val1, 0);
-		bForceSend = true;  // always told to the clients (ASB6 0x46a8ed)
+		bForceSend = true;
 		break;
 	case EFST_DA_FIRSTSLOT:
 		SetRaceInfo(val1, CRACE_INFO::FIELD_PLUSBYRACE, 50, 0);
@@ -4913,7 +4896,6 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	case EFST_STEELBODY:
 		m_characterInfo.virtue |= 0x10;
-		// fall through
 	case EFST_DEFENDER:
 		UpdateParameterValue(VAR_ASPD, 0);
 		m_pcClientUpdater.NotifyParameter(VAR_SPEED, GetSpeed());
@@ -4984,7 +4966,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	case EFST_STATUSONE:
 	{
-		const int p[2] = { val1, val2 };  // 0x4b0ce7: the skill and the amount are the values themselves
+		const int p[2] = { val1, val2 };
 		effectiveList[index].val[0] = p[0];
 		OnChangeStatusAmount(p[0], VAR_STR, time, p[1]);
 		OnChangeStatusAmount(p[0], VAR_AGI, time, p[1]);
@@ -4992,7 +4974,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		OnChangeStatusAmount(p[0], VAR_INT, time, p[1]);
 		OnChangeStatusAmount(p[0], VAR_DEX, time, p[1]);
 		OnChangeStatusAmount(p[0], VAR_LUK, time, p[1]);
-		bForceSend = true;  // always told to the clients (ASB6 0x46ae0c)
+		bForceSend = true;
 		break;
 	}
 	case EFST_ENDURE:
@@ -5004,7 +4986,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		UpdateParameterValue(VAR_MDEFPOWER, 0);
 		if (time != 9999)
 			effectiveList[index].val[1] = 7;
-		index = 1;  // the client gets the ENDURE state
+		index = 1;
 		break;
 	case EFST_AURABLADE:
 		m_characterInfo.virtue |= 0x40;
@@ -5106,7 +5088,6 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		int quicken = GetEffective(EFST_BDPLAYING, 1);
 		UpdateEffective(EFST_BDPLAYING, -quicken, 1);
 	}
-		// fall through
 	case EFST_SLOWDOWN:
 		UpdateAttackMotionTime();
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
@@ -5124,7 +5105,6 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	case EFST_RG_CCONFINE_M:
 		OnChangeStatusAmount(SKID_RG_CLOSECONFINE, VAR_BASICAVOIDANCE, time, 10);
-		// fall through
 	case EFST_RG_CCONFINE_S:
 		SetEffective(EFST_DISABLEMOVE, time, 1, 0, 0, 0);
 		bForceSend = true;
@@ -5254,7 +5234,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	if (in_isEnter)
 	{
 		PACKET_ZC_EFST_SET_ENTER enter = { 0 };
-		enter.PacketType = HEADER_ZC_EFST_SET_ENTER2;  // 0x4b1416
+		enter.PacketType = HEADER_ZC_EFST_SET_ENTER2;
 		enter.TotalMS = in_TotalMS;
 		enter.AID = m_characterInfo.accountID;
 		enter.index = (short)index;
@@ -5272,7 +5252,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	else
 	{
 	PACKET_ZC_MSG_STATE_CHANGE2_PC packet = { 0 };
-	packet.PacketType = HEADER_ZC_MSG_STATE_CHANGE3;  // 0x4b1484
+	packet.PacketType = HEADER_ZC_MSG_STATE_CHANGE3;
 	packet.TotalMS = in_TotalMS;
 	packet.index = (unsigned short)index;
 	packet.RemainMS = time;
@@ -5314,7 +5294,8 @@ struct PACKET_ZC_MSG_STATE_CHANGE_PC  // 0x196
 }
 
 
-// ends the status effect index (EFST); defaultValue != 0 keeps it with that value; sends the state change
+// OFFSET: 0x004ADFDE
+// FUNCTION: fn_04507
 void CPC::ResetEffective(int index, int defaultValue)
 {
 	EFFECTIVE_INFO* info = GetEffectiveInfo(index);
@@ -5344,11 +5325,11 @@ void CPC::ResetEffective(int index, int defaultValue)
 	case EFST_NOACTION_WAIT:
 		if (defaultValue == 0)
 		{
-			AddErrorCnt("PC2_2(1).cpp", 10023, 4, timeGetTime());
-			NCriticalErrorLog::GetObj()->WriteFmt("PC2_2(1).cpp", 10024,
+			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc2_2(1).cpp", 10023, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc2_2(1).cpp", 10024,
 				"void CPC::ResetEffective() EFST_NOACTION_WAIT time out AID=%d,GID=%d,Name=%s", GetAccountID(),
 				GetCharacterID(), m_characterInfo.characterName);
-			NCriticalErrorLog::GetObj()->WriteFmt("PC2_2(1).cpp", 10029,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc2_2(1).cpp", 10029,
 				"val0=[%d] val1=[%d] val2=[%d] ElaspTM = %d msec", info->val[0], info->val[1], info->val[2],
 				timeGetTime() - info->val[2]);
 		}
@@ -5360,7 +5341,7 @@ void CPC::ResetEffective(int index, int defaultValue)
 		}
 		break;
 	case EFST_GRAVITYCONTROL:
-		if (defaultValue != 0)  // 0x4ae077: the default value is 0 from here on
+		if (defaultValue != 0)
 		{
 			info->val[1] = 0;
 			defaultValue = 0;
@@ -5429,7 +5410,6 @@ void CPC::ResetEffective(int index, int defaultValue)
 	case EFST_BDPLAYING:
 		ResetEffective(EFST_MOON, 0);
 		SetState(1);
-		// fall through
 	case EFST_HIDING:
 	case EFST_RIDING:
 	case EFST_ATTHASTE_POTION1:
@@ -5444,7 +5424,6 @@ void CPC::ResetEffective(int index, int defaultValue)
 	case EFST_HLIF_AVOID:
 	case EFST_MOVHASTE_HORSE:
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
-		// fall through
 	case EFST_STAR_COMFORT:
 	case EFST_PSPEED:
 		UpdateParameterValue(VAR_ASPD, 0);
@@ -5601,12 +5580,6 @@ void CPC::ResetEffective(int index, int defaultValue)
 			UpdateParameterValue(200, -amount);
 			return;
 		}
-		else
-		if (old1 & 1)
-		{
-			if (CCharacterMgr::GetObj()->GetSkill(SKID_SA_VOLCANO, x, y, m_mapRes) != NULL)
-				return;
-		}
 		else if (old1 & 2)
 		{
 			if (CCharacterMgr::GetObj()->GetSkill(SKID_SA_DELUGE, x, y, m_mapRes) != NULL)
@@ -5712,7 +5685,7 @@ void CPC::ResetEffective(int index, int defaultValue)
 		std::map<int, EFFECTIVE_INFO>::iterator it = m_effectiveList.find(1);
 		if (it != m_effectiveList.end() && it->second.time != 9999)
 			ResetEffective(EFST_ENDURE, 0);
-		m_fvarshistory_INC_ItemATK_Percent.Reset(357);  // 0x4aedcf
+		m_fvarshistory_INC_ItemATK_Percent.Reset(357);
 		m_pcBattle.ResetDEFPercentInfo(357);
 		UpdateParameterValue(VAR_ITEMDEFPOWER, 0);
 		UpdateParameterValue(VAR_BASICHIT, 0);
@@ -5852,7 +5825,6 @@ void CPC::ResetEffective(int index, int defaultValue)
 			CCharacterMgr::GetObj()->SendMsg(NULL, m_pcSkill.m_partnerAID, CM_PLAYSKILL_CANCEL, 0, 0, 0, MSGpar::CVar());
 			m_pcSkill.DestroyPlayingSkill();
 		}
-		// fall through
 	case EFST_SLOWDOWN:
 		UpdateAttackMotionTime();
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
@@ -6050,6 +6022,7 @@ void CPC::ResetEffective(int index, int defaultValue)
 		break;
 	case EFST_ORATIO:
 	{
+		// GLOBAL: gl_03872
 		static const SK_AB_ORATIO* cpSK_AB_ORATIO
 			= static_cast<const SK_AB_ORATIO*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_ORATIO));
 		m_resistByProperty.Set(6, cpSK_AB_ORATIO->GetSaintPropertyResistDecPercent(old1));
@@ -6057,21 +6030,24 @@ void CPC::ResetEffective(int index, int defaultValue)
 	}
 	case EFST_EXPIATIO:
 	{
+		// GLOBAL: gl_03883
 		static const SK_AB_EXPIATIO* cpSK_AB_EXPIATIO
 			= static_cast<const SK_AB_EXPIATIO*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_EXPIATIO));
 		int percent = cpSK_AB_EXPIATIO->GetIgnoreDEFPercent(old1);
-		for (int i = 0; i < 7; ++i)  // 0x4ae2c3
+		for (int i = 0; i < 7; ++i)
 			*reinterpret_cast<short*>(&m_characterInfo.classInfo[i * 3 + 2]) -= (short)percent;
 		percent = cpSK_AB_EXPIATIO->GetIgnoreMDEFPercent(old1);
-		for (int i = 0; i < 7; ++i)  // 0x4ae2eb: the short at +6
+		for (int i = 0; i < 7; ++i)
 			reinterpret_cast<short*>(&m_characterInfo.classInfo[i * 3 + 1])[1] -= (short)percent;
 		break;
 	}
 	case EFST_DUPLELIGHT:
 	{
+		// GLOBAL: gl_03879
 		static const SK_AB_DUPLELIGHT_MELEE* cpSK_AB_DUPLELIGHT_MELEE
 			= static_cast<const SK_AB_DUPLELIGHT_MELEE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_DUPLELIGHT_MELEE));
 		m_pcBattle.ResetAutoSpell2_MLEATK(1, SKID_AB_DUPLELIGHT_MELEE, 350);
+		// GLOBAL: gl_03880
 		static const SK_AB_DUPLELIGHT_MAGIC* cpSK_AB_DUPLELIGHT_MAGIC
 			= static_cast<const SK_AB_DUPLELIGHT_MAGIC*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_DUPLELIGHT_MAGIC));
 		m_pcBattle.ResetAutoSpell2_MLEATK(1, SKID_AB_DUPLELIGHT_MAGIC, 350);
