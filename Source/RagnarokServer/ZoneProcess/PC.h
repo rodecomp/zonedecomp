@@ -1007,7 +1007,7 @@ private:
 	void OnSgFriend(int, int, int);
 	void OnVending(int, int, int);
 public:
-	void OnBuyingStore(int in_MaxItemCnt, int in_SPCost, PARAMVALUE in_SKLevel);  // PC0rd0.cpp
+	void OnBuyingStore(int, int, PARAMVALUE, MSGpar::CVar);  // PC0rd0.cpp
 	void OnReqClickToBuyingStore(unsigned long in_AID);
 	void OnNotifyItemInfoInBuyingStore(unsigned long in_AID);
 	void OpenSearchStoreInfo(int in_OpenType, int in_LimitSearchCnt);

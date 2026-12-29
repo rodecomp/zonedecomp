@@ -412,7 +412,7 @@ int CPC::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID, in
 		OnVending(par1, par2, par3);
 		return 0;
 	case CM_SKILL_BUYING_STORE:
-		OnBuyingStore(par1, par2, par3);
+		OnBuyingStore(par1, par2, par3, par4);
 		return 0;
 	case CM_NOTIFY_ITEMINFO_INBUYUNG_STORE:
 		OnNotifyItemInfoInBuyingStore(par1);

@@ -9,7 +9,9 @@
 #include "MSG_TYPE.h"
 #include "ZoneEnums.h"
 
-void CPC::OnBuyingStore(int in_SKID, int in_TargetID, PARAMVALUE in_pData)
+// OFFSET: 0x004A3B47
+// FUNCTION: fn_04448
+void CPC::OnBuyingStore(int, int, PARAMVALUE in_pData, MSGpar::CVar)
 {
 	// CM_SKILL_BUYING_STORE carries the data in par3 (SK_ALL_BUYING_STORE::OnMsg)
 	const MSG_TYPE_VENDING* data = (const MSG_TYPE_VENDING*)in_pData;

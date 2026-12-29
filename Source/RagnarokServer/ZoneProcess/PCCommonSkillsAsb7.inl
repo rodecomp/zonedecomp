@@ -81,7 +81,8 @@ std::pair<bool, CMyPoint> FindFreeCallPos(int in_xPos, int in_yPos, int in_Range
 	return std::make_pair(false, CMyPoint(0, 0));
 }
 
-// 0x4a3d1e: the partner and the baby, those on the same map and in the same party
+// OFFSET: 0x004A3D1E
+// FUNCTION: fn_04453
 CActor::SKILL_RETURN CPCFriendClass::WE_CALLALLFAMILY(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_WE_CALLALLFAMILY* cpSK_WE_CALLALLFAMILY = static_cast<SK_WE_CALLALLFAMILY*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WE_CALLALLFAMILY));
