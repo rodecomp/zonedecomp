@@ -124,7 +124,7 @@ bool CTask_Send_MACRO_DETECTOR_CAPTCHA::operator()(CActor* in_cpActor)
 		return false;
 	if (m_Sent >= m_Captcha.GetSize())
 		return true;
-	const int size = (std::min)(m_Captcha.GetSize() - m_Sent, (int)PIECE_SIZE);
+	const int size = __min(PIECE_SIZE, m_Captcha.GetSize() - m_Sent);
 	if (m_Type == TYPE_ANSWER)
 	{
 		CVarLenPacketPtr<PACKET_ZC_CAPTCHA_DATA, sizeof(PACKET_ZC_CAPTCHA_DATA)> packet;
