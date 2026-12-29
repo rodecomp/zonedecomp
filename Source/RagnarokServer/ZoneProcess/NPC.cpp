@@ -2929,12 +2929,8 @@ int CNPC::InitByPacket(void* p)
 	m_npcStateUpdater.SetFSM(g_fsmMgr.GetFSM(m_npcType));
 	if (m_npcStateUpdater.GetFSM() == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NPC.cpp", 0xce7, "map: %s, x: %d y: %d name : %s job :%d spriteType:%d, npcType:%d FSM is NULL\n",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npc.cpp", 0xce7, "map: %s, x: %d y: %d name : %s job :%d spriteType:%d, npcType:%d FSM is NULL\n",
 			m_characterInfo.mapName, xPos, yPos, m_characterInfo.accountName, m_characterInfo.job, packet->spriteType, m_npcType);
-		return 0;
-		char buf[256] = { 0 };
-		sprintf_s(buf, sizeof(buf), "spriteType:%d, npcType:%d FSM is NULL\n", packet->spriteType, m_npcType);
-		MessageBoxA(NULL, buf, NULL, MB_OK);
 		return 0;
 	}
 
