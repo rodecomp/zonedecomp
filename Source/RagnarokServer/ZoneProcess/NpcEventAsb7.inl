@@ -7,11 +7,11 @@
 // FUNCTION: fn_20390
 bool CNpcEvent::FuncChkMyClan(TokenData& out_ret)
 {
-	out_ret = 0;
+	out_ret.Set(0);
 	CPC* pc = dynamic_cast<CPC*>(CCharacterMgr::GetObj()->FindCharacter(m_pcId, PC_TYPE));
 	if (pc == NULL)
 		return true;
-	out_ret = pc->GetEffective(EFST_CLAN_INFO, 0);
+	out_ret.Set(pc->GetEffective(EFST_CLAN_INFO, 0));
 	return true;
 }
 
@@ -81,7 +81,7 @@ bool CNpcEvent::FuncGetMarried2(const char* in_name, TokenData& out_ret)
 // FUNCTION: fn_20442
 bool CNpcEvent::FuncGetBabyDays(TokenData& out_ret)
 {
-	out_ret = 0;
+	out_ret.Set(0);
 	CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_pcId, PC_TYPE);
 	if (pc == NULL)
 		return false;
@@ -95,7 +95,7 @@ bool CNpcEvent::FuncGetBabyDays(TokenData& out_ret)
 	SystemTimeToFileTime(&local, &now);
 	__int64 elapsed = (((__int64)now.dwHighDateTime << 32) + now.dwLowDateTime)
 		- (((__int64)start.dwHighDateTime << 32) + start.dwLowDateTime);
-	out_ret = (int)(elapsed / 864000000000i64) + 1;
+	out_ret.Set((int)(elapsed / 864000000000i64) + 1);
 	return true;
 }
 
@@ -195,7 +195,7 @@ bool CNpcEvent::FuncGetNamedItem2(int in_ITID, int in_count)
 // FUNCTION: fn_20493
 bool CNpcEvent::FuncGetPartnerNamedItem(int in_ITID, TokenData& out_ret)
 {
-	out_ret = 0;
+	out_ret.Set(0);
 	CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_pcId, PC_TYPE);
 	if (pc == NULL)
 		return false;
@@ -280,10 +280,10 @@ bool CNpcEvent::FuncRefiningUI()
 // FUNCTION: fn_20526
 bool CNpcEvent::FuncLivePlayerCount(TokenData& out_ret)
 {
-	out_ret = 0;
+	out_ret.Set(0);
 	CCharacter* npc = CCharacterMgr::GetObj()->FindCharacter(m_npcId, NPC_TYPE);
 	if (npc != NULL && npc->m_mapRes != NULL)
-		out_ret = npc->m_mapRes->GetLivePCCount();
+		out_ret.Set(npc->m_mapRes->GetLivePCCount());
 	return true;
 }
 
@@ -406,14 +406,14 @@ bool CNpcEvent::FuncSetMapStr(std::string in_key, std::string in_value)
 // FUNCTION: fn_20474
 bool CNpcEvent::FuncGetMapStr(std::string in_key, TokenData& out_ret)
 {
-	out_ret = "0";
+	out_ret.Set("0");
 	CCharacter* npc = CCharacterMgr::GetObj()->FindCharacter(m_npcId, NPC_TYPE);
 	if (npc == NULL)
 		return false;
 	CMapRes* const mapRes = npc->m_mapRes;
 	if (mapRes == NULL)
 		return false;
-	out_ret = mapRes->GetString(in_key).c_str();
+	out_ret.Set(mapRes->GetString(in_key).c_str());
 	return true;
 }
 
@@ -431,8 +431,8 @@ bool CNpcEvent::FuncSetZoneStr(std::string in_key, std::string in_value)
 // FUNCTION: fn_20498
 bool CNpcEvent::FuncGetZoneStr(std::string in_key, TokenData& out_ret)
 {
-	out_ret = "0";
-	out_ret = CZoneStrMgr::GetObj()->Get(in_key).c_str();
+	out_ret.Set("0");
+	out_ret.Set(CZoneStrMgr::GetObj()->Get(in_key).c_str());
 	return true;
 }
 

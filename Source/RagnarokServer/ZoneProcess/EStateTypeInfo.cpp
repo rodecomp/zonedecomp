@@ -470,7 +470,8 @@ void ESTATE_BANDING::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2,
 // FUNCTION: fn_09185
 void ESTATE_BANDING_DEFENCE::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, int in_Val2, int in_Val3)
 {
-	(static_cast<CActor*>(in_cpActor)->m_MspdSlowPercentEfstList)[505] = 0;
+	const int efst = 505;
+	in_cpActor->m_MspdSlowPercentEfstList[efst] = 0;
 	in_cpActor->UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
 }
 

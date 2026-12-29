@@ -18,7 +18,7 @@ int		CBinBuf :: GetSize()
 void	CBinBuf :: Clear() 
 {
     if (m_buf) {
-        delete m_buf;
+        delete[] m_buf;
         m_buf = NULL;        
     }
 

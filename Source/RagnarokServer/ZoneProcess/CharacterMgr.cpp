@@ -2394,7 +2394,7 @@ void CCharacterMgr::RegisterBossInMap(CNPC* npc)
 	if (FindBossInMap(mapID) != NULL)
 		return;
 
-	m_bossInMap[mapID] = npc->GetAccountID();
+	m_bossInMap[(int)mapID] = npc->GetAccountID();
 	SendMsg(NULL, npc, CM_SET_BOSS_IN_MAP, 0, 0, 0, MSGpar::CVar());
 }
 
