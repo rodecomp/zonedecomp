@@ -4,7 +4,6 @@
 #include "AegisChanges.h"
 #include "stdafx.h"
 #include <winsock2.h>
-#include <mmsystem.h>
 #include "PCItemInventory.h"
 #include <string.h>
 #include "IVItItem.h"
@@ -14,7 +13,8 @@
 #include "MapRes.h"
 #include "PCItemInventoryMgr.h"
 #include "UIDGenerator.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "NCriticalErrorLog.h"
+
 #define g_characterMgr (*CCharacterMgr::GetObj())
 
 extern CITPMgr g_itpMgr;
@@ -97,8 +97,6 @@ struct EQUIPMENTITEM_EXTRAINFO_V5
 };
 #pragma pack(pop)
 
-
-
 // OFFSET: 0x00531F98
 // FUNCTION: fn_06436
 CPCItemInventory::CPCItemInventory() : m_owner(NULL)
@@ -142,7 +140,7 @@ IVItItem* CPCItemInventory::Add(CARItemPtr item, int par1, int isIndexChangable)
 {
 	if (item.get() == NULL)
 		return NULL;
-	if (item->GetCount() <= 0)
+	if (0 >= item->GetCount())
 		return NULL;
 	const unsigned long type = item->GetType();
 	const ITEMID ITID = item->GetID();
