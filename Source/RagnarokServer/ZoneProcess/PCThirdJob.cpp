@@ -1366,6 +1366,22 @@ void PartyOperationInMap(CPC* in_cpPC, const SkillStuff::Operation_BT& in_Op, bo
 
 namespace
 {
+// OFFSET: 0x00451F16
+// FUNCTION: fn_02590
+void NC_MAGMA_ERUPTION_Operation::operator()(CCharacter* in_cpCharacter)
+{
+	if (in_cpCharacter->IsTarget(m_cpPC, 0) == 0 || in_cpCharacter == m_cpPC)
+		return;
+	if (in_cpCharacter->GetType() == SKILL_TYPE)
+	{
+		if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpCharacter)->GetSKID())
+			return;
+	}
+	else if (!in_cpCharacter->IsActor())
+		return;
+	m_List.push_back(in_cpCharacter);
+}
+
 // OFFSET: 0x0045F4A4
 // FUNCTION: fn_02784
 void RL_S_STORM_Operation::final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent) const

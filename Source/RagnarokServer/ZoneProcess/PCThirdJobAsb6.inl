@@ -594,25 +594,13 @@ CActor::SKILL_RETURN CPCFriendClass::RK_DRAGONBREATH_WATER(CPC* in_cpPC, const M
 namespace
 {
 // ASB6 0x505d3c, 0x42405f
-struct NC_MAGMA_ERUPTION_Operation : public SkillStuff::Operation_BT
+struct NC_MAGMA_ERUPTION_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
+	std::vector<CCharacter*> m_List;
 
 	explicit NC_MAGMA_ERUPTION_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) == 0 || in_cpActor == m_cpPC)
-			return;
-		if (in_cpActor->GetType() == SKILL_TYPE)
-		{
-			if (SKID_WZ_ICEWALL != ((CSkill*)in_cpActor)->GetSKID())
-				return;
-		}
-		else if (!in_cpActor->IsActor())
-			return;
-			m_List.push_back(in_cpActor);
-	}
+	virtual void operator()(CCharacter* in_cpCharacter);
 	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent, int in_StunPercent) const
 	{
 		SKILLATTACK_MSG msg;  // without a source, as in ASB6
@@ -622,9 +610,9 @@ struct NC_MAGMA_ERUPTION_Operation : public SkillStuff::Operation_BT
 		msg.skLevel = (short)in_SKLevel;
 		msg.m_Cell1 = (short)in_xPos;
 		msg.m_Cell2 = (short)in_yPos;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
 		{
-			CActor* target = *iter;
+			CActor* target = static_cast<CActor*>(*iter);
 			msg.targetAID = target->GetAccountID();
 			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
 				m_cpPC->SetHandicapState(BODY_STUN, target, in_StunPercent, m_cpPC->GetAttackMotionTime(), 0, 0, 0);
@@ -648,7 +636,7 @@ CActor::SKILL_RETURN CPCFriendClass::NC_MAGMA_ERUPTION(CPC* in_cpPC, const MSG_T
 	if (NULL != cpInstall)
 	{
 		NC_MAGMA_ERUPTION_Operation op(in_cpPC);
-		SkillStuff::ForEachActor(SkillStuff::AsActors(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_Data.xPos, in_Data.yPos, 3)), op);
+		SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_Data.xPos, in_Data.yPos, 3), op);
 		op.final(in_Data.skLevel, in_Data.xPos, in_Data.yPos, cpSK_NC_MAGMA_ERUPTION->GetInstallATKPercent(in_Data.skLevel), 900);
 		in_cpPC->SetInstantVar(CInstantVar::MAGMA_INSTALL_CNT, in_cpPC->GetInstantVar(CInstantVar::MAGMA_INSTALL_CNT) + 1);
 	}
@@ -661,18 +649,15 @@ void CPCFriendClass::NC_MAGMA_ERUPTION_OnTouched(CPC* in_cpPC, unsigned long in_
 	CCharacter* in_cpTarget, int in_Level)
 {
 	static const SK_NC_MAGMA_ERUPTION* cpSK_NC_MAGMA_ERUPTION = static_cast<const SK_NC_MAGMA_ERUPTION*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NC_MAGMA_ERUPTION));
-	if (in_cpTarget->GetType() == SKILL_TYPE)
-	{
-		if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
-			return;
-	}
-	else
+	if (in_cpTarget->GetType() != SKILL_TYPE)
 	{
 		if (!in_cpTarget->IsActor())
 			return;
 		if (8 == static_cast<CActor*>(in_cpTarget)->GetBodyState() || static_cast<CActor*>(in_cpTarget)->GetEffective(EFST_MANHOLE, 0) != 0)
 			return;
 	}
+	else if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+		return;
 	if (in_cpTarget->IsTarget(in_cpPC, 0) == 0)
 		return;
 	SKILLATTACK_MSG msg;

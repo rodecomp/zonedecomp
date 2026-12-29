@@ -198,9 +198,9 @@ CActor::SKILL_RETURN CPCFriendClass::WE_CHEERUP(CPC* in_cpPC, const MSG_TYPE_SKI
 		return CActor::SKILL_RETURN_FAIL;
 	if (in_cpPC->m_characterInfo.GroupID == 0)
 		return CActor::SKILL_RETURN_FAIL;
-	const WE_CHEERUP_Operation op(in_cpPC, cpSK_WE_CHEERUP->GetVAL2(in_Data.skLevel), in_Data.skLevel);
-	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->m_mapRes, in_cpPC->m_pathInfo.m_moveInfo.xPos,
-		in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_WE_CHEERUP->GetVAL1(in_Data.skLevel)), op);
+	const WE_CHEERUP_Operation op(in_cpPC, cpSK_WE_CHEERUP->GetData(10010, in_Data.skLevel), in_Data.skLevel);
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos,
+		in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_WE_CHEERUP->GetData(10009, in_Data.skLevel)), op);
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
