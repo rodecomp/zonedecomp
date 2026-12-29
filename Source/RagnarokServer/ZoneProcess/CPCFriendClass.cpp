@@ -29,6 +29,13 @@ void CPCFriendClass::HPRecoveryProhibitionSet(CPC* in_cpPlayer)
 	in_cpPlayer->m_HPAmount.RecoveryProhibitionSet();
 }
 
+// OFFSET: 0x0047BA19
+// FUNCTION: fn_03639
+void PurchaseMarketItem(CPC* in_cpPlayer, const std::vector<CPCItemInventoryMgr::CZ_MARKET_ITEM>& in_items)
+{
+	in_cpPlayer->m_pcitemInventoryMgr.PurchaseMarketItem(in_items);
+}
+
 // OFFSET: 0x0047B9CC
 // FUNCTION: fn_03636
 void CPCFriendClass::HPRecoveryProhibitionReset(CPC* in_cpPlayer)
