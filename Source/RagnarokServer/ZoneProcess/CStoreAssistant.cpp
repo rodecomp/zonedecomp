@@ -1017,7 +1017,8 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 	CheckVendingEnd();
 }
 
-// A player sells. The money comes by mail. As in the target the kind of the assistant isn't checked, nor a count below 1.
+// OFFSET: 0x0042BAEB
+// FUNCTION: fn_01384
 void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vector<STORE_ASSISTANT_SELL> in_List)
 {
 	if (m_dwErrorCount != 0)
@@ -1034,7 +1035,7 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 
 	__int64 totalPrice = 0;
 	__int64 totalTax = 0;
-	struct ACCEPTED  // name ours
+	struct ACCEPTED
 	{
 		short index;
 		short count;
@@ -1045,7 +1046,7 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 	{
 		if (!g_BuyingStoreItemList.IsPossibleTradeItem(iter->ITID))
 		{
-			in_pPC->AddErrorCnt("CStoreAssistant.cpp", 0x4a2, 4, timeGetTime());
+			in_pPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 1186, 4, timeGetTime());
 			return;
 		}
 		const WANTED_INFO wanted = GetWantedInfo(iter->ITID);
@@ -1059,7 +1060,7 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 		IVItItem* const item = in_pPC->m_pcitemInventoryMgr.SearchItem(0, iter->index);
 		if (item == NULL || 0 >= item->GetCount() || item->GetID() != iter->ITID || item->GetCount() < iter->count)
 		{
-			in_pPC->AddErrorCnt("CStoreAssistant.cpp", 0x4ba, 4, timeGetTime());
+			in_pPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 1210, 4, timeGetTime());
 			return;
 		}
 		if (m_Store.m_Zeny < totalPrice + totalTax || !in_pPC->IsAddableMoney(totalPrice))
@@ -1086,9 +1087,9 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 	std::vector<STORE_ASSISTANT_ITEM> boughtList;
 	totalPrice = 0;
 	totalTax = 0;
-	for (std::vector<ACCEPTED>::iterator iter = acceptedList.begin(); iter != acceptedList.end(); ++iter)
+	for (std::vector<ACCEPTED>::const_iterator iter = acceptedList.begin(); iter != acceptedList.end(); ++iter)
 	{
-		const CARItemPtr item = in_pPC->m_pcitemInventoryMgr.Remove(0, iter->index, iter->count);
+		CARItemPtr item = in_pPC->m_pcitemInventoryMgr.Remove(0, iter->index, iter->count);
 		if (item.get() == NULL)
 			continue;
 		item->m_isFavorite = false;
@@ -1108,16 +1109,14 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 		if (wanted != m_Store.m_BuyingList.end())
 		{
 			wanted->second.count -= count;
-			const short left = wanted->second.count;
 			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateBuyingStore(GetMapID(), wanted->second.SSI_ID, wanted->second.count);
 			if (0 >= wanted->second.count)
 				m_Store.m_BuyingList.erase(wanted);
-			// the target reads the count for the logs from the entry that may just have been erased (0x42bfb2); here it is kept in left
 			{
 				CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
 				CItemLogDB* const itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 				if (itemLogDB != NULL && itemLogDB->SetStoreAssistantLog(ITEMLOG_ASSISTANT_BUYING, in_pPC, m_EmployerAID,
-					m_EmployerGID, m_Name, item.get(), left, amount))
+					m_EmployerGID, m_Name, item.get(), wanted->second.count, amount))
 					CAdvancedDBLogMgr::GetObj()->Request(logWork);
 			}
 			if (tax > 0)
@@ -1125,7 +1124,7 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 				CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
 				CItemLogDB* const itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 				if (itemLogDB != NULL && itemLogDB->SetStoreAssistantLog(ITEMLOG_STORE_TAX, in_pPC, m_EmployerAID,
-					m_EmployerGID, m_Name, item.get(), left, static_cast<int>(tax)))
+					m_EmployerGID, m_Name, item.get(), wanted->second.count, static_cast<int>(tax)))
 					CAdvancedDBLogMgr::GetObj()->Request(logWork);
 			}
 			boughtList.push_back(std::make_pair(item, iter->price));
