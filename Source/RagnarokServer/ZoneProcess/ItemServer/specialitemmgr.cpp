@@ -144,8 +144,9 @@ CSendSpecialItemInfoMsg::~CSendSpecialItemInfoMsg()
 // FUNCTION: fn_20316
 void CSpecialItemMgr::SendMsg(unsigned long in_ITID, unsigned long in_Msg, unsigned long in_AID, short in_Par, int in_Slot)
 {
-	CITZMsg msg;
 	CSendSpecialItemInfoMsg send;
+	CReceiveSpecialItemInfoMsg receive;
+	CITZMsg msg;
 	send.m_aid = in_AID;
 	send.m_itemID = in_ITID;
 	send.m_type = in_Msg;
@@ -169,7 +170,7 @@ void CSpecialItemMgr::SendMsg(unsigned long in_ITID, unsigned long in_Msg, unsig
 		w_cardSlot = in_Slot;
 	}
 
-	if (GetItemSpecialStatus(&send, NULL, (in_ITID & 0xffffff) + 0x1000000))
+	if (GetItemSpecialStatus(&send, &receive, (in_ITID & 0xffffff) + 0x1000000))
 	{
 		msg.m_pad6 = in_ITID;
 		for (int i = 0; i < 10; ++i)
