@@ -1575,7 +1575,7 @@ void CNPC::CollideSplashAttack(int in_Damage, CCharacter* const in_cpSrc, CChara
 #include "NPCSplashAsb7.inl"
 
 #define NPC_CREATE_SKILL(x, y, job, tick, level, skill, a, b, c) \
-	CCharacterMgr::GetObj()->CreateSkill2(group, (x), (y), m_mapRes, (job), aid, (tick), (short)(level), (skill), (a), (b), (c), -1)
+	CCharacterMgr::GetObj()->CreateSkill2(group, (x), (y), m_mapRes, (job), m_characterInfo.accountID, (tick), (short)(level), (skill), (a), (b), (c), -1)
 
 void MG_THUNDERSTORM(CActor* in_cpCaster, int in_xPos, int in_yPos, int in_SKLevel, int in_SPCost);
   // PC1st_Magician.cpp
@@ -1890,6 +1890,15 @@ done:
 
 
 // a monster's (or a mercenary's) support or status skill on a character
+// INLINED
+static __forceinline int GetAttackPlusPowerByProperty(int in_TargetProperty, int in_Property)
+{
+	CAttackPlusPowerInfo* const attackPlusPowerInfo = g_zoneScript.m_attackPlusPowerInfo;
+	if (attackPlusPowerInfo == NULL)
+		return 0;
+	return attackPlusPowerInfo->GetAttackPlusPowerByProperty(in_TargetProperty, in_Property);
+}
+
 // OFFSET: 0x005598D3
 // FUNCTION: fn_07258
 void CNPC::OperationSkillToCharacter(int SKID, int targetAID, int par)
@@ -2327,7 +2336,7 @@ void SendPacket_ZC_NOTIFY_ACT(CCharacter*, unsigned long, unsigned long, unsigne
 #define NEIGHBOR_ATTACK SplashAttack
 #define AND_MOB && GetType() == NPC_MOB_TYPE
 #define LAST0 , 0
-#define COMMAND_WARP 0x30
+#define COMMAND_WARP 0x35
 #define MY_MAPNAME m_mapRes->GetName()
 // OFFSET: 0x0055A85E
 // FUNCTION: fn_07259
@@ -3280,8 +3289,11 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)objPtr;
-	int xPos = data->data4 >> 16;
-	int yPos = data->data4 & 0xffff;
+	const unsigned long skillAID = (unsigned long)data->data1;
+	const int SKLevel = (int)data->data2;
+	const int SKID = (int)data->data3;
+	const int xPos = (int)(data->data4 >> 16);
+	const int yPos = (int)(data->data4 & 0xffff);
 	CCharacter* target = g_characterMgr.FastFindCharacter(targetAID);
 	if (target == NULL)
 		return;
@@ -3293,126 +3305,100 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 
 	int immune;
 	target->GetParameterValue(VAR_ISMAGICIMMUNE, immune);
-	if (immune != 0 && g_skillTypeInfoMgr.GetSkillPattern((unsigned short)data->data3) == 2)
+	if (immune != 0 && g_skillTypeInfoMgr.GetSkillPattern((unsigned short)SKID) == 2)
 		return;
 
-	if (m_characterInfo._class != 1)
-	{
-		int basilica = 0x6f;
-		basilica = target->GetEffective(basilica, 0);
-		if (basilica != 0)
-			return;
-	}
+	if (m_characterInfo._class != 1 && target->GetEffective(EFST_BASILICA, 0) != 0)
+		return;
 
 	int type = target->GetType();
 	SKILLATTACK_MSG msg;
-	msg.SKID = (unsigned short)data->data3;
+	msg.SKID = (unsigned short)SKID;
 	msg.targetAID = targetAID;
+	msg.actionType = ACTION_SPLASH;
+	msg.m_SKLevel = (short)SKLevel;
+	msg.skLevel = (short)SKLevel;
+	msg.srcAID = skillAID;
 	msg.m_HitCount = 1;
-	msg.srcAID = data->data1;
 	msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 	msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-	msg.actionType = ACTION_SPLASH;
-	msg.m_SKLevel = (short)data->data2;
-	msg.skLevel = (short)data->data2;
 
-	MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
-	skillInfo.data1 = data->data3;
-	skillInfo.data2 = data->data2;
-
-	switch (data->data3)
+	switch (SKID)
 	{
 	case SKID_WZ_WATERBALL:
-		msg.SKID = (unsigned short)data->data3;
-		msg.targetAID = targetAID;
-		msg.m_HitCount = 1;
 		msg.actionType = ACTION_SKILL;
-		msg.m_SKLevel = (short)data->data2;
 		msg.srcAID = GetAccountID();
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 		SkillAttack(&msg, msg.m_SKLevel * 30 + 100, 100, false);
-		return;
+		break;
 
 	case SKID_WZ_VERMILION:
-	{
-		msg.SKID = (unsigned short)data->data3;
-		msg.targetAID = targetAID;
 		msg.m_HitCount = 10;
-		msg.srcAID = data->data1;
-		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)data->data2;
 		msg.m_Flag = 1;
-		if (msg.m_SKLevel == 10) {
-			int bonus = 0;
-			if (GetEffective(EFST_WIND_INSIGNIA, 0) == 3)
-				bonus = 25;
-			SkillAttack(&msg, 500 + bonus, 100, false);
-		} else {
-			int bonus = 0;
-			if (GetEffective(EFST_WIND_INSIGNIA, 0) == 3)
-				bonus = 25;
-			SkillAttack(&msg, (msg.m_SKLevel + 4) * 20 + bonus, 100, false);
+		if (msg.skLevel == 10)
+		{
+			const int percent = GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 525 : 500;
+			SkillAttack(&msg, percent, 100, false);
 		}
-		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 1000, data->data3, 0 , MSGpar::CVar());
+		else
+		{
+			int percent = GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 105 : 80;
+			percent += msg.m_SKLevel * 20;
+			SkillAttack(&msg, percent, 100, false);
+		}
+		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 1000, SKID_WZ_VERMILION, 0, MSGpar::CVar());
+		break;
+
+	case SKID_WZ_METEOR:
+	{
+		msg.SKID = SKID_WZ_METEOR;
+		if (msg.skLevel == 10)
+			msg.m_HitCount = 15;
+		else
+			msg.m_HitCount = (short)((SKLevel - 1) / 2 + 1);
+		const int percent = GetEffective(EFST_FIRE_INSIGNIA, 0) != 0 ? 125 : 100;
+		SkillAttack(&msg, percent, 100, false);
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
 		break;
 	}
 
-	case SKID_WZ_METEOR:
-		msg.SKID = (unsigned short)data->data3;
-		msg.targetAID = targetAID;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)data->data2;
-		if (msg.m_SKLevel == 10)
-			msg.m_HitCount = 15;
-		else
-			msg.m_HitCount = (short)((data->data2 - 1) / 2 + 1);
-		msg.srcAID = data->data1;
-		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		SkillAttack(&msg, (GetEffective(EFST_FIRE_INSIGNIA, 0) != 0) ? 125 : 100, 100, false);
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 0, 0, 0 , MSGpar::CVar());
-		break;
-
 	case SKID_WZ_STORMGUST:
 	{
-		int v;
-		target->GetParameterValue(VAR_BODYSTATE, v);
-		if (v == 2)
+		int bodyState;
+		target->GetParameterValue(VAR_BODYSTATE, bodyState);
+		if (bodyState == 2)
 			return;
 		PosInfo pos;
 		pos.x = xPos;
 		pos.y = yPos;
-		PosInfo to;
-		target->GetParameterValue(VAR_CURXPOS, to.x);
-		target->GetParameterValue(VAR_CURYPOS, to.y);
-		GetPushedPosition(pos, to, 2, pos);
-		msg.SKID = (unsigned short)data->data3;
+		PosInfo targetPos;
+		target->GetParameterValue(VAR_CURXPOS, targetPos.x);
+		target->GetParameterValue(VAR_CURYPOS, targetPos.y);
+		PosInfo pushed;
+		GetPushedPosition(pos, targetPos, 2, pushed);
+		msg.SKID = (unsigned short)SKID;
 		msg.targetAID = targetAID;
-		msg.m_SKLevel = (short)data->data2;
-		msg.srcAID = data->data1;
-		msg.m_HitCount = 1;
 		msg.actionType = ACTION_SPLASH;
-		msg.m_Cell1 = (short)pos.x;
-		msg.m_Cell2 = (short)pos.y;
+		msg.m_SKLevel = (short)SKLevel;
+		msg.m_HitCount = 1;
+		msg.srcAID = skillAID;
+		msg.m_Cell1 = (short)pushed.x;
+		msg.m_Cell2 = (short)pushed.y;
 		if (SkillAttack(&msg, msg.m_SKLevel * 40 + 100, 100, false) == 0)
 			return;
-		g_characterMgr.SendMsg(this, target, PUSH_TARGET, pos.x, pos.y, c , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, PUSH_TARGET, pushed.x, pushed.y, c, MSGpar::CVar());
 		if (target->IsRightProperty(PROPERTY_UNDEAD) == 0)
-			SetHandicapState(BODY_FREEZING, target, (data->data2 + 4) * 50, 0, 0, 1, 0);
-		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 450, data->data3, 0 , MSGpar::CVar());
+			SetHandicapState(BODY_FREEZING, target, (SKLevel + 4) * 50, 0, 0, 1, 0);
+		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 450, SKID_WZ_STORMGUST, 0, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_WZ_QUAGMIRE:
 	{
-		if (type != 0)
+		if (type != PC_TYPE)
 			return;
-		int effective = EFST_QUAGMIRE;
-		effective = target->GetEffective(effective, 0);
-		if (effective != 0)
+		if (target->GetEffective(EFST_QUAGMIRE, 0) != 0)
 			return;
 		int agi;
 		int dex;
@@ -3420,80 +3406,79 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 		target->GetParameterValue(VAR_DEX, dex);
 		agi = agi * -50 / 100;
 		dex = dex * -50 / 100;
-		g_characterMgr.SendMsg(this, target, CM_AGI_CHANGE, agi, 9999, SKID_WZ_QUAGMIRE , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, target, CM_DEX_CHANGE, dex, 9999, SKID_WZ_QUAGMIRE , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, 8, 9999, -50 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_AGI_CHANGE, agi, 9999, SKID_WZ_QUAGMIRE, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_DEX_CHANGE, dex, 9999, SKID_WZ_QUAGMIRE, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, EFST_QUAGMIRE, 9999, -50, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_MG_FIREWALL:
 	{
-		int x;
-		int y;
+		PosInfo targetPos;
 		int dir;
-		target->GetParameterValue(VAR_CURXPOS, x);
-		target->GetParameterValue(VAR_CURYPOS, y);
+		target->GetParameterValue(VAR_CURXPOS, targetPos.x);
+		target->GetParameterValue(VAR_CURYPOS, targetPos.y);
 		target->GetParameterValue(VAR_CURDIR, dir);
-		msg.SKID = (unsigned short)data->data3;
+		msg.SKID = (unsigned short)SKID;
 		msg.targetAID = targetAID;
-		msg.m_SKLevel = (short)data->data2;
 		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)SKLevel;
 		msg.m_HitCount = 1;
 		if (target->IsRightProperty(PROPERTY_UNDEAD) != 0)
 		{
 			target->UpdateParameterValue(VAR_DAMAGENOMOTIONTIME, timeGetTime() + 2000);
-			msg.m_Cell1 = (short)x;
-			msg.m_Cell2 = (short)y;
+			msg.m_Cell1 = (short)targetPos.x;
+			msg.m_Cell2 = (short)targetPos.y;
 			SkillAttack(&msg, 50, 100, false);
 		}
 		else
 		{
-			PosInfo out;
-			GetPushedPosition2(x, y, dir, 2, out);
-			msg.m_Cell1 = (short)out.x;
-			msg.m_Cell2 = (short)out.y;
+			PosInfo pushed;
+			GetPushedPosition2(targetPos.x, targetPos.y, dir, 2, pushed);
+			msg.m_Cell1 = (short)pushed.x;
+			msg.m_Cell2 = (short)pushed.y;
 			if (SkillAttack(&msg, 50, 100, false) != 0)
-				g_characterMgr.SendMsg(this, target, PUSH_TARGET, out.x, out.y, c , MSGpar::CVar());
+				g_characterMgr.SendMsg(this, target, PUSH_TARGET, pushed.x, pushed.y, c, MSGpar::CVar());
 		}
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILLOBJ_DECLIFECOUNT, 0, 0, 0 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILLOBJ_DECLIFECOUNT, 0, 0, 0, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_HT_ANKLESNARE:
 	{
-		if (type != 0)
+		if (type != PC_TYPE)
 			return;
-		int minTime = (m_characterInfo.clevel + 100) * 30;
-		int time = data->data2 * 4000;
+		const int minTime = (m_characterInfo.clevel + 100) * 30;
+		int time = SKLevel * 4000;
 		int agi;
 		target->GetParameterValue(VAR_AGI, agi);
-		time += time * agi / -200;
+		time -= time * agi / 200;
 		if (time < minTime)
 			time = minTime;
-		g_characterMgr.SendMsg(this, target, CM_MOVE_STOP, xPos, yPos, c , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, 0x2d, time, 1 , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, time, 0, 0 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_MOVE_STOP, xPos, yPos, c, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, EFST_ANKLESNARE, time, 1, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, time, 0, 0, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_MA_SKIDTRAP:
 		if (target->IsTarget(this, 4) == 0)
 			return;
-		// fall through
 	case SKID_HT_SKIDTRAP:
 	{
-		if (GetType() == 5 && type != 0)
+		if (GetType() == NPC_MOB_TYPE && type != PC_TYPE)
 			return;
 		PosInfo pos;
 		pos.x = xPos;
 		pos.y = yPos;
-		PosInfo to;
-		target->GetParameterValue(VAR_CURXPOS, to.x);
-		target->GetParameterValue(VAR_CURYPOS, to.y);
-		GetPushedPosition(pos, to, data->data2 + 5, pos);
-		g_characterMgr.SendMsg(this, target, PUSH_TARGET, pos.x, pos.y, c , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0 , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
+		PosInfo targetPos;
+		target->GetParameterValue(VAR_CURXPOS, targetPos.x);
+		target->GetParameterValue(VAR_CURYPOS, targetPos.y);
+		PosInfo pushed;
+		GetPushedPosition(pos, targetPos, SKLevel + 5, pushed);
+		g_characterMgr.SendMsg(this, target, PUSH_TARGET, pushed.x, pushed.y, c, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
 		if (target->GetType() == NPC_MOB_TYPE)
 			((CNPC*)target)->m_npcStateUpdater.ProcessInput(NULL, 5, 0);
 		break;
@@ -3502,134 +3487,127 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 	case SKID_MA_SANDMAN:
 		if (target->IsTarget(this, 4) == 0)
 			return;
-		// fall through
 	case SKID_HT_SANDMAN:
 	{
-		if (GetType() == 5 && type != 0)
+		if (GetType() == NPC_MOB_TYPE && type != PC_TYPE)
 			return;
-		int x;
-		int y;
-		target->GetParameterValue(VAR_CURXPOS, x);
-		target->GetParameterValue(VAR_CURYPOS, y);
-		SplashAttack(0, (short)x, (short)y, 0, 1, 1, data->data1, &skillInfo, (data->data2 + 4) * 100, 1);
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0 , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
+		PosInfo targetPos;
+		target->GetParameterValue(VAR_CURXPOS, targetPos.x);
+		target->GetParameterValue(VAR_CURYPOS, targetPos.y);
+		MSG_TYPE2_THREEDWORD skillInfo(SKID, SKLevel, 0);
+		SplashAttack(0, targetPos.x, targetPos.y, 0, 1, 1, skillAID, &skillInfo, (SKLevel + 4) * 100, 1);
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_HT_CLAYMORETRAP:
 	{
-		if (type != 0)
+		if (type != PC_TYPE)
 			return;
 		int dex;
 		int intValue;
 		GetParameterValue(VAR_DEX, dex);
 		GetParameterValue(VAR_INT, intValue);
-		int a = (GetDexValue() + 100) * msg.skLevel * 2;
-		int damage = (int)(GetIntValue() * 5 + a * (m_characterInfo.clevel / AEGIS_F7(100.0) + AEGIS_F7(1.5)));
-		SplashAttack(damage, (short)xPos, (short)yPos, 0, 5, 5, 0, &skillInfo, 100, 1);
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0 , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
+		const int damage = (int)((GetDexValue() + 100) * msg.skLevel * 2 * (m_characterInfo.clevel / 100.0f + 1.5f) + GetIntValue() * 5);
+		MSG_TYPE2_THREEDWORD skillInfo(SKID_HT_CLAYMORETRAP, SKLevel, 0);
+		SplashAttack(damage, xPos, yPos, 0, 5, 5, 0, &skillInfo, 100, 1);
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_MA_FREEZINGTRAP:
 		if (target->IsTarget(this, 4) == 0)
 			return;
-		// fall through
 	case SKID_HT_FREEZINGTRAP:
 	{
-		if (GetType() == 5 && type != 0)
+		if (GetType() == NPC_MOB_TYPE && type != PC_TYPE)
 			return;
-		int x;
-		int y;
-		target->GetParameterValue(VAR_CURXPOS, x);
-		target->GetParameterValue(VAR_CURYPOS, y);
-		SplashAttack(100, (short)x, (short)y, 0, 1, 1, data->data1, &skillInfo, data->data2 * 3000, 1);
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0 , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
+		PosInfo targetPos;
+		target->GetParameterValue(VAR_CURXPOS, targetPos.x);
+		target->GetParameterValue(VAR_CURYPOS, targetPos.y);
+		MSG_TYPE2_THREEDWORD skillInfo(SKID, SKLevel, 0);
+		SplashAttack(100, targetPos.x, targetPos.y, 0, 1, 1, skillAID, &skillInfo, SKLevel * 3000, 1);
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_HT_SHOCKWAVE:
 	{
-		if (type != 0)
+		if (type != PC_TYPE)
 			return;
-		int percent = data->data2 * 15 + 5;
 		int maxsp;
 		target->GetParameterValue(VAR_MAXSP, maxsp);
-		target->UpdateParameterValue(VAR_SP, maxsp * percent / -100);
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0 , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
+		target->UpdateParameterValue(VAR_SP, (SKLevel * 15 + 5) * maxsp / -100);
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_HT_FLASHER:
-		if (type != 0)
+		if (type != PC_TYPE)
 			return;
 		SetHandicapState(HEALTH_BLIND, target, 1000, 1000, 0, 0, 0);
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0 , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
 		break;
 
 	case SKID_HT_LANDMINE:
 	case SKID_MA_LANDMINE:
-	{
 		if (target->IsTarget(this, 4) == 0)
 			return;
-		int a = (GetDexValue() + 100) * msg.skLevel * 2;
-		msg.par1 = (int)(GetIntValue() * 5 + a * (m_characterInfo.clevel / AEGIS_F7(100.0) + AEGIS_F7(1.5)));
+		msg.par1 = (__int64)((GetDexValue() + 100) * msg.skLevel * 2 * (m_characterInfo.clevel / 100.0f + 1.5f) + GetIntValue() * 5);
 		msg.msgtype = 1;
 		SkillAttack(&msg, 100, 100, false);
 		SetHandicapState(BODY_STUN, target, 100, 1000, 0, 0, 0);
-		CCharacterMgr::GetObj()->SendMsg(this, (unsigned long)data->data1, CM_SKILL_UPDATEPARAMETER, 0x13, 0x8c, 0, MSGpar::CVar());
-		CCharacterMgr::GetObj()->SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 140, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
+		break;
+
+	case SKID_MG_THUNDERSTORM:
+	{
+		if (target->GetType() != PC_TYPE)
+			return;
+		if (target->IsTarget(this, 0) == 0)
+			return;
+		msg.SKID = SKID_MG_THUNDERSTORM;
+		msg.targetAID = targetAID;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)SKLevel;
+		if (msg.m_SKLevel == 10)
+			msg.m_HitCount = 20;
+		else
+			msg.m_HitCount = msg.m_SKLevel;
+		msg.srcAID = skillAID;
+		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
+		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
+		const int percent = GetEffective(EFST_WIND_INSIGNIA, 0) == 3 ? 125 : 100;
+		SkillAttack(&msg, percent, 100, false);
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
 		break;
 	}
 
-	case SKID_MG_THUNDERSTORM:
-		if (target->GetType() != PC_TYPE)
-			return;
-		if (target->IsTarget(this, 0) == 0)
-			return;
-		msg.SKID = (unsigned short)data->data3;
-		msg.targetAID = targetAID;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)data->data2;
-		msg.m_HitCount = (msg.m_SKLevel == 10) ? 20 : msg.m_SKLevel;
-		msg.srcAID = data->data1;
-		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		{
-			int bonus = 0;
-			if (GetEffective(EFST_WIND_INSIGNIA, 0) == 3)
-				bonus = 25;
-			SkillAttack(&msg, bonus + 100, 100, false);
-		}
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 0, 0, 0 , MSGpar::CVar());
-		break;
-
 	case SKID_WZ_HEAVENDRIVE:
+	{
 		if (target->GetType() != PC_TYPE)
 			return;
 		if (target->IsTarget(this, 0) == 0)
 			return;
-		msg.SKID = (unsigned short)data->data3;
+		msg.SKID = SKID_WZ_HEAVENDRIVE;
 		msg.targetAID = targetAID;
-		msg.m_SKLevel = (short)data->data2;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)SKLevel;
 		msg.m_HitCount = msg.m_SKLevel;
-		msg.srcAID = data->data1;
+		msg.srcAID = skillAID;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.actionType = ACTION_SPLASH;
-		{
-			int bonus = 0;
-			if (GetEffective(EFST_EARTH_INSIGNIA, 0) == 3)
-				bonus = 25;
-			SkillAttack(&msg, bonus + 100, 100, false);
-		}
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 0, 0, 0 , MSGpar::CVar());
+		const int percent = GetEffective(EFST_EARTH_INSIGNIA, 0) == 3 ? 125 : 100;
+		SkillAttack(&msg, percent, 100, false);
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
 		break;
+	}
 
 	case SKID_WZ_FROSTNOVA:
 		if (target->GetType() != PC_TYPE)
@@ -3637,22 +3615,27 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 		if (target->IsTarget(this, 0) == 0)
 			return;
 		msg.targetAID = targetAID;
+		msg.actionType = ACTION_SPLASH;
 		msg.m_SKLevel = -1;
 		msg.m_HitCount = 1;
-		msg.srcAID = data->data1;
+		msg.srcAID = skillAID;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.actionType = ACTION_SPLASH;
-		SkillAttack(&msg, (data->data2 + 10) * 10, 100, false);
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 0, 0, 0 , MSGpar::CVar());
-		SetHandicapState(BODY_FREEZING, target, data->data2 * 30 + 350, GetAttackMotionTime() + 100,
-			data->data2 * 3000, 1, 0);
+		SkillAttack(&msg, (SKLevel + 10) * 10, 100, false);
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
+		SetHandicapState(BODY_FREEZING, target, SKLevel * 30 + 350, GetAttackMotionTime() + 100, SKLevel * 3000, 1, 0);
 		break;
 
 	case SKID_PR_SANCTUARY:
-	{  if (target->GetEffectState() & EFFECTSTATE_MADOGEAR) return;  // 0x5581f4: not on who rides a Madogear
-		__int64 heal = (data->data2 >= 7) ? 777 : data->data2 * 100;
-		int race;
+	{
+		if (target->GetEffectState() & EFFECTSTATE_MADOGEAR)
+			return;
+		int race = 0;
+		__int64 heal;
+		if (SKLevel >= 7)
+			heal = 777;
+		else
+			heal = SKLevel * 100;
 		target->GetParameterValue(VAR_RACE, race);
 		if (target->IsRightProperty(PROPERTY_UNDEAD) == 0 && race != RACETYPE_DEVIL)
 		{
@@ -3666,8 +3649,8 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 				if (target->GetEffective(EFST_AKAITSUKI, 0) != 0)
 					AKAITSUKIOperation(target, heal, SKID_PR_SANCTUARY, 1);
 				else
-					g_characterMgr.SendMsg(this, target, CM_HEAL_HP, heal, 0, 0 , MSGpar::CVar());
-				NotifyUseSkill(SKID_AL_HEAL, targetAID, data->data1, (AEGIS_USESKILL_LEVEL)heal, true);
+					g_characterMgr.SendMsg(this, target, CM_HEAL_HP, heal, 0, 0, MSGpar::CVar());
+				NotifyUseSkill(SKID_AL_HEAL, targetAID, skillAID, (AEGIS_USESKILL_LEVEL)heal, true);
 				target->GetParameterValue(VAR_HP, hp);
 				if (hp >= maxhp)
 					m_npcSkill.m_sanctuaryCnt--;
@@ -3678,27 +3661,28 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 			PosInfo pos;
 			pos.x = xPos;
 			pos.y = yPos;
-			PosInfo to;
-			target->GetParameterValue(VAR_CURXPOS, to.x);
-			target->GetParameterValue(VAR_CURYPOS, to.y);
-			GetPushedPosition(pos, to, 2, pos);
+			PosInfo targetPos;
+			target->GetParameterValue(VAR_CURXPOS, targetPos.x);
+			target->GetParameterValue(VAR_CURYPOS, targetPos.y);
+			PosInfo pushed;
+			GetPushedPosition(pos, targetPos, 2, pushed);
 			msg.SKID = SKID_AL_HEAL;
 			msg.targetAID = targetAID;
-			msg.srcAID = data->data1;
-			msg.m_SKLevel = (short)data->data2;
-			msg.par1 = heal / 2;
-			msg.m_HitCount = 1;
-			msg.msgtype = 1;
 			msg.actionType = ACTION_SPLASH;
-			msg.m_Cell1 = (short)pos.x;
-			msg.m_Cell2 = (short)pos.y;
+			msg.m_SKLevel = (short)SKLevel;
+			msg.srcAID = skillAID;
+			msg.m_Cell1 = (short)pushed.x;
+			msg.m_HitCount = 1;
+			msg.m_Cell2 = (short)pushed.y;
+			msg.par1 = heal / 2;
+			msg.msgtype = 1;
 			if (SkillAttack(&msg, 100, 100, false) != 0)
 			{
-				g_characterMgr.SendMsg(this, target, PUSH_TARGET, pos.x, pos.y, c , MSGpar::CVar());
+				g_characterMgr.SendMsg(this, target, PUSH_TARGET, pushed.x, pushed.y, c, MSGpar::CVar());
 				m_npcSkill.m_sanctuaryCnt--;
 			}
 		}
-		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 1000, data->data3, 0 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 1000, SKID_PR_SANCTUARY, 0, MSGpar::CVar());
 		break;
 	}
 
@@ -3707,81 +3691,78 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 			return;
 		if (target->IsTarget(this, 0) == 0)
 			return;
-		msg.SKID = (unsigned short)data->data3;
+		msg.SKID = SKID_WZ_FIREPILLAR;
 		msg.targetAID = targetAID;
-		msg.m_SKLevel = (short)data->data2;
-		msg.m_HitCount = (short)(data->data2 + 2);
-		msg.srcAID = data->data1;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)SKLevel;
+		msg.m_HitCount = msg.m_SKLevel + 2;
 		msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
-		msg.actionType = ACTION_SPLASH;
+		msg.srcAID = skillAID;
 		msg.par1 = (GetMagicAttPower() / 5 + 50) * (msg.m_SKLevel + 2);
 		msg.par1 = GetMagicAttackModifiedPower(target, 100, 100, SKID_WZ_FIREPILLAR, msg.par1);
 		msg.msgtype = 1;
 		SkillAttack(&msg, 100, 100, false);
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 136, 0 , MSGpar::CVar());
-		g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, VAR_JOB, 136, 0, MSGpar::CVar());
+		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0, MSGpar::CVar());
 		break;
 
 	case SKID_CR_GRANDCROSS:
 	case SKID_NPC_GRANDDARKNESS:
-		if (type == 5)
+		if (type == NPC_MOB_TYPE)
 		{
 			if (target != this)
 				return;
 		}
 		else
 		{
-			if (type != 0)
+			if (type != PC_TYPE)
 				return;
 			if (target->IsTarget(this, 0) == 0)
 				return;
 		}
 		if (target != this)
 		{
-			int atk = GetAttackPoint(target, (unsigned short)data->data3, 0);
-			int matk = GetMagicAttackModifiedPower(target, 100, 100, (unsigned short)data->data3, 0);
-			int base = (atk + matk) / 2;
-			int mdef = GetModifiedTargetTotalMDEF(target);
-			int def = GetModifiedTargetTotalDEF(target);
-			int power = (data->data2 * 40 + 100) * base / 100 - (mdef + def);
+			const int atk = GetAttackPoint(target, (unsigned short)SKID, 0);
+			const int matk = GetMagicAttackModifiedPower(target, 100, 100, (unsigned short)SKID, 0);
+			const int defense = GetModifiedTargetTotalDEF(target) + GetModifiedTargetTotalMDEF(target);
+			int power = (int)((atk + matk) / 2 * (data->data2 * 40 + 100) / 100);
+			power -= defense;
 			if (power <= 0)
 				power = 1;
 			int targetProperty;
 			target->GetParameterValue(VAR_CURRENTSTATE, targetProperty);
-			int property = g_skillTypeInfoMgr.GetProperty((unsigned short)data->data3);
+			const int property = g_skillTypeInfoMgr.GetProperty((unsigned short)SKID);
 			power += g_zoneScript.GetAttackPlusPower(targetProperty, property, power);
 			msg.targetAID = target->GetAccountID();
-			msg.SKID = (unsigned short)data->data3;
-			msg.m_SKLevel = (short)data->data2;
+			msg.actionType = ACTION_SPLASH;
+			msg.SKID = (unsigned short)SKID;
+			msg.m_SKLevel = (short)SKLevel;
 			msg.m_HitCount = 1;
 			msg.m_Cell1 = (short)xPos;
 			msg.m_Cell2 = (short)yPos;
 			msg.par1 = power;
 			msg.msgtype = 1;
-			msg.actionType = ACTION_SPLASH;
-			if (SkillAttack(&msg, 100, 100, false) != 0
-				&& (data->data3 == SKID_NPC_GRANDDARKNESS || target->IsRightProperty(PROPERTY_UNDEAD) != 0))
+			if (SkillAttack(&msg, 100, 100, false) != 0 && (SKID == SKID_NPC_GRANDDARKNESS || target->IsRightProperty(PROPERTY_UNDEAD) != 0))
 				SetHandicapState(HEALTH_BLIND, target, 1000, 0, 0, 0, 0);
 		}
 		else
 		{
 			PACKET_ZC_NOTIFY_SKILL2 packet;
 			packet.PacketType = HEADER_ZC_NOTIFY_SKILL2;
-			unsigned long now = timeGetTime();
+			const unsigned long now = timeGetTime();
 			packet.startTime = now;
 			packet.action = ACTION_ATTACK_NOMOTION;
-			packet.AID = GetAccountID();
-			packet.targetID = GetAccountID();
+			packet.AID = packet.targetID = GetAccountID();
 			int attackedMT;
 			GetParameterValue(VAR_ATTACKEDMT, attackedMT);
 			packet.attackedMT = attackedMT;
-			packet.level = (short)data->data2;
-			packet.SKID = (unsigned short)data->data3;
 			packet.attackMT = 0;
-			packet.damage = 0;
+			packet.level = (short)SKLevel;
 			packet.count = 1;
-			g_characterMgr.SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, 0x21, (int)&packet, 0 , MSGpar::CVar());
+			packet.SKID = (unsigned short)SKID;
+			packet.damage = 0;
+			g_characterMgr.SendMsg(NULL, this, CM_SEND_DAMAGEPACKET, 0x21, (int)&packet, 0, MSGpar::CVar());
 
 			COMMAND_QUEUE command;
 			command.commandID = ATTACKED_IN;
@@ -3791,8 +3772,9 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 			command.par2 = 1;
 			InsertCommand(&command);
 		}
-		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 300, data->data3, 0 , MSGpar::CVar());
-		if (data->data3 != SKID_CR_GRANDCROSS) g_characterMgr.SendMsg(this, (unsigned long)data->data1, CM_SKILLOBJ_DECLIFECOUNT, 0, 0, 0 , MSGpar::CVar());  // 0x55919f: Grand Cross doesn't use the cell up
+		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 300, SKID, 0, MSGpar::CVar());
+		if (SKID != SKID_CR_GRANDCROSS)
+			g_characterMgr.SendMsg(this, skillAID, CM_SKILLOBJ_DECLIFECOUNT, 0, 0, 0, MSGpar::CVar());
 		break;
 
 	case SKID_AM_DEMONSTRATION:
@@ -3801,34 +3783,36 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 			return;
 		if (target->IsTarget(this, 0) == 0)
 			return;
-		msg.SKID = (unsigned short)data->data3;
+		msg.SKID = (unsigned short)SKID;
 		msg.targetAID = target->GetAccountID();
-		msg.m_SKLevel = (short)data->data2;
-		msg.m_HitCount = 1;
-		msg.srcAID = data->data1;
 		msg.m_Cell1 = (short)xPos;
 		msg.m_Cell2 = (short)yPos;
 		msg.actionType = ACTION_SPLASH;
-		int percent = g_skillTypeInfoMgr.SendMsg(NULL, data->data3, SM_GETINFO_SKILL, data->data2, 1, 0 , MSGpar::CVar());
-		int atk = GetAttackPoint(target, 0, 0) * percent / 100;
-		int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_AM_DEMONSTRATION, 0) * percent / 100;
-		int def = GetModifiedTargetTotalDEF(target);
-		msg.par1 = atk + matk - def - GetModifiedTargetTotalMDEF(target);
-		if (msg.par1 < 1)
+		msg.m_SKLevel = (short)SKLevel;
+		msg.m_HitCount = 1;
+		msg.srcAID = skillAID;
+		const int percent = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_DEMONSTRATION, SM_GETINFO_SKILL, SKLevel, 1, 0, MSGpar::CVar());
+		const int atk = GetAttackPoint(target, 0, 0);
+		const int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_AM_DEMONSTRATION, 0);
+		const int def = GetModifiedTargetTotalDEF(target);
+		const int mdef = GetModifiedTargetTotalMDEF(target);
+		const int damage = matk * percent / 100 + atk * percent / 100 - def - mdef;
+		msg.par1 = damage;
+		if (damage < 1)
 			msg.par1 = 1;
 		msg.msgtype = 1;
 		if (SkillAttack(&msg, 100, 100, false) != 0)
 		{
-			int chance = g_skillTypeInfoMgr.SendMsg(NULL, data->data3, SM_GETINFO_SKILL, data->data2, 2, 0 , MSGpar::CVar());
+			const int chance = g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_DEMONSTRATION, SM_GETINFO_SKILL, SKLevel, 2, 0, MSGpar::CVar());
 			if (chance > GetServerRandom(0, 20000) % 100)
-				g_characterMgr.SendMsg(NULL, target, CM_DAMAGE_WEAPON, 0, 0, 0 , MSGpar::CVar());
+				g_characterMgr.SendMsg(NULL, target, CM_DAMAGE_WEAPON, 0, 0, 0, MSGpar::CVar());
 		}
-		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 500, data->data3, 0 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_SETINVINCIBLE, 500, SKID_AM_DEMONSTRATION, 0, MSGpar::CVar());
 		break;
 	}
 
 	case SKID_AS_VENOMDUST:
-		if (type != 0)
+		if (type != PC_TYPE)
 			return;
 		SetHandicapState(HEALTH_POISON, target, 1000, 0, 0, 0, 0);
 		break;
@@ -3836,9 +3820,8 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 	case SKID_NPC_ASSASSINCROSS:
 	{
 		static SK_NPC_ASSASSINCROSS* cpSK_NPC_ASSASSINCROSS = (SK_NPC_ASSASSINCROSS*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_ASSASSINCROSS);
-		CCharacterMgr::GetObj()->SendMsg(NULL, target, CM_SETEFFECTIVE, 0x47, 9999,
-			cpSK_NPC_ASSASSINCROSS->GetPercentASP_UP(data->data2), MSGpar::CVar());
-		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 500, data->data3, 0, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(NULL, target, CM_SETEFFECTIVE, 0x47, 9999, cpSK_NPC_ASSASSINCROSS->GetPercentASP_UP(SKLevel), MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 500, SKID_NPC_ASSASSINCROSS, 0, MSGpar::CVar());
 		break;
 	}
 
@@ -3848,59 +3831,79 @@ void CNPC::OnTouchedSkillObject(int targetAID, int objPtr, int c)
 			return;
 		static SK_NPC_DISSONANCE* cpSK_NPC_DISSONANCE = (SK_NPC_DISSONANCE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_DISSONANCE);
 		int x = 0;
-		int y = 0;
 		target->GetParameterValue(VAR_CURXPOS, x);
+		int y = 0;
 		target->GetParameterValue(VAR_CURYPOS, y);
 		msg.SKID = SKID_NPC_DISSONANCE;
 		msg.targetAID = target->GetAccountID();
-		msg.m_SKLevel = (short)data->data2;
-		msg.m_HitCount = 1;
 		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)SKLevel;
+		msg.m_HitCount = 1;
 		msg.srcAID = GetAccountID();
 		msg.m_Cell1 = (short)x;
 		msg.m_Cell2 = (short)y;
-		msg.par1 = cpSK_NPC_DISSONANCE->GetDamage(data->data2) + data->data2 * 10;
+		msg.par1 = cpSK_NPC_DISSONANCE->GetDamage(SKLevel) + SKLevel * 10;
 		msg.msgtype = 1;
 		SkillAttack(&msg, 100, 100, false);
-		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 3000, data->data3, 0, MSGpar::CVar());
+		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 3000, SKID_NPC_DISSONANCE, 0, MSGpar::CVar());
 		break;
 	}
 
-	case SKID_NPC_VENOMFOG: AEGIS_NPCSKILL(this, VENOMFOG_Touch, target, data->data2, data->data1); break;
-	case SKID_NPC_ICEMINE: AEGIS_NPCSKILL(this, ICEMINE_Touch, target, data->data2, data->data1); break;
-	case SKID_NPC_FLAMECROSS: AEGIS_NPCSKILL(this, FLAMECROSS_Touch, target, data->data2, data->data1); break;
-	case SKID_NPC_HELLBURNING: AEGIS_NPCSKILL(this, HELLBURNING_Touch, target); break;
-	case SKID_NPC_STORMGUST2: AEGIS_NPCSKILL(this, STORMGUST2_Touch, target, data->data2, data->data1); break;
-	case SKID_NPC_REVERBERATION: AEGIS_NPCSKILL(this, REVERBERATION_Explode, data->data2, data->data1); break;
-	case SKID_NPC_MAGMA_ERUPTION:
-		AEGIS_NPCSKILL(this, MAGMA_ERUPTION_Touch, target, data->data2, data->data1, xPos, yPos);
-		break;
-	case SKID_NPC_PSYCHIC_WAVE: AEGIS_NPCSKILL(this, PSYCHIC_WAVE_Touch, target, msg); break;
-	case SKID_WL_EARTHSTRAIN: AEGIS_NPCSKILL(this, EARTHSTRAIN_Touch, target, data->data2, data->data1); break;
-	case SKID_NPC_CLOUD_KILL: CLOUD_KILL_Touch(target, data->data2, data->data1); break;
-	case SKID_NPC_ELECTRICWALK:
-	case SKID_NPC_FIREWALK:
-		PropertyWalk_Touch(target, data->data3, data->data2, xPos, yPos, data->data1);
-		break;
-	case SKID_NPC_EVILLAND2: EVILLAND2_Touch(target, &msg); break;
-
-	default:
-		GetCharSkill()->OnTouchedSkillObj(this, target, data->data3, data );
-		break;
 	case SKID_NPC_UGLYDANCE:
 	{
 		if (target->IsTarget(this, 0) == 0)
 			return;
 		static SK_NPC_UGLYDANCE* cpSK_NPC_UGLYDANCE = (SK_NPC_UGLYDANCE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_UGLYDANCE);
 		int x = 0;
-		int y = 0;
 		target->GetParameterValue(VAR_CURXPOS, x);
+		int y = 0;
 		target->GetParameterValue(VAR_CURYPOS, y);
-		target->UpdateParameterValue(VAR_SP, -(cpSK_NPC_UGLYDANCE->GetDamage(data->data2) * data->data2));
-		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 3000, data->data3, 0, MSGpar::CVar());
+		target->UpdateParameterValue(VAR_SP, -(cpSK_NPC_UGLYDANCE->GetDamage(SKLevel) * SKLevel));
+		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 3000, SKID_NPC_UGLYDANCE, 0, MSGpar::CVar());
 		break;
 	}
 
+	case SKID_NPC_VENOMFOG:
+		VENOMFOG_Touch(target, SKLevel, skillAID);
+		break;
+	case SKID_NPC_ICEMINE:
+		ICEMINE_Touch(target, SKLevel, skillAID);
+		break;
+	case SKID_NPC_FLAMECROSS:
+		FLAMECROSS_Touch(target, SKLevel, skillAID);
+		break;
+	case SKID_NPC_HELLBURNING:
+		HELLBURNING_Touch(target);
+		break;
+	case SKID_NPC_STORMGUST2:
+		STORMGUST2_Touch(target, SKLevel, skillAID);
+		break;
+	case SKID_NPC_REVERBERATION:
+		REVERBERATION_Explode(SKLevel, skillAID);
+		break;
+	case SKID_NPC_MAGMA_ERUPTION:
+		MAGMA_ERUPTION_Touch(target, SKLevel, skillAID, xPos, yPos);
+		break;
+	case SKID_NPC_PSYCHIC_WAVE:
+		PSYCHIC_WAVE_Touch(target, msg);
+		break;
+	case SKID_WL_EARTHSTRAIN:
+		EARTHSTRAIN_Touch(target, SKLevel, skillAID);
+		break;
+	case SKID_NPC_CLOUD_KILL:
+		CLOUD_KILL_Touch(target, SKLevel, skillAID);
+		break;
+	case SKID_NPC_ELECTRICWALK:
+	case SKID_NPC_FIREWALK:
+		PropertyWalk_Touch(target, SKID, SKLevel, xPos, yPos, skillAID);
+		break;
+	case SKID_NPC_EVILLAND2:
+		EVILLAND2_Touch(target, &msg);
+		break;
+
+	default:
+		GetCharSkill()->OnTouchedSkillObj(this, target, SKID, data);
+		break;
 	}
 }
 
