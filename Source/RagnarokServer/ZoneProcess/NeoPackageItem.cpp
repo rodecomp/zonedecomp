@@ -116,8 +116,9 @@ bool CNeoPackageItem::DoMaxRandom()
 	for (std::map<int, Package>::iterator package = m_PackageList.begin(); package != m_PackageList.end(); ++package)
 	{
 		const int packageID = package->first;
-		for (std::map<std::string, Box>::iterator box = package->second.BoxList.begin();
-			box != package->second.BoxList.end(); ++box)
+		std::map<std::string, Box>& boxList = package->second.BoxList;
+		for (std::map<std::string, Box>::iterator box = boxList.begin();
+			box != boxList.end(); ++box)
 		{
 			Box& curBox = box->second;
 			std::string boxName = box->first;
@@ -390,8 +391,9 @@ void CNeoPackageItem::convertLua(FILE* in_pFile)
 			continue;
 		fprintf(in_pFile, "\t[\"%s\"] = \n", packageName);
 		fprintf(in_pFile, "\t{\n");
-		for (std::map<std::string, Box>::const_iterator box = package->second.BoxList.begin();
-			box != package->second.BoxList.end(); ++box)
+		const std::map<std::string, Box>& boxList = package->second.BoxList;
+		for (std::map<std::string, Box>::const_iterator box = boxList.begin();
+			box != boxList.end(); ++box)
 		{
 			const Box& curBox = box->second;
 			std::string boxName = box->first;

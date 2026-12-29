@@ -142,12 +142,7 @@ bool CQuestArlimiMgr::IsMeetProviso(CPC* in_cpPlayer, int in_state, CQuestProvis
 		return false;
 	if (proviso->t_jobList.size() != 0)
 	{
-		std::vector<unsigned long>::iterator found = proviso->t_jobList.begin();
-		for (; found != proviso->t_jobList.end(); ++found)
-		{
-			if (*found == (unsigned long)job)
-				break;
-		}
+		const std::vector<unsigned long>::iterator found = std::find(proviso->t_jobList.begin(), proviso->t_jobList.end(), (unsigned long)job);
 		if (proviso->t_jobList.end() == found)
 			return false;
 	}
