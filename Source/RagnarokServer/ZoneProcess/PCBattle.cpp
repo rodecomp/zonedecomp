@@ -5297,6 +5297,8 @@ const HOMUN_DBINFO GetMutationHomunInfo(const HOMUN_DBINFO* in_pInfo, const int 
 	return info;
 }
 
+// OFFSET: 0x004DE43C
+// FUNCTION: fn_05131
 CNpcHomun* CreateDummyHomun(const HOMUN_DBINFO& in_Info, const int in_parentAID, const int in_parentGID,
 	const char* in_mapName, const int in_xPos, const int in_yPos)
 {
