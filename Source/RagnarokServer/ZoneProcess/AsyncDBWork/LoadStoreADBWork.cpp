@@ -40,29 +40,36 @@ void CLoadStoreADBWork::Init(const unsigned long in_AID, const unsigned long in_
 bool CLoadStoreADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 {
 	m_Result = RESULT_SUCCESS;
+	bool isContinue = false;
 	switch (this->LoadStore(in_ODBCCtrl))
 	{
 	case RETURN_SUCCESS:
 		return true;
+	case RETURN_ERROR_ODBC:
+		isContinue = false;
+		m_Result = RESULT_ERROR_LOAD_STORE;
+		break;
 	case RETURN_NO_DATA:
 		switch (this->InsertStore(in_ODBCCtrl))
 		{
 		case RETURN_SUCCESS:
 			return true;
 		case RETURN_ERROR_ODBC:
+			isContinue = false;
 			m_Result = RESULT_ERROR_LOAD_STORE_INSERT;
-			return false;
+			break;
 		default:
+			isContinue = true;
 			m_Result = RESULT_ERROR_LOAD_STORE_INSERT;
-			return true;
+			break;
 		}
-	case RETURN_ERROR_ODBC:
-		m_Result = RESULT_ERROR_LOAD_STORE;
-		return false;
+		break;
 	default:
+		isContinue = true;
 		m_Result = RESULT_ERROR_LOAD_STORE;
-		return true;
+		break;
 	}
+	return isContinue;
 }
 
 // OFFSET: 0x006D796A
