@@ -24,6 +24,7 @@
 #include "NODBCSession.h"
 #include "ServerInfo.h"
 #include <algorithm>
+#include <list>
 #include <stdlib.h>
 #include <time.h>
 
@@ -193,6 +194,23 @@ struct PACKET_ITEM_DELETE_BUYING_STORE  // 0x81c
 }
 #pragma pack(pop)
 
+struct IntPairList
+{
+	std::list<std::pair<int, int> > m_List;
+	void ClearValue(const int in_Key);
+};
+
+// OFFSET: 0x00429BF3
+// FUNCTION: fn_01338
+void IntPairList::ClearValue(const int in_Key)
+{
+	for (std::list<std::pair<int, int> >::iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+	{
+		if (iter->first == in_Key)
+			iter->second = 0;
+	}
+}
+
 namespace
 {
 // 0x42ccdb: at most the buffer's size, the closing 0 included
@@ -206,7 +224,8 @@ struct SendFailedTradeToSeller  // name ours
 	void operator()(CPC* in_pPC, const unsigned char in_Result, const int in_ITID) const;
 };
 
-// 0x4293ad
+// OFFSET: 0x004293AD
+// FUNCTION: fn_01325
 void SendFailedTradeToSeller::operator()(CPC* in_pPC, const unsigned char in_Result, const int in_ITID) const
 {
 	PACKET_FAILED_TRADE_TO_SELLER packet;
@@ -1174,7 +1193,8 @@ std::vector<CARItemPtr> ParseItems(const unsigned char* in_pData, const unsigned
 	return items;
 }
 
-// 0x429b3c
+// OFFSET: 0x00429B3C
+// FUNCTION: fn_01337
 void DeleteSavedVending(const int in_ZSID)
 {
 	NODBCSessionHandler Handler(DBNAME::character);
@@ -1188,7 +1208,8 @@ void DeleteSavedVending(const int in_ZSID)
 	}
 }
 
-// 0x429a85
+// OFFSET: 0x00429A85
+// FUNCTION: fn_01336
 void DeleteSavedBuying(const int in_ZSID)
 {
 	NODBCSessionHandler Handler(DBNAME::character);
