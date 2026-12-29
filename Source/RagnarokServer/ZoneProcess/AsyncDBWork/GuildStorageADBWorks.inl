@@ -60,13 +60,13 @@ bool CLoadGuildStoreADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 			*reinterpret_cast<int*>(m_Data) = ITEM_DB_VERSION;
 			m_Length = 2;
 			m_Result = GUILDSTORAGE_ADB_SUCCESS;
-			return true;
+			break;
 		}
 		else if (cbBuffer < 2)
 		{
 			m_Length = 0;
 			m_Result = GUILDSTORAGE_ADB_ERROR_DATA;
-			return true;
+			break;
 		}
 		else
 		{
@@ -86,14 +86,14 @@ bool CLoadGuildStoreADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 				*reinterpret_cast<unsigned short*>(&m_Data[0]) = Type;
 				m_Length = DataLength + 2;
 				m_Result = GUILDSTORAGE_ADB_SUCCESS;
-				return true;
+				break;
 			}
 			else
 			{
 				m_Length = (unsigned int)cbBuffer > sizeof(m_Data) ? sizeof(m_Data) : cbBuffer;
 				memcpy_s(m_Data, sizeof(m_Data), Buffer, m_Length);
 				m_Result = GUILDSTORAGE_ADB_SUCCESS;
-				return true;
+				break;
 			}
 		}
 	default:
@@ -398,10 +398,9 @@ void NAsyncDBMgr::ProcessDBWork_SAVE_GUILDSTORE(CGuildStoreUpdateItemADBWork* co
 			int GDID;
 			unsigned long GID;
 			int serverID;
-
-			PACKET_ZI_REQ_CLOSE_GUILD_STORAGE() : serverID(0) {}
 		} packet;
 #pragma pack(pop)
+		packet.serverID = 0;
 		packet.PacketType = 0x2ac8;
 		packet.isTimeOver = in_cpWork->m_bTimeOver;
 		packet.GDID = in_cpWork->m_GDID;

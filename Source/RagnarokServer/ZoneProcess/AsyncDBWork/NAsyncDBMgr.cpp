@@ -334,33 +334,6 @@ void NAsyncDBMgr::Process()
 		case NAsyncDBWork::TYPE_SAVE_STORE:
 			CObjectRecycleMgr<CSaveStoreADBWork>::Instance()->Put((CSaveStoreADBWork*)cpCompleteWork);
 			break;
-		case NAsyncDBWork::TYPE_LOAD_GUILD_STORE:
-			CObjectRecycleMgr<CLoadGuildStoreADBWork>::Instance()->Put((CLoadGuildStoreADBWork*)cpCompleteWork);
-			break;
-		case NAsyncDBWork::TYPE_UPDATE_ITEM_GUILD_STORE:
-			CObjectRecycleMgr<CGuildStoreUpdateItemADBWork>::Instance()->Put((CGuildStoreUpdateItemADBWork*)cpCompleteWork);
-			break;
-		case NAsyncDBWork::TYPE_INSERT_BARGAIN_SALE:
-			CObjectRecycleMgr<CBargainSaleItemInsertADBWork>::Instance()->Put((CBargainSaleItemInsertADBWork*)cpCompleteWork);
-			break;
-		case NAsyncDBWork::TYPE_UPDATE_BARGAIN_SALE:
-			CObjectRecycleMgr<CBargainSaleItemUpdateADBWork>::Instance()->Put((CBargainSaleItemUpdateADBWork*)cpCompleteWork);
-			break;
-		case NAsyncDBWork::TYPE_DELETE_BARGAIN_SALE:
-			CObjectRecycleMgr<CBargainSaleItemDeleteADBWork>::Instance()->Put((CBargainSaleItemDeleteADBWork*)cpCompleteWork);
-			break;
-		case NAsyncDBWork::TYPE_INIT_BARGAIN_SALE:
-			CObjectRecycleMgr<CBargainSaleItemInitADBWork>::Instance()->Put((CBargainSaleItemInitADBWork*)cpCompleteWork);
-			break;
-		case NAsyncDBWork::TYPE_SELECT_BARGAIN_SALE:
-			CObjectRecycleMgr<CBargainSaleItemSelectADBWork>::Instance()->Put((CBargainSaleItemSelectADBWork*)cpCompleteWork);
-			break;
-		case NAsyncDBWork::TYPE_INSERTGUILDSTORAGELOG:
-			CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Put((CInsertGuildStorageLogADBWork*)cpCompleteWork);
-			break;
-		case NAsyncDBWork::TYPE_SELECTGUILDSTORAGELOG:
-			CObjectRecycleMgr<CSelectGuildStorageLogADBWork>::Instance()->Put((CSelectGuildStorageLogADBWork*)cpCompleteWork);
-			break;
 		case NAsyncDBWork::TYPE_LOAD_CART:
 			CObjectRecycleMgr<CLoadCartADBWork>::Instance()->Put((CLoadCartADBWork*)cpCompleteWork);
 			break;
@@ -391,14 +364,29 @@ void NAsyncDBMgr::Process()
 		case NAsyncDBWork::TYPE_UPDATE_QUEST:
 			CObjectRecycleMgr<CUpdateQuestDBWork>::Instance()->Put((CUpdateQuestDBWork*)cpCompleteWork);
 			break;
-		case NAsyncDBWork::TYPE_BANKING_CHECK:
-			CObjectRecycleMgr<CBankingCheckADBWork>::Instance()->Put((CBankingCheckADBWork*)cpCompleteWork);
-			break;
 		case NAsyncDBWork::TYPE_BANKING_DEPOSIT:
 			CObjectRecycleMgr<CBankingDepositADBWork>::Instance()->Put((CBankingDepositADBWork*)cpCompleteWork);
 			break;
+		case NAsyncDBWork::TYPE_INIT_BARGAIN_SALE:
+			CObjectRecycleMgr<CBargainSaleItemInitADBWork>::Instance()->Put((CBargainSaleItemInitADBWork*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_INSERT_BARGAIN_SALE:
+			CObjectRecycleMgr<CBargainSaleItemInsertADBWork>::Instance()->Put((CBargainSaleItemInsertADBWork*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_SELECT_BARGAIN_SALE:
+			CObjectRecycleMgr<CBargainSaleItemSelectADBWork>::Instance()->Put((CBargainSaleItemSelectADBWork*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_DELETE_BARGAIN_SALE:
+			CObjectRecycleMgr<CBargainSaleItemDeleteADBWork>::Instance()->Put((CBargainSaleItemDeleteADBWork*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_UPDATE_BARGAIN_SALE:
+			CObjectRecycleMgr<CBargainSaleItemUpdateADBWork>::Instance()->Put((CBargainSaleItemUpdateADBWork*)cpCompleteWork);
+			break;
 		case NAsyncDBWork::TYPE_BANKING_WITHDRAW:
 			CObjectRecycleMgr<CBankingWithdrawADBWork>::Instance()->Put((CBankingWithdrawADBWork*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_BANKING_CHECK:
+			CObjectRecycleMgr<CBankingCheckADBWork>::Instance()->Put((CBankingCheckADBWork*)cpCompleteWork);
 			break;
 		case NAsyncDBWork::TYPE_INSERT_QUEST_EX:
 			CObjectRecycleMgr<CInsertQuestDBWorkEX>::Instance()->Put((CInsertQuestDBWorkEX*)cpCompleteWork);
@@ -408,6 +396,18 @@ void NAsyncDBMgr::Process()
 			break;
 		case NAsyncDBWork::TYPE_UPDATE_QUEST_EX:
 			CObjectRecycleMgr<CUpdateQuestDBWorkEX>::Instance()->Put((CUpdateQuestDBWorkEX*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_LOAD_GUILD_STORE:
+			CObjectRecycleMgr<CLoadGuildStoreADBWork>::Instance()->Put((CLoadGuildStoreADBWork*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_UPDATE_ITEM_GUILD_STORE:
+			CObjectRecycleMgr<CGuildStoreUpdateItemADBWork>::Instance()->Put((CGuildStoreUpdateItemADBWork*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_INSERTGUILDSTORAGELOG:
+			CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Put((CInsertGuildStorageLogADBWork*)cpCompleteWork);
+			break;
+		case NAsyncDBWork::TYPE_SELECTGUILDSTORAGELOG:
+			CObjectRecycleMgr<CSelectGuildStorageLogADBWork>::Instance()->Put((CSelectGuildStorageLogADBWork*)cpCompleteWork);
 			break;
 		default:
 			if (NULL != cpCompleteWork)
@@ -942,7 +942,8 @@ void NAsyncDBMgr::ProcessDBWork_LOAD_STORE(CLoadStoreADBWork* const in_cpWork)
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())
 		cpPC->ResetEffective(EFST_NOACTION_WAIT, EFST_NOACTION_WAIT_Identity);
 
-	if (CLoadStoreADBWork::RESULT_SUCCESS != in_cpWork->m_Result)
+	const CLoadStoreADBWork::enumResult Result = in_cpWork->m_Result;
+	if (CLoadStoreADBWork::RESULT_SUCCESS != Result)
 	{
 		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x530, 4, timeGetTime());
 		return;
