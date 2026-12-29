@@ -93,8 +93,12 @@ struct lcCheckBargainSales
 struct lcUnlockCashPoint
 {
 	CPCPacketHandler* m_pHandler;
-	explicit lcUnlockCashPoint(char* in_pHandler) : m_pHandler(reinterpret_cast<CPCPacketHandler*>(in_pHandler)) {}
-	~lcUnlockCashPoint() { m_pHandler->m_bLockCashPoint = 0; }
+	bool m_unlock;
+	// INLINED
+	explicit lcUnlockCashPoint(char* in_pHandler) : m_pHandler(reinterpret_cast<CPCPacketHandler*>(in_pHandler)), m_unlock(true) {}
+	// OFFSET: 0x0042CFBE
+	// FUNCTION: fn_24757
+	~lcUnlockCashPoint() { if (m_unlock == true) m_pHandler->m_bLockCashPoint = 0; }
 };
 
 // one piece; in_LogPrice goes to the cash shop's log
