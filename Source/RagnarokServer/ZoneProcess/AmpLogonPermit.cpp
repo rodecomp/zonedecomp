@@ -120,6 +120,17 @@ CAmpLogonPermit::CAmpLogonPermit(CPC* in_cpPlayer, CLogonPermitADBWork* in_cpLog
 {
 }
 
+// OFFSET: 0x0070104C
+// FUNCTION: fn_24751
+inline CLogonSendTaskPtr::~CLogonSendTaskPtr()
+{
+	if (m_cpTask != NULL)
+	{
+		delete m_cpTask;
+		m_cpTask = NULL;
+	}
+}
+
 // OFFSET: 0x00700F6D
 // FUNCTION: fn_19316
 CAmpLogonPermit::~CAmpLogonPermit()

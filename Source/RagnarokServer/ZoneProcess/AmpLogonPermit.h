@@ -34,14 +34,7 @@ class CLogonSendTaskPtr
 {
 public:
 	CLogonSendTaskPtr() : m_cpTask(NULL) {}
-	~CLogonSendTaskPtr()
-	{
-		if (m_cpTask != NULL)
-		{
-			delete m_cpTask;
-			m_cpTask = NULL;
-		}
-	}
+	~CLogonSendTaskPtr();
 	void Reset()
 	{
 		if (m_cpTask != NULL)
