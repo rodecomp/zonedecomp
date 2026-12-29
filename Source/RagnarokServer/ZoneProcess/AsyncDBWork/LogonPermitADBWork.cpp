@@ -216,10 +216,30 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_InsertAll(NODBCCtrl& in_O
 // FUNCTION: fn_18377
 std::pair<bool, bool> CLogonPermitADBWork::ExecQuery_Homun(NODBCCtrl& in_ODBCCtrl)
 {
-	NAsyncDBWork::enumRETURN ret = LoadHomunData(in_ODBCCtrl);
-	switch (ret)
+	switch (LoadHomunData(in_ODBCCtrl))
 	{
 	case RETURN_SUCCESS:
+		if (m_HomunData.m_bExist)
+		{
+			switch (LoadHomunData_Effect(in_ODBCCtrl))
+			{
+			case RETURN_ERROR_ODBC:
+				m_Result = RESULT_ERROR_LOAD_HOMUN_EFFECT;
+				return std::make_pair(false, false);
+			case RETURN_ERROR:
+				m_Result = RESULT_ERROR_LOAD_HOMUN_EFFECT;
+				return std::make_pair(false, true);
+			}
+			switch (LoadHomunData_Skill(in_ODBCCtrl))
+			{
+			case RETURN_ERROR_ODBC:
+				m_Result = RESULT_ERROR_LOAD_HOMUN_SKILL;
+				return std::make_pair(false, false);
+			case RETURN_ERROR:
+				m_Result = RESULT_ERROR_LOAD_HOMUN_SKILL;
+				return std::make_pair(false, true);
+			}
+		}
 		break;
 	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_LOAD_HOMUN;
@@ -227,29 +247,6 @@ std::pair<bool, bool> CLogonPermitADBWork::ExecQuery_Homun(NODBCCtrl& in_ODBCCtr
 	default:
 		m_Result = RESULT_ERROR_LOAD_HOMUN;
 		return std::make_pair(false, true);
-	}
-	if (m_HomunData.m_bExist)
-	{
-		ret = LoadHomunData_Effect(in_ODBCCtrl);
-		switch (ret)
-		{
-		case RETURN_ERROR_ODBC:
-			m_Result = RESULT_ERROR_LOAD_HOMUN_EFFECT;
-			return std::make_pair(false, false);
-		case RETURN_ERROR:
-			m_Result = RESULT_ERROR_LOAD_HOMUN_EFFECT;
-			return std::make_pair(false, true);
-		}
-		ret = LoadHomunData_Skill(in_ODBCCtrl);
-		switch (ret)
-		{
-		case RETURN_ERROR_ODBC:
-			m_Result = RESULT_ERROR_LOAD_HOMUN_SKILL;
-			return std::make_pair(false, false);
-		case RETURN_ERROR:
-			m_Result = RESULT_ERROR_LOAD_HOMUN_SKILL;
-			return std::make_pair(false, true);
-		}
 	}
 	return std::make_pair(true, true);
 }
@@ -495,11 +492,11 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Skill3rd_Load_WarpInfo(NODBCCtrl& 
 	Handler.BindCol(10, SQL_C_SSHORT, &out_Info.Warp[2].y, 0, &cbLen);
 	switch (Handler.Fetch())
 	{
+	case SQL_NO_DATA:
+		return RETURN_NO_DATA;
 	case SQL_SUCCESS:
 	case SQL_SUCCESS_WITH_INFO:
 		return RETURN_SUCCESS;
-	case SQL_NO_DATA:
-		return RETURN_NO_DATA;
 	default:
 		return RETURN_ERROR;
 	}
@@ -583,6 +580,12 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Effect3rd_Load(NODBCCtrl& in_ODBCC
 NAsyncDBWork::enumRETURN CLogonPermitADBWork::Effect3rd_Load_LowerVer(NODBCCtrl& in_ODBCCtrl)
 {
 	NODBCHandler Handler(in_ODBCCtrl);
+	struct tagEffectLowerVer
+	{
+		/* 0000 */ unsigned short ID;
+		/* 0002 */ unsigned short Time;
+		/* 0004 */ unsigned short Data;
+	};
 	unsigned char Buffer[0x200];
 	SQLINTEGER cbInt = 0;
 	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&m_GID, 0, &cbInt);
@@ -608,12 +611,12 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Effect3rd_Load_LowerVer(NODBCCtrl&
 				return RETURN_ERROR;
 
 			const int Count = cbBuffer / 6;
-			const unsigned short* p = reinterpret_cast<const unsigned short*>(Buffer);
-			for (int i = 1; i <= Count; ++i, p += 3)
+			const tagEffectLowerVer* List = reinterpret_cast<const tagEffectLowerVer*>(Buffer);
+			for (int i = 1; i <= Count; ++i)
 			{
-				const int ID = p[0];
-				const int Time = p[1] * 1000;
-				const int Data = p[2];
+				const int Data = List[i - 1].Data;
+				const int ID = List[i - 1].ID;
+				const int Time = List[i - 1].Time * 1000;
 				Effect3rd::tagEffect3rdDBFmt Effect(ID, Time, Data, 0, 0);
 				m_Effect3rd.m_List.push_back(Effect);
 			}
