@@ -5,7 +5,7 @@
 #include "Path.h"
 #include <new>
 #include <windows.h>
-#include "../../common/luautility/nlua.h"
+#include "NLuaMonsterAIMgr.h"
 #include "AegisChanges.h"
 #include "AegisBuilds.h"
 
@@ -100,6 +100,8 @@ bool CMercenaryConfiguration::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x005707E7
+// FUNCTION: fn_07676
 void CMercenaryConfiguration::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

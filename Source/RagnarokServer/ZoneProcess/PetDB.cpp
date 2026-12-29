@@ -36,6 +36,8 @@ bool CPetDB::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x004373A2
+// FUNCTION: fn_01725
 void CPetDB::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

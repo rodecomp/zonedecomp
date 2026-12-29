@@ -79,6 +79,8 @@ bool CMapResMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0069B269
+// FUNCTION: fn_16814
 void CMapResMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

@@ -52,6 +52,8 @@ bool CMapInfoMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00758D98
+// FUNCTION: fn_22036
 void CMapInfoMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

@@ -39,6 +39,8 @@ bool CGlobalVarDB::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0042E039
+// FUNCTION: fn_01469
 void CGlobalVarDB::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

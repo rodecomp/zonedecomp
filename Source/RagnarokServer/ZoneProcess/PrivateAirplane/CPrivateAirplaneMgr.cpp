@@ -1,14 +1,14 @@
 // CPrivateAirplaneMgr (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"  // first: winsock2.h before windows.h
 #include "CPrivateAirplaneMgr.h"
 #include "ZoneEnums.h"
-#include "../CharacterMgr.h"
-#include "../ITPMgr.h"
-#include "../ItemLog.h"
-#include "../MapRes.h"
-#include "../../shared/CMapInfoMgr.h"
-#include "../../../common/luautility/NLuaState.h"
-#include "../../shared/ThreadText.h"
+#include "CharacterMgr.h"
+#include "ITPMgr.h"
+#include "ItemLog.h"
+#include "MapRes.h"
+#include "CMapInfoMgr.h"
+#include "NLuaMonsterAIMgr.h"
+#include "ThreadText.h"
 #include <new>
 #include <stdio.h>
 
@@ -96,6 +96,8 @@ bool CPrivateAirplaneMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0070DF06
+// FUNCTION: fn_19655
 void CPrivateAirplaneMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

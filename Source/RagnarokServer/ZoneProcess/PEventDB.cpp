@@ -41,6 +41,8 @@ bool CPEventDB::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00438F8C
+// FUNCTION: fn_01780
 void CPEventDB::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

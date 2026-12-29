@@ -1,17 +1,17 @@
 // CInstantMapMgr (base build: InstantMapMgr.obj; log line numbers from the base build). Its map's tree functions
 // are the base build's folded (ICF) ones. The configuration string Create builds is not used (the base build's code
 // builds it anyway).
-#include "../../shared/AegisChanges.h"
-#include "../../../common/packet.h"
+#include "AegisChanges.h"
+#include "PartyBookingPacket.h"
 #include "stdafx.h"
 #include "InstantMapMgr.h"
 #include "InstantMapCtrl.h"
 #include "InstantMapConfiguration.h"
 #include "InstantMapWorkerThread.h"
 #include "InstantMapTrace.h"
-#include "../Memorial_Dungeon/CMemorialDungeonFileLog.h"
-#include "../CharacterMgr.h"
-#include "../C2InterServerClient.h"
+#include "Memorial_Dungeon/CMemorialDungeonFileLog.h"
+#include "CharacterMgr.h"
+#include "C2InterServerClient.h"
 #include "CMapInfoMgr.h"
 #include "ServerInfo.h"
 #include "NCriticalErrorLog.h"
@@ -99,6 +99,8 @@ bool CInstantMapMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0073A7EF
+// FUNCTION: fn_20829
 void CInstantMapMgr::DestoryInstance()
 {
 	if (m_cpSelf != NULL)

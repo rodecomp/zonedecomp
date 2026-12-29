@@ -44,6 +44,8 @@ bool CMEventDB::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x004342F3
+// FUNCTION: fn_01620
 void CMEventDB::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

@@ -52,6 +52,8 @@ bool NInterMessageSystem::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006D5A97
+// FUNCTION: fn_18258
 void NInterMessageSystem::DestoryInstance()
 {
 	if (m_cpSelf != NULL)

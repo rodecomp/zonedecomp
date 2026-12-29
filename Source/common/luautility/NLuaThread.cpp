@@ -9,6 +9,8 @@ NLuaThread::NLuaThread(NLuaState& in_LuaState)
 		m_bOK = true;
 }
 
+// OFFSET: 0x0076FBDE
+// FUNCTION: fn_22543
 NLuaThread::~NLuaThread()
 {
 	m_pLuaThread = NULL;

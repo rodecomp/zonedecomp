@@ -253,6 +253,8 @@ void CPacketHeaderKey::Init(const unsigned int in_Value, const unsigned int in_M
 	m_Add = in_Add;
 }
 
+// OFFSET: 0x0070E564
+// FUNCTION: fn_19671
 void CPacketHeaderKey::Next()
 {
 	m_Value = m_Multiply * m_Value + m_Add;
