@@ -130,6 +130,8 @@ int SK_RA_SENSITIVEKEEN::IsSpellConditionGratify(CCharacter* ch, CCharacter* tar
 	return 1;
 }
 
+// OFFSET: 0x0066A0F5
+// FUNCTION: fn_15340
 int SK_RA_SENSITIVEKEEN::GetRA_WUGBITEInvokePercent(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* RA_WUGBITEInvokePercentTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);

@@ -15,6 +15,8 @@ CInstantMapConfiguration::CInstantMapConfiguration()
 		m_bOK = true;
 }
 
+// OFFSET: 0x00739791
+// FUNCTION: fn_20805
 CInstantMapConfiguration::~CInstantMapConfiguration()
 {
 }

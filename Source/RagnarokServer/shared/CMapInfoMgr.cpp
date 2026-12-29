@@ -33,6 +33,8 @@ bool CMapInfoMgr::Create()
 	return true;
 }
 
+// OFFSET: 0x00758D2E
+// FUNCTION: fn_22035
 bool CMapInfoMgr::CreateInstance()
 {
 	if (m_cpSelf != NULL)

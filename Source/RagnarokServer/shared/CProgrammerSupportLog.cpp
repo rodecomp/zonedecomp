@@ -13,6 +13,8 @@ CProgrammerSupportLog::CProgrammerSupportLog()
 		m_bOK = true;
 }
 
+// OFFSET: 0x007675BE
+// FUNCTION: fn_22281
 CProgrammerSupportLog::~CProgrammerSupportLog()
 {
 }

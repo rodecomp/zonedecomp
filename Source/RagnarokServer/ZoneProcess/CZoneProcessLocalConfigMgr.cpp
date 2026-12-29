@@ -89,6 +89,8 @@ extern "C" int ZoneProcessLocalConfigMgr_SetZsvrID(lua_State* L)
 	return 2;
 }
 
+// OFFSET: 0x0068CE2F
+// FUNCTION: fn_16377
 extern "C" int ZoneProcessLocalConfigMgr_SetMaxCharacterCount(lua_State* L)
 {
 	if (!lua_isnumber(L, -1))
@@ -99,10 +101,8 @@ extern "C" int ZoneProcessLocalConfigMgr_SetMaxCharacterCount(lua_State* L)
 	}
 
 	int count = static_cast<int>(lua_tonumber(L, -1));
-	if (count < 30)
-		count = 30;
-	if (count >= 2500)
-		count = 2500;
+	count = count < 30 ? 30 : count;
+	count = count < 2500 ? count : 2500;
 	InstanceCZoneProcessLocalConfigMgr()->SetMaxCharacterCount(count);
 	lua_pushboolean(L, true);
 	lua_pushstring(L, MakeFormatString("good").c_str());

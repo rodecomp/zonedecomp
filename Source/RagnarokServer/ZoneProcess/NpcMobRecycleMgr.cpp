@@ -60,6 +60,8 @@ bool CNpcMobRecycleMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00568D7B
+// FUNCTION: fn_07483
 void CNpcMobRecycleMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

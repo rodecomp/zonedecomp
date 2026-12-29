@@ -34,6 +34,8 @@ namespace
 	class CTask_HomunWarpOwner : public ActorScheduler::CTask
 	{
 public:
+		// OFFSET: 0x0058BF76
+		// FUNCTION: fn_08372
 		virtual bool operator()(CActor* in_cpActor)
 		{
 			if (in_cpActor->GetType() != NPC_HO_TYPE)
@@ -611,6 +613,8 @@ namespace
 	{
 		std::map<short, ITEMID> m_food;
 
+		// OFFSET: 0x0058BD23
+		// FUNCTION: fn_08368
 		HOMUNFOOD()
 		{
 			m_food[6001] = 537;
@@ -675,6 +679,8 @@ void CNpcHomun::OnFeed(CPC* in_cpOwner)
 namespace
 {
 	// caps the experience a homunculus can gain at its level limit
+	// OFFSET: 0x0058CDD0
+	// FUNCTION: fn_08395
 	bool GetEnableAddExp(int in_OwnerJob, int in_Level, int in_Exp, int& io_AddExp)
 	{
 		int maxLevel = g_expParameter.GetMaxHomunLevel(in_OwnerJob);
@@ -1037,11 +1043,15 @@ HO_SKINFO* CNpcHomun::GetSkill(unsigned short SKID)
 
 namespace
 {
+// OFFSET: 0x0058D8F9
+// FUNCTION: fn_08430
 bool IsMutationSkill(unsigned short in_SKID)
 {
 	return (in_SKID >= 8017 && in_SKID <= 8044);
 }
 
+// OFFSET: 0x0058D7A6
+// FUNCTION: fn_08427
 int IsConditionalSkill(unsigned short in_SKID, short in_CategoryMutationJT, short in_CategoryEvolutionJT)
 {
 	if (IsMutationSkill(in_SKID))
@@ -1049,6 +1059,8 @@ int IsConditionalSkill(unsigned short in_SKID, short in_CategoryMutationJT, shor
 	return g_skillTypeInfoMgr.IsConditionSkill_HO(in_CategoryEvolutionJT, in_SKID);
 }
 
+// OFFSET: 0x0058D930
+// FUNCTION: fn_08432
 bool IsNextLevelUpgradableSkill(unsigned short in_SKID, short in_SKLevel, short in_CategoryMutationJT,
 	short in_CategoryEvolutionJT)
 {
@@ -2013,6 +2025,8 @@ int CNpcHomun::SK_FLI_Fleet(CPC* in_cpOwner, MSG_TYPE4_FIVEDWORD* in_pMsg)
 	return 1;
 }
 
+// OFFSET: 0x0058ED7F
+// FUNCTION: fn_08462
 int CNpcHomun::SK_FLI_Speed(MSG_TYPE4_FIVEDWORD* in_pMsg)
 {
 	SetEffective(EFST_HFLI_SPEED, in_pMsg->data2, in_pMsg->data1, 0, 0, 0);

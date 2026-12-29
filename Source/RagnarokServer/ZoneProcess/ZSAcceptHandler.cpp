@@ -3,7 +3,7 @@
 #include "CZSAcceptHandler.h"
 #include "CharacterMgr.h"
 #include "PCPacketHandler.h"
-#include "../NetLib/AsyncStream.h"
+#include "Client/C2StreamObject.h"
 #include "CAsyncStreamRecycleMgr.h"
 #include "CRecyclePCObjectMgr.h"
 
@@ -17,6 +17,8 @@ CZSAcceptHandler::CZSAcceptHandler() : m_acceptable(0)
 {
 }
 
+// OFFSET: 0x0069284C
+// FUNCTION: fn_16496
 CZSAcceptHandler::~CZSAcceptHandler()
 {
 }

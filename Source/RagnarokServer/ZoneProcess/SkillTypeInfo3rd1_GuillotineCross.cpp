@@ -76,6 +76,8 @@ int SK_GC_DARKILLUSION::IsSpellConditionGratify(CCharacter* ch, CCharacter* targ
 	return 1;
 }
 
+// OFFSET: 0x006662F6
+// FUNCTION: fn_15217
 int SK_GC_DARKILLUSION::GetCROSSIMPACTgenerationPercent(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* CROSSIMPACTgenerationPercentTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10009);
