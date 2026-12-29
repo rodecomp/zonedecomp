@@ -1053,15 +1053,15 @@ void CNpcEvt::OnWarpAllPCInTheMap(CMsg *msg)
 		}
 	});
 
-	MAPNAME name = { 0 };
-	memcpy_s(&name, sizeof(name), (void *)msg->par2, msg->par1);
+	char name[16] = { 0 };
+	memcpy_s(name, sizeof(name), (void *)msg->par2, msg->par1);
 	int x = msg->par3;
 	int y = msg->par4;
 	for (std::vector<unsigned long>::iterator it = aids.begin(); it != aids.end(); ++it)
 	{
 		unsigned long aid = *it;
 		PACKET_WARP pkt;
-		memcpy_s(&pkt.mapName, sizeof(pkt.mapName), &name, sizeof(name));
+		memcpy_s(&pkt.mapName, sizeof(pkt.mapName), name, sizeof(name));
 		pkt.x = (short)(rand() % 3 + x);
 		pkt.y = (short)(rand() % 3 + y);
 		pkt.aid = GetAccountID();
