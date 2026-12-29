@@ -76,6 +76,22 @@ void CRequestData::Clear()
 	SearchType = 0;
 }
 
+// OFFSET: 0x00740747
+// FUNCTION: fn_21056
+void CRequestData::InsertITIDList(const ITEMID* in_pITIDList, int in_ITIDCount)
+{
+	ITIDList.insert(ITIDList.end(), in_pITIDList, in_pITIDList + in_ITIDCount);
+}
+
+// OFFSET: 0x00740726
+// FUNCTION: fn_21055
+void CRequestData::InsertCardList(const ITEMID* in_pCardList, int in_CardCount)
+{
+	CardList.insert(CardList.end(), in_pCardList, in_pCardList + in_CardCount);
+}
+
+// OFFSET: 0x00740683
+// FUNCTION: fn_21054
 bool CRequestData::Set(unsigned int in_MaxPrice, unsigned int in_MinPrice, unsigned int in_ReqAID,
 	unsigned char in_StoreType, unsigned int in_MapID, const ITEMID* in_pITIDList, unsigned char in_ITIDCount,
 	const ITEMID* in_pCardList, unsigned char in_CardCount)
@@ -88,7 +104,7 @@ bool CRequestData::Set(unsigned int in_MaxPrice, unsigned int in_MinPrice, unsig
 	MapID = in_MapID;
 	if (in_ITIDCount > 0 && in_pITIDList != NULL)
 	{
-		ITIDList.insert(ITIDList.end(), in_pITIDList, in_pITIDList + in_ITIDCount);
+		InsertITIDList(in_pITIDList, in_ITIDCount);
 		SearchType |= SEARCH_ITEM;
 		if (in_MaxPrice != 0 || in_MinPrice != 0)
 		{
@@ -102,7 +118,7 @@ bool CRequestData::Set(unsigned int in_MaxPrice, unsigned int in_MinPrice, unsig
 		}
 		if (in_CardCount > 0 && in_pCardList != NULL)
 		{
-			CardList.insert(CardList.end(), in_pCardList, in_pCardList + in_CardCount);
+			InsertCardList(in_pCardList, in_CardCount);
 			SearchType |= SEARCH_CARD;
 		}
 		return true;
@@ -246,14 +262,6 @@ bool CSerachedData2::PossibleTime(unsigned int in_AID)
 	if (found->second.Time > timeGetTime())
 		return false;
 	return true;
-}
-
-namespace
-{
-bool _Pred_Sort(const CData& in_Left, const CData& in_Right)
-{
-	return in_Left.price < in_Right.price;
-}
 }
 
 // OFFSET: 0x007401D6
@@ -615,6 +623,8 @@ bool CStoreSearchMgr2::CreateInstance()
 	return m_pSelf->m_isOK ? true : false;
 }
 
+// OFFSET: 0x00742031
+// FUNCTION: fn_21123
 void CStoreSearchMgr2::DestroyInstance()
 {
 	if (m_pSelf != NULL)
@@ -628,7 +638,8 @@ void CStoreSearchMgr2::DestroyInstance()
 // FUNCTION: fn_21124
 unsigned int CStoreSearchMgr2::GeneratorSSI_ID()
 {
-	if (++m_SSI_ID > 200000000)
+	++m_SSI_ID;
+	if (m_SSI_ID > 200000000)
 		m_SSI_ID = 1;
 	return m_SSI_ID;
 }
@@ -655,6 +666,8 @@ void CStoreSearchMgr2::InsertBuyingStore(int in_MapID, const CData& in_Data)
 }
 
 // results found before keep the old count; an item sold out goes from them too
+// OFFSET: 0x00742454
+// FUNCTION: fn_21135
 void CStoreSearchMgr2::UpdateMCStore(int in_MapID, unsigned int in_SSI_ID, short in_Count)
 {
 	m_StoreData.UpdateMCStore(in_MapID, in_SSI_ID, in_Count);
@@ -662,6 +675,8 @@ void CStoreSearchMgr2::UpdateMCStore(int in_MapID, unsigned int in_SSI_ID, short
 		m_SearchedData.DeleteBySSI_ID(in_SSI_ID);
 }
 
+// OFFSET: 0x00742425
+// FUNCTION: fn_21134
 void CStoreSearchMgr2::UpdateBuyingStore(int in_MapID, unsigned int in_SSI_ID, short in_Count)
 {
 	m_StoreData.UpdateBuyingStore(in_MapID, in_SSI_ID, in_Count);
@@ -685,11 +700,15 @@ void CStoreSearchMgr2::DeleteBuyingStore(int in_MapID, unsigned int in_AID)
 	m_SearchedData.DeleteByAID(in_AID);
 }
 
+// OFFSET: 0x0074212E
+// FUNCTION: fn_21128
 void CStoreSearchMgr2::InsertRequest(const CRequestData& in_Request)
 {
 	m_Request.InsertData(in_Request);
 }
 
+// OFFSET: 0x00742180
+// FUNCTION: fn_21130
 bool CStoreSearchMgr2::PossibleTime(unsigned int in_AID)
 {
 	return m_SearchedData.PossibleTime(in_AID);

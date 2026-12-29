@@ -74,9 +74,11 @@ namespace STORE_SEARCH2
 		bool Set(unsigned int in_MaxPrice, unsigned int in_MinPrice, unsigned int in_ReqAID, unsigned char in_StoreType,
 			unsigned int in_MapID, const ITEMID* in_pITIDList, unsigned char in_ITIDCount,
 			const ITEMID* in_pCardList, unsigned char in_CardCount);
+		void InsertITIDList(const ITEMID* in_pITIDList, int in_ITIDCount);
+		void InsertCardList(const ITEMID* in_pCardList, int in_CardCount);
 
 		std::vector<ITEMID> ITIDList;  // +4
-		std::vector<ITEMID> CardList;  // +0x14
+		/* 0010 */ std::vector<ITEMID> CardList;
 		unsigned int MaxPrice;                 // +0x24
 		unsigned int MinPrice;                 // +0x28
 		unsigned int SearchType;               // +0x2c

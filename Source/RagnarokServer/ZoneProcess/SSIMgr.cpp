@@ -1,7 +1,7 @@
 // CSSIMgr: the store search's singleton. Proc runs the next queued search and sends the first page of its results.
 // Parameter names are ours.
-#include "../shared/AegisChanges.h"
-#include "../../common/packet.h"
+#include "AegisChanges.h"
+#include "ExpParameter.h"
 #include "stdafx.h"
 #include "CharacterMgr.h"
 #include "Character.h"
@@ -48,12 +48,27 @@ struct PACKET_SSI_RESULT
 };
 #pragma pack(pop)
 
+// OFFSET: 0x007423F5
+// FUNCTION: fn_21133
 void SendFailedPakcet(unsigned int AID, int reason)
 {
 	PACKET_SSI_FAILED packet;
 	packet.PacketType = HEADER_ZC_SEARCH_STORE_INFO_FAILED;
 	packet.Reason = (unsigned char)reason;
 	InstanceCCharacterMgr()->SendMsg(NULL, AID, CM_SEND_PACKET, 3, (int)&packet, 0, MSGpar::CVar());
+}
+}
+
+namespace STORE_SEARCH2
+{
+namespace
+{
+// OFFSET: 0x0074036C
+// FUNCTION: fn_21039
+bool _Pred_Sort(const CData& in_Left, const CData& in_Right)
+{
+	return in_Left.price < in_Right.price;
+}
 }
 }
 
