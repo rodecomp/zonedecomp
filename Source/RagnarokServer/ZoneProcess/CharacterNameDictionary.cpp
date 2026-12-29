@@ -199,9 +199,12 @@ unsigned short CCharacterNameDictionary::GetState(const unsigned int in_ActorID)
 	return iter->second->m_isExist ? STATE_LOADED : STATE_NOT_EXIST;
 }
 
+// OFFSET: 0x00687100
+// FUNCTION: fn_16235
 void CCharacterNameDictionary::OnDeleted(const unsigned int in_ActorID)
 {
-	switch (GetState(in_ActorID))
+	short state = GetState(in_ActorID);
+	switch (state)
 	{
 	case STATE_NOT_REQUESTED:  // a full dictionary doesn't keep it
 		{
@@ -212,11 +215,12 @@ void CCharacterNameDictionary::OnDeleted(const unsigned int in_ActorID)
 				break;
 			cpNameCard->m_LoadingComplete = true;
 			cpNameCard->m_isExist = false;
-			std::pair<std::map<unsigned int, lcNameCard*>::iterator, bool> ret =
-				m_Dictionary.insert(std::map<unsigned int, lcNameCard*>::value_type(cpNameCard->m_ActorID, cpNameCard));
+			std::map<unsigned int, lcNameCard*>::value_type value(cpNameCard->m_ActorID, cpNameCard);
+			std::pair<std::map<unsigned int, lcNameCard*>::iterator, bool> ret = m_Dictionary.insert(value);
 			if (ret.second)
 			{
-				if (m_PriorityTree.insert(lcPriority(cpNameCard)) != m_PriorityTree.end())
+				std::multiset<lcPriority, lcPriority>::iterator iter = m_PriorityTree.insert(lcPriority(cpNameCard));
+				if (iter != m_PriorityTree.end())
 				{
 					++m_CurMaxNameCardNum;
 					break;
