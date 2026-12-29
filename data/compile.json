@@ -585,6 +585,7 @@
   "Source/RagnarokServer/ZoneProcess/PCItemInventoryMgr.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/PCMCStoreItemIV.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/PCMsg.cpp": 0,
+  "Source/RagnarokServer/ZoneProcess/PCMsgSFCT.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/PCPacketHandler.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/PCProperty.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/PCQuestEvent.cpp": 0,
