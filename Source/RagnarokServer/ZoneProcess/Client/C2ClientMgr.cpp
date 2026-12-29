@@ -192,8 +192,7 @@ void C2ClientMgr::OnMSG_CONNECT_FAIL(const unsigned int in_hClient, const std::s
 		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 210, "[ISVR] connect fail : %s",
 			in_Msg.c_str());
 		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 211, "[ISVR] %s:%d", N3IPAddapter(ip), port);
-		N3Scheduler<C2ClientMgr>::TASKPTR task(new (std::nothrow) lcC2ClientConnect(C2InterServerClient::GetObj(), 10000));
-		m_Scheduler.Insert(task);
+		m_Scheduler.Insert(N3Scheduler<C2ClientMgr>::TASKPTR(new (std::nothrow) lcC2ClientConnect(C2InterServerClient::GetObj(), 10000)));
 	}
 	else if (in_hClient == C2CharacterServerClient::GetObj()->GetMyID())
 	{
@@ -204,8 +203,7 @@ void C2ClientMgr::OnMSG_CONNECT_FAIL(const unsigned int in_hClient, const std::s
 		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 225, "[HSVR] connect fail : %s",
 			in_Msg.c_str());
 		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 226, "[HSVR] %s:%d", N3IPAddapter(ip), port);
-		N3Scheduler<C2ClientMgr>::TASKPTR task(new (std::nothrow) lcC2ClientConnect(C2CharacterServerClient::GetObj(), 10000));
-		m_Scheduler.Insert(task);
+		m_Scheduler.Insert(N3Scheduler<C2ClientMgr>::TASKPTR(new (std::nothrow) lcC2ClientConnect(C2CharacterServerClient::GetObj(), 10000)));
 	}
 }
 
