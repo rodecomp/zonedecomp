@@ -1182,7 +1182,7 @@ void CNPC::DARKPIERCING(CCharacter* target, const SKILLATTACK_MSG& in_Msg)
 {  CNPC* const npc = this;
 	static SK_NPC_DARKPIERCING* cpSK_NPC_DARKPIERCING = static_cast<SK_NPC_DARKPIERCING*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_DARKPIERCING));
 	PACKET_ZC_USESKILL_ACK packet;
-	memset(&packet, 0, sizeof(packet));
+	std::fill_n((char*)&packet, sizeof(packet), 0);
 	packet.PacketType = HEADER_ZC_USESKILL_ACK;
 	packet.property = PROPERTY_NOTHING;
 	packet.SKID = SKID_NPC_DARKPIERCING;

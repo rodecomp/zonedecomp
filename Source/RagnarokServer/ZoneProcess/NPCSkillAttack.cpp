@@ -114,18 +114,18 @@ void GetIceWallNeighborCells(short x, short y, int toX, int toY, int half, PosIn
 	if (fabs(slope) <= 0.3333333333333333)
 	{
 		int idx = 0;
-		for (int i = half; -half <= i; i--, idx++)
+		for (int i = -half; i <= half; i++, idx++)
 		{
 			out[idx].x = toX;
-			out[idx].y = toY - i * stepX;
+			out[idx].y = toY + i * stepX;
 		}
 	}
 	else if (fabs(slope) >= 3.0)
 	{
 		int idx = 0;
-		for (int i = half; -half <= i; i--, idx++)
+		for (int i = -half; i <= half; i++, idx++)
 		{
-			out[idx].x = toX - i * stepY;
+			out[idx].x = toX + i * stepY;
 			out[idx].y = toY;
 		}
 	}

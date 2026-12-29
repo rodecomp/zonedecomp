@@ -333,7 +333,7 @@ void CNPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, in
 	sections.section[1] = NULL;
 	sections.section[2] = NULL;
 	sections.section[3] = NULL;
-	m_mapRes->m_sectionMgr.GetNeighborhoodSections(xPos, yPos, in_Range, &sections);
+	m_mapRes->GetNeighborhoodSections(xPos, yPos, in_Range, &sections);
 	PosInfo cells[9];
 	memset(cells, 0, sizeof(cells));
 	GetSplashCells2(src, in_Dest, in_Range, cells);

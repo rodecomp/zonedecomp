@@ -893,18 +893,19 @@ void CNPC::PropertyWalkCell(int in_xPos, int in_yPos)
 		ResetEffective(EFST_NPC_PROPERTYWALK, 0);
 		return;
 	}
-	std::vector<unsigned long>& cells = SKID == SKID_NPC_ELECTRICWALK ? m_electricWalkCells : m_fireWalkCells;
-	if (cells.size() >= most)
-		cells.erase(cells.begin());
+	std::vector<unsigned long>* cells = &m_electricWalkCells;
+	if (SKID != SKID_NPC_ELECTRICWALK)
+		cells = &m_fireWalkCells;
+	if (cells->size() >= most)
+		cells->erase(cells->begin());
 	const int time = cpSK_NPC_ELECTRICWALK->GetVAL3(level);  // Fire Walk's too
 	CSkill* skill = CCharacterMgr::GetObj()->CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), in_xPos, in_yPos, GetMapRes(), info->GetUnitJob(),
 		GetAccountID(), timeGetTime() + time, level, SKID, 1, 0, 0, -1);
 	if (skill == NULL)
 		return;
-	cells.push_back(skill->GetAccountID());
-	++count;
-	SetInstantVar(CInstantVar::NPC_PROPERTYWALK_CNT, count);
-	if (most <= count)
+	cells->push_back(skill->GetAccountID());
+	SetInstantVar(CInstantVar::NPC_PROPERTYWALK_CNT, count + 1);
+	if (most <= count + 1)
 		ResetEffective(EFST_NPC_PROPERTYWALK, 0);
 }
 
