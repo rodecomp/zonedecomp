@@ -42,8 +42,7 @@ bool CTranscendentJobADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	switch (this->Transcendent(in_ODBCCtrl, m_GID))
 	{
 	case RETURN_SUCCESS:
-		m_Result = RESULT_SUCCESS;
-		return true;
+		break;
 	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_UNKNOWN;
 		return false;
@@ -51,4 +50,7 @@ bool CTranscendentJobADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		m_Result = RESULT_ERROR_UNKNOWN;
 		return false;
 	}
+
+	m_Result = RESULT_SUCCESS;
+	return true;
 }
