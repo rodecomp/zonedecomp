@@ -7,7 +7,7 @@
 #include "CharacterMgr.h"
 #include "MapResMgr.h"
 #include "ZoneEnums.h"
-#include "../../common/packet.h"
+#include "ExpParameter.h"
 #include <io.h>
 #include <direct.h>
 #include <sys/stat.h>
@@ -85,18 +85,23 @@ struct PACKET_ZI_GUILD_CHANGEOWNER_AGIT
 };
 #pragma pack(pop)
 
+// OFFSET: 0x00694DFB
+// FUNCTION: fn_16566
 CZGuildMgr::CZGuildMgr()
-	: m_zGuildMPool(25000)
+	: CRecycleObjMgr<CZGuildInfo>(25000)
 {
 	m_MaxGuildCounter = 0;
 }
 
+// OFFSET: 0x00694EF9
+// FUNCTION: fn_16568
 CZGuildMgr::~CZGuildMgr()
 {
 	m_guildInfo.clear();
 }
 
-
+// OFFSET: 0x006951D2
+// FUNCTION: fn_16579
 void CZGuildMgr::Init(int count)
 {
 	if (count < 25000)
@@ -104,14 +109,16 @@ void CZGuildMgr::Init(int count)
 	m_MaxGuildCounter = count;
 }
 
+// OFFSET: 0x006951A4
+// FUNCTION: fn_16577
 unsigned long CZGuildMgr::GetFreeSize()
 {
-	return m_zGuildMPool.GetUsedSize();
+	return GetUsedSize();
 }
 
 CGuild* CZGuildMgr::AllocGuild()
 {
-	return m_zGuildMPool.Alloc();
+	return Alloc();
 }
 
 // OFFSET: 0x00695114
@@ -128,7 +135,7 @@ void CZGuildMgr::FreeGuild(CGuild* guild, int force)
 		InstanceCMapResMgr()->OnDisoranizeGuild(gdid);
 	}
 	guild->ClearAll();
-	m_zGuildMPool.Free(static_cast<CZGuildInfo*>(guild));
+	Free(static_cast<CZGuildInfo*>(guild));
 	std::map<DWORD, CGuild*>::iterator g;
 	g = m_guildInfo.find(gdid);  // base: keyed by the GDID (-0x4), not the pointer
 	if (g != m_guildInfo.end())
@@ -152,7 +159,7 @@ void CZGuildMgr::MakeGuild(unsigned long GDID, GUILDINFO* info)
 	CGuild* guild = SearchGuild(GDID);
 	if (!guild)
 	{
-		guild = m_zGuildMPool.Alloc();
+		guild = Alloc();
 		if (guild)
 		{
 			guild->Init();

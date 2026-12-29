@@ -1,10 +1,7 @@
-// CZGuildMgr (ZGuildMgr.cpp, base build PDB): the zone's guild manager, one global (g_ZGuildMgr). A CGuildMgr with a
-// pool of CZGuildInfo (+0x14), the guilds that own a castle (+0x38) and the number of guilds Init made room for (+0x48).
-// 0x4c bytes.
 #pragma once
 #include "GuildMgr.h"
 #include "ZGuildInfo.h"
-#include "../NetLib/MemoryMgr.h"
+#include "StlWipe.h"
 #include <set>
 #include <deque>
 #include <new>
@@ -18,11 +15,7 @@ public:
 	// OFFSET: 0x00694DB2
 	// FUNCTION: fn_16565
 	CRecycleObjMgr(const unsigned int in_Max) : m_Max(in_Max) {}  // 0x694db2
-	virtual ~CRecycleObjMgr()  // 0x694e5b
-	{
-		for (typename std::set<T*>::iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-			delete *iter;
-	}
+	virtual ~CRecycleObjMgr();
 	// OFFSET: 0x00695047
 	// FUNCTION: fn_16574
 	T* Alloc()  // 0x695047
@@ -58,7 +51,15 @@ private:
 	const unsigned int m_Max;  // +0x20
 };
 
-class CZGuildMgr : public CGuildMgr
+// OFFSET: 0x00694E5B
+// FUNCTION: fn_16567
+template <typename T> CRecycleObjMgr<T>::~CRecycleObjMgr()
+{
+	Wipe(m_List);
+	m_FreeList.clear();
+}
+
+class CZGuildMgr : public CGuildMgr, public CRecycleObjMgr<CZGuildInfo>
 {
 public:
 	CZGuildMgr();
@@ -72,15 +73,15 @@ public:
 	void AddAgitGuild(unsigned long GDID);
 	void OnChangeAgitGuild(const char* map, unsigned long oldGDID, unsigned long newGDID);
 	int GetGuildSkillLevel(unsigned long GDID, unsigned short skill);
-	unsigned long GetFreeSize();  // 0x6951a4: the start's text, 0 there
+	unsigned long GetFreeSize();
 	int GetMaxSize() const { return m_MaxGuildCounter; }  // name ours
 	int JoinInsertGID(unsigned long GDID, unsigned long joinGID);
 	int JoinChkeckGID(unsigned long GDID, unsigned long joinGID);
 	int isAgitGuild(unsigned long GDID);
 private:
-	CRecycleObjMgr<CZGuildInfo> m_zGuildMPool;  // +0xc
-	std::set<unsigned long> m_set;  // +0x38
-	int m_MaxGuildCounter;  // +0x48
+	std::set<unsigned long> m_set;  /* 0030 */
+	int m_MaxGuildCounter;  /* 0038 */
+	std::set<int> m_guildSkillIDs;  /* 003C */
 };
 
 extern CZGuildMgr g_ZGuildMgr;
