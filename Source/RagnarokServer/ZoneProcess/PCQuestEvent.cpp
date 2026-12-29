@@ -977,7 +977,7 @@ void CPCQuestEvent::UpdateMission_Hunt(unsigned long in_mobGID)
 		m_owner->Send(6, (const char*)&hdr);
 		if (len > 0)
 			m_owner->Send(len, buf);
+		if (m_owner->GetMapRes() != NULL)
+			m_owner->GetMapRes()->Insert_QuestArlimiCheck(m_owner->GetAccountID());
 	}
-	if (m_owner && m_owner->GetMapRes() != NULL)
-		m_owner->GetMapRes()->Insert_QuestArlimiCheck(m_owner->GetAccountID());
 }
