@@ -22,43 +22,16 @@
 extern CPathData g_pathData;
 extern char g_GlobaldbPWD[64];
 
+// GLOBAL: gl_03492
 CItemListV2 g_NotDisappearAfterUsingItemList;
-static const char g_itpFile[] = "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\itpmgr.cpp";  // the good result has its length in its type
+// GLOBAL: gl_00649
+static const char g_itpFile[] = "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp";
 CBuyingStoreItemList g_BuyingStoreItemList;
 
 const char BUYING_STORE_FILENAME[] = "buyingstoreItemList.txt";
 
 namespace
 {
-	// a statement handle of the item database's connection, freed with its cursor
-	class lcDBHandler
-	{
-	public:
-		lcDBHandler(SQLHDBC const in_hDBC)
-			: m_hstmt(NULL), m_bOK(true)
-		{
-			SQLRETURN ret = SQLAllocHandle(SQL_HANDLE_STMT, in_hDBC, &m_hstmt);
-			if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
-				m_bOK = false;
-		}
-
-		~lcDBHandler()
-		{
-			if (m_hstmt != NULL)
-			{
-				SQLCloseCursor(m_hstmt);
-				SQLFreeHandle(SQL_HANDLE_STMT, m_hstmt);
-			}
-		}
-
-		bool isOK() const { return m_bOK; }
-		operator SQLHSTMT() const { return m_hstmt; }
-
-	private:
-		SQLHSTMT m_hstmt;
-		bool m_bOK;
-	};
-
 	// OFFSET: 0x006F70DD
 	// FUNCTION: fn_19072
 	void FailLoadItemDB(const char* in_szMessage, const char* in_szDetail)
@@ -152,7 +125,7 @@ CITPMgr::CITPMgr()
 // FUNCTION: fn_19067
 CITPMgr::~CITPMgr()
 {
-	for (std::map<unsigned long, CITP*>::iterator iter = m_itp.begin(); iter != m_itp.end(); )
+	for (std::map<ITEMID, CITP*>::iterator iter = m_itp.begin(); iter != m_itp.end(); )
 	{
 		delete iter->second;
 		iter = m_itp.erase(iter);
@@ -273,38 +246,42 @@ bool CITPMgr::OnReCheckItemID()
 		int ITID;
 		char Name[0x18];
 	};
+	NODBCSessionHandler handler(DBNAME::script);
+	SQLINTEGER cbInt = 0;
+	SQLINTEGER cbStr = SQL_NTS;
 	std::vector<ITEMNAME> items;
-	{
-		NODBCSessionScope DBTrace(DBNAME::script); SQLHDBC m_hdbc = DBTrace.GetDBCHandle();
-		lcDBHandler handler(m_hdbc);
-		if (!handler.isOK())
-			FailLoadItemDB("CITPMgr::OnReCheckItemID lcDBHandler false", "DB Load Error");
+	ITEMNAME item;
+	handler.BindCol(1, SQL_C_SLONG, &item.ITID, 0, &cbInt);
+	handler.BindCol(2, SQL_C_CHAR, item.Name, sizeof(item.Name), &cbStr);
 
-		SQLINTEGER cbInt = 0;
-		SQLINTEGER cbStr = SQL_NTS;
-		ITEMNAME item = { 0 };
-		SQLBindCol(handler, 1, SQL_C_SLONG, &item.ITID, 0, &cbInt);
-		SQLBindCol(handler, 2, SQL_C_CHAR, item.Name, sizeof(item.Name), &cbStr);
-		SQLRETURN ret = SQLExecDirect(handler, (SQLCHAR*)"{call usp_GetallItems}", SQL_NTS);
-		DBTrace.Check(ret, handler, "ITPMgr.cpp", 3537);
-		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
+	SQLRETURN ret = handler.ExecDirect("{call usp_GetallItems}");
+	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
+	{
+		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 3540, "CITPMgr::OnReCheckItemID, {usp_GetallItems}, RET = %d\n", ret);
-			FailLoadItemDB("CITPMgr::OnReCheckItemID, {usp_GetallItems} failed", "DB Load Error");
+			handler.OutputErrorString(g_itpFile, 3537, NULL);
+			handler.Disconnect();
 		}
-		while ((ret = SQLFetch(handler)) != SQL_NO_DATA)
-		{
-			DBTrace.Check(ret, handler, "ITPMgr.cpp", 3550);
-			if (SQL_ERROR == ret)
-				FailLoadItemDB("CITPMgr::OnReCheckItemID, ::SQLFetch failed", "DB Load Error");
-			items.push_back(item);
-		}
+		NCriticalErrorLog::GetObj()->WriteFmt(g_itpFile, 3540, "CITPMgr::OnReCheckItemID, {usp_GetallItems}, RET = %d\n", ret);
+		FailLoadItemDB("CITPMgr::OnReCheckItemID, {usp_GetallItems} failed", "DB Load Error");
 	}
+
+	while ((ret = handler.Fetch()) != SQL_NO_DATA)
+	{
+		if (SQL_ERROR == ret)
+		{
+			handler.OutputErrorString(g_itpFile, 3550, NULL);
+			handler.Disconnect();
+			FailLoadItemDB("CITPMgr::OnReCheckItemID, ::SQLFetch failed", "DB Load Error");
+		}
+		items.push_back(item);
+	}
+
 	for (std::vector<ITEMNAME>::iterator iter = items.begin(); iter != items.end(); ++iter)
 	{
-		if (iter->ITID != (int)this->GetITID(iter->Name))
+		if (iter->ITID != this->GetITID(iter->Name))
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("ITPMgr.cpp", 3564, "not mismatch id and name %s(%d)", iter->Name, iter->ITID);
+			NCriticalErrorLog::GetObj()->WriteFmtAlways(g_itpFile, 3564, "not mismatch id and name %s(%d)", iter->Name, iter->ITID);
 			return false;
 		}
 	}
@@ -365,7 +342,7 @@ int CITPMgr::LoadCombiItemList(const char* fileName)
 		}
 		else
 		{
-			ITEMID ITID = this->GetITID(buf);
+			ITEMID ITID = g_itpMgr.GetITID(buf);
 			if (0 == ITID)
 			{
 				_snprintf_s(msg, sizeof(msg), _TRUNCATE, "file: %s\nNot exist Item! (%s)", fileName, buf);
@@ -380,11 +357,19 @@ int CITPMgr::LoadCombiItemList(const char* fileName)
 	return 1;
 }
 
+// OFFSET: 0x006F9A48
+// FUNCTION: fn_19091
+CITP* CITPMgr::FindITP(const ITEMID in_ITID) const
+{
+	const std::map<ITEMID, CITP*>::const_iterator iter = m_itp.find(in_ITID);
+	return iter != m_itp.end() ? iter->second : NULL;
+}
+
 // OFFSET: 0x006F9A78
 // FUNCTION: fn_19092
 CITP* CITPMgr::GetITP(ITEMID ITID)
 {
-	std::map<unsigned long, CITP*>::iterator iter;
+	std::map<ITEMID, CITP*>::iterator iter;
 	iter = m_itp.find(ITID);
 	if (iter != m_itp.end())
 		return iter->second;
@@ -412,23 +397,23 @@ void CITP::InitAmmoGroup()
 int CITPMgr::AddITP(CITP* itp)
 {
 	itp->InitAmmoGroup();
-	std::pair<std::map<unsigned long, CITP*>::iterator, bool> itpRet
+	std::pair<std::map<ITEMID, CITP*>::iterator, bool> itpRet
 		= m_itp.insert(std::make_pair(itp->m_ITID, itp));
 	if (!itpRet.second)
 	{
 		char szMessage[1024] = { 0 };
 		sprintf_s(szMessage, sizeof(szMessage), "ERROR [duplicate item id] - (name:%s, id:%d type:%d)",
 			itp->m_name, itp->m_ITID, itp->GetType());
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 410, "%s", szMessage);
+		NCriticalErrorLog::GetObj()->WriteFmt(g_itpFile, 410, "%s", szMessage);
 
-		std::map<unsigned long, CITP*>::iterator iter = m_itp.find(itp->m_ITID);
+		std::map<ITEMID, CITP*>::iterator iter = m_itp.find(itp->m_ITID);
 		if (iter != m_itp.end())
 		{
 			CITP* other = iter->second;
 			char szOther[1024] = { 0 };
 			sprintf_s(szOther, sizeof(szOther), "\n(name:%s, id:%d type:%d)",
 				other->m_name, other->m_ITID, other->GetType());
-			NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 418, "%s", szOther);
+			NCriticalErrorLog::GetObj()->WriteFmt(g_itpFile, 418, "%s", szOther);
 			strcat(szMessage, szOther);
 		}
 		MessageBoxA(NULL, szMessage, "AddITP()", MB_OK);
@@ -442,19 +427,19 @@ int CITPMgr::AddITP(CITP* itp)
 		char szMessage[1024] = { 0 };
 		sprintf_s(szMessage, sizeof(szMessage), "ERROR [duplicate item id] - (name:%s, id:%d type:%d)",
 			itp->m_name, itp->m_ITID, itp->GetType());
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 432, "%s", szMessage);
+		NCriticalErrorLog::GetObj()->WriteFmt(g_itpFile, 432, "%s", szMessage);
 
-		std::map<std::string, ITEMID>::iterator nameIter = m_itemName.find(itp->m_name);
+		std::map<std::string, ITEMID>::iterator nameIter = m_itemName.find(std::string(itp->m_name));
 		if (nameIter != m_itemName.end())
 		{
-			std::map<unsigned long, CITP*>::iterator iter = m_itp.find(nameIter->second);
+			std::map<ITEMID, CITP*>::iterator iter = m_itp.find(nameIter->second);
 			if (iter != m_itp.end())
 			{
 				CITP* other = iter->second;
 				char szOther[1024] = { 0 };
 				sprintf_s(szOther, sizeof(szOther), "\n(name:%s, id:%d type:%d)",
 					other->m_name, other->m_ITID, other->GetType());
-				NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 444, "%s", szOther);
+				NCriticalErrorLog::GetObj()->WriteFmt(g_itpFile, 444, "%s", szOther);
 				strcat(szMessage, szOther);
 			}
 		}
@@ -509,10 +494,10 @@ unsigned long CITPMgr::GetEffectID(const char* name)
 // FUNCTION: fn_19114
 bool CITPMgr::IsCard(const ITEMID in_ITID)
 {
-	const std::map<unsigned long, CITP*>::const_iterator iter = m_itp.find(in_ITID);
-	if (iter == m_itp.end())
+	const std::map<ITEMID, CITP*>::const_iterator iter = m_itp.find(in_ITID);
+	if (m_itp.end() == iter)
 		return false;
-	return iter->second->GetType() == 6;
+	return TYPE_CARD == iter->second->GetType();
 }
 
 // OFFSET: 0x006FB0EB
@@ -811,6 +796,8 @@ bool CBuyingStoreItemList::OpenFileBuyingStoreItemList()
 	return true;
 }
 
+// OFFSET: 0x006FB084
+// FUNCTION: fn_19116
 bool CBuyingStoreItemList::IsPossibleTradeItem(ITEMID ITID)
 {
 	if (m_BuyingStoreItemList.end() == m_BuyingStoreItemList.find(ITID))
@@ -869,6 +856,7 @@ FUNC_RESULT CItemListV2::Load(const char* fileName)  // 0x6fb0fc
 }
 #undef AEGIS_LOADED
 
+// FOLDED: fn_19116
 bool CItemListV2::IsPartOfItemList(ITEMID ITID)
 {
 	return m_ItemList.end() != m_ItemList.find(ITID);

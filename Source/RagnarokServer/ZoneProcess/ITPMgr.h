@@ -6,7 +6,7 @@
 #include "AegisBuilds.h"  // ITEMID
 #include "InventoryItemType.h"
 #include "ODBC.h"
-#include "../shared/FuncResult.h"
+#include "FuncResult.h"
 #include <map>
 #include <set>
 #include <string>
@@ -26,6 +26,7 @@ public:
 	void Init();
 	void LoadITP();
 	CITP* GetITP(ITEMID ITID);
+	CITP* FindITP(const ITEMID in_ITID) const;
 	enumInventoryItemType GetInventoryItemType(ITEMID ITID);
 	unsigned long GetEffectID(const char* name);
 	ITEMID GetITID(const char* name);
@@ -63,7 +64,7 @@ private:
 	int AddITP(CITP* itp);
 	bool OnReCheckItemID();  // 0x6fbc32: every item of the script database has the number its name gives
 
-	std::map<unsigned long, CITP*> m_itp;
+	std::map<ITEMID, CITP*> m_itp;
 	std::map<std::string, ITEMID> m_itemName;
 	std::map<std::string, unsigned long> m_effect;
 	std::map<int, std::vector<ITEMID> > m_combiItem;
