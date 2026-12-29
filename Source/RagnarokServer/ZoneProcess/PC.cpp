@@ -8435,19 +8435,17 @@ void CPC::KnuckBack(CCharacter* in_cpTarget, short in_Distance, int in_Delay, sh
 		return;
 	if (this != in_cpTarget && in_cpTarget->GetType() == PC_TYPE && ((CPC*)in_cpTarget)->m_pcBattle.m_optionInfo.neverKnockBack > 0)
 		return;
-	unsigned long targetAID = in_cpTarget->GetAccountID();
+	unsigned long AID = in_cpTarget->GetAccountID();
 	PosInfo myPos;
 	myPos.x = m_pathInfo.m_moveInfo.xPos;
 	myPos.y = m_pathInfo.m_moveInfo.yPos;
 	PosInfo targetPos;
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, targetPos.x);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, targetPos.y);
-	PosInfo result ;
-	unsigned long AID;
+	PosInfo result;
 	if (in_Flag == 1)
 	{
 		GetPushedPosition(myPos, targetPos, in_Distance, result);
-		AID = targetAID;
 	}
 	else
 	{
@@ -8568,9 +8566,9 @@ inline const std::vector<CCharacter*> GetNeighborCharacterList(CMapRes* in_cpMap
 	in_cpMapRes->m_sectionMgr.GetNeighborhoodSections(in_xPos, in_yPos, in_Range, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
-		std::vector<CCharacter*>* section = sections.section[i];
-		if (section == NULL)
+		if (sections.section[i] == NULL)
 			continue;
+		std::vector<CCharacter*>* section = sections.section[i];
 
 		for (std::vector<CCharacter*>::iterator iter = section->begin(); iter != section->end(); ++iter)
 		{
@@ -13952,19 +13950,17 @@ void CPC::ReqMakingItem(MAKABLEITEM_INFO* info)
 			makingLogDB->SetMakingLog(this, 1, info->ITID, info->material_ID[0], info->material_ID[1], info->material_ID[2]);
 			CAdvancedDBLogMgr::GetObj()->Request(logWork);
 		}
+		return;
 	}
-	else
+	packet.result = 1;
+	Send(sizeof(packet), (char*)&packet);
+	MulticastEffect(2);
+	CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CMakingLogDB"));
+	CMakingLogDB* makingLogDB = static_cast<CMakingLogDB*>(logWork.get());
+	if (makingLogDB != NULL)
 	{
-		packet.result = 1;
-		Send(sizeof(packet), (char*)&packet);
-		MulticastEffect(2);
-		CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CMakingLogDB"));
-		CMakingLogDB* makingLogDB = static_cast<CMakingLogDB*>(logWork.get());
-		if (makingLogDB != NULL)
-		{
-			makingLogDB->SetMakingLog(this, 0, info->ITID, info->material_ID[0], info->material_ID[1], info->material_ID[2]);
-			CAdvancedDBLogMgr::GetObj()->Request(logWork);
-		}
+		makingLogDB->SetMakingLog(this, 0, info->ITID, info->material_ID[0], info->material_ID[1], info->material_ID[2]);
+		CAdvancedDBLogMgr::GetObj()->Request(logWork);
 	}
 }
 
@@ -14378,7 +14374,8 @@ void CPC::CheckBlockEquipItem()
 			}
 			if (item->IsEffectApplied(ITEMEFFECT_SPECIAL))
 			{
-				g_specialItmMgr.SendMsg(item->m_ID, 4, GetAccountID(), item->m_index);
+				const ITEMID ITID = item->m_ID;
+				g_specialItmMgr.SendMsg(ITID, 4, GetAccountID(), item->m_index);
 				item->ResetEffectApplied(ITEMEFFECT_SPECIAL);
 				CItemRandomOptMgr::GetObj()->EndEquip(GetCharacterID(), item);
 			}
@@ -14390,7 +14387,8 @@ void CPC::CheckBlockEquipItem()
 					continue;
 				if (item->IsEffectApplied(GetCardItemEffect(j)) == true)
 				{
-					g_specialItmMgr.SendMsg(item->m_slotInfo.info[j], 4, GetAccountID(), item->m_index , (j) + 1);
+					const unsigned short index = item->m_index;
+					g_specialItmMgr.SendMsg(item->m_slotInfo.info[j], 4, GetAccountID(), index, j + 1);
 					item->ResetEffectApplied(GetCardItemEffect(j));
 				}
 			}
@@ -14409,14 +14407,16 @@ void CPC::CheckBlockEquipItem()
 		{
 			if (item->IsEffectApplied(ITEMEFFECT_SPECIAL))
 			{
-				g_specialItmMgr.SendMsg(item->m_ID, 4, GetAccountID(), item->m_index);
+				const ITEMID ITID = item->m_ID;
+				g_specialItmMgr.SendMsg(ITID, 4, GetAccountID(), item->m_index);
 				item->ResetEffectApplied(ITEMEFFECT_SPECIAL);
 				CItemRandomOptMgr::GetObj()->EndEquip(GetCharacterID(), item);
 			}
 		}
 		else if (!item->IsEffectApplied(ITEMEFFECT_SPECIAL))
 		{
-			g_specialItmMgr.SendMsg(item->m_ID, 2, GetAccountID(), item->m_index);
+			const ITEMID ITID = item->m_ID;
+			g_specialItmMgr.SendMsg(ITID, 2, GetAccountID(), item->m_index);
 			item->SetEffectApplied(ITEMEFFECT_SPECIAL);
 			CItemRandomOptMgr::GetObj()->StartEquip(GetCharacterID(), item);
 		}
@@ -14431,13 +14431,15 @@ void CPC::CheckBlockEquipItem()
 			{
 				if (item->IsEffectApplied(GetCardItemEffect(j)) == true)
 				{
-					g_specialItmMgr.SendMsg(card, 4, GetAccountID(), item->m_index , (j) + 1);
+					const unsigned short index = item->m_index;
+					g_specialItmMgr.SendMsg(card, 4, GetAccountID(), index, j + 1);
 					item->ResetEffectApplied(GetCardItemEffect(j));
 				}
 			}
 			else if (!item->IsEffectApplied(GetCardItemEffect(j)))
 			{
-				g_specialItmMgr.SendMsg(card, 2, GetAccountID(), item->m_index , (j) + 1);
+				const unsigned short index = item->m_index;
+				g_specialItmMgr.SendMsg(card, 2, GetAccountID(), index, j + 1);
 				item->SetEffectApplied(GetCardItemEffect(j));
 			}
 		}
