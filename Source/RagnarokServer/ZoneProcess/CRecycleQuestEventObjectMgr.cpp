@@ -19,6 +19,8 @@ CRecycleQuestEventObjectMgr::~CRecycleQuestEventObjectMgr()
 {
 }
 
+// OFFSET: 0x00425391
+// FUNCTION: fn_01162
 CHuntInfo* CRecycleQuestEventObjectMgr::AllocHuntInfo()
 {
 	return m_HuntInfo.Alloc();
@@ -63,6 +65,8 @@ bool CRecycleQuestEventObjectMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0042543F
+// FUNCTION: fn_01166
 void CRecycleQuestEventObjectMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

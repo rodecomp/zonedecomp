@@ -60,6 +60,8 @@ template <class T> bool CRecycleQuestEventObjectPool<T>::Add()
 	return true;
 }
 
+// OFFSET: 0x00425470
+// FUNCTION: fn_01169
 // OFFSET: 0x004254CC
 // FUNCTION: fn_01170
 template <class T> T* CRecycleQuestEventObjectPool<T>::Alloc()
