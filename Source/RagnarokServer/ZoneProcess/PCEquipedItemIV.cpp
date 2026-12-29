@@ -83,7 +83,6 @@ namespace
 	}
 }
 
-
 // OFFSET: 0x0052ED0C
 // FUNCTION: fn_06374
 CPCEquipedItemIV::CPCEquipedItemIV()
@@ -149,6 +148,12 @@ struct PACKET_ZC_NOTIFY_BIND_ON_EQUIP
 };
 #pragma pack(pop)
 
+// INLINED
+static inline CARItemPtr EmptyItemPtr()
+{
+	return CARItemPtr(NULL);
+}
+
 // The effects of an item go in force one by one (its status values, its special effect, each card) and are marked in
 // its effect mask, so that Remove undoes just those (0x4e1f8f, 0x4e2159, 0x4e2b64).
 // OFFSET: 0x0052ED9F
@@ -170,24 +175,21 @@ IVItItem* CPCEquipedItemIV::Add(CARItemPtr item, int a, int b)
 	}
 	ProcessItemProperty(p);
 	IVItItem* r = CPCItemInventory::Add(item, a, 0);
-	if (r == 0)
-		return 0;
-	StartItemEffect(r, false);
-	m_owner->HireItemCheckAdd(EQUIPMENT, r);
-	if (!r->m_isBind)
+	if (r != 0)
 	{
-		CITP* itp = g_itpMgr.GetITP(r->m_ID);
-		if (itp != 0 && itp->IsBindOnEquip())
+		StartItemEffect(r, false);
+		m_owner->HireItemCheckAdd(EQUIPMENT, r);
+		if (!r->m_isBind)
 		{
-			struct
+			CITP* itp = g_itpMgr.GetITP(r->m_ID);
+			if (itp != 0 && itp->IsBindOnEquip())
 			{
-				short PacketType;
-				short index;
-			} packet;
-			packet.PacketType = HEADER_ZC_NOTIFY_BIND_ON_EQUIP;
-			r->m_isBind = 1;
-			packet.index = r->m_index;
-			m_owner->m_owner->Send(sizeof(packet), (char*)&packet);
+				r->m_isBind = true;
+				PACKET_ZC_NOTIFY_BIND_ON_EQUIP packet;
+				packet.PacketType = HEADER_ZC_NOTIFY_BIND_ON_EQUIP;
+				packet.index = r->m_index;
+				m_owner->m_owner->Send(sizeof(packet), (char*)&packet);
+			}
 		}
 	}
 	return r;
@@ -438,6 +440,8 @@ void CPCEquipedItemIV::SetWeaponLessonStates()
 		m_owner->m_owner->SetEffective(EFST_MACEMASTERY_EQUIPPED, 9999, mace * 10, 0, 0, 0);
 }
 
+// OFFSET: 0x00530E1D
+// FUNCTION: fn_06415
 void CPCEquipedItemIV::ProcessItemProperty(IVItItem* item)
 {
 	if (item == 0)
@@ -457,23 +461,22 @@ void CPCEquipedItemIV::ProcessItemProperty(IVItItem* item)
 	case 5:
 	case 9:
 	{
-		const int pos = ((IVItEquipItem*)item)->m_wearState;
+		const WEARLOCATION pos = item->GetWearState();
+		req.SetID(0x18);
 		req.par1 = 0x4d;
-		if (pos != 0x20)
+		if (pos == LOCATION_LARM)
 		{
-			ITEMID other = 0;
-			IVItEquipItem* left = GetEquipedItem(LOCATION_LARM);
-			if (left != 0)
-				other = left->m_ID;
-			{  		(req).SetID(0x18);  		(req).par2 = (other);  		(req).par3 = (item->m_ID);  	}
+			IVItEquipItem* right = GetEquipedItem(LOCATION_RARM);
+			const ITEMID other = right != 0 ? right->m_ID : 0;
+			req.par2 = item->m_ID;
+			req.par3 = other;
 		}
 		else
 		{
-			ITEMID other = 0;
-			IVItEquipItem* right = GetEquipedItem(LOCATION_RARM);
-			if (right != 0)
-				other = right->m_ID;
-			{  		(req).SetID(0x18);  		(req).par2 = (item->m_ID);  		(req).par3 = (other);  	}
+			IVItEquipItem* left = GetEquipedItem(LOCATION_LARM);
+			const ITEMID other = left != 0 ? left->m_ID : 0;
+			req.par2 = other;
+			req.par3 = item->m_ID;
 		}
 		m_owner->OnMediatorRequest(&req);
 		if (9 == type)
@@ -483,7 +486,7 @@ void CPCEquipedItemIV::ProcessItemProperty(IVItItem* item)
 		}
 		else
 		{
-			SetPos((WEARLOCATION)pos, item);
+			SetPos(pos, item);
 		}
 		NotifyItemProperty(itp);
 		SetWeaponLessonStates();
@@ -527,12 +530,12 @@ void CPCEquipedItemIV::ProcessItemProperty(IVItItem* item)
 		req.par2 = itp->GetClass();
 		if (4 == type && loc == LOCATION_LARM)
 		{
+			req.SetID(0x18);
 			req.par1 = 0x4d;
-			ITEMID other = 0;
 			IVItEquipItem* right = GetEquipedItem(LOCATION_RARM);
-			if (right != 0)
-				other = right->m_ID;
-			{  		(req).SetID(0x18);  		(req).par2 = (item->m_ID);  		(req).par3 = (other);  	}
+			const ITEMID other = right != 0 ? right->m_ID : 0;
+			req.par2 = item->m_ID;
+			req.par3 = other;
 			m_owner->OnMediatorRequest(&req);
 		}
 		else if (4 == type && loc == LOCATION_SHOES)
@@ -617,7 +620,12 @@ void CPCEquipedItemIV::ProcessItemProperty(IVItItem* item)
 				break;
 			case 0xe:
 				req.par1 = 0x4e;
-				if (g_itpMgr.IsCostumeItem(loc)) { SetPos(LOCATION_COSTUME_HEAD, item); SetPos(LOCATION_COSTUME_HEAD2, item); SetPos(LOCATION_COSTUME_HEAD3, item); }
+				if (g_itpMgr.IsCostumeItem(loc))
+				{
+					SetPos(LOCATION_COSTUME_HEAD, item);
+					SetPos(LOCATION_COSTUME_HEAD2, item);
+					SetPos(LOCATION_COSTUME_HEAD3, item);
+				}
 				else { SetPos(LOCATION_HEAD, item); SetPos(LOCATION_HEAD2, item); SetPos(LOCATION_HEAD3, item); }
 				break;
 			}
@@ -625,7 +633,7 @@ void CPCEquipedItemIV::ProcessItemProperty(IVItItem* item)
 				m_owner->OnMediatorRequest(&req);
 		}
 	}
-	SetPos(((IVItEquipItem*)item)->m_wearState, item);
+	SetPos(item->GetWearState(), item);
 	NotifyItemProperty(itp);
 }
 
@@ -646,7 +654,6 @@ int CPCEquipedItemIV::Delete(short index, short count)
 	return CPCItemInventory::Delete(index, count);
 }
 
-
 // OFFSET: 0x005307D9
 // FUNCTION: fn_06413
 void CPCEquipedItemIV::ProcessItemPropertyOnTakeOff(IVItItem* item)
@@ -665,31 +672,31 @@ void CPCEquipedItemIV::ProcessItemPropertyOnTakeOff(IVItItem* item)
 	case 5:
 	case 9:
 	{
-		const int pos = item->GetWearState();
-		if (pos == 0x20)
+		const WEARLOCATION pos = item->GetWearState();
+		if (pos == LOCATION_LARM)
 			m_plusPowerOfItem.leftAttackPower = 0;
 		else
 			m_plusPowerOfItem.rightAttackPower = 0;
+		req.SetID(0x18);
 		req.par1 = 0x4d;
-		if (pos == 0x22)
+		if (pos == (LOCATION_LARM | LOCATION_RARM))
 		{
 			req.par2 = 0;
+			req.par3 = 0;
 		}
-		else if (pos == 2)
+		else if (pos == LOCATION_LARM)
 		{
-			ITEMID other = 0;
-			IVItEquipItem* left = GetEquipedItem(LOCATION_LARM);
-			if (left != 0)
-				other = left->m_ID;
-			{  		(req).SetID(0x18);  		(req).par2 = (other);  		(req).par3 = (0);  	}
-		}
-		else if (pos == 0x20)
-		{
-			ITEMID other = 0;
 			IVItEquipItem* right = GetEquipedItem(LOCATION_RARM);
-			if (right != 0)
-				other = right->m_ID;
+			const ITEMID other = right != 0 ? right->m_ID : 0;
+			req.par2 = 0;
+			req.par3 = other;
+		}
+		else if (pos == LOCATION_RARM)
+		{
+			IVItEquipItem* left = GetEquipedItem(LOCATION_LARM);
+			const ITEMID other = left != 0 ? left->m_ID : 0;
 			req.par2 = other;
+			req.par3 = 0;
 		}
 		m_owner->OnMediatorRequest(&req);
 		if (9 == type)
@@ -699,7 +706,7 @@ void CPCEquipedItemIV::ProcessItemPropertyOnTakeOff(IVItItem* item)
 		}
 		else
 		{
-			SetPos((WEARLOCATION)pos, 0);
+			SetPos(pos, 0);
 		}
 		NotifyItemProperty(itp);
 		m_owner->m_owner->ResetEffective(EFST_ENCHANTPOISON, 0);
@@ -751,12 +758,11 @@ void CPCEquipedItemIV::ProcessItemPropertyOnTakeOff(IVItItem* item)
 			req.par2 = 0;
 			if (4 == type && loc == LOCATION_LARM)
 			{
+				req.SetID(0x18);
 				req.par1 = 0x4d;
-			ITEMID other = 0;
 				IVItEquipItem* right = GetEquipedItem(LOCATION_RARM);
-				if (right != 0)
-					other = right->m_ID;
-				req.par2 = other;
+				const ITEMID other = right != 0 ? right->m_ID : 0;
+				req.par3 = other;
 				m_owner->OnMediatorRequest(&req);
 			}
 			else
@@ -816,25 +822,45 @@ void CPCEquipedItemIV::ProcessItemPropertyOnTakeOff(IVItItem* item)
 // FUNCTION: fn_06408
 void CPCEquipedItemIV::StartItemEffect(IVItItem* item, bool in_isAgain)
 {
-	CPC* pc = m_owner->m_owner;
-	if (IsMapPropertyIneffectiveEquipItem(pc, item->m_ID))
+	if (IsMapPropertyIneffectiveEquipItem(m_owner->m_owner, item->GetID()))
 		return;
-	const int message = in_isAgain ? 0x13 : 2;
-	if (!pc->IsMapPropertyBlockEquipItem(item->m_ID))
+	CPC* const owner = m_owner->m_owner;
+	if (!owner->IsMapPropertyBlockEquipItem(item->GetID()))
 	{
-		g_specialItmMgr.SendMsg(item->m_ID, message, pc->GetAccountID(), item->m_index);
+		if (in_isAgain == true)
+		{
+			CPC* const pc = m_owner->m_owner;
+			g_specialItmMgr.SendMsg(item->GetID(), 0x13, pc->GetAccountID(), item->GetIndex());
+		}
+		else
+		{
+			CPC* const pc = m_owner->m_owner;
+			g_specialItmMgr.SendMsg(item->GetID(), 2, pc->GetAccountID(), item->GetIndex());
+		}
 		item->SetEffectApplied(ITEMEFFECT_SPECIAL);
+		CPC* const pc = m_owner->m_owner;
 		CItemRandomOptMgr::GetObj()->StartEquip(pc->GetCharacterID(), item);
 	}
 	if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM || item->m_slotInfo.info[0] == 0xff || item->m_slotInfo.info[0] == 0xfe)
 		return;
-	for (int i = 0; i < 4; i++)
+	for (size_t i = 0; i < 4; i++)
 	{
-		const ITEMID card = item->m_slotInfo.info[i];
-		if (card == 0 || pc->IsMapPropertyBlockEquipItem(card))
+		if (item->m_slotInfo.info[i] == 0)
 			continue;
-		g_specialItmMgr.SendMsg(card, message, pc->GetAccountID(), item->m_index, i + 1);
-		item->SetEffectApplied(GetCardItemEffect(i));
+		CPC* const owner = m_owner->m_owner;
+		if (owner->IsMapPropertyBlockEquipItem(item->m_slotInfo.info[i]))
+			continue;
+		if (in_isAgain == true)
+		{
+			CPC* const pc = m_owner->m_owner;
+			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 0x13, pc->GetAccountID(), item->GetIndex(), (int)i + 1);
+		}
+		else
+		{
+			CPC* const pc = m_owner->m_owner;
+			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 2, pc->GetAccountID(), item->GetIndex(), (int)i + 1);
+		}
+		item->SetEffectApplied(GetCardItemEffect((int)i));
 	}
 }
 
@@ -842,13 +868,24 @@ void CPCEquipedItemIV::StartItemEffect(IVItItem* item, bool in_isAgain)
 // FUNCTION: fn_06410
 void CPCEquipedItemIV::EndItemEffect(IVItItem* item, bool in_isAgain)
 {
-	CPC* pc = m_owner->m_owner;
 	if (item->IsEffectApplied(ITEMEFFECT_SPECIAL))
 	{
-		g_specialItmMgr.SendMsg(item->m_ID, in_isAgain == true ? 0x14 : 4, pc->GetAccountID(), item->m_index);
+		if (in_isAgain == true)
+		{
+			CPC* const pc = m_owner->m_owner;
+			g_specialItmMgr.SendMsg(item->GetID(), 0x14, pc->GetAccountID(), item->GetIndex());
+		}
+		else
+		{
+			CPC* const pc = m_owner->m_owner;
+			g_specialItmMgr.SendMsg(item->GetID(), 4, pc->GetAccountID(), item->GetIndex());
+		}
 		item->ResetEffectApplied(ITEMEFFECT_SPECIAL);
-		if (item->m_randomOption[0].index != 0)  // 0x530541
+		if (item->HasRandomOption())
+		{
+			CPC* const pc = m_owner->m_owner;
 			CItemRandomOptMgr::GetObj()->EndEquip(pc->GetCharacterID(), item);
+		}
 	}
 	if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 		return;
@@ -856,7 +893,16 @@ void CPCEquipedItemIV::EndItemEffect(IVItItem* item, bool in_isAgain)
 	{
 		if (item->IsEffectApplied(GetCardItemEffect((int)i)) != true)
 			continue;
-		g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], in_isAgain == true ? 0x14 : 4, pc->GetAccountID(), item->m_index, (int)i + 1);
+		if (in_isAgain == true)
+		{
+			CPC* const pc = m_owner->m_owner;
+			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 0x14, pc->GetAccountID(), item->GetIndex(), (int)i + 1);
+		}
+		else
+		{
+			CPC* const pc = m_owner->m_owner;
+			g_specialItmMgr.SendMsg(item->m_slotInfo.info[i], 4, pc->GetAccountID(), item->GetIndex(), (int)i + 1);
+		}
 		item->ResetEffectApplied(GetCardItemEffect((int)i));
 	}
 }
@@ -1247,7 +1293,6 @@ int CPCEquipedItemIV::IsEquipable(WEARLOCATION& io_Location, IVItItem* item, uns
 	return 1;
 }
 
-
 // OFFSET: 0x00531840
 // FUNCTION: fn_06422
 void CPCEquipedItemIV::SetPosAvailable(WEARLOCATION& pos)
@@ -1610,7 +1655,6 @@ void CPCEquipedItemIV::SetPos(WEARLOCATION pos, IVItItem* item)
 	}
 }
 
-
 // OFFSET: 0x0052F751
 // FUNCTION: fn_06395
 short CPCEquipedItemIV::GetPlusPowerOfItem(unsigned long var)
@@ -1622,7 +1666,7 @@ short CPCEquipedItemIV::GetPlusPowerOfItem(unsigned long var)
 	case 0x96:
 		return m_plusPowerOfItem.leftAttackPower;
 	case 0x7e:
-		break;
+		return 0;
 	case 0x7f:
 		return m_plusPowerOfItem.defencePower;
 	case 0x80:
@@ -1633,12 +1677,14 @@ short CPCEquipedItemIV::GetPlusPowerOfItem(unsigned long var)
 		return m_plusPowerOfItem.rightrefiningAttPower;
 	case 0x98:
 		return m_plusPowerOfItem.leftrefiningAttPower;
+	case 0x82:
+	default:
+		return 0;
 	case 0x83:
 		return m_plusPowerOfItem.refiningDefPower;
 	case 0xc4:
 		return m_plusPowerOfItem.matkPower;
 	}
-	return 0;
 }
 
 // OFFSET: 0x0052F572
@@ -1812,7 +1858,6 @@ struct AegisSvc48Glue
 		item->m_pickablePARTYID = party;
 	}
 };
-
 
 // OFFSET: 0x0052F185
 // FUNCTION: fn_06383
