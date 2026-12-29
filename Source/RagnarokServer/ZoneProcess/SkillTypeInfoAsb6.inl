@@ -637,12 +637,12 @@ int SK_NPC_COMET::OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, 
 	case SM_USE_SKILL:
 	{
 		MSG_TYPE5_SIXDWORD data;
-		data.data5 = par3;
-		data.data6 = skLevel;
 		data.data1 = 0;
 		data.data2 = 0;
 		data.data3 = 3;
 		data.data4 = 1000;
+		data.data5 = par3;
+		data.data6 = skLevel;
 		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_SKILL_GROUNDTYPE, receiver, targetID, (int)&data, MSGpar::CVar());
 		break;
 	}
@@ -661,12 +661,12 @@ int SK_NPC_VENOMFOG::OnMsg(CCharacter* sender, unsigned short receiver, int MsgI
 	case SM_USE_SKILL:
 	{
 		MSG_TYPE5_SIXDWORD data;
-		data.data5 = par3;
-		data.data6 = skLevel;
 		data.data1 = 0;
 		data.data2 = 0;
 		data.data3 = 3;
 		data.data4 = 1000;
+		data.data5 = par3;
+		data.data6 = skLevel;
 		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_SKILL_GROUNDTYPE, receiver, targetID, (int)&data, MSGpar::CVar());
 		break;
 	}
