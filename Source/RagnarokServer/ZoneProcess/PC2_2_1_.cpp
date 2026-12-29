@@ -1166,6 +1166,8 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 // one Gospel (PA_GOSPEL) tick on a target. A party member gets one of the 13 good effects 20..32; anyone else that
 // this player may attack gets one of the 10 bad effects 40..49. Nothing on a target that has Gospel's effect or
 // Refresh. The effect number goes to the target as CM_SETEFFECTIVE EFST_GOSPEL before it is applied
+// OFFSET: 0x004AF8E5
+// FUNCTION: fn_04509
 void CPC::SetEffectByGospel(CCharacter* target)
 {
 	int type = target->GetType();
@@ -1192,7 +1194,7 @@ void CPC::SetEffectByGospel(CCharacter* target)
 
 	int effect;
 	if (base == 20)
-		effect = GetServerRandom(0, 20000) % 13 + 20;
+		effect = GetServerRandom(0, 20000) % 13 + base;
 	else
 		effect = GetServerRandom(0, 20000) % 10 + base;
 	g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, EFST_GOSPEL, 10000, effect , MSGpar::CVar());
