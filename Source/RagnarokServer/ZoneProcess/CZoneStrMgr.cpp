@@ -36,6 +36,8 @@ bool CZoneStrMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0043D7C9
+// FUNCTION: fn_01912
 void CZoneStrMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
