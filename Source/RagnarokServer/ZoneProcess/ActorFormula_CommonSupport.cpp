@@ -71,7 +71,8 @@ static std::set<int> GetImmuneProperties(CCharacter* in_cpTarget)
 CCharacter* CActorFormula_CommonSupport::ModifyAttackDamage(CCharacter* target, int& damage, int isRangeAttack,
 	unsigned short skill, short level, bool isMagic, int type, int property)
 {
-	if (damage <= 0)
+	const int inDamage = damage;
+	if (inDamage <= 0)
 		return target;
 	if (target->m_asb6Fvar400())  // King's Grace: no damage at all
 	{
@@ -103,7 +104,8 @@ CCharacter* CActorFormula_CommonSupport::ModifyAttackDamage(CCharacter* target, 
 		damage = (int)(m_actor->m_asb6Fvar418(skill) / 100.0 * damage);
 	if (target->GetEffective(EFST_LEXAETERNA, 0))
 	{
-		damage *= 2;
+		const int orgDamage = damage;
+		damage = orgDamage * 2;
 		target->ResetEffective(EFST_LEXAETERNA, 0);
 	}
 	else
@@ -122,7 +124,8 @@ CCharacter* CActorFormula_CommonSupport::ModifyAttackDamage(CCharacter* target, 
 		const int before = damage;
 		int rest = target->GetEffective(EFST_BARRIER, 0) - before;
 		target->UpdateEffective(EFST_KYRIE, -1, 0);
-		target->UpdateEffective(EFST_BARRIER, -damage, 0);
+		const int amount = -damage;
+		target->UpdateEffective(EFST_BARRIER, amount, 0);
 		if (type != 2)
 		{
 			if (skill == SKID_PA_PRESSURE)
