@@ -199,7 +199,7 @@ bool CTask_TestUnpackSummonItem::operator()(CActor* in_cpActor)
 	if (in_cpActor->GetType() != PC_TYPE)
 		return true;
 	CPC* const pc = static_cast<CPC*>(in_cpActor);
-	if (pc->m_isValid == 0)
+	if (!pc->IsValid())
 	{
 		pc->SetInstantVar(CInstantVar::TEST_UNPACK_SUMMONITEM, 0);
 		return false;
