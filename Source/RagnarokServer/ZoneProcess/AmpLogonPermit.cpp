@@ -815,6 +815,13 @@ bool CAmpLogonPermit::expost()
 
 inline void CPCBattle::SetHomunDBFmt(const CLogonPermitADBWork::CHomunLogonData& in_Data)
 {
-	m_Homun.m_EfstList = in_Data.m_EfstList;
-	m_Homun.m_Skill = in_Data.m_Skill;
+	m_Homun.SetHomunDBFmt(in_Data);
+}
+
+// OFFSET: 0x00701606
+// FUNCTION: fn_19329
+void CPCBattleHomun::SetHomunDBFmt(const HomunDataStuff::CHomunData& in_Data)
+{
+	m_EfstList = in_Data.m_EfstList;
+	m_Skill = in_Data.m_Skill;
 }

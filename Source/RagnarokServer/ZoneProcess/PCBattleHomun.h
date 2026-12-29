@@ -20,6 +20,7 @@ public:
 	void Reset();
 	void SetHomunData(CNpcHomun* in_cpHomun);  // 0x593055
 	void GetHomunDBFmt(CNpcHomun* in_cpHomun, HomunDataStuff::CHomunData& out_Data);
+	void SetHomunDBFmt(const HomunDataStuff::CHomunData& in_Data);
 
 private:
 	friend class CPCBattle;  // battle40: CPCBattle's homunculus functions (PCBattle.cpp) read and fill both
