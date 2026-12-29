@@ -205,14 +205,13 @@ std::pair<int, int> CQuestArlimiMgr::ProvisoCalulation(CPC* in_cpPlayer, unsigne
 	if (list.empty())
 		return std::pair<int, int>(-1, -1);
 	int state = in_cpPlayer->m_questEvent.IsBeginQuest(in_QuestID);
-	if (state != 2)
+	if (state == 2)
+		return std::pair<int, int>(0, 9999);
+	for (std::vector<CQuestProviso2::TPROVISO*>::iterator it = list.begin(); it != list.end(); ++it)
 	{
-		for (std::vector<CQuestProviso2::TPROVISO*>::iterator it = list.begin(); it != list.end(); ++it)
-		{
-			CQuestProviso2::TPROVISO* proviso = *it;
-			if (proviso != 0 && IsMeetProviso(in_cpPlayer, state, proviso))
-				return std::pair<int, int>(proviso->t_minimapType, proviso->EffectType);
-		}
+		CQuestProviso2::TPROVISO* proviso = *it;
+		if (proviso != 0 && IsMeetProviso(in_cpPlayer, state, proviso))
+			return std::pair<int, int>(proviso->t_minimapType, proviso->EffectType);
 	}
 	return std::pair<int, int>(0, 9999);
 }

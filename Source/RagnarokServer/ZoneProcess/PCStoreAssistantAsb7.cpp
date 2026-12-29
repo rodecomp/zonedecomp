@@ -278,6 +278,8 @@ int GetStoreTaxRate(const __int64 in_Price)
 	return 5;
 }
 
+template __declspec(noinline) CVarLenPacketPtr<PACKET_ZC_ASSISTANT_VENDING_OPEN, 5>::CVarLenPacketPtr();
+
 // OFFSET: 0x004A3265
 // FUNCTION: fn_04437
 CActor::SKILL_RETURN StoreAssistant::UseVendingSkill(CPC* in_pPC, const MSG_TYPE_SKILLDATA& in_SkillData)

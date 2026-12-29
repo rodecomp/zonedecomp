@@ -217,18 +217,19 @@ long CAgitInvestMgr::GetNextTM(const int in_nType)
 	const unsigned long setTM = (iter->second.m_nHour * 60 + iter->second.m_nMin) * 60 + iter->second.m_nSec;
 	const int setDay = iter->second.m_nDayOfWeek;
 	const int curDay = t->tm_wday;
+	unsigned long remain;
 	if (curDay < setDay)
-		now += (setDay - curDay) * 86400 - curTM + setTM;
+		remain = (setDay - curDay) * 86400 - curTM + setTM;
 	else if (curDay == setDay)
 	{
+		remain = setTM - curTM;
 		if (curTM < setTM)
-			now += setTM - curTM;
-		else
-			now += setTM - curTM + 7 * 86400;
+			return now + remain;
+		now += 7 * 86400;
 	}
 	else
-		now += (setDay - curDay + 7) * 86400 - curTM + setTM;
-	return now;
+		remain = (setDay - curDay + 7) * 86400 - curTM + setTM;
+	return now + remain;
 }
 
 // OFFSET: 0x006C1E0C

@@ -296,7 +296,7 @@ CRefiningUIMgr::lcRefiningInfo CRefiningUIMgr::GetRefiningInfo(int in_Location, 
 			downLevel = iter->m_DownLevel;
 		const bool isEvent = CZoneProcessConfigMgr::GetObj()->IsRefiningEvent();
 		const int percent = CRefiningPercentage::GetObj()->GetPercent(in_ItemLevel, in_RefineLevel, iter->m_bAdvanced);
-		const unsigned int& price = isEvent ? iter->m_EventPrice : iter->m_Price;
+		const unsigned int& price = !isEvent ? iter->m_Price : iter->m_EventPrice;
 		return lcRefiningInfo(price, downLevel, percent);
 	}
 	return lcRefiningInfo(-1, -1, -1);
