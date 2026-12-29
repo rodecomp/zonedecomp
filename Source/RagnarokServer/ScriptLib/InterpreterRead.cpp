@@ -4,7 +4,6 @@
 #include	<windows.h>
 #include	<deque>
 
-
 // OFFSET: 0x007507B8
 // FUNCTION: fn_21683
 bool	CInterpreter :: CheckType(char c) 
@@ -99,8 +98,7 @@ bool	CInterpreter :: ReadValue(TokenData &ret)
 	BYTE		type;
 	BYTE		op;
 	char		str[STR_MAXLEN];
-	SCRIPTNUM	num;
-	int			code;
+	SCRIPTNUM	num = 0;
 
 	while (1) 
     {
@@ -136,16 +134,12 @@ bool	CInterpreter :: ReadValue(TokenData &ret)
 
 				if (!m_varMap.Get(str, data)) 
                 {
-/*					if (str[0] == '$') data = 0;
-
-					else {
-						Error("ReadValue: \xc1\xb8\xc0\xe7\xc7\xcf\xc1\xf6 \xbe\xca\xb4\xc2 \xba\xaf\xbc\xf6 [%s]", str);
-						return	false;
-					} */
 					data = 0;
 				}
 				break;
 			case	'f':
+			{
+				int	code = 0;
 				GetByte(type);
 				if (!ReadCode(code)) 
                 {
@@ -163,6 +157,7 @@ bool	CInterpreter :: ReadValue(TokenData &ret)
 					return	false;
 				}			
 				break;
+			}
 			default:
 				Error("ReadValue: \xbe\xcb\xbc\xf6 \xbe\xf8\xb4\xc2 \xc5\xb8\xc0\xd4 c[%c] d[%d] h[%x] ", type, type, type);
 				return	false;
