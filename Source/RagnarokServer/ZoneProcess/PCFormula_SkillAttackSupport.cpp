@@ -225,14 +225,15 @@ int CPCFormula_SkillAttackSupport::GetGivenSkillAttackDamage(CCharacter* target,
 	if (damage > 0 && Check_WEAPONBLOCKING(m_pc, target, type, isRangeAttack))
 		damage = 0;
 	EXCEPTION_GetSkillAttackDamage_CheckDistinctDamage(target, damage, msg->SKID, isRangeAttack, type);
-	const bool addPropertyDamage = IsPlusPropertyDamageSkill(msg->SKID, true);
-	if (msg->SKID == SKID_RK_DRAGONBREATH)  // 0x57fe13
+	const unsigned short skillId = msg->SKID;
+	const bool addPropertyDamage = IsPlusPropertyDamageSkill(skillId, true);
+	if (skillId == SKID_RK_DRAGONBREATH)  // 0x57fe13
 	{
 		int web = 0;
 		Check_SPIDERWEB(target, damage, web, property);
 		damage += web;
 	}
-	if (SKID_HW_MAGICCRASHER == msg->SKID || SKID_LK_SPIRALPIERCE == msg->SKID)
+	if (SKID_HW_MAGICCRASHER == skillId || SKID_LK_SPIRALPIERCE == skillId)
 	{
 		damage += m_pc->GetRefiningAttPower(2);
 		property = m_pc->GetWeaponProperty(2, 0);
