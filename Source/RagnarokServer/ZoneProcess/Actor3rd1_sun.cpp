@@ -34,6 +34,8 @@ struct NPC_WIDECRITICALWOUNDoperation : public SkillStuff::OperationCharacter_BT
 	{
 	}
 
+	// OFFSET: 0x0056F62E
+	// FUNCTION: fn_07648
 	void operator()(CCharacter* in_cpTarget) const
 	{
 		if (m_cpActor == in_cpTarget)
@@ -42,7 +44,12 @@ struct NPC_WIDECRITICALWOUNDoperation : public SkillStuff::OperationCharacter_BT
 		in_cpTarget->GetParameterValue(VAR_CLASS, monsterClass);
 		if (monsterClass == 1)
 			return;
-		if (in_cpTarget->IsTarget(m_cpActor, m_cpActor->GetType() == NPC_MOB_TYPE ? 8 : 0) == 0)
+		int isTarget;
+		if (m_cpActor->GetType() == NPC_MOB_TYPE)
+			isTarget = in_cpTarget->IsTarget(m_cpActor, 8);
+		else
+			isTarget = in_cpTarget->IsTarget(m_cpActor, 0);
+		if (isTarget == 0)
 			return;
 		in_cpTarget->SetEffective(EFST_CRITICALWOUND, m_Seconds * 1000, m_Percent, 0, 0, 0);
 	}

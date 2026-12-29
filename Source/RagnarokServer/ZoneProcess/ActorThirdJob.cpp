@@ -22,14 +22,22 @@ const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPo
 
 #include "SkillOperationAsb7.h"
 #include "Skills/SkillTypeInfoAsb7.h"
+
+// OFFSET: 0x00570239
+// FUNCTION: fn_07663
 CActor::SKILL_RETURN CActor::Actor_ThirdJobSkillAttackToCharacter(unsigned short in_SKID, CCharacter* in_Target,
 	MSG_TYPE_SKILLDATA* in_Data, SKILLATTACK_MSG* in_Msg)
 {
 	SKILL_RETURN result = SKILL_RETURN_UNKNOWN;
-	if (in_SKID == SKID_RK_SONICWAVE)
+	switch (in_SKID)
+	{
+	case SKID_RK_SONICWAVE:
 		result = RK_SONICWAVE(in_Target, in_Data, in_Msg);
-	else if (in_SKID == SKID_NPC_WIDECRITICALWOUND)
+		break;
+	case SKID_NPC_WIDECRITICALWOUND:
 		result = NPC_WIDECRITICALWOUND(in_Msg->skLevel, in_Target);
+		break;
+	}
 	return result;
 }
 
