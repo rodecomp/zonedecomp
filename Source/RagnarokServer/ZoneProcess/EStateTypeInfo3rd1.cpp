@@ -517,6 +517,8 @@ namespace
 class CTask_OVERHEAT_LIMITPOINT : public ActorScheduler::CTask
 {
 public:
+	// OFFSET: 0x005A9AE7
+	// FUNCTION: fn_09291
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		int point = in_cpActor->GetEffective(EFST_OVERHEAT_LIMITPOINT, 1);
@@ -529,11 +531,11 @@ public:
 			{
 				ZC_OVERHEAT_POINT packet = { 0 };
 				packet.PacketType = HEADER_ZC_MSG_STATE_CHANGE3;
-				packet.index = 373;
-				packet.AID = in_cpActor->GetAccountID();
-				packet.state = true;
+				packet.index = EFST_OVERHEAT;
 				packet.TotalMS = 9999;
 				packet.RemainMS = 9999;
+				packet.AID = in_cpActor->GetAccountID();
+				packet.state = true;
 				packet.val[0] = point - 1;
 				packet.val[1] = 0;
 				packet.val[2] = 0;
