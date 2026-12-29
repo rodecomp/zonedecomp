@@ -8859,7 +8859,9 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 			return;
 		int race;
 		target->GetParameterValue(VAR_RACE, race);
-		const int percent = target->IsRightProperty(PROPERTY_DARKNESS) || target->IsRightProperty(PROPERTY_UNDEAD) || race == RACETYPE_DEVIL || race == RACETYPE_UNDEAD ? 130 : 100;
+		int percent = 100;
+		if (target->IsRightProperty(PROPERTY_DARKNESS) || target->IsRightProperty(PROPERTY_UNDEAD) || race == RACETYPE_DEVIL || race == RACETYPE_UNDEAD)
+			percent = 130;
 		OWN_ATTACKMSG();
 		msg.m_HitCount = (short)skillLevel;
 		msg.m_Cell1 = (short)xPos;
@@ -8995,12 +8997,10 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 	{
 		if (!target->IsTarget(this, 0))
 			return;
-		MSG_TYPE2_THREEDWORD info;
-		info.data1 = 80;
-		info.data2 = skillLevel;
-		int base = (m_pcBattle.GetMagicATKPower(target, true) / 5 + 50) * (skillLevel + 2);
+		const int magicATK = m_pcBattle.GetMagicATKPower(target, true);
 		int percent = CActorFormula_CommonSupport(this).GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, 80);
-		int damage = GetMagicAttackModifiedPower(target, percent, 100, 80, base);
+		int damage = GetMagicAttackModifiedPower(target, percent, 100, 80, (magicATK / 5 + 50) * (skillLevel + 2));
+		MSG_TYPE2_THREEDWORD info(80, skillLevel, 0);
 		int range = (skillLevel >= 6) + 1;
 		SplashAttack(damage, (short)xPos, (short)yPos, 0, range, range, skillAID, &info, damage, skillLevel + 2);
 		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, 19, 136, 0 , MSGpar::CVar());
@@ -9044,7 +9044,6 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 		return;
 	case SKID_WZ_VERMILION:  // WZ_VERMILION
 	{
-		static const int percentTable[11] = { 100, 100, 105, 115, 130, 150, 175, 205, 240, 280, 330 };
 		if (!target->IsTarget(this, 0))
 			return;
 		OWN_ATTACKMSG();
@@ -9139,7 +9138,10 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 			amount /= 2;
 		if (target->GetType() == PC_TYPE)
 		{
-			agi = -(amount > agi / 4 ? agi / 4 : amount);
+			if (amount > agi / 4)
+				agi = -(agi / 4);
+			else
+				agi = -amount;
 			if (amount > dex / 4)
 				dex = -(dex / 4);
 			else
@@ -9147,24 +9149,19 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 		}
 		else
 		{
-			agi = -(amount > agi / 2 ? agi / 2 : amount);
+			if (amount > agi / 2)
+				agi = -(agi / 2);
+			else
+				agi = -amount;
 			if (amount > dex / 2)
 				dex = -(dex / 2);
 			else
 				dex = -amount;
 		}
-		if (targetType == NPC_MOB_TYPE)
-		{
-			g_characterMgr.SendMsg(this, target, CM_AGI_CHANGE, agi, skillLevel * 5000, 92 , MSGpar::CVar());
-			g_characterMgr.SendMsg(this, target, CM_DEX_CHANGE, dex, skillLevel * 5000, 92 , MSGpar::CVar());
-			g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, 8, skillLevel * 5000, -50 , MSGpar::CVar());
-		}
-		else
-		{
-			g_characterMgr.SendMsg(this, target, CM_AGI_CHANGE, agi, 9999, 92 , MSGpar::CVar());
-			g_characterMgr.SendMsg(this, target, CM_DEX_CHANGE, dex, 9999, 92 , MSGpar::CVar());
-			g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, 8, 9999, -50 , MSGpar::CVar());
-		}
+		const int time = targetType == NPC_MOB_TYPE ? skillLevel * 5000 : 9999;
+		g_characterMgr.SendMsg(this, target, CM_AGI_CHANGE, agi, time, 92 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_DEX_CHANGE, dex, time, 92 , MSGpar::CVar());
+		g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, 8, time, -50 , MSGpar::CVar());
 		return;
 	}
 	case SKID_HT_LANDMINE:  // HT_LANDMINE
@@ -9258,9 +9255,7 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 		PosInfo targetPos;
 		target->GetParameterValue(VAR_CURXPOS, targetPos.x);
 		target->GetParameterValue(VAR_CURYPOS, targetPos.y);
-		MSG_TYPE2_THREEDWORD info;
-		info.data1 = skillID;
-		info.data2 = skillLevel;
+		MSG_TYPE2_THREEDWORD info(skillID, skillLevel, 0);
 		SplashAttack(0, (short)targetPos.x, (short)targetPos.y, 0, 2, 2, skillAID, &info, (skillLevel + 4) * 100, 1);
 		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, 19, 140, 0 , MSGpar::CVar());
 		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
@@ -9285,9 +9280,7 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 		PosInfo targetPos;
 		target->GetParameterValue(VAR_CURXPOS, targetPos.x);
 		target->GetParameterValue(VAR_CURYPOS, targetPos.y);
-		MSG_TYPE2_THREEDWORD info;
-		info.data1 = skillID;
-		info.data2 = skillLevel;
+		MSG_TYPE2_THREEDWORD info(skillID, skillLevel, 0);
 		SplashAttack(100, (short)targetPos.x, (short)targetPos.y, 0, 1, 1, skillAID, &info, skillLevel * 3000, 1);
 		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_UPDATEPARAMETER, 19, 140, 0 , MSGpar::CVar());
 		g_characterMgr.SendMsg(this, skillAID, CM_SKILL_EXPIRETIME, 1500, 0, 0 , MSGpar::CVar());
@@ -9367,29 +9360,31 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 			target->GetParameterValue(VAR_CLASS, targetClass);
 			if (targetClass == 1 && GetServerRandom(0, 20000) % 5 > 0)
 				return;
-			if (GetSP() <= 2)
+			if (GetSP() > 2)
+			{
+				UpdateParameterValue(VAR_SP, -2);
+				PosInfo targetPos;
+				target->GetParameterValue(VAR_CURXPOS, targetPos.x);
+				target->GetParameterValue(VAR_CURYPOS, targetPos.y);
+				int dir;
+				target->GetParameterValue(VAR_CURDIR, dir);
+				PosInfo pushedPos;
+				OWN_ATTACKMSG();
+				GetPushedPosition2(targetPos.x, targetPos.y, dir, GetServerRandom(0, 3) + 2, pushedPos);
+				msg.m_Cell2 = (short)pushedPos.y;
+				msg.m_Cell1 = (short)pushedPos.x;
+				if (!SkillAttack(&msg, 100, 100, 0))
+					return;
+				g_characterMgr.SendMsg(this, target, PUSH_TARGET, pushedPos.x, pushedPos.y, in_c , MSGpar::CVar());
+			}
+			else
 			{
 				m_pcSkill.DestroyPlayingSkill();
 				ResetEffective(EFST_SG_SUN_WARM, 0);
 				ResetEffective(EFST_SG_MOON_WARM, 0);
 				ResetEffective(EFST_SG_STAR_WARM, 0);
 				ResetEffective(EFST_SG_WARM, 0);
-				return;
 			}
-			UpdateParameterValue(VAR_SP, -2);
-			PosInfo targetPos;
-			target->GetParameterValue(VAR_CURXPOS, targetPos.x);
-			target->GetParameterValue(VAR_CURYPOS, targetPos.y);
-			int dir;
-			target->GetParameterValue(VAR_CURDIR, dir);
-			PosInfo pushedPos;
-			OWN_ATTACKMSG();
-			GetPushedPosition2(targetPos.x, targetPos.y, dir, GetServerRandom(0, 3) + 2, pushedPos);
-			msg.m_Cell2 = (short)pushedPos.y;
-			msg.m_Cell1 = (short)pushedPos.x;
-			if (!SkillAttack(&msg, 100, 100, 0))
-				return;
-			g_characterMgr.SendMsg(this, target, PUSH_TARGET, pushedPos.x, pushedPos.y, in_c , MSGpar::CVar());
 		}
 		else if (targetType == PC_TYPE)
 		{
@@ -9626,9 +9621,6 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 1000, skillID, 0, MSGpar::CVar());
 		return;
 	}
-	case 2469: case 2470: case 2471: case SKID_SO_ENDMARK: case SKID_GN_START_MARK: case SKID_GN_TRAINING_SWORD: case SKID_GN_REMODELING_CART: case SKID_GN_CART_TORNADO: case SKID_GN_CARTCANNON: case SKID_GN_CARTBOOST:
-	case SKID_GN_BLOOD_SUCKER: case SKID_GN_SPORE_EXPLOSION: case SKID_GN_CRAZYWEED: case SKID_GN_CRAZYWEED_ATK: case SKID_GN_FIRE_EXPANSION: case SKID_GN_FIRE_EXPANSION_ACID:  // 0x49b9a7: nothing
-		return;
 	case SKID_NC_NEUTRALBARRIER:
 		target->SetEffective(EFST_NEUTRALBARRIER, 9999, skillLevel, SK_NC_NEUTRALBARRIER::GetIncDEForMDEFpercent(skillLevel), 0, 0);
 		CCharacterMgr::GetObj()->SendMsg(this, target, CM_SETINVINCIBLE, 1000, skillID, 0, MSGpar::CVar());
@@ -9728,18 +9720,6 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 	case SKID_SO_VACUUM_EXTREME:
 		SO_VACUUM_EXTREME_OnTouched(target, skillLevel, skillAID);
 		return;
-	case SKID_SO_FIRE_INSIGNIA:
-		SO_FIRE_INSIGNIA_OnTouched(target, skillLevel);
-		return;
-	case SKID_SO_WATER_INSIGNIA:
-		SO_WATER_INSIGNIA_OnTouched(target, skillLevel);
-		return;
-	case SKID_SO_WIND_INSIGNIA:
-		SO_WIND_INSIGNIA_OnTouched(target, skillLevel);
-		return;
-	case SKID_SO_EARTH_INSIGNIA:
-		SO_EARTH_INSIGNIA_OnTouched(target, skillLevel);
-		return;
 	case SKID_GN_THORNS_TRAP:
 		GN_THORNS_TRAP_OnTouched(target, skillLevel, skillAID);
 		return;
@@ -9757,6 +9737,18 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 		return;
 	case SKID_GN_HELLS_PLANT:
 		GN_HELLS_PLANT_OnTouched(target, skillLevel, skillAID);
+		return;
+	case SKID_SO_FIRE_INSIGNIA:
+		SO_FIRE_INSIGNIA_OnTouched(target, skillLevel);
+		return;
+	case SKID_SO_WATER_INSIGNIA:
+		SO_WATER_INSIGNIA_OnTouched(target, skillLevel);
+		return;
+	case SKID_SO_WIND_INSIGNIA:
+		SO_WIND_INSIGNIA_OnTouched(target, skillLevel);
+		return;
+	case SKID_SO_EARTH_INSIGNIA:
+		SO_EARTH_INSIGNIA_OnTouched(target, skillLevel);
 		return;
 	default:
 		if (g_skillTypeInfoMgr.IsSkillCategory((unsigned short)skillID, 4))
