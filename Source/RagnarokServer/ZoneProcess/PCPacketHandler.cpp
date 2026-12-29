@@ -5604,6 +5604,7 @@ void SendPACKET_ZC_USESKILL_ACK2(CPC* in_pc, unsigned long in_targetAID, unsigne
 // variables in the target (0x94de74), names ours
 const char* g_cmdRegenBoss = "regenboss_";
 const char* g_cmdOneKillMonster = "onekillmonster";
+// GLOBAL: gl_03844
 const char* g_cmdBossInfo = "bossinfo";
 
 bool GM_RegenBoss(CPC* in_pc, const char* in_pCmd)
@@ -5662,35 +5663,43 @@ bool GM_OneKillMonster(CPC* in_pc, const char* in_pCmd)
 	return true;
 }
 
+// OFFSET: 0x0051112D
+// FUNCTION: fn_05873
 bool GM_BossInfo(CPC* in_pc, const char* in_pCmd)
 {
 	if (strcmp(in_pCmd, g_cmdBossInfo) != 0)
 		return false;
-	if (in_pc->m_mapRes != 0 && g_zoneScript.CheckAccount((in_pc)->GetAccountName(), (in_pc)->GetAccountID(), 4) != 0)
+	if (in_pc->m_mapRes == NULL)
+		return true;
+	if (g_zoneScript.CheckAccount(in_pc->GetAccountName(), in_pc->GetAccountID(), 4) == false)
+		return true;
+
+	SendGMWhisper(in_pc, "MapID:%d, Map:%s", in_pc->m_mapRes->GetID(), in_pc->m_mapRes->GetName());
+	CNPC* const boss = g_characterMgr.FindBossInMap(in_pc->m_mapRes->GetID());
+	if (boss == NULL)
 	{
-		SendGMWhisper(in_pc, "MapID:%d, Map:%s", in_pc->m_mapRes->GetID(), in_pc->m_mapRes->GetName());
-		CNPC *boss = g_characterMgr.FindBossInMap(in_pc->m_mapRes->GetID());
-		if (boss == 0)
-			SendGMWhisper(in_pc, "No Boss In Map, MapID:%d, Map:%s", in_pc->m_mapRes->GetID(), in_pc->m_mapRes->GetName());
-		else
-		{
-			int x = 0, y = 0;
-			boss->GetParameterValue(VAR_CURXPOS, x);
-			boss->GetParameterValue(VAR_CURYPOS, y);
-			SendGMWhisper(in_pc, "isRegen:%d, AID:%d, Name:%s, x:%d, y:%d, FSM:%d, isValid:%d, GetState:%d", boss->IsRegen(),
-				boss->GetAccountID(), boss->m_characterInfo.accountName, x, y, boss->GetCurrentFSMState(), boss->m_characterInfo.isValid, boss->GetState());
-			if (boss->m_currentState == DEAD_ST || boss->m_characterInfo.isValid == 0 || boss->GetState() == CHARACTER_STATE_DEAD)
-			{
-				SendGMWhisper(in_pc, "%s RegenTime[%.2d:%.2d]", boss->m_characterInfo.accountName,
-					((CNpcMob *)boss)->m_bossInfo.regenSystemTime.wHour, ((CNpcMob *)boss)->m_bossInfo.regenSystemTime.wMinute);
-				unsigned long now = timeGetTime();
-				SendGMWhisper(in_pc, "CurrentTime[%d], DeadTime[%d], RevivalTerm[%d], CurTerm[%d]", now,
-					boss->GetDeadTime(), boss->GetRevivalTerm(), now - boss->GetDeadTime());
-			}
-			else
-				SendGMWhisper(in_pc, "%s is alive [%d, %d]", boss->m_characterInfo.accountName, x, y);
-		}
+		SendGMWhisper(in_pc, "No Boss In Map, MapID:%d, Map:%s", in_pc->m_mapRes->GetID(), in_pc->m_mapRes->GetName());
+		return true;
 	}
+
+	int x = 0;
+	int y = 0;
+	boss->GetParameterValue(VAR_CURXPOS, x);
+	boss->GetParameterValue(VAR_CURYPOS, y);
+	SendGMWhisper(in_pc, "isRegen:%d, AID:%d, Name:%s, x:%d, y:%d, FSM:%d, isValid:%d, GetState:%d", boss->IsRegen(), boss->GetAccountID(),
+		boss->m_characterInfo.accountName, x, y, boss->GetCurrentFSMState(), boss->m_characterInfo.isValid, boss->GetState());
+
+	if (boss->m_currentState == DEAD_ST || boss->m_characterInfo.isValid == 0 || boss->GetState() == CHARACTER_STATE_DEAD)
+	{
+		const CNpcMob* const mob = static_cast<CNpcMob*>(boss);
+		SendGMWhisper(in_pc, "%s RegenTime[%.2d:%.2d]", boss->m_characterInfo.accountName, mob->m_bossInfo.regenSystemTime.wHour,
+			mob->m_bossInfo.regenSystemTime.wMinute);
+		const unsigned long now = timeGetTime();
+		SendGMWhisper(in_pc, "CurrentTime[%d], DeadTime[%d], RevivalTerm[%d], CurTerm[%d]", now, boss->GetDeadTime(), boss->GetRevivalTerm(),
+			now - boss->GetDeadTime());
+	}
+	else
+		SendGMWhisper(in_pc, "%s is alive [%d, %d]", boss->m_characterInfo.accountName, x, y);
 	return true;
 }
 
