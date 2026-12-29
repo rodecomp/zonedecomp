@@ -280,6 +280,8 @@ void CPCPacketHandler::OnRodexRead(const PACKET_CZ_RODEX_MAIL& in_Packet)
 }
 
 // CZ 0x9f5, 0x516118
+// OFFSET: 0x00516118
+// FUNCTION: fn_05981
 void CPCPacketHandler::OnRodexDelete(const PACKET_CZ_RODEX_MAIL& in_Packet)
 {
 	if (in_Packet.id >= 0)
@@ -298,6 +300,8 @@ void CPCPacketHandler::OnRodexCancelWrite(const short& in_Packet)
 }
 
 // CZ 0xa13, 0x513078
+// OFFSET: 0x00513078
+// FUNCTION: fn_05917
 void CPCPacketHandler::OnRodexCheckReceiver(PACKET_CZ_RODEX_NAME& io_Packet)
 {
 	io_Packet.name[23] = 0;
