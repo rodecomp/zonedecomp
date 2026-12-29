@@ -981,6 +981,8 @@ void CNPC::ICEMINE(int in_SKLevel)
 }
 
 // 0x50595a
+// OFFSET: 0x005530C5
+// FUNCTION: fn_07200
 void CNPC::ICEMINE_Touch(CCharacter* target, int in_SKLevel, unsigned long in_SkillAID)
 {  CNPC* const npc = this;
 	static SK_NPC_ICEMINE* cpSK_NPC_ICEMINE = static_cast<SK_NPC_ICEMINE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_ICEMINE));
@@ -991,14 +993,14 @@ void CNPC::ICEMINE_Touch(CCharacter* target, int in_SKLevel, unsigned long in_Sk
 	if (target->IsTarget(npc, 0) == 0)
 		return;
 	SKILLATTACK_MSG msg;
-	msg.SKID = SKID_NPC_ICEMINE;
 	msg.msgtype = 1;
+	msg.SKID = SKID_NPC_ICEMINE;
 	msg.srcAID = in_SkillAID;
 	msg.targetAID = target->GetAccountID();
+	msg.m_HitCount = 1;
 	msg.actionType = ACTION_SKILL;
 	msg.m_SKLevel = (short)in_SKLevel;
 	msg.skLevel = (short)in_SKLevel;
-	msg.m_HitCount = 1;
 	msg.m_Cell1 = (short)npc->m_pathInfo.m_moveInfo.xPos;
 	msg.m_Cell2 = (short)npc->m_pathInfo.m_moveInfo.yPos;
 	msg.par1 = cpSK_NPC_ICEMINE->GetATKRate(in_SKLevel) * npc->m_characterInfo.atk1;
