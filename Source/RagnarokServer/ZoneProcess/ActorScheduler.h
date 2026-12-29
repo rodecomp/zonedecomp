@@ -38,7 +38,9 @@ private:
 		public:
 			bool operator()(const std::tr1::shared_ptr<CTask>& in_lhs, const std::tr1::shared_ptr<CTask>& in_rhs) const
 			{
-				return in_lhs->GetExecuteTime() < in_rhs->GetExecuteTime();
+				const CTask* lhs = in_lhs.get();
+				const CTask* rhs = in_rhs.get();
+				return lhs->GetExecuteTime() < rhs->GetExecuteTime();
 			}
 		};
 		typedef std::multiset<std::tr1::shared_ptr<CTask>, lcTaskPriority> TASKCONTAINER;
