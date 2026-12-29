@@ -396,6 +396,8 @@ RA_TRAP_ONTOUCHED(RA_VERDURETRAP_OnTouched, RA_VERDURETRAP)
 RA_DAMAGETRAP_ONTOUCHED(RA_FIRINGTRAP_OnTouched, 0x8cd, 0)
 RA_DAMAGETRAP_ONTOUCHED(RA_ICEBOUNDTRAP_OnTouched, 0x8ce, 0x5dc)
 
+// OFFSET: 0x004BD740
+// FUNCTION: fn_04628
 void CPC::RA_CLUSTERBOMB_OnTouched(CCharacter* in_cpTarget, unsigned long in_ObjID, int in_xPos, int in_yPos,
 	short in_Level)
 {
