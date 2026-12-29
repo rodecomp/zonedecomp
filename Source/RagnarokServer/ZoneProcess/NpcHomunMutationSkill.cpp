@@ -1,6 +1,6 @@
 // CNpcHomun, the part of NpcHomunMutationSkill.obj: the homunculus' spheres (spirits) and its attack hooks.
 // moves POISON_MIST, XENO_SLASHER, SUMMON_LEGION, SILENT_BREEZE, LAVA_SLIDE and VOLCANIC_ASH in from their stand-ins.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "NpcHomunIncludes.h"
 #include <mmsystem.h>
@@ -44,7 +44,7 @@
 #include "SKILLATTACK_MSG.h"
 #include "MSG_TYPE.h"
 #include "ZoneSkillGroupUniqueIDGenerator.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "NCriticalErrorLog.h"
 
 #pragma pack(push, 1)
 struct PACKET_ZC_SPIRITS_HOMUN
@@ -147,6 +147,8 @@ struct PACKET_ZC_SKILL_POSTDELAY_HOMUN
 	unsigned long delayTM;
 };
 
+// OFFSET: 0x00592B56
+// FUNCTION: fn_08536
 __declspec(noinline) void SendZC_SKILL_POSTDELAY(CPC* in_cpPlayer, unsigned short in_SKID, unsigned long in_Delay)
 {
 	PACKET_ZC_SKILL_POSTDELAY_HOMUN outpacket = { 0 };
@@ -629,6 +631,8 @@ CActor::SKILL_RETURN CNpcHomun::MH_HEILIGE_STANGE(CCharacter* in_cpTarget, SKILL
 
 namespace
 {
+// OFFSET: 0x0058FFE5
+// FUNCTION: fn_08492
 bool IsEnableCreate_MH_STEINWAND(CMapRes* in_cpMap, int in_X, int in_Y)
 {
 	std::vector<CSkill*> list;

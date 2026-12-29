@@ -14,7 +14,7 @@
 #include "QuestArlimiMgr.h"
 #include "ZoneProcessStuff.h"
 #include "ZoneEnums.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include <stdlib.h>
 #include <string.h>
 #include <malloc.h>
@@ -26,6 +26,8 @@ extern CPathData g_pathData;
 
 namespace
 {
+// OFFSET: 0x00699B57
+// FUNCTION: fn_16756
 bool InWarpNPCArea(const std::vector<CNPC*>& warps, int x, int y)
 {
 	for (std::vector<CNPC*>::const_iterator it = warps.begin(); it != warps.end(); ++it)
@@ -624,6 +626,8 @@ bool CMapRes::IsPropertyBlockSkill(int skillID, int objectType)
 	return m_Property->isBlockSkill(skillID, objectType);
 }
 
+// OFFSET: 0x0069A152
+// FUNCTION: fn_16768
 bool CMapRes::IsPropertyBlockItem(int itemID)
 {
 	if (this == NULL)

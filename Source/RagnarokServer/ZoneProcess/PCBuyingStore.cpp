@@ -95,6 +95,8 @@ const std::pair<int, short> CPCBuyingStore::GetPriceAndCnt(const ITEMID ITID) co
 }
 
 // whether the money buys any of the items
+// OFFSET: 0x0052EA14
+// FUNCTION: fn_06360
 const bool CPCBuyingStore::IsTradeBuyingStore(const int money)
 {
 	for (vITEMLIST::iterator iter = m_ItemList.begin(); iter != m_ItemList.end(); ++iter)
@@ -105,6 +107,8 @@ const bool CPCBuyingStore::IsTradeBuyingStore(const int money)
 	return false;
 }
 
+// OFFSET: 0x0052E97B
+// FUNCTION: fn_06356
 const int CPCBuyingStore::GetPrice(const ITEMID ITID) const
 {
 	for (vITEMLIST::const_iterator iter = m_ItemList.begin(); iter != m_ItemList.end(); ++iter)

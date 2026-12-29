@@ -2,7 +2,7 @@
 // character gets, the property and race tolerance changes, and the rune, poison and gunslinger-class making requests.
 #include "AegisChanges.h"
 #include "GameNames.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 #include <string.h>
 #include <vector>
 #include <map>
@@ -40,8 +40,8 @@
 #include "PCPacketHandlerPackets.h"  // REPAIRITEM_INFO
 #include "C2CharacterServerClient.h"
 #include "ItemServer/specialitemmgr.h"
-#include "../shared/CMapInfoMgr.h"
-#include "../shared/NCriticalErrorLog.h"
+#include "CMapInfoMgr.h"
+#include "NCriticalErrorLog.h"
 #include <new>
 #include "CStoreAssistant.h"
 extern int w_index;  // specialitemmgr.cpp: the place of the item in use
@@ -969,6 +969,8 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 namespace
 {
 // the group's master changed: the two characters' flag is set and the client told
+// OFFSET: 0x00504ADD
+// FUNCTION: fn_05727
 void ChangeGroupMaster(CPC* pc, unsigned long oldAID, unsigned long newAID)
 {
 	if (oldAID == pc->GetAccountID())
@@ -1106,6 +1108,8 @@ void CPC::ChangePropertyTolerance(int in_Property, int in_Amount, int in_Flag)
 		m_fvarind_MagicTolerance_Property.Set(in_Property, in_Amount);
 }
 
+// OFFSET: 0x00504BC4
+// FUNCTION: fn_05729
 void CPC::ChangeRaceTolerance(int race, int amount)
 {
 	if (race == RACETYPE_ALL)

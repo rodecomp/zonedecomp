@@ -3,6 +3,8 @@
 #include <algorithm>
 #include "ZoneEnums.h"
 
+// OFFSET: 0x0069D3CB
+// FUNCTION: fn_16891
 CMapTypeProperty::CMapTypeProperty(const int in_mapType)
 	: m_MAPPROPERTY_PK(false),
 	  m_MAPPROPERTY_TELEPORT(false),
@@ -80,6 +82,8 @@ bool CMapTypeProperty::AddBlockItem(const int in_ITID)
 	return true;
 }
 
+// OFFSET: 0x0069DFDB
+// FUNCTION: fn_16909
 bool CMapTypeProperty::isBlockItem(const int in_ITID)
 {
 	std::vector<int>::iterator iter = std::find(m_BlockItemContainer.begin(), m_BlockItemContainer.end(), in_ITID);
