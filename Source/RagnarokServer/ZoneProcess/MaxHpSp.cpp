@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "Path.h"
-#include "../../common/packet.h"
+#include "PartyBookingPacket.h"
 
 extern CPathData g_pathData;
 short GetThirdJobGroup(short job);
@@ -42,6 +42,8 @@ void CMaxHpSp::Init()
 }
 
 
+// OFFSET: 0x0044A9F8
+// FUNCTION: fn_02413
 int CMaxHpSp::LoadMaxHPSP()
 {
 	this->LoadSp2();

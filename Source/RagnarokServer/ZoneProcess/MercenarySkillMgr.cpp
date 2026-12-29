@@ -27,6 +27,8 @@ CMercenarySkillMgr::CMercenarySkillMgr()
 		m_bOK = true;
 }
 
+// OFFSET: 0x00570AA8
+// FUNCTION: fn_07683
 CMercenarySkillMgr::~CMercenarySkillMgr()
 {
 }

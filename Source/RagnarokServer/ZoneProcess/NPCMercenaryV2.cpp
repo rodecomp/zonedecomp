@@ -764,6 +764,8 @@ void CNpcMercenary::OnKILLED(CCharacter* const in_pSender, CCharacter* const in_
 	Approval_Monster_Kill();
 }
 
+// OFFSET: 0x005737C4
+// FUNCTION: fn_07774
 void CNpcMercenary::OnHEAL_SP(const int in_Amount)
 {
 	UpdateParameterValue(VAR_SP, in_Amount);

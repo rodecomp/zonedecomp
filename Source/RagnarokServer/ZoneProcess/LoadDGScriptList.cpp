@@ -15,6 +15,8 @@ CList::CList()
 {
 }
 
+// OFFSET: 0x00692E85
+// FUNCTION: fn_16518
 CList::~CList()
 {
 }

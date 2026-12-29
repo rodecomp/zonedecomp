@@ -6,7 +6,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CScriptMobTombInfo* CScriptMobTombInfo::m_cpSelf = NULL;
 
@@ -101,6 +101,8 @@ bool CScriptMobTombInfo::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0053C3ED
+// FUNCTION: fn_06603
 void CScriptMobTombInfo::DestroyInstance()
 {
 	if (m_cpSelf != NULL)

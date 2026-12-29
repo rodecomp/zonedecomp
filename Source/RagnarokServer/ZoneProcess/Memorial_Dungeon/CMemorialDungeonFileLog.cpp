@@ -14,6 +14,8 @@ CMemorialDungeonFileLog::CMemorialDungeonFileLog() : NFileLog("logs", "MemorialD
 {
 }
 
+// OFFSET: 0x0076AC9E
+// FUNCTION: fn_22399
 CMemorialDungeonFileLog::~CMemorialDungeonFileLog()
 {
 }
