@@ -1,5 +1,4 @@
-// CImitationInventory (ASB7, see the header).
-#include "PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CImitationInventory.h"
 
 #include "ITPMgr.h"
@@ -75,11 +74,12 @@ int CImitationInventory::Check(const int in_MaxWeight, const int in_MaxCount) co
 	return RESULT_OK;
 }
 
-// the items that lie in the exchange window already are added first
+// OFFSET: 0x004451E8
+// FUNCTION: fn_02225
 CImitationExchangeInventory::CImitationExchangeInventory(CPCItemInventoryMgr& in_Inventory, const lcItem in_Item)
 	: m_Inventory(in_Inventory), m_Count(0), m_Result(0)
 {
-	m_Inventory.ForEachItem(3, [this](CARItemPtr in_cpItem)  // 0x445414
+	m_Inventory.ForEachItem(3, [this](CARItemPtr in_cpItem)
 	{
 		const lcItem item = { (int)in_cpItem->m_ID, in_cpItem->GetCount(), in_cpItem->m_unique_identity_number, in_cpItem->m_hire_expire_date,
 			(int)(in_cpItem->m_slotInfo.info[3] << 16 | in_cpItem->m_slotInfo.info[2]) };
