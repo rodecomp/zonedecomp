@@ -67,10 +67,6 @@ struct CHARINFO_TO_CHARACTERDB  // ASB7: 0xa8 bytes (GetDBInfo 0x487d5d.., SaveC
 	bool bPetAutoFeeding;  // +0xa0
 	bool bHomunAutoFeeding;  // +0xa1
 
-	CHARINFO_TO_CHARACTERDB()  // ours
-		: body(0), bCallConfig(false), memorialZSID(0), bPetAutoFeeding(false), bHomunAutoFeeding(false)
-	{
-	}
 };
 struct SKILL_COOLTIME  // name ours: what usp_Skill_CoolTime_get and _update hold for a skill besides its number
 {
@@ -195,7 +191,6 @@ public:  // ours: CPCItemInventoryMgr has it too
 		__int64 UniqueNumber;
 		int Position;  // +0x8
 
-		tagSwapEquipItem() : UniqueNumber(0), Position(0) {}
 	};
 
 protected:
