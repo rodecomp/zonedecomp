@@ -658,15 +658,15 @@ void TransformFloatPosCellPos(float in_Pos, int& out_Cell, int& out_Sub);
 // FUNCTION: fn_06851
 int CNPC::StartPath(PACKET_CZ_REQUEST_MOVE* packet, unsigned long time)
 {
+	float x;
+	float y;
+	int dir;
 	int destX;
 	int destY;
 	int destDir;
 	DecodePosDir(packet->dest, destX, destY, destDir);
 	if (m_mapRes->IsMovableCell(destX, destY) != 0)
 	{
-		float x;
-		float y;
-		int dir;
 		if (m_pathInfo.m_moveInfo.state == 0)
 			m_pathInfo.GetPos(GetSpeed(), time, x, y, dir);
 		else
@@ -684,19 +684,20 @@ int CNPC::StartPath(PACKET_CZ_REQUEST_MOVE* packet, unsigned long time)
 		int sy0;
 		TransformFloatPosCellPos(x, x0, sx0);
 		TransformFloatPosCellPos(y, y0, sy0);
+		const int startX = x0;
 		if (GetHealthState() & HEALTHSTATE_CONFUSION)
 		{
-			destX = x0;
+			destX = startX;
 			destY = y0;
 			m_mapRes->GetRandomPosByRange(destX, destY, 7, 7, 0);
 		}
 		int speed = GetSpeed();
-		if (m_mapRes->FindPath(time, x0, y0, sx0, sy0, destX, destY, speed, &m_pathInfo) == 0)
+		if (m_mapRes->FindPath(time, startX, y0, sx0, sy0, destX, destY, speed, &m_pathInfo) == 0)
 			return 0;
 		m_pathInfo.m_moveInfo.state = 0;
 		m_pathInfo.m_moveInfo.dxPos = destX;
-		m_pathInfo.m_moveInfo.dyPos = destY;
 		m_pathInfo.m_moveInfo.LastTime = time;
+		m_pathInfo.m_moveInfo.dyPos = destY;
 		return 1;
 	}
 	return 0;
@@ -2607,18 +2608,15 @@ void CNPC::OnChangeDefense(int in_defense, int in_flag)
 		return;
 	}
 
-	int hp = in_defense * 1000 + s_agitGuardBase[index].hp;
-	m_characterInfo.maxhp = hp;
+	m_characterInfo.maxhp = in_defense * 1000 + s_agitGuardBase[index].hp;
 	if (in_flag != 0)
 	{
 		if (index == 3)
 		{
-			hp = in_defense / 5 * 50 + s_agitGuardBase[3].hp;
-			m_characterInfo.maxhp = hp;
-			hp = hp * g_empelium_hp;
-			m_characterInfo.maxhp = hp;
+			m_characterInfo.maxhp = in_defense / 5 * 50 + s_agitGuardBase[index].hp;
+			m_characterInfo.maxhp *= g_empelium_hp;
 		}
-		m_characterInfo.hp = hp;
+		m_characterInfo.hp = m_characterInfo.maxhp;
 	}
 
 	if (m_characterInfo._class == 2 && m_characterInfo.GuildID != 0)
