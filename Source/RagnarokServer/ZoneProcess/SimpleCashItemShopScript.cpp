@@ -120,36 +120,35 @@ bool CSimpleCashShopScript::Init()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "add_cash_item", LuaGlueFunc_Add_Cash_Item);
-	lua_register(L, "add_limited_item", LuaGlueFunc_Add_Limited_Item);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "add_cash_item", LuaGlueFunc_Add_Cash_Item);
+	lua_register(luaState, "add_limited_item", LuaGlueFunc_Add_Limited_Item);
 
-	if (luaL_loadfile(L, "SimpleCashShopScript.lua") != 0)
+	if (luaL_loadfile(luaState, "SimpleCashShopScript.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "CSimpleCashShopScript", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "CSimpleCashShopScript", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "CSimpleCashShopScript", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "CSimpleCashShopScript", MB_OK);
 		return false;
 	}
 
-	lua_getfield(L, LUA_GLOBALSINDEX, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getfield(luaState, LUA_GLOBALSINDEX, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "CSimpleCashShopScript", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "CSimpleCashShopScript", MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "second return value is not string...", "CSimpleCashShopScript", MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
-		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(L, -1));
+		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(luaState, -1));
 		MessageBoxA(NULL, msg.c_str(), "CSimpleCashShopScript", MB_OK);
 		return false;
 	}

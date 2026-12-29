@@ -50,11 +50,11 @@ int CTimeList::AddTimeList(int index)
 	if (m_index2Time.size() >= MAX_TIMELIST)
 		return 1;
 
-	std::map<int, long>::const_iterator iter = m_index2Time.find(index);
-	if (iter != m_index2Time.end())
+	if (m_index2Time.find(index) != m_index2Time.end())
 		return 2;
 
-	m_index2Time[index] = time(NULL);
+	long& startTime = m_index2Time[index];
+	startTime = time(NULL);
 	return 0;
 }
 

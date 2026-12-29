@@ -86,35 +86,34 @@ bool CMonsterTransformMgr::LoadLuaFile()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "InsertTbl", ::LuaGlueFunc_LoadMonsterTransform);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "InsertTbl", ::LuaGlueFunc_LoadMonsterTransform);
 
-	if (luaL_loadfile(L, "MonsterTransform.lua") != 0)
+	if (luaL_loadfile(luaState, "MonsterTransform.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "Failed LoadLuaFile -> luaL_loadfile(LuaState, MonsterTransform.lua", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "Failed LoadLuaFile -> luaL_loadfile(LuaState, MonsterTransform.lua", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "failed lua_pcall(LuaState, 0, 0, 0)", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "failed lua_pcall(LuaState, 0, 0, 0)", MB_OK);
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> lua_pcall(LuaState,0,1,0)", NULL, MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "Failed LoadLuaFile -> second return value is not string...", "luaL_loadfile()", MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "Failed LoadLuaFile -> lua_toboolean(LuaState, -2)", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "Failed LoadLuaFile -> lua_toboolean(LuaState, -2)", MB_OK);
 		return false;
 	}
 

@@ -67,35 +67,34 @@ bool CUseItemBlockWhenSitdownMgr::Init()
 	if (!luaState.isOK())
 		return false;
 
-	lua_State* L = luaState;
-	luaL_openlibs(L);
-	lua_register(L, "add", ::LuaGlueFunc_Add);
+	luaL_openlibs(luaState);
+	lua_register(luaState, "add", ::LuaGlueFunc_Add);
 
-	if (luaL_loadfile(L, "UseItemBlockWhenSitdown.lua") != 0)
+	if (luaL_loadfile(luaState, "UseItemBlockWhenSitdown.lua") != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "CUseItemBlockWhenSitdownMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "CUseItemBlockWhenSitdownMgr", MB_OK);
 		return false;
 	}
-	if (lua_pcall(L, 0, 0, 0) != 0)
+	if (lua_pcall(luaState, 0, 0, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "CUseItemBlockWhenSitdownMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "CUseItemBlockWhenSitdownMgr", MB_OK);
 		return false;
 	}
 
-	lua_getglobal(L, "main");
-	if (lua_pcall(L, 0, 2, 0) != 0)
+	lua_getglobal(luaState, "main");
+	if (lua_pcall(luaState, 0, 2, 0) != 0)
 	{
-		MessageBoxA(NULL, lua_tostring(L, -1), "UseItemBlockWhenSitdownMgr", MB_OK);
+		MessageBoxA(NULL, lua_tostring(luaState, -1), "UseItemBlockWhenSitdownMgr", MB_OK);
 		return false;
 	}
-	if (!lua_isstring(L, -1))
+	if (!lua_isstring(luaState, -1))
 	{
 		MessageBoxA(NULL, "second return value is not string...", "UseItemBlockWhenSitdownMgr", MB_OK);
 		return false;
 	}
-	if (!lua_toboolean(L, -2))
+	if (!lua_toboolean(luaState, -2))
 	{
-		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(L, -1));
+		std::string msg = std::string("error found unknown item :") + std::string(lua_tostring(luaState, -1));
 		MessageBoxA(NULL, msg.c_str(), "UseItemBlockWhenSitdownMgr", MB_OK);
 		return false;
 	}
