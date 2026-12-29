@@ -95,9 +95,10 @@ inline const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int
 	in_cpMapRes->m_sectionMgr.GetNeighborhoodSections(in_xPos, in_yPos, in_Range, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
-		if (sections.section[i] == NULL)
+		std::vector<CCharacter*>* const section = sections.section[i];
+		if (section == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator it = sections.section[i]->begin(); it != sections.section[i]->end(); ++it)
+		for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
 		{
 			CCharacter* ch = *it;
 			if (ch == NULL || !ch->IsActor())
@@ -161,6 +162,8 @@ struct NC_ARMSCANNONoperation : public SkillStuff::Operation_BT
 			m_targets.push_back(in_cpActor);
 	}
 	explicit NC_ARMSCANNONoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x004BD0A0
+	// FUNCTION: fn_04618
 	void final(int in_SKLevel, int in_Extra, int in_xPos, int in_yPos, int in_Property) const
 	{
 		SKILLATTACK_MSG msg;
@@ -251,7 +254,7 @@ CActor::SKILL_RETURN CPC::NC_MAGICDECOY(const MSG_TYPE_SKILLDATA& in_Data)
 		this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL);
 		return SKILL_RETURN_FAIL_CONDITION;
 	}
-	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 8> packet;
+	CVarLenPacketPtr<PACKET_ZC_MAKINGARROW_LIST, 4 * sizeof(ITEMID)> packet;
 	for (int i = 0; i < 4; ++i)
 	{
 		ITEMID itemID = (ITEMID)cpSK_NC_MAGICDECOY->m_MappingDataTbl[i].value;
