@@ -50,6 +50,8 @@ bool CUIDGenerator::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x006A580A
+// FUNCTION: fn_24753
 void CUIDGenerator::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
