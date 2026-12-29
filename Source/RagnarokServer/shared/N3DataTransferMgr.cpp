@@ -31,6 +31,8 @@ N3DataTransferMgr::N3DataTransferMgr()
 	m_bOK = true;
 }
 
+// OFFSET: 0x007693C1
+// FUNCTION: fn_22333
 N3DataTransferMgr::~N3DataTransferMgr()
 {
 	DeleteCriticalSection(&m_CS);

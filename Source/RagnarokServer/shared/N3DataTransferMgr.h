@@ -23,6 +23,8 @@ public:
 		// FUNCTION: fn_22328
 		lcData(const std::vector<unsigned char>& in_data, const unsigned long in_Time)
 			: m_data(in_data), m_Time(in_Time) {}
+		// OFFSET: 0x0076941F
+		// FUNCTION: fn_22334
 		virtual ~lcData() {}
 	};
 
