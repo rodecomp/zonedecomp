@@ -5327,12 +5327,12 @@ CNpcHomun* CreateDummyHomun(const HOMUN_DBINFO& in_Info, const int in_parentAID,
 {
 	PACKET_NZ_NEWNPC packet;
 	memset(&packet, 0, sizeof(packet));
-	packet.xPos = static_cast<short>(in_xPos);
-	packet.yPos = static_cast<short>(in_yPos);
-	packet.spriteType = in_Info.job;
 	packet.xSize = 0;
 	packet.ySize = 0;
 	packet.force = true;
+	packet.xPos = static_cast<short>(in_xPos);
+	packet.yPos = static_cast<short>(in_yPos);
+	packet.spriteType = in_Info.job;
 	packet.npcType = 34;  // HOMUN_TYPE
 	packet.RegenMinTime = 1;
 	packet.RegenMaxTime = 1;
