@@ -16,9 +16,8 @@
 #include "CharacterMgr.h"
 #include "PCPacketHandlerPackets.h"
 #include "ZoneEnums.h"
+
 // CPC's members the formulas read, not declared in PC.h yet (offsets in the base build's PDB)
-
-
 
 // the 2nd-job category 0x19 bonus of the item power and the item defence
 
@@ -94,7 +93,7 @@ int CPC::GetPhysicsTargetSKValue(CCharacter* attacker, unsigned short skill, int
 	attacker->GetParameterValue(VAR_RACE, race);
 	attacker->GetParameterValue(VAR_CLASS, cls);
 	int out = 0;
-	CActorFormula_CommonSupport formula(this);
+	CPCFormula_PhysicsSupport formula(this);
 	formula.Check_RaceAddDamageSelf(this, attacker, value, out);
 	formula.Check_AddRaceTolerace(this, attacker, value, out);
 	formula.Check_AddRangeAttackDamageUSER(this, skill, a, value, out);
@@ -158,11 +157,10 @@ int CPC::GetStatusDef()
 {
 	if (m_fvarmin_SetNumDEF.IsSet())
 		return m_fvarmin_SetNumDEF();
-	int def = m_pcproperty->m_propertys.statusDef;
-	int e = GetEffective(EFST_DEFENCE, 0);
-	if (e == 2)
+	if (GetEffective(EFST_DEFENCE, 0) == 2)
 		return 0;
-	if (e == 1)
+	int def = m_pcproperty->m_propertys.statusDef;
+	if (GetEffective(EFST_DEFENCE, 0) == 1)
 		def *= 2;
 	int value = (int)((double)m_fvarm_Status_DEF_INC_Percent() / 100.0 * def + (double)(m_fvars_Status_DEF_INC_Amount() + def));
 	int n = (int)m_enemyInfo.size();
@@ -175,7 +173,6 @@ int CPC::GetStatusDef()
 	return m_characterInfo.DEFFluctuation * value / 100;
 }
 
-#pragma float_control(precise, on, push)  // the division comes before the multiplication (0x528139 + 0x115): the rounding shows in the result
 // OFFSET: 0x0057BDF4
 // FUNCTION: fn_07967
 int CPC::GetItemDef(int, int notClient)  // 0x57bdf4
@@ -217,7 +214,6 @@ int CPC::GetItemDef(int, int notClient)  // 0x57bdf4
 	}
 	return 0;
 }
-#pragma float_control(pop)
 
 // OFFSET: 0x0057C468
 // FUNCTION: fn_07977
@@ -237,7 +233,9 @@ int CPC::IsCritical(CCharacter* target, int v)
 	int t3;
 	target->GetParameterValue(VAR_CRITICAL_DEF, t3);
 	value -= t3;
-	return GetServerRandom(0, 20000) % 1000 <= value;
+	if (GetServerRandom(0, 20000) % 1000 <= value)
+		return 1;
+	return 0;
 }
 
 // OFFSET: 0x0057BC4C
