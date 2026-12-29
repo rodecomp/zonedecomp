@@ -1,11 +1,11 @@
 // CLapineDdukddakBoxMgr and CLapineUpgradeBoxMgr (ASB7, see the header).
-#include "../PC.h"  // first: winsock2.h before windows.h
+#include "PC.h"
 #include "CLapineBoxMgr.h"
 
-#include "../ITPMgr.h"
-#include "../ZoneProcessStuff.h"
-#include "../../../common/luautility/NLuaState.h"
-#include "../../shared/ThreadText.h"
+#include "ITPMgr.h"
+#include "ZoneProcessStuff.h"
+#include "ItemRandomOption/CItemRandomOptMgr.h"
+#include "ThreadText.h"
 #include <algorithm>
 #include <new>
 
@@ -168,13 +168,13 @@ static int LuaGlueFunc_registerLapineUpgradeBoxTargetInfo(lua_State* L)  // 0x44
 	lua_pop(L, 1);
 	const unsigned int needRefine = (unsigned int)lua_tonumber(L, -1);
 	lua_pop(L, 1);
-	const unsigned int needOptionCount = (unsigned short)(int)lua_tonumber(L, -1);
+	const unsigned short needOptionCount = (unsigned short)(int)lua_tonumber(L, -1);
 	lua_pop(L, 1);
 	const bool noCard = lua_toboolean(L, -1) != 0;
 	lua_pop(L, 1);
 	if (boxITID == 0)
 		LUA_RESULT(L, false, "failed at registerLapineUpgradeBoxTargetInfo check scrollItemID")
-	if (!CLapineUpgradeBoxMgr::GetObj()->MakeLapineUpgradeBoxTargetInfo(boxITID, (unsigned short)needRefine, (unsigned short)needOptionCount, noCard))
+	if (!CLapineUpgradeBoxMgr::GetObj()->MakeLapineUpgradeBoxTargetInfo(boxITID, (unsigned short)needRefine, needOptionCount, noCard))
 		LUA_RESULT(L, false, "failed at MakeLapineUpgradeBoxTargetInfo")
 
 	for (int i = 1; PushElement(L, i); ++i)
@@ -274,7 +274,7 @@ bool CLapineDdukddakBoxMgr::lcSourceInfo::IsSourceItem(int in_ITID, unsigned int
 		return false;
 	if (m_Item.empty())
 		return false;
-	const lcSourceItem item = { in_ITID, (unsigned short)in_Count };  // exactly this count
+	const lcSourceItem item(in_ITID, (unsigned short)in_Count);
 	if (std::find(m_Item.begin(), m_Item.end(), item) == m_Item.end())
 		return false;
 	return true;
@@ -286,10 +286,7 @@ bool CLapineDdukddakBoxMgr::lcSourceInfo::Add(int in_ITID, unsigned int in_Count
 {
 	if (in_Count < 1)
 		return false;
-	lcSourceItem item;
-	item.m_ITID = in_ITID;
-	item.m_Count = (unsigned short)in_Count;
-	m_Item.push_back(item);
+	m_Item.push_back(lcSourceItem(in_ITID, (unsigned short)in_Count));
 	return true;
 }
 
@@ -307,19 +304,15 @@ bool CLapineDdukddakBoxMgr::lcResultInfo::Add(int in_ITID, unsigned int in_Ratio
 {
 	if (in_Count < 1)
 		return false;
-	LAPINE_RESULT_ITEM item;
-	item.m_ITID = in_ITID;
-	item.m_Count = in_Count;
-	item.m_Ratio = in_Ratio;
-	m_Item.push_back(item);
+	m_Item.push_back(LAPINE_RESULT_ITEM(in_ITID, in_Count, in_Ratio));
 	return true;
 }
 
 // OFFSET: 0x00447089
 // FUNCTION: fn_02299
 CLapineDdukddakBoxMgr::CLapineDdukddakBoxMgr()
-	: m_bOK(false)
 {
+	m_bOK = false;
 	m_bOK = true;
 }
 
@@ -344,6 +337,8 @@ bool CLapineDdukddakBoxMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x004477D0
+// FUNCTION: fn_02322
 void CLapineDdukddakBoxMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -557,11 +552,7 @@ bool CLapineUpgradeBoxMgr::lcResultInfo::Add(int in_ITID, unsigned int in_Ratio,
 {
 	if (in_Count < 1)
 		return false;
-	LAPINE_RESULT_ITEM item;
-	item.m_ITID = in_ITID;
-	item.m_Count = in_Count;
-	item.m_Ratio = in_Ratio;
-	m_FailureItem.push_back(item);
+	m_FailureItem.push_back(LAPINE_RESULT_ITEM(in_ITID, in_Count, in_Ratio));
 	return true;
 }
 
@@ -594,6 +585,8 @@ bool CLapineUpgradeBoxMgr::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x0044933A
+// FUNCTION: fn_02379
 void CLapineUpgradeBoxMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -652,12 +645,12 @@ bool CLapineUpgradeBoxMgr::LoadLuaFile()
 // OFFSET: 0x004496A0
 // FUNCTION: fn_02386
 bool CLapineUpgradeBoxMgr::MakeLapineUpgradeBoxTargetInfo(int in_BoxITID, unsigned short in_NeedRefine,
-	unsigned short in_NeedOptionCount, bool in_bNoCard)
+	int in_NeedOptionCount, bool in_bNoCard)
 {
 	const unsigned short maxRefine = MAX_REFINE;
 	if (maxRefine < in_NeedRefine)
 		return false;
-	m_Target.insert(std::pair<int, lcTargetInfo>(in_BoxITID, lcTargetInfo(in_NeedRefine, in_NeedOptionCount, in_bNoCard)));
+	m_Target.insert(std::pair<int, lcTargetInfo>(in_BoxITID, lcTargetInfo(in_NeedRefine, (unsigned short)in_NeedOptionCount, in_bNoCard)));
 	return true;
 }
 
@@ -706,22 +699,34 @@ bool CLapineUpgradeBoxMgr::SetItemRatioSum(int in_BoxITID, unsigned int in_Sum)
 	return false;
 }
 
+// OFFSET: 0x004493C2
+// FUNCTION: fn_02382
 unsigned short CLapineUpgradeBoxMgr::GetNeedRefine(int in_BoxITID) const
 {
 	std::map<int, lcTargetInfo>::const_iterator iter = m_Target.find(in_BoxITID);
-	return iter != m_Target.end() ? (unsigned short)iter->second.m_NeedRefine : 0;
+	if (m_Target.end() != iter)
+		return (unsigned short)iter->second.m_NeedRefine;
+	return 0;
 }
 
+// OFFSET: 0x00449391
+// FUNCTION: fn_02381
 int CLapineUpgradeBoxMgr::GetNeedOptionCount(int in_BoxITID) const
 {
 	std::map<int, lcTargetInfo>::const_iterator iter = m_Target.find(in_BoxITID);
-	return iter != m_Target.end() ? iter->second.m_NeedOptionCount : 0;
+	if (m_Target.end() != iter)
+		return iter->second.m_NeedOptionCount;
+	return 0;
 }
 
+// OFFSET: 0x0044935F
+// FUNCTION: fn_02380
 bool CLapineUpgradeBoxMgr::IsNoCard(int in_BoxITID) const
 {
 	std::map<int, lcTargetInfo>::const_iterator iter = m_Target.find(in_BoxITID);
-	return iter != m_Target.end() ? iter->second.m_bNoCard : false;
+	if (m_Target.end() != iter)
+		return iter->second.m_bNoCard;
+	return false;
 }
 
 // OFFSET: 0x004493F5

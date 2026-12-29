@@ -4,7 +4,7 @@
 // path for them).
 // The callers are in PCPacketHandlerBoxAsb7.inc.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <map>
 #include <string>
@@ -16,6 +16,10 @@ struct LAPINE_RESULT_ITEM  // 12 bytes
 	int m_ITID;
 	unsigned int m_Count;
 	unsigned int m_Ratio;  // against the sum of the box's ratios
+	// INLINED
+	LAPINE_RESULT_ITEM() {}
+	// INLINED
+	LAPINE_RESULT_ITEM(int in_ITID, unsigned int in_Count, unsigned int in_Ratio) : m_ITID(in_ITID), m_Count(in_Count), m_Ratio(in_Ratio) {}
 };
 
 class CLapineDdukddakBoxMgr  // 0x14 bytes, no vtable
@@ -25,6 +29,8 @@ public:
 	{
 		int m_ITID;
 		unsigned int m_Count;
+		// INLINED
+		lcSourceItem(int in_ITID, unsigned int in_Count) : m_ITID(in_ITID), m_Count(in_Count) {}
 		// OFFSET: 0x004474D8
 		// FUNCTION: fn_02313
 		bool operator==(const lcSourceItem& in_Other) const { return m_ITID == in_Other.m_ITID && m_Count == in_Other.m_Count; }
@@ -124,7 +130,7 @@ public:
 	static CLapineUpgradeBoxMgr* GetObj() { return m_cpSelf; }
 
 	// for the Lua functions
-	bool MakeLapineUpgradeBoxTargetInfo(int in_BoxITID, unsigned short in_NeedRefine, unsigned short in_NeedOptionCount,
+	bool MakeLapineUpgradeBoxTargetInfo(int in_BoxITID, unsigned short in_NeedRefine, int in_NeedOptionCount,
 		bool in_bNoCard);  // 0x4496a0
 	bool AddLapineUpgradeBoxTargetItemInfo(int in_BoxITID, int in_ITID);  // 0x44912b
 	bool MakeLapineUpgradeBoxResultInfo(int in_BoxITID, unsigned short in_SuccessRate, const std::string in_OptionGroup,
