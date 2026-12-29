@@ -573,9 +573,10 @@ void CNPCUpdater::SetMyOwner(CNPC* npc)
 // FUNCTION: fn_07352
 void CNPCUpdater::CheckMove()
 {
-	switch (m_npc->m_pathInfo.m_moveInfo.state)
-	{
-	case 0:
+	if (m_npc->m_pathInfo.m_moveInfo.state != 0 && m_npc->m_pathInfo.m_moveInfo.state != 3)
+		return;
+
+	if (m_npc->m_pathInfo.m_moveInfo.state == 0)
 	{
 		float xPos;
 		float yPos;
@@ -643,15 +644,12 @@ void CNPCUpdater::CheckMove()
 			m_npc->m_npcStateUpdater.ProcessInput(0, 5, 0);
 		}
 	}
-	case 3:
-		if (!m_npc->m_npcSkill.m_PlayingSkillList.empty())
-			m_npc->m_npcSkill.SetPosPlayingSkill((short)m_npc->m_pathInfo.m_moveInfo.xPos,
-				(short)m_npc->m_pathInfo.m_moveInfo.yPos);
-		m_npc->NotifyInfoToSection();
-		if (m_npc->m_pathInfo.m_moveInfo.state == 3)
-			m_npc->m_pathInfo.m_moveInfo.state = 1;
-		break;
-	}
+	if (!m_npc->m_npcSkill.m_PlayingSkillList.empty())
+		m_npc->m_npcSkill.SetPosPlayingSkill((short)m_npc->m_pathInfo.m_moveInfo.xPos,
+			(short)m_npc->m_pathInfo.m_moveInfo.yPos);
+	m_npc->NotifyInfoToSection();
+	if (m_npc->m_pathInfo.m_moveInfo.state == 3)
+		m_npc->m_pathInfo.m_moveInfo.state = 1;
 }
 
 // OFFSET: 0x005665D5

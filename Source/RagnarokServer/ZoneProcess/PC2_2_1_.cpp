@@ -350,7 +350,7 @@ void CPC::OnAutoSpellList(int skill    )
 	};
 #pragma pack(pop)
 	const unsigned int bytes = known.size() * sizeof(int);
-	const unsigned int size = sizeof(PACKET_AUTOSPELLLIST) + bytes;
+	const int size = sizeof(PACKET_AUTOSPELLLIST) + bytes;
 	PACKET_AUTOSPELLLIST* packet = (PACKET_AUTOSPELLLIST*)_malloca(size);
 	if (packet == NULL)
 		return;

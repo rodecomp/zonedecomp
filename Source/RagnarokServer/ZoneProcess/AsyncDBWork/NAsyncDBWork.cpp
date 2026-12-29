@@ -358,7 +358,8 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveStoreItem(NODBCCtrl& in_ODBCCtrl, con
 		SQLINTEGER cbAID = 0;
 		SQLINTEGER cbstoredbin = ITEM_DB_BUFFER_SIZE;
 		*reinterpret_cast<short*>(&Buffer[0]) = ITEM_DB_VERSION;
-		Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_BINARY, SQL_LONGVARBINARY, BufferSize + 2, 0, Buffer, 0, &cbstoredbin);
+		const SQLULEN ColumnSize = BufferSize + 2;
+		Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_BINARY, SQL_LONGVARBINARY, ColumnSize, 0, Buffer, 0, &cbstoredbin);
 		Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&in_AID, 0, &cbAID);
 		Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&in_StoreNumber, 0, &cbAID);
 		ret = Handler.ExecDirect("{call usp_updatestore2(?, ?, ?)}");

@@ -135,12 +135,13 @@ void CPC::ApplyExtraMDEF(int& io_Value)
 __int64 CPC::GetHealAmount(CCharacter* in_cpTarget, short in_SKLevel, unsigned short in_SKID)
 {
 	int level = in_SKID == SKID_AB_HIGHNESSHEAL ? 10 : in_SKLevel;
-	int amount = (GetIntValue() + m_characterInfo.clevel) / 5 * level * 3;
-	int percent = m_pcSkill.GetSkillLevel(SKID_HP_MEDITATIO, 0) * 2 + m_pcBattle.m_optionInfo.healSkillPercent;
+	const __int64 amount = (GetIntValue() + m_characterInfo.clevel) / 5 * level * 3;
+	int percent = m_pcSkill.GetSkillLevel(SKID_HP_MEDITATIO, 0) * 2;
+	percent += m_pcBattle.m_optionInfo.healSkillPercent;
 	if (in_cpTarget->IsRightProperty(PROPERTY_UNDEAD) != 0 || in_cpTarget->GetEffective(EFST_PROPERTYUNDEAD, 0) != 0)
 		percent += m_pcBattle.GetDamagePercent_SKID(in_SKID, 1);
 	// 0x57b11e: in 64 bits (so is the original's result)
-	__int64 heal = (__int64)amount * percent / 100 + m_pcBattle.GetMagicATKPower(in_cpTarget, false) + amount;
+	__int64 heal = m_pcBattle.GetMagicATKPower(in_cpTarget, false) + percent * amount / 100 + amount;
 	if (in_SKID == SKID_AB_HIGHNESSHEAL)
 		heal = (__int64)(SK_AB_HIGHNESSHEAL::GetHealPercent(in_SKLevel) / 100.0 * heal);
 	return heal;
