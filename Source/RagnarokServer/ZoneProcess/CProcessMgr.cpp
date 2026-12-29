@@ -203,7 +203,6 @@ CGMWhisperLog g_gmWhisperLog;
 CProcessMgr* CProcessMgr::m_cpSelf = NULL;
 
 extern int g_isNpcSkip;
-extern const char g_infFile[];
 const char* const GetCharDBPwd();
 extern CItemList g_metalItemList;
 extern CItemList g_weaponItemList;
@@ -285,7 +284,7 @@ StartupResult ZsvrStartup1st()
 	g_charMTInfo.Init();
 	if (g_characterServerPort)
 		g_serverInfo.SetServerPort(g_serverInfo.GetDestinationSID(1), g_characterServerPort);
-	g_ZGuildMgr.Init(GetPrivateProfileIntA("ETC", "MAXGUILD", 0, g_infFile));
+	g_ZGuildMgr.Init(GetPrivateProfileIntA("ETC", "MAXGUILD", 0, ".\\RO.inf"));
 	NOutputTextMgr::GetObj()->InsertFmt("guild max number = %d", g_ZGuildMgr.GetFreeSize());
 	if (!CCharacterNameDictionary::CreateInstance())
 		FAIL_CREATE("CCharacterNameDictionary");
@@ -379,7 +378,7 @@ StartupResult ZsvrStartup1st()
 // pool sizes read from RO.inf: at least the default. The base keeps the raw value and clamps it at each use.
 __forceinline int ReadPoolSize(const char* key, int def)
 {
-	return GetPrivateProfileIntA("ASYNC DATABASE WORK", key, def, g_infFile);
+	return GetPrivateProfileIntA("ASYNC DATABASE WORK", key, def, ".\\RO.inf");
 }
 __forceinline int AtLeast(int n, int def)
 {
