@@ -10,7 +10,8 @@
 #include <string>
 #include <map>
 #include "SkillTypeInfoMgr.h"
-#include "../shared/ThreadText.h"
+#include "ThreadText.h"
+#include "BuffInfoMgr.h"
 #include "SkillTypeInfo.h"
 #include "SkillTypeInfo2.h"
 #include "SkillID.h"
@@ -23,7 +24,6 @@
 #include "CharacterMgr.h"
 #include "ZoneEnums.h"
 #include "Skills/SK_SC_AUTOSHADOWSPELL.h"
-#include "../ScriptLib/BinBuf.h"
 
 extern CPathData g_pathData;
 
@@ -44,6 +44,8 @@ CSkillTypeInfoMgr::~CSkillTypeInfoMgr()
 	Reset();
 }
 
+// OFFSET: 0x0067A1EF
+// FUNCTION: fn_15870
 void CSkillTypeInfoMgr::Init()
 {
 	Reset();
@@ -843,25 +845,28 @@ std::map<unsigned short, int>* CSkillTypeInfoMgr::GetLowerSkillTreeInfo(short jo
 
 	switch (GetSKClass(SKID))
 	{
-	case 1:
-		{
-			std::map<short, std::map<unsigned short, std::map<unsigned short, int> > >::iterator tree = m_SKTree_Homun.find(job);
-			if (tree == m_SKTree_Homun.end())
-				return NULL;
-			std::map<unsigned short, std::map<unsigned short, int> >& skills = tree->second;
-			std::map<unsigned short, std::map<unsigned short, int> >::iterator skill = skills.find(SKID);
-			if (skill != skills.end())
-				return &skill->second;
-			break;
-		}
 	case 0:
 		{
 			std::map<short, std::map<unsigned short, std::map<unsigned short, int> > >::iterator tree = m_skillTreeInfo.find(job);
-			if (tree == m_skillTreeInfo.end())
-				return NULL;
-			std::map<unsigned short, std::map<unsigned short, int> >::iterator skill = tree->second.find(SKID);
-			if (skill != tree->second.end())
-				return &skill->second;
+			if (tree != m_skillTreeInfo.end())
+			{
+				std::map<unsigned short, std::map<unsigned short, int> >& skills = tree->second;
+				std::map<unsigned short, std::map<unsigned short, int> >::iterator skill = skills.find(SKID);
+				if (skill != skills.end())
+					return &skill->second;
+			}
+			break;
+		}
+	case 1:
+		{
+			std::map<short, std::map<unsigned short, std::map<unsigned short, int> > >::iterator tree = m_SKTree_Homun.find(job);
+			if (tree != m_SKTree_Homun.end())
+			{
+				std::map<unsigned short, std::map<unsigned short, int> >& skills = tree->second;
+				std::map<unsigned short, std::map<unsigned short, int> >::iterator skill = skills.find(SKID);
+				if (skill != skills.end())
+					return &skill->second;
+			}
 			break;
 		}
 	}
