@@ -1,6 +1,6 @@
 // PCThirdJob.obj: the third job skill dispatch of CPC (to a character, to a character with an effect, to the ground),
 // the elemental's target test and the weapon and equipment tests (base build PDB).
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "PC.h"
 #include "SkillTypeInfo.h"
@@ -19,7 +19,7 @@
 #include "PCBattle.h"
 #include "CStoreAssistant.h"
 #include <vector>
-#include <mmsystem.h>
+#include <timeapi.h>
 #include "ZoneEnums.h"
 namespace SkillStuff
 {
@@ -70,957 +70,958 @@ bool EXCEPTION_OnThirdJobSkillToGround_IsEnableCreateSkill(CPC* self, unsigned s
 	}
 	return true;
 }
-
-// ASB6 0x4dd748, 0x4ddd6a: the newer skills whose operations show the skill themselves
-bool NotifiesItselfAsb6(unsigned short in_SKID)
-{
-	switch (in_SKID)
-	{
-	case SKID_RL_RICHS_COIN: case SKID_RL_B_TRAP: case SKID_RL_FLICKER: case SKID_RL_E_CHAIN: case SKID_RL_QD_SHOT: case SKID_RL_FIREDANCE: case SKID_RL_H_MINE: case SKID_RL_P_ALTER: case SKID_RL_R_TRIP: case SKID_RL_D_TAIL:
-	case SKID_RL_HEAT_BARREL: case SKID_SU_HIDE: case SKID_SU_STOOP: case SKID_SU_ARCLOUSEDASH: case SKID_SU_TUNABELLY: case SKID_SU_TUNAPARTY: case SKID_SU_BUNCHOFSHRIMP: case SKID_SU_FRESHSHRIMP: case SKID_SU_POWEROFFLOCK:
-	case SKID_SU_HISS: case SKID_SU_GROOMING: case SKID_SU_PURRING: case SKID_SU_SHRIMPARTY: case SKID_SU_MEOWMEOW: case SKID_SU_CHATTERING:
-		return true;
-	}
-	return false;
 }
-}  // namespace
 
+// FOLDED: fn_02598
+CActor::SKILL_RETURN Skill5069(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
+{
+	return CActor::SKILL_RETURN_SUCCESS;
+}
+
+// FOLDED: fn_02598
+CActor::SKILL_RETURN Skill5070(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
+{
+	return CActor::SKILL_RETURN_SUCCESS;
+}
+
+// FOLDED: fn_02598
+CActor::SKILL_RETURN Skill5071(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
+{
+	return CActor::SKILL_RETURN_SUCCESS;
+}
+
+// OFFSET: 0x00528C26
+// FUNCTION: fn_06291
 void CPC::OnThirdJobSkillAttackToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg,
 	MSGpar::CVar in_Var)
 {
-	unsigned short skid = in_SKID;
-	MSG_TYPE_SKILLDATA* msg = in_pMsg;
-	MSGpar::CVar cvar = in_Var;
 	if (!m_mapRes)
 		return;
 	CCharacter* target = g_characterMgr.FastFindCharacter(in_TargetAID);
-	if (!IsEnableThirdJobSkillAttack(skid, target))
+	if (!IsEnableThirdJobSkillAttack(in_SKID, target))
 	{
-		if (MSGpar::IsNotifySkillAck(skid, cvar))
-			SkillUseAck(skid, 0, false, USESKILL_FAIL);
+		if (MSGpar::IsNotifySkillAck(in_SKID, in_Var))
+			SkillUseAck(in_SKID, 0, false, USESKILL_FAIL);
 		return;
 	}
-	CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo(skid);
+	CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (!info)
 	{
-		SkillUseAck(skid, 0, false, USESKILL_FAIL);
+		SkillUseAck(in_SKID, 0, false, USESKILL_FAIL);
 		return;
 	}
-	std::pair<bool, int> r = info->IsSpellConditionGratify2nd(this, target, msg->skLevel, msg->spCost);
+	std::pair<bool, int> r = info->IsSpellConditionGratify2nd(this, target, in_pMsg->skLevel, in_pMsg->spCost);
 	if (!r.first)
 	{
-		SkillUseAck((unsigned short)msg->SKID, 0, false, (unsigned char)r.second);
+		SkillUseAck((unsigned short)in_pMsg->SKID, 0, false, (unsigned char)r.second);
 		return;
 	}
 	SKILLATTACK_MSG am;
-	am.SKID = skid;
+	am.SKID = in_SKID;
 	am.targetAID = in_TargetAID;
-	am.m_SKLevel = (short)msg->skLevel;
-	am.skLevel = (short)msg->skLevel;
+	am.m_SKLevel = (short)in_pMsg->skLevel;
+	am.skLevel = (short)in_pMsg->skLevel;
 	am.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 	am.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 	am.actionType = ACTION_SKILL;
 	SKILL_RETURN result = SKILL_RETURN_UNKNOWN;
-	switch (skid)
+	switch (in_SKID)
 	{
 	case SKID_GC_VENOMPRESSURE:
-		result = GC_VENOMPRESSURE(target, *msg, am);
+		result = GC_VENOMPRESSURE(target, *in_pMsg, am);
 		break;
 	case SKID_GC_DARKILLUSION:
-		result = GC_DARKILLUSION(target, *msg, am);
+		result = GC_DARKILLUSION(target, *in_pMsg, am);
 		break;
 	case SKID_GC_CROSSIMPACT:
-		result = GC_CROSSIMPACT(target, *msg, am);
+		result = GC_CROSSIMPACT(target, *in_pMsg, am);
 		break;
 	case SKID_GC_CROSSRIPPERSLASHER:
-		result = GC_CROSSRIPPERSLASHER(target, *msg, am);
+		result = GC_CROSSRIPPERSLASHER(target, *in_pMsg, am);
 		break;
 	case SKID_AB_DUPLELIGHT_MELEE:
-		result = AB_DUPLELIGHT_MELEE(target, *msg, am);
+		result = AB_DUPLELIGHT_MELEE(target, *in_pMsg, am);
 		break;
 	case SKID_AB_ADORAMUS:
-		result = AB_ADORAMUS(target, *msg, am);
+		result = AB_ADORAMUS(target, *in_pMsg, am);
 		break;
 	case SKID_AB_DUPLELIGHT_MAGIC:
-		result = AB_DUPLELIGHT_MAGIC(target, *msg, am);
+		result = AB_DUPLELIGHT_MAGIC(target, *in_pMsg, am);
 		break;
 	case SKID_WL_SOULEXPANSION:
-		result = WL_SOULEXPANSION(target, *msg, am);
+		result = WL_SOULEXPANSION(target, *in_pMsg, am);
 		break;
 	case SKID_WL_SIENNAEXECRATE:
-		result = WL_SIENNAEXECRATE(target, *msg, am);
+		result = WL_SIENNAEXECRATE(target, *in_pMsg, am);
 		break;
 	case SKID_WL_DRAINLIFE:
-		result = WL_DRAINLIFE(target, *msg, am);
+		result = WL_DRAINLIFE(target, *in_pMsg, am);
 		break;
 	case SKID_WL_CRIMSONROCK:
-		result = WL_CRIMSONROCK(target, *msg, am);
+		result = WL_CRIMSONROCK(target, *in_pMsg, am);
 		break;
 	case SKID_WL_HELLINFERNO:
-		result = WL_HELLINFERNO(target, *msg, am);
+		result = WL_HELLINFERNO(target, *in_pMsg, am);
 		break;
 	case SKID_WL_CHAINLIGHTNING:
-		result = WL_CHAINLIGHTNING(target, *msg, am);
-		break;
-	case SKID_WL_CHAINLIGHTNING_ATK:
-		result = WL_CHAINLIGHTNING_ATK(target, *msg, am, cvar);
-		break;
-	case SKID_WL_RELEASE:
-		result = WL_RELEASE(target, *msg, am);
-		break;
-	case SKID_WL_SUMMON_ATK_FIRE:
-		result = WL_SUMMON_ATK_FIRE(target, *msg, am);
-		break;
-	case SKID_WL_SUMMON_ATK_WIND:
-		result = WL_SUMMON_ATK_WIND(target, *msg, am);
-		break;
-	case SKID_WL_SUMMON_ATK_WATER:
-		result = WL_SUMMON_ATK_WATER(target, *msg, am);
-		break;
-	case SKID_WL_SUMMON_ATK_GROUND:
-		result = WL_SUMMON_ATK_GROUND(target, *msg, am);
-		break;
-	case SKID_RA_AIMEDBOLT:
-		result = RA_AIMEDBOLT(target, *msg, am);
-		break;
-	case SKID_RA_WUGSTRIKE:
-		result = RA_WUGSTRIKE(target, *msg, am);
-		break;
-	case SKID_NC_BOOSTKNUCKLE:
-		result = NC_BOOSTKNUCKLE(target, *msg, am);
-		break;
-	case SKID_NC_PILEBUNKER:
-		result = NC_PILEBUNKER(target, *msg, am);
-		break;
-	case SKID_NC_VULCANARM:
-		result = NC_VULCANARM(target, *msg, am);
-		break;
-	case SKID_NC_FLAMELAUNCHER:
-		result = NC_FLAMELAUNCHER(target, *msg, am);
-		break;
-	case SKID_NC_AXEBOOMERANG:
-		result = NC_AXEBOOMERANG(target, *msg, am);
-		break;
-	case SKID_NC_POWERSWING:
-		result = NC_POWERSWING(target, *msg, am);
-		break;
-	case SKID_SC_TRIANGLESHOT:
-		result = SC_TRIANGLESHOT(target, *msg, am);
-		break;
-	case SKID_SC_FATALMENACE:
-		result = SC_FATALMENACE(target, *msg, am);
-		break;
-	case SKID_WM_METALICSOUND:
-		result = WM_METALICSOUND(target, *msg, am);
-		break;
-	case SKID_SO_POISON_BUSTER:
-		result = SO_POISON_BUSTER(target, *msg, am);
-		break;
-	case SKID_SO_VARETYR_SPEAR:
-		result = SO_VARETYR_SPEAR(target, *msg, am);
-		break;
-	case SKID_GN_SPORE_EXPLOSION:
-		result = GN_SPORE_EXPLOSION(target, *msg, am);
-		break;
-	case SKID_GN_BLOOD_SUCKER:
-		result = GN_BLOOD_SUCKER(target, *msg, am);
-		break;
-	case SKID_GN_CARTCANNON:
-		result = GN_CARTCANNON(target, *msg, am);
-		break;
-	case SKID_GN_FIRE_EXPANSION_ACID:
-		result = GN_FIRE_EXPANSION_ACID(target, *msg, am);
-		break;
-	case SKID_AB_JUDEX:
-		result = AB_JUDEX(target, *msg, am);
-		break;
-	case SKID_WL_MARSHOFABYSS:
-		result = WL_MARSHOFABYSS(target, *msg, am);
-		break;
-	case SKID_RK_HUNDREDSPEAR:
-		result = RK_HUNDREDSPEAR(target, msg, &am);
-		break;
-	case SKID_RA_WUGBITE:
-		result = RA_WUGBITE(target, msg, &am);
-		break;
-	case SKID_LG_BANISHINGPOINT:
-		result = LG_BANISHINGPOINT(target, msg, &am);
-		break;
-	case SKID_LG_CANNONSPEAR:
-		result = LG_CANNONSPEAR(target, msg, &am);
-		break;
-	case SKID_LG_SHIELDPRESS:
-		result = LG_SHIELDPRESS(target, msg, &am);
-		break;
-	case SKID_LG_HESPERUSLIT:
-		result = LG_HESPERUSLIT(target, msg, &am);
-		break;
-	case SKID_LG_RAGEBURST:
-		result = LG_RAGEBURST(target, msg, &am);
-		break;
-	case SKID_LG_PINPOINTATTACK:
-		result = LG_PINPOINTATTACK(target, msg, &am);
-		break;
-	case SKID_SR_GATEOFHELL:
-		result = SR_GATEOFHELL(target, msg, &am);
-		break;
-	case SKID_SR_KNUCKLEARROW:
-		result = SR_KNUCKLEARROW(target, msg, &am);
-		break;
-	case SKID_SR_GENTLETOUCH_QUIET:
-		result = SR_GENTLETOUCH_QUIET(target, msg, &am);
-		break;
-	case SKID_SR_DRAGONCOMBO:
-		result = SR_DRAGONCOMBO(target, msg, &am, false);
-		break;
-	case SKID_SR_TIGERCANNON:
-		result = SR_TIGERCANNON(target, msg, &am, false);
-		break;
-	case SKID_SR_FALLENEMPIRE:
-		result = SR_FALLENEMPIRE(target, msg, &am, false);
-		break;
-	case SKID_WL_TETRAVORTEX:
-		result = WL_TETRAVORTEX(target, *msg, am, cvar);
-		break;
-	case SKID_NC_ANALYZE:
-		result = NC_ANALYZE(target, *msg);
-		break;
-	case SKID_NC_ARMSCANNON:
-		result = NC_ARMSCANNON(target, *msg);
+		result = WL_CHAINLIGHTNING(target, *in_pMsg, am);
 		break;
 	case SKID_RA_ARROWSTORM:
-		result = RA_ARROWSTORM(target, msg);
+		result = RA_ARROWSTORM(target, in_pMsg);
+		break;
+	case SKID_RA_AIMEDBOLT:
+		result = RA_AIMEDBOLT(target, *in_pMsg, am);
+		break;
+	case SKID_RA_WUGSTRIKE:
+		result = RA_WUGSTRIKE(target, *in_pMsg, am);
+		break;
+	case SKID_RA_WUGBITE:
+		result = RA_WUGBITE(target, in_pMsg, &am);
+		break;
+	case SKID_NC_BOOSTKNUCKLE:
+		result = NC_BOOSTKNUCKLE(target, *in_pMsg, am);
+		break;
+	case SKID_NC_PILEBUNKER:
+		result = NC_PILEBUNKER(target, *in_pMsg, am);
+		break;
+	case SKID_NC_VULCANARM:
+		result = NC_VULCANARM(target, *in_pMsg, am);
+		break;
+	case SKID_NC_FLAMELAUNCHER:
+		result = NC_FLAMELAUNCHER(target, *in_pMsg, am);
+		break;
+	case SKID_NC_ANALYZE:
+		result = NC_ANALYZE(target, *in_pMsg);
+		break;
+	case SKID_NC_POWERSWING:
+		result = NC_POWERSWING(target, *in_pMsg, am);
+		break;
+	case SKID_NC_AXEBOOMERANG:
+		result = NC_AXEBOOMERANG(target, *in_pMsg, am);
+		break;
+	case SKID_NC_ARMSCANNON:
+		result = NC_ARMSCANNON(target, *in_pMsg);
+		break;
+	case SKID_WL_CHAINLIGHTNING_ATK:
+		result = WL_CHAINLIGHTNING_ATK(target, *in_pMsg, am, in_Var);
+		break;
+	case SKID_WL_TETRAVORTEX:
+		result = WL_TETRAVORTEX(target, *in_pMsg, am, in_Var);
+		break;
+	case SKID_WL_SUMMON_ATK_FIRE:
+		result = WL_SUMMON_ATK_FIRE(target, *in_pMsg, am);
+		break;
+	case SKID_WL_SUMMON_ATK_WIND:
+		result = WL_SUMMON_ATK_WIND(target, *in_pMsg, am);
+		break;
+	case SKID_WM_METALICSOUND:
+		result = WM_METALICSOUND(target, *in_pMsg, am);
+		break;
+	case SKID_SO_POISON_BUSTER:
+		result = SO_POISON_BUSTER(target, *in_pMsg, am);
+		break;
+	case SKID_SO_VARETYR_SPEAR:
+		result = SO_VARETYR_SPEAR(target, *in_pMsg, am);
+		break;
+	case SKID_GN_SPORE_EXPLOSION:
+		result = GN_SPORE_EXPLOSION(target, *in_pMsg, am);
+		break;
+	case SKID_GN_BLOOD_SUCKER:
+		result = GN_BLOOD_SUCKER(target, *in_pMsg, am);
+		break;
+	case SKID_GN_CARTCANNON:
+		result = GN_CARTCANNON(target, *in_pMsg, am);
+		break;
+	case SKID_GN_FIRE_EXPANSION_ACID:
+		result = GN_FIRE_EXPANSION_ACID(target, *in_pMsg, am);
+		break;
+	case SKID_AB_JUDEX:
+		result = AB_JUDEX(target, *in_pMsg, am);
+		break;
+	case SKID_WL_MARSHOFABYSS:
+		result = WL_MARSHOFABYSS(target, *in_pMsg, am);
+		break;
+	case SKID_RK_HUNDREDSPEAR:
+		result = RK_HUNDREDSPEAR(target, in_pMsg, &am);
+		break;
+	case SKID_WL_SUMMON_ATK_WATER:
+		result = WL_SUMMON_ATK_WATER(target, *in_pMsg, am);
+		break;
+	case SKID_WL_SUMMON_ATK_GROUND:
+		result = WL_SUMMON_ATK_GROUND(target, *in_pMsg, am);
+		break;
+	case SKID_WL_RELEASE:
+		result = WL_RELEASE(target, *in_pMsg, am);
+		break;
+	case SKID_SC_FATALMENACE:
+		result = SC_FATALMENACE(target, *in_pMsg, am);
+		break;
+	case SKID_SC_TRIANGLESHOT:
+		result = SC_TRIANGLESHOT(target, *in_pMsg, am);
+		break;
+	case SKID_LG_CANNONSPEAR:
+		result = LG_CANNONSPEAR(target, in_pMsg, &am);
+		break;
+	case SKID_LG_BANISHINGPOINT:
+		result = LG_BANISHINGPOINT(target, in_pMsg, &am);
+		break;
+	case SKID_SR_GATEOFHELL:
+		result = SR_GATEOFHELL(target, in_pMsg, &am);
+		break;
+	case SKID_SR_KNUCKLEARROW:
+		result = SR_KNUCKLEARROW(target, in_pMsg, &am);
+		break;
+	case SKID_SR_GENTLETOUCH_QUIET:
+		result = SR_GENTLETOUCH_QUIET(target, in_pMsg, &am);
+		break;
+	case SKID_SR_DRAGONCOMBO:
+		result = SR_DRAGONCOMBO(target, in_pMsg, &am, false);
+		break;
+	case SKID_SR_TIGERCANNON:
+		result = SR_TIGERCANNON(target, in_pMsg, &am, false);
+		break;
+	case SKID_SR_FALLENEMPIRE:
+		result = SR_FALLENEMPIRE(target, in_pMsg, &am, false);
+		break;
+	case SKID_LG_SHIELDPRESS:
+		result = LG_SHIELDPRESS(target, in_pMsg, &am);
+		break;
+	case SKID_LG_PINPOINTATTACK:
+		result = LG_PINPOINTATTACK(target, in_pMsg, &am);
+		break;
+	case SKID_LG_RAGEBURST:
+		result = LG_RAGEBURST(target, in_pMsg, &am);
+		break;
+	case SKID_LG_HESPERUSLIT:
+		result = LG_HESPERUSLIT(target, in_pMsg, &am);
 		break;
 	case SKID_KO_JYUMONJIKIRI:
-		result = CPCFriendClass::KO_JYUMONJIKIRI(this, target, *msg, am);
+		result = CPCFriendClass::KO_JYUMONJIKIRI(this, target, *in_pMsg, am);
 		break;
 	case SKID_KO_KAIHOU:
-		result = CPCFriendClass::KO_KAIHOU(this, target, *msg, am);
+		result = CPCFriendClass::KO_KAIHOU(this, target, *in_pMsg, am);
 		break;
 	case SKID_KO_SETSUDAN:
-		result = CPCFriendClass::KO_SETSUDAN(this, target, *msg, am);
+		result = CPCFriendClass::KO_SETSUDAN(this, target, *in_pMsg, am);
 		break;
 	case SKID_OB_AKAITSUKI:
-		result = CPCFriendClass::OB_AKAITSUKI(this, target, *msg);
+		result = CPCFriendClass::OB_AKAITSUKI(this, target, *in_pMsg);
 		break;
 	case SKID_KG_KYOMU:
-		result = CPCFriendClass::KG_KYOMU(this, target, *msg);
+		result = CPCFriendClass::KG_KYOMU(this, target, *in_pMsg);
 		break;
 	case SKID_KO_GENWAKU:
-		result = CPCFriendClass::KO_GENWAKU(this, target, *msg);
+		result = CPCFriendClass::KO_GENWAKU(this, target, *in_pMsg);
 		break;
 	case SKID_KO_JYUSATSU:
-		result = CPCFriendClass::KO_JYUSATSU(this, target, *msg);
+		result = CPCFriendClass::KO_JYUSATSU(this, target, *in_pMsg);
 		break;
 	case SKID_KO_KYOUGAKU:
-		result = CPCFriendClass::KO_KYOUGAKU(this, target, *msg);
+		result = CPCFriendClass::KO_KYOUGAKU(this, target, *in_pMsg);
 		break;
 	case SKID_LG_OVERBRAND_PLUSATK:
-		result = LG_OVERBRAND_PLUSATK(target, msg, &am);
+		result = LG_OVERBRAND_PLUSATK(target, in_pMsg, &am);
 		break;
 	case SKID_WM_REVERBERATION_MELEE:
-		result = WM_REVERBERATION_MAGIC(target, *msg, am, MSGpar::GetInt(cvar));
+		result = WM_REVERBERATION_MAGIC(target, *in_pMsg, am, MSGpar::GetInt(in_Var));
 		break;
 	case SKID_WM_REVERBERATION_MAGIC:
-		result = WM_REVERBERATION_MAGIC(target, *msg, am, MSGpar::GetInt(cvar));
+		result = WM_REVERBERATION_MAGIC(target, *in_pMsg, am, MSGpar::GetInt(in_Var));
 		break;
 	case SKID_WM_SEVERE_RAINSTORM_MELEE:
-		result = WM_SEVERE_RAINSTORM_MELEE(target, *msg, am, MSGpar::GetInt(cvar));
+		result = WM_SEVERE_RAINSTORM_MELEE(target, *in_pMsg, am, MSGpar::GetInt(in_Var));
 		break;
 	case SKID_GN_SLINGITEM_RANGEMELEEATK:
-		result = GN_SLINGITEM_RANGEMELEEATK(target, *msg, am, cvar);
+		result = GN_SLINGITEM_RANGEMELEEATK(target, *in_pMsg, am, in_Var);
 		break;
-	case SKID_RL_MASS_SPIRAL: result = CPCFriendClass::RL_MASS_SPIRAL(this, target, *msg); break;
-	case SKID_RL_BANISHING_BUSTER: result = CPCFriendClass::RL_BANISHING_BUSTER(this, target, *msg); break;
-	case SKID_RL_S_STORM: result = CPCFriendClass::RL_S_STORM(this, target, *msg); break;
-	case SKID_RL_C_MARKER: result = CPCFriendClass::RL_C_MARKER(this, target, *msg); break;
-	case SKID_RL_AM_BLAST: result = CPCFriendClass::RL_AM_BLAST(this, target, *msg); break;
-	case SKID_RL_SLUGSHOT: result = CPCFriendClass::RL_SLUGSHOT(this, target, *msg); break;
-	case SKID_RL_HAMMER_OF_GOD: result = CPCFriendClass::RL_HAMMER_OF_GOD(this, target, *msg); break;
-	case SKID_RL_R_TRIP_PLUSATK: result = CPCFriendClass::RL_R_TRIP_PLUSATK(this , *msg, am); break;
-	case SKID_GC_DARKCROW: result = CPCFriendClass::GC_DARKCROW(this, target, *msg); break;
-	case SKID_GN_ILLUSIONDOPING: result = CPCFriendClass::GN_ILLUSIONDOPING(this, target, *msg); break;
-	case SKID_SR_FLASHCOMBO: result = CPCFriendClass::SR_FLASHCOMBO(this, target, *msg); break;
-	case SKID_BA_MUSICALSTRIKE: result = CPCFriendClass::BA_MUSICALSTRIKE(this, target, *msg); break;
-	case SKID_DC_THROWARROW: result = CPCFriendClass::DC_THROWARROW(this, target, *msg); break;
-	case SKID_BA_PANGVOICE: result = CPCFriendClass::BA_PANGVOICE(this, target, *msg); break;
-	case SKID_DC_WINKCHARM: result = CPCFriendClass::DC_WINKCHARM(this, target, *msg); break;
-	case SKID_RG_BACKSTAP: result = CPCFriendClass::RG_BACKSTAP(this, target, *msg); break;
-	case SKID_KN_BOWLINGBASH: result = CPCFriendClass::KN_BOWLINGBASH(this, target, *msg); break;
-	case SKID_GS_TRACKING: result = CPCFriendClass::GS_TRACKING(this, target, *msg); break;
-	case SKID_GS_PIERCINGSHOT: result = CPCFriendClass::GS_PIERCINGSHOT(this, target, *msg); break;
-	case SKID_GS_RAPIDSHOWER: result = CPCFriendClass::GS_RAPIDSHOWER(this, target, *msg); break;
-	case SKID_GS_DUST: result = CPCFriendClass::GS_DUST(this, target, *msg); break;
-	case SKID_GS_FULLBUSTER: result = CPCFriendClass::GS_FULLBUSTER(this, target, *msg); break;
-	case SKID_GS_SPREADATTACK: result = CPCFriendClass::GS_SPREADATTACK(this, target, *msg); break;
-	case SKID_SP_SOULEXPLOSION: result = CPCFriendClass::SP_SOULEXPLOSION(this, target, *msg); break;
-	case SKID_SP_SWHOO: result = CPCFriendClass::SP_SWHOO(this, target, *msg); break;
-	case SKID_SP_SHA: result = CPCFriendClass::SP_SHA(this, target, *msg); break;
-	case SKID_SP_SPA: result = CPCFriendClass::SP_SPA(this, target, *msg); break;
-	case SKID_SP_CURSEEXPLOSION: result = CPCFriendClass::SP_CURSEEXPLOSION(this, target, *msg); break;
-	case SKID_SJ_FLASHKICK: result = CPCFriendClass::SJ_FLASHKICK(this, target, *msg); break;
-	case SKID_SJ_NOVAEXPLOSING: result = CPCFriendClass::SJ_NOVAEXPLOSING(this, target, *msg); break;
-	case SKID_SJ_PROMINENCEKICK: result = CPCFriendClass::SJ_PROMINENCEKICK(this, target, *msg); break;
-	case SKID_SJ_FALLINGSTAR_ATK2: result = CPCFriendClass::SJ_FALLINGSTAR_ATK2(this, target, *msg); break;
-	case SKID_SU_BITE: result = CPCFriendClass::SU_BITE(this, target, *msg); break;
-	case SKID_SU_SCRATCH: result = CPCFriendClass::SU_SCRATCH(this, target, *msg); break;
-	case SKID_SU_CN_POWDERING: result = CPCFriendClass::SU_CN_POWDERING(this, target, *msg); break;
-	case SKID_SU_SV_STEMSPEAR: result = CPCFriendClass::SU_SV_STEMSPEAR(this, target, *msg); break;
-	case SKID_SU_SV_ROOTTWIST: result = CPCFriendClass::SU_SV_ROOTTWIST(this, target, *msg); break;
-	case SKID_SU_SCAROFTAROU: result = CPCFriendClass::SU_SCAROFTAROU(this, target, *msg); break;
-	case SKID_SU_PICKYPECK: result = CPCFriendClass::SU_PICKYPECK(this, target, *msg); break;
-	case SKID_SU_LUNATICCARROTBEAT: result = CPCFriendClass::SU_LUNATICCARROTBEAT(this, target, *msg); break;
-	case SKID_SU_SVG_SPIRIT: result = CPCFriendClass::SU_SVG_SPIRIT(this, target, *msg); break;
+	case SKID_RL_MASS_SPIRAL: result = CPCFriendClass::RL_MASS_SPIRAL(this, target, *in_pMsg); break;
+	case SKID_RL_BANISHING_BUSTER: result = CPCFriendClass::RL_BANISHING_BUSTER(this, target, *in_pMsg); break;
+	case SKID_RL_S_STORM: result = CPCFriendClass::RL_S_STORM(this, target, *in_pMsg); break;
+	case SKID_RL_C_MARKER: result = CPCFriendClass::RL_C_MARKER(this, target, *in_pMsg); break;
+	case SKID_RL_AM_BLAST: result = CPCFriendClass::RL_AM_BLAST(this, target, *in_pMsg); break;
+	case SKID_RL_SLUGSHOT: result = CPCFriendClass::RL_SLUGSHOT(this, target, *in_pMsg); break;
+	case SKID_RL_HAMMER_OF_GOD: result = CPCFriendClass::RL_HAMMER_OF_GOD(this, target, *in_pMsg); break;
+	case SKID_RL_R_TRIP_PLUSATK: result = CPCFriendClass::RL_R_TRIP_PLUSATK(this , *in_pMsg, am); break;
+	case SKID_GC_DARKCROW: result = CPCFriendClass::GC_DARKCROW(this, target, *in_pMsg); break;
+	case SKID_GN_ILLUSIONDOPING: result = CPCFriendClass::GN_ILLUSIONDOPING(this, target, *in_pMsg); break;
+	case SKID_SR_FLASHCOMBO: result = CPCFriendClass::SR_FLASHCOMBO(this, target, *in_pMsg); break;
+	case SKID_BA_MUSICALSTRIKE: result = CPCFriendClass::BA_MUSICALSTRIKE(this, target, *in_pMsg); break;
+	case SKID_DC_THROWARROW: result = CPCFriendClass::DC_THROWARROW(this, target, *in_pMsg); break;
+	case SKID_BA_PANGVOICE: result = CPCFriendClass::BA_PANGVOICE(this, target, *in_pMsg); break;
+	case SKID_DC_WINKCHARM: result = CPCFriendClass::DC_WINKCHARM(this, target, *in_pMsg); break;
+	case SKID_RG_BACKSTAP: result = CPCFriendClass::RG_BACKSTAP(this, target, *in_pMsg); break;
+	case SKID_KN_BOWLINGBASH: result = CPCFriendClass::KN_BOWLINGBASH(this, target, *in_pMsg); break;
+	case SKID_GS_TRACKING: result = CPCFriendClass::GS_TRACKING(this, target, *in_pMsg); break;
+	case SKID_GS_PIERCINGSHOT: result = CPCFriendClass::GS_PIERCINGSHOT(this, target, *in_pMsg); break;
+	case SKID_GS_RAPIDSHOWER: result = CPCFriendClass::GS_RAPIDSHOWER(this, target, *in_pMsg); break;
+	case SKID_GS_DUST: result = CPCFriendClass::GS_DUST(this, target, *in_pMsg); break;
+	case SKID_GS_FULLBUSTER: result = CPCFriendClass::GS_FULLBUSTER(this, target, *in_pMsg); break;
+	case SKID_GS_SPREADATTACK: result = CPCFriendClass::GS_SPREADATTACK(this, target, *in_pMsg); break;
+	case SKID_SP_SOULEXPLOSION: result = CPCFriendClass::SP_SOULEXPLOSION(this, target, *in_pMsg); break;
+	case SKID_SP_SWHOO: result = CPCFriendClass::SP_SWHOO(this, target, *in_pMsg); break;
+	case SKID_SP_SHA: result = CPCFriendClass::SP_SHA(this, target, *in_pMsg); break;
+	case SKID_SP_SPA: result = CPCFriendClass::SP_SPA(this, target, *in_pMsg); break;
+	case SKID_SP_CURSEEXPLOSION: result = CPCFriendClass::SP_CURSEEXPLOSION(this, target, *in_pMsg); break;
+	case SKID_SJ_FLASHKICK: result = CPCFriendClass::SJ_FLASHKICK(this, target, *in_pMsg); break;
+	case SKID_SJ_NOVAEXPLOSING: result = CPCFriendClass::SJ_NOVAEXPLOSING(this, target, *in_pMsg); break;
+	case SKID_SJ_PROMINENCEKICK: result = CPCFriendClass::SJ_PROMINENCEKICK(this, target, *in_pMsg); break;
+	case SKID_SJ_FALLINGSTAR_ATK2: result = CPCFriendClass::SJ_FALLINGSTAR_ATK2(this, target, *in_pMsg); break;
+	case SKID_SU_BITE: result = CPCFriendClass::SU_BITE(this, target, *in_pMsg); break;
+	case SKID_SU_SCRATCH: result = CPCFriendClass::SU_SCRATCH(this, target, *in_pMsg); break;
+	case SKID_SU_CN_POWDERING: result = CPCFriendClass::SU_CN_POWDERING(this, target, *in_pMsg); break;
+	case SKID_SU_SV_STEMSPEAR: result = CPCFriendClass::SU_SV_STEMSPEAR(this, target, *in_pMsg); break;
+	case SKID_SU_SV_ROOTTWIST: result = CPCFriendClass::SU_SV_ROOTTWIST(this, target, *in_pMsg); break;
+	case SKID_SU_SCAROFTAROU: result = CPCFriendClass::SU_SCAROFTAROU(this, target, *in_pMsg); break;
+	case SKID_SU_PICKYPECK: result = CPCFriendClass::SU_PICKYPECK(this, target, *in_pMsg); break;
+	case SKID_SU_LUNATICCARROTBEAT: result = CPCFriendClass::SU_LUNATICCARROTBEAT(this, target, *in_pMsg); break;
+	case SKID_SU_SVG_SPIRIT: result = CPCFriendClass::SU_SVG_SPIRIT(this, target, *in_pMsg); break;
 	default:
-		result = Actor_ThirdJobSkillAttackToCharacter(skid, target, msg, &am);
+		result = Actor_ThirdJobSkillAttackToCharacter(in_SKID, target, in_pMsg, &am);
 		break;
 	}
-	if (result == SKILL_RETURN_SUCCESS)
+	switch (result)
 	{
-		m_pcBattle.CheckPushingSkill(skid, target);
-		m_pcBattle.CheckSkillSpecialOption(skid, target, 0, 0);
+	case SKILL_RETURN_SUCCESS:
+		m_pcBattle.CheckPushingSkill(in_SKID, target);
+		m_pcBattle.CheckSkillSpecialOption(in_SKID, target, 0, 0);
+	case SKILL_RETURN_FAIL:
+		BeginSkillPostDelay(in_SKID, in_pMsg->skLevel);
+		break;
 	}
-	if (result == SKILL_RETURN_FAIL || result == SKILL_RETURN_SUCCESS)
-		BeginSkillPostDelay(skid, msg->skLevel);
 }
 
+// OFFSET: 0x005297BC
+// FUNCTION: fn_06292
 void CPC::OnThirdJobSkillOperateToCharacter(unsigned short in_SKID, int in_TargetAID, MSG_TYPE_SKILLDATA* in_pMsg,
 	MSGpar::CVar in_Var)
 {
-	unsigned short skid = in_SKID;
-	MSG_TYPE_SKILLDATA* msg = in_pMsg;
 	if (!m_mapRes)
 		return;
-	CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo(skid);
+	SKILL_RETURN result = SKILL_RETURN_UNKNOWN;
+	CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (!info)
 	{
-		SkillUseAck(skid, 0, false, USESKILL_FAIL);
+		SkillUseAck(in_SKID, 0, false, USESKILL_FAIL);
 		return;
 	}
 	CCharacter* target = g_characterMgr.FastFindCharacter(in_TargetAID);
-	if (!IsEnableThirdJobSkillOperate(skid, target, info))
+	if (!IsEnableThirdJobSkillOperate(in_SKID, target, info))
 	{
-		SkillUseAck(skid, 0, false, USESKILL_FAIL);
+		SkillUseAck(in_SKID, 0, false, USESKILL_FAIL);
 		return;
 	}
-	std::pair<bool, int> r = info->IsSpellConditionGratify2nd(this, target, msg->skLevel, msg->spCost);
+	std::pair<bool, int> r = info->IsSpellConditionGratify2nd(this, target, in_pMsg->skLevel, in_pMsg->spCost);
 	if (!r.first)
 	{
-		SkillUseAck((unsigned short)msg->SKID, 0, false, (unsigned char)r.second);
+		SkillUseAck((unsigned short)in_pMsg->SKID, 0, false, (unsigned char)r.second);
 		return;
 	}
-	SKILL_RETURN result = SKILL_RETURN_UNKNOWN;
-	switch (skid)
+	switch (in_SKID)
 	{
 	case SKID_RK_ENCHANTBLADE:
-		result = RK_ENCHANTBLADE(target, *msg);
+		result = RK_ENCHANTBLADE(target, *in_pMsg);
 		break;
 	case SKID_RK_MILLENNIUMSHIELD:
 		result = RK_MILLENNIUMSHIELD(180000);
 		break;
 	case SKID_RK_CRUSHSTRIKE:
-		result = RK_CRUSHSTRIKE(*msg);
+		result = RK_CRUSHSTRIKE(*in_pMsg);
 		break;
 	case SKID_RK_REFRESH:
-		result = RK_REFRESH(*msg);
+		result = RK_REFRESH(*in_pMsg);
 		break;
 	case SKID_RK_STONEHARDSKIN:
-		result = RK_STONEHARDSKIN(msg);
+		result = RK_STONEHARDSKIN(in_pMsg);
 		break;
 	case SKID_RK_VITALITYACTIVATION:
-		result = RK_VITALITYACTIVATION(msg);
+		result = RK_VITALITYACTIVATION(in_pMsg);
 		break;
 	case SKID_RK_STORMBLAST:
-		result = RK_STORMBLAST(msg);
+		result = RK_STORMBLAST(in_pMsg);
 		break;
 	case SKID_RK_FIGHTINGSPIRIT:
-		result = RK_FIGHTINGSPIRIT(msg);
+		result = RK_FIGHTINGSPIRIT(in_pMsg);
 		break;
 	case SKID_RK_ABUNDANCE:
-		result = RK_ABUNDANCE(msg);
+		result = RK_ABUNDANCE(in_pMsg);
 		break;
 	case SKID_RK_PHANTOMTHRUST:
-		result = RK_PHANTOMTHRUST(target, msg);
+		result = RK_PHANTOMTHRUST(target, in_pMsg);
 		break;
 	case SKID_GC_VENOMIMPRESS:
-		result = GC_VENOMIMPRESS(target, *msg);
+		result = GC_VENOMIMPRESS(target, *in_pMsg);
 		break;
 	case SKID_GC_CREATENEWPOISON:
-		result = GC_CREATENEWPOISON(*msg);
-		break;
-	case SKID_GC_ANTIDOTE:
-		result = GC_ANTIDOTE(target, *msg);
-		break;
-	case SKID_GC_POISONINGWEAPON:
-		result = GC_POISONINGWEAPON(*msg);
+		result = GC_CREATENEWPOISON(*in_pMsg);
 		break;
 	case SKID_GC_WEAPONBLOCKING:
-		result = GC_WEAPONBLOCKING(*msg);
+		result = GC_WEAPONBLOCKING(*in_pMsg);
 		break;
 	case SKID_GC_COUNTERSLASH:
-		result = GC_COUNTERSLASH(*msg);
+		result = GC_COUNTERSLASH(*in_pMsg);
 		break;
 	case SKID_GC_WEAPONCRUSH:
-		result = GC_WEAPONCRUSH(*msg);
+		result = GC_WEAPONCRUSH(*in_pMsg);
 		break;
 	case SKID_GC_ROLLINGCUTTER:
-		result = GC_ROLLINGCUTTER(*msg);
+		result = GC_ROLLINGCUTTER(*in_pMsg);
+		break;
+	case SKID_GC_ANTIDOTE:
+		result = GC_ANTIDOTE(target, *in_pMsg);
+		break;
+	case SKID_GC_POISONINGWEAPON:
+		result = GC_POISONINGWEAPON(*in_pMsg);
 		break;
 	case SKID_AB_ANCILLA:
-		result = AB_ANCILLA(*msg);
+		result = AB_ANCILLA(*in_pMsg);
 		break;
 	case SKID_AB_CLEMENTIA:
-		result = AB_CLEMENTIA(*msg);
+		result = AB_CLEMENTIA(*in_pMsg);
 		break;
 	case SKID_AB_CANTO:
-		result = AB_CANTO(*msg);
+		result = AB_CANTO(*in_pMsg);
 		break;
 	case SKID_AB_CHEAL:
-		result = AB_CHEAL(*msg);
+		result = AB_CHEAL(*in_pMsg);
 		break;
 	case SKID_AB_PRAEFATIO:
-		result = AB_PRAEFATIO(target, *msg);
+		result = AB_PRAEFATIO(target, *in_pMsg);
 		break;
 	case SKID_AB_ORATIO:
-		result = AB_ORATIO(target, *msg);
+		result = AB_ORATIO(target, *in_pMsg);
 		break;
 	case SKID_AB_LAUDAAGNUS:
-		result = AB_LAUDAAGNUS(target, *msg);
+		result = AB_LAUDAAGNUS(target, *in_pMsg);
 		break;
 	case SKID_AB_LAUDARAMUS:
-		result = AB_LAUDARAMUS(target, *msg);
+		result = AB_LAUDARAMUS(target, *in_pMsg);
 		break;
 	case SKID_AB_RENOVATIO:
-		result = AB_RENOVATIO(target, *msg);
+		result = AB_RENOVATIO(target, *in_pMsg);
 		break;
 	case SKID_AB_CLEARANCE:
-		result = AB_CLEARANCE(target, *msg);
+		result = AB_CLEARANCE(target, *in_pMsg);
 		break;
 	case SKID_AB_EXPIATIO:
-		result = AB_EXPIATIO(target, *msg);
+		result = AB_EXPIATIO(target, *in_pMsg);
 		break;
 	case SKID_AB_DUPLELIGHT:
-		result = AB_DUPLELIGHT(target, *msg);
+		result = AB_DUPLELIGHT(target, *in_pMsg);
 		break;
 	case SKID_AB_SILENTIUM:
-		result = AB_SILENTIUM(target, *msg);
+		result = AB_SILENTIUM(target, *in_pMsg);
 		break;
 	case SKID_WL_WHITEIMPRISON:
-		result = WL_WHITEIMPRISON(target, *msg);
+		result = WL_WHITEIMPRISON(target, *in_pMsg);
 		break;
 	case SKID_WL_FROSTMISTY:
-		result = WL_FROSTMISTY(target, *msg);
+		result = WL_FROSTMISTY(target, *in_pMsg);
 		break;
 	case SKID_WL_JACKFROST:
-		result = WL_JACKFROST(target, *msg);
+		result = WL_JACKFROST(target, *in_pMsg);
 		break;
 	case SKID_WL_RECOGNIZEDSPELL:
-		result = WL_RECOGNIZEDSPELL(target, *msg);
+		result = WL_RECOGNIZEDSPELL(target, *in_pMsg);
 		break;
 	case SKID_WL_STASIS:
-		result = WL_STASIS(target, *msg);
+		result = WL_STASIS(target, *in_pMsg);
 		break;
 	case SKID_WL_SUMMONFB:
-		result = WL_SUMMONFB(target, *msg);
+		result = WL_SUMMONFB(target, *in_pMsg);
 		break;
 	case SKID_WL_SUMMONBL:
-		result = WL_SUMMONBL(target, *msg);
+		result = WL_SUMMONBL(target, *in_pMsg);
 		break;
 	case SKID_WL_SUMMONWB:
-		result = WL_SUMMONWB(target, *msg);
+		result = WL_SUMMONWB(target, *in_pMsg);
 		break;
 	case SKID_WL_SUMMONSTONE:
-		result = WL_SUMMONSTONE(target, *msg);
+		result = WL_SUMMONSTONE(target, *in_pMsg);
 		break;
 	case SKID_WL_READING_SB:
-		result = WL_READING_SB(target, *msg);
+		result = WL_READING_SB(target, *in_pMsg);
 		break;
 	case SKID_RA_FEARBREEZE:
-		result = RA_FEARBREEZE(*msg);
-		break;
-	case SKID_RA_WUGMASTERY:
-		result = RA_WUGMASTERY(*msg);
+		result = RA_FEARBREEZE(*in_pMsg);
 		break;
 	case SKID_RA_WUGRIDER:
-		result = RA_WUGRIDER(msg);
+		result = RA_WUGRIDER(in_pMsg);
 		break;
 	case SKID_RA_WUGDASH:
-		result = RA_WUGDASH(msg);
+		result = RA_WUGDASH(in_pMsg);
 		break;
 	case SKID_RA_SENSITIVEKEEN:
-		result = RA_SENSITIVEKEEN(*msg);
+		result = RA_SENSITIVEKEEN(*in_pMsg);
 		break;
 	case SKID_RA_CAMOUFLAGE:
-		result = RA_CAMOUFLAGE(msg);
+		result = RA_CAMOUFLAGE(in_pMsg);
 		break;
-	case SKID_NC_ACCELERATION:
-		result = NC_ACCELERATION(*msg);
-		break;
-	case SKID_NC_HOVERING:
-		result = NC_HOVERING(*msg);
+	case SKID_RA_WUGMASTERY:
+		result = RA_WUGMASTERY(*in_pMsg);
 		break;
 	case SKID_NC_F_SIDESLIDE:
-		result = NC_F_SIDESLIDE(*msg);
+		result = NC_F_SIDESLIDE(*in_pMsg);
 		break;
 	case SKID_NC_B_SIDESLIDE:
-		result = NC_B_SIDESLIDE(*msg);
+		result = NC_B_SIDESLIDE(*in_pMsg);
+		break;
+	case SKID_NC_ACCELERATION:
+		result = NC_ACCELERATION(*in_pMsg);
+		break;
+	case SKID_NC_HOVERING:
+		result = NC_HOVERING(*in_pMsg);
 		break;
 	case SKID_NC_SELFDESTRUCTION:
-		result = NC_SELFDESTRUCTION(*msg);
+		result = NC_SELFDESTRUCTION(*in_pMsg);
 		break;
 	case SKID_NC_SHAPESHIFT:
-		result = NC_SHAPESHIFT(*msg);
+		result = NC_SHAPESHIFT(*in_pMsg);
 		break;
 	case SKID_NC_EMERGENCYCOOL:
-		result = NC_EMERGENCYCOOL(*msg);
+		result = NC_EMERGENCYCOOL(*in_pMsg);
 		break;
 	case SKID_NC_INFRAREDSCAN:
-		result = NC_INFRAREDSCAN(*msg);
+		result = NC_INFRAREDSCAN(*in_pMsg);
 		break;
 	case SKID_NC_MAGNETICFIELD:
-		result = NC_MAGNETICFIELD(*msg);
+		result = NC_MAGNETICFIELD(*in_pMsg);
 		break;
 	case SKID_NC_NEUTRALBARRIER:
-		result = NC_NEUTRALBARRIER(*msg);
+		result = NC_NEUTRALBARRIER(*in_pMsg);
 		break;
 	case SKID_NC_STEALTHFIELD:
-		result = NC_STEALTHFIELD(*msg);
+		result = NC_STEALTHFIELD(*in_pMsg);
 		break;
 	case SKID_NC_REPAIR:
-		result = NC_REPAIR(target, *msg);
+		result = NC_REPAIR(target, *in_pMsg);
 		break;
 	case SKID_NC_AXETORNADO:
-		result = NC_AXETORNADO(*msg);
+		result = NC_AXETORNADO(*in_pMsg);
 		break;
 	case SKID_NC_DISJOINT:
-		result = NC_DISJOINT(target, *msg);
+		result = NC_DISJOINT(target, *in_pMsg);
 		break;
 	case SKID_SC_REPRODUCE:
-		result = SC_REPRODUCE(*msg);
+		result = SC_REPRODUCE(*in_pMsg);
 		break;
 	case SKID_SC_AUTOSHADOWSPELL:
-		result = SC_AUTOSHADOWSPELL(*msg);
-		break;
-	case SKID_SC_SHADOWFORM:
-		result = SC_SHADOWFORM(target, *msg);
+		result = SC_AUTOSHADOWSPELL(*in_pMsg);
 		break;
 	case SKID_SC_BODYPAINT:
-		result = SC_BODYPAINT(*msg);
+		result = SC_BODYPAINT(*in_pMsg);
 		break;
 	case SKID_SC_INVISIBILITY:
-		result = SC_INVISIBILITY(*msg);
+		result = SC_INVISIBILITY(*in_pMsg);
 		break;
 	case SKID_SC_DEADLYINFECT:
-		result = SC_DEADLYINFECT(*msg);
-		break;
-	case SKID_SC_ENERVATION:
-		result = SC_ENERVATION(target, *msg);
-		break;
-	case SKID_SC_GROOMY:
-		result = SC_GROOMY(target, *msg);
-		break;
-	case SKID_SC_IGNORANCE:
-		result = SC_IGNORANCE(target, *msg);
-		break;
-	case SKID_SC_LAZINESS:
-		result = SC_LAZINESS(target, *msg);
-		break;
-	case SKID_SC_UNLUCKY:
-		result = SC_UNLUCKY(target, *msg);
-		break;
-	case SKID_SC_WEAKNESS:
-		result = SC_WEAKNESS(target, *msg);
-		break;
-	case SKID_SC_STRIPACCESSARY:
-		result = SC_STRIPACCESSARY(target, *msg);
+		result = SC_DEADLYINFECT(*in_pMsg);
 		break;
 	case SKID_SC_FEINTBOMB:
-		result = SC_FEINTBOMB(*msg);
-		break;
-	case SKID_LG_TRAMPLE:
-		result = LG_TRAMPLE(msg);
-		break;
-	case SKID_LG_REFLECTDAMAGE:
-		result = LG_REFLECTDAMAGE(msg);
-		break;
-	case SKID_LG_FORCEOFVANGUARD:
-		result = LG_FORCEOFVANGUARD(msg);
-		break;
-	case SKID_LG_EXEEDBREAK:
-		result = LG_EXEEDBREAK(msg);
-		break;
-	case SKID_LG_PRESTIGE:
-		result = LG_PRESTIGE(msg);
-		break;
-	case SKID_LG_BANDING:
-		result = LG_BANDING(msg);
-		break;
-	case SKID_LG_MOONSLASHER:
-		result = LG_MOONSLASHER(msg);
-		break;
-	case SKID_LG_PIETY:
-		result = LG_PIETY(target, msg);
-		break;
-	case SKID_LG_EARTHDRIVE:
-		result = LG_EARTHDRIVE(msg);
-		break;
-	case SKID_LG_INSPIRATION:
-		result = LG_INSPIRATION(msg);
-		break;
-	case SKID_SR_SKYNETBLOW:
-		result = SR_SKYNETBLOW(msg);
-		break;
-	case SKID_SR_EARTHSHAKER:
-		result = SR_EARTHSHAKER(msg);
-		break;
-	case SKID_SR_RAMPAGEBLASTER:
-		result = SR_RAMPAGEBLASTER(msg);
-		break;
-	case SKID_SR_CRESCENTELBOW:
-		result = SR_CRESCENTELBOW(msg);
-		break;
-	case SKID_SR_CURSEDCIRCLE:
-		result = SR_CURSEDCIRCLE(msg);
-		break;
-	case SKID_SR_LIGHTNINGWALK:
-		result = SR_LIGHTNINGWALK(msg);
-		break;
-	case SKID_SR_WINDMILL:
-		result = SR_WINDMILL(msg);
-		break;
-	case SKID_SR_RAISINGDRAGON:
-		result = SR_RAISINGDRAGON(msg);
-		break;
-	case SKID_SR_ASSIMILATEPOWER:
-		result = SR_ASSIMILATEPOWER(msg);
-		break;
-	case SKID_SR_POWERVELOCITY:
-		result = SR_POWERVELOCITY(target, msg);
-		break;
-	case SKID_SR_CRESCENTELBOW_AUTOSPELL:
-		result = SR_CRESCENTELBOW_AUTOSPELL(target, msg, MSGpar::GetInt(in_Var));
-		break;
-	case SKID_SR_GENTLETOUCH_CURE:
-		result = SR_GENTLETOUCH_CURE(target, *msg);
-		break;
-	case SKID_SR_GENTLETOUCH_ENERGYGAIN:
-		result = SR_GENTLETOUCH_ENERGYGAIN(msg);
-		break;
-	case SKID_SR_GENTLETOUCH_CHANGE:
-		result = SR_GENTLETOUCH_CHANGE(target, msg);
-		break;
-	case SKID_SR_GENTLETOUCH_REVITALIZE:
-		result = SR_GENTLETOUCH_REVITALIZE(target, msg);
+		result = SC_FEINTBOMB(*in_pMsg);
 		break;
 	case SKID_WA_SWING_DANCE:
-		result = WA_SWING_DANCE(*msg);
+		result = WA_SWING_DANCE(*in_pMsg);
 		break;
 	case SKID_WA_SYMPHONY_OF_LOVER:
-		result = WA_SYMPHONY_OF_LOVER(*msg);
-		break;
-	case SKID_WA_MOONLIT_SERENADE:
-		result = WA_MOONLIT_SERENADE(*msg);
+		result = WA_SYMPHONY_OF_LOVER(*in_pMsg);
 		break;
 	case SKID_MI_RUSH_WINDMILL:
-		result = MI_RUSH_WINDMILL(*msg);
+		result = MI_RUSH_WINDMILL(*in_pMsg);
 		break;
 	case SKID_MI_ECHOSONG:
-		result = MI_ECHOSONG(*msg);
+		result = MI_ECHOSONG(*in_pMsg);
 		break;
 	case SKID_MI_HARMONIZE:
-		result = MI_HARMONIZE(target, *msg);
+		result = MI_HARMONIZE(target, *in_pMsg);
 		break;
-	case SKID_WM_LULLABY_DEEPSLEEP:
-		result = WM_LULLABY_DEEPSLEEP(*msg);
+	case SKID_WA_MOONLIT_SERENADE:
+		result = WA_MOONLIT_SERENADE(*in_pMsg);
 		break;
-	case SKID_WM_SIRCLEOFNATURE:
-		result = WM_SIRCLEOFNATURE(*msg);
+	case SKID_LG_REFLECTDAMAGE:
+		result = LG_REFLECTDAMAGE(in_pMsg);
 		break;
-	case SKID_WM_RANDOMIZESPELL:
-		result = WM_RANDOMIZESPELL(*msg, target);
+	case SKID_LG_TRAMPLE:
+		result = LG_TRAMPLE(in_pMsg);
 		break;
-	case SKID_WM_GLOOMYDAY:
-		result = WM_GLOOMYDAY(target, *msg);
-		break;
-	case SKID_WM_SONG_OF_MANA:
-		result = WM_SONG_OF_MANA(*msg);
-		break;
-	case SKID_WM_DANCE_WITH_WUG:
-		result = WM_DANCE_WITH_WUG(*msg);
-		break;
-	case SKID_WM_SATURDAY_NIGHT_FEVER:
-		result = WM_SATURDAY_NIGHT_FEVER(*msg);
-		break;
-	case SKID_WM_LERADS_DEW:
-		result = WM_LERADS_DEW(*msg);
-		break;
-	case SKID_WM_MELODYOFSINK:
-		result = WM_MELODYOFSINK(*msg);
-		break;
-	case SKID_WM_BEYOND_OF_WARCRY:
-		result = WM_BEYOND_OF_WARCRY(*msg);
-		break;
-	case SKID_WM_UNLIMITED_HUMMING_VOICE:
-		result = WM_UNLIMITED_HUMMING_VOICE(*msg);
-		break;
-	case SKID_SO_SPELLFIST:
-		result = SO_SPELLFIST(*msg);
-		break;
-	case SKID_SO_STRIKING:
-		result = SO_STRIKING(target, *msg);
-		break;
-	case SKID_SO_EL_CONTROL:
-		result = SO_EL_CONTROL(*msg);
-		break;
-	case SKID_SO_SUMMON_AGNI:
-		result = SO_SUMMON_AGNI(*msg);
-		break;
-	case SKID_SO_SUMMON_AQUA:
-		result = SO_SUMMON_AQUA(*msg);
-		break;
-	case SKID_SO_SUMMON_VENTUS:
-		result = SO_SUMMON_VENTUS(*msg);
-		break;
-	case SKID_SO_SUMMON_TERA:
-		result = SO_SUMMON_TERA(*msg);
-		break;
-	case SKID_SO_EL_ACTION:
-		result = SO_EL_ACTION(target, *msg);
-		break;
-	case SKID_SO_EL_ANALYSIS:
-		result = SO_EL_ANALYSIS(*msg);
-		break;
-	case SKID_SO_EL_CURE:
-		result = SO_EL_CURE(*msg);
-		break;
-	case SKID_GN_CART_TORNADO:
-		result = GN_CART_TORNADO(*msg);
-		break;
-	case SKID_GN_CARTBOOST:
-		result = GN_CARTBOOST(*msg);
-		break;
-	case SKID_KO_MEIKYOUSISUI:
-		result = CPCFriendClass::KO_MEIKYOUSISUI(this, *msg);
-		break;
-	case SKID_KO_ZANZOU:
-		result = CPCFriendClass::KO_ZANZOU(this, *msg);
-		break;
-	case SKID_KO_KAHU_ENTEN:
-		result = CPCFriendClass::KO_KAHU_ENTEN(this, *msg);
-		break;
-	case SKID_KO_HYOUHU_HUBUKI:
-		result = CPCFriendClass::KO_HYOUHU_HUBUKI(this, *msg);
-		break;
-	case SKID_KO_KAZEHU_SEIRAN:
-		result = CPCFriendClass::KO_KAZEHU_SEIRAN(this, *msg);
-		break;
-	case SKID_KO_DOHU_KOUKAI:
-		result = CPCFriendClass::KO_DOHU_KOUKAI(this, *msg);
-		break;
-	case SKID_KO_IZAYOI:
-		result = CPCFriendClass::KO_IZAYOI(this, *msg);
-		break;
-	case SKID_KO_YAMIKUMO:
-		result = CPCFriendClass::KO_YAMIKUMO(this, *msg);
-		break;
-	case SKID_KO_HAPPOKUNAI:
-		result = CPCFriendClass::KO_HAPPOKUNAI(this, *msg);
-		break;
-	case SKID_KO_MAKIBISHI:
-		// the base build centres the caltrops on the caster: the target cell is the caster's own (offsets 0xd64/0xd68)
-		msg->xPos = m_pathInfo.m_moveInfo.xPos;
-		msg->yPos = m_pathInfo.m_moveInfo.yPos;
-		result = CPCFriendClass::KO_MAKIBISHI(this, *msg);
-		break;
-	case SKID_WM_DEADHILLHERE:
-		result = WM_DEADHILLHERE(target, *msg);
-		break;
-	case SKID_KG_KAGEHUMI:
-		result = CPCFriendClass::KG_KAGEHUMI(this, *msg);
-		break;
-	case SKID_KG_KAGEMUSYA:
-		result = CPCFriendClass::KG_KAGEMUSYA(this, target, *msg);
-		break;
-	case SKID_OB_ZANGETSU:
-		result = CPCFriendClass::OB_ZANGETSU(this, target, *msg);
-		break;
-	case SKID_OB_OBOROGENSOU:
-		result = CPCFriendClass::OB_OBOROGENSOU(this, target, *msg);
+	case SKID_LG_FORCEOFVANGUARD:
+		result = LG_FORCEOFVANGUARD(in_pMsg);
 		break;
 	case SKID_LG_SHIELDSPELL:
-		result = LG_SHIELDSPELL(msg);
+		result = LG_SHIELDSPELL(in_pMsg);
 		break;
-	case SKID_WM_VOICEOFSIREN:
-		result = WM_VOICEOFSIREN(*msg);
+	case SKID_LG_EXEEDBREAK:
+		result = LG_EXEEDBREAK(in_pMsg);
 		break;
-	case SKID_GN_WALLOFTHORN:
-		result = GN_WALLOFTHORN(target, *msg);
+	case SKID_LG_PRESTIGE:
+		result = LG_PRESTIGE(in_pMsg);
 		break;
-	case SKID_GN_MANDRAGORA:
-		result = GN_MANDRAGORA(*msg);
+	case SKID_LG_BANDING:
+		result = LG_BANDING(in_pMsg);
 		break;
-	case SKID_GN_SLINGITEM:
-		result = GN_SLINGITEM(target, *msg);
+	case SKID_LG_MOONSLASHER:
+		result = LG_MOONSLASHER(in_pMsg);
 		break;
-	case SKID_GN_CHANGEMATERIAL:
-		result = GN_CHANGEMATERIAL(*msg);
+	case SKID_LG_PIETY:
+		result = LG_PIETY(target, in_pMsg);
 		break;
-	case SKID_GN_MIX_COOKING:
-		result = GN_MIX_COOKING(*msg);
+	case SKID_LG_EARTHDRIVE:
+		result = LG_EARTHDRIVE(in_pMsg);
 		break;
-	case SKID_GN_MAKEBOMB:
-		result = GN_MAKEBOMB(*msg);
+	case SKID_LG_INSPIRATION:
+		result = LG_INSPIRATION(in_pMsg);
 		break;
-	case SKID_GN_S_PHARMACY:
-		result = GN_S_PHARMACY(*msg);
+	case SKID_SR_SKYNETBLOW:
+		result = SR_SKYNETBLOW(in_pMsg);
 		break;
-	case SKID_AB_SECRAMENT:
-		result = AB_SECRAMENT(target, *msg);
+	case SKID_SR_EARTHSHAKER:
+		result = SR_EARTHSHAKER(in_pMsg);
 		break;
-	case SKID_SR_HOWLINGOFLION:
-		result = SR_HOWLINGOFLION(*msg);
+	case SKID_SR_RAMPAGEBLASTER:
+		result = SR_RAMPAGEBLASTER(in_pMsg);
 		break;
-	case SKID_ALL_RAY_OF_PROTECTION:
-		result = ALL_RAY_OF_PROTECTION(*msg);
+	case SKID_SR_CRESCENTELBOW:
+		result = SR_CRESCENTELBOW(in_pMsg);
 		break;
-	case SKID_MC_CARTDECORATE:
-		result = MC_CARTDECORATE(*msg);
+	case SKID_SR_CRESCENTELBOW_AUTOSPELL:
+		result = SR_CRESCENTELBOW_AUTOSPELL(target, in_pMsg, MSGpar::GetInt(in_Var));
+		break;
+	case SKID_SR_WINDMILL:
+		result = SR_WINDMILL(in_pMsg);
+		break;
+	case SKID_SR_CURSEDCIRCLE:
+		result = SR_CURSEDCIRCLE(in_pMsg);
+		break;
+	case SKID_SR_LIGHTNINGWALK:
+		result = SR_LIGHTNINGWALK(in_pMsg);
+		break;
+	case SKID_SR_RAISINGDRAGON:
+		result = SR_RAISINGDRAGON(in_pMsg);
+		break;
+	case SKID_SR_GENTLETOUCH_ENERGYGAIN:
+		result = SR_GENTLETOUCH_ENERGYGAIN(in_pMsg);
+		break;
+	case SKID_SR_GENTLETOUCH_CHANGE:
+		result = SR_GENTLETOUCH_CHANGE(target, in_pMsg);
+		break;
+	case SKID_SR_GENTLETOUCH_REVITALIZE:
+		result = SR_GENTLETOUCH_REVITALIZE(target, in_pMsg);
+		break;
+	case SKID_SR_ASSIMILATEPOWER:
+		result = SR_ASSIMILATEPOWER(in_pMsg);
+		break;
+	case SKID_SR_POWERVELOCITY:
+		result = SR_POWERVELOCITY(target, in_pMsg);
+		break;
+	case SKID_SC_SHADOWFORM:
+		result = SC_SHADOWFORM(target, *in_pMsg);
+		break;
+	case SKID_SC_ENERVATION:
+		result = SC_ENERVATION(target, *in_pMsg);
+		break;
+	case SKID_SC_GROOMY:
+		result = SC_GROOMY(target, *in_pMsg);
+		break;
+	case SKID_SC_IGNORANCE:
+		result = SC_IGNORANCE(target, *in_pMsg);
+		break;
+	case SKID_SC_LAZINESS:
+		result = SC_LAZINESS(target, *in_pMsg);
+		break;
+	case SKID_SC_UNLUCKY:
+		result = SC_UNLUCKY(target, *in_pMsg);
+		break;
+	case SKID_SC_WEAKNESS:
+		result = SC_WEAKNESS(target, *in_pMsg);
+		break;
+	case SKID_SC_STRIPACCESSARY:
+		result = SC_STRIPACCESSARY(target, *in_pMsg);
+		break;
+	case SKID_WM_DEADHILLHERE:
+		result = WM_DEADHILLHERE(target, *in_pMsg);
+		break;
+	case SKID_WM_SIRCLEOFNATURE:
+		result = WM_SIRCLEOFNATURE(*in_pMsg);
+		break;
+	case SKID_WM_LULLABY_DEEPSLEEP:
+		result = WM_LULLABY_DEEPSLEEP(*in_pMsg);
+		break;
+	case SKID_WM_RANDOMIZESPELL:
+		result = WM_RANDOMIZESPELL(*in_pMsg, target);
+		break;
+	case SKID_WM_SONG_OF_MANA:
+		result = WM_SONG_OF_MANA(*in_pMsg);
+		break;
+	case SKID_WM_DANCE_WITH_WUG:
+		result = WM_DANCE_WITH_WUG(*in_pMsg);
+		break;
+	case SKID_WM_GLOOMYDAY:
+		result = WM_GLOOMYDAY(target, *in_pMsg);
+		break;
+	case SKID_WM_SATURDAY_NIGHT_FEVER:
+		result = WM_SATURDAY_NIGHT_FEVER(*in_pMsg);
+		break;
+	case SKID_WM_LERADS_DEW:
+		result = WM_LERADS_DEW(*in_pMsg);
+		break;
+	case SKID_WM_MELODYOFSINK:
+		result = WM_MELODYOFSINK(*in_pMsg);
+		break;
+	case SKID_WM_BEYOND_OF_WARCRY:
+		result = WM_BEYOND_OF_WARCRY(*in_pMsg);
+		break;
+	case SKID_WM_UNLIMITED_HUMMING_VOICE:
+		result = WM_UNLIMITED_HUMMING_VOICE(*in_pMsg);
+		break;
+	case SKID_SO_STRIKING:
+		result = SO_STRIKING(target, *in_pMsg);
 		break;
 	case SKID_SO_FIREWALK:
-		result = SO_PROPERTYWALK(*msg, 0xdc);
+		result = SO_PROPERTYWALK(*in_pMsg, 0xdc);
 		break;
 	case SKID_SO_ELECTRICWALK:
-		result = SO_PROPERTYWALK(*msg, 0xdd);
+		result = SO_PROPERTYWALK(*in_pMsg, 0xdd);
 		break;
-	case SKID_ALL_ASSISTANT_VENDING: result = StoreAssistant::UseVendingSkill(this, *msg); break;
-	case SKID_ALL_ASSISTANT_BUYING: result = StoreAssistant::UseBuyingSkill(this, *msg); break;
-	case SKID_BA_WHISTLE: result = CPCFriendClass::BA_WHISTLE(this, *msg); break;
-	case SKID_BA_ASSASSINCROSS: result = CPCFriendClass::BA_ASSASSINCROSS(this, *msg); break;
-	case SKID_BA_POEMBRAGI: result = CPCFriendClass::BA_POEMBRAGI(this, *msg); break;
-	case SKID_BA_APPLEIDUN: result = CPCFriendClass::BA_APPLEIDUN(this, *msg); break;
-	case SKID_DC_HUMMING: result = CPCFriendClass::DC_HUMMING(this, *msg); break;
-	case SKID_DC_FORTUNEKISS: result = CPCFriendClass::DC_FORTUNEKISS(this, *msg); break;
-	case SKID_DC_SERVICEFORYOU: result = CPCFriendClass::DC_SERVICEFORYOU(this, *msg); break;
-	case SKID_BD_RICHMANKIM: result = CPCFriendClass::BD_RICHMANKIM(this, *msg); break;
-	case SKID_BD_DRUMBATTLEFIELD: result = CPCFriendClass::BD_DRUMBATTLEFIELD(this, *msg); break;
-	case SKID_BD_RINGNIBELUNGEN: result = CPCFriendClass::BD_RINGNIBELUNGEN(this, *msg); break;
-	case SKID_BD_INTOABYSS: result = CPCFriendClass::BD_INTOABYSS(this, *msg); break;
-	case SKID_BD_SIEGFRIED: result = CPCFriendClass::BD_SIEGFRIED(this, *msg); break;
-	case SKID_BD_ETERNALCHAOS: result = CPCFriendClass::BD_ETERNALCHAOS(this, *msg); break;
-	case SKID_BD_ROKISWEIL: result = CPCFriendClass::BD_ROKISWEIL(this, *msg); break;
-	case SKID_BA_DISSONANCE: result = CPCFriendClass::BA_DISSONANCE(this, *msg); break;
-	case SKID_DC_UGLYDANCE: result = CPCFriendClass::DC_UGLYDANCE(this, *msg); break;
-	case SKID_DC_DONTFORGETME: result = CPCFriendClass::DC_DONTFORGETME(this, *msg); break;
-	case SKID_BD_ADAPTATION: result = CPCFriendClass::BD_ADAPTATION(this, *msg); break;
-	case SKID_BD_LULLABY: result = CPCFriendClass::BD_LULLABY(this, *msg); break;
-	case SKID_MC_LOUD: result = MC_LOUD(*msg); break;
-	case SKID_GS_MADNESSCANCEL: result = CPCFriendClass::GS_MADNESSCANCEL(this, *msg); break;
-	case SKID_GS_MAGICALBULLET: result = CPCFriendClass::GS_MAGICALBULLET(this, *msg); break;
-	case SKID_WE_CALLALLFAMILY: result = CPCFriendClass::WE_CALLALLFAMILY(this, *msg); break;
-	case SKID_WE_ONEFOREVER: result = CPCFriendClass::WE_ONEFOREVER(this, target, *msg); break;
-	case SKID_WE_CHEERUP: result = CPCFriendClass::WE_CHEERUP(this, *msg); break;
-	case SKID_CG_SPECIALSINGER: result = CPCFriendClass::CG_SPECIALSINGER(this, *msg); break;
-	case SKID_AB_VITUPERATUM: result = CPCFriendClass::AB_VITUPERATUM(this, target, *msg); break;
-	case SKID_AB_CONVENIO: result = CPCFriendClass::AB_CONVENIO(this, *msg); break;
-	case SKID_SP_SOULCOLLECT: result = CPCFriendClass::SP_SOULCOLLECT(this, *msg); break;
-	case SKID_SP_SOULUNITY: result = CPCFriendClass::SP_SOULUNITY(this, *msg); break;
-	case SKID_SP_SOULCURSE: result = CPCFriendClass::SP_SOULCURSE(this, target, *msg); break;
-	case SKID_SP_SOULDIVISION: result = CPCFriendClass::SP_SOULDIVISION(this, target, *msg); break;
-	case SKID_SP_SOULREAPER: result = CPCFriendClass::SP_SOULREAPER(this, *msg); break;
-	case SKID_SP_SOULREVOLVE: result = CPCFriendClass::SP_SOULREVOLVE(this, target, *msg); break;
-	case SKID_SP_KAUTE: result = CPCFriendClass::SP_KAUTE(this, target, *msg); break;
-	case SKID_SP_SOULGOLEM: result = CPCFriendClass::SP_SOULGOLEM(this, target, *msg); break;
-	case SKID_SP_SOULSHADOW: result = CPCFriendClass::SP_SOULSHADOW(this, target, *msg); break;
-	case SKID_SP_SOULFALCON: result = CPCFriendClass::SP_SOULFALCON(this, target, *msg); break;
-	case SKID_SP_SOULFAIRY: result = CPCFriendClass::SP_SOULFAIRY(this, target, *msg); break;
-	case SKID_SJ_FULLMOONKICK: result = CPCFriendClass::SJ_FULLMOONKICK(this, *msg); break;
-	case SKID_SJ_NEWMOONKICK: result = CPCFriendClass::SJ_NEWMOONKICK(this, *msg); break;
-	case SKID_SJ_STAREMPEROR: result = CPCFriendClass::SJ_STAREMPEROR(this, *msg); break;
-	case SKID_SJ_FALLINGSTAR: result = CPCFriendClass::SJ_FALLINGSTAR(this, *msg); break;
-	case SKID_SJ_GRAVITYCONTROL: result = CPCFriendClass::SJ_GRAVITYCONTROL(this, target, *msg); break;
-	case SKID_SJ_BOOKOFDIMENSION: result = CPCFriendClass::SJ_BOOKOFDIMENSION(this, *msg); break;
-	case SKID_SJ_DOCUMENT: result = CPCFriendClass::SJ_DOCUMENT(this, *msg); break;
-	case SKID_SJ_SOLARBURST: result = CPCFriendClass::SJ_SOLARBURST(this, *msg); break;
-	case SKID_SJ_FALLINGSTAR_ATK: result = CPCFriendClass::SJ_FALLINGSTAR_ATK(this, *msg); break;
-	case SKID_SJ_LIGHTOFMOON: result = CPCFriendClass::SJ_LIGHTOFMOON(this, *msg); break;
-	case SKID_SJ_LIGHTOFSUN: result = CPCFriendClass::SJ_LIGHTOFSUN(this, *msg); break;
-	case SKID_SJ_LIGHTOFSTAR: result = CPCFriendClass::SJ_LIGHTOFSTAR(this, *msg); break;
-	case SKID_SJ_LUNARSTANCE: result = CPCFriendClass::SJ_LUNARSTANCE(this, *msg); break;
-	case SKID_SJ_UNIVERSESTANCE: result = CPCFriendClass::SJ_UNIVERSESTANCE(this, *msg); break;
-	case SKID_SJ_SUNSTANCE: result = CPCFriendClass::SJ_SUNSTANCE(this, *msg); break;
-	case SKID_SJ_STARSTANCE: result = CPCFriendClass::SJ_STARSTANCE(this, *msg); break;
-	case SKID_SU_HIDE: result = CPCFriendClass::SU_HIDE(this, *msg); break;
-	case SKID_SU_STOOP: result = CPCFriendClass::SU_STOOP(this, *msg); break;
-	case SKID_SU_ARCLOUSEDASH: result = CPCFriendClass::SU_ARCLOUSEDASH(this, target, *msg); break;
-	case SKID_SU_TUNABELLY: result = CPCFriendClass::SU_TUNABELLY(this, target, *msg); break;
-	case SKID_SU_TUNAPARTY: result = CPCFriendClass::SU_TUNAPARTY(this, target, *msg); break;
-	case SKID_SU_BUNCHOFSHRIMP: result = CPCFriendClass::SU_BUNCHOFSHRIMP(this, *msg); break;
-	case SKID_SU_FRESHSHRIMP: result = CPCFriendClass::SU_FRESHSHRIMP(this, target, *msg); break;
-	case SKID_SU_POWEROFFLOCK: result = CPCFriendClass::SU_POWEROFFLOCK(this, *msg); break;
-	case SKID_SU_HISS: result = CPCFriendClass::SU_HISS(this, *msg); break;
-	case SKID_SU_GROOMING: result = CPCFriendClass::SU_GROOMING(this, *msg); break;
-	case SKID_SU_PURRING: result = CPCFriendClass::SU_PURRING(this, *msg); break;
-	case SKID_SU_SHRIMPARTY: result = CPCFriendClass::SU_SHRIMPARTY(this, *msg); break;
-	case SKID_SU_MEOWMEOW: result = CPCFriendClass::SU_MEOWMEOW(this, *msg); break;
-	case SKID_SU_CHATTERING: result = CPCFriendClass::SU_CHATTERING(this, *msg); break;
-	case SKID_RL_RICHS_COIN: result = CPCFriendClass::RL_RICHS_COIN(this, *msg); break;
-	case SKID_RL_B_TRAP: result = CPCFriendClass::RL_B_TRAP(this, *msg); break;
-	case SKID_RL_FLICKER: result = CPCFriendClass::RL_FLICKER(this, *msg); break;
-	case SKID_RL_E_CHAIN: result = CPCFriendClass::RL_E_CHAIN(this, *msg); break;
-	case SKID_RL_QD_SHOT: result = CPCFriendClass::RL_QD_SHOT(this, *msg); break;
-	case SKID_RL_FIREDANCE: result = CPCFriendClass::RL_FIREDANCE(this , target, *msg); break;
-	case SKID_RL_P_ALTER: result = CPCFriendClass::RL_P_ALTER(this, *msg); break;
-	case SKID_RL_R_TRIP: result = CPCFriendClass::RL_R_TRIP(this, *msg); break;
-	case SKID_RL_D_TAIL: result = CPCFriendClass::RL_D_TAIL(this, *msg); break;
-	case SKID_RL_HEAT_BARREL: result = CPCFriendClass::RL_HEAT_BARREL(this, *msg); break;
-	case SKID_RL_H_MINE: result = CPCFriendClass::RL_H_MINE(this, target, *msg); break;
-	case SKID_GM_ITEM_ATKMAX: result = GM_ITEM_ATKMAX(*msg); break;
-	case SKID_GM_ITEM_ATKMIN: result = GM_ITEM_ATKMIN(*msg); break;
-	case SKID_GM_ITEM_MATKMAX: result = GM_ITEM_MATKMAX(*msg); break;
-	case SKID_GM_ITEM_MATKMIN: result = GM_ITEM_MATKMIN(*msg); break;
-	case SKID_ECL_SNOWFLIP: result = CPCFriendClass::ECL_SNOWFLIP(this, target, *msg); break;
-	case SKID_ECL_PEONYMAMY: result = CPCFriendClass::ECL_PEONYMAMY(this, target, *msg); break;
-	case SKID_ECL_SADAGUI: result = CPCFriendClass::ECL_SADAGUI(this, target, *msg); break;
-	case SKID_ECL_SEQUOIADUST: result = CPCFriendClass::ECL_SEQUOIADUST(this, target, *msg); break;
-	case SKID_RA_UNLIMIT: result = CPCFriendClass::RA_UNLIMIT(this, *msg); break;
-	case SKID_RK_LUXANIMA: result = CPCFriendClass::RK_LUXANIMA(this, *msg); break;
-	case SKID_WM_FRIGG_SONG: result = CPCFriendClass::WM_FRIGG_SONG(this, *msg); break;
-	case SKID_SO_ELEMENTAL_SHIELD: result = CPCFriendClass::SO_ELEMENTAL_SHIELD(this, *msg); break;
-	case SKID_SC_ESCAPE: result = CPCFriendClass::SC_ESCAPE(this, *msg); break;
-	case SKID_AB_OFFERTORIUM: result = CPCFriendClass::AB_OFFERTORIUM(this, *msg); break;
-	case SKID_WL_TELEKINESIS_INTENSE: result = CPCFriendClass::WL_TELEKINESIS_INTENSE(this, *msg); break;
-	case SKID_LG_KINGS_GRACE: result = CPCFriendClass::LG_KINGS_GRACE(this, *msg); break;
-	case SKID_ALL_FULL_THROTTLE: result = CPCFriendClass::ALL_FULL_THROTTLE(this, *msg); break;
-	case 5069:  // 0x52a8a0, 0x52a8ac, 0x52a7a1: functions that do nothing and say it went well
-	case 5070:
-	case 5071:
-		result = SKILL_RETURN_SUCCESS;
+	case SKID_SO_SPELLFIST:
+		result = SO_SPELLFIST(*in_pMsg);
 		break;
+	case SKID_SO_EL_CONTROL:
+		result = SO_EL_CONTROL(*in_pMsg);
+		break;
+	case SKID_SO_SUMMON_AGNI:
+		result = SO_SUMMON_AGNI(*in_pMsg);
+		break;
+	case SKID_SO_SUMMON_AQUA:
+		result = SO_SUMMON_AQUA(*in_pMsg);
+		break;
+	case SKID_SO_SUMMON_VENTUS:
+		result = SO_SUMMON_VENTUS(*in_pMsg);
+		break;
+	case SKID_SO_SUMMON_TERA:
+		result = SO_SUMMON_TERA(*in_pMsg);
+		break;
+	case SKID_SO_EL_ACTION:
+		result = SO_EL_ACTION(target, *in_pMsg);
+		break;
+	case SKID_SO_EL_ANALYSIS:
+		result = SO_EL_ANALYSIS(*in_pMsg);
+		break;
+	case SKID_KO_MAKIBISHI:
+		in_pMsg->xPos = m_pathInfo.m_moveInfo.xPos;
+		in_pMsg->yPos = m_pathInfo.m_moveInfo.yPos;
+		result = CPCFriendClass::KO_MAKIBISHI(this, *in_pMsg);
+		break;
+	case SKID_OB_ZANGETSU:
+		result = CPCFriendClass::OB_ZANGETSU(this, target, *in_pMsg);
+		break;
+	case SKID_KG_KAGEMUSYA:
+		result = CPCFriendClass::KG_KAGEMUSYA(this, target, *in_pMsg);
+		break;
+	case SKID_KO_HAPPOKUNAI:
+		result = CPCFriendClass::KO_HAPPOKUNAI(this, *in_pMsg);
+		break;
+	case SKID_KO_MEIKYOUSISUI:
+		result = CPCFriendClass::KO_MEIKYOUSISUI(this, *in_pMsg);
+		break;
+	case SKID_KO_KAHU_ENTEN:
+		result = CPCFriendClass::KO_KAHU_ENTEN(this, *in_pMsg);
+		break;
+	case SKID_KO_HYOUHU_HUBUKI:
+		result = CPCFriendClass::KO_HYOUHU_HUBUKI(this, *in_pMsg);
+		break;
+	case SKID_KO_YAMIKUMO:
+		result = CPCFriendClass::KO_YAMIKUMO(this, *in_pMsg);
+		break;
+	case SKID_KO_KAZEHU_SEIRAN:
+		result = CPCFriendClass::KO_KAZEHU_SEIRAN(this, *in_pMsg);
+		break;
+	case SKID_KO_DOHU_KOUKAI:
+		result = CPCFriendClass::KO_DOHU_KOUKAI(this, *in_pMsg);
+		break;
+	case SKID_SO_EL_CURE:
+		result = SO_EL_CURE(*in_pMsg);
+		break;
+	case SKID_KO_ZANZOU:
+		result = CPCFriendClass::KO_ZANZOU(this, *in_pMsg);
+		break;
+	case SKID_KO_IZAYOI:
+		result = CPCFriendClass::KO_IZAYOI(this, *in_pMsg);
+		break;
+	case SKID_KG_KAGEHUMI:
+		result = CPCFriendClass::KG_KAGEHUMI(this, *in_pMsg);
+		break;
+	case SKID_OB_OBOROGENSOU:
+		result = CPCFriendClass::OB_OBOROGENSOU(this, target, *in_pMsg);
+		break;
+	case SKID_SR_GENTLETOUCH_CURE:
+		result = SR_GENTLETOUCH_CURE(target, *in_pMsg);
+		break;
+	case SKID_WM_VOICEOFSIREN:
+		result = WM_VOICEOFSIREN(*in_pMsg);
+		break;
+	case SKID_GN_WALLOFTHORN:
+		result = GN_WALLOFTHORN(target, *in_pMsg);
+		break;
+	case SKID_ALL_RAY_OF_PROTECTION:
+		result = ALL_RAY_OF_PROTECTION(*in_pMsg);
+		break;
+	case SKID_AB_SECRAMENT:
+		result = AB_SECRAMENT(target, *in_pMsg);
+		break;
+	case SKID_SR_HOWLINGOFLION:
+		result = SR_HOWLINGOFLION(*in_pMsg);
+		break;
+	case SKID_GN_MANDRAGORA:
+		result = GN_MANDRAGORA(*in_pMsg);
+		break;
+	case SKID_GN_SLINGITEM:
+		result = GN_SLINGITEM(target, *in_pMsg);
+		break;
+	case SKID_GN_CHANGEMATERIAL:
+		result = GN_CHANGEMATERIAL(*in_pMsg);
+		break;
+	case SKID_GN_MIX_COOKING:
+		result = GN_MIX_COOKING(*in_pMsg);
+		break;
+	case SKID_GN_MAKEBOMB:
+		result = GN_MAKEBOMB(*in_pMsg);
+		break;
+	case SKID_GN_S_PHARMACY:
+		result = GN_S_PHARMACY(*in_pMsg);
+		break;
+	case SKID_MC_CARTDECORATE:
+		result = MC_CARTDECORATE(*in_pMsg);
+		break;
+	case SKID_GN_CART_TORNADO:
+		result = GN_CART_TORNADO(*in_pMsg);
+		break;
+	case SKID_GN_CARTBOOST:
+		result = GN_CARTBOOST(*in_pMsg);
+		break;
+	case 5071: result = Skill5071(this, *in_pMsg); break;
+	case SKID_SU_HIDE: result = CPCFriendClass::SU_HIDE(this, *in_pMsg); break;
+	case SKID_BA_WHISTLE: result = CPCFriendClass::BA_WHISTLE(this, *in_pMsg); break;
+	case SKID_BA_ASSASSINCROSS: result = CPCFriendClass::BA_ASSASSINCROSS(this, *in_pMsg); break;
+	case SKID_BA_POEMBRAGI: result = CPCFriendClass::BA_POEMBRAGI(this, *in_pMsg); break;
+	case SKID_BA_APPLEIDUN: result = CPCFriendClass::BA_APPLEIDUN(this, *in_pMsg); break;
+	case SKID_DC_HUMMING: result = CPCFriendClass::DC_HUMMING(this, *in_pMsg); break;
+	case SKID_DC_FORTUNEKISS: result = CPCFriendClass::DC_FORTUNEKISS(this, *in_pMsg); break;
+	case SKID_DC_SERVICEFORYOU: result = CPCFriendClass::DC_SERVICEFORYOU(this, *in_pMsg); break;
+	case SKID_BD_RICHMANKIM: result = CPCFriendClass::BD_RICHMANKIM(this, *in_pMsg); break;
+	case SKID_BD_DRUMBATTLEFIELD: result = CPCFriendClass::BD_DRUMBATTLEFIELD(this, *in_pMsg); break;
+	case SKID_BD_RINGNIBELUNGEN: result = CPCFriendClass::BD_RINGNIBELUNGEN(this, *in_pMsg); break;
+	case SKID_BD_INTOABYSS: result = CPCFriendClass::BD_INTOABYSS(this, *in_pMsg); break;
+	case SKID_BD_SIEGFRIED: result = CPCFriendClass::BD_SIEGFRIED(this, *in_pMsg); break;
+	case SKID_BD_ETERNALCHAOS: result = CPCFriendClass::BD_ETERNALCHAOS(this, *in_pMsg); break;
+	case SKID_BD_ROKISWEIL: result = CPCFriendClass::BD_ROKISWEIL(this, *in_pMsg); break;
+	case SKID_BA_DISSONANCE: result = CPCFriendClass::BA_DISSONANCE(this, *in_pMsg); break;
+	case SKID_DC_UGLYDANCE: result = CPCFriendClass::DC_UGLYDANCE(this, *in_pMsg); break;
+	case SKID_DC_DONTFORGETME: result = CPCFriendClass::DC_DONTFORGETME(this, *in_pMsg); break;
+	case SKID_BD_ADAPTATION: result = CPCFriendClass::BD_ADAPTATION(this, *in_pMsg); break;
+	case SKID_BD_LULLABY: result = CPCFriendClass::BD_LULLABY(this, *in_pMsg); break;
+	case SKID_MC_LOUD: result = MC_LOUD(*in_pMsg); break;
+	case SKID_GS_MADNESSCANCEL: result = CPCFriendClass::GS_MADNESSCANCEL(this, *in_pMsg); break;
+	case SKID_GS_MAGICALBULLET: result = CPCFriendClass::GS_MAGICALBULLET(this, *in_pMsg); break;
+	case SKID_SU_STOOP: result = CPCFriendClass::SU_STOOP(this, *in_pMsg); break;
+	case SKID_SU_ARCLOUSEDASH: result = CPCFriendClass::SU_ARCLOUSEDASH(this, target, *in_pMsg); break;
+	case SKID_SU_TUNABELLY: result = CPCFriendClass::SU_TUNABELLY(this, target, *in_pMsg); break;
+	case SKID_SU_TUNAPARTY: result = CPCFriendClass::SU_TUNAPARTY(this, target, *in_pMsg); break;
+	case SKID_SU_BUNCHOFSHRIMP: result = CPCFriendClass::SU_BUNCHOFSHRIMP(this, *in_pMsg); break;
+	case SKID_SU_FRESHSHRIMP: result = CPCFriendClass::SU_FRESHSHRIMP(this, target, *in_pMsg); break;
+	case SKID_GM_ITEM_ATKMAX: result = GM_ITEM_ATKMAX(*in_pMsg); break;
+	case SKID_GM_ITEM_ATKMIN: result = GM_ITEM_ATKMIN(*in_pMsg); break;
+	case SKID_GM_ITEM_MATKMAX: result = GM_ITEM_MATKMAX(*in_pMsg); break;
+	case SKID_GM_ITEM_MATKMIN: result = GM_ITEM_MATKMIN(*in_pMsg); break;
+	case SKID_RL_RICHS_COIN: result = CPCFriendClass::RL_RICHS_COIN(this, *in_pMsg); break;
+	case SKID_RL_B_TRAP: result = CPCFriendClass::RL_B_TRAP(this, *in_pMsg); break;
+	case SKID_RL_FLICKER: result = CPCFriendClass::RL_FLICKER(this, *in_pMsg); break;
+	case SKID_RL_E_CHAIN: result = CPCFriendClass::RL_E_CHAIN(this, *in_pMsg); break;
+	case SKID_RL_QD_SHOT: result = CPCFriendClass::RL_QD_SHOT(this, *in_pMsg); break;
+	case SKID_RL_FIREDANCE: result = CPCFriendClass::RL_FIREDANCE(this , target, *in_pMsg); break;
+	case SKID_RL_H_MINE: result = CPCFriendClass::RL_H_MINE(this, target, *in_pMsg); break;
+	case SKID_RL_P_ALTER: result = CPCFriendClass::RL_P_ALTER(this, *in_pMsg); break;
+	case SKID_RL_D_TAIL: result = CPCFriendClass::RL_D_TAIL(this, *in_pMsg); break;
+	case SKID_RL_HEAT_BARREL: result = CPCFriendClass::RL_HEAT_BARREL(this, *in_pMsg); break;
+	case SKID_RL_R_TRIP: result = CPCFriendClass::RL_R_TRIP(this, *in_pMsg); break;
+	case SKID_SJ_LIGHTOFMOON: result = CPCFriendClass::SJ_LIGHTOFMOON(this, *in_pMsg); break;
+	case SKID_SJ_FULLMOONKICK: result = CPCFriendClass::SJ_FULLMOONKICK(this, *in_pMsg); break;
+	case SKID_SJ_NEWMOONKICK: result = CPCFriendClass::SJ_NEWMOONKICK(this, *in_pMsg); break;
+	case SKID_SJ_LUNARSTANCE: result = CPCFriendClass::SJ_LUNARSTANCE(this, *in_pMsg); break;
+	case SKID_SJ_DOCUMENT: result = CPCFriendClass::SJ_DOCUMENT(this, *in_pMsg); break;
+	case SKID_SJ_UNIVERSESTANCE: result = CPCFriendClass::SJ_UNIVERSESTANCE(this, *in_pMsg); break;
+	case SKID_SJ_STAREMPEROR: result = CPCFriendClass::SJ_STAREMPEROR(this, *in_pMsg); break;
+	case SKID_SJ_SUNSTANCE: result = CPCFriendClass::SJ_SUNSTANCE(this, *in_pMsg); break;
+	case SKID_SJ_LIGHTOFSTAR: result = CPCFriendClass::SJ_LIGHTOFSTAR(this, *in_pMsg); break;
+	case SKID_SJ_BOOKOFDIMENSION: result = CPCFriendClass::SJ_BOOKOFDIMENSION(this, *in_pMsg); break;
+	case SKID_SJ_FALLINGSTAR: result = CPCFriendClass::SJ_FALLINGSTAR(this, *in_pMsg); break;
+	case SKID_SJ_FALLINGSTAR_ATK: result = CPCFriendClass::SJ_FALLINGSTAR_ATK(this, *in_pMsg); break;
+	case SKID_SU_POWEROFFLOCK: result = CPCFriendClass::SU_POWEROFFLOCK(this, *in_pMsg); break;
+	case SKID_SU_HISS: result = CPCFriendClass::SU_HISS(this, *in_pMsg); break;
+	case SKID_SU_CHATTERING: result = CPCFriendClass::SU_CHATTERING(this, *in_pMsg); break;
+	case SKID_SU_MEOWMEOW: result = CPCFriendClass::SU_MEOWMEOW(this, *in_pMsg); break;
+	case SKID_SU_GROOMING: result = CPCFriendClass::SU_GROOMING(this, *in_pMsg); break;
+	case SKID_SU_PURRING: result = CPCFriendClass::SU_PURRING(this, *in_pMsg); break;
+	case SKID_SU_SHRIMPARTY: result = CPCFriendClass::SU_SHRIMPARTY(this, *in_pMsg); break;
+	case SKID_ALL_ASSISTANT_VENDING: result = StoreAssistant::UseVendingSkill(this, *in_pMsg); break;
+	case SKID_ALL_ASSISTANT_BUYING: result = StoreAssistant::UseBuyingSkill(this, *in_pMsg); break;
+	case SKID_WE_CALLALLFAMILY: result = CPCFriendClass::WE_CALLALLFAMILY(this, *in_pMsg); break;
+	case SKID_WE_ONEFOREVER: result = CPCFriendClass::WE_ONEFOREVER(this, target, *in_pMsg); break;
+	case SKID_WE_CHEERUP: result = CPCFriendClass::WE_CHEERUP(this, *in_pMsg); break;
+	case 5069: result = Skill5069(this, *in_pMsg); break;
+	case 5070: result = Skill5070(this, *in_pMsg); break;
+	case SKID_SJ_GRAVITYCONTROL: result = CPCFriendClass::SJ_GRAVITYCONTROL(this, target, *in_pMsg); break;
+	case SKID_SJ_SOLARBURST: result = CPCFriendClass::SJ_SOLARBURST(this, *in_pMsg); break;
+	case SKID_SJ_STARSTANCE: result = CPCFriendClass::SJ_STARSTANCE(this, *in_pMsg); break;
+	case SKID_SJ_LIGHTOFSUN: result = CPCFriendClass::SJ_LIGHTOFSUN(this, *in_pMsg); break;
+	case SKID_SP_SOULCOLLECT: result = CPCFriendClass::SP_SOULCOLLECT(this, *in_pMsg); break;
+	case SKID_SP_SOULGOLEM: result = CPCFriendClass::SP_SOULGOLEM(this, target, *in_pMsg); break;
+	case SKID_SP_SOULSHADOW: result = CPCFriendClass::SP_SOULSHADOW(this, target, *in_pMsg); break;
+	case SKID_SP_SOULFALCON: result = CPCFriendClass::SP_SOULFALCON(this, target, *in_pMsg); break;
+	case SKID_SP_SOULFAIRY: result = CPCFriendClass::SP_SOULFAIRY(this, target, *in_pMsg); break;
+	case SKID_SP_SOULUNITY: result = CPCFriendClass::SP_SOULUNITY(this, *in_pMsg); break;
+	case SKID_SP_SOULCURSE: result = CPCFriendClass::SP_SOULCURSE(this, target, *in_pMsg); break;
+	case SKID_SP_SOULDIVISION: result = CPCFriendClass::SP_SOULDIVISION(this, target, *in_pMsg); break;
+	case SKID_SP_SOULREAPER: result = CPCFriendClass::SP_SOULREAPER(this, *in_pMsg); break;
+	case SKID_SP_SOULREVOLVE: result = CPCFriendClass::SP_SOULREVOLVE(this, target, *in_pMsg); break;
+	case SKID_SP_KAUTE: result = CPCFriendClass::SP_KAUTE(this, target, *in_pMsg); break;
+	case SKID_ECL_SNOWFLIP: result = CPCFriendClass::ECL_SNOWFLIP(this, target, *in_pMsg); break;
+	case SKID_ECL_PEONYMAMY: result = CPCFriendClass::ECL_PEONYMAMY(this, target, *in_pMsg); break;
+	case SKID_ECL_SADAGUI: result = CPCFriendClass::ECL_SADAGUI(this, target, *in_pMsg); break;
+	case SKID_ECL_SEQUOIADUST: result = CPCFriendClass::ECL_SEQUOIADUST(this, target, *in_pMsg); break;
+	case SKID_RA_UNLIMIT: result = CPCFriendClass::RA_UNLIMIT(this, *in_pMsg); break;
+	case SKID_RK_LUXANIMA: result = CPCFriendClass::RK_LUXANIMA(this, *in_pMsg); break;
+	case SKID_WM_FRIGG_SONG: result = CPCFriendClass::WM_FRIGG_SONG(this, *in_pMsg); break;
+	case SKID_SO_ELEMENTAL_SHIELD: result = CPCFriendClass::SO_ELEMENTAL_SHIELD(this, *in_pMsg); break;
+	case SKID_SC_ESCAPE: result = CPCFriendClass::SC_ESCAPE(this, *in_pMsg); break;
+	case SKID_AB_OFFERTORIUM: result = CPCFriendClass::AB_OFFERTORIUM(this, *in_pMsg); break;
+	case SKID_WL_TELEKINESIS_INTENSE: result = CPCFriendClass::WL_TELEKINESIS_INTENSE(this, *in_pMsg); break;
+	case SKID_LG_KINGS_GRACE: result = CPCFriendClass::LG_KINGS_GRACE(this, *in_pMsg); break;
+	case SKID_ALL_FULL_THROTTLE: result = CPCFriendClass::ALL_FULL_THROTTLE(this, *in_pMsg); break;
+	case SKID_CG_SPECIALSINGER: result = CPCFriendClass::CG_SPECIALSINGER(this, *in_pMsg); break;
+	case SKID_AB_VITUPERATUM: result = CPCFriendClass::AB_VITUPERATUM(this, target, *in_pMsg); break;
+	case SKID_AB_CONVENIO: result = CPCFriendClass::AB_CONVENIO(this, *in_pMsg); break;
 	case SKID_AB_EUCHARISTICA:
 	case SKID_WL_RADIUS:
 	case SKID_WL_FREEZE_SP:
 		break;
 	default:
-		result = Actor_ThirdJobSkillOperateToCharacter(skid, target, msg);
+		result = Actor_ThirdJobSkillOperateToCharacter(in_SKID, target, in_pMsg);
 		break;
 	}
-	if (result == SKILL_RETURN_FAILED_POSTDEALY)
+	switch (result)
 	{
-		BeginSkillPostDelay(skid, msg->skLevel);
-		return;
+	case SKILL_RETURN_SUCCESS:
+		if (in_SKID == SKID_GC_CLOAKINGEXCEED)
+			NotifyUseSkill(SKID_GC_CLOAKINGEXCEED, in_TargetAID, GetAccountID(), -1, true);
+		else if (MSGpar::IsNotifySkillAck(in_SKID, in_Var))
+			NotifyUseSkill(in_SKID, in_TargetAID, GetAccountID(), in_pMsg->skLevel, true);
+		BeginSkillPostDelay(in_SKID, in_pMsg->skLevel);
+		m_pcBattle.CheckPushingSkill(in_SKID, target);
+		m_pcBattle.CheckSkillSpecialOption(in_SKID, target, 0, 0);
+		break;
+	case SKILL_RETURN_FAILED_POSTDEALY:
+		BeginSkillPostDelay(in_SKID, in_pMsg->skLevel);
+		break;
 	}
-	if (result != SKILL_RETURN_SUCCESS)
-		return;
-	if (skid == SKID_GC_CLOAKINGEXCEED)
-		NotifyUseSkill(SKID_GC_CLOAKINGEXCEED, in_TargetAID, GetAccountID(), -1, true);
-	else if (!((skid >= 0x7f9 && skid <= 0x7fb) || skid == SKID_AB_PRAEFATIO || (unsigned short)(skid - 0x7ff) <= 1) && !NotifiesItselfAsb6(skid))
-	{
-		if (MSGpar::IsNotifySkillAck(skid, in_Var))
-			NotifyUseSkill(skid, in_TargetAID, GetAccountID(), msg->skLevel, true);
-	}
-	BeginSkillPostDelay(skid, msg->skLevel);
-	m_pcBattle.CheckPushingSkill(skid, target);
-	m_pcBattle.CheckSkillSpecialOption(skid, target, 0, 0);
 }
 
 void CPC::OnThirdJobSkillToGround(unsigned short in_SKID, MSG_TYPE_SKILLDATA* in_pMsg, MSGpar::CVar in_Var)
@@ -1236,6 +1237,8 @@ void CPC::OnThirdJobSkillToGround(unsigned short in_SKID, MSG_TYPE_SKILLDATA* in
 	}
 }
 
+// OFFSET: 0x00528B19
+// FUNCTION: fn_06288
 bool CPC::IsEnableThirdJobSkillAttack(unsigned short in_SKID, CCharacter* in_Target)
 {
 	if (in_Target && in_Target->IsTarget(this, 0))
@@ -1243,6 +1246,7 @@ bool CPC::IsEnableThirdJobSkillAttack(unsigned short in_SKID, CCharacter* in_Tar
 	return false;
 }
 
+// FOLDED: fn_06289
 bool CPC::IsEnableThirdJobSkillOperate(int in_SKID, CCharacter* in_Target, CSkillTypeInfo* in_Info)
 {
 	if (!in_Target)
@@ -1359,3 +1363,158 @@ void PartyOperationInMap(CPC* in_cpPC, const SkillStuff::Operation_BT& in_Op, bo
 }
 
 #include "PCSongsAsb7.inl"
+
+namespace
+{
+// OFFSET: 0x0045F4A4
+// FUNCTION: fn_02784
+void RL_S_STORM_Operation::final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent) const
+{
+	if (m_List.empty())
+		return;
+	SKILLATTACK_MSG msg;
+	msg.SKID = SKID_RL_S_STORM;
+	msg.actionType = ACTION_SPLASH;
+	msg.m_SKLevel = (short)in_SKLevel;
+	msg.skLevel = (short)in_SKLevel;
+	msg.m_HitCount = 1;
+	msg.srcAID = m_cpPC->GetAccountID();
+	msg.m_Cell1 = (short)in_xPos;
+	msg.m_Cell2 = (short)in_yPos;
+	for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+	{
+		CActor* target = *iter;
+		msg.targetAID = target->GetAccountID();
+		if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
+		{
+			int targetLevel = 0;
+			int targetAgi = 0;
+			int dex = 0;
+			target->GetParameterValue(VAR_CLEVEL, targetLevel);
+			target->GetParameterValue(VAR_AGI, targetAgi);
+			m_cpPC->GetParameterValue(VAR_DEX, dex);
+			const int base = in_SKLevel * 5;
+			const int dexBonus = (dex - 100) / 4;
+			const int agiBonus = (targetAgi - 100) / 4;
+			const int percent = max(0, dexBonus) - max(0, agiBonus) - targetLevel / 10 + base;
+			if (GetServerRandom(0, 20000) % 100 < max(base, percent))
+			{
+				CCharacterMgr::GetObj()->SendMsg(NULL, target, CM_DAMAGE_EQUIPMENT, 0x100, 0, 0, MSGpar::CVar());
+			}
+		}
+	}
+}
+
+// OFFSET: 0x00453E87
+// FUNCTION: fn_02618
+void SO_ELEMENTAL_SHIELD_Operation::final(int in_SKLevel) const
+{
+	// GLOBAL: gl_03935
+	static const SK_SO_ELEMENTAL_SHIELD* cpSK_SO_ELEMENTAL_SHIELD = static_cast<const SK_SO_ELEMENTAL_SHIELD*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SO_ELEMENTAL_SHIELD));
+	if (m_List.empty())
+		return;
+	CPC* pc = m_cpPC;
+	const int maxSP = pc->GetMaxSP();
+	const int shieldHP = cpSK_SO_ELEMENTAL_SHIELD->GetShieldHP(in_SKLevel) + maxSP;
+	const int hp = (pc->m_characterInfo.clevel + pc->m_characterInfo.Int) * 65 + shieldHP;
+	const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+	for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+	{
+		CCharacter* target = *iter;
+		int xPos = 0;
+		int yPos = 0;
+		target->GetParameterValue(VAR_CURXPOS, xPos);
+		target->GetParameterValue(VAR_CURYPOS, yPos);
+		CCharacterMgr::GetObj()->CreateSkill2(group, xPos, yPos, target->GetMapRes(), 0x7e, target->GetAccountID(),
+			cpSK_SO_ELEMENTAL_SHIELD->GetLifeTM(in_SKLevel) + timeGetTime(), (short)in_SKLevel, SKID_SO_ELEMENTAL_SHIELD,
+			cpSK_SO_ELEMENTAL_SHIELD->GetDefenceCount(in_SKLevel), hp, 0, -1);
+		CCharacterMgr::GetObj()->CreateSkill3(0x85, target->GetMapRes(), xPos, yPos, group, -1, target->GetAccountID(),
+			timeGetTime() + 10000, (short)in_SKLevel, 25, 10000, 0, 0);
+	}
+}
+
+// OFFSET: 0x0045B72B
+// FUNCTION: fn_02737
+void SU_SHRIMPARTYoperation::final(int in_SKLevel) const
+{
+	// GLOBAL: gl_03936
+	static SK_SU_FRESHSHRIMP* cpFreshShrimp = static_cast<SK_SU_FRESHSHRIMP*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SU_FRESHSHRIMP));
+	const int healPercent = m_cpPC->m_pcSkill.GetSkillLevel(SKID_SU_SPIRITOFSEA, 0) > 0 ? 80 : 50;
+	const int interval = cpFreshShrimp->GetVAL1((short)m_cpPC->m_pcSkill.GetSkillLevel(SKID_SU_FRESHSHRIMP, 0));
+	for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+	{
+		CActor* actor = *iter;
+		m_cpPC->NotifyUseSkill(SKID_SU_SHRIMPARTY, actor->GetAccountID(), actor->GetAccountID(), in_SKLevel, true);
+		actor->SetEffective(EFST_FRESHSHRIMP, 120000, in_SKLevel, (int)(m_cpPC->GetHealAmount(actor, 5, 0) * healPercent / 100), interval, 0);
+	}
+}
+
+// OFFSET: 0x0045178D
+// FUNCTION: fn_02577
+void SU_SCRATCHoperation::operator()(CCharacter* in_cpCharacter) const
+{
+	if (m_cpPC != in_cpCharacter && in_cpCharacter->IsTarget(m_cpPC, 0) != 0)
+		m_List.push_back(in_cpCharacter);
+}
+
+// OFFSET: 0x00451DCB
+// FUNCTION: fn_02587
+void GN_ILLUSIONDOPING_Operation::operator()(CActor* in_cpActor) const
+{
+	if (in_cpActor != m_cpPC && in_cpActor->IsTarget(m_cpPC, 0) != 0)
+		m_List.push_back(in_cpActor);
+}
+
+// OFFSET: 0x004585F4
+// FUNCTION: fn_02695
+void SU_SVG_SPIRIToperation::operator()(CCharacter* in_cpCharacter)
+{
+	if (!in_cpCharacter->IsTarget(m_cpPC, 0) || in_cpCharacter == m_cpPC)
+		return;
+	int xPos = 0;
+	int yPos = 0;
+	in_cpCharacter->GetParameterValue(VAR_CURXPOS, xPos);
+	in_cpCharacter->GetParameterValue(VAR_CURYPOS, yPos);
+	if (in_cpCharacter->GetType() == SKILL_TYPE)
+	{
+		if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpCharacter)->GetSKID())
+			return;
+	}
+	else
+	{
+		if (!in_cpCharacter->IsActor())
+			return;
+		if (!m_cpMapRes->IsDirectPath2(m_xPos, m_yPos, xPos, yPos, true))
+			return;
+	}
+	const float fromStart = (float)((m_xEnd - m_xPos) * (xPos - m_xPos) + (m_yEnd - m_yPos) * (yPos - m_yPos));
+	if (0 > fromStart)
+		return;
+	const float fromEnd = (float)((m_xPos - m_xEnd) * (xPos - m_xEnd) + (m_yPos - m_yEnd) * (yPos - m_yEnd));
+	if (0 > fromEnd)
+		return;
+	const float distance = (float)(std::pow(xPos - m_xPos, 2) + std::pow(yPos - m_yPos, 2));
+	const float length = (float)(std::pow(m_xEnd - m_xPos, 2) + std::pow(m_yEnd - m_yPos, 2));
+	if (distance - fromStart * fromStart / length > 1.0f)
+		return;
+	m_targets.push_back(static_cast<CActor*>(in_cpCharacter));
+}
+
+// OFFSET: 0x0046302D
+// FUNCTION: fn_02837
+void ForceTransferOperation::operator()(CActor* in_cpActor) const
+{
+	if (m_cpPC == in_cpActor || in_cpActor->GetType() != PC_TYPE)
+		return;
+	MAPMOVE_MSG move;
+	move.type = 0;
+	move.xPos = 0;
+	move.yPos = 0;
+	move.mapName[0] = 0;
+	strcpy_s(move.mapName, sizeof(move.mapName), "sec_pri.gat");
+	move.xPos = 24;
+	move.yPos = 78;
+	move.type = 0;
+	CCharacterMgr::GetObj()->SendMsg(NULL, in_cpActor, CM_MAPMOVE, (int)&move, 3, 0, MSGpar::CVar());
+}
+}

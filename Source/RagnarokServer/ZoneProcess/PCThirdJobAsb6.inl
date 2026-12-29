@@ -307,6 +307,8 @@ int CPCFriendClass::FlashComboStep(CPC* in_cpPC, unsigned long& in_TargetAID, in
 }
 
 // ASB6 0x4235b1
+// OFFSET: 0x004535B5
+// FUNCTION: fn_02612
 CActor::SKILL_RETURN CPCFriendClass::SR_FLASHCOMBO(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static const SK_SR_FLASHCOMBO* cpSK_SR_FLASHCOMBO = static_cast<const SK_SR_FLASHCOMBO*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SR_FLASHCOMBO));
@@ -335,11 +337,7 @@ struct GN_ILLUSIONDOPING_Operation : public SkillStuff::Operation_BT
 	mutable std::vector<CActor*> m_List;
 
 	explicit GN_ILLUSIONDOPING_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpPC != in_cpActor && in_cpActor->IsTarget(m_cpPC, 0) != 0)
-			m_List.push_back(in_cpActor);
-	}
+	virtual void operator()(CActor* in_cpActor) const;
 	void final(int in_SKLevel, int in_Percent) const
 	{
 		if (m_List.empty())
@@ -707,29 +705,7 @@ struct SO_ELEMENTAL_SHIELD_Operation : public SkillStuff::Operation_BT
 		if (!IsOn_SA_LANDPROTECTOR(in_cpActor))
 			m_List.push_back(in_cpActor);
 	}
-	void final(int in_SKLevel) const
-	{
-		static const SK_SO_ELEMENTAL_SHIELD* cpSK_SO_ELEMENTAL_SHIELD = static_cast<const SK_SO_ELEMENTAL_SHIELD*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SO_ELEMENTAL_SHIELD));
-		if (m_List.empty())
-			return;
-		CPC* pc = m_cpPC;
-		int hp = pc->GetMaxSP() + cpSK_SO_ELEMENTAL_SHIELD->GetShieldHP(in_SKLevel)
-			+ (pc->m_characterInfo.Int + pc->m_characterInfo.clevel) * 65;
-		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CCharacter* target = *iter;
-			int xPos = 0;
-			int yPos = 0;
-			target->GetParameterValue(VAR_CURXPOS, xPos);
-			target->GetParameterValue(VAR_CURYPOS, yPos);
-			CCharacterMgr::GetObj()->CreateSkill2(group, xPos, yPos, target->GetMapRes(), 0x7e, target->GetAccountID(),
-				cpSK_SO_ELEMENTAL_SHIELD->GetLifeTM(in_SKLevel) + timeGetTime(), (short)in_SKLevel, SKID_SO_ELEMENTAL_SHIELD,
-				cpSK_SO_ELEMENTAL_SHIELD->GetDefenceCount(in_SKLevel), hp, 0, -1);
-			CCharacterMgr::GetObj()->CreateSkill3(0x85, target->GetMapRes(), xPos, yPos, group, -1, target->GetAccountID(),
-				timeGetTime() + 10000, (short)in_SKLevel, 25, 10000, 0, 0);
-		}
-	}
+	void final(int in_SKLevel) const;
 };
 }  // namespace
 
@@ -1053,17 +1029,7 @@ struct ForceTransferOperation : public SkillStuff::Operation_BT
 	CPC* m_cpPC;
 
 	explicit ForceTransferOperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpPC == in_cpActor || in_cpActor->GetType() != PC_TYPE)
-			return;
-		MAPMOVE_MSG move;
-		strcpy(move.mapName, "sec_pri.gat");
-		move.xPos = 24;
-		move.yPos = 78;
-		move.type = 0;
-		CCharacterMgr::GetObj()->SendMsg(NULL, in_cpActor, CM_MAPMOVE, (int)&move, 3, 0, MSGpar::CVar());
-	}
+	virtual void operator()(CActor* in_cpActor) const;
 };
 
 }  // namespace
@@ -1103,7 +1069,7 @@ struct GM_WIDE_RESURRECTION_Operation : public SkillStuff::Operation_BT
 		}
 	}
 };
-}  // namespace
+}
 
 // ASB6 0x428c20
 // OFFSET: 0x00463455

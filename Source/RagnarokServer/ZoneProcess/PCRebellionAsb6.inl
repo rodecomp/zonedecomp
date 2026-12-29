@@ -34,6 +34,8 @@ CActor::SKILL_RETURN CPCFriendClass::RL_RICHS_COIN(CPC* in_cpPC, const MSG_TYPE_
 }
 
 // ASB6 0x425871: the target's own defence makes the blow stronger
+// OFFSET: 0x0045E049
+// FUNCTION: fn_02768
 CActor::SKILL_RETURN CPCFriendClass::RL_MASS_SPIRAL(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static const SK_RL_MASS_SPIRAL* cpSK_RL_MASS_SPIRAL = static_cast<const SK_RL_MASS_SPIRAL*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_MASS_SPIRAL));
@@ -46,10 +48,10 @@ CActor::SKILL_RETURN CPCFriendClass::RL_MASS_SPIRAL(CPC* in_cpPC, CCharacter* in
 	int percent = defence * in_Data.skLevel + cpSK_RL_MASS_SPIRAL->GetATKPercent(in_Data.skLevel);
 	SKILLATTACK_MSG msg;
 	msg.SKID = SKID_RL_MASS_SPIRAL;
+	msg.actionType = ACTION_SKILL;
 	msg.m_SKLevel = (short)in_Data.skLevel;
 	msg.skLevel = (short)in_Data.skLevel;
 	msg.m_HitCount = 1;
-	msg.actionType = ACTION_SKILL;
 	msg.srcAID = in_cpPC->GetAccountID();
 	msg.m_Cell1 = (short)in_cpPC->m_pathInfo.m_moveInfo.xPos;
 	msg.m_Cell2 = (short)in_cpPC->m_pathInfo.m_moveInfo.yPos;
@@ -277,42 +279,7 @@ struct RL_S_STORM_Operation : public SkillStuff::Operation_BT
 		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor)
 			m_List.push_back(in_cpActor);
 	}
-	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent  ) const
-	{
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_RL_S_STORM;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.m_HitCount = 1;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_Cell1 = (short)in_xPos;
-		msg.m_Cell2 = (short)in_yPos;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			msg.targetAID = target->GetAccountID();
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
-			{
-				int targetLevel = 0;
-				int targetAgi = 0;
-				int dex = 0;
-				target->GetParameterValue(VAR_CLEVEL, targetLevel);
-				target->GetParameterValue(VAR_AGI, targetAgi);
-				m_cpPC->GetParameterValue(VAR_DEX, dex);
-				const int base = in_SKLevel * 5;
-				const int dexBonus = (dex - 100) / 4;
-				const int agiBonus = (targetAgi - 100) / 4;
-				const int percent = max(0, dexBonus) - max(0, agiBonus) - targetLevel / 10 + base;
-				if (GetServerRandom(0, 20000) % 100 < max(base, percent))
-				{
-					CCharacterMgr::GetObj()->SendMsg(NULL, target, CM_DAMAGE_EQUIPMENT, 0x100, 0, 0, MSGpar::CVar());  // 0x45f5cc: the helmet only
-				}
-			}
-		}
-	}
+	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent  ) const;
 };
 }  // namespace
 
@@ -609,6 +576,8 @@ struct RL_R_TRIP_Operation : public SkillStuff::Operation_BT
 		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor)
 			m_List.push_back(in_cpActor);
 	}
+	// OFFSET: 0x0045B86A
+	// FUNCTION: fn_02738
 	virtual ~RL_R_TRIP_Operation() {}
 	void final(int in_SKLevel, int in_xPos, int in_yPos) const
 	{
@@ -759,13 +728,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FIRE_RAIN(CPC* in_cpPC, const MSG_TYPE_S
 	int xPos = in_cpPC->m_pathInfo.m_moveInfo.xPos;
 	int yPos = in_cpPC->m_pathInfo.m_moveInfo.yPos;
 	const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-	CMyPoint from;
-	from.m_x = xPos;
-	from.m_y = yPos;
-	CMyPoint to;
-	to.m_x = in_Data.xPos;
-	to.m_y = in_Data.yPos;
-	int direction = cpSK_RL_FIRE_RAIN->GetDirection(from, to);
+	int direction = cpSK_RL_FIRE_RAIN->GetDirection(CMyPoint(xPos, yPos), CMyPoint(in_Data.xPos, in_Data.yPos));
 	int percent = RL_VALUE(RL_FIRE_RAIN, GetNeedCoinCount, 0x2719, in_Data.skLevel);
 	bool isDestroy = false;
 	if (GetServerRandom(0, 20000) % 100 < percent)
@@ -779,9 +742,10 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FIRE_RAIN(CPC* in_cpPC, const MSG_TYPE_S
 			CSkill* skill = CCharacterMgr::GetObj()->CreateSkill2(group, in_Data.xPos + i, in_Data.yPos, in_cpPC->GetMapRes(), 0x105,
 				in_cpPC->GetAccountID(), timeGetTime() + 10000, (short)in_Data.skLevel, SKID_RL_FIRE_RAIN, 0, 0, 0, -1);
 			if (skill != NULL)
-				++created;
-			if (skill != NULL)
+			{
 				skill->SetInstantVar(CInstantVar::DESTROY_SKILL_OBJ_BY_RL_FIRERAIN, isDestroy);
+				++created;
+			}
 		}
 		break;
 	case 2:
@@ -790,9 +754,10 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FIRE_RAIN(CPC* in_cpPC, const MSG_TYPE_S
 			CSkill* skill = CCharacterMgr::GetObj()->CreateSkill2(group, in_Data.xPos, in_Data.yPos + i, in_cpPC->GetMapRes(), 0x105,
 				in_cpPC->GetAccountID(), timeGetTime() + 10000, (short)in_Data.skLevel, SKID_RL_FIRE_RAIN, 2, 0, 0, -1);
 			if (skill != NULL)
-				++created;
-			if (skill != NULL)
+			{
 				skill->SetInstantVar(CInstantVar::DESTROY_SKILL_OBJ_BY_RL_FIRERAIN, isDestroy);
+				++created;
+			}
 		}
 		break;
 	case 4:
@@ -801,9 +766,10 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FIRE_RAIN(CPC* in_cpPC, const MSG_TYPE_S
 			CSkill* skill = CCharacterMgr::GetObj()->CreateSkill2(group, in_Data.xPos + i, in_Data.yPos, in_cpPC->GetMapRes(), 0x105,
 				in_cpPC->GetAccountID(), timeGetTime() + 10000, (short)in_Data.skLevel, SKID_RL_FIRE_RAIN, 4, 0, 0, -1);
 			if (skill != NULL)
-				++created;
-			if (skill != NULL)
+			{
 				skill->SetInstantVar(CInstantVar::DESTROY_SKILL_OBJ_BY_RL_FIRERAIN, isDestroy);
+				++created;
+			}
 		}
 		break;
 	case 6:
@@ -812,9 +778,10 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FIRE_RAIN(CPC* in_cpPC, const MSG_TYPE_S
 			CSkill* skill = CCharacterMgr::GetObj()->CreateSkill2(group, in_Data.xPos, in_Data.yPos + i, in_cpPC->GetMapRes(), 0x105,
 				in_cpPC->GetAccountID(), timeGetTime() + 10000, (short)in_Data.skLevel, SKID_RL_FIRE_RAIN, 6, 0, 0, -1);
 			if (skill != NULL)
-				++created;
-			if (skill != NULL)
+			{
 				skill->SetInstantVar(CInstantVar::DESTROY_SKILL_OBJ_BY_RL_FIRERAIN, isDestroy);
+				++created;
+			}
 		}
 		break;
 	}
@@ -987,6 +954,8 @@ struct RL_HAMMER_OF_GOD_Operation : public SkillStuff::Operation_BT
 }  // namespace
 
 // ASB6 0x42861b: without the player's marker it falls up to eight cells beside the target; takes all the coins
+// OFFSET: 0x0045DAC0
+// FUNCTION: fn_02765
 CActor::SKILL_RETURN CPCFriendClass::RL_HAMMER_OF_GOD(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_RL_HAMMER_OF_GOD* cpSK_RL_HAMMER_OF_GOD = static_cast<SK_RL_HAMMER_OF_GOD*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_HAMMER_OF_GOD));
@@ -1008,7 +977,8 @@ CActor::SKILL_RETURN CPCFriendClass::RL_HAMMER_OF_GOD(CPC* in_cpPC, CCharacter* 
 	const int coins = (short)coinCount;
 	in_cpPC->m_pcSkill.MinusSpirits(coinCount);
 	int plusPercent;  // for each coin
-	if (in_cpTarget->GetEffective(EFST_C_MARKER, 0) != in_cpPC->GetAccountID())
+	const int marker = in_cpTarget->GetEffective(EFST_C_MARKER, 0);
+	if (in_cpPC->GetAccountID() != marker)
 	{
 		const int x = xPos - 7 + GetServerRandom(0, 20000) % 15;
 		const int y = yPos - 7 + GetServerRandom(0, 20000) % 15;

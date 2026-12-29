@@ -545,6 +545,8 @@ CActor::SKILL_RETURN CPCFriendClass::SJ_STAREMPEROR(CPC* in_cpPC, const MSG_TYPE
 }
 
 // 0x4621e2
+// OFFSET: 0x004621E2
+// FUNCTION: fn_02824
 CActor::SKILL_RETURN CPCFriendClass::SJ_NOVAEXPLOSING(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	if (in_cpPC->GetMapRes() == NULL)
@@ -555,7 +557,7 @@ CActor::SKILL_RETURN CPCFriendClass::SJ_NOVAEXPLOSING(CPC* in_cpPC, CCharacter* 
 	const int attack = in_cpPC->GetNormalAttackPower(in_cpTarget, 1, SKID_SJ_NOVAEXPLOSING, (unsigned short)in_Data.skLevel, 0, 0);
 	int damage = cpSK_SJ_NOVAEXPLOSING->GetATKPercent(in_Data.skLevel) * attack / 100;
 	const int hp = (int)(in_cpPC->GetParameterValue64(VAR_MAXHP) / (6 - in_Data.skLevel));
-	damage += 2 * (in_Data.skLevel * (int)in_cpPC->GetParameterValue64(VAR_MAXSP));
+	damage += 2 * in_Data.skLevel * (int)in_cpPC->GetParameterValue64(VAR_MAXSP);
 	damage += hp;
 	SKILLATTACK_MSG msg;
 	msg.SKID = SKID_SJ_NOVAEXPLOSING;
@@ -578,6 +580,8 @@ CActor::SKILL_RETURN CPCFriendClass::SJ_NOVAEXPLOSING(CPC* in_cpPC, CCharacter* 
 }
 
 // 0x461ae9: a player's own strength and burden weigh it down; again to let it go
+// OFFSET: 0x00461AE9
+// FUNCTION: fn_02818
 CActor::SKILL_RETURN CPCFriendClass::SJ_GRAVITYCONTROL(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	if (in_cpTarget->GetType() != PC_TYPE)
@@ -596,7 +600,9 @@ CActor::SKILL_RETURN CPCFriendClass::SJ_GRAVITYCONTROL(CPC* in_cpPC, CCharacter*
 		damage -= static_cast<CActor*>(in_cpPC)->GetModifiedTargetTotalDEF(in_cpTarget);
 		const int percent = CActorFormula_CommonSupport(in_cpPC).GetFinalDamageATKPercent_AfterApplyTargetMDEF(in_cpTarget, 251);
 		const double factor = percent / 100.0;
-		in_cpTarget->SetEffective(EFST_GRAVITYCONTROL, cpSK_SJ_GRAVITYCONTROL->GetVAL1(in_Data.skLevel), 1, (int)(factor * (damage >= 0 ? damage : 0)), 0, 0);
+		if (damage < 0)
+			damage = 0;
+		in_cpTarget->SetEffective(EFST_GRAVITYCONTROL, cpSK_SJ_GRAVITYCONTROL->GetVAL1(in_Data.skLevel), 1, (int)(factor * damage), 0, 0);
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
 }

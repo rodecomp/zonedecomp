@@ -383,6 +383,8 @@ CActor::SKILL_RETURN CPCFriendClass::SP_SOULREAPER(CPC* in_cpPC, const MSG_TYPE_
 }
 
 // 0x460691: the target's soul turns into VAL1 SP
+// OFFSET: 0x00460691
+// FUNCTION: fn_02799
 CActor::SKILL_RETURN CPCFriendClass::SP_SOULREVOLVE(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	SP_SKILL(SOULREVOLVE);
@@ -393,9 +395,7 @@ CActor::SKILL_RETURN CPCFriendClass::SP_SOULREVOLVE(CPC* in_cpPC, CCharacter* in
 	in_cpTarget->ResetEffective(EFFECT_SOULFAIRY, 0);
 	in_cpTarget->ResetEffective(EFFECT_SOULFALCON, 0);
 	in_cpTarget->ResetEffective(EFST_SOULLINK, 0);
-	// DEVIATION: ASB7 (0x460691) uses the target as a player without a check; ours checks its type
-	if (in_cpTarget->GetType() == PC_TYPE)
-		static_cast<CPC*>(in_cpTarget)->NotifyRecoveryValue(VAR_SP, cpSK_SP_SOULREVOLVE->GetVAL1(in_Data.skLevel), in_cpTarget->GetParameterValue64(VAR_MAXSP));
+	static_cast<CPC*>(in_cpTarget)->NotifyRecoveryValue(VAR_SP, cpSK_SP_SOULREVOLVE->GetVAL1(in_Data.skLevel), in_cpTarget->GetParameterValue64(VAR_MAXSP));
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 

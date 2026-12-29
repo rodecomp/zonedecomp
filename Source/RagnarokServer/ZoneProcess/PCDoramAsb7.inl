@@ -312,11 +312,7 @@ struct SU_SCRATCHoperation : public SkillStuff::OperationCharacter_BT
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
 	explicit SU_SCRATCHoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpCharacter) const
-	{
-		if (m_cpPC != in_cpCharacter && in_cpCharacter->IsTarget(m_cpPC, 0) != 0)
-			m_List.push_back(in_cpCharacter);
-	}
+	virtual void operator()(CCharacter* in_cpCharacter) const;
 	void final(int in_SKLevel, int in_ATKPercent, int in_BleedingTime) const
 	{
 		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
@@ -352,19 +348,7 @@ struct SU_SHRIMPARTYoperation : public SkillStuff::Operation_BT
 		if (m_cpPC == in_cpActor || IsSUPartyActor(m_cpPC, in_cpActor))
 			m_List.push_back(in_cpActor);
 	}
-	void final(int in_SKLevel) const
-	{
-		DORAM_SKILL(SU_FRESHSHRIMP);
-		const int healPercent = 0 < m_cpPC->m_pcSkill.GetSkillLevel(SKID_SU_SPIRITOFSEA, 0) ? 80 : 50;
-		// without Fresh Shrimp the interval is 0
-		const int interval = cpSK_SU_FRESHSHRIMP->GetVAL1((short)m_cpPC->m_pcSkill.GetSkillLevel(SKID_SU_FRESHSHRIMP, 0));
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* actor = *iter;
-			m_cpPC->NotifyUseSkill(SKID_SU_SHRIMPARTY, actor->GetAccountID(), actor->GetAccountID(), in_SKLevel, true);
-			actor->SetEffective(EFST_FRESHSHRIMP, 120000, in_SKLevel, (int)(m_cpPC->GetHealAmount(actor, 5, 0) * healPercent / 100), interval, 0);
-		}
-	}
+	void final(int in_SKLevel) const;
 };
 
 // everyone at most one cell beside the line from the player to one cell behind the target
@@ -383,38 +367,7 @@ public:
 		m_xEnd = (int)((distance + 1.0f) * xStep + m_xPos);
 		m_yEnd = (int)((distance + 1.0f) * yStep + m_yPos);
 	}
-	virtual void operator()(CCharacter* in_cpCharacter)  // 0x4585f4
-	{
-		if (!in_cpCharacter->IsTarget(m_cpPC, 0) || in_cpCharacter == m_cpPC)
-			return;
-		int xPos = 0;
-		int yPos = 0;
-		in_cpCharacter->GetParameterValue(VAR_CURXPOS, xPos);
-		in_cpCharacter->GetParameterValue(VAR_CURYPOS, yPos);
-		if (in_cpCharacter->GetType() == SKILL_TYPE)
-		{
-			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpCharacter)->GetSKID())
-				return;
-		}
-		else
-		{
-			if (!in_cpCharacter->IsActor())
-				return;
-			if (!m_cpMapRes->IsDirectPath2(m_xPos, m_yPos, xPos, yPos, true))
-				return;
-		}
-		const float fromStart = (float)((m_xEnd - m_xPos) * (xPos - m_xPos) + (m_yEnd - m_yPos) * (yPos - m_yPos));
-		if (0 > fromStart)
-			return;
-		const float fromEnd = (float)((m_xPos - m_xEnd) * (xPos - m_xEnd) + (m_yPos - m_yEnd) * (yPos - m_yEnd));
-		if (0 > fromEnd)
-			return;
-		const float distance = (float)(std::pow(xPos - m_xPos, 2) + std::pow(yPos - m_yPos, 2));
-		const float length = (float)(std::pow(m_xEnd - m_xPos, 2) + std::pow(m_yEnd - m_yPos, 2));
-		if (distance - fromStart * fromStart / length > 1.0f)
-			return;
-		m_targets.push_back(static_cast<CActor*>(in_cpCharacter));
-	}
+	virtual void operator()(CCharacter* in_cpCharacter);
 	void final(const int in_SKLevel, const int in_Percent)  // 0x45b339
 	{
 		if (m_targets.empty())
