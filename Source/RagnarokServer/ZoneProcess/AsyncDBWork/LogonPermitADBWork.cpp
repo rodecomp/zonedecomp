@@ -1258,123 +1258,148 @@ bool CLogonPermitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 {
 	m_Result = RESULT_SUCCESS;
 
-	enumRETURN ret = LoadCharacterInfo(in_ODBCCtrl);
-	if (ret != RETURN_SUCCESS)
+	switch (LoadCharacterInfo(in_ODBCCtrl))
 	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_LOAD_CHARACTERINFO;
-		return ret != RETURN_ERROR_ODBC;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_CHARACTERINFO;
+		return true;
 	}
 
-	ret = LoadCharacterInfoEx2(in_ODBCCtrl);
-	if (ret == RETURN_SUCCESS)
-		ret = LoadPartyID(in_ODBCCtrl);
-	if (ret != RETURN_SUCCESS)
+	switch (LoadCharacterInfoEx2(in_ODBCCtrl))
 	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_LOAD_CHARACTERINFO;
-		return ret != RETURN_ERROR_ODBC;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_CHARACTERINFO;
+		return true;
 	}
 
-	ret = LoadBodyItemInfo(in_ODBCCtrl);
-	if (ret != RETURN_SUCCESS)
+	switch (LoadPartyID(in_ODBCCtrl))
 	{
-		if (ret == RETURN_ERROR_ODBC)
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_CHARACTERINFO;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_CHARACTERINFO;
+		return true;
+	}
+
+	switch (LoadBodyItemInfo(in_ODBCCtrl))
+	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_BODYITEM;
+		return false;
+	case RETURN_NO_DATA:
+		switch (InsertBodyItem(in_ODBCCtrl))
 		{
-			m_Result = RESULT_ERROR_LOAD_BODYITEM;
+		case RETURN_SUCCESS:
+			break;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_LOAD_BODYITEM_INSERT;
 			return false;
-		}
-		if (ret != RETURN_NO_DATA)
-		{
-			m_Result = RESULT_ERROR_LOAD_BODYITEM;
+		default:
+			m_Result = RESULT_ERROR_LOAD_BODYITEM_INSERT;
 			return true;
 		}
-		ret = InsertBodyItem(in_ODBCCtrl);
-		if (ret != RETURN_SUCCESS)
-		{
-			m_Result = RESULT_ERROR_LOAD_BODYITEM_INSERT;
-			return ret != RETURN_ERROR_ODBC;
-		}
+		break;
+	default:
+		m_Result = RESULT_ERROR_LOAD_BODYITEM;
+		return true;
 	}
 
-	if (Skill3rd_LoadCoolTime(in_ODBCCtrl) == RETURN_ERROR_ODBC)
+	switch (Skill3rd_LoadCoolTime(in_ODBCCtrl))
 	{
+	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_LOAD_SKILL;
 		return false;
 	}
 
-	ret = Skill3rd_Load(in_ODBCCtrl);
-	if (ret != RETURN_SUCCESS)
+	switch (Skill3rd_Load(in_ODBCCtrl))
 	{
-		if (ret == RETURN_ERROR_ODBC)
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_SKILL;
+		return false;
+	case RETURN_NO_DATA:
+		switch (Skill3rd_Load_LowerVer(in_ODBCCtrl))
 		{
-			m_Result = RESULT_ERROR_LOAD_SKILL;
-			return false;
-		}
-		if (ret != RETURN_NO_DATA)
-		{
-			m_Result = RESULT_ERROR_LOAD_SKILL;
-			return true;
-		}
-		ret = Skill3rd_Load_LowerVer(in_ODBCCtrl);
-		if (ret == RETURN_SUCCESS)
-		{
-			ret = Skill3rd_InsertAll(in_ODBCCtrl);
-			if (ret != RETURN_SUCCESS)
+		case RETURN_SUCCESS:
+			switch (Skill3rd_InsertAll(in_ODBCCtrl))
 			{
-				if (ret == RETURN_ERROR_ODBC)
-				{
-					m_Result = RESULT_ERROR_LOAD_SKILL;
-					return false;
-				}
+			case RETURN_SUCCESS:
+				break;
+			case RETURN_ERROR_ODBC:
+				m_Result = RESULT_ERROR_LOAD_SKILL;
+				return false;
+			default:
 				m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
 				return true;
 			}
 			Skill3rd_Delete_LowerVer(in_ODBCCtrl);
 			m_Effect3rd.m_bConvertLowerVer = true;
-		}
-		else
-		{
-			if (ret == RETURN_ERROR_ODBC)
+			break;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
+			return false;
+		case RETURN_NO_DATA:
 			{
-				m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
-				return false;
-			}
-			if (ret != RETURN_NO_DATA)
-			{
-				m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
-				return true;
-			}
-			// 0x107a is the Doram's job, 0x139a their first skill
-			CSkill3rdData::tagSkill Skill = { GetPureJob(m_CharacterInfo.m_data.job) == JT_DO_SUMMONER ? 0x139a : 1, 0, 0 };
-			m_Skill3rdData.m_List.push_back(Skill);
-			if (m_Skill3rdData.m_List.begin() == m_Skill3rdData.m_List.end())
-			{
-				m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
-				return true;
-			}
-			ret = Skill3rd_Update(in_ODBCCtrl, m_GID, Skill.ID, Skill.Level, 1, 0);
-			if (ret != RETURN_SUCCESS)
-			{
-				if (ret == RETURN_ERROR_ODBC)
+				const CSkill3rdData::tagSkill Skill(GetPureJob(m_CharacterInfo.m_data.job) == JT_DO_SUMMONER ? 0x139a : 1, 0, 0);
+				m_Skill3rdData.m_List.push_back(Skill);
+				if (m_Skill3rdData.m_List.empty())
 				{
+					m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
+					return true;
+				}
+				switch (Skill3rd_Update(in_ODBCCtrl, m_GID, Skill.ID, Skill.Level, 1, 0))
+				{
+				case RETURN_SUCCESS:
+					break;
+				case RETURN_ERROR_ODBC:
 					m_Result = RESULT_ERROR_LOAD_SKILL;
 					return false;
+				default:
+					m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
+					return true;
 				}
-				m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
-				return true;
+				break;
 			}
+		case RETURN_ERROR:
+		default:
+			m_Result = RESULT_ERROR_LOAD_SKILL_INSERT;
+			return true;
 		}
+		break;
+	case RETURN_ERROR:
+	default:
+		m_Result = RESULT_ERROR_LOAD_SKILL;
+		return true;
 	}
 
 	if (m_Effect3rd.m_bConvertLowerVer)
 	{
-		ret = Effect3rd_Load_LowerVer(in_ODBCCtrl);
-		if (ret == RETURN_ERROR_ODBC)
+		switch (Effect3rd_Load_LowerVer(in_ODBCCtrl))
 		{
+		case RETURN_SUCCESS:
+		case RETURN_NO_DATA:
+			break;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_LOAD_EFFECITVE;
 			return false;
-		}
-		if (ret != RETURN_SUCCESS && ret != RETURN_NO_DATA)
-		{
+		case RETURN_ERROR:
+		default:
 			m_Result = RESULT_ERROR_LOAD_EFFECITVE;
 			return true;
 		}
@@ -1384,130 +1409,214 @@ bool CLogonPermitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	}
 	else
 	{
-		ret = Effect3rd_Load(in_ODBCCtrl);
-		if (ret != RETURN_SUCCESS && ret != RETURN_NO_DATA)
+		switch (Effect3rd_Load(in_ODBCCtrl))
 		{
+		case RETURN_SUCCESS:
+		case RETURN_NO_DATA:
+			break;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_LOAD_EFFECITVE;
-			return ret != RETURN_ERROR_ODBC;
-		}
-	}
-
-	ret = LoadStateData(in_ODBCCtrl);
-	if (ret != RETURN_SUCCESS)
-	{
-		if (ret == RETURN_ERROR_ODBC)
-		{
-			m_Result = RESULT_ERROR_LOAD_STATE;
 			return false;
-		}
-		if (ret != RETURN_NO_DATA)
-		{
-			m_Result = RESULT_ERROR_LOAD_STATE;
+		case RETURN_ERROR:
+		default:
+			m_Result = RESULT_ERROR_LOAD_EFFECITVE;
 			return true;
 		}
-		ret = InsertStateData(in_ODBCCtrl);
-		if (ret != RETURN_SUCCESS)
-		{
-			m_Result = RESULT_ERROR_LOAD_STATE_INSERT;
-			return ret != RETURN_ERROR_ODBC;
-		}
 	}
 
-	ret = LoadMercenaryData_Owner(in_ODBCCtrl);
-	if (ret != RETURN_SUCCESS)
+	switch (LoadStateData(in_ODBCCtrl))
 	{
-		m_Result = RESULT_ERROR_LOAD_MERCENARY_OWNER;
-		return ret != RETURN_ERROR_ODBC;
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_STATE;
+		return false;
+	case RETURN_NO_DATA:
+		switch (InsertStateData(in_ODBCCtrl))
+		{
+		case RETURN_SUCCESS:
+			break;
+		case RETURN_ERROR_ODBC:
+			m_Result = RESULT_ERROR_LOAD_STATE_INSERT;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_LOAD_STATE_INSERT;
+			return true;
+		}
+		break;
+	case RETURN_ERROR:
+	default:
+		m_Result = RESULT_ERROR_LOAD_STATE;
+		return true;
 	}
+
+	switch (LoadMercenaryData_Owner(in_ODBCCtrl))
+	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_MERCENARY_OWNER;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_MERCENARY_OWNER;
+		return true;
+	}
+
 	if (m_MercenaryData.m_Owner.m_Call != 0)
 	{
-		ret = LoadMercenaryData_Info(in_ODBCCtrl);
-		if (ret != RETURN_SUCCESS)
+		switch (LoadMercenaryData_Info(in_ODBCCtrl))
 		{
+		case RETURN_SUCCESS:
+			break;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_LOAD_MERCENARY_INFO;
-			return ret != RETURN_ERROR_ODBC;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_LOAD_MERCENARY_INFO;
+			return true;
 		}
-		ret = LoadMercenaryData_Effect(in_ODBCCtrl);
-		if (ret != RETURN_SUCCESS)
+		switch (LoadMercenaryData_Effect(in_ODBCCtrl))
 		{
+		case RETURN_SUCCESS:
+			break;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_LOAD_MERCENARY_EFFECT;
-			return ret != RETURN_ERROR_ODBC;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_LOAD_MERCENARY_EFFECT;
+			return true;
 		}
-		ret = LoadMercenaryData_State(in_ODBCCtrl);
-		if (ret != RETURN_SUCCESS)
+		switch (LoadMercenaryData_State(in_ODBCCtrl))
 		{
+		case RETURN_SUCCESS:
+			break;
+		case RETURN_ERROR_ODBC:
 			m_Result = RESULT_ERROR_LOAD_MERCENARY_STATE;
-			return ret != RETURN_ERROR_ODBC;
+			return false;
+		default:
+			m_Result = RESULT_ERROR_LOAD_MERCENARY_STATE;
+			return true;
 		}
 	}
 
-	std::pair<bool, bool> Homun = ExecQuery_Homun(in_ODBCCtrl);
+	const std::pair<bool, bool> Homun = ExecQuery_Homun(in_ODBCCtrl);
 	if (!Homun.first)
 		return Homun.second;
 
-	ret = LoadQuestEventInfo(in_ODBCCtrl);
-	if (ret == RETURN_ERROR_ODBC)
+	switch (LoadQuestEventInfo(in_ODBCCtrl))
 	{
+	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_LOAD_QUESTEVENT;
 		return false;
-	}
-	if (ret == RETURN_ERROR)
+	case RETURN_ERROR:
 		m_Result = RESULT_ERROR_LOAD_QUESTEVENT;
-	ret = LoadQuestEventInfoEx(in_ODBCCtrl);
-	if (ret == RETURN_ERROR_ODBC)
+		break;
+	}
+
+	switch (LoadQuestEventInfoEx(in_ODBCCtrl))
 	{
+	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_LOAD_QUESTEVENT_EX;
 		return false;
-	}
-	if (ret == RETURN_ERROR)
+	case RETURN_ERROR:
 		m_Result = RESULT_ERROR_LOAD_QUESTEVENT_EX;
-	if (LoadCoupleInfo(in_ODBCCtrl) == RETURN_ERROR_ODBC || LoadFamilyInfo(in_ODBCCtrl) == RETURN_ERROR_ODBC)
+		break;
+	}
+
+	switch (LoadCoupleInfo(in_ODBCCtrl))
 	{
+	case RETURN_ERROR_ODBC:
 		m_Result = RESULT_ERROR_UNKNOWN;
 		return false;
 	}
 
-	ret = LoadBattleFieldInfo(in_ODBCCtrl);
-	if (ret != RETURN_SUCCESS)
+	switch (LoadFamilyInfo(in_ODBCCtrl))
 	{
-		m_Result = RESULT_ERROR_LOAD_BATTLEFIELD;
-		return ret != RETURN_ERROR_ODBC;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_UNKNOWN;
+		return false;
 	}
 
-	unsigned long GID = m_GID;
-	std::pair<bool, bool> Elemental = LoadElementalData_All(in_ODBCCtrl, GID, m_Elemental);
+	switch (LoadBattleFieldInfo(in_ODBCCtrl))
+	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_BATTLEFIELD;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_BATTLEFIELD;
+		return true;
+	}
+
+	const std::pair<bool, bool> Elemental = LoadElementalData_All(in_ODBCCtrl, m_GID, m_Elemental);
 	if (!Elemental.first)
 	{
 		m_Result = RESULT_ERROR_LOAD_ELEMENTAL;
 		return !Elemental.second;
 	}
-	ret = LoadShortCutKey(in_ODBCCtrl, m_GID, m_UserConfigData.m_ShortCutKeyRotate, (unsigned char*)m_UserConfigData.m_ShortCutKeyData);
-	if (ret == RETURN_SUCCESS)
+
+	switch (LoadShortCutKey(in_ODBCCtrl, m_GID, m_UserConfigData.m_ShortCutKeyRotate, (unsigned char*)m_UserConfigData.m_ShortCutKeyData))
 	{
-				ret = DeleteExpiredRodex(in_ODBCCtrl);
-				if (ret != RETURN_SUCCESS)
-				{
-					m_Result = RESULT_ERROR_DELETE_EXPIRED_RODEX;
-					return ret != RETURN_ERROR_ODBC;
-				}
-				ret = LoadAchievement(in_ODBCCtrl);
-				if (ret == RETURN_SUCCESS)
-					ret = LoadFriendCount(in_ODBCCtrl);
-				if (ret != RETURN_SUCCESS)
-				{
-					m_Result = RESULT_ERROR_LOAD_FRIENDS;
-					return ret != RETURN_ERROR_ODBC;
-				}
-				ret = LoadSwapEquipItem(in_ODBCCtrl);
-				if (ret != RETURN_SUCCESS)
-				{
-					m_Result = RESULT_ERROR_LOAD_SWAPEQUIPITEM;
-					return ret != RETURN_ERROR_ODBC;
-				}
-				LoadAttendance();
-				return true;
-			}
-			m_Result = RESULT_ERROR_LOAD_USERCONFIGDATA;
-			return ret != RETURN_ERROR_ODBC;
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_USERCONFIGDATA;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_USERCONFIGDATA;
+		return true;
+	}
+
+	switch (DeleteExpiredRodex(in_ODBCCtrl))
+	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_DELETE_EXPIRED_RODEX;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_DELETE_EXPIRED_RODEX;
+		return true;
+	}
+
+	switch (LoadAchievement(in_ODBCCtrl))
+	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_FRIENDS;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_FRIENDS;
+		return true;
+	}
+
+	switch (LoadFriendCount(in_ODBCCtrl))
+	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_FRIENDS;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_FRIENDS;
+		return true;
+	}
+
+	switch (LoadSwapEquipItem(in_ODBCCtrl))
+	{
+	case RETURN_SUCCESS:
+		break;
+	case RETURN_ERROR_ODBC:
+		m_Result = RESULT_ERROR_LOAD_SWAPEQUIPITEM;
+		return false;
+	default:
+		m_Result = RESULT_ERROR_LOAD_SWAPEQUIPITEM;
+		return true;
+	}
+
+	LoadAttendance();
+	return true;
 }
 
