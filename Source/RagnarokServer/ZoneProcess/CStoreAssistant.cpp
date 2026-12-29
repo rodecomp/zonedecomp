@@ -325,11 +325,13 @@ int CStoreAssistant::GetRemainTime()
 	return (m_ExpiryDate - static_cast<int>(time(NULL))) * 1000;
 }
 
+// OFFSET: 0x00429E37
+// FUNCTION: fn_01343
 CStoreAssistant::WANTED_INFO CStoreAssistant::GetWantedInfo(const int in_ITID)
 {
 	const BUYING_LIST::iterator iter = m_Store.m_BuyingList.find(in_ITID);
 	if (iter != m_Store.m_BuyingList.end())
-		return std::make_pair(static_cast<int>(iter->second.count), static_cast<int>(iter->second.price));
+		return std::make_pair(iter->second.count, iter->second.price);
 	return std::make_pair(0, -1);
 }
 
