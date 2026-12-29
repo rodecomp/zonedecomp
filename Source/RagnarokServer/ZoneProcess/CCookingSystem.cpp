@@ -9,12 +9,14 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <windows.h>
-#include "../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 CCookingSystem* CCookingSystem::m_cpSelf = NULL;
 
 namespace
 {
+// OFFSET: 0x004218FC
+// FUNCTION: fn_01013
 std::string MakeFormatString(const char* in_szFormat, ...)
 {
 	char buffer[2048 + 1] = { 0 };
@@ -269,6 +271,8 @@ bool CCookingSystem::CreateInstance()
 	return true;
 }
 
+// OFFSET: 0x00421489
+// FUNCTION: fn_01005
 void CCookingSystem::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
@@ -356,5 +360,5 @@ const CCookingSystem::_CreatingList& CCookingSystem::GetCreateItemList(const _IT
 	return ZeroCreatingInfo;
 }
 
-#include "../shared/ThreadText.h"
+#include "ThreadText.h"
 #include "CClanSystemAsb7.inl"
