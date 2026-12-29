@@ -115,8 +115,6 @@ void CPCPacketHandler::OnCZ_BARGAIN_SALE_APPLY(const PACKET_CZ_REQ_APPLY_BARGAIN
 	CPC* const pc = static_cast<CPC*>(CCharacterMgr::GetObj()->FindCharacter(in_packet.AID, 0));
 	if (pc == NULL)
 		return;
-	if (in_packet.hours > 0xff)
-		return;
 	if (g_zoneScript.CheckAccount(pc->GetAccountName(), pc->GetAccountID(), 4) == false)
 	{
 		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 26543, 4, timeGetTime());
@@ -137,15 +135,16 @@ void CPCPacketHandler::OnCZ_BARGAIN_SALE_APPLY(const PACKET_CZ_REQ_APPLY_BARGAIN
 		return;
 	}
 	CBargainSaleItemInsertADBWork* const work = CObjectRecycleMgr<CBargainSaleItemInsertADBWork>::Instance()->Get();
-	if (work == NULL)
-		return;
-	const int endTime = in_packet.hours * 3600 + in_packet.startTime;
-	work->Init(pc->GetAccountID(), in_packet.ITID, price, in_packet.count, in_packet.startTime, endTime , BARGAIN_SALE_ITEM::STATE_WAIT);
-	pc->SetEffective(EFST_NOACTION_WAIT, 9999, pc->GetAccountID(), pc->GetAccountID(), timeGetTime(), 0);
-	if (NAsyncDBMgr::GetObj()->RequestWork(work) == false)
+	if (work != NULL)
 	{
-		pc->ResetEffective(EFST_NOACTION_WAIT, pc->GetAccountID());
-		CObjectRecycleMgr<CBargainSaleItemInsertADBWork>::Instance()->Put(work);
+		const int endTime = in_packet.hours * 3600 + in_packet.startTime;
+		work->Init(pc->GetAccountID(), in_packet.ITID, price, in_packet.count, in_packet.startTime, endTime, BARGAIN_SALE_ITEM::STATE_WAIT);
+		pc->SetEffective(EFST_NOACTION_WAIT, 9999, pc->GetAccountID(), pc->GetAccountID(), timeGetTime(), 0);
+		if (NAsyncDBMgr::GetObj()->RequestWork(work) == false)
+		{
+			pc->ResetEffective(EFST_NOACTION_WAIT, pc->GetAccountID());
+			CObjectRecycleMgr<CBargainSaleItemInsertADBWork>::Instance()->Put(work);
+		}
 	}
 }
 
