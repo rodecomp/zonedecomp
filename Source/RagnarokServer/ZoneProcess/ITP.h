@@ -76,13 +76,13 @@ public:
 	// FUNCTION: fn_19016
 	CITP()
 	{
+		m_isMovable = 0;
 		m_bCashItem = false;
 		m_isUseEvent = false;
 		m_weight = 0;
 		m_price = 0;
 		m_isRefinable = 0;
 		m_isDamagable = 0;
-		m_isMovable = 0;
 		m_availableJob = 0;
 		m_isBindOnEquip = false;
 		m_location = 0;
