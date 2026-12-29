@@ -272,9 +272,11 @@ bool CScriptCompiler::InitNpcScript()
 	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scriptcompiler.cpp", 227,
 		"=========== Init NPC Script Start ===========");
 	char line[256];
-	line[0] = 0;
-	while (fgets(line, 256, fp) != NULL)
+	while (true)
 	{
+		line[0] = 0;
+		if (fgets(line, 256, fp) == NULL)
+			break;
 		char name[256] = { 0 };
 		sscanf(line, "%s", name);
 		if (name[0] != 0 && strncmp(name, "//", 2) != 0 && strncmp(name, "; ", 1) != 0)
@@ -283,7 +285,6 @@ bool CScriptCompiler::InitNpcScript()
 			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scriptcompiler.cpp", 254,
 				(const char*)g_pathDataNpc.SetFileName(name));
 		}
-		line[0] = 0;
 	}
 	fclose(fp);
 	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scriptcompiler.cpp", 257,
