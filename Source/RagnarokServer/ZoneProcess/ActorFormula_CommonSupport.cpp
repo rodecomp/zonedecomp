@@ -352,16 +352,18 @@ bool CActorFormula_CommonSupport::Check_ReflectMagicDamage(CCharacter* target, i
 		return true;
 	if (target->GetEffective(EFST_KYOMU, 0))
 		return false;
-	int percent = target->GetEffective(EFST_MAGICMIRROR, 0);
-	if (percent <= 0 || percent <= GetServerRandom(0, 20000) % 100)
-		return false;
-	ConstraintReflectDamage(target, damage);
-	// NotifySkillAction(attacker, sender, target, ...): the reflected spell goes from the target back to m_actor
-	if (m_actor->GetType() == PC_TYPE)
-		((CPC*)m_actor)->NotifySkillAction(target, target, m_actor, damage, msg->m_HitCount, -1, msg->SKID);
-	else
-		((CNPC*)m_actor)->NotifySkillAction(target, target, m_actor, damage, msg->m_HitCount, -1, msg->SKID);
-	return true;
+	const int percent = target->GetEffective(EFST_MAGICMIRROR, 0);
+	if (percent > 0 && percent > GetServerRandom(0, 20000) % 100)
+	{
+		ConstraintReflectDamage(target, damage);
+		const int skillID = msg->SKID;
+		if (m_actor->GetType() == PC_TYPE)
+			((CPC*)m_actor)->NotifySkillAction(target, target, m_actor, damage, msg->m_HitCount, -1, skillID);
+		else
+			((CNPC*)m_actor)->NotifySkillAction(target, target, m_actor, damage, msg->m_HitCount, -1, skillID);
+		return true;
+	}
+	return false;
 }
 
 // OFFSET: 0x00575A65
