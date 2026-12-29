@@ -5388,13 +5388,15 @@ void CPCPacketHandler::OnReqOpenMCStore(int)
 	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x363f, 4, timeGetTime() - 4000);
 }
 
+// OFFSET: 0x0051E7BF
+// FUNCTION: fn_06126
 void CPCPacketHandler::OnReqOpenMCStore2(int len)
 {
 	const int listLength = len - 0x55;
 	if (len > 0xb5 || (listLength & 7) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 13904, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnReqOpenMCStore2", m_pc->GetAccountID(), m_pc->GetCharacterID());
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x3651, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 13904, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnReqOpenMCStore2", m_pc->GetAccountID(), m_pc->GetCharacterID());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x3651, 4, timeGetTime());
 		return;
 	}
 	char buf[0xbf] = {0};
@@ -5405,24 +5407,24 @@ void CPCPacketHandler::OnReqOpenMCStore2(int len)
 		m_pc->ResetEffective(EFST_STOP, 0);
 		return;
 	}
-	int count = (int)((unsigned int)listLength >> 3);
-	const int maxCount = m_pc->GetInstantVar(CInstantVar::MC_VENDING_RACKCNT);  // set by CPC::OnVending
+	const int count = (unsigned int)listLength / 8;
+	const int maxCount = m_pc->GetInstantVar(CInstantVar::MC_VENDING_RACKCNT);
 	m_pc->SetInstantVar(CInstantVar::MC_VENDING_RACKCNT, 0);
-	if (count < 0 || count > maxCount
-		|| m_pc->m_pcitemInventoryMgr.IsMCStoreOpen() == 1 || m_pc->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() == 1)
+	if (count > maxCount || m_pc->m_pcitemInventoryMgr.IsMCStoreOpen() == 1 || m_pc->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() == 1)
 	{
 		m_pc->ResetEffective(EFST_STOP, 0);
 		m_pc->m_lockCounter--;
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x367f, 4, timeGetTime() - 4000);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x367f, 4, timeGetTime() - 4000);
 		return;
 	}
 	if (m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen || m_pc->m_isGuildStoreOpen || m_pc->m_isStylingShopOpen == true
-		|| m_pc->GetOpenWindows(CPC::OPENWINDOW_EXTEND_BODYITEM) > 0  // 0x51e8a8
-		)
+		|| m_pc->GetOpenWindows(CPC::OPENWINDOW_EXTEND_BODYITEM) > 0)
 	{
-		struct { short PacketType; unsigned char result; } ack = { 0xa28, 1 };  // PACKET_ZC_ACK_OPENSTORE2
+		struct { short PacketType; unsigned char result; } ack;
 		m_pc->ResetEffective(EFST_STOP, 0);
 		m_pc->m_lockCounter--;
+		ack.PacketType = 0xa28;
+		ack.result = 1;
 		m_pc->Send(3, (char *)&ack);
 		return;
 	}
@@ -8246,22 +8248,24 @@ struct AegisPkt35OpenBuyingStore
 
 #pragma pack(pop)
 
+// OFFSET: 0x0051E37B
+// FUNCTION: fn_06125
 void CPCPacketHandler::OnReqOpenBuyingStore(int in_Length)
 {
 	const int productLength = in_Length - 0x59;
 	if (in_Length > (int)sizeof(AegisPkt35OpenBuyingStore) || productLength % (int)sizeof(AegisPkt35BuyingProduct) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 23113, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnReqOpenBuyingStore",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23113, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnReqOpenBuyingStore",
 			m_pc->GetAccountID(), m_pc->GetCharacterID());
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 23114, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23114, 4, timeGetTime());
 		return;
 	}
-	char buffer[sizeof(AegisPkt35OpenBuyingStore) + 10] = { 0 };  // 0x4abb5b: ten bytes more than the longest packet (ASB7 0x51e3ae too)
+	char buffer[sizeof(AegisPkt35OpenBuyingStore) + 10] = { 0 };
 	AegisPkt35OpenBuyingStore& packet = *(AegisPkt35OpenBuyingStore *)buffer;
 	m_recvQueue->GetData(in_Length, buffer);
 	int maxItems = m_pc->m_MaxItemCnt_BuyingStore;
 	int count = (int)(productLength / sizeof(AegisPkt35BuyingProduct));
-	if (m_pc->CheckRestraintTrade("PCPacketHandler.cpp", 0x5a57))
+	if (m_pc->CheckRestraintTrade("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5a57))
 		return;
 	if (packet.isPublic != 0 && CPCFriendClass::CheckNPCAround(m_pc) == true)
 	{
@@ -8278,8 +8282,7 @@ void CPCPacketHandler::OnReqOpenBuyingStore(int in_Length)
 	if (packet.isPublic == 0 || m_pc->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() == 1 || m_pc->m_pcitemInventoryMgr.IsMCStoreOpen() == 1
 		|| count <= 0 || maxItems < count || (m_pc->GetEffectState() & EFFECTSTATE_BURROW) != 0 || (m_pc->GetEffectState() & EFFECTSTATE_HIDING) != 0
 		|| (int)m_pc->m_exchangeItemInfo.AID != 0 || m_pc->m_isGuildStoreOpen || packet.limitZeny == 0 || packet.limitZeny > (unsigned long)m_pc->m_characterInfo.money
-		|| m_pc->m_isStylingShopOpen == true || m_pc->GetOpenWindows(CPC::OPENWINDOW_EXTEND_BODYITEM) > 0 || packet.storeName[0] == 0  // 0x51e501
-		)
+		|| m_pc->m_isStylingShopOpen == true || m_pc->GetOpenWindows(CPC::OPENWINDOW_EXTEND_BODYITEM) > 0 || packet.storeName[0] == 0)
 	{
 		m_pc->ResetEffective(EFST_STOP, 0);
 		m_pc->m_lockCounter--;
@@ -8303,16 +8306,16 @@ void CPCPacketHandler::OnReqOpenBuyingStore(int in_Length)
 		totalZeny += (__int64)product->price * product->count;
 		products.push_back((const PRODUCTINFO_IN_BUYING_STORE *)product);
 	}
-	if (m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen)  // 0x51e631
+	if (m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen)
 	{
 		m_pc->ResetEffective(EFST_STOP, 0);
 		m_pc->m_lockCounter--;
 		m_pc->m_pcitemInventoryMgr.SendFailedOpenBuyingStore(1, 0);
 		return;
 	}
-	if (m_pc->GetParameterValue64(VAR_MONEY) < totalZeny || totalZeny <= 0)  // 0x51e653: the player has the whole price
+	if (m_pc->GetParameterValue64(VAR_MONEY) < totalZeny || totalZeny <= 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 23277, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23277, 4, timeGetTime());
 		m_pc->ResetEffective(EFST_STOP, 0);
 		m_pc->m_lockCounter--;
 		m_pc->m_pcitemInventoryMgr.SendFailedOpenBuyingStore(1, 0);
@@ -8352,33 +8355,37 @@ void CPCPacketHandler::OnReqClickToBuyingStore(int in_Length)
 }
 #pragma pack(pop)
 
+// OFFSET: 0x0051EC9D
+// FUNCTION: fn_06130
 void CPCPacketHandler::OnReqTradeBuyingStore(int in_Length)
 {
-	if (in_Length > 0x34 || in_Length < 12 || (in_Length - 12) % 8 != 0)  // the lower limit is ours
+	const unsigned int listLength = in_Length - 12;
+	if (in_Length > 0x34 || listLength % sizeof(STORE_ASSISTANT_SELL) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 23372, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnReqTradeBuyingStore",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23372, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnReqTradeBuyingStore",
 			m_pc->GetAccountID(), m_pc->GetCharacterID());
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 23373, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23373, 4, timeGetTime());
 		return;
 	}
-	char buf[0x34] = { 0 };
+	char buf[0x34 + 10] = { 0 };
 	m_recvQueue->GetData(in_Length, buf);
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
 		return;
-	const unsigned long& AID = *(unsigned long *)(buf + 4);
+	const unsigned long AID = *(unsigned long *)(buf + 4);
+	const unsigned long type = AID < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0;
 	bool isSameMap;
 	if (m_pc->m_SSI_OpenType == 1)
-		isSameMap = CheckSameMap(AID, ((AID) < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0));
+		isSameMap = CheckSameMap(AID, type);
 	else
-		isSameMap = CheckMap(AID, ((AID) < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0));
+		isSameMap = CheckMap(AID, type);
 	if (!isSameMap)
 		return;
-	if (((AID) < 100000 ? (unsigned long)STORE_ASSISTANT_TYPE : 0) == STORE_ASSISTANT_TYPE)
+	if (type == STORE_ASSISTANT_TYPE)
 	{
 		const STORE_ASSISTANT_SELL* const list = (const STORE_ASSISTANT_SELL*)(buf + 12);
-		static_cast<CStoreAssistant*>(CCharacterMgr::GetObj()->FindCharacter(AID, STORE_ASSISTANT_TYPE))->Sell(m_pc,
-			*(unsigned long*)(buf + 8),
-			std::vector<STORE_ASSISTANT_SELL>(list, list + (in_Length - 12) / sizeof(STORE_ASSISTANT_SELL)));
+		const std::vector<STORE_ASSISTANT_SELL> items(list, list + listLength / sizeof(STORE_ASSISTANT_SELL));
+		CStoreAssistant* const assistant = static_cast<CStoreAssistant*>(CCharacterMgr::GetObj()->FindCharacter(AID, type));
+		assistant->Sell(m_pc, *(unsigned long*)(buf + 8), items);
 		return;
 	}
 	m_pc->m_pcitemInventoryMgr.ReqTradeBuyingStore(buf, in_Length);
@@ -8443,28 +8450,32 @@ inline SSIRequest::SSIRequest(unsigned int in_MaxPrice, unsigned int in_MinPrice
 	}
 }
 
+// OFFSET: 0x0051FC93
+// FUNCTION: fn_06145
 void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 {
-	if (in_Length > 0xf + 0x28 * (int)sizeof(ITEMID) || ((in_Length - 0xf) & (sizeof(ITEMID) - 1)) != 0)
+	const int listLength = in_Length - 0xf;
+	if (in_Length > 0xf + 0x28 * (int)sizeof(ITEMID) || (listLength & (sizeof(ITEMID) - 1)) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 23472, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnSearchStoreInfo",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23472, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnSearchStoreInfo",
 			m_pc->GetAccountID(), m_pc->GetCharacterID());
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 23473, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23473, 4, timeGetTime());
 		return;
 	}
 	AegisPkt36SearchStoreInfo packet = {0};
 	m_recvQueue->GetData(in_Length, (char *)&packet);
+	const unsigned char itemCount = packet.ITIDCount;
+	const unsigned char cardCount = packet.CardCount;
 	if (m_pc->m_SSI_OpenType == -1)
 		return;
-	if (packet.ITIDCount > 0x14 || packet.CardCount > 0x14 || in_Length - 0xf != (packet.ITIDCount + packet.CardCount) * (int)sizeof(ITEMID))
+	if (itemCount > 0x14 || cardCount > 0x14 || listLength != (itemCount + cardCount) * (int)sizeof(ITEMID))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 23490, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnSearchStoreInfo",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23490, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnSearchStoreInfo",
 			m_pc->GetAccountID(), m_pc->GetCharacterID());
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 23491, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23491, 4, timeGetTime());
 		return;
 	}
-	STORE_SEARCH2::CStoreSearchMgr2 *ssiMgr = STORE_SEARCH2::CStoreSearchMgr2::GetObj();
-	if (!ssiMgr->PossibleTime(m_pc->GetAccountID()))
+	if (!STORE_SEARCH2::CStoreSearchMgr2::GetObj()->PossibleTime(m_pc->GetAccountID()))
 	{
 		struct { short PacketType; unsigned char result; } busy;
 		busy.PacketType = HEADER_ZC_SEARCH_STORE_INFO_FAILED;
@@ -8472,13 +8483,11 @@ void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 		m_pc->Send(3, (char *)&busy);
 		return;
 	}
-	unsigned int mapID = 0;
-	if (m_pc->m_mapRes != 0)
-		mapID = m_pc->m_mapRes->m_mapID;
+	const ITEMID* const cardList = &packet.list[itemCount];
 	STORE_SEARCH2::CRequestData request;
-	request.Set(packet.MaxPrice, packet.MinPrice, m_pc->GetAccountID(), packet.StoreType, mapID, packet.list,
-		packet.ITIDCount, &packet.list[packet.ITIDCount], packet.CardCount);
-	ssiMgr->InsertRequest(request);
+	request.Set(packet.MaxPrice, packet.MinPrice, m_pc->GetAccountID(), packet.StoreType, m_pc->GetMapID(), packet.list,
+		itemCount, cardList, cardCount);
+	STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertRequest(request);
 }
 
 // ---- OnSearchStoreInfoNexPage
