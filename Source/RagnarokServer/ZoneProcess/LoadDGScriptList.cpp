@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <utility>
 #include <windows.h>
 #include "LoadDGScriptList.h"
 #include "CList.h"
@@ -23,7 +24,7 @@ CList::~CList()
 bool CList::AddScript(const char* script)
 {
 	std::string s(script);
-	m_list.push_back(s);
+	m_list.push_back(std::move(s));
 	return true;
 }
 
@@ -192,11 +193,10 @@ bool CLoadDGScriptList::Parsing(const std::string in_text)  // 0x607eb9
 	all.Trim_Right();
 	if (all.length() >= 1)
 	{
-		char space = ' ';
 		do
 		{
 			all.Trim_Left();
-			int pos = all.FindToken(space);
+			int pos = all.FindToken(' ');
 			CQVar token(all.SubStr(0, pos));
 			if (strncmp(token.o_str(), "//", 2) == 0)
 			{
@@ -207,12 +207,11 @@ bool CLoadDGScriptList::Parsing(const std::string in_text)  // 0x607eb9
 					break;
 				}
 				CQVar line(all.SubStr(0, end));
-				int count;
 				if (line.FindToken("instantmap") != -1)
-					count = all.FindToken("}") + 1;
+					all.Delete(0, all.FindToken("}") + 1);
 				else
-					count = end + 1;
-				all.Delete(0, count);
+					all.Delete(0, end + 1);
+				continue;
 			}
 			else
 			{
@@ -250,8 +249,7 @@ bool CLoadDGScriptList::Parsing(const std::string in_text)  // 0x607eb9
 						}
 						CQVar stmt(body.SubStr(0, semi));
 						body.Delete(0, semi + 1);
-						const bool isComment = stmt.SubStr(0, 2).compare("//") == 0;
-						if (!isComment)
+						if (!(stmt.SubStr(0, 2) == "//"))
 						{
 							stmt.Replace(" ", "");
 							m_script.AddScript(name.o_str(), stmt.o_str());
