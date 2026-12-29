@@ -228,6 +228,8 @@ typedef std::tr1::tuple<bool, std::string, std::string> StartupResult;
 const char LOG_DSN_FILE[] = "log.dsn";
 const char GLOBALINFO_DSN_FILE[] = "globalinfo.dsn";
 // the UID generator, the party booking, the item/monster/guild/map data and the databases, the scripts and the game guard
+// OFFSET: 0x00689C69
+// FUNCTION: fn_16356
 StartupResult ZsvrStartup1st()
 {
 #define FAIL_CREATE(name) return StartupResult(false, "CreateInstance()", name)
@@ -278,7 +280,7 @@ StartupResult ZsvrStartup1st()
 		FAIL_INIT("CAgitInvestMgr");
 	if (!CAgitDB::CreateInstance())
 		FAIL_CREATE("CAgitDB");
-	g_mvpInfo.LoadInfoFromDB();
+	g_mvpInfo.Init();
 	g_charMTInfo.Init();
 	if (g_characterServerPort)
 		g_serverInfo.SetServerPort(g_serverInfo.GetDestinationSID(1), g_characterServerPort);
