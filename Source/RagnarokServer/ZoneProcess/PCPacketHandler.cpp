@@ -8477,7 +8477,14 @@ void CPCPacketHandler::OnReqOpenBuyingStore(int in_Length)
 		totalZeny += (__int64)product->price * product->count;
 		products.push_back((const PRODUCTINFO_IN_BUYING_STORE *)product);
 	}
-	if (m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen)
+	if (m_pc->IsMailWriting())
+	{
+		m_pc->ResetEffective(EFST_STOP, 0);
+		m_pc->m_lockCounter--;
+		m_pc->m_pcitemInventoryMgr.SendFailedOpenBuyingStore(1, 0);
+		return;
+	}
+	if (m_pc->m_isLapineBoxOpen)
 	{
 		m_pc->ResetEffective(EFST_STOP, 0);
 		m_pc->m_lockCounter--;
