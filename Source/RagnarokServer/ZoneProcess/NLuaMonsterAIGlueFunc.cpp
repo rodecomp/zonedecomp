@@ -549,7 +549,8 @@ int LuaGlueFunc_Teleport(lua_State* L)
 	int y = lua_tointeger(L, 3);
 	const char* map = lua_tolstring(L, 4, 0);
 	CCharacter* ch = CCharacterMgr::GetObj()->FastFindCharacter(id);
-	if (ch != NULL && ch->GetState() != CHARACTER_STATE_DEAD)
+	if (ch == NULL || ch->GetState() == CHARACTER_STATE_DEAD)
+		return lua_yield(L, 0);
 	{
 		CMapRes* mapRes = map == NULL ? ch->m_mapRes : CMapResMgr::GetObj()->GetMapRes(map);
 		if (mapRes != NULL && mapRes->GetValidPos(x, y) != 0)
