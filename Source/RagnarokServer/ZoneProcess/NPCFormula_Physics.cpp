@@ -421,10 +421,12 @@ void CNPC::ApplyExtraDEF(int& value, CCharacter* target)
 		const int race = static_cast<CPC*>(target)->GetRaceInfo(this, CRACE_INFO::FIELD_IGNOREDEFPERCENT, 0);
 		int y = 0;
 		GetParameterValue(VAR_CLASS, y);
-		percent -= race + (short)static_cast<CPC*>(target)->m_characterInfo.classInfo[y * 3 + 2];
+		int total = (short)static_cast<CPC*>(target)->m_characterInfo.classInfo[y * 3 + 2] + race;
+		percent -= total;
 	}
-	percent = (std::max)(percent, -100);
-	value = value * percent / 100 + value;
+	if (percent < -100)
+		percent = -100;
+	value += percent * value / 100;
 }
 
 // atk1 80..120% (the maximum under EFST 0x1a), the buff, the item ATK factors
