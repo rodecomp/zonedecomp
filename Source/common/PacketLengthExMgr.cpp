@@ -11,6 +11,8 @@ CPacketLengthExMgr::CPacketLengthExMgr()
 	InitPacketLenWithClient();
 }
 
+// OFFSET: 0x0075DF4B
+// FUNCTION: fn_22258
 CPacketLengthExMgr::~CPacketLengthExMgr()
 {
 }

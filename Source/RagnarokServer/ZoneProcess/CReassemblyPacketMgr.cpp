@@ -209,6 +209,8 @@ void CReassemblyPacketMgr::DestroyInstance()
 	}
 }
 
+// OFFSET: 0x0070E5DD
+// FUNCTION: fn_19673
 CReassemblyPacketAuth::CReassemblyPacketAuth()
 	: m_AnswerPacketID(0), m_SentPacketID(0), m_SendCount(0), m_LastTime(timeGetTime())
 {

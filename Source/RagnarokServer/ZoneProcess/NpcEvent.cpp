@@ -6392,6 +6392,8 @@ namespace
 		return cmpList;
 	}
 
+	// OFFSET: 0x00726003
+	// FUNCTION: fn_20341
 	std::pair<bool, unsigned char> ConvetStringCMP(const char* const in_cmp)
 	{
 		static std::map<std::string, unsigned char> cmpList = GetCmpList();

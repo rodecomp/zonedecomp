@@ -306,6 +306,8 @@ static const luaL_Reg tab_funcs[] = {
 };
 
 
+// OFFSET: 0x00776C54
+// FUNCTION: fn_22764
 LUALIB_API int luaopen_table (lua_State *L) {
   luaL_register(L, LUA_TABLIBNAME, tab_funcs);
   return 1;

@@ -21,6 +21,8 @@ NFileLog::NFileLog(const char* in_pFolder, const char* in_pName, bool in_bOutput
 		m_bOK = true;
 }
 
+// OFFSET: 0x007538FE
+// FUNCTION: fn_21790
 NFileLog::~NFileLog()
 {
 	DeleteCriticalSection(&m_CS);

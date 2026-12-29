@@ -13,6 +13,8 @@ NTraceLog::NTraceLog()
 		m_bOK = true;
 }
 
+// OFFSET: 0x00768D04
+// FUNCTION: fn_22315
 NTraceLog::~NTraceLog()
 {
 }

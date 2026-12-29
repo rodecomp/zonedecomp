@@ -1,4 +1,4 @@
-#include "../stdafx.h"
+#include "stdafx.h"
 
 
 
@@ -17,6 +17,8 @@ N2InterMessageSystem::N2InterMessageSystem(void)
 	m_bOK = true;
 }
 
+// OFFSET: 0x0077EA1F
+// FUNCTION: fn_23002
 N2InterMessageSystem::~N2InterMessageSystem(void)
 {
 	::DeleteCriticalSection(&m_CS);

@@ -13,6 +13,8 @@ NCriticalErrorLog::NCriticalErrorLog()
 		m_bOK = true;
 }
 
+// OFFSET: 0x007555B9
+// FUNCTION: fn_21854
 NCriticalErrorLog::~NCriticalErrorLog()
 {
 }

@@ -1,4 +1,4 @@
-#include "../stdafx.h"
+#include "stdafx.h"
 
 #include "N2IDAllocator.h"
 #include <assert.h>
@@ -16,6 +16,8 @@ N2IDAllocator::N2IDAllocator(void)
 	m_bOK = true;
 }
 
+// OFFSET: 0x0077E8A4
+// FUNCTION: fn_22997
 N2IDAllocator::~N2IDAllocator(void)
 {
 	Destroy();

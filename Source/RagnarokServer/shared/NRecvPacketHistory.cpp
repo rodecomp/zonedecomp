@@ -9,6 +9,8 @@ NRecvPacketHistory::NRecvPacketHistory(const unsigned int in_MaxCount) : m_MaxCo
 {
 }
 
+// OFFSET: 0x00770248
+// FUNCTION: fn_22558
 NRecvPacketHistory::~NRecvPacketHistory()
 {
 }
