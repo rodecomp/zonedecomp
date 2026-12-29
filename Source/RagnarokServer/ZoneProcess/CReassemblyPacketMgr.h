@@ -21,6 +21,7 @@ public:
 
 private:
 	CReassemblyPacketMgr();  // 0x70f11e
+	bool LoadConfig();
 
 private:
 	static CReassemblyPacketMgr* m_cpSelf;  // 0x97f87c

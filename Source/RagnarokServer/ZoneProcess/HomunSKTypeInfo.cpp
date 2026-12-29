@@ -599,7 +599,7 @@ int SK_HVAN_CHAOTIC::OnMsg(CCharacter* sender, unsigned short receiver, int MsgI
 	{
 		short tblA[5] = { 20, 50, 25, 50, 34 };
 		short tblB[5] = { 30, 10, 50, 4, 33 };
-		MSG_TYPE4_FIVEDWORD data;
+		MSG_TYPE4_FIVEDWORD data = { 0 };
 		data.data1 = GetServerRandom(1, skLevel);
 		data.data2 = tblA[skLevel - 1];
 		data.data3 = tblB[skLevel - 1];

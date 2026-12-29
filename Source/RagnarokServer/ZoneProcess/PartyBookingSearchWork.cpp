@@ -55,7 +55,7 @@ void CPartyBookingSearchWork::SendZC_PARTY_BOOKING_ACK_SEARCH(CPC* const in_cpPl
 	Packet->PacketType = HEADER_ZC_PARTY_BOOKING_ACK_SEARCH;
 
 	int Count = 0;
-	while (Count != in_ResultCount && m_SearchResultList.size() != 0)
+	while (Count != in_ResultCount && !m_SearchResultList.empty())
 	{
 		unsigned long Index = m_SearchResultList.front();
 		m_SearchResultList.pop_front();

@@ -35,10 +35,9 @@ long CTimeList::FindTimeList(int index)
 	std::map<int, long>::const_iterator iter = m_index2Time.find(index);
 	if (iter != m_index2Time.end())
 	{
-		long elapsed = time(NULL) - m_index2Time[index];
-		if (elapsed > 0)
-			return elapsed;
-		return 0;
+		const long& startTime = m_index2Time[index];
+		const long elapsed = time(NULL) - startTime;
+		return elapsed > 0 ? elapsed : 0;
 	}
 	return -1;
 }

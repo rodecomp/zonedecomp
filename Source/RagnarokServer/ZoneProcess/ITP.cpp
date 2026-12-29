@@ -611,19 +611,29 @@ int CITPCard::IsCompositionable(CITP* item)
 	switch (m_compositionType)
 	{
 	case 0:
-		if (IsWeaponType()(item->GetType()) == true)
-			return 0;
-		return (m_compositionPos & item->m_location) ? 1 : 0;
+		if (IsWeaponType()(item->GetType()) != true && (m_compositionPos & item->m_location))
+			return 1;
+		break;
 	case 1:
-		return IsWeaponType()(item->GetType()) == true ? 1 : 0;
+		if (IsWeaponType()(item->GetType()) == true)
+			return 1;
+		break;
 	case 2:
-		return (m_compositionPos & item->m_location) ? 1 : 0;
+		if ((m_compositionPos & item->m_location))
+			return 1;
+		break;
 	case 3:
-		return IsWeaponType()(item->GetType()) != true && item->m_location == m_compositionPos ? 1 : 0;
+		if (IsWeaponType()(item->GetType()) != true && item->m_location == m_compositionPos)
+			return 1;
+		break;
 	case 4:
-		return IsWeaponType()(item->GetType()) && item->m_location == m_compositionPos ? 1 : 0;
+		if (IsWeaponType()(item->GetType()) && item->m_location == m_compositionPos)
+			return 1;
+		break;
 	case 5:
-		return item->m_location == m_compositionPos ? 1 : 0;
+		if (item->m_location == m_compositionPos)
+			return 1;
+		break;
 	}
 	return 0;
 }

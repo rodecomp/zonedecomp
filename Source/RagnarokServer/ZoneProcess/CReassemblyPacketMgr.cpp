@@ -172,14 +172,22 @@ bool CTask_ReassemblyPacket_AUTH::operator()(CActor* in_cpActor)
 // OFFSET: 0x0070F11E
 // FUNCTION: fn_19679
 CReassemblyPacketMgr::CReassemblyPacketMgr()
-	: m_bOK(false)
+	: m_Period(600 * 1000), m_ResendTime(30 * 1000)
 {
-	int period = GetPrivateProfileIntA("ReassemblyPacket", "Auth Period Second", 600, g_infFile);
-	if (period < 600)
-		period = 600;
+	m_bOK = false;
+	if (LoadConfig())
+		m_bOK = true;
+}
+
+// OFFSET: 0x0070F142
+// FUNCTION: fn_19680
+bool CReassemblyPacketMgr::LoadConfig()
+{
+	const int period = max(600, GetPrivateProfileIntA("ReassemblyPacket", "Auth Period Second", 600, g_infFile));
+	const int resendTime = min(30, period / 10);
 	m_Period = period * 1000;
-	m_ResendTime = min(period / 10, 30) * 1000;
-	m_bOK = true;
+	m_ResendTime = resendTime * 1000;
+	return true;
 }
 
 // OFFSET: 0x0070F1A4

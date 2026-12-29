@@ -2,7 +2,7 @@
 // SkillTypeInfoAsb6.inc. Read from ASB7 (addresses at the functions); local names and those of the functions that read
 // the skill script are ours.
 
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ScriptFunc.h"
 void SendPacket_ZC_ACK_TOUSESKILL_FAIL_COMBOSKILL(CPC* const in_cpPlayer, int in_SKID, int in_Num);  // HomunSKTypeInfo.cpp
 
@@ -1848,9 +1848,11 @@ int SK_SU_SV_ROOTTWIST::GetMaxTargetCount(int in_SKLevel) const { return 3; }
 SK_SU_CN_METEOR::SCell SK_SU_CN_METEOR::GetRandomCell(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* s_table = (STRUCT_SK_INTVALUE*)this->GetInfo(0x2719);
+	const unsigned short x = GetServerRandom(0, 20000) % (s_table)->value.GetValue(in_SKLevel - 1) - (s_table)->value.GetValue(in_SKLevel - 1) / 2;
+	const unsigned short y = GetServerRandom(0, 20000) % (s_table)->value.GetValue(in_SKLevel - 1) - (s_table)->value.GetValue(in_SKLevel - 1) / 2;
 	SCell cell;
-	cell.x = GetServerRandom(0, 20000) % (s_table)->value.GetValue(in_SKLevel - 1) - (s_table)->value.GetValue(in_SKLevel - 1) / 2;
-	cell.y = GetServerRandom(0, 20000) % (s_table)->value.GetValue(in_SKLevel - 1) - (s_table)->value.GetValue(in_SKLevel - 1) / 2;
+	cell.x = x;
+	cell.y = y;
 	return cell;
 }
 
