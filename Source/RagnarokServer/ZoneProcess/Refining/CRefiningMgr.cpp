@@ -302,6 +302,15 @@ CRefiningUIMgr::lcRefiningInfo CRefiningUIMgr::GetRefiningInfo(int in_Location, 
 	return lcRefiningInfo(-1, -1, -1);
 }
 
+// OFFSET: 0x00713D39
+// FUNCTION: fn_19824
+template<>
+CVarLenPacketPtr<PACKET_ZC_REFINING_MATERIAL_LIST, sizeof(PACKET_ZC_REFINING_MATERIAL_LIST)>::CVarLenPacketPtr()
+	: m_Vector(sizeof(PACKET_ZC_REFINING_MATERIAL_LIST))
+{
+	m_Vector.reserve(2 * sizeof(PACKET_ZC_REFINING_MATERIAL_LIST));
+}
+
 // OFFSET: 0x00714342
 // FUNCTION: fn_19837
 void CRefiningUIMgr::SendMaterialList(CPC* in_pPC, int in_Location, short in_Index, unsigned char in_ItemLevel,
