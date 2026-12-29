@@ -1374,16 +1374,24 @@ void CCharDBGetZeny::Answer()
 	if (wait == 0)
 	{
 		pc->EndAsyncMonopolyProcess(MONOPOLY_RODEX);
-		NCriticalErrorLog::GetObj()->WriteFmt("CCharDBGetZenyFromRodex.cpp", 0x76, "[EFST_NOACTION_WAIT] %d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbgetzenyfromrodex.cpp", 0x76, "[EFST_NOACTION_WAIT] %d,%d",
 			pc->GetEffective(WAIT_EFFECT, 0), pc->GetEffective(WAIT_EFFECT, 1));
 		return;
 	}
 	if (wait != m_WaitID)
 		return;
 	pc->ResetEffective(WAIT_EFFECT, wait);
-	if (m_Result == RESULT_OK && m_Zeny > 0)
+	if (m_Result == RESULT_OK)
 	{
-		if (pc->m_characterInfo.money + m_Zeny <= MAX_ZENY)
+		if (m_Zeny <= 0)
+		{
+			PACKET_ZC_RODEX_RESULT packet = { 0 };
+			packet.PacketType = 0x9f2;
+			packet.result = 1;
+			pc->Send(sizeof(packet), (const char*)&packet);
+			pc->EndAsyncMonopolyProcess(MONOPOLY_RODEX);
+		}
+		else if (pc->m_characterInfo.money + m_Zeny <= MAX_ZENY)
 		{
 			if (m_isReturn > 0)
 				CRoDexMgr::GetObj()->RemoveZeny(pc, MAIL_RETURNED, m_MailID, m_Zeny);
@@ -1430,7 +1438,7 @@ bool CCharDBGetZeny::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBGetZenyFromRodex.cpp", 0x49, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbgetzenyfromrodex.cpp", 0x49, NULL);
 		return false;
 	}
 	ret = Handler.Fetch();
@@ -1442,13 +1450,17 @@ bool CCharDBGetZeny::Operate()
 	}
 	if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CCharDBGetZenyFromRodex.cpp", 0x63, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbgetzenyfromrodex.cpp", 0x63, NULL);
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
-	if (m_Zeny != RODEX_ZENY_CODE(zenyCode, title))
+	const int first = title[0];
+	const int second = title[1];
+	const int third = title[2];
+	const int fourth = title[3];
+	if (m_Zeny != (zenyCode ^ (__int64)abs(third * first + second * fourth) ^ 0x2948d4fabI64))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CCharDBGetZenyFromRodex.cpp", 0x5b,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbgetzenyfromrodex.cpp", 0x5b,
 			"mail checksum error !! zeny (%d) checksum( %d ), AID:%d,GID:%d, mailID%d\n", m_Zeny, zenyCode, m_AID, m_GID,
 			m_MailID);
 		m_Result = RESULT_WRONG_CODE;
@@ -1545,8 +1557,8 @@ void CGlobalDBGetZeny::Answer()
 	const int wait = pc->GetEffective(WAIT_EFFECT, 0);
 	if (wait == 0)
 	{
-		pc->AddErrorCnt("CGlobalDBGetZenyFromRodex.cpp", 0x78, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("CGlobalDBGetZenyFromRodex.cpp", 0x79, "[EFST_NOACTION_WAIT] %d,%d",
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetzenyfromrodex.cpp", 0x78, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetzenyfromrodex.cpp", 0x79, "[EFST_NOACTION_WAIT] %d,%d",
 			pc->GetEffective(WAIT_EFFECT, 0), pc->GetEffective(WAIT_EFFECT, 1));
 		pc->EndAsyncMonopolyProcess(MONOPOLY_RODEX);
 		return;
@@ -1554,9 +1566,17 @@ void CGlobalDBGetZeny::Answer()
 	if (wait != m_WaitID)
 		return;
 	pc->ResetEffective(WAIT_EFFECT, wait);
-	if (m_Result == RESULT_OK && m_Zeny > 0)
+	if (m_Result == RESULT_OK)
 	{
-		if (pc->m_characterInfo.money + m_Zeny <= MAX_ZENY)
+		if (m_Zeny <= 0)
+		{
+			PACKET_ZC_RODEX_RESULT packet = { 0 };
+			packet.PacketType = 0x9f2;
+			packet.result = 1;
+			pc->Send(sizeof(packet), (const char*)&packet);
+			pc->EndAsyncMonopolyProcess(MONOPOLY_RODEX);
+		}
+		else if (pc->m_characterInfo.money + m_Zeny <= MAX_ZENY)
 		{
 			CRoDexMgr::GetObj()->RemoveZeny(pc, MAIL_ACCOUNT, m_MailID, m_Zeny);
 		}
@@ -1853,7 +1873,7 @@ bool CCharDBReadRoDex::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBReadRodex.cpp", 0xdc, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbreadrodex.cpp", 0xdc, NULL);
 		return false;
 	}
 	ret = Handler.Fetch();
@@ -1866,15 +1886,19 @@ bool CCharDBReadRoDex::Operate()
 	}
 	if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CCharDBReadRodex.cpp", 0x114, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbreadrodex.cpp", 0x114, NULL);
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
 	if (m_Zeny > 0)
 	{
-		if (m_Zeny != RODEX_ZENY_CODE(zenyCode, title))
+		const int first = title[0];
+		const int second = title[1];
+		const int third = title[2];
+		const int fourth = title[3];
+		if (m_Zeny != (zenyCode ^ (__int64)abs(third * first + second * fourth) ^ 0x2948d4fabI64))
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CCharDBReadRodex.cpp", 0xf2,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbreadrodex.cpp", 0xf2,
 				"mail checksum error !! zeny (%d) checksum(:%d  AID:%d,GID:%d, mailID%d\n", m_Zeny, zenyCode, m_AID, m_GID,
 				m_MailID);
 			m_Result = RESULT_WRONG_CODE;
@@ -1883,7 +1907,8 @@ bool CCharDBReadRoDex::Operate()
 	}
 	if (cbItem > 0)
 	{
-		if (*(unsigned short*)m_Items < ITEM_FORMAT_MIN)
+		const unsigned short version = *(unsigned short*)m_Items;
+		if (version < ITEM_FORMAT_MIN)
 		{
 			m_Result = RESULT_OLD_FORMAT;
 			return false;
