@@ -4014,22 +4014,24 @@ void CPCPacketHandler::OnPurchaseItem(int size)
 }
 
 // ---- OnCZ_PC_SELL_ITEMLIST
+// OFFSET: 0x005144A6
+// FUNCTION: fn_05953
 void CPCPacketHandler::OnCZ_PC_SELL_ITEMLIST(const PACKET_CZ_PC_SELL_ITEMLIST* const in_pPacket)
 {
 	unsigned int length = (short)in_pPacket->PacketLength - 4;
 	if (length < 4)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2933, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2933, 4, timeGetTime());
 		return;
 	}
 	if ((length & 3) != 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2939, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2939, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x293f, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x293f, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->IsMailWriting() != false)
@@ -9681,6 +9683,8 @@ void CPCPacketHandler::OnCZ_SELECTCART(const PACKET_CZ_SELECTCART& in_packet)
 }
 
 // ---- OnCZ_REQ_MERGE_ITEM
+// OFFSET: 0x005167BE
+// FUNCTION: fn_05990
 void CPCPacketHandler::OnCZ_REQ_MERGE_ITEM(int in_Length, const char* in_pBuf)
 {
 	if (m_pc->GetLockCounter() < 1)
@@ -9699,26 +9703,26 @@ void CPCPacketHandler::OnCZ_REQ_MERGE_ITEM(int in_Length, const char* in_pBuf)
 		m_pc->m_lockCounter--;
 		return;
 	}
-	if (m_pc->m_pcitemInventoryMgr.IsStoreOpen() == 0 && m_pc->m_pcitemInventoryMgr.IsMCStoreOpen() == 0
-		&& !m_pc->m_isGuildStoreOpen
-		&& m_pc->GetOpenWindows(CPC::OPENWINDOW_MAIL | CPC::OPENWINDOW_LAPINEBOX | CPC::OPENWINDOW_STYLINGSHOP) == 0  // 0x516834
+	if (m_pc->m_pcitemInventoryMgr.IsStoreOpen() == 0 && !m_pc->m_isGuildStoreOpen
+		&& !m_pc->IsMailWriting() && !m_pc->m_isLapineBoxOpen && m_pc->m_isStylingShopOpen != true
+		&& m_pc->m_pcitemInventoryMgr.IsMCStoreOpen() == 0
 		&& m_pc->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() == 0)
 	{
 		if (*(short *)(in_pBuf + 2) != in_Length || *(short *)(in_pBuf + 2) == 4)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6577, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6577, 4, timeGetTime());
 			return;
 		}
 		int count = in_Length - 4;
 		if (count % 2 != 0)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x657e, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x657e, 4, timeGetTime());
 			return;
 		}
 		count /= 2;
 		if (count <= 1)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6587, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6587, 4, timeGetTime());
 			return;
 		}
 		std::vector<short> items;

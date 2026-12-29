@@ -184,11 +184,13 @@ void CPCPacketHandler::OnCheckAttendance()
 }
 
 // CZ 0xa68, ASB7 0x5182f3
+// OFFSET: 0x005182F3
+// FUNCTION: fn_06011
 void CPCPacketHandler::OnOpenUI(const PACKET_CZ_OPEN_UI& in_Packet)
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6ee5, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6ee5, 4, timeGetTime());
 		return;
 	}
 	switch (in_Packet.type)
@@ -210,14 +212,12 @@ void CPCPacketHandler::OnOpenUI(const PACKET_CZ_OPEN_UI& in_Packet)
 		const int today = (now.wYear * 100 + now.wMonth) * 100 + now.wDay;
 		if (!CCheckAttendanceMgr::GetObj()->IsInPeriod(today))
 		{
-			PACKET_ZC_MSG_COLOR_ASB7 packet;
-			packet.PacketType = 0x9cd;
-			packet.msgID = 0xd92;
-			packet.color = 0xff;
+			PACKET_ZC_MSG_COLOR_ASB7 packet = { 0x9cd, 0xd92, 0xff };
 			m_pc->Send(sizeof(packet), (const char*)&packet);
 			return;
 		}
-		PACKET_ZC_OPEN_UI_V2 packet = { 0 };
+		PACKET_ZC_OPEN_UI_V2 packet;
+		SecureZeroMemory(&packet, sizeof(packet));
 		packet.PacketType = 0xae2;
 		packet.type = 7;
 		packet.data = m_pc->m_attendanceCount * 10;

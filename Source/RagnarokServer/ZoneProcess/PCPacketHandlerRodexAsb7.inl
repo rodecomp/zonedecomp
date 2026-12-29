@@ -104,10 +104,15 @@ void CPCPacketHandler::OnRodexRemoveItem(const PACKET_CZ_RODEX_ITEM& in_Packet)
 }
 
 // CZ 0xa08, 0x516aef
+// OFFSET: 0x00516AEF
+// FUNCTION: fn_05993
 void CPCPacketHandler::OnRodexOpenWrite(const PACKET_CZ_RODEX_NAME& in_Packet)
 {
-	if (!CheckRodexValid(0x6b16))
+	if (m_pc->m_isValid == 0)
+	{
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6b16, 4, timeGetTime());
 		return;
+	}
 #pragma pack(push, 1)
 	struct
 	{
@@ -134,7 +139,7 @@ void CPCPacketHandler::OnRodexOpenWrite(const PACKET_CZ_RODEX_NAME& in_Packet)
 			SendRodexWriteResult(m_pc, 2);
 			return;
 		}
-		memcpy(packet.name, in_Packet.name, sizeof(packet.name));
+		strcpy_s(packet.name, sizeof(packet.name), in_Packet.name);
 		m_pc->SetMailWriteState(CPC::MAILWRITE_OPEN);
 	}
 	m_pc->Send(sizeof(packet), (const char*)&packet);

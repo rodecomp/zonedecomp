@@ -157,58 +157,64 @@ void CPCPacketHandler::OnAskExtendBodyItemSize(const short&)
 }
 
 // ASB7 0x516322
+// OFFSET: 0x00516322
+// FUNCTION: fn_05986
 void CPCPacketHandler::OnCZ_REQ_EXTEND_BODYITEM_SIZE(const short&)
 {
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x7304, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x7304, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
 		return;
-	PACKET_ZC_FINAL_EXTEND_BODYITEM_SIZE packet = { 0xb17 };
-	CPCItemInventoryMgr& inventory = m_pc->m_pcitemInventoryMgr;
 	if (m_pc->GetOtherOpenWindows(CPC::OPENWINDOW_EXTEND_BODYITEM) != 0)
 	{
-		packet.result = 2;
+		PACKET_ZC_FINAL_EXTEND_BODYITEM_SIZE packet = { 0xb17, 2 };
 		m_pc->Send(sizeof(packet), (char*)&packet);
 		return;
 	}
-	if (inventory.m_BodyItemExtendSize == 100)
+	const short extendSize = m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize;
+	if (extendSize == 100)
 	{
-		packet.result = 4;
+		PACKET_ZC_FINAL_EXTEND_BODYITEM_SIZE packet = { 0xb17, 4 };
 		m_pc->Send(sizeof(packet), (char*)&packet);
 		return;
 	}
-	// as in the exe, a player without a ticket gets the places as well: only 0x5169bd asks for one
 	const std::vector<int> ticketList = GetExtendTicketList();
 	for (std::vector<int>::const_iterator itr = ticketList.begin(); itr != ticketList.end(); ++itr)
 	{
-		IVItItem* const ticket = inventory.SearchItemByID(BODY, *itr);
+		IVItItem* const ticket = m_pc->m_pcitemInventoryMgr.SearchItemByID(BODY, *itr);
 		if (ticket == NULL)
 			continue;
 		if (m_pc->ConsumeItem(*itr, 1, ticket, 0) == 0)
 		{
-			packet.result = 1;
+			PACKET_ZC_FINAL_EXTEND_BODYITEM_SIZE packet = { 0xb17, 1 };
 			m_pc->Send(sizeof(packet), (char*)&packet);
 			return;
 		}
 		CAdvancedDBLogMgr::GetObj()->AddItemLog(ITEMLOG_USEITEM, m_pc, NULL, ticket, 0, 1, 0, 0, "", 0);
 		break;
 	}
-	const int size = inventory.m_BodyItemExtendSize + 10;
-	if (!inventory.SetExtendBodyItemSize((short)size))
+	if (!m_pc->m_pcitemInventoryMgr.SetExtendBodyItemSize(m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 10))
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x732e, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x732f,
-			"OnCZ_REQ_EXTEND_BODYITEM_SIZE::SetExtendBodyItemSize (GID=%d), %d", m_pc->GetCharacterID(), size);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x732e, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x732f,
+			"OnCZ_REQ_EXTEND_BODYITEM_SIZE::SetExtendBodyItemSize (GID=%d), %d", m_pc->GetCharacterID(),
+			m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 10);
 		return;
 	}
 	m_pc->SaveExtendInfo();
-	packet.result = 0;
-	m_pc->Send(sizeof(packet), (char*)&packet);
-	PACKET_ZC_EXTEND_BODYITEM_SIZE extend = { 0xb18, inventory.m_BodyItemExtendSize };
-	m_pc->Send(sizeof(extend), (char*)&extend);
+	{
+		PACKET_ZC_FINAL_EXTEND_BODYITEM_SIZE packet = { 0xb17, 0 };
+		m_pc->Send(sizeof(packet), (char*)&packet);
+	}
+	{
+		PACKET_ZC_EXTEND_BODYITEM_SIZE packet = { 0 };
+		packet.PacketType = 0xb18;
+		packet.size = m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize;
+		m_pc->Send(sizeof(packet), (char*)&packet);
+	}
 	m_pc->m_openWindows &= ~CPC::OPENWINDOW_EXTEND_BODYITEM;
 }
 

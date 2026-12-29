@@ -108,11 +108,13 @@ void CPCPacketHandler::OnCameraInfo(const PACKET_CAMERA_INFO& in_Packet)
 }
 
 // ASB7 0x514689: an item is put in the refining window
+// OFFSET: 0x00514689
+// FUNCTION: fn_05955
 void CPCPacketHandler::OnRefiningAddItem(const PACKET_CZ_REFINING_ADD_ITEM& in_Packet)
 {
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x70d1, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x70d1, 4, timeGetTime());
 		return;
 	}
 	IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(0, in_Packet.index);
@@ -128,10 +130,11 @@ void CPCPacketHandler::OnRefiningAddItem(const PACKET_CZ_REFINING_ADD_ITEM& in_P
 		packet.PacketLength = sizeof(packet);
 		packet.index = -1;
 		packet.blacksmithBlessing = 0;
-		m_pc->Send(sizeof(packet), (char*)&packet);
+		m_pc->Send(packet.PacketLength, (char*)&packet);
 		return;
 	}
-	CRefiningMgr::GetObj()->GetUIMgr().SendMaterialList(m_pc, itp->GetLocation(m_pc->m_characterInfo.job), in_Packet.index,
+	const int job = m_pc->m_characterInfo.job;
+	CRefiningMgr::GetObj()->GetUIMgr().SendMaterialList(m_pc, itp->GetLocation(job), in_Packet.index,
 		(unsigned char)itp->GetItemLevel(), (unsigned char)item->GetRefiningLevel());
 }
 
