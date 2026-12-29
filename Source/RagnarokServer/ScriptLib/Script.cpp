@@ -345,10 +345,9 @@ bool	CScript :: Load(const char *fName, int verDate)
 
 	if (verDate != 0) 
 	{
-		fscanf(fp, "%d\n", &date);
+		fscanf_s(fp, "%d\n", &date);
 		if (date != verDate) 
 		{
-			//return	false;
 		}
 	}
 	fseek(fp, 0, SEEK_END);
@@ -356,8 +355,8 @@ bool	CScript :: Load(const char *fName, int verDate)
 	fseek(fp, 0, SEEK_SET);
 
 	if (verDate != 0) 
-	{ // a version date, if there is one, is left out of the count
-		fseek(fp, 8, SEEK_CUR); // XXXXXXXX(year XXXX, month XX, day XX)
+	{
+		fseek(fp, 8, SEEK_CUR);
 		m_bufSize -= 8;
 	}
 
