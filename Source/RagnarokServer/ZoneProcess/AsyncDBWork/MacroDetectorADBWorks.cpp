@@ -125,7 +125,10 @@ void CGetMacroDetectorADBWork::Reset()
 // FUNCTION: fn_17903
 void CGetMacroDetectorADBWork::Init(int in_Type, int in_ImageID, int in_AID)
 {
-	m_Key = in_Type == TYPE_PREVIEW ? in_AID : timeGetTime();
+	if (in_Type == TYPE_PREVIEW)
+		m_Key = static_cast<unsigned int>(in_AID);
+	else
+		m_Key = timeGetTime();
 	m_Type = in_Type;
 	m_ImageID = in_ImageID;
 	m_AID = in_AID;
