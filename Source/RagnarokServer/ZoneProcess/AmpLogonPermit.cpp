@@ -823,7 +823,7 @@ bool CAmpLogonPermit::expost()
 	start.PacketType = HEADER_ZH_START2RD;
 	start.AID = m_cpPlayer->GetAccountID();
 	start.GID = m_cpPlayer->GetCharacterID();
-	start.AuthCode = m_cpPlayer->m_characterInfo.AuthCode;
+	start.AuthCode = m_cpPlayer->m_pcClientUpdater.GetAuthCode();
 	start.curPlayChar = g_characterMgr.GetCurPlayChar();
 	g_characterMgr.SendToHServer(sizeof(start), (const char*)&start);
 	if (!m_cpPlayer->m_ReassemblyPacketAuth.Start(m_cpPlayer))
