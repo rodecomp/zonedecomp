@@ -45,7 +45,6 @@
 
 void SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(CPC* const in_cpPlayer, int in_SKID, int in_ITID, int in_Count);
 
-
 // OFFSET: 0x00673A01
 // FUNCTION: fn_15651
 int SK_SO_FIREWALK::GetMaxInstallCellNum(int in_SKLevel) const
@@ -110,6 +109,8 @@ int SK_SO_STRIKING::GetPlusCRIpercent(int in_SKLevel) const
 	return (PlusCRIpercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// OFFSET: 0x006735A5
+// FUNCTION: fn_15642
 int SK_SO_STRIKING::GetLifeTM(int in_SKLevel) const
 {
 	static STRUCT_SK_INTVALUE* LifeTMTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10029);
@@ -444,7 +445,10 @@ std::pair<bool, int> SK_SO_CLOUD_KILL::IsSpellConditionGratify2nd(CCharacter* ch
 		SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM((CPC*)ch, SKID_SO_CLOUD_KILL, 716, 2);
 		return std::pair<bool, int>(false, 70);
 	}
-	return CSkillTypeInfo2::IsSpellConditionGratify2nd(ch, target, level, par);
+	int result = 10;
+	if (!this->IsSpellConditionGratify(ch, target, level, result))
+		return std::pair<bool, int>(false, result);
+	return std::pair<bool, int>(true, 0);
 }
 
 // OFFSET: 0x00673F3D
