@@ -1560,9 +1560,10 @@ public:
 		std::vector<unsigned short> GetEffects()  // 0x4a1c15 calls the push_back of vector<unsigned short>
 		{
 			std::vector<unsigned short> effects;
-			const std::map<int, EQUIPMENT_EFFECT>::const_iterator end = m_map.end();
-			for (std::map<int, EQUIPMENT_EFFECT>::const_iterator it = m_map.begin(); it != end; ++it)
-				effects.push_back(it->second.effect);
+			std::for_each(m_map.begin(), m_map.end(), [&effects](const std::pair<const int, EQUIPMENT_EFFECT>& in_item)
+			{
+				effects.push_back(in_item.second.effect);
+			});
 			return effects;
 		}
 	};
