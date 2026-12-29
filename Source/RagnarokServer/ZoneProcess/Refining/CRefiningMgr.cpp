@@ -320,9 +320,9 @@ void CRefiningUIMgr::SendMaterialList(CPC* in_pPC, int in_Location, short in_Ind
 	{
 		PACKET_ZC_REFINING_MATERIAL_LIST fail;
 		fail.PacketType = 0xaa2;
-		fail.PacketLength = sizeof(fail);
 		fail.index = -1;
 		fail.blacksmithBlessing = 0;
+		fail.PacketLength = sizeof(fail);
 		in_pPC->Send(sizeof(fail), (const char*)&fail);
 		return;
 	}
