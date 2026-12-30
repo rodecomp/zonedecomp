@@ -4095,7 +4095,7 @@ void CPCPacketHandler::OnCZ_PC_SELL_ITEMLIST(const PACKET_CZ_PC_SELL_ITEMLIST* c
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2933, 4, timeGetTime());
 		return;
 	}
-	if ((length & 3) != 0)
+	if (0 != length % sizeof(CZ_SELL_ITEM))
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2939, 4, timeGetTime());
 		return;
@@ -8700,7 +8700,7 @@ inline SSIRequest::SSIRequest(unsigned int in_MaxPrice, unsigned int in_MinPrice
 void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 {
 	const int listLength = in_Length - 0xf;
-	if (in_Length > 0xf + 0x28 * (int)sizeof(ITEMID) || (listLength & (sizeof(ITEMID) - 1)) != 0)
+	if (in_Length > 0xf + 0x28 * (int)sizeof(ITEMID) || 0 != listLength % sizeof(ITEMID))
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23472, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnSearchStoreInfo",
 			m_pc->GetAccountID(), m_pc->GetCharacterID());
@@ -8709,11 +8709,13 @@ void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 	}
 	AegisPkt36SearchStoreInfo packet = {0};
 	m_recvQueue->GetData(in_Length, (char *)&packet);
-	const unsigned char itemCount = packet.ITIDCount;
-	const unsigned char cardCount = packet.CardCount;
+	const unsigned char cards = packet.CardCount;
+	const unsigned char items = packet.ITIDCount;
+	const int itemCount = items;
+	const int cardCount = cards;
 	if (m_pc->m_SSI_OpenType == -1)
 		return;
-	if (itemCount > 0x14 || cardCount > 0x14 || listLength != (itemCount + cardCount) * (int)sizeof(ITEMID))
+	if (items > 0x14 || cards > 0x14 || listLength != (itemCount + cardCount) * (int)sizeof(ITEMID))
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23490, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnSearchStoreInfo",
 			m_pc->GetAccountID(), m_pc->GetCharacterID());
@@ -8731,7 +8733,7 @@ void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 	const ITEMID* const cardList = &packet.list[itemCount];
 	STORE_SEARCH2::CRequestData request;
 	request.Set(packet.MaxPrice, packet.MinPrice, m_pc->GetAccountID(), packet.StoreType, m_pc->GetMapID(), packet.list,
-		itemCount, cardList, cardCount);
+		items, cardList, cards);
 	STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertRequest(request);
 }
 
