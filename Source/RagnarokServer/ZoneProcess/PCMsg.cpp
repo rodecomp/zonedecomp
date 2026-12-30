@@ -161,7 +161,8 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	{
 		if (0 == p[1])
 		{
-			UpdateParameterValue(VAR_HP, p[0] * GetMaxHP() / 100);
+			__int64 maxHP = GetMaxHP();
+			UpdateParameterValue(VAR_HP, p[0] * maxHP / 100);
 			break;
 		}
 		const int amount = abs(p[1] - m_HPAmount);
