@@ -294,16 +294,6 @@ void IVItNormalItem::IBData_GetV6(CItemDBFmtBuffer& out_Buffer, const bool in_bT
 	IBData_Save_AdditionalElement(out_Buffer, data.Flag);
 }
 
-void IVItNormalItem::CopyFromParData(IVItItemData* in_pData)
-{
-	IVItItem::CopyFromParData(in_pData);
-}
-
-void IVItNormalItem::CopyToParData(IVItItemData* out_pData)
-{
-	IVItItem::CopyToParData(out_pData);
-}
-
 // FOLDED: fn_20188
 void IVItNormalItem::CopyFromOtherItem(IVItItem* in_pOther)  // 0x722dd6
 {

@@ -166,5 +166,5 @@ CAmpBankingPermit::~CAmpBankingPermit()
 // FOLDED: fn_00607
 bool CAmpBankingPermit::operator()()
 {
-	return (int)m_cpPC->GetState() < 4;
+	return m_cpPC->GetErrorCount() < MAX_ERROR_TOLERANCE;
 }

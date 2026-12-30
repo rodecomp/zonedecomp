@@ -56,7 +56,8 @@ public:
 	// OFFSET: 0x00409123
 	// FUNCTION: fn_00421
 	virtual ~CLogDBWork() {}
-	virtual int Operate(N3ODBCCtrl& in_ODBCCtrl) = 0;
+	// FOLDED: fn_00180
+	virtual int Operate(N3ODBCCtrl& in_ODBCCtrl) { return RESULT_OK; }
 	int GetKey() const { return m_Key; }
 };
 

@@ -171,6 +171,8 @@ public:
 	// FUNCTION: fn_17851
 	CCharDBGetCntUnRead()
 		: NAsyncWork(WORKNAME::CharDBGetCntUnReadRodex), m_Result(1), m_AID(0), m_GID(0), m_Count(0) {}
+	// INLINED
+	virtual ~CCharDBGetCntUnRead() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
@@ -189,6 +191,8 @@ public:
 	// OFFSET: 0x006C9213
 	// FUNCTION: fn_17913
 	CGlobalDBGetCntUnRead() : NAsyncWork(WORKNAME::GlobalDBGetCntUnReadRodex), m_Result(1), m_AID(0), m_Count(0) {}
+	// INLINED
+	virtual ~CGlobalDBGetCntUnRead() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
@@ -208,6 +212,8 @@ public:
 	CCharDBRemoveZeny()
 		: NAsyncWork(WORKNAME::CharDBGetRemoveZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0),
 		m_isReturn(false), m_WaitID(0) {}
+	// INLINED
+	virtual ~CCharDBRemoveZeny() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
@@ -374,6 +380,8 @@ public:
 	CCharDBGetZeny()
 		: NAsyncWork(WORKNAME::CharDBGetZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0), m_WaitID(0),
 		m_isReturn(false) {}
+	// INLINED
+	virtual ~CCharDBGetZeny() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
@@ -417,6 +425,8 @@ public:
 	// FUNCTION: fn_17936
 	CGlobalDBGetZeny()
 		: NAsyncWork(WORKNAME::GlobalDBGetZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0), m_WaitID(0) {}
+	// INLINED
+	virtual ~CGlobalDBGetZeny() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();

@@ -382,8 +382,6 @@ public:
 	virtual void InitVirtual() { InitReal(); }
 	// FOLDED: fn_07692
 	virtual unsigned long GetType() { return INVENTORYITEMTYPE_NORMALITEM; }
-	virtual void CopyFromParData(IVItItemData* in_pData);
-	virtual void CopyToParData(IVItItemData* out_pData);
 	virtual void CopyFromOtherItem(IVItItem* in_pOther);
 	virtual void IBData_SetV6(CReadBufferAddapter& in_Reader);
 	virtual void IBData_GetV6(CItemDBFmtBuffer& out_Buffer, const bool in_bType);

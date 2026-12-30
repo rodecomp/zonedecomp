@@ -46,20 +46,23 @@ void CPCStoreItemIV::Init()
 	CPCItemInventory::Init();
 }
 
+// FOLDED: fn_06370
 int CPCStoreItemIV::Delete(short index, short count)
 {
-	if (!CPCItemInventory::Delete(index, count))
-		return 0;
-	PACKET_STORE_UPDATE packet;
-	packet.header = 0xf6;
-	packet.index = index;
-	packet.count = count;
-	Request request;
-	request.par1 = 8;
-	request.par2 = (int)&packet;
-	request.SetID(9);
-	m_owner->OnMediatorRequest(&request);
-	return 1;
+	if (CPCItemInventory::Delete(index, count))
+	{
+		PACKET_STORE_UPDATE packet;
+		packet.header = 0xf6;
+		packet.index = index;
+		packet.count = count;
+		Request request;
+		request.SetID(9);
+		request.par1 = 8;
+		request.par2 = (int)&packet;
+		m_owner->OnMediatorRequest(&request);
+		return 1;
+	}
+	return 0;
 }
 
 // OFFSET: 0x005334C5

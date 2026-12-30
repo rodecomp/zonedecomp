@@ -119,6 +119,8 @@ public:
 	virtual void UpdateParameterValue(unsigned short id, PARAMVALUE value) {}
 	// FOLDED: fn_01359
 	virtual void InsertCommand(COMMAND_QUEUE* command) { m_commandQueue.push_back(*command); }
+	// FOLDED: fn_01339
+	virtual void DisableCommand(unsigned long commandID) { m_commandQueue.DisableCommand(commandID); }
 	virtual void CheckCommandQueue() {}
 	virtual int IsMyArea(CCharacter* ch, int range);
 	virtual unsigned long GetState() { return m_state; }
