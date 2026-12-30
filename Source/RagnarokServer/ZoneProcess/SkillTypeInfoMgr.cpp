@@ -455,8 +455,7 @@ FUNC_RESULT CSkillTypeInfoMgr::LoadSkillTree(const char* fileName)
 							return FUNC_RESULT(false, ThreadText("error!! Skill Tree!! (Name:%s)", buf), g_stimFile, 0x272);
 						}
 						fscanf(fp, "%s", buf);
-						std::map<unsigned short, int>::value_type lower(lowerSKID, atoi(buf));
-						lowerSkill.insert(lower);
+						lowerSkill.insert(std::make_pair(lowerSKID, atoi(buf)));
 					}
 				}
 
@@ -536,8 +535,7 @@ int CSkillTypeInfoMgr::LoadGDSkillTree()
 				return 0;
 			}
 			fscanf(fp, "%s", buf);
-			std::map<unsigned short, int>::value_type lower(id, atoi(buf));
-			lowerSkill.insert(lower);
+			lowerSkill.insert(std::make_pair(id, atoi(buf)));
 		}
 	}
 
@@ -678,8 +676,7 @@ int CSkillTypeInfoMgr::LoadSKTree_Homun(const char* fileName)
 					break;
 				}
 				fscanf(fp, "%s", buf);
-				std::map<unsigned short, int>::value_type lower(lowerSKID, atoi(buf));
-				lowerSkill.insert(lower);
+				lowerSkill.insert(std::make_pair(lowerSKID, atoi(buf)));
 			}
 		}
 	}
