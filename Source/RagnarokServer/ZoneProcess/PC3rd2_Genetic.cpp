@@ -652,6 +652,8 @@ void GN_FIRE_EXPANSION_LEVEL4(CPC* in_cpPC, CSkill* in_cpSkill)
 	in_cpSkill->SetExpireTime(0);
 }
 
+// OFFSET: 0x004C6B57
+// FUNCTION: fn_04759
 void GN_FIRE_EXPANSION_LEVEL5(CPC* in_cpPC, CSkill* in_cpSkill)
 {
 	static SK_GN_DEMONIC_FIRE* cpSK_GN_DEMONIC_FIRE = (SK_GN_DEMONIC_FIRE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GN_DEMONIC_FIRE);
