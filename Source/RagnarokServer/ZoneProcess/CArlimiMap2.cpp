@@ -17,7 +17,9 @@ CArlimiMap2::CArlimiMap2()
 // FUNCTION: fn_20763
 CArlimiMap2::~CArlimiMap2()
 {
-	WipeSecond(m_arlimiMap);
+	for (map<unsigned long, T_ARLIMI_DATA*>::iterator iter = m_arlimiMap.begin(); iter != m_arlimiMap.end(); ++iter)
+		delete iter->second;
+	m_arlimiMap.clear();
 	WipeSecond(m_mapInArlimi);
 	m_index = 0;
 }
