@@ -9,6 +9,35 @@
 
 using namespace std;
 
+typedef std::map<unsigned long, CQuestMgr::CDropItem> CDropItemMap;
+typedef std::pair<int const, CDropItemMap> CDropItemPair;
+typedef std::_Tmap_traits<int, CDropItemMap, std::less<int>, std::allocator<CDropItemPair>, false> CDropItemTraits;
+typedef std::_Tree_node<CDropItemPair, void*> CDropItemNode;
+typedef std::_Tree_iterator<std::_Tree_val<std::_Tree_simple_types<CDropItemPair> > > CDropItemIterator;
+typedef std::pair<unsigned long const, CQuestMgr::CDropItem> CDropItemInnerPair;
+typedef std::_Tmap_traits<unsigned long, CQuestMgr::CDropItem, std::less<unsigned long>,
+	std::allocator<CDropItemInnerPair>, false> CDropItemInnerTraits;
+
+// OFFSET: 0x0070F229
+// FUNCTION: fn_19683
+template CDropItemNode* std::_Tree_comp_alloc<CDropItemTraits>::_Buynode(CDropItemPair&&);
+
+// OFFSET: 0x0070F2C9
+// FUNCTION: fn_19685
+template CDropItemIterator std::_Tree<CDropItemTraits>::_Insert_at(bool, CDropItemNode*, CDropItemPair&&, std::_Not_a_node_tag);
+
+// OFFSET: 0x0070F50D
+// FUNCTION: fn_19687
+template std::pair<CDropItemIterator, bool> std::_Tree<CDropItemTraits>::_Insert_nohint(bool, CDropItemPair&&, std::_Not_a_node_tag);
+
+// OFFSET: 0x0070F67C
+// FUNCTION: fn_19689
+template std::_Tree<CDropItemInnerTraits>::_Tree(std::_Tree<CDropItemInnerTraits>&&);
+
+// OFFSET: 0x0070F71A
+// FUNCTION: fn_19692
+template CDropItemPair::pair(CDropItemPair&&);
+
 extern CPathData g_pathData;
 
 // GLOBAL: gl_00152
