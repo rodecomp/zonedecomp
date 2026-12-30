@@ -11,10 +11,10 @@ bool CMonParameterMgr::LoadMonParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("MonParameterMgr.cpp", 250, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 250, NULL);
 			Handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("MonParameterMgr.cpp", 253, "SQLExecDirect()");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 253, "SQLExecDirect()");
 		return false;
 	}
 
@@ -59,9 +59,9 @@ bool CMonParameterMgr::LoadMonParameter()
 			break;
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("MonParameterMgr.cpp", 302, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 302, NULL);
 			Handler.Disconnect();
-			NCriticalErrorLog::GetObj()->WriteFmt("MonParameterMgr.cpp", 304, "Fetch()");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 304, "Fetch()");
 			return false;
 		}
 
@@ -73,14 +73,14 @@ bool CMonParameterMgr::LoadMonParameter()
 		std::auto_ptr<MONPARAMETER> newPar(new MONPARAMETER());
 		if (newPar.get() == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("MonParameterMgr.cpp", 322, "new MONPARAMETER()");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 322, "new MONPARAMETER()");
 			return false;
 		}
 		*newPar = par;
 
 		if (!m_parameter.insert(std::make_pair(job, newPar.get())).second)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("MonParameterMgr.cpp", 327, "LoadMonParameter duplicate: %d", job);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 327, "LoadMonParameter duplicate: %d", job);
 			return false;
 		}
 		newPar.release();
@@ -99,7 +99,7 @@ void CMonParameterMgr::LoadMonMakingItem()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("MonParameterMgr.cpp", 561, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 561, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return;
@@ -139,7 +139,7 @@ void CMonParameterMgr::LoadMonMakingItem()
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("MonParameterMgr.cpp", 602, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 602, NULL);
 			Handler.Disconnect();
 			return;
 		}
@@ -184,7 +184,7 @@ void CMonParameterMgr::LoadEventMonParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("MonParameterMgr.cpp", 0x3d3, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 0x3d3, NULL);
 			Handler.Disconnect();
 		}
 		return;
@@ -226,7 +226,7 @@ void CMonParameterMgr::LoadEventMonParameter()
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("MonParameterMgr.cpp", 1022, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 1022, NULL);
 			Handler.Disconnect();
 			return;
 		}
@@ -282,7 +282,7 @@ void CMonParameterMgr::LoadEventMonMakingItem()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("MonParameterMgr.cpp", 1233, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 1233, NULL);
 			Handler.Disconnect();
 		}
 		return;
@@ -312,7 +312,7 @@ void CMonParameterMgr::LoadEventMonMakingItem()
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("MonParameterMgr.cpp", 1265, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\monparametermgr.cpp", 1265, NULL);
 			Handler.Disconnect();
 			return;
 		}

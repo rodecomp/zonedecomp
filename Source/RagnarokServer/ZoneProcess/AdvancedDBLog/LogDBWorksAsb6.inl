@@ -105,7 +105,7 @@ int CBOSSMOBhuntingLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 		SQLRETURN ret = handler.ExecDirect("{call usp_bossmobhunting_insert_2(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			handler.OutputErrorString(ADL_SOURCE("CBOSSMOBhuntingLogDB.cpp"), 78, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cbossmobhuntinglogdb.cpp", 78, NULL);
 			return RESULT_FAIL;
 		}
 	}
@@ -182,7 +182,7 @@ int CChangeMaterialLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{ call usp_addchangemateriallog_2( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CChangeMaterialLogDB.cpp"), 104, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cchangemateriallogdb.cpp", 104, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -248,7 +248,7 @@ int CCompositionLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{ call AddCompositionLog_2( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CCompositionLogDB.cpp"), 0x82, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\ccompositionlogdb.cpp", 0x82, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -423,7 +423,7 @@ int CHomunLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{call usp_add_homun_log_2( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CHomunLogDB.cpp"), 247, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\chomunlogdb.cpp", 247, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -869,7 +869,7 @@ int CItemLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{call usp_add_itemlog9_jpn( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt(ADL_SOURCE("CItemLogDB.cpp"), 0x450, "%s", handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\citemlogdb.cpp", 0x450, "%s", handler.GetErrorString().c_str());
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -922,7 +922,7 @@ int CLevelUPJobChangeLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{call usp_levelupandjobchange_insert_3(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways(ADL_SOURCE("CLevelUPJobChangeLogDB.cpp"), 0x68, "%s", handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\clevelupjobchangelogdb.cpp", 0x68, "%s", handler.GetErrorString().c_str());
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -984,7 +984,7 @@ int CMakingLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{call AddMakingLog_2(?,?,?,?,?,?,?,?,?,?,?,?,?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CMakingLogDB.cpp"), 0x67, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cmakinglogdb.cpp", 0x67, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1066,7 +1066,7 @@ int CMercenaryLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{ call usp_add_mercenary_log_3( ?, ?, ?, ?, ?, ?, ?, ?, ? )} ");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CMercenaryLogDB.cpp"), 0x7c, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cmercenarylogdb.cpp", 0x7c, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1115,7 +1115,7 @@ int CPlayTimeLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{ call usp_add_playtime_map_log( ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CPlayTimeLogDB.cpp"), 0x3c, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cplaytimelogdb.cpp", 0x3c, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1312,7 +1312,7 @@ int CPresentLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{ call AddPresentLog_2( ?, ?, ?, ?, ?, ?, ?, ?, ? )}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CPresentLogDB.cpp"), 0x53, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cpresentlogdb.cpp", 0x53, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1369,7 +1369,7 @@ int CRefiningLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{call AddRefiningLogV2_2(?,?,?,?,?,?,?,?,?,?,?,?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CRefiningLogDB.cpp"), 0x89, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\crefininglogdb.cpp", 0x89, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1423,7 +1423,7 @@ int CSkillLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{call AddSkillLog_2(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CSkillLogDB.cpp"), 0x60, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cskilllogdb.cpp", 0x60, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1510,7 +1510,7 @@ int CStatusLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{call AddStatusLog_2(?, ?, ?, ?, ?, ?,?, ?, ?, ?, ?,?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CStatusLogDB.cpp"), 0x9a, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cstatuslogdb.cpp", 0x9a, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1560,7 +1560,7 @@ int CZenyCheckSumDBLog::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{ call usp_add_zenychecksumlog( ?, ?, ?, ?, ?, ?, ?, ? )}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CZenyCheckSumDBLog.cpp"), 0x51, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\czenychecksumdblog.cpp", 0x51, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1677,7 +1677,7 @@ int CPackageItemTestLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	const SQLRETURN ret = handler.ExecDirect("{ call usp_add_PackageItemLog2(?,?,?,?,?,?,?,?,?,?,?,?,?) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CPackageItemTestLogDB.cpp"), 0x7e, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cpackageitemtestlogdb.cpp", 0x7e, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1754,7 +1754,7 @@ int CMacroDetectorLogDB::Operate(N3ODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = handler.ExecDirect("{ call usp_add_macrodetector_log( ?, ?, ?, ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CMacroDetectorLogDB.cpp"), 0x88, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cmacrodetectorlogdb.cpp", 0x88, NULL);
 		return RESULT_FAIL;
 	}
 	return RESULT_OK;
@@ -1884,7 +1884,7 @@ int CTWSSCashDBLog::Operate(N3ODBCCtrl&)
 	const SQLRETURN ret = handler.ExecDirect("{ call usp_add_cash_log( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CTWSSCashDBLog.cpp"), 0x62, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\ctwsscashdblog.cpp", 0x62, NULL);
 		handler.Disconnect();
 	}
 	return RESULT_OK;
@@ -1915,7 +1915,7 @@ int CNprotectGameguardCSAuthDBLog::Operate(N3ODBCCtrl&)
 	const SQLRETURN ret = handler.ExecDirect("{ call usp_add_nprotectgameguard_csauth_log( ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CNprotectGameguardCSAuthDBLog.cpp", 0x44, "%s", handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\security solution\\nprotectgameguardcsauth\\cnprotectgameguardcsauthdblog.cpp", 0x44, "%s", handler.GetErrorString().c_str());
 		handler.Disconnect();
 	}
 	return RESULT_OK;
@@ -2014,7 +2014,7 @@ int CTWSSCashShopDBLog::Operate(N3ODBCCtrl&)
 	const SQLRETURN ret = handler.ExecDirect("{ call usp_add_cashshop_log( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		handler.OutputErrorString(ADL_SOURCE("CTWSSCashShopDBLog.cpp"), 0x51, NULL);
+		handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\ctwsscashshopdblog.cpp", 0x51, NULL);
 		handler.Disconnect();
 	}
 	return RESULT_OK;

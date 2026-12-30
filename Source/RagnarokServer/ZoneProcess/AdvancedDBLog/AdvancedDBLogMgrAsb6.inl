@@ -446,7 +446,7 @@ void CAdvancedDBLogMgr::MessageProcess()
 void CAdvancedDBLogMgr::OnConnectFail(const unsigned int in_ThreadID)
 {
 	NOutputTextMgr::GetObj()->InsertFmt("[LogDB (%d) ] connect faid", in_ThreadID);
-	NCriticalErrorLog::GetObj()->WriteFmt(ADL_SOURCE("CAdvancedDBLogMgr.cpp"), 0xe8, "[LogDB (%d) ] connect fail", in_ThreadID);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cadvanceddblogmgr.cpp", 0xe8, "[LogDB (%d) ] connect fail", in_ThreadID);
 	m_Scheduler.Insert(N3Scheduler<CAdvancedDBLogMgr>::TASKPTR(new (std::nothrow) lcLogDBConnect(in_ThreadID , 1000)));
 }
 
@@ -454,7 +454,7 @@ void CAdvancedDBLogMgr::OnConnectFail(const unsigned int in_ThreadID)
 // FUNCTION: fn_00155
 void CAdvancedDBLogMgr::OnConnectSuccess(const unsigned int in_ThreadID)
 {
-	NCriticalErrorLog::GetObj()->WriteFmt(ADL_SOURCE("CAdvancedDBLogMgr.cpp"), 221,
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cadvanceddblogmgr.cpp", 221,
 		"CAdvancedDBLogThread(0x%X) database connect success", in_ThreadID);
 	NOutputTextMgr::GetObj()->InsertFmt("CAdvancedDBLogThread(0x%X) database connect success", in_ThreadID);
 }
@@ -464,7 +464,7 @@ void CAdvancedDBLogMgr::OnConnectSuccess(const unsigned int in_ThreadID)
 void CAdvancedDBLogMgr::OnDisconnect(const unsigned int in_ThreadID)
 {
 	NOutputTextMgr::GetObj()->InsertFmt("[LogDB (%d) ] disconnect", in_ThreadID);
-	NCriticalErrorLog::GetObj()->WriteFmt(ADL_SOURCE("CAdvancedDBLogMgr.cpp"), 0xf1, "[LogDB (%d) ] disconnect", in_ThreadID);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\adl(advanced database log)\\cadvanceddblogmgr.cpp", 0xf1, "[LogDB (%d) ] disconnect", in_ThreadID);
 	m_Scheduler.Insert(N3Scheduler<CAdvancedDBLogMgr>::TASKPTR(new (std::nothrow) lcLogDBConnect(in_ThreadID , 1000)));
 }
 

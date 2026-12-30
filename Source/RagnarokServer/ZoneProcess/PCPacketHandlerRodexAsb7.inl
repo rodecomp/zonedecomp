@@ -75,7 +75,7 @@ void CPCPacketHandler::OnRodexAddItem(const PACKET_CZ_RODEX_ITEM& in_Packet)
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6adc, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6adc, 4, timeGetTime());
 		return;
 	}
 	if (!m_pc->IsMailWriting() || !RODEX_SYSTEM::CRoDexMgr::GetObj()->IsAttachAllowed() || m_pc->GetEffective(EFST_NOACTION_WAIT, 0) > 0)
@@ -92,7 +92,7 @@ void CPCPacketHandler::OnRodexRemoveItem(const PACKET_CZ_RODEX_ITEM& in_Packet)
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6af5, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6af5, 4, timeGetTime());
 		return;
 	}
 	if (!m_pc->IsMailWriting())
@@ -156,7 +156,7 @@ void CPCPacketHandler::OnRodexGetZeny(const PACKET_CZ_RODEX_TAKE& in_Packet)
 		return;
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6ac5, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6ac5, 4, timeGetTime());
 		return;
 	}
 	if (in_Packet.id < 0 || m_pc->IsMailWriting() || m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 || m_pc->GetEffective(EFST_BLOCKING_PLAY, 0) != 0)
@@ -173,7 +173,7 @@ void CPCPacketHandler::OnRodexGetItem(const PACKET_CZ_RODEX_TAKE& in_Packet)
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6a8f, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a8f, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetAsyncMonopolyProcessType() == 4 || m_pc->IsMailWriting() || in_Packet.id < 0)
