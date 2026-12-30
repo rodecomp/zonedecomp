@@ -371,7 +371,7 @@ struct CELL
 	int yPos;
 	CELL() {}
 	CELL(int in_xPos, int in_yPos) : xPos(in_xPos), yPos(in_yPos) {}
-	CELL& operator=(const CELL& in_other) { xPos = in_other.xPos; yPos = in_other.yPos; return *this; }
+	~CELL() {}
 	bool operator==(const CELL& in_other) const { return in_other.xPos == xPos && in_other.yPos == yPos; }
 };
 }
@@ -385,7 +385,7 @@ CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 	{
 		for (int dy = -2; dy <= 2; ++dy)
 		{
-			if (m_owner->m_mapRes->IsDirectPath2(in_xPos, in_yPos, in_xPos + dx, in_yPos + dy, 1))
+			if (m_owner->GetMapRes()->IsDirectPath2(in_xPos, in_yPos, in_xPos + dx, in_yPos + dy, 1))
 			{
 				CELL place;
 				place.xPos = in_xPos + dx;
@@ -400,13 +400,13 @@ CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 	sections.section[1] = NULL;
 	sections.section[2] = NULL;
 	sections.section[3] = NULL;
-	m_owner->m_mapRes->m_sectionMgr.GetNeighborhoodSections(in_xPos, in_yPos, 2, &sections);
+	m_owner->GetMapRes()->GetNeighborhoodSections(in_xPos, in_yPos, 2, &sections);
 	for (int i = 0; i < 4; ++i)
 	{
-		std::vector<CCharacter*>* section = sections.section[i];
-		if (section == NULL)
+		if (sections.section[i] == NULL)
 			continue;
-		for (std::vector<CCharacter*>::iterator it = section->begin(); it != section->end(); ++it)
+		std::vector<CCharacter*>& section = *sections.section[i];
+		for (std::vector<CCharacter*>::iterator it = section.begin(); it != section.end(); ++it)
 		{
 			CCharacter* character = *it;
 			if (character == NULL)
@@ -416,7 +416,7 @@ CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 			character->GetParameterValue(VAR_CURXPOS, xPos);
 			character->GetParameterValue(VAR_CURYPOS, yPos);
 			std::vector<CELL>::iterator found = std::find(places.begin(), places.end(), CELL(xPos, yPos));
-			if (found != places.end())
+			if (places.end() != found)
 				places.erase(found);
 		}
 	}
