@@ -716,6 +716,7 @@ bool IsIgnoreWeaponProperty(int skill)
 int CPCFormula_PhysicsSupport::GetPhysicsAtkerSTDValue(CCharacter* target, int power, int a, int flags, int c,
 	unsigned short skill, short level, bool in_isRange)
 {
+	int atk = 0;
 	int base = 0;
 	int bonus = 0;
 	int web = 0;
@@ -736,12 +737,12 @@ int CPCFormula_PhysicsSupport::GetPhysicsAtkerSTDValue(CCharacter* target, int p
 	}
 	if (skill == SKID_TF_POISON)
 		base += level * 15;
-	const int atk = base + m_pc->m_fvarshistory_ItemATK_Amount.m_Value;  // 0x57e0f7
+	atk = base + m_pc->m_fvarshistory_ItemATK_Amount.m_Value;
 	int size;
 	target->GetParameterValue(VAR_SCALE, size);
 	int raceInfo = m_pc->GetRaceInfo(target, CRACE_INFO::FIELD_PLUSBYRACE, 0);
 	if (raceInfo != 0)
-		bonus = (atk + power) * raceInfo / 100;
+		bonus += (atk + bonus + power) * raceInfo / 100;
 	int sizeInfo = m_pc->m_fvarind_AttackDamagePercent_Scale(size);
 	if (sizeInfo != 0)
 		bonus += (atk + bonus + power) * sizeInfo / 100;
@@ -756,7 +757,7 @@ int CPCFormula_PhysicsSupport::GetPhysicsAtkerSTDValue(CCharacter* target, int p
 	if (in_isRange && m_pc->m_fvars_AttackRangeWeaponPowerPercent() != 0)  // 0x57e1b2
 		bonus += (atk + bonus + power) * m_pc->m_fvars_AttackRangeWeaponPowerPercent() / 100;
 	bonus += (atk + bonus + power) * m_pc->m_fvarind_AttackDamagePercent_Property(param) / 100;
-	if (m_pc->GetEffective(EFST_EDP, 0) > 0 && (skill == 0 || (skill != 0x196 && skill != 0x89 && pattern == 1)))
+	if (m_pc->GetEffective(EFST_EDP, 0) > 0 && (0 == skill || (0x196 != skill && 0x89 != skill && pattern == 1)))
 		bonus += (atk + bonus + power) * m_pc->GetEffective(EFST_EDP, 1) / 100;
 	bonus = (int)Check_ClassAddDamageTARGET(m_pc, target, 1, atk + power, bonus);
 	bonus = (int)(m_pc->m_fvarshistory_INC_ItemATK_Percent.m_Value * (atk + power) / 100.0 + bonus);  // 0x57e26a
