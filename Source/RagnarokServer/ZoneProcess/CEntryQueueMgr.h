@@ -73,6 +73,8 @@ class CEntryLobby
 {
 public:
 	CEntryLobby() {}
+	// INLINED
+	~CEntryLobby() {}
 	bool IsExist(const unsigned long in_GID);
 	bool AddUser(const ENTRY_QUEUE_USER& in_user);
 	int Cancel(const unsigned long in_GID, const bool in_isQueueToo);
