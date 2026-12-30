@@ -433,10 +433,19 @@ struct RL_FIREDANCE_Operation : public SkillStuff::Operation_BT_V2
 	mutable std::vector<CCharacter*> m_List;
 
 	explicit RL_FIREDANCE_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02740
 	virtual void operator()(CCharacter* in_cpActor) const
 	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor && ((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
-			m_List.push_back(in_cpActor);
+		if (!in_cpActor->IsTarget(m_cpPC, 0) || m_cpPC == in_cpActor)
+			return;
+		if (in_cpActor->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpActor)->GetSKID())
+				return;
+		}
+		else if (!in_cpActor->IsActor())
+			return;
+		m_List.push_back(in_cpActor);
 	}
 	void final(int in_xPos, int in_yPos, int in_SKLevel) const
 	{

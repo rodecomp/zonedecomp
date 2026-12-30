@@ -207,10 +207,19 @@ struct KO_BAKURETSUoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_list;
+	// FOLDED: fn_02740
 	virtual void operator()(CCharacter* in_cpActor) const
 	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) && in_cpActor != m_cpPC && ((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
-			m_list.push_back(in_cpActor);
+		if (!in_cpActor->IsTarget(m_cpPC, 0) || m_cpPC == in_cpActor)
+			return;
+		if (in_cpActor->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpActor)->GetSKID())
+				return;
+		}
+		else if (!in_cpActor->IsActor())
+			return;
+		m_list.push_back(in_cpActor);
 	}
 	void final(int in_SKLevel, int in_Percent, int in_Property, int in_x, int in_y) const
 	{
@@ -272,9 +281,10 @@ struct KO_HAPPOKUNAIoperation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpPC;
 	mutable std::vector<CActor*> m_list;
+	// FOLDED: fn_02013
 	virtual void operator()(CActor* in_cpActor) const
 	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) && in_cpActor != m_cpPC)
+		if (in_cpActor->IsTarget(m_cpPC, 0) && m_cpPC != in_cpActor)
 			m_list.push_back(in_cpActor);
 	}
 	void final(int in_SKLevel, int in_Extra, int in_Property, int in_x, int in_y) const
@@ -339,9 +349,10 @@ struct KO_MUCHANAGEoperation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpPC;
 	mutable std::vector<CActor*> m_list;
+	// FOLDED: fn_02013
 	virtual void operator()(CActor* in_cpActor) const
 	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) && in_cpActor != m_cpPC)
+		if (in_cpActor->IsTarget(m_cpPC, 0) && m_cpPC != in_cpActor)
 			m_list.push_back(in_cpActor);
 	}
 	void final(int in_SKLevel, int in_Total, int in_Chance, int in_x, int in_y) const

@@ -243,9 +243,10 @@ struct BD_LULLABYoperation : public SkillStuff::Operation_BT
 	CPC* m_cpPC;
 	mutable std::vector<CActor*> m_List;
 	explicit BD_LULLABYoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02587
 	virtual void operator()(CActor* in_cpActor) const
 	{
-		if (m_cpPC != in_cpActor && in_cpActor->IsTarget(m_cpPC, 0) != 0)
+		if (in_cpActor != m_cpPC && in_cpActor->IsTarget(m_cpPC, 0) != 0)
 			m_List.push_back(in_cpActor);
 	}
 	void final(int in_Time, int in_Percent) const

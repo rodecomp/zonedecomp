@@ -5919,7 +5919,7 @@ bool GM_Aspd(CPC* in_pc, const char* in_pCmd)
 	if (g_zoneScript.CheckAccount(in_pc->GetAccountName(), in_pc->GetAccountID(), 4) == false)
 		return true;
 	int aspd = 0;
-	_snscanf_s(in_pCmd, strlen(in_pCmd), "aspd %d", &aspd);
+	_snscanf(in_pCmd, strlen(in_pCmd), "aspd %d", &aspd);
 	in_pc->SetAttackSpeed(aspd);
 	return true;
 }

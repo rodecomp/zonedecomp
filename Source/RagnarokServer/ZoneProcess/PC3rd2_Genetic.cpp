@@ -123,7 +123,8 @@ namespace
 struct GN_CART_TORNADOoperation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_list;
+	mutable std::vector<CCharacter*> m_list;
+	// FOLDED: fn_04738
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_cpPC, 0) && in_cpActor != m_cpPC)
@@ -140,12 +141,12 @@ struct GN_CART_TORNADOoperation : public SkillStuff::Operation_BT
 		msg.m_SKLevel = (short)in_SKLevel;
 		msg.skLevel = (short)in_SKLevel;
 		msg.actionType = ACTION_SPLASH;
-		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
+		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
-			CActor* target = *it;
+			CCharacter* target = *it;
 			msg.targetAID = target->GetAccountID();
 			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_Percent, 100, false))
-				m_cpPC->KnuckBack((CCharacter*)target, (short)in_KnockBack, 0, 1);
+				m_cpPC->KnuckBack(target, (short)in_KnockBack, 0, 1);
 		}
 	}
 };
@@ -217,7 +218,7 @@ CActor::SKILL_RETURN CPC::GN_CART_TORNADO(const MSG_TYPE_SKILLDATA& in_Data)
 	msg.m_Cell2 = (short)y;
 	msg.m_HitCount = 3;
 	msg.m_Flag = 1;
-	for (std::vector<CActor*>::const_iterator it = operation.m_list.begin(); it != operation.m_list.end(); ++it)
+	for (std::vector<CCharacter*>::const_iterator it = operation.m_list.begin(); it != operation.m_list.end(); ++it)
 	{
 		msg.targetAID = (*it)->GetAccountID();
 		static_cast<CActor*>(operation.m_cpPC)->SkillAttack(&msg, percent, 100, false);
@@ -444,10 +445,19 @@ struct GN_CRAZYWEED_ATKoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_list;
+	// FOLDED: fn_02590
 	virtual void operator()(CCharacter* in_cpActor) const
 	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) && in_cpActor != m_cpPC && ((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
-			m_list.push_back(in_cpActor);
+		if (in_cpActor->IsTarget(m_cpPC, 0) == 0 || in_cpActor == m_cpPC)
+			return;
+		if (in_cpActor->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpActor)->GetSKID())
+				return;
+		}
+		else if (!in_cpActor->IsActor())
+			return;
+		m_list.push_back(in_cpActor);
 	}
 	explicit GN_CRAZYWEED_ATKoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 	void final(const int in_SKLevel, const int in_xPos, const int in_yPos, const int in_Percent) const

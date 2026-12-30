@@ -954,20 +954,21 @@ namespace
 {
 struct SO_ARRULLOoperation : public SkillStuff::Operation_BT
 {
+	// FOLDED: fn_02621
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor == m_cpPC)
 			return;
 		if (!in_cpActor->IsTarget(m_cpPC, 0))
 			return;
-		const_cast<std::vector<CActor*>&>(m_list).push_back(in_cpActor);
+		const_cast<std::vector<CCharacter*>&>(m_list).push_back(in_cpActor);
 	}
 	SO_ARRULLOoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 	__declspec(noinline) void final(int in_Level, int in_X, int in_Y, int in_Percent, int in_Delay) const
 	{
-		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
+		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
-			CActor* actor = *it;
+			CCharacter* actor = *it;
 			if (actor->GetEffective(EFST_ONAIR, 0) != 0)  // 0x4d3457
 				continue;
 			int v = 0;
@@ -985,10 +986,11 @@ struct SO_ARRULLOoperation : public SkillStuff::Operation_BT
 		}
 	}
 	CPC* m_cpPC;
-	std::vector<CActor*> m_list;
+	std::vector<CCharacter*> m_list;
 };
 struct SO_EARTHGRAVEoperation : public SkillStuff::Operation_BT_V2
 {
+	// FOLDED: fn_04860
 	virtual void operator()(CCharacter* in_cpActor) const
 	{
 		if (in_cpActor == m_cpPC)
@@ -997,7 +999,12 @@ struct SO_EARTHGRAVEoperation : public SkillStuff::Operation_BT_V2
 			return;
 		if (IsOn_SA_LANDPROTECTOR(in_cpActor))
 			return;
-		if (!((in_cpActor)->GetType() == SKILL_TYPE  	? SKID_WZ_ICEWALL == reinterpret_cast<CSkill*>(in_cpActor)->GetSKID() : (in_cpActor)->IsActor() != 0))
+		if (in_cpActor->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpActor)->GetSKID())
+				return;
+		}
+		else if (!in_cpActor->IsActor())
 			return;
 		const_cast<std::vector<CCharacter*>&>(m_list).push_back(in_cpActor);
 	}

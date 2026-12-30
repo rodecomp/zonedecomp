@@ -1156,6 +1156,7 @@ CActor::SKILL_RETURN CNpcElemental::EL_ICE_NEEDLE(CCharacter* in_Target, const M
 
 namespace {
 struct square_area_atk_operation : public SkillStuff::Operation_BT {
+	// FOLDED: fn_04738
 	virtual void operator()(CActor* a) const
 	{
 		if (a->IsTarget((CCharacter*)m_self, 0) && a != m_self)
@@ -1164,13 +1165,13 @@ struct square_area_atk_operation : public SkillStuff::Operation_BT {
 	explicit square_area_atk_operation(CActor* self) : m_self(self) {}
 	void final(SKILLATTACK_MSG& msg, int percent) const
 	{
-		for (std::vector<CActor*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it) {
+		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it) {
 			msg.targetAID = (*it)->GetAccountID();
 			m_self->SkillAttack(&msg, percent, 0x64, false);
 		}
 	}
 	CActor* m_self;
-	mutable std::vector<CActor*> m_list;
+	mutable std::vector<CCharacter*> m_list;
 };
 }
 

@@ -399,9 +399,10 @@ struct KN_BOWLINGBASH_Operation : public SkillStuff::Operation_BT_V2
 	mutable std::vector<CCharacter*> m_List;
 
 	explicit KN_BOWLINGBASH_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02577
 	virtual void operator()(CCharacter* in_cpCharacter) const
 	{
-		if (in_cpCharacter->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpCharacter)
+		if (m_cpPC != in_cpCharacter && in_cpCharacter->IsTarget(m_cpPC, 0) != 0)
 			m_List.push_back(in_cpCharacter);
 	}
 

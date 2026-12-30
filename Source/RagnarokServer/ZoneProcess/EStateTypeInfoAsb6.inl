@@ -1220,9 +1220,10 @@ struct RL_H_MINE_Operation : public SkillStuff::Operation_BT
 
 	explicit RL_H_MINE_Operation(CPC* in_cpOwner) : m_cpOwner(in_cpOwner) {}
 	~RL_H_MINE_Operation() {}
+	// FOLDED: fn_02013
 	virtual void operator()(CActor* in_cpActor) const
 	{
-		if (in_cpActor->IsTarget(m_cpOwner, 0) != 0 && in_cpActor != m_cpOwner)
+		if (in_cpActor->IsTarget(m_cpOwner, 0) && m_cpOwner != in_cpActor)
 			m_List.push_back(in_cpActor);
 	}
 	void final(int in_SKLevel, int in_xPos, int in_yPos) const

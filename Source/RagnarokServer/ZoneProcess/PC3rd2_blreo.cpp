@@ -21,12 +21,13 @@ namespace
 {
 struct WM_UNLIMITED_HUMMING_VOICEoperation : public SkillStuff::Operation_BT
 {
+	// FOLDED: fn_04729
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->GetType() == PC_TYPE)
-			const_cast<std::vector<CActor*>&>(m_list).push_back(in_cpActor);
+			const_cast<std::vector<CCharacter*>&>(m_list).push_back(in_cpActor);
 	}
-	std::vector<CActor*> m_list;
+	std::vector<CCharacter*> m_list;
 };
 }
 
@@ -88,7 +89,7 @@ CActor::SKILL_RETURN CPC::WM_UNLIMITED_HUMMING_VOICE(const MSG_TYPE_SKILLDATA& i
 	const int skLevel = in_Data.skLevel;
 	const int chorus = count > 7 ? 7 : count;
 	const int value = 15 - (chorus > 2 ? (chorus - 2) * 3 : 0);
-	for (std::vector<CActor*>::const_iterator it = operation.m_list.begin(); it != operation.m_list.end(); ++it)
+	for (std::vector<CCharacter*>::const_iterator it = operation.m_list.begin(); it != operation.m_list.end(); ++it)
 		(*it)->SetEffective(EFST_UNLIMITED_HUMMING_VOICE, life, skLevel, value, 0, 0);  // EFST_UNLIMITED_HUMMING_VOICE
 	return SKILL_RETURN_SUCCESS;
 }

@@ -46,13 +46,14 @@ struct RK_DRAGONBREATHoperation : public SkillStuff::Operation_BT_V2
 	mutable std::vector<CCharacter*> m_List;
 
 	explicit RK_DRAGONBREATHoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02591
 	virtual void operator()(CCharacter* in_cpCharacter) const
 	{
 		if (in_cpCharacter == m_cpPC || in_cpCharacter->IsTarget(m_cpPC, 0) == 0)
 			return;
 		if (in_cpCharacter->GetType() == SKILL_TYPE)
 		{
-			if (static_cast<CSkill*>(in_cpCharacter)->GetSKID() != SKID_WZ_ICEWALL)
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpCharacter)->GetSKID())
 				return;
 		}
 		else if (!in_cpCharacter->IsActor())

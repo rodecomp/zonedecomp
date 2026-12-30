@@ -42,9 +42,10 @@ struct SJ_FULLMOONKICK_Operation : public SkillStuff::Operation_BT_V2
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
 	explicit SJ_FULLMOONKICK_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02740
 	virtual void operator()(CCharacter* in_cpTarget) const
 	{
-		if (in_cpTarget->IsTarget(m_cpPC, 0) == 0 || in_cpTarget == m_cpPC)  // 0x45b902 (virtual table 0x827d10): Land Protector isn't asked
+		if (!in_cpTarget->IsTarget(m_cpPC, 0) || m_cpPC == in_cpTarget)
 			return;
 		if (in_cpTarget->GetType() == SKILL_TYPE)
 		{

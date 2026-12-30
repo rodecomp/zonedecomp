@@ -141,10 +141,14 @@ private:
 
 struct NC_ARMSCANNONoperation : public SkillStuff::Operation_BT
 {
+	// FOLDED: fn_04605
 	virtual void operator()(CActor* in_cpActor) const
 	{
-		if (in_cpActor != m_cpPC && in_cpActor->IsTarget(m_cpPC, 0))
-			m_targets.push_back(in_cpActor);
+		if (!in_cpActor->IsTarget(m_cpPC, 0))
+			return;
+		if (in_cpActor == m_cpPC)
+			return;
+		m_targets.push_back(in_cpActor);
 	}
 	explicit NC_ARMSCANNONoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 	// OFFSET: 0x004BD0A0
