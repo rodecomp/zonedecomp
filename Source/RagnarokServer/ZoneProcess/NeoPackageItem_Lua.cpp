@@ -186,6 +186,11 @@ CNeoPackageItem_Lua::CNeoPackageItem_Lua()
 {
 }
 
+// FOLDED: fn_00591
+CNeoPackageItem_Lua::~CNeoPackageItem_Lua()
+{
+}
+
 // OFFSET: 0x006A86CF
 // FUNCTION: fn_17191
 bool CNeoPackageItem_Lua::Load_PackageItem()

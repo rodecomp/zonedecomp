@@ -8,7 +8,7 @@ namespace NEO_PACKAGEITEM
 	{
 	public:
 		CNeoPackageItem_Lua();
-		~CNeoPackageItem_Lua() {}
+		~CNeoPackageItem_Lua();
 		bool Load_PackageItem();
 		bool Load_Gift_NumberInfo();
 	};
