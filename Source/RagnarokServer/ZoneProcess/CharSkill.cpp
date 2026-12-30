@@ -1675,14 +1675,22 @@ int CCharSkill::TouchedSkill_NPC_EARTHQUAKE_K(CCharacter* in_cpSrc, CCharacter* 
 	static CSkillTypeInfo2* const info = static_cast<CSkillTypeInfo2*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_EARTHQUAKE_K));
 	if (info == NULL)
 		return 10;
-	const int hitPercent = info->GetHitPercent(in_pData->data2);
-	const int range = info->GetSplashRange(in_pData->data2);
-	const int x = in_pData->data4;
-	const int y = in_pData->data5;
+	struct
+	{
+		int x;
+		int y;
+		__int64 level;
+		int range;
+		int hitPercent;
+	} splash;
+	splash.hitPercent = info->GetHitPercent(in_pData->data2);
+	splash.range = info->GetSplashRange(in_pData->data2);
+	splash.x = in_pData->data4;
+	splash.y = in_pData->data5;
 	CActor* const actor = static_cast<CActor*>(in_cpSrc);
-	int count = actor->GetCountInArea(x, y, range, 0, 0, 1);
+	int count = actor->GetCountInArea(splash.x, splash.y, splash.range, 0, 0, 1);
 	int damage = 0;
-	const __int64 level = in_pData->data2;
+	splash.level = in_pData->data2;
 	if (in_cpSrc->GetType() == PC_TYPE)
 	{
 		count = count < 1 ? 1 : count;
@@ -1697,8 +1705,8 @@ int CCharSkill::TouchedSkill_NPC_EARTHQUAKE_K(CCharacter* in_cpSrc, CCharacter* 
 		count = damage;
 	}
 	{
-		MSG_TYPE2_THREEDWORD msg(SKID_NPC_EARTHQUAKE_K, (int)level, count);
-		actor->SplashAttack(damage, (short)x, (short)y, 0, range, range, in_cpSrc->GetAccountID(), &msg, hitPercent, 1);
+		MSG_TYPE2_THREEDWORD msg(SKID_NPC_EARTHQUAKE_K, (int)splash.level, count);
+		actor->SplashAttack(damage, (short)splash.x, (short)splash.y, 0, splash.range, splash.range, in_cpSrc->GetAccountID(), &msg, splash.hitPercent, 1);
 	}
 	return -1;
 }
