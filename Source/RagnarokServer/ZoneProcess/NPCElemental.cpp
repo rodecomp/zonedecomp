@@ -1534,14 +1534,15 @@ CActor::SKILL_RETURN CNpcElemental::EL_ROCK_CRUSHER(CCharacter* in_Target, const
 		msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 		int percent = cpSK_EL_ROCK_CRUSHER_ATK->GetATKPercent(in_Data.skLevel);
 		SkillAttack(&msg, percent, 0x64, false);
-		int jobLevel = 0;
-		int level = 0;
+		int values[2];
+		int level;
+		values[0] = level = 0;
 		owner->GetParameterValue(VAR_CLEVEL, level);
-		owner->GetParameterValue(VAR_JOBLEVEL, jobLevel);
-		int vit = 0;
+		owner->GetParameterValue(VAR_JOBLEVEL, values[0]);
+		values[1] = 0;
 		in_Target->GetParameterValue(VAR_CLEVEL, level);
-		in_Target->GetParameterValue(VAR_VIT, vit);
-		int chance = vit + jobLevel + level;
+		in_Target->GetParameterValue(VAR_VIT, values[1]);
+		int chance = values[1] + values[0] + level;
 		if (chance > 0 && GetServerRandom(0, 0x4e20) % 100 < chance)
 			in_Target->SetEffective(EFST_ROCK_CRUSHER_ATK, (level / 10) * 1000, 1, 0, 0, 0);
 	}
