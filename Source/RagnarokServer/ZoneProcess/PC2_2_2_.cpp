@@ -227,8 +227,13 @@ void CPC::ReqItemRepair(const REPAIRITEM_INFO& info)
 		return;
 	}
 	CPC* target = (CPC*)g_characterMgr.FindCharacter(aid, 0);
+	if (!target)
+	{
+		ResetEffective(EFST_BS_REPAIRWEAPON_OPERATOR, 0);
+		return;
+	}
 	ResetEffective(EFST_BS_REPAIRWEAPON_OPERATOR, 0);  // the state opens the owner's item window and clears m_weaponMasterAID
-	if (!target || target->m_isMapLoading == 1)
+	if (target->m_isMapLoading == 1)
 		return;
 #pragma pack(push, 1)
 	struct
@@ -289,100 +294,101 @@ void CPC::ReqWeaponRefine(short index)
 	if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 		return;
 	CITP* itp = g_itpMgr.GetITP(item->m_ID);
-	if (itp == NULL)
-		return;
-	IVItEquipItem* equipItem = (IVItEquipItem*)item;
-	const ITEMID itemID = item->m_ID;
-	const int refiningLevel = equipItem->GetRefiningLevel();
-	const int itemLevel = itp->GetItemLevel();
+	if (itp != NULL)
+	{
+		IVItEquipItem* equipItem = (IVItEquipItem*)item;
+		const ITEMID itemID = item->m_ID;
+		const int refiningLevel = equipItem->GetRefiningLevel();
+		const int itemLevel = itp->GetItemLevel();
 #pragma pack(push, 1)
-	struct
-	{
-		short header;
-		int result;
-		ITEMID itemID;
-	} result;
-	struct
-	{
-		short header;
-		short result;
-		short index;
-		short refiningLevel;
-	} ack;
+		struct
+		{
+			short header;
+			int result;
+			ITEMID itemID;
+		} result;
+		struct
+		{
+			short header;
+			short result;
+			short index;
+			short refiningLevel;
+		} ack;
 #pragma pack(pop)
-	memset(&result, 0, sizeof(result));
-	result.header = 0x223;
-	result.itemID = itemID;
-	result.result = 1;
-	if (!itp->IsWeapon())
-	{
-		Send(sizeof(result), (const char*)&result);
-		return;
-	}
-	if (m_pcitemInventoryMgr.IsSwapEquipItem(index, true))
-		return;
-	if (refiningLevel >= m_pcSkill.GetSkillLevel(SKID_WS_WEAPONREFINE, 0))
-	{
-		result.result = 2;
-		Send(sizeof(result), (const char*)&result);
-		return;
-	}
-	if (!ConsumeItem(ores[itemLevel], 1, 0, 0))
-	{
-		result.result = 3;
-		result.itemID = ores[itemLevel];
-		Send(sizeof(result), (const char*)&result);
-		return;
-	}
-	int chance = CRefiningMgr::GetObj()->GetPercent(itemLevel, refiningLevel, false) * 10;
-	chance += GetPlusRefinerySuccessPercent();
-	if (JT_MECHANIC_H == m_characterInfo.job)
-		chance += 100;
-	else if (m_characterInfo.joblevel - 50 > 0)
-		chance += (m_characterInfo.joblevel - 50) * 5;
-	ack.header = 0x188;
-	ack.result = 1;
-	ack.index = index;
-	ack.refiningLevel = refiningLevel;
-	if (GetServerRandom(0, 20000) % 1000 < chance && itp->IsRefinable())
-	{
-		result.result = 0;
-		Send(sizeof(result), (const char*)&result);
-		ack.refiningLevel = refiningLevel + 1;
-		ack.result = 0;
-		equipItem->m_refiningLevel = equipItem->GetRefiningLevel() + 1;
-		Send(sizeof(ack), (const char*)&ack);
-		MulticastEffect(3);
-		CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CRefiningLogDB"));
-		CRefiningLogDB* refiningLogDB = static_cast<CRefiningLogDB*>(logWork.get());
-		if (refiningLogDB != NULL)
+		memset(&result, 0, sizeof(result));
+		result.header = 0x223;
+		result.itemID = itemID;
+		result.result = 1;
+		if (!itp->IsWeapon())
 		{
-			refiningLogDB->SetRefiningLog(this, 1, item->m_ID, ack.refiningLevel, item->m_unique_identity_number, 0);
-			CAdvancedDBLogMgr::GetObj()->Request(logWork);
+			Send(sizeof(result), (const char*)&result);
+			return;
 		}
-		if (equipItem->GetRefiningLevel() == 10 && item->GetMakerGID() == GetCharacterID())
-			(*CMakerRankMgr::GetObj()).UpdateMakerRank(this, BLACKSMITH_VERSION, itp->GetItemLevel(), m_makerRankPoint);
-		UpdateAchievement(this, ACHEVENT_REFINING_WEAPON, 1, itemLevel, equipItem->GetRefiningLevel());
-	}
-	else
-	{
-		Send(sizeof(result), (const char*)&result);
-		equipItem->m_refiningLevel = 0;
-		ack.refiningLevel = equipItem->GetRefiningLevel();
-		ack.result = 1;
-		const int remain = m_pcitemInventoryMgr.DeleteItem(0, index, 1);
-		NotifyDeleteItemFromBody(index, 1, 2);
-		Send(sizeof(ack), (const char*)&ack);
-		MulticastEffect(2);
-		if (remain == 0)
-			ack.refiningLevel += 2000;
-		ack.refiningLevel += 10000;
-		CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CRefiningLogDB"));
-		CRefiningLogDB* refiningLogDB = static_cast<CRefiningLogDB*>(logWork.get());
-		if (refiningLogDB != NULL)
+		if (m_pcitemInventoryMgr.IsSwapEquipItem(index, true))
+			return;
+		if (refiningLevel >= m_pcSkill.GetSkillLevel(SKID_WS_WEAPONREFINE, 0))
 		{
-			refiningLogDB->SetRefiningLog(this, 0, item->m_ID, ack.refiningLevel, item->m_unique_identity_number, 0);
-			CAdvancedDBLogMgr::GetObj()->Request(logWork);
+			result.result = 2;
+			Send(sizeof(result), (const char*)&result);
+			return;
+		}
+		if (!ConsumeItem(ores[itemLevel], 1, 0, 0))
+		{
+			result.result = 3;
+			result.itemID = ores[itemLevel];
+			Send(sizeof(result), (const char*)&result);
+			return;
+		}
+		int chance = CRefiningMgr::GetObj()->GetPercent(itemLevel, refiningLevel, false) * 10;
+		chance += GetPlusRefinerySuccessPercent();
+		if (JT_MECHANIC_H == m_characterInfo.job)
+			chance += 100;
+		else if (m_characterInfo.joblevel - 50 > 0)
+			chance += (m_characterInfo.joblevel - 50) * 5;
+		ack.header = 0x188;
+		ack.result = 1;
+		ack.index = index;
+		ack.refiningLevel = refiningLevel;
+		if (GetServerRandom(0, 20000) % 1000 < chance && itp->IsRefinable())
+		{
+			result.result = 0;
+			Send(sizeof(result), (const char*)&result);
+			ack.refiningLevel = refiningLevel + 1;
+			ack.result = 0;
+			equipItem->m_refiningLevel = equipItem->GetRefiningLevel() + 1;
+			Send(sizeof(ack), (const char*)&ack);
+			MulticastEffect(3);
+			CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CRefiningLogDB"));
+			CRefiningLogDB* refiningLogDB = static_cast<CRefiningLogDB*>(logWork.get());
+			if (refiningLogDB != NULL)
+			{
+				refiningLogDB->SetRefiningLog(this, 1, item->m_ID, ack.refiningLevel, item->m_unique_identity_number, 0);
+				CAdvancedDBLogMgr::GetObj()->Request(logWork);
+			}
+			if (equipItem->GetRefiningLevel() == 10 && item->GetMakerGID() == GetCharacterID())
+				(*CMakerRankMgr::GetObj()).UpdateMakerRank(this, BLACKSMITH_VERSION, itp->GetItemLevel(), m_makerRankPoint);
+			UpdateAchievement(this, ACHEVENT_REFINING_WEAPON, 1, itemLevel, equipItem->GetRefiningLevel());
+		}
+		else
+		{
+			Send(sizeof(result), (const char*)&result);
+			equipItem->m_refiningLevel = 0;
+			ack.refiningLevel = equipItem->GetRefiningLevel();
+			ack.result = 1;
+			const int remain = m_pcitemInventoryMgr.DeleteItem(0, index, 1);
+			NotifyDeleteItemFromBody(index, 1, 2);
+			Send(sizeof(ack), (const char*)&ack);
+			MulticastEffect(2);
+			if (remain == 0)
+				ack.refiningLevel += 2000;
+			ack.refiningLevel += 10000;
+			CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CRefiningLogDB"));
+			CRefiningLogDB* refiningLogDB = static_cast<CRefiningLogDB*>(logWork.get());
+			if (refiningLogDB != NULL)
+			{
+				refiningLogDB->SetRefiningLog(this, 0, item->m_ID, ack.refiningLevel, item->m_unique_identity_number, 0);
+				CAdvancedDBLogMgr::GetObj()->Request(logWork);
+			}
 		}
 	}
 }
@@ -1220,22 +1226,22 @@ void CPC::OnGroundSkill22_2(int SKID, int targetAID, int par)
 				__int64 heal = amount * (g_skillTypeInfoMgr.SendMsg(NULL, SKID_AM_LEARNINGPOTION, SM_GETINFO_SKILL, m_pcSkill.GetSkillLevel(SKID_AM_LEARNINGPOTION, 0), 0, 0, 0)
 					+ g_skillTypeInfoMgr.SendMsg(NULL, SKID_CR_SLIMPITCHER, SM_GETINFO_SKILL, m_pcSkill.GetSkillLevel(SKID_CR_SLIMPITCHER, 0), 0, 0, 0)) / 100;
 				CPC* pc = static_cast<CPC*>(target);
+				short skillLevel;
 				if (isSP == 0)
 				{
 					int VIT;
 					target->GetParameterValue(VAR_VIT, VIT);
 					heal += heal * VIT / 50;
-					const unsigned short skillLevel = pc->m_pcSkill.GetSkillLevel(SKID_SM_RECOVERY, 0);
-					heal += (short)skillLevel * heal / 10;
+					skillLevel = pc->m_pcSkill.GetSkillLevel(SKID_SM_RECOVERY, 0);
 				}
 				else
 				{
 					int INT;
 					target->GetParameterValue(VAR_INT, INT);
 					heal += heal * INT / 50;
-					const unsigned short skillLevel = pc->m_pcSkill.GetSkillLevel(SKID_MG_SRECOVERY, 0);
-					heal += (short)skillLevel * heal / 10;
+					skillLevel = pc->m_pcSkill.GetSkillLevel(SKID_MG_SRECOVERY, 0);
 				}
+				heal += skillLevel * heal / 10;
 				ApplyHealSkillPercent(heal);
 				if (target->GetEffective(EFST_BERSERK, 0) > 0)
 					heal = 0;
@@ -1358,7 +1364,7 @@ void CPC::OnTouchedSkillObj22_2(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 	target->GetParameterValue(VAR_CURXPOS, x);
 	target->GetParameterValue(VAR_CURYPOS, y);
 	const int SKID = (int)data->data3;
-	const int level = (int)data->data2;
+	const int& level = (int)data->data2;
 	msg.skLevel = (short)level;
 	switch ((int)data->data3)
 	{
