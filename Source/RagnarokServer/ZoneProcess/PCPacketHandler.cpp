@@ -4753,7 +4753,8 @@ void CPCPacketHandler::OnCZ_PC_SELL_ITEMLIST(const PACKET_CZ_PC_SELL_ITEMLIST* c
 		return;
 	if (m_pc->m_isLapineBoxOpen != false)
 		return;
-	if (m_pc->m_isStylingShopOpen == true)
+	const bool isStylingShopOpen = m_pc->m_isStylingShopOpen;
+	if (isStylingShopOpen == true)
 		return;
 	if (m_pc->m_isTraderOpen == 0)
 		return;
