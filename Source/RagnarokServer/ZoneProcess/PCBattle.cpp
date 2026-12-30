@@ -359,19 +359,18 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 	case SKID_AC_CHARGEARROW:
 	case SKID_HT_POWER:
 		if (arrow == NULL)
-		{
-			m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL);
-			return;
-		}
+			goto ARROW_FAIL;
 		arrowCount = 1;
 		break;
 	case SKID_GS_TRIPLEACTION:
+		if (arrow == NULL || m_pc->m_pcSkill.GetNumOfSpirits() < 1)
+			goto ARROW_FAIL;
+		arrowCount = 1;
+		m_pc->m_pcSkill.MinusSpirits(1);
+		break;
 	case SKID_GS_BULLSEYE:
 		if (arrow == NULL || m_pc->m_pcSkill.GetNumOfSpirits() < 1)
-		{
-			m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL);
-			return;
-		}
+			goto ARROW_FAIL;
 		arrowCount = 1;
 		m_pc->m_pcSkill.MinusSpirits(1);
 		break;
@@ -385,31 +384,26 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 		break;
 	case SKID_NJ_SYURIKEN:
 		if (arrow == NULL || !IsSYURIKEN(arrow->GetID()))
-		{
-			m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL);
-			return;
-		}
+			goto ARROW_FAIL;
 		arrowCount = 1;
 		break;
 	case SKID_NJ_KUNAI:
 		if (arrow == NULL || !IsKUNAI(arrow->GetID()))
-		{
-			m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL);
-			return;
-		}
+			goto ARROW_FAIL;
 		arrowCount = 1;
 		break;
 	case SKID_NJ_KOUENKA:
 		data->data1 += ((m_pc->m_pcSkill.GetSpiritsType() == 3) ? (int)m_pc->m_pcSkill.m_charmsTime.size() : 0) * 20;
 		break;
 	case SKID_AS_VENOMKNIFE:
-		if (arrow == NULL || arrow->GetID() != 1771)
+		if (arrow != NULL && arrow->GetID() == 1771)
 		{
-			m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL);
-			return;
+			arrowCount = 1;
+			break;
 		}
-		arrowCount = 1;
-		break;
+ARROW_FAIL:
+		m_pc->SkillUseAck(SKID, 0, false, USESKILL_FAIL);
+		return;
 	}
 
 	target->GetParameterValue(VAR_CURXPOS, pos.x);
@@ -427,20 +421,27 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 		int kainaLevel = m_pc->m_pcSkill.GetSkillLevel(SKID_SL_KAINA, 0);
 		int clevel;
 		m_pc->GetParameterValue(VAR_CLEVEL, clevel);
+		float percent;
 		if (clevel >= 90)
-			m_pc->UpdateParameterValue(VAR_SP, (__int64)-(data->data4 * ((100 - kainaLevel * 7) / 100.0f)));
+			percent = (float)(100 - kainaLevel * 7);
 		else if (clevel >= 80)
-			m_pc->UpdateParameterValue(VAR_SP, (__int64)-(data->data4 * ((100 - kainaLevel * 5) / 100.0f)));
+			percent = (float)(100 - kainaLevel * 5);
 		else if (clevel >= 70)
-			m_pc->UpdateParameterValue(VAR_SP, (__int64)-(data->data4 * ((100 - kainaLevel * 3) / 100.0f)));
+			percent = (float)(100 - kainaLevel * 3);
 		else
+		{
 			m_pc->UpdateParameterValue(VAR_SP, -data->data4);
+			goto SP_DONE;
+		}
+		percent = percent / 100.0f;
+		m_pc->UpdateParameterValue(VAR_SP, (__int64)-(data->data4 * percent));
 	}
 	else
 	{
 		m_pc->UpdateParameterValue(VAR_SP, -data->data4);
 	}
 
+SP_DONE:
 	int result = 0;
 	SKILLATTACK_MSG msg;
 	msg.SKID = (unsigned short)SKID;
@@ -481,14 +482,23 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 		break;
 	}
 	case SKID_MG_COLDBOLT:
-		result = m_pc->SkillAttack(&msg, ((m_pc->GetEffective(EFST_WATER_INSIGNIA, 0) == 3) ? 25 : 0) + 100, 100, false);
+	{
+		const int percent = (m_pc->GetEffective(EFST_WATER_INSIGNIA, 0) == 3) ? 125 : 100;
+		result = m_pc->SkillAttack(&msg, percent, 100, false);
 		break;
+	}
 	case SKID_MG_FIREBOLT:
-		result = m_pc->SkillAttack(&msg, ((m_pc->GetEffective(EFST_FIRE_INSIGNIA, 0) == 3) ? 25 : 0) + 100, 100, false);
+	{
+		const int percent = (m_pc->GetEffective(EFST_FIRE_INSIGNIA, 0) == 3) ? 125 : 100;
+		result = m_pc->SkillAttack(&msg, percent, 100, false);
 		break;
+	}
 	case SKID_MG_LIGHTNINGBOLT:
-		result = m_pc->SkillAttack(&msg, ((m_pc->GetEffective(EFST_WIND_INSIGNIA, 0) == 3) ? 25 : 0) + 100, 100, false);
+	{
+		const int percent = (m_pc->GetEffective(EFST_WIND_INSIGNIA, 0) == 3) ? 125 : 100;
+		result = m_pc->SkillAttack(&msg, percent, 100, false);
 		break;
+	}
 	case SKID_MG_SOULSTRIKE:
 		if (target->IsRightProperty(PROPERTY_UNDEAD))
 			result = m_pc->SkillAttack(&msg, (msg.m_SKLevel + 20) * 5, 100, false);
@@ -496,13 +506,16 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 			result = m_pc->SkillAttack(&msg, 100, 100, false);
 		break;
 	case SKID_MG_FROSTDIVER:
-		if (m_pc->SkillAttack(&msg, ((m_pc->GetEffective(EFST_WATER_INSIGNIA, 0) == 3) ? 125 : 100) + msg.m_SKLevel * 10, 100, false))
+	{
+		const int percent = ((m_pc->GetEffective(EFST_WATER_INSIGNIA, 0) == 3) ? 125 : 100) + msg.m_SKLevel * 10;
+		if (m_pc->SkillAttack(&msg, percent, 100, false))
 		{
 			result = 1;
 			if (!m_pc->SetHandicapState(BODYSTATE_FREEZING, target, data->data1, m_pc->GetAttackMotionTime() + 100, data->data2, 1, 0))
 				m_pc->SkillUseAck(SKID, 0, false, 0);
 		}
 		break;
+	}
 	case SKID_MC_MAMMONITE:
 	{
 		int money = (int)data->data2;
@@ -600,7 +613,9 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 		break;
 	}
 	case SKID_WZ_JUPITEL:
-		if (m_pc->SkillAttack(&msg, ((m_pc->GetEffective(EFST_WIND_INSIGNIA, 0) == 3) ? 25 : 0) + 100, 100, false))
+	{
+		const int percent = (m_pc->GetEffective(EFST_WIND_INSIGNIA, 0) == 3) ? 125 : 100;
+		if (m_pc->SkillAttack(&msg, percent, 100, false))
 		{
 			result = 1;
 			m_pc->KnuckBack(target, (unsigned short)data->data2, 250, 1);
@@ -608,6 +623,7 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 				UpdateAchievement((CPC*)target, ACHEVENT_SKILL_ATTACK_CHECK_STATE, 1, 2, SKID_WZ_JUPITEL);
 		}
 		break;
+	}
 	case SKID_WZ_WATERBALL:
 	{
 		int range = 0;
@@ -640,8 +656,11 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 		break;
 	}
 	case SKID_WZ_EARTHSPIKE:
-		result = m_pc->SkillAttack(&msg, data->data1 + ((m_pc->GetEffective(EFST_EARTH_INSIGNIA, 0) == 3) ? 25 : 0), data->data2, false);
+	{
+		const int percent = (int)data->data1 + ((m_pc->GetEffective(EFST_EARTH_INSIGNIA, 0) == 3) ? 25 : 0);
+		result = m_pc->SkillAttack(&msg, percent, data->data2, false);
 		break;
+	}
 	case SKID_HT_BLITZBEAT:
 	{
 		int crowLevel = m_pc->OnMsg(NULL, NULL, CM_GET_SKILLLEVEL, SKID_HT_STEELCROW, 0, 0, MSGpar::CVar());
