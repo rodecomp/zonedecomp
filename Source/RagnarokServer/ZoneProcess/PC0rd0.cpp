@@ -17,6 +17,11 @@
 #include "SkillOperationAsb7.h"
 #include "Skills/SK_GD_CHARGESHOUT_FLAG.h"
 #include "Skills/SK_GD_EMERGENCY_MOVE.h"
+#include "Skills/SkillTypeInfoAsb7.h"
+#include "CPCFriendClass.h"
+#include "CMyPoint.h"
+#include "PCStuff.h"
+#include "ZoneProcessStuff.h"
 
 namespace
 {
@@ -224,5 +229,60 @@ CActor::SKILL_RETURN GD_EMERGENCY_MOVE(CPC* pc, const MSG_TYPE_SKILLDATA& in_Dat
 	}
 	pc->NotifyUseSkill(SKID_GD_EMERGENCY_MOVE, pc->GetAccountID(), pc->GetAccountID(), in_Data.skLevel, true);
 	pc->BeginSkillPostDelay(SKID_GD_EMERGENCY_MOVE, in_Data.skLevel);
+	return CActor::SKILL_RETURN_SUCCESS;
+}
+
+// OFFSET: 0x004A3D1E
+// FUNCTION: fn_04453
+CActor::SKILL_RETURN CPCFriendClass::WE_CALLALLFAMILY(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
+{
+	// GLOBAL: gl_04110
+	static SK_WE_CALLALLFAMILY* cpSK_WE_CALLALLFAMILY = static_cast<SK_WE_CALLALLFAMILY*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WE_CALLALLFAMILY));
+	if (in_cpPC->m_marriageInfo.partnerGID == 0)
+		return CActor::SKILL_RETURN_FAIL;
+	if (in_cpPC->GetMapRes() == NULL)
+		return CActor::SKILL_RETURN_FAIL;
+	if (in_cpPC->m_characterInfo.GroupID == 0)
+		return CActor::SKILL_RETURN_FAIL;
+	int x = 0;
+	int y = 0;
+	in_cpPC->GetParameterValue(VAR_CURXPOS, x);
+	in_cpPC->GetParameterValue(VAR_CURYPOS, y);
+	const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(x, y, 0, in_cpPC->GetMapRes(), true);
+	if (freePos.first == false)
+	{
+		SendPacket_ZC_MSG_SKILL(in_cpPC, SKID_WE_CALLALLFAMILY, 0xb89);
+		return CActor::SKILL_RETURN_FAIL;
+	}
+	x = freePos.second.x();
+	y = freePos.second.y();
+	std::vector<unsigned long> family;
+	family.push_back(in_cpPC->m_marriageInfo.partnerGID);
+	if (in_cpPC->m_familyInfo.familyIndex > 0)
+	{
+		if (in_cpPC->m_familyInfo.baby == in_cpPC->GetCharacterID())
+			return CActor::SKILL_RETURN_FAIL;
+		family.push_back(in_cpPC->m_familyInfo.baby);
+	}
+	for (std::vector<unsigned long>::const_iterator it = family.begin(), end = family.end(); it != end; ++it)
+	{
+		CPC* member = CCharacterMgr::GetObj()->FindPCByGID(*it);
+		if (member == NULL)
+			continue;
+		if (member->GetMapID() != in_cpPC->GetMapID())
+			continue;
+		if (member->m_characterInfo.GroupID != in_cpPC->m_characterInfo.GroupID)
+			continue;
+		MAPMOVE_MSG msg;
+		memcpy_s(msg.mapName, sizeof(msg.mapName), in_cpPC->GetMapRes()->m_mapName, sizeof(msg.mapName));
+		msg.type = 0;
+		msg.xPos = (short)x;
+		msg.yPos = (short)y;
+		if (member->GetState() == CHARACTER_STATE_DEAD)
+			continue;
+		CCharacterMgr::GetObj()->SendMsg(NULL, member, CM_MAPMOVE, (int)&msg, 3, 0, MSGpar::CVar());
+	}
+	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
+	in_cpPC->NotifyUseSkill((unsigned short)in_Data.SKID, in_cpPC->GetAccountID(), in_cpPC->GetAccountID(), in_Data.skLevel, true);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
