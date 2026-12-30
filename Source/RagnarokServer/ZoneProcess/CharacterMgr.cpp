@@ -1561,7 +1561,8 @@ int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGr
 	const unsigned short in_SKID, const int in_SKLevel, const short in_x, const short in_y, CMapRes* const in_cpMapRes,
 	unsigned long& io_ExpiredTime)
 {
-	if (in_cpMapRes->m_asb6Unknown30 != 0)
+	const int closingState = in_cpMapRes->m_asb6Unknown30;
+	if (closingState != 0)
 		return FALSE;
 	std::vector<CSkill*> list;
 	InstanceCCharacterMgr()->GetSkillList(in_x, in_y, list, NULL, in_cpMapRes);
@@ -1643,11 +1644,11 @@ int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGr
 				return FALSE;
 			break;
 		case SKID_SJ_BOOKOFCREATINGSTAR:
-			if (SKID == SKID_SJ_BOOKOFCREATINGSTAR)
+			if (SKID_SJ_BOOKOFCREATINGSTAR == SKID)
 				return FALSE;
 			break;
 		case SKID_NPC_HELLBURNING:
-			if (SKID == SKID_NPC_HELLBURNING)
+			if (SKID_NPC_HELLBURNING == SKID)
 				return FALSE;
 			break;
 		default:
