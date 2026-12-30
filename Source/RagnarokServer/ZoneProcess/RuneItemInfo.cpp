@@ -78,7 +78,7 @@ bool CRuneItemInfo::Load_KeyValue(lua_State* L, const char* in_Key, std::map<int
 		int ITID = g_itpMgr.GetITID(name);
 		if (ITID == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("RuneItemInfo.cpp", 82, "unknown item [%s]", name);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\runeiteminfo.cpp", 82, "unknown item [%s]", name);
 			return false;
 		}
 		out_Map->insert(std::make_pair(ITID, value));
@@ -132,7 +132,7 @@ bool CRuneItemInfo::Load_KeyValue(lua_State* L, const char* in_Key, std::list<RU
 		material.count = static_cast<short>(count);
 		if (material.ITID == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("RuneItemInfo.cpp", 156, "unknown item [%s]", name);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\runeiteminfo.cpp", 156, "unknown item [%s]", name);
 			return false;
 		}
 		out_List->push_back(material);
@@ -262,7 +262,7 @@ bool CRuneItemInfo::Load_RuneMasteryLevel_MakableItem(lua_State* L)
 		item.ITID = g_itpMgr.GetITID(name);
 		if (item.ITID == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("RuneItemInfo.cpp", 244, "unknown item [%s]", name);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\runeiteminfo.cpp", 244, "unknown item [%s]", name);
 			return false;
 		}
 		item.name = name;

@@ -257,7 +257,7 @@ int CNpcSvr::SendMsg(unsigned long senderAID, unsigned long receiverAID, CZNPC2M
 		if (msg->par1 == 1)
 		{
 			N3MessageMgr::GetObj()->Post(msg->par2, (0x65000a), 1, 0);
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcSvr.Cpp", 457, "PostInterMessage  MSG_SCRIPT_FIRSTEVENT_COMPLETE");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 457, "PostInterMessage  MSG_SCRIPT_FIRSTEVENT_COMPLETE");
 		}
 		else
 		{
@@ -427,10 +427,10 @@ void CNpcSvr::FinalDungeonNpc(int in_AID)
 // FUNCTION: fn_20746
 bool CNpcSvr::AddDunGeon(const char* in_MapName, unsigned int in_InstantID)
 {
-	NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcSvr.Cpp", 799, "Start Dungeon Script Start mapName = %s ident %d",
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 799, "Start Dungeon Script Start mapName = %s ident %d",
 		in_MapName, in_InstantID);
 	int result = RunEvent_Dungeon(0, 0, 0, 0, std::string(in_MapName), in_InstantID, false);
-	NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcSvr.Cpp", 803, "End Dungeon Script Start mapName = %s ident %d",
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 803, "End Dungeon Script Start mapName = %s ident %d",
 		in_MapName, in_InstantID);
 	return result != 0 ? true : false;
 }
@@ -451,13 +451,13 @@ int CNpcSvr::RunEvent_Dungeon(int in_PCID, int in_NpcID, int in_Index, int in_Ti
 	CDGNpcBin* bin = CDGNpcMgr::GetObj()->FindDunGeonBin(name.c_str());
 	if (bin == NULL)
 	{
-		WriteInstantMapTrace(g_cpInstantMapTraceLog, "NpcServer\\NpcSvr.Cpp", 0x331, 0, 0, "instantmap script not found!!! [%s]", in_MapName.c_str());
-		WriteInstantMapTrace(g_cpInstantMapTraceLog, "NpcServer\\NpcSvr.Cpp", 0x332, 0, 0, "instantmap please check /npcdata/DungeonList.txt");
-		MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "NpcServer\\NpcSvr.Cpp", 0x337, 0, 0,
+		WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 0x331, 0, 0, "instantmap script not found!!! [%s]", in_MapName.c_str());
+		WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 0x332, 0, 0, "instantmap please check /npcdata/DungeonList.txt");
+		MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 0x337, 0, 0,
 			"instantmap script not found!!! [%s]", in_MapName.c_str());
-		MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "NpcServer\\NpcSvr.Cpp", 0x338, 0, 0,
+		MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 0x338, 0, 0,
 			"instantmap please check /npcdata/DungeonList.txt");
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcSvr.Cpp", 825, "Please Check File : /npcdata/DungeonList.txt ");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 825, "Please Check File : /npcdata/DungeonList.txt ");
 		m_pool.Free(event);
 		// 0x66779b: no script is a failure
 		return 0;
@@ -465,7 +465,7 @@ int CNpcSvr::RunEvent_Dungeon(int in_PCID, int in_NpcID, int in_Index, int in_Ti
 	if (!event->Run_Dungeon(&m_staticNpcMgr, &bin->m_binBuf, in_MapName.substr(0, 3).c_str(), in_InstantID, in_PCID,
 			in_NpcID, in_Index))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcSvr.Cpp", 832, "Please Check File : /npcdata/DungeonList.txt ");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcsvr.cpp", 832, "Please Check File : /npcdata/DungeonList.txt ");
 		m_pool.Free(event);
 		return 0;
 	}

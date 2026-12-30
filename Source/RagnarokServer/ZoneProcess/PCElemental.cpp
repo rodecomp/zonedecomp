@@ -230,7 +230,7 @@ void CPCElemental::Create_After(CPC* in_cpPlayer, const CElementalCreateADBWork*
 
 	if (in_cpWork->GetResult() != CElementalCreateADBWork::RESULT_SUCCESS)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCElemental.cpp", 402, "Create Elemental Error(%d)", in_cpWork->GetResult());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcelemental.cpp", 402, "Create Elemental Error(%d)", in_cpWork->GetResult());
 		return;
 	}
 
@@ -249,7 +249,7 @@ void CPCElemental::Create_After(CPC* in_cpPlayer, const CElementalCreateADBWork*
 		in_cpPlayer->GetAccountID(), in_cpPlayer->GetCharacterID(), ELEMENTAL_TYPE_WAIT);
 	if (elemental == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCElemental.cpp", 439, "CallMonster()");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcelemental.cpp", 439, "CallMonster()");
 		return;
 	}
 
@@ -320,7 +320,7 @@ void CPCElemental::Load(CPC* in_cpPlayer, const CLogonPermitADBWorkStuff::CEleme
 		in_cpPlayer->GetAccountID(), in_cpPlayer->GetCharacterID(), ELEMENTAL_TYPE_WAIT);
 	if (elemental == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCElemental.cpp", 506, "CallMonster()");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcelemental.cpp", 506, "CallMonster()");
 		return;
 	}
 

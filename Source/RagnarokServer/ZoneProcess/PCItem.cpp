@@ -87,8 +87,8 @@ int CPCItem::ParseItem(const char* data, short size)
 			return 1;
 		if (itp == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0x82, "Parse Item Fail");
-			m_owner->AddErrorCnt("PCItem.cpp", 0x83, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x82, "Parse Item Fail");
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x83, 4, timeGetTime());
 			return 0;
 		}
 		if (itp->IsApparel())
@@ -98,8 +98,8 @@ int CPCItem::ParseItem(const char* data, short size)
 			CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(equip.ITID, 1);
 			if (item.get() == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0x5f, "Parse Item Fail");
-				m_owner->AddErrorCnt("PCItem.cpp", 0x60, 4, timeGetTime());
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x5f, "Parse Item Fail");
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x60, 4, timeGetTime());
 				return 0;
 			}
 			m_owner->m_pcitemInventoryMgr.m_bodyItem.Add(item, 0, 1);
@@ -111,8 +111,8 @@ int CPCItem::ParseItem(const char* data, short size)
 			CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(normal.ITID, normal.count);
 			if (item.get() == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0x73, "Parse Item Fail");
-				m_owner->AddErrorCnt("PCItem.cpp", 0x74, 4, timeGetTime());
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x73, "Parse Item Fail");
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x74, 4, timeGetTime());
 				return 0;
 			}
 			m_owner->m_pcitemInventoryMgr.m_bodyItem.Add(item, 0, 1);
@@ -138,8 +138,8 @@ int CPCItem::ParseStoredItem(const char* data, short size)
 		CITP* itp = g_itpMgr.GetITP(id); // base: no id==0 early return here (ParseItem has one)
 		if (itp == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0xdc, "Parse Item");
-			m_owner->AddErrorCnt("PCItem.cpp", 0xdd, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0xdc, "Parse Item");
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0xdd, 4, timeGetTime());
 			return 0;
 		}
 		if (itp->IsApparel())
@@ -149,8 +149,8 @@ int CPCItem::ParseStoredItem(const char* data, short size)
 			CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(equip.ITID, 1);
 			if (item.get() == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0xba, "Parse Item");
-				m_owner->AddErrorCnt("PCItem.cpp", 0xbb, 4, timeGetTime());
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0xba, "Parse Item");
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0xbb, 4, timeGetTime());
 				return 0;
 			}
 			m_owner->m_pcitemInventoryMgr.Add(item, 2, 0, 0, 0);
@@ -162,8 +162,8 @@ int CPCItem::ParseStoredItem(const char* data, short size)
 			CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(normal.ITID, normal.count);
 			if (item.get() == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0xce, "Parse Item");
-				m_owner->AddErrorCnt("PCItem.cpp", 0xcf, 4, timeGetTime());
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0xce, "Parse Item");
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0xcf, 4, timeGetTime());
 				return 0;
 			}
 			m_owner->m_pcitemInventoryMgr.Add(item, 2, 0, 0, 0);
@@ -197,8 +197,8 @@ int CPCItem::ParseCartItem(const char* data, short size)
 		CITP* itp = g_itpMgr.GetITP(id);
 		if (itp == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0x137, "Parse Item Fail");
-			m_owner->AddErrorCnt("PCItem.cpp", 0x138, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x137, "Parse Item Fail");
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x138, 4, timeGetTime());
 			return 0;
 		}
 		if (itp->IsApparel())
@@ -208,8 +208,8 @@ int CPCItem::ParseCartItem(const char* data, short size)
 			CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(equip.ITID, 1);
 			if (item.get() == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0x117, "Parse Item Fail");
-				m_owner->AddErrorCnt("PCItem.cpp", 0x118, 4, timeGetTime());
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x117, "Parse Item Fail");
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x118, 4, timeGetTime());
 				return 0;
 			}
 			m_owner->m_pcitemInventoryMgr.Add(item, 1, 0, 0, 0);
@@ -221,8 +221,8 @@ int CPCItem::ParseCartItem(const char* data, short size)
 			CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocInventoryItem(normal.ITID, normal.count);
 			if (item.get() == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItem.cpp", 0x129, "Parse Item Fail");
-				m_owner->AddErrorCnt("PCItem.cpp", 0x12a, 4, timeGetTime());
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x129, "Parse Item Fail");
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcitem.cpp", 0x12a, 4, timeGetTime());
 				return 0;
 			}
 			m_owner->m_pcitemInventoryMgr.Add(item, 1, 0, 0, 0);

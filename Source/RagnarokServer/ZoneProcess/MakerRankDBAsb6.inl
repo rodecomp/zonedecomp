@@ -19,7 +19,7 @@ bool CMakerRankMgr::UpdateMakerRank(unsigned long GID, char* charName, int type,
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("Ranking\\CRankingMgr.cpp", 297, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ranking\\crankingmgr.cpp", 297, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -42,7 +42,7 @@ void CMakerRankMgr::GetMakerRank(unsigned long GID, std::map<int, int>& out_poin
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("Ranking\\CRankingMgr.cpp", 348, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ranking\\crankingmgr.cpp", 348, NULL);
 			Handler.Disconnect();
 		}
 		return;
@@ -63,7 +63,7 @@ void CMakerRankMgr::GetMakerRank(unsigned long GID, std::map<int, int>& out_poin
 		case SQL_NO_DATA:
 			return;
 		default:
-			Handler.OutputErrorString("Ranking\\CRankingMgr.cpp", 372, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ranking\\crankingmgr.cpp", 372, NULL);
 			Handler.Disconnect();
 			return;
 		}

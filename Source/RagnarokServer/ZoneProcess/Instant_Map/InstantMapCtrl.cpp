@@ -116,13 +116,13 @@ void CInstantMapCtrl::ProcOperation(int in_Msg, int in_wParam, int in_lParam)
 		break;
 	case MSG_REQUEST_DESTROY2:
 		CMapInfoMgr::GetObj()->SetPlayerEnter(std::string(m_mapName), false);
-		NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 103, "Request Destroy InstantMap MapID(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 103, "Request Destroy InstantMap MapID(%d)",
 			m_mapID);
 		m_ProcFunc = &CInstantMapCtrl::ProcDestroy;
 		N3MessageMgr::GetObj()->Post(GetMyID(), MSG_TIMER, 0, 0);
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 113, "unknown message receive(Msg:0x%X)", in_Msg);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 113, "unknown message receive(Msg:0x%X)", in_Msg);
 		break;
 	}
 }
@@ -229,16 +229,16 @@ void CInstantMapCtrl::ProcCreate_MSG_REQUEST_MAPLOADING()
 				else
 				{
 					N3MessageMgr::GetObj()->Post(InstanceCInstantMapWorkerThread()->GetMyID(), MSG_WORKER_REQUEST, (unsigned int)work, GetMyID());
-					WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x129, m_hRequester, 0, "instantmap request loading start..");
-					MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x134, m_hRequester, 0,
+					WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x129, m_hRequester, 0, "instantmap request loading start..");
+					MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x134, m_hRequester, 0,
 						"instantmap request loading start..");
 					return;
 				}
 			}
 		}
 	}
-	WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x12d, m_hRequester, 0, "instantmap request loading fail");
-	MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x138, m_hRequester, 0,
+	WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x12d, m_hRequester, 0, "instantmap request loading fail");
+	MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x138, m_hRequester, 0,
 		"instantmap request loading fail");
 	if (m_cpInstantMapRes != NULL)
 	{
@@ -247,7 +247,7 @@ void CInstantMapCtrl::ProcCreate_MSG_REQUEST_MAPLOADING()
 	}
 	delete work;
 	InstantMap::SendPacket_ZI_INSTANTMAP_CREATE_RES(m_hRequester, std::string(m_mapName), m_mapID, false);
-	NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 317, "Request MapLoading Failed.");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 317, "Request MapLoading Failed.");
 	m_ProcFunc = &CInstantMapCtrl::ProcDestroy;
 }
 
@@ -261,30 +261,30 @@ void CInstantMapCtrl::ProcCreate_WorkerThread_MSG_RESPONSE_WORK(const CIMWTWork*
 		switch (static_cast<const CIMWTWork_LoadMap*>(in_cpWork)->GetResult())
 		{
 		case CIMWTWork_LoadMap::RESULT_SUCCESS:
-		MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x14f, m_hRequester, 0,
+		MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x14f, m_hRequester, 0,
 			"instantmap request loading sucess");
-			WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x141, m_hRequester, 0, "instantmap request loading sucess");
+			WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x141, m_hRequester, 0, "instantmap request loading sucess");
 			N3MessageMgr::GetObj()->Post(GetMyID(), MSG_REGISTERED_MAPRES, 0, 0);
 			break;
 		case CIMWTWork_LoadMap::RESULT_ERROR:
-		MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x157, m_hRequester, 0,
+		MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x157, m_hRequester, 0,
 			"instantmap request loading fail");
-			WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x149, m_hRequester, 0, "instantmap request loading fail");
+			WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x149, m_hRequester, 0, "instantmap request loading fail");
 			InstantMap::SendPacket_ZI_INSTANTMAP_CREATE_RES(m_hRequester, std::string(m_mapName), m_mapID, false);
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 345, "CIMWTWork_LoadMap::RESULT_ERROR. Request Destroy2 Msg.");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 345, "CIMWTWork_LoadMap::RESULT_ERROR. Request Destroy2 Msg.");
 			m_ProcFunc = &CInstantMapCtrl::ProcDestroy;
 			N3MessageMgr::GetObj()->Post(GetMyID(), MSG_REQUEST_DESTROY2, 0, 0);
 			break;
 		default:
-			WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x152, m_hRequester, 0, "instantmap request loading fail unknown");
-			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x164, m_hRequester, 0,
+			WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x152, m_hRequester, 0, "instantmap request loading fail unknown");
+			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x164, m_hRequester, 0,
 				"instantmap request loading fail unknown");
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 357, "unknown message receive(From: CInstantMapWorkerThread)");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 357, "unknown message receive(From: CInstantMapWorkerThread)");
 			break;
 		}
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 365, "unknown message receive(From: CInstantMapWorkerThread)");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 365, "unknown message receive(From: CInstantMapWorkerThread)");
 		break;
 	}
 }
@@ -301,19 +301,19 @@ void CInstantMapCtrl::ProcCreate(int in_Msg, int in_wParam, int in_lParam)
 	case MSG_SCRIPT_FIRSTEVENT:
 		if (in_wParam == 1)
 		{
-			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x17a, m_hRequester, 0,
+			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x17a, m_hRequester, 0,
 				"instantmap script first event success");
-			WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x168, m_hRequester, 0, "instantmap script first event success");
+			WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x168, m_hRequester, 0, "instantmap script first event success");
 			InstantMap::SendPacket_ZI_INSTANTMAP_CREATE_RES(m_hRequester, std::string(m_mapName), m_mapID, true);
 			m_ProcFunc = &CInstantMapCtrl::ProcOperation;
 		}
 		else
 		{
-			WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x16f, m_hRequester, 0, "instantmap script first event fail");
-			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x181, m_hRequester, 0,
+			WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x16f, m_hRequester, 0, "instantmap script first event fail");
+			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x181, m_hRequester, 0,
 				"instantmap script first event fail");
 			InstantMap::SendPacket_ZI_INSTANTMAP_CREATE_RES(m_hRequester, std::string(m_mapName), m_mapID, false);
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 387, "MSG_SCRIPT_FIRSTEVENT_FAILED. Request Destroy2 Msg.");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 387, "MSG_SCRIPT_FIRSTEVENT_FAILED. Request Destroy2 Msg.");
 			m_ProcFunc = &CInstantMapCtrl::ProcDestroy;
 			N3MessageMgr::GetObj()->Post(GetMyID(), MSG_REQUEST_DESTROY2, 0, 0);
 		}
@@ -345,29 +345,29 @@ void CInstantMapCtrl::ProcCreate(int in_Msg, int in_wParam, int in_lParam)
 			}
 			else
 			{
-				WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x1e3, m_hRequester, 0, "instantmap register mapres fail ( InstanceCMapResMgr()->InstantMapAdd( m_cpInstantMapRes ) )");
-				MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x1fa, m_hRequester, 0,
+				WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x1e3, m_hRequester, 0, "instantmap register mapres fail ( InstanceCMapResMgr()->InstantMapAdd( m_cpInstantMapRes ) )");
+				MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x1fa, m_hRequester, 0,
 					"instantmap register mapres fail ( InstanceCMapResMgr()->InstantMapAdd( m_cpInstantMapRes ) )");
-				NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 507, "[MD] InstanceCMapResMgr()->InstantMapAdd( m_cpInstantMapRes ) fail");
-				NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 508, "[MD] name = %s", m_cpInstantMapRes->m_mapName);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 507, "[MD] InstanceCMapResMgr()->InstantMapAdd( m_cpInstantMapRes ) fail");
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 508, "[MD] name = %s", m_cpInstantMapRes->m_mapName);
 				InstanceCMapResMgr()->OutputAll();
 			}
 		}
 		else
 		{
-			WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x1eb, m_hRequester, 0, "instantmap register mapres fail ( null == m_cpInstantMapRes)");
-			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x202, m_hRequester, 0,
+			WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x1eb, m_hRequester, 0, "instantmap register mapres fail ( null == m_cpInstantMapRes)");
+			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x202, m_hRequester, 0,
 				"instantmap register mapres fail ( null == m_cpInstantMapRes)");
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 515, "[MD] null == m_cpInstantMapRes");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 515, "[MD] null == m_cpInstantMapRes");
 		}
 		InstantMap::SendPacket_ZI_INSTANTMAP_CREATE_RES(m_hRequester, std::string(m_mapName), m_mapID, false);
-		NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 0x207, "MSG_REGISTERED_MAPRES. Request Destroy2 Msg.");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x207, "MSG_REGISTERED_MAPRES. Request Destroy2 Msg.");
 		m_ProcFunc = &CInstantMapCtrl::ProcDestroy;
 		N3MessageMgr::GetObj()->Post(GetMyID(), MSG_REQUEST_DESTROY2, 0, 0);
 		break;
 	case MSG_REQUEST_DESTROY2:
 		m_ProcFunc = &CInstantMapCtrl::ProcDestroy;
-		NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 0x215, "MSG_REQUEST_DESTROY2. Request Destroy2 Msg.");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x215, "MSG_REQUEST_DESTROY2. Request Destroy2 Msg.");
 		N3MessageMgr::GetObj()->Post(GetMyID(), MSG_REQUEST_DESTROY2, 0, 0);
 		break;
 	case MSG_TIMER:
@@ -375,17 +375,17 @@ void CInstantMapCtrl::ProcCreate(int in_Msg, int in_wParam, int in_lParam)
 		const unsigned long now = _time32(NULL);
 		if (m_createTime != 0 && m_createTime < now && now - m_createTime > static_cast<unsigned long>(CInstantMapConfiguration::GetObj()->GetFirstScriptEventRunSecond()))
 		{
-			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapCtrl.cpp", 0x226, m_hRequester, 0,
+			MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x226, m_hRequester, 0,
 				"instantmap script first event timeout(%d / %d)", now - m_createTime,
 				CInstantMapConfiguration::GetObj()->GetFirstScriptEventRunSecond());
-			WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapCtrl.cpp", 0x205, m_hRequester, 0, "instantmap script first event timeout(%d / %d)", now - m_createTime, CInstantMapConfiguration::GetObj()->GetFirstScriptEventRunSecond());
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 551, "[instantmap] you check [/npcdata/DungeonList.txt]");
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 552,
+			WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x205, m_hRequester, 0, "instantmap script first event timeout(%d / %d)", now - m_createTime, CInstantMapConfiguration::GetObj()->GetFirstScriptEventRunSecond());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 551, "[instantmap] you check [/npcdata/DungeonList.txt]");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 552,
 				"\xc0\xce\xbd\xba\xc5\xcf\xc6\xae\xb8\xca \xc3\xb9\xb9\xf8\xc0\xe7 \xc0\xcc\xba\xa5\xc6\xae\xbd\xc7\xc7\xe0\xbd\xc3\xb0\xa3\xc0\xcc \xc3\xca\xb0\xfa \xb0\xc9\xb8\xb0\xbd\xc3\xb0\xa3(%d\xc3\xca)",
 				now - m_createTime);
 			m_createTime = 0;
 			InstantMap::SendPacket_ZI_INSTANTMAP_CREATE_RES(m_hRequester, std::string(m_mapName), m_mapID, false);
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 0x22c, "MSG_NONE2. Request Destroy2 Msg.");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 0x22c, "MSG_NONE2. Request Destroy2 Msg.");
 			m_ProcFunc = &CInstantMapCtrl::ProcDestroy;
 			N3MessageMgr::GetObj()->Post(GetMyID(), MSG_REQUEST_DESTROY2, 0, 0);
 		}
@@ -396,7 +396,7 @@ void CInstantMapCtrl::ProcCreate(int in_Msg, int in_wParam, int in_lParam)
 		delete reinterpret_cast<CIMWTWork*>(in_wParam);
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapCtrl.cpp", 583,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapctrl.cpp", 583,
 			"myID(0x%X) m_State(%d) unknown message receive(Msg:0x%X) ", GetMyID(), m_State, in_Msg);
 		break;
 	}

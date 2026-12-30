@@ -67,7 +67,7 @@ bool CInsertMacroDetectorADBWork::Operate()
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		m_Result = 1;
-		Handler.OutputErrorString("AsyncDBWork\\CInsertMacroDetectorADBWork.cpp", 0x45, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinsertmacrodetectoradbwork.cpp", 0x45, NULL);
 		return false;
 	}
 	Handler.BindCol(1, SQL_C_SLONG, &m_ImageID, 0, &cbInt);
@@ -77,7 +77,7 @@ bool CInsertMacroDetectorADBWork::Operate()
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		m_Result = 1;
-		Handler.OutputErrorString("AsyncDBWork\\CInsertMacroDetectorADBWork.cpp", 0x50, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinsertmacrodetectoradbwork.cpp", 0x50, NULL);
 		return false;
 	}
 	m_Result = 0;
@@ -149,7 +149,7 @@ bool CGetMacroDetectorADBWork::Operate()
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		m_Result = 1;
-		Handler.OutputErrorString("AsyncDBWork\\CGetMacroDetectorADBWork.cpp", 0x3f, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cgetmacrodetectoradbwork.cpp", 0x3f, NULL);
 		return false;
 	}
 	char buffer[CMacroDetectorMgr::MAX_IMAGE_SIZE] = { 0 };
@@ -160,7 +160,7 @@ bool CGetMacroDetectorADBWork::Operate()
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		m_Result = 1;
-		Handler.OutputErrorString("AsyncDBWork\\CGetMacroDetectorADBWork.cpp", 0x4b, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cgetmacrodetectoradbwork.cpp", 0x4b, NULL);
 		return false;
 	}
 	const int size = cbBuffer != SQL_NULL_DATA ? cbBuffer : 0;
@@ -237,7 +237,7 @@ bool CCheckMacroDetectorAnswerADBWork::Operate()
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
 		m_Result = 1;
-		Handler.OutputErrorString("AsyncDBWork\\CCheckMacroDetectorAnswerADBWork.cpp", 0x42, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\ccheckmacrodetectoransweradbwork.cpp", 0x42, NULL);
 		return false;
 	}
 	if (result == 1)

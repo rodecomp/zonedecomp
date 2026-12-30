@@ -951,8 +951,8 @@ int CPCClientUpdater::MapMove_SameServer(const char* in_TargetMapName, short in_
 	CMapRes* mapRes = InstanceCMapResMgr()->GetMapRes(m_pc->m_characterInfo.mapName);
 	if (mapRes == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCClientUpdater.cpp", 1569, "MapName[%s] ERROR - AID:%d\n", m_pc->m_characterInfo.mapName, m_pc->GetAccountID());
-		m_pc->AddErrorCnt("PCClientUpdater.cpp", 1570, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcclientupdater.cpp", 1569, "MapName[%s] ERROR - AID:%d\n", m_pc->m_characterInfo.mapName, m_pc->GetAccountID());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcclientupdater.cpp", 1570, 4, timeGetTime());
 		return 0;
 	}
 	bool isSameMapRes = true;
@@ -1029,7 +1029,7 @@ int CPCClientUpdater::MapMove_OtherServer(int in_TargetSvrID, const char* in_Tar
 		m_pc->SetBodyStateTimeInfo(0, 9999, 1);
 	if (!MapMove_OtherServer_Part1(in_NAID, in_TargetSvrID))
 	{
-		m_pc->AddErrorCnt("PCClientUpdater.cpp", 0x80b, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcclientupdater.cpp", 0x80b, 4, timeGetTime());
 		return 0;
 	}
 	return 1;
@@ -2052,17 +2052,17 @@ void CPCClientUpdater::NotifyBan(unsigned long in_errorCode, int in_type)
 	m_pc->Send(3, (char*)&outpacket);
 	if (in_type == 0x2974)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCClientUpdater.cpp", 2967, "Notify Ban1 AID : %d, ErrorCount : %d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcclientupdater.cpp", 2967, "Notify Ban1 AID : %d, ErrorCount : %d",
 			m_pc->GetAccountID(), m_pc->GetErrorCount());
-		m_pc->AddErrorCnt("PCClientUpdater.cpp", 2968, 4, timeGetTime() - 4000);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcclientupdater.cpp", 2968, 4, timeGetTime() - 4000);
 	}
 	else
 	{
 		if (in_errorCode < 2 || in_errorCode > 3)
-			NCriticalErrorLog::GetObj()->WriteFmt("PCClientUpdater.cpp", 2979,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcclientupdater.cpp", 2979,
 				"Notify Ban AID : %d, ErrorCode : %d, ErrorCount : %d", m_pc->GetAccountID(), in_errorCode,
 				m_pc->GetErrorCount());
-		m_pc->AddErrorCnt("PCClientUpdater.cpp", 2983, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcclientupdater.cpp", 2983, 4, timeGetTime());
 	}
 }
 

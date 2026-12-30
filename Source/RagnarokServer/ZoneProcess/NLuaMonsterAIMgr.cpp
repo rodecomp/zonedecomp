@@ -228,7 +228,7 @@ void NLuaMonsterAIMgr::AppResume(NLuaMonsterAI* in_pApp, const int in_nArgs)
 	{
 		const char* errText = lua_tostring(L, -1);
 		(void)errText;
-		NCriticalErrorLog::GetObj()->WriteFmt("LuaMonsterAI\\NLuaMonsterAIMgr.cpp", 289, "%d - %s", result,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\luamonsterai\\nluamonsteraimgr.cpp", 289, "%d - %s", result,
 			lua_tostring(L, -1));
 		in_pApp->SetProcessFuncStep(NLuaMonsterAI::PROCESSFUNC_STEP_ERROR);
 	}
@@ -304,7 +304,7 @@ void NLuaMonsterAIMgr::Process()
 			continue;
 
 		pApp->SetProcessFuncStep(step);
-		NCriticalErrorLog::GetObj()->WriteFmt("LuaMonsterAI\\NLuaMonsterAIMgr.cpp", 393,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\luamonsterai\\nluamonsteraimgr.cpp", 393,
 			"[Monster LuaAI] \xbf\xc0\xb7\xf9\xb9\xdf\xbb\xfd AID:%d AIName=%s", pApp->GetAID(), pApp->GetNamePtr());
 
 		CCharacter* pChar = CCharacterMgr::GetObj()->FindCharacter(pApp->GetAID(), NPC_MOB_TYPE);
@@ -316,7 +316,7 @@ void NLuaMonsterAIMgr::Process()
 				int newID = CreateApp(pApp->GetAID(), pApp->GetNamePtr(), pApp->IsForceProcessing());
 				if (newID != 0)
 				{
-					NCriticalErrorLog::GetObj()->WriteFmt("LuaMonsterAI\\NLuaMonsterAIMgr.cpp", 402,
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\luamonsterai\\nluamonsteraimgr.cpp", 402,
 						"[Monster LuaAI] \xbb\xf5\xb7\xce\xbf\xee AI\xb8\xa6 \xb8\xb8\xb5\xe9\xbe\xee\xbc\xad "
 						"\xc7\xd2\xb4\xe7\xc7\xd5\xb4\xcf\xb4\xd9.");
 					pMob->m_npcUpdater.SetAccountID(newID);
@@ -324,19 +324,19 @@ void NLuaMonsterAIMgr::Process()
 				}
 				else
 				{
-					NCriticalErrorLog::GetObj()->WriteFmt("LuaMonsterAI\\NLuaMonsterAIMgr.cpp", 408,
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\luamonsterai\\nluamonsteraimgr.cpp", 408,
 						"[Monster LuaAI] \xbb\xf5\xb7\xce\xbf\xee AI\xbb\xfd\xbc\xba \xbd\xc7\xc6\xd0");
 				}
 			}
 			else
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("LuaMonsterAI\\NLuaMonsterAIMgr.cpp", 413,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\luamonsterai\\nluamonsteraimgr.cpp", 413,
 					"[Monster LuaAI] AppID\xb0\xaa\xc0\xcc \xc0\xcf\xc4\xa1\xc7\xcf\xc1\xf6 \xbe\xca\xbd\xc0\xb4\xcf\xb4\xd9");
 			}
 		}
 		else
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("LuaMonsterAI\\NLuaMonsterAIMgr.cpp", 418,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\luamonsterai\\nluamonsteraimgr.cpp", 418,
 				"[Monster LuaAI] \xbf\xac\xb0\xe1\xb5\xc8 \xb8\xf3\xbd\xba\xc5\xcd\xb8\xa6 \xc3\xa3\xc1\xf6 "
 				"\xb8\xf8\xc7\xdf\xbd\xc0\xb4\xcf\xb4\xd9");
 		}

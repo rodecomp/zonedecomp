@@ -219,13 +219,13 @@ bool CPCQuestEvent::InsertQuest(unsigned int in_questID, bool in_active, bool in
 		return false;
 	if (!g_questEventMgr.IsQuest(in_questID))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEvent.cpp", 102, "Not Registered qid %d", in_questID);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquestevent.cpp", 102, "Not Registered qid %d", in_questID);
 		return false;
 	}
 	CQuestEventInfo* info = CRecycleQuestEventObjectMgr::GetObj()->AllocQuestEventInfo();
 	if (!info)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEvent.cpp", 110, "Memory Alloc Fail!!(q_11) \n");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquestevent.cpp", 110, "Memory Alloc Fail!!(q_11) \n");
 		return false;
 	}
 	info->Initialize();
@@ -560,7 +560,7 @@ bool CPCQuestEvent::SetQuestDefalultInfo(unsigned int in_questID, CQuestEventInf
 		}
 		else
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEvent.cpp", 722,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquestevent.cpp", 722,
 				"[QuestEx]fail at SetQuestDefalultInfo when QID: %d # %d huntlist", in_questID, i);
 			return false;
 		}
@@ -594,7 +594,7 @@ bool CPCQuestEvent::FuncEraseQuest(unsigned long in_questID)
 		TQUEST_MISSION m;
 		if (!g_questEventMgr.GetQuest(in_questID, &m))
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEvent.cpp", 836,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquestevent.cpp", 836,
 				"[QuestEx] fail at FuncEraseQuest No quest info in g_questEventMgr QID: %d", in_questID);
 			return false;
 		}
@@ -606,7 +606,7 @@ bool CPCQuestEvent::FuncEraseQuest(unsigned long in_questID)
 			if (m.hunt[i].flag != 0 || m.hunt[i].minLevel != 0 || m.hunt[i].maxLevel != 0)
 				isEx = true;
 			else
-				NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEvent.cpp", 915,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquestevent.cpp", 915,
 					"[QuestEx] unexpected data with QID: %d # %d huntlist", in_questID, i);
 		}
 		if (isEx)
@@ -956,7 +956,7 @@ void CPCQuestEvent::UpdateMission_Hunt(unsigned long in_mobGID)
 				}
 				else
 				{
-					NCriticalErrorLog::GetObj()->WriteFmt("PCQuestEvent.cpp", 1937,
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcquestevent.cpp", 1937,
 						"[QuestEx]fail at UpdateMission_Hunt when GID: %d", in_mobGID);
 					continue;
 				}

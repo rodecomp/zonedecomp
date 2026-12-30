@@ -96,16 +96,16 @@ bool CPCSkill::LoadSkill3rd(CLogonPermitADBWork::CSkill3rdData& in_Data)
 	if (in_Data.m_List.empty())
 	{
 		m_pc->m_isValid = 0;
-		m_pc->AddErrorCnt("Player\\Skill\\CPCSkill.cpp", 0xe45, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("Player\\Skill\\CPCSkill.cpp", 0xe46,
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xe45, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xe46,
 			" Parse Error Skill (GID=%d) reason: emptyData", m_pc->GetCharacterID());
 		return false;
 	}
 	if (!LoadSkill3rd_Parse(in_Data.m_List))
 	{
 		m_pc->m_isValid = 0;
-		m_pc->AddErrorCnt("Player\\Skill\\CPCSkill.cpp", 0xe4d, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("Player\\Skill\\CPCSkill.cpp", 0xe4e,
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xe4d, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xe4e,
 			"Parse Error Skill (GID=%d) - LoadSkill3rd_Parse", m_pc->GetCharacterID());
 		return false;
 	}

@@ -2820,7 +2820,7 @@ void CPCSkill::NotifyMillenniumShieldCount(bool in_bAdd)
 {
 	if (m_pc == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("Player\\Skill\\CPCSkill.cpp", 6497, "NULL == m_pc");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 6497, "NULL == m_pc");
 		return;
 	}
 

@@ -53,10 +53,10 @@ void shutdownlog()
 	NCriticalErrorLog::GetObj()->SetOutput(true);
 
 	if (!NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->SaveGift_NumberInfo())
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 63, "error  NEO_PACKAGEITEM::CNeoPackageItem::SaveGift_NumberInfo()");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 63, "error  NEO_PACKAGEITEM::CNeoPackageItem::SaveGift_NumberInfo()");
 
 	if (CGVar::GetObj() != NULL)
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 69, "used memory = %.2f Mbytes(%u Bytes)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 69, "used memory = %.2f Mbytes(%u Bytes)",
 			CGVar::GetObj()->GetUsedMemoryBytes() / 1024.0 / 1024.0, CGVar::GetObj()->GetUsedMemoryBytes());
 
 	if (CCharacterNameDictionary::GetObj() != NULL)
@@ -65,83 +65,83 @@ void shutdownlog()
 	if (CObjectRecycleMgr<CLogonPermitADBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CLogonPermitADBWork>* mgr = CObjectRecycleMgr<CLogonPermitADBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 84, "LogonPermitADBWorkRecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 84, "LogonPermitADBWorkRecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CSaveBodyItemADBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CSaveBodyItemADBWork>* mgr = CObjectRecycleMgr<CSaveBodyItemADBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 96, "SaveBodyItemADBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 96, "SaveBodyItemADBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CSaveCartADBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CSaveCartADBWork>* mgr = CObjectRecycleMgr<CSaveCartADBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 108, "SaveCartADBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 108, "SaveCartADBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CLoadCartADBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CLoadCartADBWork>* mgr = CObjectRecycleMgr<CLoadCartADBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 118, "LoadCartADBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 118, "LoadCartADBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CSaveAllADBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CSaveAllADBWork>* mgr = CObjectRecycleMgr<CSaveAllADBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 128, "SaveAllADBWorkRecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 128, "SaveAllADBWorkRecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CEraseQuestDBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CEraseQuestDBWork>* mgr = CObjectRecycleMgr<CEraseQuestDBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 151, "CEraseQuestDBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 151, "CEraseQuestDBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CInsertQuestDBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CInsertQuestDBWork>* mgr = CObjectRecycleMgr<CInsertQuestDBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 159, "CInsertQuestDBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 159, "CInsertQuestDBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CUpdateQuestDBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CUpdateQuestDBWork>* mgr = CObjectRecycleMgr<CUpdateQuestDBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 167, "CUpdateQuestDBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 167, "CUpdateQuestDBWork RecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CEraseQuestDBWorkEX>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CEraseQuestDBWorkEX>* mgr = CObjectRecycleMgr<CEraseQuestDBWorkEX>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 176, "CEraseQuestDBWorkEX RecycleMgr Max Object new(%d) delete(%d) max(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 176, "CEraseQuestDBWorkEX RecycleMgr Max Object new(%d) delete(%d) max(%d)",
 			mgr->GetObjectNewCnt(), mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CInsertQuestDBWorkEX>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CInsertQuestDBWorkEX>* mgr = CObjectRecycleMgr<CInsertQuestDBWorkEX>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 184, "CInsertQuestDBWorkEX RecycleMgr Max Object new(%d) delete(%d) max(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 184, "CInsertQuestDBWorkEX RecycleMgr Max Object new(%d) delete(%d) max(%d)",
 			mgr->GetObjectNewCnt(), mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CUpdateQuestDBWorkEX>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CUpdateQuestDBWorkEX>* mgr = CObjectRecycleMgr<CUpdateQuestDBWorkEX>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 192, "CUpdateQuestDBWorkEX RecycleMgr Max Object new(%d) delete(%d) max(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 192, "CUpdateQuestDBWorkEX RecycleMgr Max Object new(%d) delete(%d) max(%d)",
 			mgr->GetObjectNewCnt(), mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CLoadStoreADBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CLoadStoreADBWork>* mgr = CObjectRecycleMgr<CLoadStoreADBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 205, "LoadStoreADBWorkRecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 205, "LoadStoreADBWorkRecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 	if (CObjectRecycleMgr<CSaveStoreADBWork>::Instance() != NULL)
 	{
 		CObjectRecycleMgr<CSaveStoreADBWork>* mgr = CObjectRecycleMgr<CSaveStoreADBWork>::Instance();
-		NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 215, "SaveStoreADBWorkRecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 215, "SaveStoreADBWorkRecycleMgr Max Object new(%d) delete(%d) max(%d)", mgr->GetObjectNewCnt(),
 			mgr->GetObjectDeleteCnt(), mgr->GetObjectMaxCnt());
 	}
 
-	NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 236, "__LUAMONSTERAI %.2f Mbytes",
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 236, "__LUAMONSTERAI %.2f Mbytes",
 		NLuaMonsterAIMgr::GetObj() != NULL ? NLuaMonsterAIMgr::GetObj()->GetUsedMemoryBytes() / 1024.0 / 1024.0 : 0.0);
 
 	NCriticalErrorLog::GetObj()->SetOutput(output);
@@ -445,7 +445,7 @@ int IsSetting(unsigned int in_Kind)
 // FUNCTION: fn_16485
 void OutputServerIdentity(const char* const in_Name)
 {
-	NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 0x398, in_Name);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 0x398, in_Name);
 }
 
 extern const char* g_BuildTime;  // ZoneProcess2nd.cpp
@@ -455,11 +455,11 @@ void ZoneServerIdentity()
 {
 	bool output = NCriticalErrorLog::GetObj()->GetOutput();
 	NCriticalErrorLog::GetObj()->SetOutput(true);
-	NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 0x3b8, "========== server identity check start ...");
-	NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 953, "build version : %s", g_BuildTime);
-	NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 956, "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX");  // 0x692375
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 0x3b8, "========== server identity check start ...");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 953, "build version : %s", g_BuildTime);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 956, "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX");  // 0x692375
 	ServerIdentity(OutputServerIdentity);
-	NCriticalErrorLog::GetObj()->WriteFmt("ZoneProcessStuff.cpp", 962, "========== server identity check end ...");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocessstuff.cpp", 962, "========== server identity check end ...");
 	NCriticalErrorLog::GetObj()->SetOutput(output);
 }
 
