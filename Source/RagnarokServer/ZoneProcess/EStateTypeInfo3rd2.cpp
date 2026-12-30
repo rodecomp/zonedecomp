@@ -271,48 +271,48 @@ public:
 	virtual bool operator()(CActor* in_cpActor)
 	{
 		CPC* spellPlayer = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_SpellPlayerAID, PC_TYPE);
-		if (spellPlayer != NULL && !spellPlayer->IsDeadState() && spellPlayer->GetMapRes() == in_cpActor->GetMapRes())
+		if (spellPlayer == NULL || spellPlayer->IsDeadState() || spellPlayer->GetMapRes() != in_cpActor->GetMapRes())
 		{
-			int playerX = 0;
-			int playerY = 0;
-			spellPlayer->GetParameterValue(VAR_CURXPOS, playerX);
-			spellPlayer->GetParameterValue(VAR_CURYPOS, playerY);
-			int targetX = 0;
-			int targetY = 0;
-			in_cpActor->GetParameterValue(VAR_CURXPOS, targetX);
-			in_cpActor->GetParameterValue(VAR_CURYPOS, targetY);
-			if (abs(targetX - playerX) > 12 || targetY - playerY > 12)
-			{
-				in_cpActor->UpdateEffectiveTime(464, 0);
-				return true;
-			}
-			const unsigned long now = timeGetTime();
-			int attackMT;
-			int attackedMT;
-			in_cpActor->GetParameterValue(VAR_ATTACKMT, attackMT);
-			in_cpActor->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
-			CActorFormula_CommonSupport support(spellPlayer);
-			const int base = m_Damage;
-			int damage = (int)(support.GetFinalDamageATKPercent_AfterApplyTargetMDEF(in_cpActor, SKID_GN_BLOOD_SUCKER) * base / 100.0);
-			if (in_cpActor->GetType() != PC_TYPE && ((CNPC*)in_cpActor)->IsMustDamageOne(0, 0))
-				damage = 1;
-			SendPacket_ZC_NOTIFY_ACT(in_cpActor, in_cpActor->GetAccountID(), in_cpActor->GetAccountID(), now,
-				attackMT, attackedMT, damage, 1, 0, 0);
-			COMMAND_QUEUE command;
-			command.commandID = ATTACKED_IN;
-			command.executionTime = attackMT + now;
-			command.sender = m_SpellPlayerAID;
-			command.par1 = damage;
-			command.par2 = 1;
-			in_cpActor->InsertCommand(&command);
-			const int heal = (int)(m_HPSuckerPercent / 100.0 * damage);
-			if (heal >= 0)
-				spellPlayer->UpdateParameterValue(VAR_HP, heal);
-			m_Time += 1000;
-			return false;
+			in_cpActor->UpdateEffectiveTime(EFST_BLOOD_SUCKER, 0);
+			return true;
 		}
-		in_cpActor->UpdateEffectiveTime(464, 0);
-		return true;
+		int playerX = 0;
+		int playerY = 0;
+		spellPlayer->GetParameterValue(VAR_CURXPOS, playerX);
+		spellPlayer->GetParameterValue(VAR_CURYPOS, playerY);
+		int targetX = 0;
+		int targetY = 0;
+		in_cpActor->GetParameterValue(VAR_CURXPOS, targetX);
+		in_cpActor->GetParameterValue(VAR_CURYPOS, targetY);
+		if (abs(targetX - playerX) > 12 || targetY - playerY > 12)
+		{
+			in_cpActor->UpdateEffectiveTime(EFST_BLOOD_SUCKER, 0);
+			return true;
+		}
+		const unsigned long now = timeGetTime();
+		int attackMT;
+		int attackedMT;
+		in_cpActor->GetParameterValue(VAR_ATTACKMT, attackMT);
+		in_cpActor->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
+		CActorFormula_CommonSupport support(spellPlayer);
+		const int base = m_Damage;
+		int damage = (int)(support.GetFinalDamageATKPercent_AfterApplyTargetMDEF(in_cpActor, SKID_GN_BLOOD_SUCKER) * base / 100.0);
+		if (in_cpActor->GetType() != PC_TYPE && ((CNPC*)in_cpActor)->IsMustDamageOne(0, 0))
+			damage = 1;
+		SendPacket_ZC_NOTIFY_ACT(in_cpActor, in_cpActor->GetAccountID(), in_cpActor->GetAccountID(), now,
+			attackMT, attackedMT, damage, 1, 0, 0);
+		COMMAND_QUEUE command;
+		command.commandID = ATTACKED_IN;
+		command.executionTime = attackMT + now;
+		command.sender = m_SpellPlayerAID;
+		command.par1 = damage;
+		command.par2 = 1;
+		in_cpActor->InsertCommand(&command);
+		const int heal = (int)(m_HPSuckerPercent / 100.0 * damage);
+		if (heal >= 0)
+			spellPlayer->UpdateParameterValue(VAR_HP, heal);
+		m_Time += 1000;
+		return false;
 	}
 	// OFFSET: 0x005AD480
 	// FUNCTION: fn_09447
