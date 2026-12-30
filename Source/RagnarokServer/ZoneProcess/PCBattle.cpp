@@ -4,6 +4,7 @@
 #include "GameNames.h"
 #include "PC.h"
 #include "TestTrace.h"
+#include "ThreadText.h"
 #include "ActorFormula_CommonSupport.h"
 #include "CharacterMgr.h"
 #include "PartyBookingPacket.h"
@@ -1147,8 +1148,8 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		const int mdef2 = (int)target->GetParameterValue64(VAR_MAGICSTATUSDEFPOWER);
 		const int mdefSum = (int)target->GetParameterValue64(VAR_MAGICITEMDEFPOWER) + mdef2;
 		TestTrace(m_pc, "NAME = %s, ATK = %s, MATK = %s, DEF = %s, MDEF = %s", npc->m_characterInfo.accountName,
-			std::to_string((__int64)atkPoint).c_str(), std::to_string((__int64)matkPoint).c_str(),
-			std::to_string((__int64)defSum).c_str(), std::to_string((__int64)mdefSum).c_str());
+			Int64Text(atkPoint).c_str(), Int64Text(matkPoint).c_str(),
+			Int64Text(defSum).c_str(), Int64Text(mdefSum).c_str());
 		result = 1;
 		break;
 	}
