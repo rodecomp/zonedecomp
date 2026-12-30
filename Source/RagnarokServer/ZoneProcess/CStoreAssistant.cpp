@@ -1162,6 +1162,8 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 namespace
 {
 // 0x42aa0b: the saved items; one that can't be read empties the list
+// OFFSET: 0x0042AA0B
+// FUNCTION: fn_01373
 std::vector<CARItemPtr> ParseItems(const unsigned char* in_pData, const unsigned short in_Length, const int in_Version)
 {
 	CReadBufferAddapter reader(in_pData, in_Length);
@@ -1173,7 +1175,7 @@ std::vector<CARItemPtr> ParseItems(const unsigned char* in_pData, const unsigned
 		const CARItemPtr item = CRecycleARItemMgr::GetObj()->AllocBlankInventoryItem(type);
 		if (item.get() == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CStoreAssistant.cpp", 0x6b5,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x6b5,
 				"nullptr == InstanceCRecycleARItemMgr()->AllocBlankInventoryItem( ITID : %d )", ITID);
 			items.clear();
 			return items;
@@ -1187,7 +1189,7 @@ std::vector<CARItemPtr> ParseItems(const unsigned char* in_pData, const unsigned
 			item->LoadItem(reader, in_Version);
 			break;
 		default:
-			NCriticalErrorLog::GetObj()->WriteFmt("CStoreAssistant.cpp", 0x6cd, "Error unknown Inventory Item Type  ITID=%d", ITID);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x6cd, "Error unknown Inventory Item Type  ITID=%d", ITID);
 			items.clear();
 			return items;
 		}

@@ -12,7 +12,7 @@ std::pair<bool, std::string> CMapInfoMgr::LoadMapInfo()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CMapInfoMgr.cpp", 141, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\cmapinfomgr.cpp", 141, NULL);
 			Handler.Disconnect();
 		}
 		return std::make_pair(false, std::string("ExecDirect:") + Query);
@@ -37,7 +37,7 @@ std::pair<bool, std::string> CMapInfoMgr::LoadMapInfo()
 
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CMapInfoMgr.cpp", 167, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\cmapinfomgr.cpp", 167, NULL);
 			Handler.Disconnect();
 			return std::make_pair(false, std::string("Fetch"));
 		}
