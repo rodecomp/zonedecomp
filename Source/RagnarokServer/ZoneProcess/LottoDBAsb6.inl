@@ -14,7 +14,7 @@ int CLottoDB::GetLotto(int lottoID, _LOTTO_NUMBERS& numbers)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CLottoDB.cpp", 73, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\clottodb.cpp", 73, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -29,7 +29,7 @@ int CLottoDB::GetLotto(int lottoID, _LOTTO_NUMBERS& numbers)
 	ret = Handler.Fetch();
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		Handler.OutputErrorString("CLottoDB.cpp", 88, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\clottodb.cpp", 88, NULL);
 		Handler.Disconnect();
 		return -1;
 	}
@@ -56,7 +56,7 @@ int CLottoDB::InsertLotto(int lottoID, _LOTTO_NUMBERS& numbers)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CLottoDB.cpp", 113, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\clottodb.cpp", 113, NULL);
 			Handler.Disconnect();
 		}
 		return -1;

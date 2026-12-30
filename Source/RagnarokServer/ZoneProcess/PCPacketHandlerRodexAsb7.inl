@@ -64,7 +64,7 @@ __forceinline bool CPCPacketHandler::CheckRodexValid(const int in_line)
 {
 	if (m_pc->m_isValid)
 		return true;
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", in_line, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", in_line, 4, timeGetTime());
 	return false;
 }
 

@@ -161,7 +161,7 @@ public:
 		const int identity = m_cpPlayer->GetEffective(EFST_NOACTION_WAIT, 0);
 		if (identity == 0)
 		{
-			m_cpPlayer->AddErrorCnt("PCElemental.cpp", 288, 4, timeGetTime());
+			m_cpPlayer->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcelemental.cpp", 288, 4, timeGetTime());
 			return;
 		}
 

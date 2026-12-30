@@ -4203,9 +4203,11 @@ void CPCPacketHandler::OnTakeOffEquip()
 #pragma pack(pop)
 
 // ---- OnItemExplanationByName (draft: 1)
+// OFFSET: 0x0051A417
+// FUNCTION: fn_06053
 void CPCPacketHandler::OnItemExplanationByName()
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2458, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2458, 4, timeGetTime());
 }
 
 
@@ -8966,9 +8968,11 @@ void CPCPacketHandler::OnProgress()
 }
 
 // ---- OnCzOpenSimpleCashShopItemList (written)
+// OFFSET: 0x00519545
+// FUNCTION: fn_06038
 void CPCPacketHandler::OnCzOpenSimpleCashShopItemList()
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 22662, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 22662, 4, timeGetTime());
 }
 
 // ---- OnCZOnCloseWindow (written)
@@ -9003,15 +9007,19 @@ void CPCPacketHandler::OnCZClientVersion(int len)
 }
 
 // ---- OnCZCloseSimpleCashShop (written)
+// OFFSET: 0x00512982
+// FUNCTION: fn_05905
 void CPCPacketHandler::OnCZCloseSimpleCashShop(int len)
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x58f7, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x58f7, 4, timeGetTime());
 }
 
 // ---- OnCZSimpleCashBtnShow (written)
+// OFFSET: 0x00512F8A
+// FUNCTION: fn_05913
 void CPCPacketHandler::OnCZSimpleCashBtnShow(int len)
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x5910, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5910, 4, timeGetTime());
 }
 
 // ---- OnCZ_GROUPINFO_CHANGE_V2
@@ -10130,33 +10138,43 @@ void CPCPacketHandler::OnCZ_ITEM_PICKUP(unsigned long in_ITAID)
 }
 
 // ---- OnCZ_MACRO_USE_SKILL
+// OFFSET: 0x00514089
+// FUNCTION: fn_05943
 void CPCPacketHandler::OnCZ_MACRO_USE_SKILL(const PACKET_CZ_MACRO_USE_SKILL& in_packet)
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6211, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6211, 4, timeGetTime());
 }
 
 // ---- OnCZ_MACRO_USE_SKILL_TOGROUND
+// OFFSET: 0x005140B0
+// FUNCTION: fn_05944
 void CPCPacketHandler::OnCZ_MACRO_USE_SKILL_TOGROUND(PACKET_CZ_MACRO_USE_SKILL_TOGROUND in_packet)
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x621b, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x621b, 4, timeGetTime());
 }
 
 // ---- OnCZ_MACRO_REQUEST_MOVE
+// OFFSET: 0x00514062
+// FUNCTION: fn_05942
 void CPCPacketHandler::OnCZ_MACRO_REQUEST_MOVE(const PACKET_CZ_MACRO_REQUEST_MOVE& in_packet)
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6225, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6225, 4, timeGetTime());
 }
 
 // ---- OnCZ_MACRO_ITEM_PICKUP
+// OFFSET: 0x00514014
+// FUNCTION: fn_05940
 void CPCPacketHandler::OnCZ_MACRO_ITEM_PICKUP(PACKET_CZ_MACRO_ITEM_PICKUP in_packet)
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x622f, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x622f, 4, timeGetTime());
 }
 
 // ---- OnCZ_MACRO_REQUEST_ACT
+// OFFSET: 0x0051403B
+// FUNCTION: fn_05941
 void CPCPacketHandler::OnCZ_MACRO_REQUEST_ACT(const PACKET_CZ_MACRO_REQUEST_ACT& in_packet)
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6239, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6239, 4, timeGetTime());
 }
 
 // ---- OnCZ_MACRO_START
