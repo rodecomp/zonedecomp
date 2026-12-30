@@ -1870,17 +1870,20 @@ void CNpcHomun::ATKSkillToChar(int in_SKID, int in_Level, int in_TargetAID)
 		return;
 	if (IsMutationSkill((unsigned short)in_SKID))
 	{
-		CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
-		std::pair<bool, int> cond;
-		if (info == NULL)
-			cond = std::make_pair(false, (int)USESKILL_FAIL);
-		else
-			cond = info->IsSpellConditionGratify2nd(this, target, msgLevel, msgSP);
-		if (!cond.first)
+		do
 		{
-			SkillUseAck((unsigned short)in_SKID, 0, false, (unsigned char)cond.second);
+			CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
+			if (info == NULL)
+				SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL);
+			else
+			{
+				std::pair<bool, int> cond = info->IsSpellConditionGratify2nd(this, target, msgLevel, msgSP);
+				if (cond.first)
+					break;
+				SkillUseAck((unsigned short)in_SKID, 0, false, cond.second);
+			}
 			return;
-		}
+		} while (0);
 	}
 	SKILL_RETURN ret = SKILL_RETURN_SUCCESS;
 	switch (in_SKID)

@@ -1,7 +1,7 @@
 // The functions of ASB6's own effect states (EStateTypeInfoAsb6.h), included by EStateTypeInfo.cpp. Every function was
 // read from ASB6 (addresses at the functions); parameter and local names are ours.
 
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "ScriptFunc.h"
 #include "Skills/SkillTypeInfoAsb6.h"
 
@@ -473,49 +473,12 @@ void ESTATE_HANDICAPSTATE_ICEEXPLO::ResetComplete(CActor* in_cpActor, int in_Val
 			continue;
 		switch ((*it)->GetType())
 		{
-		case SKILL_TYPE:
-		{
-			CCharacter* creator = CCharacterMgr::GetObj()->FindCharacter(static_cast<CSkill*>(*it)->GetCreatorAID(), 4);
-			if (creator == NULL)
-				break;
-			if (creator->GetType() == NPC_MOB_TYPE)
-				break;
-			CCharacter* target = *it;
-			int maxHP = 0;
-			target->GetParameterValue(VAR_MAXHP, maxHP);
-			int damage = maxHP / 2;
-			int attackMT = static_cast<CPC*>(in_cpActor)->GetAttackMotionTime();
-			ASB6_PACKET_ZC_NOTIFY_SKILL2 skill = { 0 };
-			skill.PacketType = HEADER_ZC_NOTIFY_SKILL2;
-			skill.startTime = timeGetTime();
-			skill.AID = in_cpActor->GetAccountID();
-			skill.targetID = target->GetAccountID();
-			skill.SKID = SKID_NPC_ICEEXPLO;
-			skill.level = 1;
-			skill.attackMT = attackMT;
-			skill.action = ACTION_ATTACK_NOMOTION;
-			skill.attackedMT = 100;
-			skill.count = 1;
-			skill.damage = damage;
-			CCharacterMgr::GetObj()->SendMsg(in_cpActor, in_cpActor, CM_SEND_DAMAGEPACKET, sizeof(skill), (int)&skill, 0, MSGpar::CVar());
-			if (damage > 0)
-			{
-				COMMAND_QUEUE command;
-				command.commandID = ATTACKED_IN;
-				command.executionTime = timeGetTime() + attackMT;
-				command.sender = in_cpActor->GetAccountID();
-				command.par1 = damage;
-				command.par5 = SKID_NPC_ICEEXPLO;
-				target->InsertCommand(&command);
-			}
-			break;
-		}
 		case PC_TYPE:
 		case NPC_PET_TYPE:
 		case NPC_HO_TYPE:
 		case NPC_MERSOL_TYPE:
 		case NPC_ELEMENTAL_TYPE:
-		case 13:  // 0x5a5995
+		case 13:
 		{
 			CCharacter* target = *it;
 			int maxHP = 0;
@@ -547,6 +510,42 @@ void ESTATE_HANDICAPSTATE_ICEEXPLO::ResetComplete(CActor* in_cpActor, int in_Val
 				command.par1 = damage;
 				command.par5 = SKID_NPC_ICEEXPLO;
 				target->InsertCommand(&command);
+			}
+			break;
+		}
+		case SKILL_TYPE:
+		{
+			CCharacter* creator = CCharacterMgr::GetObj()->FindCharacter(static_cast<CSkill*>(*it)->GetCreatorAID(), 4);
+			if (creator != NULL && creator->GetType() != NPC_MOB_TYPE)
+			{
+				CCharacter* target = *it;
+				int maxHP = 0;
+				target->GetParameterValue(VAR_MAXHP, maxHP);
+				int damage = maxHP / 2;
+				int attackMT = static_cast<CPC*>(in_cpActor)->GetAttackMotionTime();
+				ASB6_PACKET_ZC_NOTIFY_SKILL2 skill = { 0 };
+				skill.PacketType = HEADER_ZC_NOTIFY_SKILL2;
+				skill.startTime = timeGetTime();
+				skill.AID = in_cpActor->GetAccountID();
+				skill.targetID = target->GetAccountID();
+				skill.SKID = SKID_NPC_ICEEXPLO;
+				skill.level = 1;
+				skill.attackMT = attackMT;
+				skill.action = ACTION_ATTACK_NOMOTION;
+				skill.attackedMT = 100;
+				skill.count = 1;
+				skill.damage = damage;
+				CCharacterMgr::GetObj()->SendMsg(in_cpActor, in_cpActor, CM_SEND_DAMAGEPACKET, sizeof(skill), (int)&skill, 0, MSGpar::CVar());
+				if (damage > 0)
+				{
+					COMMAND_QUEUE command;
+					command.commandID = ATTACKED_IN;
+					command.executionTime = timeGetTime() + attackMT;
+					command.sender = in_cpActor->GetAccountID();
+					command.par1 = damage;
+					command.par5 = SKID_NPC_ICEEXPLO;
+					target->InsertCommand(&command);
+				}
 			}
 			break;
 		}

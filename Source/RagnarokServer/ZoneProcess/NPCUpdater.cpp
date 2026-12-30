@@ -635,9 +635,7 @@ void CNPCUpdater::CheckMove()
 				} move;
 #pragma pack(pop)
 				move.PacketType = HEADER_CZ_REQUEST_MOVE;
-				move.dest[0] = (unsigned char)(exPos >> 2);
-				move.dest[1] = (unsigned char)((eyPos >> 4) & 0x3f | exPos << 6);
-				move.dest[2] = (unsigned char)(eyPos << 4);
+				EncodePosDirInline(exPos, eyPos, 0, move.dest);
 				m_npc->OnMove((PACKET_CZ_REQUEST_MOVE*)&move);
 				return;
 			}

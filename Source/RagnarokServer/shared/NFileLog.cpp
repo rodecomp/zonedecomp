@@ -156,9 +156,9 @@ __forceinline void NFileLog::GetFileName(char (&out_FileName)[1024], int in_Year
 		m_Year = in_Year;
 		m_Month = in_Month;
 		m_Day = in_Day;
+		in_FileIndex = 0;
 		m_FileIndex = 0;
 		m_FileSize = 0;
-		in_FileIndex = m_FileIndex;
 	}
 
 	char BaseName[1024] = { 0 };
