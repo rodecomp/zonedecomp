@@ -7,6 +7,21 @@
 
 template <class T> class CObjectRecycleMgr;
 
+const int BANKING_CHECKSUM = 0x294029;
+
+enum enumBalance { BALANCE_OK = 0, BALANCE_ERROR = 1, BALANCE_CHECKSUM = 2 };
+
+struct BANK_BALANCE
+{
+	/* 0000 */ enumBalance result;
+	/* 0008 */ __int64 balance;
+
+	// INLINED
+	BANK_BALANCE(enumBalance in_Result, __int64 in_Balance) : result(in_Result), balance(in_Balance) {}
+};
+
+BANK_BALANCE GetBalance(unsigned long in_AID);
+
 // usp_banking_get, 0x6c42ad: reads the balance
 class CBankingCheckADBWork : public NAsyncDBWork
 {
