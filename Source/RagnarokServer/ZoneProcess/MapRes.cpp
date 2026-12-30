@@ -429,11 +429,11 @@ void CMapRes::Broadcast(const BROADCAST_INFO* info)
 
 // OFFSET: 0x0069A877
 // FUNCTION: fn_16779
-void CMapRes::SendIf(const char* data, int len, std::function<bool(CCharacter*)> in_Pred)
+void CMapRes::SendIf(const char* data, int len, std::function<bool(CPC*)> in_Pred)
 {
 	ForEach([data, len, in_Pred](CCharacter* character)
 	{
-		if (character != NULL && character->GetType() == PC_TYPE && in_Pred(character))
+		if (character != NULL && character->GetType() == PC_TYPE && in_Pred(static_cast<CPC*>(character)))
 			CCharacterMgr::GetObj()->SendMsg(NULL, character->GetAccountID(), CM_SEND_PACKET, len, (int)data, 0, MSGpar::CVar());
 	});
 }
@@ -442,9 +442,9 @@ void CMapRes::SendIf(const char* data, int len, std::function<bool(CCharacter*)>
 // FUNCTION: fn_16778
 void CMapRes::Send(int len, const char* data, int type, int param)
 {
-	SendIf(data, len, [&](CCharacter* character) -> bool
+	SendIf(data, len, [&](CPC* player) -> bool
 	{
-		if (type == 1 && param != character->GetParameterValue64(VAR_GDID))
+		if (type == 1 && param != player->GetParameterValue64(VAR_GDID))
 			return false;
 		return true;
 	});

@@ -79,7 +79,7 @@ public:
 	int IsItPossible(int property);
 	void Broadcast(const BROADCAST_INFO* info);
 	void Send(int len, const char* data, int type, int param);
-	void SendIf(const char* data, int len, std::function<bool(CCharacter*)> in_Pred);  // 0x69a877, name ours
+	void SendIf(const char* data, int len, std::function<bool(CPC*)> in_Pred);  // 0x69a877, name ours
 	int IsWaterCell(int xPos, int yPos);
 	int IsMovableCell(int xPos, int yPos) const;
 	// OFFSET: 0x004261EE
