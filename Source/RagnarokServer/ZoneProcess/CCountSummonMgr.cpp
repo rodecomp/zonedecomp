@@ -22,7 +22,7 @@
 struct CCountSummonEventPair
 {
 	const int first;
-	std::vector<CCountSummonMgr::lcEvent> second;
+	std::vector<CCountSummonMgr::CountEventInfo> second;
 	// OFFSET: 0x00422CAE
 	// FUNCTION: fn_01059
 	__declspec(dllexport) CCountSummonEventPair(CCountSummonEventPair&&) = default;
@@ -32,7 +32,7 @@ namespace std {
 // OFFSET: 0x00422D00
 // FUNCTION: fn_01060
 template<>
-vector<CCountSummonMgr::lcEvent>::vector(const vector& _Right)
+vector<CCountSummonMgr::CountEventInfo>::vector(const vector& _Right)
 	: _Mybase(_Alty_traits::select_on_container_copy_construction(_Right._Getal()))
 {
 	if (_Buy(_Right.size()))
@@ -81,7 +81,7 @@ static int LuaGlueFunc_CountSummon_InsertMonsterInfo(lua_State* L)
 	if (!lua_istable(L, -1))
 		LUA_RESULT(L, false, ThreadText("argment 11th is must table"));
 
-	CCountSummonMgr::lcEvent event;
+	CCountSummonMgr::CountEventInfo event;
 	int number = 1;
 	for (;; ++number)
 	{
@@ -136,9 +136,15 @@ static int LuaGlueFunc_CountSummon_InsertMonsterInfo(lua_State* L)
 
 // OFFSET: 0x00422E79
 // FUNCTION: fn_01063
-CCountSummonMgr::lcEvent::lcEvent()
+CCountSummonMgr::CountEventInfo::CountEventInfo()
 	: playerMax(0), playerCount(0), allMax(0), allCount(0), kindMax(0), kindCount(0), listedMax(0), listedCount(0),
 	  positionType(0), xPos(-1), yPos(-1), isEventOnly(false), isSummoned(false)
+{
+}
+
+// OFFSET: 0x00423074
+// FUNCTION: fn_01070
+CCountSummonMgr::CountEventInfo::~CountEventInfo()
 {
 }
 
@@ -228,14 +234,14 @@ bool CCountSummonMgr::LoadLuaFile()
 
 // OFFSET: 0x00423178
 // FUNCTION: fn_01074
-void CCountSummonMgr::Insert(int in_MapID, const lcEvent& in_Event)
+void CCountSummonMgr::Insert(int in_MapID, const CountEventInfo& in_Event)
 {
-	std::map<int, std::vector<lcEvent> >::iterator found = m_Table.find(in_MapID);
+	std::map<int, std::vector<CountEventInfo> >::iterator found = m_Table.find(in_MapID);
 	if (m_Table.end() == found)
 	{
-		std::vector<lcEvent> events;
+		std::vector<CountEventInfo> events;
 		events.push_back(in_Event);
-		m_Table.insert(std::map<int, std::vector<lcEvent> >::value_type(in_MapID, events));
+		m_Table.insert(std::map<int, std::vector<CountEventInfo> >::value_type(in_MapID, events));
 	}
 	else
 		found->second.push_back(in_Event);
@@ -245,10 +251,10 @@ void CCountSummonMgr::Insert(int in_MapID, const lcEvent& in_Event)
 // FUNCTION: fn_01081
 void CCountSummonMgr::MobDead(int in_MapID, int in_Job, int in_xPos, int in_yPos)
 {
-	std::map<int, std::vector<lcEvent> >::iterator found = m_Table.find(in_MapID);
+	std::map<int, std::vector<CountEventInfo> >::iterator found = m_Table.find(in_MapID);
 	if (m_Table.end() == found)
 		return;
-	for (std::vector<lcEvent>::iterator event = found->second.begin(); event != found->second.end(); ++event)
+	for (std::vector<CountEventInfo>::iterator event = found->second.begin(); event != found->second.end(); ++event)
 	{
 		if (event->isSummoned == true)
 		{
@@ -276,10 +282,10 @@ void CCountSummonMgr::MobDead(int in_MapID, int in_Job, int in_xPos, int in_yPos
 // FUNCTION: fn_01082
 void CCountSummonMgr::PlayerDead(int in_MapID, int in_xPos, int in_yPos)
 {
-	std::map<int, std::vector<lcEvent> >::iterator found = m_Table.find(in_MapID);
+	std::map<int, std::vector<CountEventInfo> >::iterator found = m_Table.find(in_MapID);
 	if (m_Table.end() == found)
 		return;
-	for (std::vector<lcEvent>::iterator event = found->second.begin(); event != found->second.end(); ++event)
+	for (std::vector<CountEventInfo>::iterator event = found->second.begin(); event != found->second.end(); ++event)
 	{
 		if (event->isSummoned != true && 0 != event->playerMax)
 			Count(event->playerCount, event->playerMax, *event, in_xPos, in_yPos, in_MapID);
@@ -289,7 +295,7 @@ void CCountSummonMgr::PlayerDead(int in_MapID, int in_xPos, int in_yPos)
 // true: the event is over, nothing more is counted for this monster
 // OFFSET: 0x0042320F
 // FUNCTION: fn_01075
-bool CCountSummonMgr::Count(unsigned short& inout_Count, unsigned short in_Max, lcEvent& in_Event, int in_xPos,
+bool CCountSummonMgr::Count(unsigned short& inout_Count, unsigned short in_Max, CountEventInfo& in_Event, int in_xPos,
 	int in_yPos, int in_MapID)
 {
 	if (inout_Count + 1 == in_Max)
@@ -315,7 +321,7 @@ bool CCountSummonMgr::Count(unsigned short& inout_Count, unsigned short in_Max, 
 
 // OFFSET: 0x00423293
 // FUNCTION: fn_01076
-void CCountSummonMgr::Reset(lcEvent& in_Event)
+void CCountSummonMgr::Reset(CountEventInfo& in_Event)
 {
 	in_Event.allCount = 0;
 	in_Event.playerCount = 0;

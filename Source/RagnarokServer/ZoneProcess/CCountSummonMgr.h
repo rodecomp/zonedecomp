@@ -24,8 +24,9 @@ public:
 		unsigned short count;
 	};
 
-	struct lcEvent  // 0x5c bytes
+	class CountEventInfo
 	{
+	public:
 		std::string mobName;  // +0x4: who appears
 		std::string npcName;  // +0x1c: the NPC whose event CountSummon runs, "0": none
 		std::map<int, lcMob> mobs;  // +0x34: the monsters to kill
@@ -43,17 +44,15 @@ public:
 		bool isEventOnly;  // +0x58: only the NPC's event, no monster
 		bool isSummoned;  // +0x59: counting stops until that monster dies
 
-		lcEvent();  // 0x422e79
-		// OFFSET: 0x00423074
-		// FUNCTION: fn_01070
-		virtual ~lcEvent() {}
+		CountEventInfo();
+		virtual ~CountEventInfo();
 	};
 
 	static bool CreateInstance();  // 0x4232d7
 	static void DestroyInstance();  // 0x423352
 	static CCountSummonMgr* GetObj() { return m_cpSelf; }
 
-	void Insert(int in_MapID, const lcEvent& in_Event);  // 0x423178
+	void Insert(int in_MapID, const CountEventInfo& in_Event);
 	void PlayerDead(int in_MapID, int in_xPos, int in_yPos);  // 0x42363b
 	void MobDead(int in_MapID, int in_Job, int in_xPos, int in_yPos);  // 0x4234f2
 
@@ -64,16 +63,16 @@ private:
 	virtual ~CCountSummonMgr() { m_Table.clear(); }
 	bool Init();  // 0x42336a
 	bool LoadLuaFile();  // 0x423375
-	bool Count(unsigned short& inout_Count, unsigned short in_Max, lcEvent& in_Event, int in_xPos, int in_yPos,
+	bool Count(unsigned short& inout_Count, unsigned short in_Max, CountEventInfo& in_Event, int in_xPos, int in_yPos,
 		int in_MapID);  // 0x42320f
 	bool Summon(const std::string& in_MobName, const char* in_NpcName, const int& in_PositionType, int in_xPos, int in_yPos,
 		int in_MapID, bool in_isEventOnly);
-	void Reset(lcEvent& in_Event);  // 0x423293
+	void Reset(CountEventInfo& in_Event);
 
 private:
 	static CCountSummonMgr* m_cpSelf;  // 0x9767e8
 
-	std::map<int, std::vector<lcEvent> > m_Table;  // +0x4: by map number
+	std::map<int, std::vector<CountEventInfo> > m_Table;  /* 0004 */
 	std::string m_FileName;  // +0xc
 	bool m_bOK;  // +0x24
 };
