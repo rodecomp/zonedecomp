@@ -4614,7 +4614,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			if (level == 0)
 				return;
 			const int key = 0;
-			const int val = (int)data->data2;
+			const int& val = (int)data->data2;
 			m_pcBattle.m_reduceSPcostPercent[key] -= val * level;
 		}
 		else if (!m_pcSkill.m_isSkillLoaded)
