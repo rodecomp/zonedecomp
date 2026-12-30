@@ -414,8 +414,9 @@ void CPCProperty::UpdateAttackMotionTime()
 	}
 
 	int haste = this->GetAttackMotionTime_STD();
-	const float baseASPD = (float)firstASPD;
-	const float secondASPD = baseASPD + (float)((200.0f - baseASPD) * (haste / 100.0));
+	const float& baseASPD = (float)firstASPD;
+	const float& bonusASPD = (float)((200.0f - baseASPD) * (haste / 100.0));
+	const float secondASPD = baseASPD + bonusASPD;
 	m_propertys.attackMotionTime
 		= (200 - (int)ModifyAttackMotionTime(m_pc, m_pc->m_characterInfo.clevel, secondASPD)) * 10;
 }
