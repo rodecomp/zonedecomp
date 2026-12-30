@@ -6505,12 +6505,14 @@ bool GM_TryCaptureMonster(CPC* in_pc, const char* in_pCmd)
 			{
 				in_pc->m_pcClientUpdater.StopMove();
 				memcpy_s(pet.name, sizeof(pet.name), mon->name, sizeof(pet.name));
+				[&]() {
 				pet.spriteType = jobID;
 				pet.modified = 0;
 				pet.level = mon->LV;
 				pet.fullness = 25;
 				pet.relationship = 250;
 				pet.accessary = 0;
+				}();
 				IVItItem* item = in_pc->OnAddItem(info->nPetEgg, 2, 0, 0, false, (2));
 				if (item != 0 && InstanceCPetDB()->Insert_WithGID(&pet, in_pc->GetCharacterID()))
 				{
