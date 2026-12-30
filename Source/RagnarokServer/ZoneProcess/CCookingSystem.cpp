@@ -363,6 +363,10 @@ const CCookingSystem::_CreatingList& CCookingSystem::GetCreateItemList(const _IT
 #include "ThreadText.h"
 #include "CClanSystemAsb7.inl"
 
+// OFFSET: 0x006C2A51
+// FUNCTION: fn_17714
+template std::map<int, CClanSystem::ClanInfo>::map();
+
 // OFFSET: 0x006C3075
 // FUNCTION: fn_17733
 void CClanSystem::InsertClan(unsigned long in_ClanID, const ClanInfo& in_Info)
