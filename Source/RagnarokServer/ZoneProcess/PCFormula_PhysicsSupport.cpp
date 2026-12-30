@@ -756,7 +756,7 @@ int CPCFormula_PhysicsSupport::GetPhysicsAtkerSTDValue(CCharacter* target, int p
 	if (in_isRange && m_pc->m_fvars_AttackRangeWeaponPowerPercent() != 0)  // 0x57e1b2
 		bonus += (atk + bonus + power) * m_pc->m_fvars_AttackRangeWeaponPowerPercent() / 100;
 	bonus += (atk + bonus + power) * m_pc->m_fvarind_AttackDamagePercent_Property(param) / 100;
-	if (m_pc->GetEffective(EFST_EDP, 0) > 0 && (0 == skill || (0x196 != skill && 0x89 != skill && pattern == 1)))
+	if (m_pc->GetEffective(EFST_EDP, 0) > 0 && (skill == 0 || (skill != 0x196 && skill != 0x89 && pattern == 1)))
 		bonus += (atk + bonus + power) * m_pc->GetEffective(EFST_EDP, 1) / 100;
 	bonus = (int)Check_ClassAddDamageTARGET(m_pc, target, 1, atk + power, bonus);
 	bonus = (int)(m_pc->m_fvarshistory_INC_ItemATK_Percent.m_Value * (atk + power) / 100.0 + bonus);  // 0x57e26a
