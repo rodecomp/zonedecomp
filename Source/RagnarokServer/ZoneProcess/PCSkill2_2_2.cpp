@@ -417,7 +417,11 @@ int CPCSkill::AM_ManufactureItem(const int in_ITID, unsigned long type, int in_C
 
 	int jobLevel;
 	m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
-	int rate = (GetSkillLevel(SKID_AM_PHARMACY, 0) * 6 + GetSkillLevel(SKID_AM_LEARNINGPOTION, 0)) * 5 + m_pc->GetIntValue() / 2 + m_pc->GetDexValue() + m_pc->GetLukValue() + jobLevel * 2;
+	int rate = (GetSkillLevel(SKID_AM_PHARMACY, 0) * 6 + GetSkillLevel(SKID_AM_LEARNINGPOTION, 0)) * 5;
+	rate += m_pc->GetIntValue() / 2;
+	rate += m_pc->GetDexValue();
+	rate += m_pc->GetLukValue();
+	rate += jobLevel * 2;
 
 	CNpcHomun* const homun = m_pc->m_pcBattle.GetMyHomun();
 	if (homun != NULL)
@@ -525,7 +529,7 @@ int CPCSkill::AM_ManufactureItem(const int in_ITID, unsigned long type, int in_C
 				}
 				else
 				{
-					(*CMakerRankMgr::GetObj()).UpdateMakerRank(m_pc, ALCHEMIST_VERSION, m_pc->m_makerAMPoint, m_pc->m_makerRankPoint);
+					CMakerRankMgr::GetObj()->UpdateMakerRank(m_pc, ALCHEMIST_VERSION, m_pc->m_makerAMPoint);
 					if (m_pc->m_makerAMPoint == 10)
 						m_pc->m_makerAMPoint = 0;
 				}
@@ -540,7 +544,7 @@ int CPCSkill::AM_ManufactureItem(const int in_ITID, unsigned long type, int in_C
 	if (success > 0)
 	{
 		if (in_Count == 200 && bonus > 0)
-			(*CMakerRankMgr::GetObj()).UpdateMakerRank(m_pc, ALCHEMIST_VERSION, bonus + 100, m_pc->m_makerRankPoint);
+			CMakerRankMgr::GetObj()->UpdateMakerRank(m_pc, ALCHEMIST_VERSION, bonus + 100);
 		g_characterMgr.SendMsg(NULL, m_pc, CM_CREATE_ITEMOFMYGID, in_ITID, success, 0 , MSGpar::CVar());
 		return 1;
 	}
