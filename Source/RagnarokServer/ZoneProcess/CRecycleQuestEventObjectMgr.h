@@ -9,7 +9,6 @@
 #include "CRemainderProcess.h"
 #include "Mission_Hunt.h"
 #include "QuestEventInfo.h"
-#include "StlWipe.h"
 
 template <class T> class CRecycleQuestEventObjectPool  // 0x20 bytes
 {
@@ -42,7 +41,9 @@ template <class T> CRecycleQuestEventObjectPool<T>::CRecycleQuestEventObjectPool
 // FUNCTION: fn_01155
 template <class T> CRecycleQuestEventObjectPool<T>::~CRecycleQuestEventObjectPool()
 {
-	WipeFirst(m_All);
+	for (typename std::map<T*, __int64>::iterator iter = m_All.begin(); iter != m_All.end(); ++iter)
+		delete iter->first;
+	m_All.clear();
 	m_Free.clear();
 }
 
