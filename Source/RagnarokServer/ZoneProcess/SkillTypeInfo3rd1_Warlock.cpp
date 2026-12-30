@@ -941,21 +941,23 @@ bool SK_WL_FROSTMISTY::OperationSplashAttack(int in_SKLevel, CCharacter* in_cpCa
 	static SK_WL_FROSTMISTY* cpSK_WL_FROSTMISTY = (SK_WL_FROSTMISTY*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_WL_FROSTMISTY);
 	if (in_cpTarget->IsTarget(in_cpCaster, 0))
 	{
-		CMyPoint pos(0, 0);
-		in_cpTarget->GetParameterValue(VAR_CURXPOS, pos.m_x);
-		in_cpTarget->GetParameterValue(VAR_CURYPOS, pos.m_y);
+		struct SplashLocal { int value; CMyPoint pos; } local;
+		local.pos.m_x = 0;
+		local.pos.m_y = 0;
+		in_cpTarget->GetParameterValue(VAR_CURXPOS, local.pos.m_x);
+		in_cpTarget->GetParameterValue(VAR_CURYPOS, local.pos.m_y);
 		CMapRes* mapRes = in_cpCaster->GetMapRes();
 		if (mapRes != NULL)
 		{
-			if (io_Msg.m_Kind == 1 && !mapRes->IsDirectPath(io_Msg.m_Cell1, io_Msg.m_Cell2, pos.m_x, pos.m_y, 0))
+			if (io_Msg.m_Kind == 1 && !mapRes->IsDirectPath(io_Msg.m_Cell1, io_Msg.m_Cell2, local.pos.m_x, local.pos.m_y, 0))
 				return false;
 			if (((CActor*)in_cpTarget)->GetEffective(EFST_FROSTMISTY, 0) != 0)
 				return false;
 			if (((CActor*)in_cpTarget)->GetEffective(EFST_ONAIR, 0) != 0)  // 0x66cf40
 				return false;
-			int value = 0;
-			in_cpTarget->GetParameterValue(VAR_ISMAGICIMMUNE, value);
-			if (value == 0)
+			local.value = 0;
+			in_cpTarget->GetParameterValue(VAR_ISMAGICIMMUNE, local.value);
+			if (local.value == 0)
 			{
 				if (GetServerRandom(0, 20000) % 100 < (in_SKLevel + 5) * 5)
 					((CActor*)in_cpTarget)->SetEffective(EFST_FROSTMISTY, ESTATE_FROSTMISTY::GetDefaultLifeTM(in_cpTarget),
