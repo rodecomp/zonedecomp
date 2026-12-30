@@ -55,7 +55,8 @@ void EnsemblePartnerOperation::operator()(CActor* in_cpActor) const
 	m_partners.push_back(static_cast<CPC*>(in_cpActor));
 }
 
-// 0x662203: whether the ensemble can begin, with the partner's account or the cause
+// OFFSET: 0x00662203
+// FUNCTION: fn_15087
 std::pair<bool, int> FindEnsemblePartner(CPC* in_cpPC, int in_SPCost)
 {
 	if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_BARD)
@@ -74,13 +75,12 @@ std::pair<bool, int> FindEnsemblePartner(CPC* in_cpPC, int in_SPCost)
 		return std::pair<bool, int>(false, CAUSE_NO_PARTY);
 	EnsemblePartnerOperation op(in_cpPC, in_SPCost);
 	SkillStuff::PartyOperation(in_cpPC, 4, op, false);
+	int partnerAID = 0;
 	if (!op.m_partners.empty())
-	{
-		const int partnerAID = op.m_partners[0] != NULL ? op.m_partners[0]->GetAccountID() : 0;
-		if (partnerAID != 0)
-			return std::pair<bool, int>(true, partnerAID);
-	}
-	return std::pair<bool, int>(false, CAUSE_NO_PARTNER);
+		partnerAID = op.m_partners[0] != NULL ? op.m_partners[0]->GetAccountID() : 0;
+	if (partnerAID == 0)
+		return std::pair<bool, int>(false, CAUSE_NO_PARTNER);
+	return std::pair<bool, int>(true, partnerAID);
 }
 
 // 0x664498: cause 91, the number of arrows
