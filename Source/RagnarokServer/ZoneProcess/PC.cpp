@@ -8205,6 +8205,38 @@ struct PACKET_ZC_USE_ITEM_ACK2
 };
 #pragma pack(pop)
 
+// INLINED
+static __forceinline bool UseInsuranceItem(CPC* in_pPC)
+{
+	IVItItem* item = in_pPC->m_pcitemInventoryMgr.SearchItemByID(0, 6413);
+	if (item != NULL && 0 < item->GetCount())
+	{
+		unsigned short index = item->GetIndex();
+		const short count = item->GetCount();
+		if (in_pPC->m_pcitemInventoryMgr.DeleteItem(0, index, 1))
+		{
+			PACKET_ZC_USE_ITEM_ACK2 packet;
+			packet.PacketType = HEADER_ZC_USE_ITEM_ACK2;
+			packet.index = index;
+			packet.AID = in_pPC->GetAccountID();
+			packet.result = true;
+			packet.count = (short)(count - 1);
+			packet.id = 6413;
+			in_pPC->Send(sizeof(packet), (char*)&packet);
+			in_pPC->SendZCMsg(MSI_NOTIFY_NEO_INSURANCE_ITEM_USE);
+			CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
+			CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
+			if (itemLogDB != NULL)
+			{
+				if (itemLogDB->SetItemLog(ITEMLOG_USEITEM, in_pPC, NULL, item, 0, 1, 0, 0, "", 0))
+					CAdvancedDBLogMgr::GetObj()->Request(logWork);
+			}
+			return true;
+		}
+	}
+	return false;
+}
+
 // OFFSET: 0x0048F84D
 // FUNCTION: fn_04074
 void CPC::ModifyExpByDeathPenalty(PARAMVALUE& io_Exp, PARAMVALUE& io_JobExp)
@@ -8218,38 +8250,11 @@ void CPC::ModifyExpByDeathPenalty(PARAMVALUE& io_Exp, PARAMVALUE& io_JobExp)
 		io_JobExp = 0;
 		return;
 	}
-	if (io_Exp > 0 || io_JobExp > 0)
+	if ((io_Exp > 0 || io_JobExp > 0) && UseInsuranceItem(this))
 	{
-		IVItItem* item = m_pcitemInventoryMgr.SearchItemByID(0, 6413);
-		if (item != NULL && 0 < item->GetCount())
-		{
-			unsigned short index = item->GetIndex();
-			const short count = item->GetCount();
-			if (m_pcitemInventoryMgr.DeleteItem(0, index, 1))
-			{
-				PACKET_ZC_USE_ITEM_ACK2 packet;
-				packet.PacketType = HEADER_ZC_USE_ITEM_ACK2;
-				packet.index = index;
-				packet.AID = GetAccountID();
-				packet.result = true;
-				packet.count = (short)(count - 1);
-				packet.id = 6413;
-				Send(sizeof(packet), (char*)&packet);
-				SendZCMsg(MSI_NOTIFY_NEO_INSURANCE_ITEM_USE);
-				{
-					CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
-					CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
-					if (itemLogDB != NULL)
-					{
-						if (itemLogDB->SetItemLog(ITEMLOG_USEITEM, this, NULL, item, 0, 1, 0, 0, "", 0))
-							CAdvancedDBLogMgr::GetObj()->Request(logWork);
-					}
-				}
-				io_Exp = 0;
-				io_JobExp = 0;
-				return;
-			}
-		}
+		io_Exp = 0;
+		io_JobExp = 0;
+		return;
 	}
 	UpdateParameterValue(VAR_EXP, -io_Exp);
 	UpdateParameterValue(VAR_JOBEXP, -io_JobExp);
