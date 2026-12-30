@@ -184,8 +184,8 @@ int CPC::AttackByAutoSpell(unsigned long in_AID, char in_isRangeAttack)
 		int useLevel = level / 2;
 		if (GetEffective(EFST_SOULLINK, 0) == 0x10)
 			useLevel = level;
-		int maxLevel = m_pcSkill.GetSkillLevel(skill, 0);
-		useLevel = useLevel > maxLevel ? maxLevel : useLevel;
+		const int maxLevel = m_pcSkill.GetSkillLevel(skill, 0);
+		useLevel = (useLevel > maxLevel) ? maxLevel : useLevel;
 		int spCost = g_skillTypeInfoMgr.GetSkillSPCost(skill, (short)useLevel) * 2 / 3;
 		if (GetSP() < spCost)
 			return 1;
@@ -665,7 +665,7 @@ int CPC::MoveForward(unsigned long AID, int& x, int& y, int dir, int dist, int f
 {
 	if (m_mapRes == NULL)
 		return 0;
-	const int step = flag == 1 ? dist : 1;
+	int step = flag != 1 ? 1 : dist;
 	int i;
 	for (i = 0; i < dist; i += step)
 	{
@@ -673,14 +673,30 @@ int CPC::MoveForward(unsigned long AID, int& x, int& y, int dir, int dist, int f
 		int dy = 0;
 		switch (dir)
 		{
-		case 1: dx = -step; dy = step; break;
-		case 0: dy = step; break;
-		case 3: dy = -step;
-		case 2: dx = -step; break;
-		case 5: dx = step;
-		case 4: dy = -step; break;
-		case 7: dy = step; dx = step; break;
-		case 6: dx = step; break;
+		case 1:
+			dx = -step;
+			dy = step;
+			break;
+		case 0:
+			dy = step;
+			break;
+		case 3:
+			dy = -step;
+		case 2:
+			dx = -step;
+			break;
+		case 5:
+			dx = step;
+		case 4:
+			dy = -step;
+			break;
+		case 7:
+			dy = step;
+			dx = step;
+			break;
+		case 6:
+			dx = step;
+			break;
 		}
 		x += dx;
 		y += dy;
@@ -902,9 +918,11 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 		if (GetEffective(EFST_EXPLOSIONSPIRITS, 0))
 			break;
 	case SKID_MO_KITRANSLATION:
-		if (m_pcSkill.GetNumOfSpirits() != 0)
+		if (m_pcSkill.GetNumOfSpirits() == 0)
+		{
+			result = 0;
 			break;
-		result = 0;
+		}
 		break;
 	case SKID_MO_FINGEROFFENSIVE:
 		if (m_pcSkill.GetNumOfSpirits() == 0)
@@ -920,9 +938,11 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 		break;
 	case SKID_MO_STEELBODY:
 	case SKID_MO_EXPLOSIONSPIRITS:
-		if (m_pcSkill.GetNumOfSpirits() >= 5)
+		if (m_pcSkill.GetNumOfSpirits() < 5)
+		{
+			result = 0;
 			break;
-		result = 0;
+		}
 		break;
 	case SKID_MO_CHAINCOMBO:
 		if ((GetEffective(EFST_BLADESTOP, 0) <= 0 || m_pcSkill.GetSkillLevel(SKID_MO_BLADESTOP, 0) < 4)
@@ -952,6 +972,21 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 	case SKID_LK_AURABLADE:
 		if (GetITPEquipedWeapon() == NULL)
 			result = 0;
+		break;
+	case SKID_KN_CHARGEATK:
+		if (target == NULL)
+		{
+			result = 0;
+			failReason = USESKILL_FAIL;
+		}
+		else
+		{
+			PosInfo pos;
+			target->GetParameterValue(VAR_CURXPOS, pos.x);
+			target->GetParameterValue(VAR_CURYPOS, pos.y);
+			if (!m_mapRes->IsDirectPath(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, pos.x, pos.y, 1))
+				result = 0;
+		}
 		break;
 	case SKID_LK_PARRYING:
 		{
@@ -1124,21 +1159,6 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 			CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)SKID);
 			if (info != NULL)
 				return info->IsSpellConditionGratify(this, target, level, failReason);
-		}
-		break;
-	case SKID_KN_CHARGEATK:
-		if (target != NULL)
-		{
-			PosInfo pos;
-			target->GetParameterValue(VAR_CURXPOS, pos.x);
-			target->GetParameterValue(VAR_CURYPOS, pos.y);
-			if (!m_mapRes->IsDirectPath(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, pos.x, pos.y, 1))
-				result = 0;
-		}
-		else
-		{
-			result = 0;
-			failReason = USESKILL_FAIL;
 		}
 		break;
 	}
@@ -1329,9 +1349,9 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 		return;
 	if (type == SKILL_TYPE && SKID_WZ_ICEWALL != static_cast<CSkill*>(target)->GetSKID())
 		return;
-	const int SKID = (int)data->data3;
-	int cellX = data->data4 >> 16;
-	int cellY = data->data4 & 0xffff;
+	int SKID = (int)data->data3;
+	int cellX = (int)(data->data4 >> 16);
+	int cellY = (int)(data->data4 & 0xffff);
 	switch ((int)data->data3)
 	{
 	case SKID_CR_GRANDCROSS:
@@ -1340,10 +1360,9 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 				return;
 			const int atk = GetNormalAttackPower(target, 2, 1, 0, 0, 0, false);
 			const int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_CR_GRANDCROSS, 0);
-			const int base = (matk + atk) / 2;
-			int def = GetModifiedTargetTotalDEF(target);
-			def += GetModifiedTargetTotalMDEF(target);
-			int damage = (int)((data->data2 * 40 + 100) * base / 100) - def;
+			int damage = (matk + atk) / 2;
+			int def = GetModifiedTargetTotalDEF(target) + GetModifiedTargetTotalMDEF(target);
+			damage = (int)((data->data2 * 40 + 100) * damage / 100) - def;
 			if (damage <= 0)
 				damage = 1;
 			int property;
@@ -1355,16 +1374,15 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 			SKILLATTACK_MSG msg;
 			msg.targetAID = target->GetAccountID();
 			msg.SKID = (unsigned short)SKID;
+			msg.m_HitCount = 1;
+			msg.msgtype = 1;
 			msg.m_SKLevel = (short)data->data2;
 			msg.skLevel = (short)data->data2;
-			msg.m_HitCount = 1;
 			msg.m_Cell1 = (short)cellX;
 			msg.m_Cell2 = (short)cellY;
-			msg.par1 = damage;
-			msg.msgtype = 1;
 			msg.actionType = ACTION_SPLASH;
-			CActorFormula_CommonSupport formula(this);
-			msg.par1 = (__int64)(formula.GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, SKID_CR_GRANDCROSS) * msg.par1 / 100.0);
+			msg.par1 = damage;
+			msg.par1 = (__int64)((double)(CActorFormula_CommonSupport(this).GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, SKID_CR_GRANDCROSS) * msg.par1) / 100.0);
 			if (SkillAttack(&msg, 100, 100, false) && type == NPC_MOB_TYPE)
 			{
 				int race;
@@ -1428,7 +1446,10 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 			int value = g_skillTypeInfoMgr.SendMsg(this, SKID_SA_VIOLENTGALE, SM_GETINFO_SKILL, data->data2, 0, 0, MSGpar::CVar());
 			if (type == PC_TYPE)
 			{
-				CITZMsg msg(0x32, 0x11);
+				CITZMsg msg;
+				msg.m_command = 0x11;
+				msg.m_pad0 = 0;
+				msg.m_statusID = 0x32;
 				msg.m_amount = value;
 				target->OnMsgFromItemServer(target->GetAccountID(), &msg);
 			}
@@ -1823,7 +1844,7 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		}
 		attack.par1 = GetNormalAttackPower(target, 0x10, 0, 0, 0, 0) * msg->data1 / 100;
 		CActorFormula_CommonSupport formula(this);
-		attack.par1 = (__int64)(formula.GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, SKID_MO_INVESTIGATE) * attack.par1 / 100.0);
+		attack.par1 = (__int64)((double)(formula.GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, SKID_MO_INVESTIGATE) * attack.par1) / 100.0);
 		attack.msgtype = 1;
 		result = SkillAttack(&attack, 100, 100, false);
 		if (result == 1)
@@ -1876,9 +1897,9 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 	}
 	case SKID_PA_SACRIFICE:
 	{
-		int maxhp;
-		GetParameterValue(VAR_MAXHP, maxhp);
-		int hp = (int)(msg->data2 * maxhp / 1000);
+		int hp;
+		GetParameterValue(VAR_MAXHP, hp);
+		hp = (int)(msg->data2 * hp / 1000);
 		UpdateParameterValue(VAR_HP, -hp);
 		attack.msgtype = 1;
 		attack.par1 = CActorFormula_CommonSupport::ApplySkillDamagePercent(this, target, SKID_PA_SACRIFICE,
@@ -1950,7 +1971,8 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 	{
 		const int percent = (int)(max(100, m_characterInfo.clevel) / 100.0 * msg->data1);
 		HW_NAPALMVULCANoperation op(this);
-		SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, target->GetParameterValue64(VAR_CURXPOS),
+		CMapRes* const mapRes = m_mapRes;
+		SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(mapRes, target->GetParameterValue64(VAR_CURXPOS),
 			target->GetParameterValue64(VAR_CURYPOS), 1), op);
 		op.final((int)msg->data5, percent, (int)msg->data3);
 		break;
@@ -2017,10 +2039,6 @@ void SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ITEM(CPC* const in_cpPlayer, int in_
 // a skill aimed at a cell (par: MSG_TYPE5_SIXDWORD, data1/data2 the cell, data4 the duration, data5 the SP cost,
 // data6 the level); targetAID is the character a spider web goes under
 // a ground skill's cells: the later zones number the cells of one use and give the skill's own number, 2005 has neither
-#define NEW_SKILL_GROUP unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-#define CREATE_SKILL(skid, x, y, job, AID, time, order) g_characterMgr.CreateSkill2(group, x, y, m_mapRes, job, AID, \
-	timeGetTime() + time, (short)msgLevel, skid, 1, order, 0, -1)
-#define CASE_SKID(skid) skid
 // OFFSET: 0x004A7F48
 // FUNCTION: fn_04501
 void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
@@ -2035,6 +2053,9 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 
 	switch (SKID)
 	{
+	case SKID_SA_LANDPROTECTOR:
+		SA_LANDPROTECTOR(msgLevel, msgSP, msgX, msgY, data->data4);
+		break;
 	case SKID_CR_GRANDCROSS:
 		{
 			if (m_characterInfo.magicImmune != 0)
@@ -2076,9 +2097,6 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			}
 		}
 		break;
-	case SKID_SA_LANDPROTECTOR:
-		SA_LANDPROTECTOR(msgLevel, msgSP, msgX, msgY, data->data4);
-		break;
 	case SKID_SA_VOLCANO:
 	case SKID_SA_DELUGE:
 	case SKID_SA_VIOLENTGALE:
@@ -2088,8 +2106,8 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			int oldZones = 0;
 			if (m_pcSkill.m_specialZoneList.size() != 0)
 			{
-				for (std::list<unsigned long>::iterator it = m_pcSkill.m_specialZoneList.begin(), end = m_pcSkill.m_specialZoneList.end();
-					 it != end; ++it)
+				const std::list<unsigned long>::iterator end = m_pcSkill.m_specialZoneList.end();
+				for (std::list<unsigned long>::iterator it = m_pcSkill.m_specialZoneList.begin(); it != end; ++it)
 				{
 					CSkill* zone = (CSkill*)g_characterMgr.FindCharacter(*it, 3);
 					if (zone == NULL)
@@ -2120,7 +2138,7 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			unsigned long AID = GetAccountID();
 			int created = 0;
 			unsigned short jobs[3] = { JT_VOLCANO, JT_DELUGE, JT_VIOLENTGALE };
-			unsigned short job = jobs[SKID - SKID_SA_VOLCANO];
+			const unsigned short job = jobs[SKID - SKID_SA_VOLCANO];
 			unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 			for (int i = -3; i <= 3; i++)
 			{
@@ -2150,15 +2168,15 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			SetHealthStateTimeInfo(0, 0, 0);
 			ResetAllEffective(2);
 			m_pcSkill.m_specialZoneList.erase(m_pcSkill.m_specialZoneList.begin(), m_pcSkill.m_specialZoneList.end());
-			NEW_SKILL_GROUP
+			unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 			// a cross of cells: the centre lines are three cells wide
 			for (int i = -3; i <= 3; i++)
 			{
 				for (int j = -3; j <= 3; j++)
 				{
 					if (abs(i) < 2 || abs(j) < 2)
-						CREATE_SKILL(SKID_PA_GOSPEL, m_pathInfo.m_moveInfo.xPos + i, m_pathInfo.m_moveInfo.yPos + j, JT_GOSPEL,
-							GetAccountID(), 60000, 0);
+						g_characterMgr.CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + i, m_pathInfo.m_moveInfo.yPos + j, m_mapRes, JT_GOSPEL,
+							GetAccountID(), timeGetTime() + 60000, (short)msgLevel, SKID_PA_GOSPEL, 1, 0, 0, -1);
 				}
 			}
 			if (m_pcSkill.m_specialZoneList.size() > 0)
@@ -2169,13 +2187,13 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 		{
 			UpdateParameterValue(VAR_SP, -msgSP);
 			int created = 0;
-			NEW_SKILL_GROUP
+			unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 			for (int i = -2; i <= 2; i++)
 			{
 				for (int j = -1; j <= 1; j++)
 				{
-					if (CREATE_SKILL(SKID_PF_FOGWALL, msgX + i, msgY + j, JT_FOGWALL, GetAccountID(), 20000,
-							created) != NULL)
+					if (g_characterMgr.CreateSkill2(group, msgX + i, msgY + j, m_mapRes, JT_FOGWALL, GetAccountID(),
+							timeGetTime() + 20000, (short)msgLevel, SKID_PF_FOGWALL, 1, created, 0, -1) != NULL)
 						created++;
 				}
 			}
@@ -2195,7 +2213,7 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			}
 			if (!ConsumeItemForSkill(1025, 1))
 			{
-				SkillUseAck(CASE_SKID(SKID_PF_SPIDERWEB), 0, false, USESKILL_FAIL);
+				SkillUseAck(SKID_PF_SPIDERWEB, 0, false, USESKILL_FAIL);
 				return;
 			}
 			UpdateParameterValue(VAR_SP, -msgSP);
@@ -2213,14 +2231,14 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 		{
 			if (GetItemCount(717) <= 0 || GetItemCount(715) <= 0)
 			{
-				SkillUseAck(CASE_SKID(SKID_HW_GANBANTEIN), 0, false, USESKILL_FAIL);
+				SkillUseAck(SKID_HW_GANBANTEIN, 0, false, USESKILL_FAIL);
 				return;
 			}
 			ConsumeItem(717, 1, NULL, 0);
 			ConsumeItem(715, 1, NULL, 0);
 			if (GetServerRandom(0, 20000) % 100 < 20)
 			{
-				SkillUseAck(CASE_SKID(SKID_HW_GANBANTEIN), 0, false, USESKILL_FAIL);
+				SkillUseAck(SKID_HW_GANBANTEIN, 0, false, USESKILL_FAIL);
 				return;
 			}
 			// the 3x3 cells' ground skills expire
@@ -2239,11 +2257,12 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 		break;
 	case SKID_HW_GRAVITATION:
 		{
-			const int value = g_skillTypeInfoMgr.SendMsg(NULL, SKID_HW_GRAVITATION, SM_GETINFO_SKILL, msgLevel, 0, 0, MSGpar::CVar());
-			const int percent = (int)(max(100, m_characterInfo.clevel) / 100.0 * value);
-			HW_GRAVITATIONoperation op(this);
-			SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, msgX, msgY, 2), op);
-			op.final(msgLevel, percent, (int)data->data3);
+			const int power = g_skillTypeInfoMgr.SendMsg(NULL, SKID_HW_GRAVITATION, SM_GETINFO_SKILL, msgLevel, 0, 0, MSGpar::CVar());
+			const int level = 100 > m_characterInfo.clevel ? 100 : m_characterInfo.clevel;
+			const int percent = (int)(level / 100.0 * power);
+			const HW_GRAVITATIONoperation operation(this);
+			SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, msgX, msgY, 2), operation);
+			operation.final(msgLevel, percent, (int)data->data3);
 			UpdateParameterValue(VAR_SP, -msgSP);
 		}
 		break;
@@ -2257,9 +2276,12 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 	}
 
 	if (SKID != SKID_MO_BODYRELOCATION)
-		NotifyGroundSkillUsing(SKID, (short)msgLevel, (short)msgX, (short)msgY, timeGetTime());
-	BeginSkillPostDelay(SKID, msgLevel);
-	m_pcBattle.CheckSkillSpecialOption(SKID, this, (short)msgX, (short)msgY);
+	{
+		NotifyGroundSkillUsing((unsigned short)SKID, (short)msgLevel, (short)msgX, (short)msgY, timeGetTime());
+	}
+	const unsigned long skillID = SKID;
+	BeginSkillPostDelay((unsigned short)skillID, msgLevel);
+	m_pcBattle.CheckSkillSpecialOption(skillID, this, (short)msgX, (short)msgY);
 }
 
 // the grand cross cells: a diamond of the given range round (x, y), then one more cell out on each side of the cross
@@ -2586,11 +2608,14 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		}
 		if (g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)cmd->par1) == NULL)
 			return;
-		int sp = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1,
-			isGround ? (short)cmd->par4 : (short)cmd->par3);
+		int sp;
+		if (isGround)
+			sp = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1, (short)cmd->par4);
+		else
+			sp = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1, (short)cmd->par3);
 		if (targetType == PC_TYPE)
 			target->UpdateParameterValue(VAR_SP, -sp);
-		int recovery = data->data1 * sp / 100;
+		int recovery = (int)(sp * data->data1 / 100);
 		if (recovery > 0)
 			NotifyRecoveryValue(VAR_SP, recovery, GetMaxSP());
 		if (targetType == PC_TYPE)
@@ -2603,11 +2628,11 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			int maxHP;
 			target->GetParameterValue(VAR_HP, hp);
 			target->GetParameterValue(VAR_MAXHP, maxHP);
-			int damage = maxHP * 2 / 100;
-			if (hp > damage)
+			if (hp > maxHP * 2 / 100)
 			{
-				NotifyAttackAction(this, this, target, damage, 1);
-				NotifyRecoveryValue(VAR_HP, damage / 2, GetMaxHP());
+				hp = maxHP * 2 / 100;
+				NotifyAttackAction(this, this, target, hp, 1);
+				NotifyRecoveryValue(VAR_HP, hp / 2, GetMaxHP());
 			}
 		}
 		break;
@@ -2616,7 +2641,7 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 	case SKID_SA_FROSTWEAPON:
 	case SKID_SA_LIGHTNINGLOADER:
 	case SKID_SA_SEISMICWEAPON:
-		if (data->data4 == 0)
+		if (0 == data->data4)
 			data->data3 = 0;
 		result = OperSkillToChar22_1_SA_family(SKID, data->data5, data->data4, data->data3, data->data2, data->data1, target);
 		break;
@@ -2705,12 +2730,10 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		}
 		if (data->data5 == 5)
 		{
-			CCharacter* victim = success ? target : this;
 			int damage = sp * 2;
+			CCharacter* victim = success ? target : this;
 			damage -= GetModifiedTargetTotalMDEF(victim);
-			if (damage <= 0)
-				damage = 1;
-			NotifySkillAction(this, this, victim, damage, 1, (short)data->data5, SKID_PF_SOULBURN);
+			NotifySkillAction(this, this, victim, damage <= 0 ? 1 : damage, 1, (short)data->data5, SKID_PF_SOULBURN);
 		}
 		break;
 	}
@@ -2818,7 +2841,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			result = 0;
 			break;
 		}
-		g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, EFST_DEVOTION, data->data2, GetAccountID(), MSGpar::CVar());
+		unsigned long aid = GetAccountID();
+		g_characterMgr.SendMsg(this, target, CM_SETEFFECTIVE, EFST_DEVOTION, data->data2, aid, MSGpar::CVar());
 		break;
 	}
 	case SKID_SA_DEATH:
@@ -2851,38 +2875,6 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			return;
 		}
 		break;
-	case SKID_SA_CLASSCHANGE:
-	{
-		if (m_pcSkill.m_skillCondition == 0)
-			return;
-		m_pcSkill.m_skillCondition = 0;
-		int mobClass;
-		target->GetParameterValue(VAR_CLASS, mobClass);
-		if (mobClass == 2)
-			return;
-		if (targetType != NPC_MOB_TYPE)
-		{
-			result = 0;
-			break;
-		}
-		if (static_cast<CNPC*>(target)->m_npcType == 0x1d)
-			return;
-		int mobJob;
-		target->GetParameterValue(VAR_JOB, mobJob);
-		int mob = g_summonMobBySkillTable.GetRandomMatch(SKID_SA_CLASSCHANGE);
-		if (mob == -1 || g_monParameter.GetMonsterName(mob) == NULL)
-		{
-			result = 0;
-			break;
-		}
-		SummonMobList list;
-		list.num = 1;
-		list.summonMob.clear();
-		list.summonMob.push_front(mob);
-		static_cast<CNPC*>(target)->Metamorphosis(&list);
-		static_cast<CNPC*>(target)->SetCurrentFSMState(0);
-		break;
-	}
 	case SKID_SA_MONOCELL:
 	{
 		if (m_pcSkill.m_skillCondition == 0)
@@ -2911,6 +2903,39 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		static_cast<CNPC*>(target)->SetCurrentFSMState(0);
 		break;
 	}
+	case SKID_SA_CLASSCHANGE:
+	{
+		if (m_pcSkill.m_skillCondition == 0)
+			return;
+		m_pcSkill.m_skillCondition = 0;
+		int mobClass;
+		target->GetParameterValue(VAR_CLASS, mobClass);
+		if (mobClass == 2)
+			return;
+		if (targetType != NPC_MOB_TYPE)
+		{
+			result = 0;
+			break;
+		}
+		if (static_cast<CNPC*>(target)->m_npcType == 0x1d)
+			return;
+		int mobJob;
+		target->GetParameterValue(VAR_JOB, mobJob);
+		int mob = g_summonMobBySkillTable.GetRandomMatch(SKID_SA_CLASSCHANGE);
+		if (mob == -1 || g_monParameter.GetMonsterName(mob) == NULL)
+		{
+			result = 0;
+			break;
+		}
+		SummonMobList list;
+		list.num = 1;
+		list.summonMob.clear();
+		const unsigned long mobID = mob;
+		list.summonMob.push_front(mobID);
+		static_cast<CNPC*>(target)->Metamorphosis(&list);
+		static_cast<CNPC*>(target)->SetCurrentFSMState(0);
+		break;
+	}
 	case SKID_SA_DISPELL:
 		if (target->GetType() == PC_TYPE && static_cast<CPC*>(target)->IsInvincibleTime() == true)
 			return;
@@ -2931,7 +2956,7 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			result = 0;
 			break;
 		}
-		if (data->data4 != 0 && !ConsumeItemForSkill(715, 1))
+		if (0 != data->data4 && !ConsumeItemForSkill(715, 1))
 		{
 			result = 0;
 			break;
@@ -2987,8 +3012,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		COMMAND_QUEUE command;
 		command.commandID = ATTACKED_IN;
 		command.executionTime = timeGetTime();
-		command.par1 = 0;
 		command.sender = m_characterInfo.accountID;
+		command.par1 = 0;
 		command.par2 = 1;
 		command.par5 = SKID_PF_MINDBREAKER;
 		target->InsertCommand(&command);
@@ -3336,11 +3361,9 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		break;
 
 	default:
-		if (GetCharSkill()->OperSkillToChar(this, target, SKID, data) != -1)
-		{
-			result = 0;
+		if (GetCharSkill()->OperSkillToChar(this, target, SKID, data) == -1)
 			break;
-		}
+		result = 0;
 		break;
 	}
 	if (result == 0)
@@ -3388,8 +3411,9 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 				return;
 			UpdateParameterValue(VAR_MAXHPAMOUNT, -200 * level);
 			m_resistByProperty.Set(6, -5 * level);
+			return;
 		}
-		else if (!m_pcSkill.m_isSkillLoaded)
+		if (!m_pcSkill.m_isSkillLoaded)
 		{
 			m_characterInfo.plusMaxHP += data->data1;
 			m_resistByProperty.Set(6, data->data2);
@@ -3469,14 +3493,15 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		{
 			return;
 		}
+		int sp = msgSP;
 		if (GetEffective(EFST_SOULLINK, 0) == 15)
-			msgSP = 2;
-		UpdateParameterValue(VAR_SP, -msgSP);
+			sp = 2;
+		UpdateParameterValue(VAR_SP, -sp);
 
 		int hitCount = (int)data->data3;
 		int percent = (int)data->data1;
 		CITP* const weapon = GetITPEquipedWeapon();
-		if (weapon != NULL && weapon->GetClass() == WEAPONTYPE_KNUKLE)
+		if (weapon != NULL && WEAPONTYPE_KNUKLE == weapon->GetClass())
 		{
 			hitCount = 6;
 			percent = (msgLevel + 5) * 100;
@@ -3521,9 +3546,10 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		unsigned long aid = GetTargetAID();
 		if (aid == 0 || g_characterMgr.FindCharacter(aid, 4) == NULL)
 			return;
+		int sp = msgSP;
 		if (GetEffective(EFST_SOULLINK, 0) == 15)
-			msgSP = 2;
-		UpdateParameterValue(VAR_SP, -msgSP);
+			sp = 2;
+		UpdateParameterValue(VAR_SP, -sp);
 		m_pcSkill.MinusSpirits(1);
 
 		SKILLATTACK_MSG msg;
@@ -3636,8 +3662,8 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		{
 			level = cmd->par3;
 		}
-		const int amount = (int)(g_skillTypeInfoMgr.GetSkillSPCost(cmd->par1, level) * data->data1 / -100);
-		UpdateParameterValue(VAR_SP, amount);
+		int sp = g_skillTypeInfoMgr.GetSkillSPCost(cmd->par1, level);
+		UpdateParameterValue(VAR_SP, (int)(sp * data->data1 / -100));
 		CancelCasting(1);
 		break;
 	}
@@ -3778,7 +3804,8 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			amount = maxHP * 10 / 100;
 			partner->UpdateParameterValue(VAR_HP, amount);
 		}
-		NotifyUseSkill((unsigned short)SKID, partner->GetAccountID(), m_characterInfo.accountID, (AEGIS_USESKILL_LEVEL)amount, true);
+		targetAID = partner->GetAccountID();
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, (AEGIS_USESKILL_LEVEL)amount, true);
 		break;
 	}
 
@@ -3804,14 +3831,14 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			amount = maxSP * 10 / 100;
 			partner->UpdateParameterValue(VAR_SP, amount);
 		}
-		unsigned long partnerAID = partner->GetAccountID();
+		targetAID = partner->GetAccountID();
 		if (GetCategorySecondJob(m_characterInfo.job) == JT_SUPERNOVICE && m_marriageInfo.bMarried
 			&& m_characterInfo.sex == 0 && GetServerRandom(0, 20000) % 100 < 10)
 		{
-			partner->SetEffective(EFST_STATUSONE, 300000, SKID, 1, 0, 0);
-			SetEffective(EFST_STATUSONE, 300000, SKID, -1, 0, 0);
+			partner->SetEffective(EFST_STATUSONE, 300000, SKID_WE_FEMALE, 1, 0, 0);
+			SetEffective(EFST_STATUSONE, 300000, SKID_WE_FEMALE, -1, 0, 0);
 		}
-		NotifyUseSkill((unsigned short)SKID, partnerAID, m_characterInfo.accountID, (AEGIS_USESKILL_LEVEL)amount, true);
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, (AEGIS_USESKILL_LEVEL)amount, true);
 		break;
 	}
 
@@ -3831,17 +3858,14 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			Send(sizeof(refuse), (const char*)&refuse);
 			return;
 		}
-		int x = m_pathInfo.m_moveInfo.xPos;
-		int y = m_pathInfo.m_moveInfo.yPos;
-		const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(x, y, 1, m_mapRes, false);
+		const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 1, m_mapRes, false);
 		if (!freePos.first)
 		{
 			SendPacket_ZC_MSG_SKILL(this, SKID_WE_CALLPARTNER, 2953);
 			return;
 		}
-		x = freePos.second.x();
-		y = freePos.second.y();
-		CSkill* skill = g_characterMgr.CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), x, y,
+		CSkill* skill = g_characterMgr.CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(),
+			freePos.second.m_x, freePos.second.m_y,
 			m_mapRes, 0xb2, GetAccountID(), timeGetTime() + 15000, 1, SKID_WE_CALLPARTNER,
 			m_marriageInfo.partnerGID, 1, 0, -1);
 		if (skill == NULL)
@@ -3981,9 +4005,10 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		CCharacter* target = g_characterMgr.FindCharacter(aid, 4);
 		if (target == NULL)
 			return;
+		int sp = msgSP;
 		if (GetEffective(EFST_SOULLINK, 0) == 15)
-			msgSP = 2;
-		UpdateParameterValue(VAR_SP, -msgSP);
+			sp = 2;
+		UpdateParameterValue(VAR_SP, -sp);
 
 		SKILLATTACK_MSG msg;
 		msg.SKID = (unsigned short)SKID;
@@ -3999,8 +4024,8 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 
 		if (GetServerRandom(0, 20000) % 100 < data->data2)
 		{
-			int minTime = (m_characterInfo.clevel + 100) * 30;
 			int time = msgLevel * 4000;
+			int minTime = (m_characterInfo.clevel + 100) * 30;
 			if (target->GetType() == NPC_MOB_TYPE)
 			{
 				int cls;
@@ -4048,9 +4073,10 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		CCharacter* target = g_characterMgr.FindCharacter(aid, 4);
 		if (target == NULL)
 			return;
+		int sp = msgSP;
 		if (GetEffective(EFST_SOULLINK, 0) == 15)
-			msgSP = 2;
-		UpdateParameterValue(VAR_SP, -msgSP);
+			sp = 2;
+		UpdateParameterValue(VAR_SP, -sp);
 
 		SKILLATTACK_MSG msg;
 		msg.SKID = (unsigned short)SKID;
@@ -4151,20 +4177,17 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			Send(sizeof(refuse), (const char*)&refuse);
 			return;
 		}
-		int x = m_pathInfo.m_moveInfo.xPos;
-		int y = m_pathInfo.m_moveInfo.yPos;
 		if (m_mapRes == NULL)
 			return;
-		const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(x, y, 1, m_mapRes, false);
+		const std::pair<bool, CMyPoint> freePos = FindFreeCallPos(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 1, m_mapRes, false);
 		if (!freePos.first)
 		{
 			SendPacket_ZC_MSG_SKILL(this, SKID, 2953);
 			return;
 		}
-		x = freePos.second.x();
-		y = freePos.second.y();
-		CSkill* skill = g_characterMgr.CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), x, y,
-			m_mapRes, 0xb2, GetAccountID(), timeGetTime() + 15000, 1, (unsigned short)SKID, 1, 1, 0, -1);
+		CSkill* skill = g_characterMgr.CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(),
+			freePos.second.m_x, freePos.second.m_y,
+			m_mapRes, 0xb2, GetAccountID(), timeGetTime() + 15000, 1, LOWORD(SKID), 1, 1, 0, -1);
 		if (skill == NULL)
 			return;
 		m_pcSkill.SetLimitedSkill(SKID, 1);
@@ -4210,6 +4233,128 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		}
 		SetEffective(data->data1, 9999, 1, 0, 0, 1);
 		break;
+
+	case SKID_TK_HIGHJUMP:
+	{
+		int x = m_pathInfo.m_moveInfo.xPos;
+		int y = m_pathInfo.m_moveInfo.yPos;
+		int dist = msgLevel * 2;
+		bool jumped = false;
+		if (IsSiegeMode() || IsItPossible(1))
+		{
+			if (m_pathInfo.m_moveInfo.dir % 2)
+				dist = dist * 2 / 3;
+			if (MoveForward(m_characterInfo.accountID, x, y, m_pathInfo.m_moveInfo.dir, dist + 1, 1))
+			{
+				x = m_pathInfo.m_moveInfo.xPos;
+				y = m_pathInfo.m_moveInfo.yPos;
+				if (MoveForward(m_characterInfo.accountID, x, y, m_pathInfo.m_moveInfo.dir, dist, 1)
+					&& m_mapRes->IsEmptyPos(GetAccountID(), x, y))
+					jumped = true;
+			}
+		}
+		if (!jumped)
+		{
+			x = m_pathInfo.m_moveInfo.xPos;
+			y = m_pathInfo.m_moveInfo.yPos;
+		}
+		UpdateParameterValue(VAR_SP, -msgSP);
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, true);
+		OnMoveStop(x, y, 7, false);
+		return;
+	}
+
+	case SKID_SG_FEEL:
+		OnStarPlaceRemember(msgLevel - 1, 0, 0);
+		UpdateParameterValue(VAR_SP, -msgSP);
+		return;
+
+	case SKID_SG_SUN_WARM:
+	{
+		const char* warmMap = m_pcSkill.m_warpInfo[0].mapName;
+		if (warmMap != NULL && GetEffective(EFST_SG_WARM, 0) == 0
+			&& (strcmp(m_pcSkill.m_warpInfo[0].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
+		{
+			UpdateParameterValue(VAR_SP, -msgSP);
+			unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+			for (int dx = -1; dx <= 1; ++dx)
+			{
+				for (int dy = -1; dy <= 1; ++dy)
+				{
+					CSkill* skill = g_characterMgr.CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + dx,
+						m_pathInfo.m_moveInfo.yPos + dy, m_mapRes, data->data2, m_characterInfo.accountID,
+						timeGetTime() + data->data1, (short)msgLevel, LOWORD(SKID), 1, 0, 1, -1);
+					if (skill != NULL)
+						m_pcSkill.AddPlayingSkill(skill->GetAccountID(), dx, dy);
+				}
+			}
+			SetEffective(EFST_SG_WARM, data->data1, data->data3, 0, SKID, 0);
+			SetEffective(EFST_SG_SUN_WARM, data->data1, 1, 0, 0, 0);
+			m_pcSkill.m_playStartedTime = timeGetTime();
+			break;
+		}
+		ResetStatusAmount(SKID_SL_STAR, 0);
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
+		return;
+	}
+
+	case SKID_SG_MOON_WARM:
+	{
+		const char* warmMap = m_pcSkill.m_warpInfo[1].mapName;
+		if (warmMap != NULL && GetEffective(EFST_SG_WARM, 0) == 0
+			&& (strcmp(m_pcSkill.m_warpInfo[1].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
+		{
+			UpdateParameterValue(VAR_SP, -msgSP);
+			unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+			for (int dx = -1; dx <= 1; ++dx)
+			{
+				for (int dy = -1; dy <= 1; ++dy)
+				{
+					CSkill* skill = g_characterMgr.CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + dx,
+						m_pathInfo.m_moveInfo.yPos + dy, m_mapRes, data->data2, m_characterInfo.accountID,
+						timeGetTime() + data->data1, (short)msgLevel, LOWORD(SKID), 1, 0, 1, -1);
+					if (skill != NULL)
+						m_pcSkill.AddPlayingSkill(skill->GetAccountID(), dx, dy);
+				}
+			}
+			SetEffective(EFST_SG_WARM, data->data1, data->data3, 0, SKID, 0);
+			SetEffective(EFST_SG_MOON_WARM, data->data1, 1, 0, 0, 0);
+			m_pcSkill.m_playStartedTime = timeGetTime();
+			break;
+		}
+		ResetStatusAmount(SKID_SL_STAR, 0);
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
+		return;
+	}
+
+	case SKID_SG_STAR_WARM:
+	{
+		const char* warmMap = m_pcSkill.m_warpInfo[2].mapName;
+		if (warmMap != NULL && GetEffective(EFST_SG_WARM, 0) == 0
+			&& (strcmp(m_pcSkill.m_warpInfo[2].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
+		{
+			UpdateParameterValue(VAR_SP, -msgSP);
+			unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+			for (int dx = -1; dx <= 1; ++dx)
+			{
+				for (int dy = -1; dy <= 1; ++dy)
+				{
+					CSkill* skill = g_characterMgr.CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + dx,
+						m_pathInfo.m_moveInfo.yPos + dy, m_mapRes, data->data2, m_characterInfo.accountID,
+						timeGetTime() + data->data1, (short)msgLevel, LOWORD(SKID), 1, 0, 1, -1);
+					if (skill != NULL)
+						m_pcSkill.AddPlayingSkill(skill->GetAccountID(), dx, dy);
+				}
+			}
+			SetEffective(EFST_SG_WARM, data->data1, data->data3, 0, SKID, 0);
+			SetEffective(EFST_SG_STAR_WARM, data->data1, 1, 0, 0, 0);
+			m_pcSkill.m_playStartedTime = timeGetTime();
+			break;
+		}
+		ResetStatusAmount(SKID_SL_STAR, 0);
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
+		return;
+	}
 
 	case SKID_TK_STORMKICK:
 	{
@@ -4353,190 +4498,62 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		return;
 	}
 
-	case SKID_TK_HIGHJUMP:
-	{
-		int x = m_pathInfo.m_moveInfo.xPos;
-		int y = m_pathInfo.m_moveInfo.yPos;
-		int dist = msgLevel * 2;
-		bool jumped = false;
-		if (IsSiegeMode() || IsItPossible(1))
-		{
-			if (m_pathInfo.m_moveInfo.dir % 2)
-				dist = dist * 2 / 3;
-			if (MoveForward(m_characterInfo.accountID, x, y, m_pathInfo.m_moveInfo.dir, dist + 1, 1))
-			{
-				x = m_pathInfo.m_moveInfo.xPos;
-				y = m_pathInfo.m_moveInfo.yPos;
-				if (MoveForward(m_characterInfo.accountID, x, y, m_pathInfo.m_moveInfo.dir, dist, 1)
-					&& m_mapRes->IsEmptyPos(GetAccountID(), x, y))
-					jumped = true;
-			}
-		}
-		if (!jumped)
-		{
-			x = m_pathInfo.m_moveInfo.xPos;
-			y = m_pathInfo.m_moveInfo.yPos;
-		}
-		UpdateParameterValue(VAR_SP, -msgSP);
-		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, true);
-		OnMoveStop(x, y, 7, false);
-		return;
-	}
-
-	case SKID_SG_FEEL:
-		OnStarPlaceRemember(msgLevel - 1, 0, 0);
-		UpdateParameterValue(VAR_SP, -msgSP);
-		return;
-
-	case SKID_SG_SUN_WARM:
-	{
-		const char* warmMap = m_pcSkill.m_warpInfo[0].mapName;
-		if (warmMap == NULL || GetEffective(EFST_SG_WARM, 0) != 0
-			|| (strcmp(m_pcSkill.m_warpInfo[0].mapName, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
-		{
-			ResetStatusAmount(SKID_SL_STAR, 0);
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
-		}
-		UpdateParameterValue(VAR_SP, -msgSP);
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		for (int dx = -1; dx <= 1; ++dx)
-		{
-			for (int dy = -1; dy <= 1; ++dy)
-			{
-				CSkill* skill = g_characterMgr.CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + dx,
-					m_pathInfo.m_moveInfo.yPos + dy, m_mapRes, data->data2, m_characterInfo.accountID,
-					timeGetTime() + data->data1, (short)msgLevel, (unsigned short)SKID, 1, 0, 1, -1);
-				if (skill != NULL)
-					m_pcSkill.AddPlayingSkill(skill->GetAccountID(), dx, dy);
-			}
-		}
-		SetEffective(EFST_SG_WARM, data->data1, data->data3, 0, SKID, 0);
-		SetEffective(EFST_SG_SUN_WARM, data->data1, 1, 0, 0, 0);
-		m_pcSkill.m_playStartedTime = timeGetTime();
-		break;
-	}
-
-	case SKID_SG_MOON_WARM:
-	{
-		const char* warmMap = m_pcSkill.m_warpInfo[1].mapName;
-		if (warmMap == NULL || GetEffective(EFST_SG_WARM, 0) != 0
-			|| (strcmp(m_pcSkill.m_warpInfo[1].mapName, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
-		{
-			ResetStatusAmount(SKID_SL_STAR, 0);
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
-		}
-		UpdateParameterValue(VAR_SP, -msgSP);
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		for (int dx = -1; dx <= 1; ++dx)
-		{
-			for (int dy = -1; dy <= 1; ++dy)
-			{
-				CSkill* skill = g_characterMgr.CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + dx,
-					m_pathInfo.m_moveInfo.yPos + dy, m_mapRes, data->data2, m_characterInfo.accountID,
-					timeGetTime() + data->data1, (short)msgLevel, (unsigned short)SKID, 1, 0, 1, -1);
-				if (skill != NULL)
-					m_pcSkill.AddPlayingSkill(skill->GetAccountID(), dx, dy);
-			}
-		}
-		SetEffective(EFST_SG_WARM, data->data1, data->data3, 0, SKID, 0);
-		SetEffective(EFST_SG_MOON_WARM, data->data1, 1, 0, 0, 0);
-		m_pcSkill.m_playStartedTime = timeGetTime();
-		break;
-	}
-
-	case SKID_SG_STAR_WARM:
-	{
-		const char* warmMap = m_pcSkill.m_warpInfo[2].mapName;
-		if (warmMap == NULL || GetEffective(EFST_SG_WARM, 0) != 0
-			|| (strcmp(m_pcSkill.m_warpInfo[2].mapName, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
-		{
-			ResetStatusAmount(SKID_SL_STAR, 0);
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
-		}
-		UpdateParameterValue(VAR_SP, -msgSP);
-		unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		for (int dx = -1; dx <= 1; ++dx)
-		{
-			for (int dy = -1; dy <= 1; ++dy)
-			{
-				CSkill* skill = g_characterMgr.CreateSkill2(group, m_pathInfo.m_moveInfo.xPos + dx,
-					m_pathInfo.m_moveInfo.yPos + dy, m_mapRes, data->data2, m_characterInfo.accountID,
-					timeGetTime() + data->data1, (short)msgLevel, (unsigned short)SKID, 1, 0, 1, -1);
-				if (skill != NULL)
-					m_pcSkill.AddPlayingSkill(skill->GetAccountID(), dx, dy);
-			}
-		}
-		SetEffective(EFST_SG_WARM, data->data1, data->data3, 0, SKID, 0);
-		SetEffective(EFST_SG_STAR_WARM, data->data1, 1, 0, 0, 0);
-		m_pcSkill.m_playStartedTime = timeGetTime();
-		break;
-	}
-
 	case SKID_SG_SUN_COMFORT:
 	{
 		const char* comfortMap = m_pcSkill.m_warpInfo[0].mapName;
-		if (comfortMap == NULL
-			|| (strcmp(m_pcSkill.m_warpInfo[0].mapName, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
+		if (comfortMap != NULL
+			&& (strcmp(m_pcSkill.m_warpInfo[0].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
 		{
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
+			SYSTEMTIME st;
+			GetLocalTime(&st);
+			if (st.wDay % 2 == 0 || GetEffective(EFST_SKE, 0) != 0)
+			{
+				UpdateParameterValue(VAR_SP, -msgSP);
+				SetEffective(EFST_SUN_COMFORT, data->data1, data->data3, 0, 0, 1);
+				break;
+			}
 		}
-		SYSTEMTIME st;
-		GetLocalTime(&st);
-		if (st.wDay % 2 != 0 && GetEffective(EFST_SKE, 0) == 0)
-		{
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
-		}
-		UpdateParameterValue(VAR_SP, -msgSP);
-		SetEffective(EFST_SUN_COMFORT, data->data1, data->data3, 0, 0, 1);
-		break;
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
+		return;
 	}
 
 	case SKID_SG_MOON_COMFORT:
 	{
 		const char* comfortMap = m_pcSkill.m_warpInfo[1].mapName;
-		if (comfortMap == NULL
-			|| (strcmp(m_pcSkill.m_warpInfo[1].mapName, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
+		if (comfortMap != NULL
+			&& (strcmp(m_pcSkill.m_warpInfo[1].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
 		{
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
+			SYSTEMTIME st;
+			GetLocalTime(&st);
+			if (st.wDay % 2 == 1 || GetEffective(EFST_SKE, 0) != 0)
+			{
+				UpdateParameterValue(VAR_SP, -msgSP);
+				SetEffective(EFST_MOON_COMFORT, data->data1, data->data3, 0, 0, 1);
+				OnChangeStatusAmount(SKID_SG_MOON_COMFORT, VAR_BASICAVOIDANCE, data->data1, data->data3);
+				break;
+			}
 		}
-		SYSTEMTIME st;
-		GetLocalTime(&st);
-		if (st.wDay % 2 != 1 && GetEffective(EFST_SKE, 0) == 0)
-		{
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
-		}
-		UpdateParameterValue(VAR_SP, -msgSP);
-		SetEffective(EFST_MOON_COMFORT, data->data1, data->data3, 0, 0, 1);
-		OnChangeStatusAmount(SKID_SG_MOON_COMFORT, VAR_BASICAVOIDANCE, data->data1, data->data3);
-		break;
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
+		return;
 	}
 
 	case SKID_SG_STAR_COMFORT:
 	{
 		const char* comfortMap = m_pcSkill.m_warpInfo[2].mapName;
-		if (comfortMap == NULL
-			|| (strcmp(m_pcSkill.m_warpInfo[2].mapName, m_characterInfo.mapName) != 0 && GetEffective(EFST_SKE, 0) == 0))
+		if (comfortMap != NULL
+			&& (strcmp(m_pcSkill.m_warpInfo[2].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
 		{
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
+			SYSTEMTIME st;
+			GetLocalTime(&st);
+			if (st.wDay % 5 == 0 || GetEffective(EFST_SKE, 0) != 0)
+			{
+				UpdateParameterValue(VAR_SP, -msgSP);
+				SetEffective(EFST_STAR_COMFORT, data->data1, data->data3, 0, 0, 1);
+				break;
+			}
 		}
-		SYSTEMTIME st;
-		GetLocalTime(&st);
-		if (st.wDay % 5 != 0 && GetEffective(EFST_SKE, 0) == 0)
-		{
-			NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
-			return;
-		}
-		UpdateParameterValue(VAR_SP, -msgSP);
-		SetEffective(EFST_STAR_COMFORT, data->data1, data->data3, 0, 0, 1);
-		break;
+		NotifyUseSkill((unsigned short)SKID, targetAID, m_characterInfo.accountID, msgLevel, false);
+		return;
 	}
 
 	case SKID_TK_SEVENWIND:
@@ -4598,15 +4615,14 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			int level = m_pcSkill.GetSkillLevel(SKID_HP_MANARECHARGE, 0);
 			if (level == 0)
 				return;
-			m_pcBattle.m_reduceSPcostPercent[0] -= data->data2 * level;
-		}
-		else if (!m_pcSkill.m_isSkillLoaded)
-		{
-			m_pcBattle.m_reduceSPcostPercent[0] += data->data1;
+			const int val = (int)data->data2;
+			const int key = 0;
+			m_pcBattle.m_reduceSPcostPercent[key] -= level * val;
 		}
 		else
 		{
-			m_pcBattle.m_reduceSPcostPercent[0] += data->data2;
+			const int key = 0;
+			m_pcBattle.m_reduceSPcostPercent[key] += (!m_pcSkill.m_isSkillLoaded ? (int)data->data1 : (int)data->data2);
 		}
 		return;
 
@@ -4633,6 +4649,9 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			memcpy_s(packet.mapName, sizeof(packet.mapName), name, 24);
 			packet.mapName[23] = 0;
 			packet.monsterID = m_pcSkill.m_warpInfo[0].xPos;
+			packet.result = 20;
+			packet.star = (unsigned char)m_pcSkill.m_warpInfo[0].yPos;
+			Send(sizeof(packet), (const char*)&packet);
 		}
 		else
 		{
@@ -4668,10 +4687,10 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			packet.monsterID = monster;
 			m_pcSkill.m_warpInfo[0].xPos = (short)monster;
 			m_pcSkill.m_warpInfo[0].yPos = 0;
+			packet.result = 20;
+			packet.star = (unsigned char)m_pcSkill.m_warpInfo[0].yPos;
+			Send(sizeof(packet), (const char*)&packet);
 		}
-		packet.result = 20;
-		packet.star = (unsigned char)m_pcSkill.m_warpInfo[0].yPos;
-		Send(sizeof(packet), (const char*)&packet);
 		break;
 	}
 
@@ -4788,13 +4807,16 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_BLESSING:
 	case EFST_INC_AGI:
 	case EFST_IMPOSITIO:
+	case EFST_EXPIATIO:
+	case EFST_DUPLELIGHT:
 	{
 		int cur = GetEffective(index, 0);
 		if (cur > 0)
 		{
-			if (cur > val1)
+			if (cur <= val1)
+				ResetEffective(index, 0);
+			else
 				return 0;
-			ResetEffective(index, 0);
 		}
 		break;
 	}
@@ -4824,9 +4846,10 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		int cur = GetEffective(index, 0);
 		if (cur != 0)
 		{
-			if (val1 <= cur)
+			if (val1 > cur)
+				ResetEffective(index, 0);
+			else
 				return 0;
-			ResetEffective(index, 0);
 		}
 		break;
 	}
@@ -4905,24 +4928,11 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 			ResetEffective(index, 0);
 		break;
 	}
-	case EFST_EXPIATIO:
-	case EFST_DUPLELIGHT:
-	{
-		int cur = GetEffective(index, 0);
-		if (cur > 0)
-		{
-			if (cur <= val1)
-				ResetEffective(index, 0);
-			else
-				return false;
-		}
-		break;
-	}
 	default:
 		flag = SetEffectiveCheckup(index, time, val1, val2, val3);
 		break;
 	}
-	if (flag == 0)
+	if (!flag)
 		return false;
 
 	int attr = bSend ? 3 : 0;
@@ -4959,25 +4969,25 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	{
 		int skLevel = val1;
 		// GLOBAL: gl_03884
-		static const SK_AB_DUPLELIGHT_MELEE* cpSK_AB_DUPLELIGHT_MELEE
+		static const SK_AB_DUPLELIGHT_MELEE* pSetSK_AB_DUPLELIGHT_MELEE
 			= static_cast<const SK_AB_DUPLELIGHT_MELEE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_DUPLELIGHT_MELEE));
-		m_pcBattle.SetAutoSpell2_MLEATK(1, SKID_AB_DUPLELIGHT_MELEE, skLevel, cpSK_AB_DUPLELIGHT_MELEE->GetSpellPercent(skLevel), 350);
+		m_pcBattle.SetAutoSpell2_MLEATK(1, SKID_AB_DUPLELIGHT_MELEE, skLevel, pSetSK_AB_DUPLELIGHT_MELEE->GetSpellPercent(skLevel), 350);
 		// GLOBAL: gl_03885
-		static const SK_AB_DUPLELIGHT_MAGIC* cpSK_AB_DUPLELIGHT_MAGIC
+		static const SK_AB_DUPLELIGHT_MAGIC* pSetSK_AB_DUPLELIGHT_MAGIC
 			= static_cast<const SK_AB_DUPLELIGHT_MAGIC*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_DUPLELIGHT_MAGIC));
-		m_pcBattle.SetAutoSpell2_MLEATK(1, SKID_AB_DUPLELIGHT_MAGIC, skLevel, cpSK_AB_DUPLELIGHT_MAGIC->GetSpellPercent(skLevel), 350);
+		m_pcBattle.SetAutoSpell2_MLEATK(1, SKID_AB_DUPLELIGHT_MAGIC, skLevel, pSetSK_AB_DUPLELIGHT_MAGIC->GetSpellPercent(skLevel), 350);
 		break;
 	}
 	case EFST_EXPIATIO:
 	{
 		// GLOBAL: gl_03886
-		static const SK_AB_EXPIATIO* cpSK_AB_EXPIATIO
+		static const SK_AB_EXPIATIO* pSetSK_AB_EXPIATIO
 			= static_cast<const SK_AB_EXPIATIO*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_EXPIATIO));
 		int skLevel = val1;
-		int percent = cpSK_AB_EXPIATIO->GetIgnoreDEFPercent(skLevel);
+		int percent = pSetSK_AB_EXPIATIO->GetIgnoreDEFPercent(skLevel);
 		for (int i = 0; i < 7; ++i)
 			*reinterpret_cast<short*>(&m_characterInfo.classInfo[i * 3 + 2]) += (short)percent;
-		percent = cpSK_AB_EXPIATIO->GetIgnoreMDEFPercent(skLevel);
+		percent = pSetSK_AB_EXPIATIO->GetIgnoreMDEFPercent(skLevel);
 		for (int i = 0; i < 7; ++i)
 			reinterpret_cast<short*>(&m_characterInfo.classInfo[i * 3 + 1])[1] += (short)percent;
 		break;
@@ -4985,9 +4995,9 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_ORATIO:
 	{
 		// GLOBAL: gl_03887
-		static const SK_AB_ORATIO* cpSK_AB_ORATIO
+		static const SK_AB_ORATIO* pSetSK_AB_ORATIO
 			= static_cast<const SK_AB_ORATIO*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_AB_ORATIO));
-		m_resistByProperty.Set(6, -(cpSK_AB_ORATIO->GetSaintPropertyResistDecPercent(val1)));
+		m_resistByProperty.Set(6, -(pSetSK_AB_ORATIO->GetSaintPropertyResistDecPercent(val1)));
 		break;
 	}
 	case EFST_POSTDELAY:
@@ -5120,6 +5130,10 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_DPUNISH:
 		UpdateParameterValue(VAR_ITEMDEFPOWER, 0);
 		UpdateParameterValue(VAR_MDEFPOWER, 0);
+		break;
+	case EFST_DGAUGE:
+	case EFST_AUTOSHADOWSPELL:
+		bForceSend = 0;
 		break;
 	case EFST_DAURA:
 	{
@@ -5380,8 +5394,10 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	case EFST_CHASEWALK2:
 	{
-		unsigned short skLevel = m_pcSkill.GetSkillLevel(SKID_ST_CHASEWALK, 0);
-		OnChangeStatusAmount(SKID_ST_CHASEWALK, VAR_STR, time, 1 << (skLevel - 1));
+		short skLevel = m_pcSkill.GetSkillLevel(SKID_ST_CHASEWALK, 0);
+		int addStr = 1;
+		addStr <<= (skLevel - 1);
+		OnChangeStatusAmount(SKID_ST_CHASEWALK, VAR_STR, time, addStr);
 		break;
 	}
 	case EFST_OVERTHRUSTMAX:
@@ -5526,10 +5542,6 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_WAVE3:
 	case EFST_WAVE4:
 		break;
-	case EFST_AUTOSHADOWSPELL:
-		break;
-	case EFST_DGAUGE:
-		break;
 	}
 
 	if (index < 43 || bForceSend || bSend)
@@ -5585,7 +5597,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	}
 	if (estate != NULL && estate->m_isSave)
 		m_isSetEffectiveBySpecialItem = true;
-	return 1;
+	return true;
 }
 
 namespace Effect3rd
@@ -6162,8 +6174,6 @@ void CPC::ResetEffective(int index, int defaultValue)
 		m_pcBattle.ResetDEFPercentInfo(357);
 		UpdateParameterValue(VAR_ITEMDEFPOWER, 0);
 		UpdateParameterValue(VAR_BASICHIT, 0);
-		bForceSend = TRUE;
-		break;
 	}
 	case EFST_NOEQUIPWEAPON:
 	case EFST_NOEQUIPSHIELD:
@@ -6292,7 +6302,11 @@ void CPC::ResetEffective(int index, int defaultValue)
 		break;
 	case EFST_SLOWDOWN:
 		UpdateAttackMotionTime();
+		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
+		break;
 	case EFST_STAR2:
+		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
+		break;
 	case EFST_WUGRIDER:
 		UpdateParameterValue(VAR_SPEEDAMOUNT, 0);
 		break;
@@ -6382,12 +6396,11 @@ void CPC::ResetEffective(int index, int defaultValue)
 	case EFST_ABUNDANCE:
 		m_pcBattle.SetSPAmountTime(6069, 10000, (short)-old1);
 		break;
+	case EFST_SUN_COMFORT:
+	case EFST_AUTOSHADOWSPELL:
+		break;
 	default:
 		ResetEffectiveComplete(index, old1, old2, old3);
-		break;
-	case EFST_SUN_COMFORT:
-		break;
-	case EFST_AUTOSHADOWSPELL:
 		break;
 	}
 
