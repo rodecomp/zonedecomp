@@ -5541,10 +5541,27 @@ int CPC::GetOldTrapCountFromSkillID(int in_SKID)
 }
 
 // INLINED
+static __forceinline bool IsTrapSKID(int in_SKID)
+{
+	switch (in_SKID)
+	{
+	case SKID_HT_SKIDTRAP:
+	case SKID_HT_LANDMINE:
+	case SKID_HT_ANKLESNARE:
+	case SKID_HT_SHOCKWAVE:
+	case SKID_HT_SANDMAN:
+	case SKID_HT_FLASHER:
+	case SKID_HT_FREEZINGTRAP:
+	case SKID_HT_BLASTMINE:
+	case SKID_HT_CLAYMORETRAP:
+		return true;
+	}
+	return false;
+}
+
+// INLINED
 static __forceinline int GetTrapJobFromSKID(int in_SKID)
 {
-	if (in_SKID < SKID_HT_SKIDTRAP || in_SKID > SKID_HT_CLAYMORETRAP)
-		return 0;
 	int job = 0;
 	switch (in_SKID)
 	{
@@ -5865,7 +5882,9 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		else
 			itemID = 1065;
 		UpdateParameterValue(VAR_SP, -msgSP);
-		int job = GetTrapJobFromSKID(in_SKID);
+		int job = 0;
+		if (IsTrapSKID(in_SKID))
+			job = GetTrapJobFromSKID(in_SKID);
 		int time = (int)data->data4;
 		int percent = m_mapRes->GetPropertyTrapDurationPercent(in_SKID);
 		if (percent != 100)
