@@ -17,6 +17,7 @@
 #include "MSG_TYPE.h"
 #include "SectionMgr.h"
 #include "Skill.h"
+#include "SkillOperationAsb7.h"
 #include "NPC.h"
 #include "ZoneProcessStuff.h"
 #include "ZoneEnums.h"
@@ -1340,4 +1341,86 @@ void SK_NC_ARMSCANNON::Init()
 #include "Skills/SkillTypeInfoAsb7.h"
 #include "SkillTypeInfoAsb7.inl"
 #include "Skills/SkillTypeInfoScriptAsb7.h"
+namespace SkillStuff
+{
+void PartyOperation(CPC* in_cpPC, int in_Range, Operation_BT& in_Op, bool in_IncludeSelf);
+}
+
+namespace
+{
+enum
+{
+	CAUSE_WRONG_WEAPON = 6,
+	CAUSE_NO_PARTY = 92,
+	CAUSE_NO_PARTNER = 94,
+	WEAPON_MUSICAL = 13,
+	WEAPON_WHIP = 14
+};
+
+struct SEARCHING_ENSEMBLE_PARTYNERoperation : public SkillStuff::Operation_BT
+{
+	CPC* m_cpPC;
+	mutable std::vector<CPC*> m_partners;
+	int m_partnerJob;
+	int m_SPCost;
+
+	// OFFSET: 0x00661162
+	// FUNCTION: fn_15000
+	SEARCHING_ENSEMBLE_PARTYNERoperation(CPC* in_cpPC, int in_SPCost) : m_cpPC(in_cpPC), m_partnerJob(0), m_SPCost(in_SPCost)
+	{
+		if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_BARD)
+			m_partnerJob = 0x14;
+		else if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_DANCER)
+			m_partnerJob = 0x13;
+	}
+	virtual void operator()(CActor* in_cpActor) const;
+};
+
+// OFFSET: 0x006611DA
+// FUNCTION: fn_15001
+void SEARCHING_ENSEMBLE_PARTYNERoperation::operator()(CActor* in_cpActor) const
+{
+	CPC* pc = (CPC*)in_cpActor;
+	if (pc == m_cpPC)
+		return;
+	if (pc->GetEffective(EFST_SIT, 0) != 0)
+		return;
+	if (m_SPCost > pc->GetSP())
+		return;
+	if (pc->GetEffective(EFST_ENSEMBLEFATIGUE, 0) != 0)
+		return;
+	if (m_partnerJob != CPC::GetCategorySecondJob(pc->m_characterInfo.job))
+		return;
+	m_partners.push_back(static_cast<CPC*>(in_cpActor));
+}
+
+// OFFSET: 0x00662203
+// FUNCTION: fn_15087
+std::pair<bool, int> FindEnsemblePartner(CPC* in_cpPC, int in_SPCost)
+{
+	if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_BARD)
+	{
+		CITP* weapon = in_cpPC->GetITPEquipedWeapon();
+		if (weapon == NULL || weapon->GetClass() != WEAPON_MUSICAL)
+			return std::pair<bool, int>(false, CAUSE_WRONG_WEAPON);
+	}
+	if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_DANCER)
+	{
+		CITP* weapon = in_cpPC->GetITPEquipedWeapon();
+		if (weapon == NULL || weapon->GetClass() != WEAPON_WHIP)
+			return std::pair<bool, int>(false, CAUSE_WRONG_WEAPON);
+	}
+	if (in_cpPC->m_groupMember.empty())
+		return std::pair<bool, int>(false, CAUSE_NO_PARTY);
+	SEARCHING_ENSEMBLE_PARTYNERoperation op(in_cpPC, in_SPCost);
+	SkillStuff::PartyOperation(in_cpPC, 4, op, false);
+	int partnerAID = 0;
+	if (!op.m_partners.empty())
+		partnerAID = op.m_partners[0] != NULL ? op.m_partners[0]->GetAccountID() : 0;
+	if (partnerAID == 0)
+		return std::pair<bool, int>(false, CAUSE_NO_PARTNER);
+	return std::pair<bool, int>(true, partnerAID);
+}
+}
+
 #include "SkillTypeInfoScriptAsb7.inl"

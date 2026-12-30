@@ -2,87 +2,9 @@
 // included by SkillTypeInfo3rd1_Mechanic.cpp after SkillTypeInfoAsb7.inc. Read from ASB7 (addresses at the functions);
 // local names and those of the functions that read the skill script are ours.
 #include <vector>
-#include "SkillOperationAsb7.h"
-
-namespace SkillStuff
-{
-void PartyOperation(CPC* in_cpPC, int in_Range, Operation_BT& in_Op, bool in_IncludeSelf);
-}
 
 namespace
 {
-enum
-{
-	CAUSE_WRONG_WEAPON = 6,
-	CAUSE_NO_PARTY = 92,
-	CAUSE_NO_PARTNER = 94,
-	WEAPON_MUSICAL = 13,
-	WEAPON_WHIP = 14
-};
-
-// 0x661162: the party's members of the other of the two jobs who can play too; vt 0x85c208
-struct EnsemblePartnerOperation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CPC*> m_partners;
-	int m_partnerJob;
-	int m_SPCost;
-
-	EnsemblePartnerOperation(CPC* in_cpPC, int in_SPCost) : m_cpPC(in_cpPC), m_partnerJob(0), m_SPCost(in_SPCost)
-	{
-		if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_BARD)
-			m_partnerJob = 0x14;
-		else if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_DANCER)
-			m_partnerJob = 0x13;
-	}
-	virtual void operator()(CActor* in_cpActor) const;
-};
-
-// 0x6611da
-void EnsemblePartnerOperation::operator()(CActor* in_cpActor) const
-{
-	CPC* pc = (CPC*)in_cpActor;
-	if (pc == m_cpPC)
-		return;
-	if (pc->GetEffective(EFST_SIT, 0) != 0)
-		return;
-	if (m_SPCost > pc->GetSP())
-		return;
-	if (pc->GetEffective(EFST_ENSEMBLEFATIGUE, 0) != 0)
-		return;
-	if (m_partnerJob != CPC::GetCategorySecondJob(pc->m_characterInfo.job))
-		return;
-	m_partners.push_back(static_cast<CPC*>(in_cpActor));
-}
-
-// OFFSET: 0x00662203
-// FUNCTION: fn_15087
-std::pair<bool, int> FindEnsemblePartner(CPC* in_cpPC, int in_SPCost)
-{
-	if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_BARD)
-	{
-		CITP* weapon = in_cpPC->GetITPEquipedWeapon();
-		if (weapon == NULL || weapon->GetClass() != WEAPON_MUSICAL)
-			return std::pair<bool, int>(false, CAUSE_WRONG_WEAPON);
-	}
-	if (CPC::GetCategorySecondJob(in_cpPC->m_characterInfo.job) == JT_DANCER)
-	{
-		CITP* weapon = in_cpPC->GetITPEquipedWeapon();
-		if (weapon == NULL || weapon->GetClass() != WEAPON_WHIP)
-			return std::pair<bool, int>(false, CAUSE_WRONG_WEAPON);
-	}
-	if (in_cpPC->m_groupMember.empty())
-		return std::pair<bool, int>(false, CAUSE_NO_PARTY);
-	EnsemblePartnerOperation op(in_cpPC, in_SPCost);
-	SkillStuff::PartyOperation(in_cpPC, 4, op, false);
-	int partnerAID = 0;
-	if (!op.m_partners.empty())
-		partnerAID = op.m_partners[0] != NULL ? op.m_partners[0]->GetAccountID() : 0;
-	if (partnerAID == 0)
-		return std::pair<bool, int>(false, CAUSE_NO_PARTNER);
-	return std::pair<bool, int>(true, partnerAID);
-}
-
 // 0x664498: cause 91, the number of arrows
 void SendPacket_ZC_ACK_TOUSESKILL_FAIL_NEED_ARROWS(CPC* const in_cpPlayer, int in_SKID, int in_Count)
 {
