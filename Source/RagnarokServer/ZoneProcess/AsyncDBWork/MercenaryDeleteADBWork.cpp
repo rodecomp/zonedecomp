@@ -52,7 +52,7 @@ NAsyncDBWork::enumRETURN CMercenaryDeleteADBWork::Delete(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call usp_mercenary_delete(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\MercenaryDeleteADBWork.cpp", 63, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\mercenarydeleteadbwork.cpp", 63, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 
@@ -64,7 +64,7 @@ NAsyncDBWork::enumRETURN CMercenaryDeleteADBWork::Delete(NODBCCtrl& in_ODBCCtrl)
 	case SQL_SUCCESS_WITH_INFO:
 		if (count <= 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\MercenaryDeleteADBWork.cpp", 74,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\mercenarydeleteadbwork.cpp", 74,
 				"\xbf\xeb\xba\xb4\xbb\xe8\xc1\xa6\xbf\xa1\xb7\xaf charID=%d", m_GID);
 			break;
 		}

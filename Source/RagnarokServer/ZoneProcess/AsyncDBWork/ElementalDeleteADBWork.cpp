@@ -48,7 +48,7 @@ NAsyncDBWork::enumRETURN CElementalDeleteADBWork::Delete(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call usp_elemental_delete(?)}");
 	if (ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\ElementalDeleteADBWork.cpp", 56, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\elementaldeleteadbwork.cpp", 56, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

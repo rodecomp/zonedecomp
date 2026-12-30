@@ -65,27 +65,27 @@ int C2CharacterServerClientPacketHandler::OnProcess()
 			length = fixedPart >> 16;
 			if (length < ret.second)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclientpackethandler.cpp",
 					184, "variable packet size minimum guarantee. header(%d) packetSize(%d) min(%d)", header, length,
 					ret.second);
 				C2CharacterServerClient::GetObj()->AddDisconnectReqCnt(
-					"Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp", 0xb9);
+					"d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclientpackethandler.cpp", 0xb9);
 				return 0;
 			}
 		}
 		else
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclientpackethandler.cpp",
 				197, "unknown packet receive header(%d) oldHeader(%d) oldLen(%d)", header, oldHeader, oldLen);
 			return 0;
 		}
 
 		if (length == 0 || length >= 0x800)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclientpackethandler.cpp",
 				0xcc, "OnProcess PacketSize error %d", (unsigned short)length);
 			C2CharacterServerClient::GetObj()->AddDisconnectReqCnt(
-				"Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp", 0xcd);
+				"d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclientpackethandler.cpp", 0xcd);
 			return 0;
 		}
 		unsigned short packetSize = length;
@@ -99,7 +99,7 @@ int C2CharacterServerClientPacketHandler::OnProcess()
 			int result = this->DispatchPacket(header, packetSize);
 			if (result != -1)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("Client\\CharacterServerClient\\C2CharacterServerClientPacketHandler.cpp",
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\characterserverclient\\c2characterserverclientpackethandler.cpp",
 					220, "InterServer DispatchPacket error- %d  Header:%d FreeSize=%d QueueSize:%d", packetSize, header,
 					m_recvQueue->GetFreeSize(), m_recvQueue->GetSize());
 				return result;

@@ -44,7 +44,7 @@ bool CHomunSkillUpdateADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call usp_homun_update_skill(?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\HomunSkillUpdateADBWork.cpp", 54, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\homunskillupdateadbwork.cpp", 54, NULL);
 		m_Result = RESULT_ERROR_UNKNOWN;
 		return false;
 	}

@@ -31,7 +31,7 @@ NAsyncDBWork::enumRETURN CSkill3rdResetADBWork::Skill3rd_Delete(NODBCCtrl& in_OD
 	SQLRETURN ret = Handler.ExecDirect("{call usp_Skill_Rebuild_reset(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\Skill3rdResetADBWork.cpp", 43, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\skill3rdresetadbwork.cpp", 43, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

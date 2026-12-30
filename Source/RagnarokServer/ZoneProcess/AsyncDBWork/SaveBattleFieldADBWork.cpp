@@ -57,7 +57,7 @@ NAsyncDBWork::enumRETURN CSaveBattleFieldADBWork::SaveBattleFieldInfo(NODBCCtrl&
 	SQLRETURN ret = Handler.ExecDirect("{call UpdateBattleFieldInfo(?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\SaveBattleFieldADBWork.cpp", 54, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\savebattlefieldadbwork.cpp", 54, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

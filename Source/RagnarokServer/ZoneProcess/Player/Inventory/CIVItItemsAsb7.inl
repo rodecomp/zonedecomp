@@ -166,7 +166,7 @@ void IVItItem::CopyToParData(IVItItemData* out_pData)  // 0x723897
 // FUNCTION: fn_20222
 void IVItItem::CopyFromOtherItem(IVItItem* in_pOther)  // 0x723803
 {
-	NCriticalErrorLog::GetObj()->WriteFmt("Player\\Inventory\\CIVItItem.cpp", 209, "No Entering! ITID(%d)",
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\inventory\\civititem.cpp", 209, "No Entering! ITID(%d)",
 		in_pOther->m_ID);
 	m_ID = in_pOther->m_ID;
 	m_isIdentified = in_pOther->m_isIdentified;

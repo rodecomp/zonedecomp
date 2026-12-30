@@ -59,7 +59,7 @@ bool CPartyBookingInsertADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call InsertPartyBooking(?,?,?,?,?,?,?,?,?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\PartyBookingInsertADBWork.cpp", 44, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\partybookinginsertadbwork.cpp", 44, NULL);
 		return false;
 	}
 	else
@@ -76,7 +76,7 @@ bool CPartyBookingInsertADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		case SQL_NO_DATA:
 			return false;
 		default:
-			Handler.OutputErrorString("AsyncDBWork\\PartyBookingInsertADBWork.cpp", 70, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\partybookinginsertadbwork.cpp", 70, NULL);
 			return false;
 		}
 

@@ -40,7 +40,7 @@ bool CPartyBookingUpdateADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call UpdatePartyBooking(?,?,?,?,?,?,?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\PartyBookingUpdateADBWork.cpp", 40, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\partybookingupdateadbwork.cpp", 40, NULL);
 		return false;
 	}
 

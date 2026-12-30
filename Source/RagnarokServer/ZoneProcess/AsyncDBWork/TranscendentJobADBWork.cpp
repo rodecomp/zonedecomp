@@ -28,7 +28,7 @@ NAsyncDBWork::enumRETURN CTranscendentJobADBWork::Transcendent(NODBCCtrl& in_ODB
 	SQLRETURN ret = Handler.ExecDirect("{call usp_job_transcendent(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\TranscendentJobADBWork.cpp", 41, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\transcendentjobadbwork.cpp", 41, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

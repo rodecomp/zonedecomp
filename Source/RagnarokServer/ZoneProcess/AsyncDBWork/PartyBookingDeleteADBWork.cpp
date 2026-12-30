@@ -33,7 +33,7 @@ bool CPartyBookingDeleteADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call DeletePartyBooking(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\PartyBookingDeleteADBWork.cpp", 32, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\partybookingdeleteadbwork.cpp", 32, NULL);
 		return false;
 	}
 
