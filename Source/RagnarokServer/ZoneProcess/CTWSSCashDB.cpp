@@ -107,9 +107,9 @@ CTWSSCashDB::lcMinusResult CTWSSCashDB::Minus(const int in_AID, const char* in_A
 			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ctwsscashdb.cpp", 130, NULL);
 			Handler.Disconnect();
 		}
-		return lcMinusResult(0, 0, 0, 0, lcMinusResult::RESULT_ERROR);
+		return lcMinusResult(MINUS_RESULT_ERROR, std::pair<int, int>(0, 0), std::pair<int, int>(0, 0));
 	}
-	int result = lcMinusResult::RESULT_ERROR;
+	int result = MINUS_RESULT_ERROR;
 	int beforeCash = 0;
 	int afterCash = 0;
 	int beforePoint = 0;
@@ -127,8 +127,7 @@ CTWSSCashDB::lcMinusResult CTWSSCashDB::Minus(const int in_AID, const char* in_A
 			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ctwsscashdb.cpp", 151, NULL);
 			Handler.Disconnect();
 		}
-		return lcMinusResult(0, 0, 0, 0, lcMinusResult::RESULT_ERROR);
+		return lcMinusResult(MINUS_RESULT_ERROR, std::pair<int, int>(0, 0), std::pair<int, int>(0, 0));
 	}
-	const lcMinusResult minus(beforePoint, afterPoint, beforeCash, afterCash, result);
-	return minus;
+	return lcMinusResult(result, std::pair<int, int>(beforeCash, afterCash), std::pair<int, int>(beforePoint, afterPoint));
 }

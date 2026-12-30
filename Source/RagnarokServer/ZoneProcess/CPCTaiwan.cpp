@@ -226,20 +226,20 @@ void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& 
 
 	const int cash = total - in_UsePoint;
 	const CTWSSCashDB::lcMinusResult minus = CTWSSCashDB::GetObj()->Minus(GetAccountID(), GetAccountName(), in_UsePoint - total, -in_UsePoint);
-	if (minus.Result != CTWSSCashDB::lcMinusResult::RESULT_OK)
+	if (std::get<0>(minus) != CTWSSCashDB::MINUS_RESULT_OK)
 	{
-		if (minus.Result == 4)
+		if (std::get<0>(minus) == 4)
 			SendBuyResult(this, 0, 0, 2);
 		else
 			SendBuyResult(this, 0, 0, 11);
 		return;
 	}
-	m_seCashPoint = minus.AfterCash;
-	m_sePoint = minus.AfterPoint;
+	m_seCashPoint = std::get<1>(minus).second;
+	m_sePoint = std::get<2>(minus).second;
 	const __int64 purchaseID = CUIDGenerator::GetObj()->Get();
 	CCharacter* const npc = CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1);
-	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, npc, 0, 0, cash, in_UsePoint, minus.BeforeCash, minus.AfterCash, minus.BeforePoint,
-		minus.AfterPoint);
+	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, npc, 0, 0, cash, in_UsePoint, std::get<1>(minus).first,
+		std::get<1>(minus).second, std::get<2>(minus).first, std::get<2>(minus).second);
 
 	std::vector<CASH_BUY_ITEM> bargainSales;
 	for (std::vector<CASH_BUY_ITEM>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
@@ -329,14 +329,14 @@ void CPC::PCBuyCashPointItem(ITEMID in_ITID, short in_Count, int in_UsePoint, in
 	{
 		const CTWSSCashDB::lcMinusResult minus = CTWSSCashDB::GetObj()->Minus(GetAccountID(), GetAccountName(),
 			in_UsePoint - totalPrice, -in_UsePoint);
-		switch (minus.Result)
+		switch (std::get<0>(minus))
 		{
-		case CTWSSCashDB::lcMinusResult::RESULT_OK:
-			InsertCashPointItem(in_ITID, in_Count, totalPrice - in_UsePoint, in_UsePoint, minus.BeforeCash, minus.AfterCash,
-				minus.BeforePoint, minus.AfterPoint);
-			m_CashPoint = minus.AfterCash;
-			packet.CashPoint = minus.AfterCash;
-			packet.Point = minus.AfterPoint;
+		case CTWSSCashDB::MINUS_RESULT_OK:
+			InsertCashPointItem(in_ITID, in_Count, totalPrice - in_UsePoint, in_UsePoint, std::get<1>(minus).first, std::get<1>(minus).second,
+				std::get<2>(minus).first, std::get<2>(minus).second);
+			m_CashPoint = std::get<1>(minus).second;
+			packet.CashPoint = std::get<1>(minus).second;
+			packet.Point = std::get<2>(minus).second;
 			packet.Error = 0;
 			break;
 		case 4:

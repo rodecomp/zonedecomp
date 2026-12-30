@@ -2,7 +2,8 @@
 // ASB7 only; it stands where CCashItemShopDB was. The class name is Gravity's (RTTI), the members' are ours.
 #pragma once
 #include "AegisBuilds.h"
-
+#include <tuple>
+#include <utility>
 
 class CTWSSCashDB  // 8 bytes
 {
@@ -14,25 +15,12 @@ public:
 
 		lcCash(const int in_Cash, const int in_Point) : Cash(in_Cash), Point(in_Point) {}
 	};
-	struct lcMinusResult
+	enum enumMinusResult
 	{
-		enum enumResult
-		{
-			RESULT_OK = 1,
-			RESULT_ERROR = 5
-		};
-		int BeforePoint;  // column 4
-		int AfterPoint;  // column 5
-		int BeforeCash;  // column 2
-		int AfterCash;  // column 3
-		int Result;  // column 1
-
-		// INLINED
-		lcMinusResult(const int in_BeforePoint, const int in_AfterPoint, const int in_BeforeCash, const int in_AfterCash, const int in_Result)
-			: BeforePoint(in_BeforePoint), AfterPoint(in_AfterPoint), BeforeCash(in_BeforeCash), AfterCash(in_AfterCash), Result(in_Result)
-		{
-		}
+		MINUS_RESULT_OK = 1,
+		MINUS_RESULT_ERROR = 5
 	};
+	typedef std::tuple<int, std::pair<int, int>, std::pair<int, int> > lcMinusResult;
 
 	static bool CreateInstance();  // 0x43c51b
 	static void DestroyInstance();  // 0x43c585
