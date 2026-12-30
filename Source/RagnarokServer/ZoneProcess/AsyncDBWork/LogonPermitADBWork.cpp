@@ -629,10 +629,16 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::Effect3rd_Load_LowerVer(NODBCCtrl&
 			const tagEffectLowerVer* List = reinterpret_cast<const tagEffectLowerVer*>(Buffer);
 			for (int i = 1; i <= Count; ++i)
 			{
-				const int Data = List[i - 1].Data;
 				const int ID = List[i - 1].ID;
+				const int Data = List[i - 1].Data;
 				const int Time = List[i - 1].Time * 1000;
-				Effect3rd::tagEffect3rdDBFmt Effect(ID, Time, Data, 0, 0);
+				Effect3rd::tagEffect3rdDBFmt Effect;
+				Effect.TotalMS = -1;
+				Effect.Data1 = Data;
+				Effect.Data2 = 0;
+				Effect.Data3 = 0;
+				Effect.ID = ID;
+				Effect.TimeMS = Time;
 				m_Effect3rd.m_List.push_back(Effect);
 			}
 			return RETURN_SUCCESS;
