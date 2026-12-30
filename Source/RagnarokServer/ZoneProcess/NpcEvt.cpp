@@ -1460,14 +1460,20 @@ void CNpcEvt::OnCashItemList(CPC* pc, int in_CashPoint, int in_Point)
 		pc->Send(sizeof(err), (char*)&err);
 		return;
 	}
-	for (std::vector<CCashItemShopScript::CProduct>::iterator it = m_cashMap.begin(); it != m_cashMap.end(); it++)
+	for (std::vector<CCashItemShopScript::CProduct>::iterator it = m_cashMap.begin(); it != m_cashMap.end();)
 	{
 		const int price = it->price;
 		if ((int)it->ITID < 1)
+		{
+			++it;
 			continue;
+		}
 		CITP* itp = g_itpMgr.GetITP(it->ITID);
 		if (itp == NULL)
+		{
+			++it;
 			continue;
+		}
 		item.price = price;
 		item.discountPrice = price;
 		item.type = (unsigned char)itp->GetType();
@@ -1476,6 +1482,7 @@ void CNpcEvt::OnCashItemList(CPC* pc, int in_CashPoint, int in_Point)
 		len += sizeof(item);
 		if (len > 2000)
 			break;
+		++it;
 	}
 	{
 		AegisCashListHeader head;
