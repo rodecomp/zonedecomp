@@ -988,8 +988,7 @@ int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 		{
 			m_createCount = 1;
 			*isRegistered = 1;
-			CSiegeMgr* siegeMgr = CSiegeMgr::GetObj();
-			Schedule(siegeMgr->GetSeconds(m_siegeTimeVersion) + siegeMgr->GetNext(m_siegeTimeVersion), 4);
+			Schedule(CSiegeMgr::GetObj()->GetSeconds(m_siegeTimeVersion) + CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion), 4);
 			m_isPKTime = 1;
 		}
 		else
