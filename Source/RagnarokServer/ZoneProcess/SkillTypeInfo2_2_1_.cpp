@@ -1362,7 +1362,7 @@ std::vector<int> SK_SA_AUTOSPELL::GetAllSkills()
 
 // OFFSET: 0x0065976C
 // FUNCTION: fn_14576
-int SK_SA_AUTOSPELL::GetSkillCount(int level)
+static __declspec(noinline) int GetSkillCount(int level)
 {
 	switch (level)
 	{

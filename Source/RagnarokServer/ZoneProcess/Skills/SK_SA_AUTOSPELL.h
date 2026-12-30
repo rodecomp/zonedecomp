@@ -23,7 +23,6 @@ public:
 	}
 	// the names are ours
 	static std::vector<int> GetAllSkills();  // 0x659604
-	static int GetSkillCount(int level);  // 0x65976c
 	std::vector<int> GetSkillList(int level);  // 0x6596d7
 	bool IsListedSkill(int SKID);  // 0x65b8f5
 };
