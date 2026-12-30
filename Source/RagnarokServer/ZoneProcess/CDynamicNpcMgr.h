@@ -80,6 +80,10 @@ public:
 private:
 	struct PLACE
 	{
+		// INLINED
+		PLACE() {}
+		// INLINED
+		PLACE(int in_xPos, int in_yPos) : xPos(in_xPos), yPos(in_yPos) {}
 		int xPos;
 		int yPos;
 		bool operator==(const PLACE& in_other) const { return xPos == in_other.xPos && yPos == in_other.yPos; }

@@ -415,10 +415,7 @@ CPCDynamicNpc::PLACE CPCDynamicNpc::GetPlace(int in_xPos, int in_yPos)
 
 	if (places.empty())
 	{
-		PLACE place;
-		place.xPos = in_xPos;
-		place.yPos = in_yPos;
-		return place;
+		return PLACE(in_xPos, in_yPos);
 	}
 	std::random_shuffle(places.begin(), places.end(), CRandomPred());
 	PLACE place;
