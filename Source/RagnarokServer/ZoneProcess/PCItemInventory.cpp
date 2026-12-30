@@ -363,13 +363,14 @@ CARItemPtr CPCItemInventory::Remove(short index, short count)
 			if (index != itemIndex)
 				continue;
 
-			if (count == item->GetCount())
+			const short itemCount = item->GetCount();
+			if (count == itemCount)
 			{
 				m_itemData.erase(iter);
-				this->MinusWeight(g_itpMgr.GetItemWeight(ITID) * count);
+				this->MinusWeight(g_itpMgr.GetItemWeight(ITID) * itemCount);
 				return item;
 			}
-			if (count < item->GetCount())
+			else if (count < itemCount)
 			{
 				this->MinusWeight(g_itpMgr.GetItemWeight(ITID) * count);
 				item->SetCount(item->GetCount() - count);
