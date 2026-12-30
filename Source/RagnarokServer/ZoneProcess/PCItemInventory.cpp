@@ -172,14 +172,17 @@ IVItItem* CPCItemInventory::Add(CARItemPtr item, int par1, int isIndexChangable)
 		this->SendNotifyQuest();
 		if (type == INVENTORYITEMTYPE_NORMALITEM || type == INVENTORYITEMTYPE_NORMALARROWITEM || type == INVENTORYITEMTYPE_QUESTITEM)
 		{
-			IVItItem* const existItem = this->IsAlreadyExist(item.get()) ? this->SearchItem(ITID, makerGID, UID) : NULL;
-			if (existItem != NULL)
+			if (this->IsAlreadyExist(item.get()))
 			{
-				result = existItem;
-				existItem->SetCount(item->GetCount() + existItem->GetCount());
-				m_weight += weight;
-				item->SetIndex(existItem->GetIndex());
-				return result;
+				IVItItem* const existItem = this->SearchItem(ITID, makerGID, UID);
+				if (existItem != NULL)
+				{
+					result = existItem;
+					existItem->m_count += item->GetCount();
+					m_weight += weight;
+					item->SetIndex(existItem->GetIndex());
+					return result;
+				}
 			}
 		}
 		m_weight += weight;
