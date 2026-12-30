@@ -88,8 +88,8 @@ CCharacter::CCharacter()
 	m_fvars.push_back(&m_resistByProperty);
 	m_fvars.push_back(&m_fvarind_MeleeTolerance_Property);
 	m_fvars.push_back(&m_fvarind_MagicTolerance_Property);
-	m_fvarind_PlusDamageSelf_Race.SetLimit(-restriction);
 	m_fvarind_Tolerance_Race.SetLimit(restriction);
+	m_fvarind_PlusDamageSelf_Race.SetLimit(-restriction);
 	m_fvars.push_back(&m_fvarind_IgnoreDEFCount_Race);
 	m_fvars.push_back(&m_fvarind_ComaPercent_Race);
 	m_fvars.push_back(&m_fvarind_SPAmount_Kill_Race);
