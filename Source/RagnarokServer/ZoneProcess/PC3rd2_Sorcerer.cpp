@@ -1002,7 +1002,7 @@ struct SO_ARRULLOoperation : public SkillStuff::Operation_BT
 	CPC* m_cpPC;
 	std::vector<CActor*> m_list;
 };
-struct SO_EARTHGRAVEoperation : public SkillStuff::OperationCharacter_BT
+struct SO_EARTHGRAVEoperation : public SkillStuff::Operation_BT_V2
 {
 	virtual void operator()(CCharacter* in_cpActor) const
 	{
@@ -1044,7 +1044,7 @@ struct SO_EARTHGRAVEoperation : public SkillStuff::OperationCharacter_BT
 
 namespace
 {
-struct SO_DIAMONDDUSToperation : public SkillStuff::OperationCharacter_BT
+struct SO_DIAMONDDUSToperation : public SkillStuff::Operation_BT_V2
 {
 	// OFFSET: 0x004CE1D4
 	// FUNCTION: fn_04860

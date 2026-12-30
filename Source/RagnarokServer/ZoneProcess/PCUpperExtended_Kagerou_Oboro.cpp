@@ -218,7 +218,7 @@ CActor::SKILL_RETURN CPCFriendClass::KO_SETSUDAN(CPC* in_cpPlayer, CCharacter* i
 
 namespace
 {
-struct KO_BAKURETSUoperation : public SkillStuff::OperationCharacter_BT
+struct KO_BAKURETSUoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_list;
@@ -528,7 +528,7 @@ CActor::SKILL_RETURN CPCFriendClass::KO_MEIKYOUSISUI(CPC* in_cpPlayer, const MSG
 
 namespace
 {
-struct KO_HUUMARANKAoperation : public SkillStuff::OperationCharacter_BT
+struct KO_HUUMARANKAoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_list;

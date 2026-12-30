@@ -608,7 +608,7 @@ bool IsOn_SA_LANDPROTECTOR(CCharacter* in_cpCharacter);
 
 namespace
 {
-struct WL_COMEToperation : public SkillStuff::OperationCharacter_BT
+struct WL_COMEToperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* pc;
 	std::vector<CCharacter*> targets;

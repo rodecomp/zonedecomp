@@ -32,7 +32,7 @@ static void NotifySkillOf(CNPC* in_cpNPC, unsigned short in_SKID, short in_SKLev
 struct Asb7NpcSkills  // CNPC's friend
 {
 	// 0x54f36a: the nearer the harder
-	struct NPC_IGNITIONBREAK_Operation : public SkillStuff::OperationCharacter_BT
+	struct NPC_IGNITIONBREAK_Operation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_xPos;
@@ -68,7 +68,7 @@ struct Asb7NpcSkills  // CNPC's friend
 	};
 
 	// 0x54f628, 0x55f3b7: the poisoned ones around the target; ends their poison
-	struct NPC_POISON_BUSTER_Operation : public SkillStuff::OperationCharacter_BT
+	struct NPC_POISON_BUSTER_Operation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		mutable std::vector<CCharacter*> m_List;
@@ -115,7 +115,7 @@ struct Asb7NpcSkills  // CNPC's friend
 	};
 
 	// 0x54f914
-	struct NPC_WIDEDISPEL_Operation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDEDISPEL_Operation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_SKLevel;
@@ -137,7 +137,7 @@ struct Asb7NpcSkills  // CNPC's friend
 	};
 
 	// 0x54fa5c: to the cell beside the monster; another monster only when it is a player's
-	struct NPC_WIDELEASH_Operation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDELEASH_Operation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		PosInfo m_Pos;
@@ -180,7 +180,7 @@ struct Asb7NpcSkills  // CNPC's friend
 	};
 
 	// 0x54f884: the eight skills 756-763; not on a boss
-	struct NPC_WIDEHANDICAP_Operation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDEHANDICAP_Operation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_State;
@@ -199,7 +199,7 @@ struct Asb7NpcSkills  // CNPC's friend
 		}
 	};
 
-	struct NPC_WIDEBLEEDING2HandicapOperation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDEBLEEDING2HandicapOperation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_State;
@@ -217,7 +217,7 @@ struct Asb7NpcSkills  // CNPC's friend
 		}
 	};
 
-	struct NPC_WIDESILENCE2HandicapOperation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDESILENCE2HandicapOperation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_State;
@@ -235,7 +235,7 @@ struct Asb7NpcSkills  // CNPC's friend
 		}
 	};
 
-	struct NPC_WIDESTONE2HandicapOperation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDESTONE2HandicapOperation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_State;
@@ -253,7 +253,7 @@ struct Asb7NpcSkills  // CNPC's friend
 		}
 	};
 
-	struct NPC_WIDESLEEP2HandicapOperation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDESLEEP2HandicapOperation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_State;
@@ -271,7 +271,7 @@ struct Asb7NpcSkills  // CNPC's friend
 		}
 	};
 
-	struct NPC_WIDECURSE2HandicapOperation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDECURSE2HandicapOperation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_State;
@@ -289,7 +289,7 @@ struct Asb7NpcSkills  // CNPC's friend
 		}
 	};
 
-	struct NPC_WIDECONFUSE2HandicapOperation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDECONFUSE2HandicapOperation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_State;
@@ -307,7 +307,7 @@ struct Asb7NpcSkills  // CNPC's friend
 		}
 	};
 
-	struct NPC_WIDEFREEZE2HandicapOperation : public SkillStuff::OperationCharacter_BT
+	struct NPC_WIDEFREEZE2HandicapOperation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_State;
@@ -326,7 +326,7 @@ struct Asb7NpcSkills  // CNPC's friend
 	};
 
 	// 0x54f2b1
-	struct NPC_HELLJUDGEMENT2_Operation : public SkillStuff::OperationCharacter_BT
+	struct NPC_HELLJUDGEMENT2_Operation : public SkillStuff::Operation_BT_V2
 	{
 		CNPC* m_cpNPC;
 		int m_SKLevel;

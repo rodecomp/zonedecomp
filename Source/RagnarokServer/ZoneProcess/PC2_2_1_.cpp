@@ -1630,7 +1630,7 @@ std::pair<bool, int> CPC::TK_JUMPKICK(int in_SKLevel, int in_HitCount, int perce
 
 namespace
 {
-struct HW_GRAVITATIONoperation : public SkillStuff::OperationCharacter_BT
+struct HW_GRAVITATIONoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -1702,7 +1702,7 @@ struct HW_GRAVITATIONoperation : public SkillStuff::OperationCharacter_BT
 };
 
 // the targets of Napalm Vulcan (0x43f489, 0x4b1fad); the name is ours
-struct HW_NAPALMVULCANoperation : public SkillStuff::OperationCharacter_BT
+struct HW_NAPALMVULCANoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;

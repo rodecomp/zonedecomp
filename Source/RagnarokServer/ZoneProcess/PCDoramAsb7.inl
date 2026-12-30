@@ -213,7 +213,7 @@ struct SU_HISSoperation : public SkillStuff::Operation_BT
 };
 
 // 0x458579, 0x45b1d7
-struct SU_LUNATICCARROTBEAToperation : public SkillStuff::OperationCharacter_BT
+struct SU_LUNATICCARROTBEAToperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	int m_StunTime;
@@ -319,7 +319,7 @@ struct SU_PURRINGoperation : public SkillStuff::Operation_BT
 };
 
 // 0x45178d, 0x45b11e
-struct SU_SCRATCHoperation : public SkillStuff::OperationCharacter_BT
+struct SU_SCRATCHoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -379,7 +379,7 @@ public:
 		m_xEnd = (int)((distance + 1.0f) * xStep + m_xPos);
 		m_yEnd = (int)((distance + 1.0f) * yStep + m_yPos);
 	}
-	virtual void operator()(CCharacter* in_cpCharacter);
+	virtual void operator()(CCharacter* in_cpCharacter) const;
 	void final(const int in_SKLevel, const int in_Percent)  // 0x45b339
 	{
 		if (m_targets.empty())
@@ -402,7 +402,7 @@ public:
 
 private:
 	CPC* const m_cpPC;
-	std::vector<CActor*> m_targets;  // an ice wall may be in it
+	mutable std::vector<CActor*> m_targets;
 	CMapRes* const m_cpMapRes;
 	int m_xPos;
 	int m_yPos;

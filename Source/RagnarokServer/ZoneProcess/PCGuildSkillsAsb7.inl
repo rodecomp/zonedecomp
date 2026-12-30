@@ -82,7 +82,7 @@ CActor::SKILL_RETURN GD_CHARGESHOUT_FLAG(CPC* pc, const MSG_TYPE_SKILLDATA& in_D
 }
 
 // 0x4a30a8
-struct GD_EMERGENCY_MOVE_Operation : public SkillStuff::OperationCharacter_BT
+struct GD_EMERGENCY_MOVE_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;

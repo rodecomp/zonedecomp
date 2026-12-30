@@ -455,7 +455,7 @@ public:
 	virtual ~CTask_GN_CRAZYWEED() {}
 };
 
-struct GN_CRAZYWEED_ATKoperation : public SkillStuff::OperationCharacter_BT
+struct GN_CRAZYWEED_ATKoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_list;

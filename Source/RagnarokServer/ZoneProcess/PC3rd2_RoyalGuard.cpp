@@ -75,7 +75,7 @@ int PAR_SEGREATE_INT_LOW(int in_Value);
 namespace
 {
 // 0x4c883b: what stands within a cell of the line from the player to the target; an ice wall counts too
-class LG_CANNONSPEARoperation : public SkillStuff::OperationCharacter_BT
+class LG_CANNONSPEARoperation : public SkillStuff::Operation_BT_V2
 {
 public:
 	CPC* m_cpPC;
@@ -571,7 +571,9 @@ namespace
 struct LG_RAYOFGENESISoperation : public SkillStuff::Operation_BT_V2
 {
 	LG_RAYOFGENESISoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpCharacter)  // 0x4c8996
+	// OFFSET: 0x004C8996
+	// FUNCTION: fn_04785
+	virtual void operator()(CCharacter* in_cpCharacter) const
 	{
 		if (in_cpCharacter != m_cpPC && in_cpCharacter->IsTarget(m_cpPC, 0) != 0 && in_cpCharacter->IsActor())
 			m_targets.push_back(in_cpCharacter);
@@ -580,7 +582,7 @@ struct LG_RAYOFGENESISoperation : public SkillStuff::Operation_BT_V2
 
 private:
 	CPC* m_cpPC;
-	std::vector<CCharacter*> m_targets;};
+	mutable std::vector<CCharacter*> m_targets;};
 
 void LG_RAYOFGENESISoperation::Attack(int in_SKLevel, int in_xPos, int in_yPos)  // 0x4ca93c
 {

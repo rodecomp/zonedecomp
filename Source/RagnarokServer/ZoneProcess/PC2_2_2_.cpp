@@ -533,7 +533,8 @@ public:
 		m_yEnd = (int)((distance + 1.0f) * yStep + m_yPos);
 	}
 	~SN_SHARPSHOOTINGoperation() {}
-	virtual void operator()(CCharacter* in_cpCharacter)  // 0x4585f4
+	// FOLDED: fn_02695
+	virtual void operator()(CCharacter* in_cpCharacter) const
 	{
 		if (!in_cpCharacter->IsTarget(m_cpPC, 0) || in_cpCharacter == m_cpPC)
 			return;
@@ -587,7 +588,7 @@ public:
 
 private:
 	CPC* const m_cpPC;
-	std::vector<CActor*> m_targets;  // an ice wall, which is none, may be in it
+	mutable std::vector<CActor*> m_targets;
 	CMapRes* const m_cpMapRes;
 	int m_xPos;
 	int m_yPos;

@@ -1368,7 +1368,7 @@ namespace
 {
 // OFFSET: 0x00451F16
 // FUNCTION: fn_02590
-void NC_MAGMA_ERUPTION_Operation::operator()(CCharacter* in_cpCharacter)
+void NC_MAGMA_ERUPTION_Operation::operator()(CCharacter* in_cpCharacter) const
 {
 	if (in_cpCharacter->IsTarget(m_cpPC, 0) == 0 || in_cpCharacter == m_cpPC)
 		return;
@@ -1485,7 +1485,7 @@ void GN_ILLUSIONDOPING_Operation::operator()(CActor* in_cpActor) const
 
 // OFFSET: 0x004585F4
 // FUNCTION: fn_02695
-void SU_SVG_SPIRIToperation::operator()(CCharacter* in_cpCharacter)
+void SU_SVG_SPIRIToperation::operator()(CCharacter* in_cpCharacter) const
 {
 	if (!in_cpCharacter->IsTarget(m_cpPC, 0) || in_cpCharacter == m_cpPC)
 		return;

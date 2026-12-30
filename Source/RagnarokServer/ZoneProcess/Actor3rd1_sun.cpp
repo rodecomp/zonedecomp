@@ -22,7 +22,7 @@
 
 namespace
 {
-struct NPC_WIDECRITICALWOUNDoperation : public SkillStuff::OperationCharacter_BT
+struct NPC_WIDECRITICALWOUNDoperation : public SkillStuff::Operation_BT_V2
 {
 	CActor* m_cpActor;
 	int m_Level;

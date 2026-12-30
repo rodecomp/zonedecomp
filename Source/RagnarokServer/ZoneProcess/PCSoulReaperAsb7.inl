@@ -17,7 +17,7 @@ enum
 };
 
 // 0x451f6d, 0x460de2
-struct SP_CURSEEXPLOSION_Operation : public SkillStuff::OperationCharacter_BT
+struct SP_CURSEEXPLOSION_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -64,7 +64,7 @@ struct SP_CURSEEXPLOSION_Operation : public SkillStuff::OperationCharacter_BT
 };
 
 // 0x45b902, 0x460ea3
-struct SP_SHA_Operation : public SkillStuff::OperationCharacter_BT
+struct SP_SHA_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -114,7 +114,7 @@ struct SP_SHA_Operation : public SkillStuff::OperationCharacter_BT
 };
 
 // 0x45f89b, 0x460fa5: monsters only
-struct SP_SWHOO_Operation : public SkillStuff::OperationCharacter_BT
+struct SP_SWHOO_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -157,7 +157,7 @@ struct SP_SWHOO_Operation : public SkillStuff::OperationCharacter_BT
 };
 
 // 0x45f85c
-struct SP_SOULCURSE_Operation : public SkillStuff::OperationCharacter_BT
+struct SP_SOULCURSE_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CActor*> m_List;

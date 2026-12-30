@@ -427,7 +427,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_C_MARKER(CPC* in_cpPC, CCharacter* in_cp
 namespace
 {
 // ASB6 0x42851c, 0x426c7d
-struct RL_FIREDANCE_Operation : public SkillStuff::OperationCharacter_BT
+struct RL_FIREDANCE_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;

@@ -161,7 +161,7 @@ CActor::SKILL_RETURN CPCFriendClass::WE_ONEFOREVER(CPC* in_cpPC, CCharacter* in_
 namespace
 {
 // 0x4a30de: the family's members in the group
-struct WE_CHEERUP_Operation : public SkillStuff::OperationCharacter_BT
+struct WE_CHEERUP_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	int m_Time;
@@ -393,7 +393,7 @@ CActor::SKILL_RETURN CPCFriendClass::RG_BACKSTAP(CPC* in_cpPC, CCharacter* in_cp
 namespace
 {
 // 0x43f489, the same as other skills'
-struct KN_BOWLINGBASH_Operation : public SkillStuff::OperationCharacter_BT
+struct KN_BOWLINGBASH_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -597,7 +597,7 @@ CActor::SKILL_RETURN CPCFriendClass::GS_PIERCINGSHOT(CPC* in_cpPC, CCharacter* i
 namespace
 {
 // the list 0x43f489, the attack 0x45eebf
-struct GS_SPREADATTACK_Operation : public SkillStuff::OperationCharacter_BT
+struct GS_SPREADATTACK_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -717,7 +717,7 @@ CActor::SKILL_RETURN CPCFriendClass::GS_GROUNDDRIFT(CPC* in_cpPC, const MSG_TYPE
 namespace
 {
 // the list 0x43f489, the attack 0x45ecf8: the property and the harm by the unit
-struct GS_GROUNDDRIFT_Operation : public SkillStuff::OperationCharacter_BT
+struct GS_GROUNDDRIFT_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;

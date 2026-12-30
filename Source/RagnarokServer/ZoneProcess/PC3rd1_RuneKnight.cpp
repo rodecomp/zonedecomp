@@ -51,7 +51,7 @@ const std::vector<CCharacter*> GetNeighborCharacterList(CMapRes* in_cpMapRes, in
 namespace
 {
 // 0x451f6d: the actors and the ice walls that the player may attack
-struct RK_DRAGONBREATHoperation : public SkillStuff::OperationCharacter_BT
+struct RK_DRAGONBREATHoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;

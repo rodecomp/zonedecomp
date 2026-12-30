@@ -1755,7 +1755,7 @@ static CSkillTypeInfo2* GetSkillInfo2(const int in_SKID)
 namespace
 {
 // 0x45178d: everybody that the mercenary may hit; names ours
-struct MS_BOWLINGBASHoperation : public SkillStuff::OperationCharacter_BT
+struct MS_BOWLINGBASHoperation : public SkillStuff::Operation_BT_V2
 {
 	CNpcMercenary* m_cpMercenary;
 	mutable std::vector<CCharacter*> m_List;

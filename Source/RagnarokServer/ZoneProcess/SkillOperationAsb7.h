@@ -20,23 +20,12 @@ inline const std::vector<CActor*>& AsActors(const std::vector<CCharacter*>& in_L
 	return reinterpret_cast<const std::vector<CActor*>&>(in_List);
 }
 
-// as Operation_BT and ForEachActor, over all characters; names ours
-struct OperationCharacter_BT
+struct Operation_BT_V2
 {
 	virtual void operator()(CCharacter*) const = 0;
 };
 // FOLDED: fn_02046
-inline void ForEachActor(const std::vector<CCharacter*>& in_List, const OperationCharacter_BT& in_Operation)
-{
-	for (std::vector<CCharacter*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
-struct Operation_BT_V2  // RTTI name
-{
-	virtual void operator()(CCharacter*) = 0;
-};
-// FOLDED: fn_02046
-inline void ForEachActor(const std::vector<CCharacter*>& in_List, Operation_BT_V2& in_Operation)
+inline void ForEachActor(const std::vector<CCharacter*>& in_List, const Operation_BT_V2& in_Operation)
 {
 	for (std::vector<CCharacter*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 		in_Operation(*iter);

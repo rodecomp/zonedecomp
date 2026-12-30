@@ -37,7 +37,7 @@ void SJNotify(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& i
 namespace
 {
 // 0x45b902, 0x462d52: blinds
-struct SJ_FULLMOONKICK_Operation : public SkillStuff::OperationCharacter_BT
+struct SJ_FULLMOONKICK_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -79,7 +79,7 @@ struct SJ_FULLMOONKICK_Operation : public SkillStuff::OperationCharacter_BT
 };
 
 // 0x461041
-struct SJ_NEWMOONKICK_Operation : public SkillStuff::OperationCharacter_BT
+struct SJ_NEWMOONKICK_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -119,7 +119,7 @@ struct SJ_NEWMOONKICK_Operation : public SkillStuff::OperationCharacter_BT
 };
 
 // 0x461041, 0x462bfe
-struct SJ_FALLINGSTAR_ATK2_Operation : public SkillStuff::OperationCharacter_BT
+struct SJ_FALLINGSTAR_ATK2_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -161,7 +161,7 @@ struct SJ_FALLINGSTAR_ATK2_Operation : public SkillStuff::OperationCharacter_BT
 };
 
 // 0x451f6d, 0x462e01
-struct SJ_PROMINENCEKICK_Operation : public SkillStuff::OperationCharacter_BT
+struct SJ_PROMINENCEKICK_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -202,7 +202,7 @@ struct SJ_PROMINENCEKICK_Operation : public SkillStuff::OperationCharacter_BT
 };
 
 // 0x451f6d, 0x462e92
-struct SJ_SOLARBURST_Operation : public SkillStuff::OperationCharacter_BT
+struct SJ_SOLARBURST_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
@@ -247,7 +247,7 @@ struct SJ_SOLARBURST_Operation : public SkillStuff::OperationCharacter_BT
 };
 
 // 0x451f6d, 0x462f81: silences
-struct SJ_STAREMPEROR_Operation : public SkillStuff::OperationCharacter_BT
+struct SJ_STAREMPEROR_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;

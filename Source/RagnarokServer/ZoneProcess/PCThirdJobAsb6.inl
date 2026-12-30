@@ -508,7 +508,7 @@ CActor::SKILL_RETURN CPCFriendClass::LG_KINGS_GRACE(CPC* in_cpPC, const MSG_TYPE
 namespace
 {
 // ASB6 0x505d3c, 0x423dbe
-struct RK_DRAGONBREATH_WATER_Operation : public SkillStuff::OperationCharacter_BT
+struct RK_DRAGONBREATH_WATER_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	typedef CCharacter TargetType;  // name ours; 0x451f6d takes the ice wall too
@@ -597,10 +597,10 @@ namespace
 struct NC_MAGMA_ERUPTION_Operation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
-	std::vector<CCharacter*> m_List;
+	mutable std::vector<CCharacter*> m_List;
 
 	explicit NC_MAGMA_ERUPTION_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpCharacter);
+	virtual void operator()(CCharacter* in_cpCharacter) const;
 	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent, int in_StunPercent) const
 	{
 		SKILLATTACK_MSG msg;  // without a source, as in ASB6
