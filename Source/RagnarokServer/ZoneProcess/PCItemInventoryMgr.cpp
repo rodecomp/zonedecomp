@@ -415,29 +415,32 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 		}
 		return m_exchangeItem.Add(item, 0, 1);
 	case 4:
+	{
+		IVItItem* pItem;
 		switch (ITType)
 		{
 		case TYPE_ARROW:
 		case TYPE_AMMO:
 		case TYPE_THROWWEAPON:
 		case TYPE_CANNONBALL:
-		{
-			IVItItem* arrow = GetEquipedArrow();
-			if (arrow != NULL && ITID == arrow->GetID())
+			pItem = GetEquipedArrow();
+			if (pItem != NULL && ITID == pItem->GetID())
 			{
-				arrow->SetCount(arrow->GetCount() + item->GetCount());
+				pItem->SetCount(pItem->GetCount() + item->GetCount());
 				m_equipedItem.PlusWeight(weight);
 				RefreshItemWeight();
-				return arrow;
+				goto case4_ret;
 			}
 			break;
-		}
 		}
 		if (m_equipedItem.IsEquipable(desPos, item, 0) == 0)
 			return NULL;
 		if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 			return NULL;
-		return m_equipedItem.Add(item, desPos, 1);
+		pItem = m_equipedItem.Add(item, desPos, 1);
+	case4_ret:
+		return pItem;
+	}
 	case 5:
 		if (m_mcStoreItem.GetSize() >= 10)
 			return NULL;
@@ -450,9 +453,9 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 			m_AuctionItem.SetMoney(((IVItMoneyItem*)item.get())->m_money);
 			return item.get();
 		}
-		if (m_AuctionItem.GetSize() >= 1)
-			return NULL;
-		return m_AuctionItem.Add(item, 0, 1);
+		if (m_AuctionItem.GetSize() < 1)
+			return m_AuctionItem.Add(item, 0, 1);
+		return NULL;
 	}
 	return NULL;
 }
@@ -1576,6 +1579,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	ITEMREUSE itemReuseInfo;
 	int result;
 	short jobCategory;
+	unsigned short busyMsg;
 
 	outpacket.PacketType = HEADER_ZC_USE_ITEM_ACK2;
 	outpacket.index = index;
@@ -1614,7 +1618,9 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	{
 		outpacket.result = false;
 		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-		m_owner->SendZCMsg(MSI_BUSY);
+		busyMsg = MSI_BUSY;
+	sendBusyMsg:
+		m_owner->SendZCMsg(busyMsg);
 		return;
 	}
 	item = m_bodyItem.SearchItemByIndex(index);
@@ -1706,8 +1712,8 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	{
 		outpacket.result = false;
 		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-		m_owner->SendZCMsg(0xaf4);
-		return;
+		busyMsg = 0xaf4;
+		goto sendBusyMsg;
 	}
 	if (NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->IsPackageItem(ITID))
 	{
@@ -1834,13 +1840,8 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		const std::tr1::tuple<bool, bool, int> tfRet = InstanceCMonsterTransformMgr()->IsTransform(m_owner, ITID);
 		if (std::tr1::get<0>(tfRet) == true && std::tr1::get<1>(tfRet) == false)
 		{
-			if (std::tr1::get<2>(tfRet) == 0)
-			{
-				outpacket.result = false;
-				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-				return;
-			}
-			m_owner->SendZCMsg((unsigned short)std::tr1::get<2>(tfRet));
+			if (std::tr1::get<2>(tfRet) != 0)
+				m_owner->SendZCMsg((unsigned short)std::tr1::get<2>(tfRet));
 			outpacket.result = false;
 			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 			return;
@@ -1850,10 +1851,10 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	default:
 	{
 		{
-			P2_PACKET_ZC_MSG_VALUE slotPacket;
 			P2_PACKET_ZC_MSG_VALUE changePacket;
 			P2_PACKET_ZC_MSG_VALUE guildPacket;
-			P2_PACKET_ZC_MSG_VALUE* pMsgPacket = NULL;
+			P2_PACKET_ZC_MSG_VALUE partyPacket;
+			P2_PACKET_ZC_MSG_VALUE* pMsgPacket;
 			switch (ITID)
 			{
 			case 0x31f6:
@@ -1865,7 +1866,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 					changePacket.msg = MSI_CHARNAME_CHANGE_DUPLICATE;
 					changePacket.value = cnt;
 					pMsgPacket = &changePacket;
-					break;
+					goto sendMsgPacket;
 				}
 				if (m_owner->GetGDID() != 0)
 				{
@@ -1874,7 +1875,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 					guildPacket.msg = MSI_CHARNAME_CHANGE_FILED_GUILDMEMBER;
 					guildPacket.value = gcnt;
 					pMsgPacket = &guildPacket;
-					break;
+					goto sendMsgPacket;
 				}
 				else
 				{
@@ -1882,14 +1883,11 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 					m_owner->GetParameterValue(VAR_GROUPID, var);
 					if (var != 0)
 					{
-						P2_PACKET_ZC_MSG_VALUE partyPacket;
 						partyPacket.PacketType = HEADER_ZC_MSG_VALUE;
 						partyPacket.msg = MSI_CHARNAME_CHANGE_FILED_PARTYMEMBER;
 						partyPacket.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
-						m_owner->Send(sizeof(partyPacket), (char*)&partyPacket);
-						outpacket.result = false;
-						m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-						return;
+						pMsgPacket = &partyPacket;
+						goto sendMsgPacket;
 					}
 				}
 				break;
@@ -1899,20 +1897,19 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 				const int cnt = m_owner->m_characterInfo.m_nChrSlotChangeCnt;
 				if (cnt > 0)
 				{
+					P2_PACKET_ZC_MSG_VALUE slotPacket;
 					slotPacket.PacketType = HEADER_ZC_MSG_VALUE;
 					slotPacket.msg = MSI_CHARSLOT_CHANGE_DUPLICATE;
 					slotPacket.value = cnt;
 					pMsgPacket = &slotPacket;
+				sendMsgPacket:
+					m_owner->Send(sizeof(*pMsgPacket), (char*)pMsgPacket);
+					outpacket.result = false;
+					m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+					return;
 				}
 				break;
 			}
-			}
-			if (pMsgPacket != NULL)
-			{
-				m_owner->Send(sizeof(*pMsgPacket), (char*)pMsgPacket);
-				outpacket.result = false;
-				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-				return;
 			}
 		}
 
@@ -2086,30 +2083,33 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		case 0x2fd3:
 		{
 			CNpcMercenary* mercenary = m_owner->m_pcBattle.GetMercenary();
-			if (mercenary == NULL)
-				result = 0;
-			else if (mercenary->GetEffective(EFST_BERSERK, 0) > 0)
-				result = 0;
-			else
+			if (mercenary != NULL)
 			{
-				int var = 0;
-				mercenary->GetParameterValue(VAR_CLEVEL, var);
-				switch (ITID)
+				if (mercenary->GetEffective(EFST_BERSERK, 0) > 0)
+					result = 0;
+				else
 				{
-				case 0x2fd1:
-					if (var > 0x27)
-						result = 0;
-					break;
-				case 0x2fd2:
-					if (var < 0x28 || var > 0x4f)
-						result = 0;
-					break;
-				case 0x2fd3:
-					if (var < 0x50 || var > 0x63)
-						result = 0;
-					break;
+					int var = 0;
+					mercenary->GetParameterValue(VAR_CLEVEL, var);
+					switch (ITID)
+					{
+					case 0x2fd1:
+						if (var > 0x27)
+							result = 0;
+						break;
+					case 0x2fd2:
+						if (var < 0x28 || var > 0x4f)
+							result = 0;
+						break;
+					case 0x2fd3:
+						if (var < 0x50 || var > 0x63)
+							result = 0;
+						break;
+					}
 				}
 			}
+			else
+				result = 0;
 			break;
 		}
 		case 0x2fb5:
@@ -7022,38 +7022,44 @@ int CPCItemInventoryMgr::ConsumePackageItem(int ITID, int type, unsigned long)
 	}
 	int AddItemType = (type == 0x12) ? 9 : 8;
 	NEO_PACKAGEITEM::CPseudoRandom random = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->GetRandom();
-	std::vector<NEO_PACKAGEITEM::ProvideItem> list = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UnPack_PackageItem(ITID, random);
-	int result = 3;
-	if (IsUnPackItem(list))
 	{
-		for (std::vector<NEO_PACKAGEITEM::ProvideItem>::iterator it = list.begin(); it != list.end(); ++it)
+		std::vector<NEO_PACKAGEITEM::ProvideItem> list = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UnPack_PackageItem(ITID, random);
+		if (IsUnPackItem(list))
 		{
-			IVItItem* item = m_owner->OnAddItem(it->ITID, AddItemType, it->Cnt, it->HireHour, it->bGUID || it->HireHour, 2);
-			if (item != NULL && it->bBroadcasting)
+			for (std::vector<NEO_PACKAGEITEM::ProvideItem>::iterator it = list.begin(); it != list.end(); ++it)
 			{
-				CVarLenPacketPtr<PACKET_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN, 0x18> packet;
-				packet->PacketType = HEADER_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN;
-				packet->type = 0;
-				packet->ITID = it->ITID;
-				const bool isMask = CGVar::GetObj()->m_bIsMaskPlayerNameBSI;
-				std::vector<char> charmarkname =
-					GetMarkingName(m_owner->m_characterInfo.characterName, isMask);
-				unsigned char charmarknamelength = (unsigned char)charmarkname.size();
-				packet.add(&charmarknamelength, 1);
-				packet.add((unsigned char*)&charmarkname[0], charmarknamelength);
-				int BoxItemID = ITID;
-				unsigned char BoxItemIDLength = sizeof(BoxItemID);
-				packet.add(&BoxItemIDLength, 1);
-				packet.add((unsigned char*)&BoxItemID, sizeof(BoxItemID));
-				packet->PacketLength = (short)packet.size();
-				C2InterServerClient::GetObj()->Send(packet->PacketLength, packet);
+				IVItItem* item = m_owner->OnAddItem(it->ITID, AddItemType, it->Cnt, it->HireHour, it->bGUID || it->HireHour, 2);
+				if (item != NULL && it->bBroadcasting)
+				{
+					CVarLenPacketPtr<PACKET_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN, 0x18> packet;
+					packet->PacketType = HEADER_ZI_BROADCASTING_SPECIAL_ITEM_OBTAIN;
+					packet->type = 0;
+					packet->ITID = it->ITID;
+					const bool isMask = CGVar::GetObj()->m_bIsMaskPlayerNameBSI;
+					std::vector<char> charmarkname =
+						GetMarkingName(m_owner->m_characterInfo.characterName, isMask);
+					unsigned char charmarknamelength = (unsigned char)charmarkname.size();
+					packet.add(&charmarknamelength, 1);
+					packet.add((unsigned char*)&charmarkname[0], charmarknamelength);
+					int BoxItemID = ITID;
+					unsigned char BoxItemIDLength = sizeof(BoxItemID);
+					packet.add(&BoxItemIDLength, 1);
+					packet.add((unsigned char*)&BoxItemID, sizeof(BoxItemID));
+					packet->PacketLength = (short)packet.size();
+					C2InterServerClient::GetObj()->Send(packet->PacketLength, packet);
+				}
+				NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UpdatePackageItem(ITID, list);
+				NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->SetRandom(random);
 			}
-			NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->UpdatePackageItem(ITID, list);
-			NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->SetRandom(random);
+			return 0;
 		}
-		result = 0;
+		else
+		{
+			goto fail_unpack;
+		}
 	}
-	return result;
+fail_unpack:
+	return 3;
 }
 
 // OFFSET: 0x004FE71E
