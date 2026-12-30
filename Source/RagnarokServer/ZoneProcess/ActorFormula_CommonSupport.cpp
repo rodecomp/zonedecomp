@@ -490,11 +490,15 @@ void CActorFormula_CommonSupport::Check_TargetModifyDamage(CCharacter* target, i
 	Check_FOGWALL(target, damage, isRangeAttack, skill);
 	// 0x5763f4: more or less damage of its kind, by the effect states
 	{
-		const int percent = type == 2
-			? m_actor->m_fvarshistory_Magic_Damage_INC_Percent() - m_actor->m_fvarshistory_Magic_Damage_DEC_Percent()
-			: m_actor->m_fvarmh_Physics_Damage_INC_Percent() - m_actor->m_fvarmh_Physics_Damage_DEC_Percent();
-		const double value = percent / 100.0 * damage + damage;
-		damage = (int)(value < 0.0 ? 0.0 : value);
+		double value;
+		if (type == 2)
+			value = (m_actor->m_fvarshistory_Magic_Damage_INC_Percent() - m_actor->m_fvarshistory_Magic_Damage_DEC_Percent()) / 100.0 * damage + damage;
+		else
+			value = (m_actor->m_fvarmh_Physics_Damage_INC_Percent() - m_actor->m_fvarmh_Physics_Damage_DEC_Percent()) / 100.0 * damage + damage;
+		double result = 0.0;
+		if (!(0.0 > value))
+			result = value;
+		damage = (int)result;
 	}
 	if (m_actor->GetType() == NPC_MOB_TYPE && m_actor->GetEffective(EFST_MAXPAIN, 0))
 	{
@@ -518,10 +522,8 @@ void CActorFormula_CommonSupport::Check_TargetModifyDamage(CCharacter* target, i
 				m_actor->InsertCommand(&command);
 			}
 		}
-		Check_DAMAGE_HEAL(target, damage, type);
-		return;
 	}
-	if (type == 1)
+	else if (type == 1)
 	{
 		const bool isNotReflected = target->GetType() == NPC_MOB_TYPE
 			&& (static_cast<CNPC*>(target)->m_characterInfo.attr & 0x100) != 0;

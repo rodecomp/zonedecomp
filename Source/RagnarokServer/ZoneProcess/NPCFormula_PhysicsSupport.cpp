@@ -1,6 +1,6 @@
 // NPCFormula_PhysicsSupport.obj: an NPC's physical damage formula steps and action attack steps (base build PDB).
 // formula48 brought all 16 functions into source, in the cut's order, logic checked against the cut.
-#include "../shared/AegisChanges.h"
+#include "AegisChanges.h"
 #include "GameNames.h"
 #include "stdafx.h"
 #include "NPCFormula_PhysicsSupport.h"
@@ -185,6 +185,7 @@ bool CNPCFormula_PhysicsSupport::IsEnableRevengeEnemy(CCharacter* target, bool& 
 		}
 		if (target->IsTarget(m_npc, 2))
 		{
+			int mapID;
 			int range = (short)m_npc->m_characterInfo.attackRange;
 			const int type = m_npc->GetType();
 			if (type == NPC_HO_TYPE || type == NPC_MERSOL_TYPE)
@@ -194,7 +195,6 @@ bool CNPCFormula_PhysicsSupport::IsEnableRevengeEnemy(CCharacter* target, bool& 
 				range = 1;
 			if (m_npc->IsMyArea(target, range))
 			{
-				int mapID;
 				target->GetParameterValue(VAR_MAPID, mapID);
 				if (mapID == m_npc->m_characterInfo.mapID && m_npc->IsAttackable() &&
 					!target->IsAvoidable(m_npc->m_characterInfo.race, m_npc->m_characterInfo._class, m_npc->m_characterInfo.clevel) &&

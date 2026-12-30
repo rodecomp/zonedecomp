@@ -924,6 +924,7 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 			return;
 		}
 		const int price = static_cast<int>(stock->price);
+		const int amount = price * count;
 		if (count > item->GetCount())
 		{
 			PACKET_PURCHASE_RESULT_FROMMC packet;
@@ -934,7 +935,7 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 			in_pPC->Send(sizeof(packet), reinterpret_cast<const char*>(&packet));
 			return;
 		}
-		if (money < count * price)
+		if (money < amount)
 		{
 			PACKET_PURCHASE_RESULT_FROMMC packet;
 			packet.result = 1;

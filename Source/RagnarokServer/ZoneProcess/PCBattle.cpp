@@ -82,8 +82,9 @@ struct PACKET_ZC_WARPLIST
 // INLINED
 __forceinline int GetPlusPower(int in_TargetProperty, int in_Property)
 {
-	CAttackPlusPowerInfo* info = g_zoneScript.m_attackPlusPowerInfo;
-	return info != NULL ? info->GetAttackPlusPowerByProperty(in_TargetProperty, in_Property) : 0;
+	if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+		return 0;
+	return g_zoneScript.m_attackPlusPowerInfo->GetAttackPlusPowerByProperty(in_TargetProperty, in_Property);
 }
 
 // OFFSET: 0x004DB585
@@ -1922,8 +1923,9 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 				return;
 			m_pc->m_resistByProperty.Set(3, -4 * level);
 			m_pc->m_resistByProperty.Set(0, -(level));
+			return;
 		}
-		else if (m_pc->m_pcSkill.m_isSkillLoaded == 0)
+		if (m_pc->m_pcSkill.m_isSkillLoaded == 0)
 		{
 			m_pc->m_resistByProperty.Set(3, data->data1);
 			m_pc->m_resistByProperty.Set(0, data->data2);
@@ -2053,8 +2055,9 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 				if (weaponType == 8 || weaponType == 15)
 					continue;
 			}
-			const __int64 value = CPC::GetCategorySecondJob(member->m_characterInfo.job) == JT_BLACKSMITH ? data->data1 : data->data1 - 10;
-			g_characterMgr.SendMsg(m_pc, member, CM_SETEFFECTIVE, EFST_ADRENALINE2, time, value, MSGpar::CVar());
+			g_characterMgr.SendMsg(m_pc, member, CM_SETEFFECTIVE, EFST_ADRENALINE2, time,
+				CPC::GetCategorySecondJob(member->m_characterInfo.job) == JT_BLACKSMITH ? data->data1 : data->data1 - 10,
+				MSGpar::CVar());
 			m_pc->NotifyUseSkill(SKID_BS_ADRENALINE2, *it, *it, 1, true);
 		}
 		break;
@@ -2276,7 +2279,7 @@ void CPCBattle::OPSkillToSelf(int in_SKID, int in_targetAID, int in_par)
 	case SKID_ALL_THANATOS_RECALL:
 	case SKID_ALL_LIGHTHALZEN_RECALL:
 	{
-		SK_ALL_MAPMOVE* info = (SK_ALL_MAPMOVE*)g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
+		SK_ALL_MAPMOVE* info = (SK_ALL_MAPMOVE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(LOWORD(in_SKID));
 		m_pc->NotifyUseSkill((unsigned short)in_SKID, in_targetAID, pc->m_characterInfo.accountID, msgLevel, true);
 		m_pc->BeginSkillPostDelay((unsigned short)in_SKID, msgLevel);
 		MAPMOVE_MSG msg;
@@ -3480,11 +3483,7 @@ void CPCBattle::ProcessRegionSkill(int in_SKID, short in_range, CCharacter* in_e
 	if (pc->m_mapRes == NULL)
 		return;
 
-	NEIGHBORHOOD_SECTION sections;
-	sections.section[0] = NULL;
-	sections.section[1] = NULL;
-	sections.section[2] = NULL;
-	sections.section[3] = NULL;
+	NEIGHBORHOOD_SECTION sections = { NULL, NULL, NULL, NULL };
 	int range = in_range;
 	pc->m_mapRes->GetNeighborhoodSections(pc->m_pathInfo.m_moveInfo.xPos, pc->m_pathInfo.m_moveInfo.yPos,
 		range, &sections);
