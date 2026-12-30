@@ -367,71 +367,59 @@ public:
 	CACH_MultiMissionTwoCondition(const int in_ID, const int in_Score, const int in_ParentID, const TABLE& in_Table)
 		: CAchievement(in_ID, in_Score, in_ParentID), m_Table(in_Table) {}
 
-	// OFFSET: 0x00411110
-	// FUNCTION: fn_00641
-	virtual void Update(CPCAchievementMgr& in_List, std::vector<int>& out_Completed, const int in_Count, const int in_Value1) const
-	{
-		TABLE::const_iterator iter = m_Table.begin();
-		for (; iter != m_Table.end(); ++iter)
-		{
-			if (iter->value == in_Value1)
-				break;
-		}
-		if (iter == m_Table.end())
-			return;
-		if (!IsParentDone(in_List, out_Completed))
-			return;
-		CPCAchievement* const own = in_List.Get(m_ID);
-		if (own == NULL || own->IsCompleted() == true)
-			return;
-		if (own->AddCount(iter->index, in_Count, iter->target) == true)
-		{
-			iter = m_Table.begin();
-			for (const TABLE::const_iterator end = m_Table.end(); iter != end; ++iter)
-			{
-				if (!own->IsReached(iter->index, iter->target))
-					break;
-			}
-			if (iter == m_Table.end())
-				Complete(in_List, out_Completed, own, m_Score, m_ID);
-		}
-		in_List.Save(own->GetData());
-		CPCAchievementMgr::Notify(in_List.GetOwner(), own);
-	}
-	// OFFSET: 0x00410C17
-	// FUNCTION: fn_00631
-	virtual void Edit(CPCAchievementMgr& in_List, const int in_Index, const int in_Value) const
-	{
-		TABLE::const_iterator iter = m_Table.begin();
-		for (; iter != m_Table.end(); ++iter)
-		{
-			if (iter->index == in_Index)
-				break;
-		}
-		if (iter == m_Table.end())
-			return;
-		CPCAchievement* const own = in_List.Get(m_ID);
-		if (own == NULL || own->IsCompleted() == true)
-			return;
-		if (own->SetCount(iter->index, in_Value, iter->target) == true)
-		{
-			iter = m_Table.begin();
-			for (const TABLE::const_iterator end = m_Table.end(); iter != end; ++iter)
-			{
-				if (!own->IsReached(iter->index, iter->target))
-					break;
-			}
-			if (iter == m_Table.end())
-				Complete(in_List, own, m_Score, m_ID);
-		}
-		in_List.Save(own->GetData());
-		CPCAchievementMgr::Notify(in_List.GetOwner(), own);
-	}
+	virtual void Update(CPCAchievementMgr& in_List, std::vector<int>& out_Completed, const int in_Count, const int in_Value1) const;
+	virtual void Edit(CPCAchievementMgr& in_List, const int in_Index, const int in_Value) const;
 	void CheckCompleted(CPCAchievementMgr& in_List) const;
 
 private:
 	const TABLE m_Table;  // +0x1c
 };
+
+// OFFSET: 0x00411110
+// FUNCTION: fn_00641
+void CACH_MultiMissionTwoCondition::Update(CPCAchievementMgr& in_List, std::vector<int>& out_Completed, const int in_Count, const int in_Value1) const
+{
+	const TABLE::const_iterator iter = std::find_if(m_Table.begin(), m_Table.end(),
+		[in_Value1](const ACHIEVEMENT_ENTRY& in_Entry) { return in_Entry.value == in_Value1; });
+	if (iter == m_Table.end())
+		return;
+	if (!IsParentDone(in_List, out_Completed))
+		return;
+	CPCAchievement* const own = in_List.Get(GetID());
+	if (own == NULL || own->IsCompleted() == true)
+		return;
+	if (own->AddCount(iter->index, in_Count, iter->target) == true)
+	{
+		const TABLE::const_iterator failed = std::find_if(m_Table.begin(), m_Table.end(),
+			[own](const ACHIEVEMENT_ENTRY& in_Entry) { return !own->IsReached(in_Entry.index, in_Entry.target); });
+		if (failed == m_Table.end())
+			Complete(in_List, out_Completed, own, GetScore(), GetID());
+	}
+	in_List.Save(own->GetData());
+	CPCAchievementMgr::Notify(in_List.GetOwner(), own);
+}
+
+// OFFSET: 0x00410C17
+// FUNCTION: fn_00631
+void CACH_MultiMissionTwoCondition::Edit(CPCAchievementMgr& in_List, const int in_Index, const int in_Value) const
+{
+	const TABLE::const_iterator iter = std::find_if(m_Table.begin(), m_Table.end(),
+		[in_Index](const ACHIEVEMENT_ENTRY& in_Entry) { return in_Entry.index == in_Index; });
+	if (iter == m_Table.end())
+		return;
+	CPCAchievement* const own = in_List.Get(GetID());
+	if (own == NULL || own->IsCompleted() == true)
+		return;
+	if (own->SetCount(iter->index, in_Value, iter->target) == true)
+	{
+		const TABLE::const_iterator failed = std::find_if(m_Table.begin(), m_Table.end(),
+			[own](const ACHIEVEMENT_ENTRY& in_Entry) { return !own->IsReached(in_Entry.index, in_Entry.target); });
+		if (failed == m_Table.end())
+			Complete(in_List, own, GetScore(), GetID());
+	}
+	in_List.Save(own->GetData());
+	CPCAchievementMgr::Notify(in_List.GetOwner(), own);
+}
 
 // 0x4108cc: a list of achievements that isn't complete looks at those that are, from its first up to one that can't be
 // made
