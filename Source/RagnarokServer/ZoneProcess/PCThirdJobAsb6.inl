@@ -302,7 +302,8 @@ CActor::SKILL_RETURN CPCFriendClass::SR_FLASHCOMBO(CPC* in_cpPC, CCharacter* in_
 {
 	static const SK_SR_FLASHCOMBO* cpSK_SR_FLASHCOMBO = static_cast<const SK_SR_FLASHCOMBO*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SR_FLASHCOMBO));
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
-	in_cpPC->m_pcSkill.MinusSpirits((short)cpSK_SR_FLASHCOMBO->GetNeedSpiritCount(in_Data.skLevel));
+	const int needSpiritCount = cpSK_SR_FLASHCOMBO->GetNeedSpiritCount(in_Data.skLevel);
+	in_cpPC->m_pcSkill.MinusSpirits((short)needSpiritCount);
 	in_cpPC->ResetEffective(EFST_COMBOATTACK, 0);
 	in_cpPC->ResetEffective(EFST_FLASHCOMBO, 0);
 	in_cpPC->m_asb6Fvar400.Reset(SKID_SR_FLASHCOMBO);
