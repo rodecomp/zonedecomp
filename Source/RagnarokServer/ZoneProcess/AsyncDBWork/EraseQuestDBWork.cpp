@@ -38,7 +38,7 @@ NAsyncDBWork::enumRETURN CEraseQuestDBWork::EraseQuest(NODBCCtrl& in_ODBCCtrl, c
 	SQLRETURN ret = Handler.ExecDirect("{call usp_erase_quest(?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\EraseQuestDBWork.cpp", 55, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\erasequestdbwork.cpp", 55, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -102,7 +102,7 @@ NAsyncDBWork::enumRETURN CEraseQuestDBWorkEX::EraseQuest(NODBCCtrl& in_ODBCCtrl,
 	SQLRETURN ret = Handler.ExecDirect("{call usp_erase_quest_ex(?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\EraseQuestDBWork.cpp", 126, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\erasequestdbwork.cpp", 126, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

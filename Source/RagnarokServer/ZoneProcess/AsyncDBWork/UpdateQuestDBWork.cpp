@@ -67,7 +67,7 @@ NAsyncDBWork::enumRETURN CUpdateQuestDBWork::UpdateQuest(NODBCCtrl& in_ODBCCtrl,
 	SQLRETURN ret = Handler.ExecDirect("{call usp_update_quest(?, ?, ? ,?, ?, ?, ?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\UpdateQuestDBWork.cpp", 86, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\updatequestdbwork.cpp", 86, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -159,7 +159,7 @@ NAsyncDBWork::enumRETURN CUpdateQuestDBWorkEX::UpdateQuest(NODBCCtrl& in_ODBCCtr
 	SQLRETURN ret = Handler.ExecDirect("{call usp_update_quest_ex2(?, ?, ? ,?, ?, ?, ?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\UpdateQuestDBWork.cpp", 201, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\updatequestdbwork.cpp", 201, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

@@ -72,8 +72,8 @@ NAsyncDBWork::enumRETURN CLoadCartADBWork::LoadCart(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call usp_GetItemCart(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\LoadCartADBWork.cpp", 133, NULL);
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\LoadCartADBWork.cpp", 134, "call usp_GetItemCart(%d)", m_GID);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadcartadbwork.cpp", 133, NULL);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadcartadbwork.cpp", 134, "call usp_GetItemCart(%d)", m_GID);
 		return RETURN_ERROR_ODBC;
 	}
 
@@ -101,7 +101,7 @@ NAsyncDBWork::enumRETURN CLoadCartADBWork::LoadCart(NODBCCtrl& in_ODBCCtrl)
 				int err = zlib.Uncompress(&m_Data[2], &DataLength, &Buffer[2], cbBuffer - 2);
 				if (err != Z_OK)
 				{
-					NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\LoadCartADBWork.cpp", 168,
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadcartadbwork.cpp", 168,
 						"cart item uncompress: error %d, AID:%d,GID:%d\n", err, m_AID, m_GID);
 					return RETURN_ERROR;
 				}
@@ -133,8 +133,8 @@ NAsyncDBWork::enumRETURN CLoadCartADBWork::InsertCart(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call usp_InsertCartItem(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\LoadCartADBWork.cpp", 208, NULL);
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\LoadCartADBWork.cpp", 209, "call usp_InsertCartItem(%d)", m_GID);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadcartadbwork.cpp", 208, NULL);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadcartadbwork.cpp", 209, "call usp_InsertCartItem(%d)", m_GID);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

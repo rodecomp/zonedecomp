@@ -68,8 +68,8 @@ NAsyncDBWork::enumRETURN CInsertQuestDBWork::InsertQuest(NODBCCtrl& in_ODBCCtrl,
 	SQLRETURN ret = Handler.ExecDirect("{call usp_insert_quest(?, ?, ? ,?, ?, ?, ?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\InsertQuestDBWork.cpp", 85, NULL);
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\InsertQuestDBWork.cpp", 86,
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\insertquestdbwork.cpp", 85, NULL);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\insertquestdbwork.cpp", 86,
 			"call usp_insert_quest(%d, %d, %d, %d, %d , %d, %d, %d, %d, %d", in_GID, in_QID, in_Complete, in_Active,
 			in_Mob_1_Id, in_Mob_1_Count, in_Mob_2_Id, in_Mob_2_Count, in_Mob_3_Id, in_Mob_3_Count);
 		return RETURN_ERROR_ODBC;
@@ -163,8 +163,8 @@ NAsyncDBWork::enumRETURN CInsertQuestDBWorkEX::InsertQuest(NODBCCtrl& in_ODBCCtr
 	SQLRETURN ret = Handler.ExecDirect("{call usp_insert_quest_ex2(?, ?, ? ,?, ?, ?, ?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\InsertQuestDBWork.cpp", 202, NULL);
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\InsertQuestDBWork.cpp", 203,
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\insertquestdbwork.cpp", 202, NULL);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\insertquestdbwork.cpp", 203,
 			"call usp_insert_quest_ex2(%d, %d, %d, %d, %I64d, %d, %I64d, %d, %I64d, %d", in_GID, in_QID, in_Complete, in_Active,
 			in_Hunt_1_Ident, in_Hunt_1_Count, in_Hunt_2_Ident, in_Hunt_2_Count, in_Hunt_3_Ident, in_Hunt_3_Count);
 		return RETURN_ERROR_ODBC;

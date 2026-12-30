@@ -14,7 +14,7 @@ int CPKInfoMgr::GetPKInfo(unsigned long GID, PKInfo& info)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPKInfoMgr.cpp", 52, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpkinfomgr.cpp", 52, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -37,7 +37,7 @@ int CPKInfoMgr::GetPKInfo(unsigned long GID, PKInfo& info)
 	}
 	else if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("CPKInfoMgr.cpp", 75, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpkinfomgr.cpp", 75, NULL);
 		Handler.Disconnect();
 		return -1;
 	}
@@ -70,7 +70,7 @@ int CPKInfoMgr::UpdatePKInfo(unsigned long GID, PKInfo info)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPKInfoMgr.cpp", 110, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpkinfomgr.cpp", 110, NULL);
 			Handler.Disconnect();
 		}
 		return -1;

@@ -77,7 +77,7 @@ NAsyncDBWork::enumRETURN CLoadStoreADBWork::LoadStore(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call usp_getstore(?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\LoadStoreADBWork.cpp", 229, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadstoreadbwork.cpp", 229, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 
@@ -105,7 +105,7 @@ NAsyncDBWork::enumRETURN CLoadStoreADBWork::LoadStore(NODBCCtrl& in_ODBCCtrl)
 				int err = zlib.Uncompress(&m_Data[2], &DataLength, &Buffer[2], cbBuffer - 2);
 				if (err != Z_OK)
 				{
-					NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\LoadStoreADBWork.cpp", 260,
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadstoreadbwork.cpp", 260,
 						"stored item uncompress: error %d, AID:%d,GID:%d\n", err, m_AID, m_GID);
 					return RETURN_ERROR;
 				}
@@ -122,7 +122,7 @@ NAsyncDBWork::enumRETURN CLoadStoreADBWork::LoadStore(NODBCCtrl& in_ODBCCtrl)
 		m_Length = 0;
 		return RETURN_NO_DATA;
 	default:
-		Handler.OutputErrorString("AsyncDBWork\\LoadStoreADBWork.cpp", 283, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadstoreadbwork.cpp", 283, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 }
@@ -139,7 +139,7 @@ NAsyncDBWork::enumRETURN CLoadStoreADBWork::InsertStore(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call usp_insertstore(?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\LoadStoreADBWork.cpp", 309, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadstoreadbwork.cpp", 309, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

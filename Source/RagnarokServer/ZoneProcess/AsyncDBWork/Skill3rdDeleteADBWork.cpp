@@ -32,7 +32,7 @@ NAsyncDBWork::enumRETURN CSkill3rdDeleteADBWork::Skill3rd_Delete(NODBCCtrl& in_O
 	SQLRETURN ret = Handler.ExecDirect("{call usp_Skill_Rebuild_delete(?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\Skill3rdDeleteADBWork.cpp", 59, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\skill3rddeleteadbwork.cpp", 59, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -52,7 +52,7 @@ NAsyncDBWork::enumRETURN CSkill3rdDeleteADBWork::Skill3rd_DeleteCoolTime(NODBCCt
 	SQLRETURN ret = Handler.ExecDirect("{call dbo.usp_Skill_CoolTime_delete(?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\Skill3rdDeleteADBWork.cpp", 79, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\skill3rddeleteadbwork.cpp", 79, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

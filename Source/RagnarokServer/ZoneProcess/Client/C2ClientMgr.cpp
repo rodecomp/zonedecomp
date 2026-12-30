@@ -162,7 +162,7 @@ void C2ClientMgr::OnDisconnect(const unsigned int in_hClient)
 		N3IPAddr ip(C2InterServerClient::GetObj()->GetServerIPAddr());
 		int port = C2InterServerClient::GetObj()->GetServerPortNum();
 		NOutputTextMgr::GetObj()->InsertFmt("[ISVR] disconnected. [%s, %d]", N3IPAddapter(ip), port);
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 150, "[ISVR] disconnected. [%s, %d]",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\c2clientmgr.cpp", 150, "[ISVR] disconnected. [%s, %d]",
 			N3IPAddapter(ip), port);
 		N3Scheduler<C2ClientMgr>::TASKPTR task(new (std::nothrow) lcC2ClientConnect(C2InterServerClient::GetObj(), 10000));
 		m_Scheduler.Insert(task);
@@ -172,7 +172,7 @@ void C2ClientMgr::OnDisconnect(const unsigned int in_hClient)
 		N3IPAddr ip = C2CharacterServerClient::GetObj()->GetServerIPAddr();
 		int port = C2CharacterServerClient::GetObj()->GetServerPortNum();
 		NOutputTextMgr::GetObj()->InsertFmt("[HSVR] disconnected. [%s, %d]", N3IPAddapter(ip), port);
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 163, "[HSVR] disconnected. [%s, %d]",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\c2clientmgr.cpp", 163, "[HSVR] disconnected. [%s, %d]",
 			N3IPAddapter(ip), port);
 		N3Scheduler<C2ClientMgr>::TASKPTR task(new (std::nothrow) lcC2ClientConnect(C2CharacterServerClient::GetObj(), 10000));
 		m_Scheduler.Insert(task);
@@ -189,9 +189,9 @@ void C2ClientMgr::OnMSG_CONNECT_FAIL(const unsigned int in_hClient, const std::s
 		int port = C2InterServerClient::GetObj()->GetServerPortNum();
 		NOutputTextMgr::GetObj()->InsertFmt("[ISVR] connect fail : %s", in_Msg.c_str());
 		NOutputTextMgr::GetObj()->InsertFmt("[ISVR] %s:%d", N3IPAddapter(ip), port);
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 210, "[ISVR] connect fail : %s",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\c2clientmgr.cpp", 210, "[ISVR] connect fail : %s",
 			in_Msg.c_str());
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 211, "[ISVR] %s:%d", N3IPAddapter(ip), port);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\c2clientmgr.cpp", 211, "[ISVR] %s:%d", N3IPAddapter(ip), port);
 		m_Scheduler.Insert(N3Scheduler<C2ClientMgr>::TASKPTR(new (std::nothrow) lcC2ClientConnect(C2InterServerClient::GetObj(), 10000)));
 	}
 	else if (in_hClient == C2CharacterServerClient::GetObj()->GetMyID())
@@ -200,9 +200,9 @@ void C2ClientMgr::OnMSG_CONNECT_FAIL(const unsigned int in_hClient, const std::s
 		int port = C2CharacterServerClient::GetObj()->GetServerPortNum();
 		NOutputTextMgr::GetObj()->InsertFmt("[HSVR] connect fail : %s", in_Msg.c_str());
 		NOutputTextMgr::GetObj()->InsertFmt("[HSVR] %s:%d", N3IPAddapter(ip), port);
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 225, "[HSVR] connect fail : %s",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\c2clientmgr.cpp", 225, "[HSVR] connect fail : %s",
 			in_Msg.c_str());
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\C2ClientMgr.cpp", 226, "[HSVR] %s:%d", N3IPAddapter(ip), port);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\c2clientmgr.cpp", 226, "[HSVR] %s:%d", N3IPAddapter(ip), port);
 		m_Scheduler.Insert(N3Scheduler<C2ClientMgr>::TASKPTR(new (std::nothrow) lcC2ClientConnect(C2CharacterServerClient::GetObj(), 10000)));
 	}
 }

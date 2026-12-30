@@ -91,13 +91,13 @@ void CMemorialDungeonMgr::Add(const unsigned long in_ExistZSID, const std::strin
 	std::map<unsigned long, CMemorialDungeon>::iterator iter = m_Container.find(in_hPartyID);  // base keys them by the party: Remove gets that too
 	if (iter != m_Container.end())
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("Memorial Dungeon\\MemorialDungeonMgr.cpp", 0x51, "memorial dungeon add error");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\memorial dungeon\\memorialdungeonmgr.cpp", 0x51, "memorial dungeon add error");
 		return;
 	}
 	bool bInserted = m_Container.insert(std::make_pair(in_hPartyID,
 		CMemorialDungeon(in_ExistZSID, in_Name, in_hPartyID, in_PartyName, in_MemorialDungeonID, in_Factor))).second;
 	if (!bInserted)
-		NCriticalErrorLog::GetObj()->WriteFmt("Memorial Dungeon\\MemorialDungeonMgr.cpp", 0x57, "memorial dungeon add error");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\memorial dungeon\\memorialdungeonmgr.cpp", 0x57, "memorial dungeon add error");
 }
 
 // OFFSET: 0x0073B8DC
@@ -107,7 +107,7 @@ void CMemorialDungeonMgr::Remove(const unsigned long in_MemorialDungeonID)
 	std::map<unsigned long, CMemorialDungeon>::iterator iter = m_Container.find(in_MemorialDungeonID);
 	if (iter == m_Container.end())
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("Memorial Dungeon\\MemorialDungeonMgr.cpp", 0x62, "memorial dungeon remove error");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\memorial dungeon\\memorialdungeonmgr.cpp", 0x62, "memorial dungeon remove error");
 		return;
 	}
 	m_Container.erase(iter);

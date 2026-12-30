@@ -422,7 +422,7 @@ void C2InterServerClientPacketHandler:: OnIZ_OPEN_GUILDSTORAGE(const PACKET_IZ_A
 		ack.right = 0;
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\InterServerClient\\C2InterServerClientPacketHandler.cpp", 1125,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\interserverclient\\c2interserverclientpackethandler.cpp", 1125,
 			"wrong value result packet. [value: %d]", in_Packet.result);
 		return;
 	}
@@ -581,7 +581,7 @@ void C2InterServerClientPacketHandler:: OnIZ_RELAY(const int in_Length, const ch
 		break;
 	}
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("Client\\InterServerClient\\C2InterServerClientPacketHandler.cpp", 395,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\client\\interserverclient\\c2interserverclientpackethandler.cpp", 395,
 			"Wrong Relay Identity Value. [ID: %d]", packet.identity);
 		break;
 	}

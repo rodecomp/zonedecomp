@@ -1067,7 +1067,7 @@ bool CScriptEventHandler::FuncIncGlobalVar(const char* name, int value)
 		char buf[128] = {0};
 		sprintf_s(buf, 128, "too long globalvar name (IncGlobalVar) %s\n", name);
 		EventLog(buf);
-		NCriticalErrorLog::GetObj()->WriteFmt("ScriptEventHandlerFunc.cpp", 1681, buf);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scripteventhandlerfunc.cpp", 1681, buf);
 		return false;
 	}
 	int result = InstanceCGlobalVarDB()->IncGlobalVar(name, value);
@@ -1081,7 +1081,7 @@ bool CScriptEventHandler::FuncIncGlobalVar(const char* name, int value)
 		char buf[128] = {0};
 		sprintf_s(buf, 128, "FuncIncGlobalVar failed! no %s in db \n", name);
 		EventLog(buf);
-		NCriticalErrorLog::GetObj()->WriteFmt("ScriptEventHandlerFunc.cpp", 1702, buf);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scripteventhandlerfunc.cpp", 1702, buf);
 		return false;
 	}
 	EventLog("FuncIncGlobalVar failed! \n", name);
@@ -1099,7 +1099,7 @@ bool CScriptEventHandler::FuncDecGlobalVar(const char* name, int value)
 		char buf[128] = {0};
 		sprintf_s(buf, 128, "too long globalvar name (DecGlobalVar) %s\n", name);
 		EventLog(buf);
-		NCriticalErrorLog::GetObj()->WriteFmt("ScriptEventHandlerFunc.cpp", 1731, buf);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scripteventhandlerfunc.cpp", 1731, buf);
 		return false;
 	}
 	int result = InstanceCGlobalVarDB()->DecGlobalVar(name, value);
@@ -1113,7 +1113,7 @@ bool CScriptEventHandler::FuncDecGlobalVar(const char* name, int value)
 		char buf[128] = {0};
 		sprintf_s(buf, 128, "FuncDecGlobalVar failed! no %s in db \n", name);
 		EventLog(buf);
-		NCriticalErrorLog::GetObj()->WriteFmt("ScriptEventHandlerFunc.cpp", 1751, buf);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\scripteventhandlerfunc.cpp", 1751, buf);
 		return false;
 	}
 	EventLog("FuncDecGlobalVar failed! \n", name);

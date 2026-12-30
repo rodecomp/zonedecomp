@@ -18,7 +18,7 @@ int CPvPScoreDB::Insert(PVPSCORE_INFO* info)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPvPScoreDB.cpp", 84, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpvpscoredb.cpp", 84, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -43,7 +43,7 @@ int CPvPScoreDB::Update(PVPSCORE_INFO* info)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CPvPScoreDB.cpp", 106, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpvpscoredb.cpp", 106, NULL);
 			Handler.Disconnect();
 		}
 		return Insert(info);

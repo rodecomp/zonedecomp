@@ -183,7 +183,7 @@ void CInstantMapMgr::RequestDestory(const int in_mapID, const std::string in_map
 			CInstantMapCtrl* ctrl = iter->second;
 			if (ctrl == NULL)
 				break;
-			NCriticalErrorLog::GetObj()->WriteFmt("Instant map\\InstantMapMgr.cpp", 219,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapmgr.cpp", 219,
 				"RequestDestory : MapID(%d), MapName(%s) Request Destroy2 Msg.", in_mapID, in_mapName.c_str());
 			N3MessageMgr::GetObj()->Post(ctrl->GetMyID(), N3MSGID(N3Object::CInstantMapCtrl, MSG_REQ_DESTROY), 0, 0);
 			return;
@@ -211,9 +211,9 @@ bool CInstantMapMgr::RequestCreate(const unsigned int in_hRequester, const int i
 		delete ctrl;
 		return false;
 	}
-	MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "Instant map\\InstantMapMgr.cpp", 0x109, in_hRequester, 0,
+	MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapmgr.cpp", 0x109, in_hRequester, 0,
 		"recv from Inter server request create instant map [%s](%d)", in_mapName.c_str(), in_mapID);
-	WriteInstantMapTrace(g_cpInstantMapTraceLog, "Instant map\\InstantMapMgr.cpp", 0x106, in_hRequester, 0, "recv from Inter server request create instant map [%s](%d)", in_mapName.c_str(), in_mapID);
+	WriteInstantMapTrace(g_cpInstantMapTraceLog, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\instant map\\instantmapmgr.cpp", 0x106, in_hRequester, 0, "recv from Inter server request create instant map [%s](%d)", in_mapName.c_str(), in_mapID);
 	return true;
 }
 
