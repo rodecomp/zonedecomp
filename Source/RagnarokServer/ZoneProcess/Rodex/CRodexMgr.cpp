@@ -34,7 +34,7 @@ const CInstantVar::enumVAR INSTANTVAR_MAILLIST = (CInstantVar::enumVAR)0x7a;  //
 const int MONOPOLY_RODEX = 4;
 const int SCHEDULER_MAILLIST = 0x82;
 const short ITEM_DB_FORMAT = 6;
-const char* const SOURCE_FILE = "CRodexMgr.cpp";
+#define SOURCE_FILE "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\crodexmgr.cpp"
 
 enum { ASSISTANT_MAIL_ITEM_COUNT = 5 };
 enum { ITEMLOG_MAIL_FEE = 0x44, ITEMLOG_MAIL_CASHITEM = 0x39 };  // names ours
