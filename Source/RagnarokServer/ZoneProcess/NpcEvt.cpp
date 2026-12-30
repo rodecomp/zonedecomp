@@ -1449,7 +1449,6 @@ void CNpcEvt::OnCashItemList(CPC* pc, int in_CashPoint, int in_Point)
 {
 	char buf[0x800];
 	int len = 0;
-	AegisSellItemInfo item;
 	if (in_CashPoint < 0)
 	{
 		AegisCashErrorPacket err;
@@ -1458,33 +1457,32 @@ void CNpcEvt::OnCashItemList(CPC* pc, int in_CashPoint, int in_Point)
 		err.point = 0;
 		err.code = 2;
 		pc->Send(sizeof(err), (char*)&err);
-		return;
 	}
-	for (std::vector<CCashItemShopScript::CProduct>::iterator it = m_cashMap.begin(); it != m_cashMap.end();)
+	else
 	{
-		const int price = it->price;
-		if ((int)it->ITID < 1)
+		for (std::vector<CCashItemShopScript::CProduct>::iterator it = m_cashMap.begin(); it != m_cashMap.end();)
 		{
+			const int price = it->price;
+			if ((int)it->ITID < 1)
+			{
+				++it;
+				continue;
+			}
+			CITP* itp = g_itpMgr.GetITP(it->ITID);
+			if (itp != NULL)
+			{
+				AegisSellItemInfo item;
+				item.price = price;
+				item.discountPrice = price;
+				item.type = (unsigned char)itp->GetType();
+				item.ITID = itp->m_ITID;
+				memcpy_s(buf + len, sizeof(buf) - len, &item, sizeof(item));
+				len += sizeof(item);
+				if (len > 2000)
+					break;
+			}
 			++it;
-			continue;
 		}
-		CITP* itp = g_itpMgr.GetITP(it->ITID);
-		if (itp == NULL)
-		{
-			++it;
-			continue;
-		}
-		item.price = price;
-		item.discountPrice = price;
-		item.type = (unsigned char)itp->GetType();
-		item.ITID = itp->m_ITID;
-		memcpy_s(buf + len, sizeof(buf) - len, &item, sizeof(item));
-		len += sizeof(item);
-		if (len > 2000)
-			break;
-		++it;
-	}
-	{
 		AegisCashListHeader head;
 		head.header = 0x287;
 		head.count = in_CashPoint;
