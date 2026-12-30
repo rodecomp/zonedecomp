@@ -95,12 +95,12 @@ bool CAchievement::InsertReward(const int in_Type, const int in_Value1, const in
 // the conditions
 
 // the event itself counts (vtable 0x810d24)
-class CAchievementCount : public CAchievement  // 0x20 bytes
+class CACH_MissionOneCondition : public CAchievement  // 0x20 bytes
 {
 public:
 	// OFFSET: 0x00412382
 	// FUNCTION: fn_00686
-	CAchievementCount(const int in_ID, const int in_Score, const int in_ParentID, const int in_Target)
+	CACH_MissionOneCondition(const int in_ID, const int in_Score, const int in_ParentID, const int in_Target)
 		: CAchievement(in_ID, in_Score, in_ParentID), m_Target(in_Target) {}
 	// OFFSET: 0x00410F1E
 	// FUNCTION: fn_00638
@@ -136,12 +136,12 @@ private:
 };
 
 // the event's value is this one, or at least this one (0x810d3c)
-class CAchievementValue : public CAchievement  // 0x28 bytes
+class CACH_MissionTwoCondition : public CAchievement  // 0x28 bytes
 {
 public:
 	// OFFSET: 0x0041240E
 	// FUNCTION: fn_00688
-	CAchievementValue(const int in_ID, const int in_Score, const int in_ParentID, const int in_Value, const int in_Target,
+	CACH_MissionTwoCondition(const int in_ID, const int in_Score, const int in_ParentID, const int in_Value, const int in_Target,
 		const bool in_isExact)
 		: CAchievement(in_ID, in_Score, in_ParentID), m_Value(in_Value), m_Target(in_Target), m_isExact(in_isExact) {}
 	// OFFSET: 0x00411065
@@ -187,12 +187,12 @@ private:
 };
 
 // the first value is this one, and the second is this one or at least this one (0x810d54)
-class CAchievementTypeValue : public CAchievement  // 0x2c bytes
+class CACH_MissionThreeCondition : public CAchievement  // 0x2c bytes
 {
 public:
 	// OFFSET: 0x004123BF
 	// FUNCTION: fn_00687
-	CAchievementTypeValue(const int in_ID, const int in_Score, const int in_ParentID, const int in_Type, const int in_Value,
+	CACH_MissionThreeCondition(const int in_ID, const int in_Score, const int in_ParentID, const int in_Type, const int in_Value,
 		const int in_Target, const bool in_isExact)
 		: CAchievement(in_ID, in_Score, in_ParentID), m_Type(in_Type), m_Value(in_Value), m_Target(in_Target), m_isExact(in_isExact) {}
 	// OFFSET: 0x00410FB2
@@ -242,12 +242,12 @@ private:
 };
 
 // the value is in the list (0x810d6c)
-class CAchievementList : public CAchievement  // 0x2c bytes
+class CACH_MissionCheckComparingList : public CAchievement  // 0x2c bytes
 {
 public:
 	// OFFSET: 0x004122DE
 	// FUNCTION: fn_00684
-	CAchievementList(const int in_ID, const int in_Score, const int in_ParentID, const std::vector<int>& in_List,
+	CACH_MissionCheckComparingList(const int in_ID, const int in_Score, const int in_ParentID, const std::vector<int>& in_List,
 		const int in_Target)
 		: CAchievement(in_ID, in_Score, in_ParentID), m_List(in_List), m_Target(in_Target) {}
 	// OFFSET: 0x00410DA1
@@ -293,12 +293,12 @@ private:
 };
 
 // the first value is in the list, and the second is this one or at least this one (0x810d84)
-class CAchievementListValue : public CAchievement  // 0x34 bytes
+class CACH_MissionCheckComparingListOneCondition : public CAchievement  // 0x34 bytes
 {
 public:
 	// OFFSET: 0x0041232A
 	// FUNCTION: fn_00685
-	CAchievementListValue(const int in_ID, const int in_Score, const int in_ParentID, const std::vector<int>& in_List,
+	CACH_MissionCheckComparingListOneCondition(const int in_ID, const int in_Score, const int in_ParentID, const std::vector<int>& in_List,
 		const int in_Value, const int in_Target, const bool in_isExact)
 		: CAchievement(in_ID, in_Score, in_ParentID), m_List(in_List), m_Value(in_Value), m_Target(in_Target), m_isExact(in_isExact) {}
 	// OFFSET: 0x00410E53
@@ -354,14 +354,14 @@ private:
 };
 
 // up to ten values, each with a count of its own; all must be reached (0x810d9c)
-class CAchievementTable : public CAchievement  // 0x28 bytes
+class CACH_MultiMissionTwoCondition : public CAchievement  // 0x28 bytes
 {
 public:
 	typedef std::vector<ACHIEVEMENT_ENTRY> TABLE;
 
 	// OFFSET: 0x00412457
 	// FUNCTION: fn_00689
-	CAchievementTable(const int in_ID, const int in_Score, const int in_ParentID, const TABLE& in_Table)
+	CACH_MultiMissionTwoCondition(const int in_ID, const int in_Score, const int in_ParentID, const TABLE& in_Table)
 		: CAchievement(in_ID, in_Score, in_ParentID), m_Table(in_Table) {}
 
 	// OFFSET: 0x00411110
@@ -434,7 +434,7 @@ private:
 // made
 // OFFSET: 0x004108CC
 // FUNCTION: fn_00623
-void CAchievementTable::CheckCompleted(CPCAchievementMgr& in_List) const
+void CACH_MultiMissionTwoCondition::CheckCompleted(CPCAchievementMgr& in_List) const
 {
 	const CPCAchievement* const own = in_List.Get(m_ID);
 	if (own == NULL || own->IsCompleted() == true)
@@ -2550,7 +2550,7 @@ std::pair<bool, std::string> CAchievementMgr::InsertCount(const int in_ID, const
 {
 	if (Get(in_ID) != NULL)
 		return std::make_pair(false, ThreadText("duplicate ACH ID [%d]", in_ID));
-	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CAchievementCount(in_ID, in_Score, in_ParentID, in_Target)));
+	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CACH_MissionOneCondition(in_ID, in_Score, in_ParentID, in_Target)));
 	return std::make_pair(true, "good");
 }
 
@@ -2561,7 +2561,7 @@ std::pair<bool, std::string> CAchievementMgr::InsertValue(const int in_ID, const
 {
 	if (Get(in_ID) != NULL)
 		return std::make_pair(false, ThreadText("duplicate ACH ID [%d]", in_ID));
-	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CAchievementValue(in_ID, in_Score, in_ParentID, in_Value, in_Target, in_isExact)));
+	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CACH_MissionTwoCondition(in_ID, in_Score, in_ParentID, in_Value, in_Target, in_isExact)));
 	return std::make_pair(true, "good");
 }
 
@@ -2572,7 +2572,7 @@ std::pair<bool, std::string> CAchievementMgr::InsertTypeValue(const int in_ID, c
 {
 	if (Get(in_ID) != NULL)
 		return std::make_pair(false, ThreadText("duplicate ACH ID [%d]", in_ID));
-	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CAchievementTypeValue(in_ID, in_Score, in_ParentID, in_Type, in_Value, in_Target, in_isExact)));
+	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CACH_MissionThreeCondition(in_ID, in_Score, in_ParentID, in_Type, in_Value, in_Target, in_isExact)));
 	return std::make_pair(true, "good");
 }
 
@@ -2583,7 +2583,7 @@ std::pair<bool, std::string> CAchievementMgr::InsertList(const int in_ID, const 
 {
 	if (Get(in_ID) != NULL)
 		return std::make_pair(false, ThreadText("duplicate ACH ID [%d]", in_ID));
-	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CAchievementList(in_ID, in_Score, in_ParentID, in_List, in_Target)));
+	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CACH_MissionCheckComparingList(in_ID, in_Score, in_ParentID, in_List, in_Target)));
 	return std::make_pair(true, "good");
 }
 
@@ -2594,7 +2594,7 @@ std::pair<bool, std::string> CAchievementMgr::InsertListValue(const int in_ID, c
 {
 	if (Get(in_ID) != NULL)
 		return std::make_pair(false, ThreadText("duplicate ACH ID [%d]", in_ID));
-	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CAchievementListValue(in_ID, in_Score, in_ParentID, in_List, in_Value, in_Target, in_isExact)));
+	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CACH_MissionCheckComparingListOneCondition(in_ID, in_Score, in_ParentID, in_List, in_Value, in_Target, in_isExact)));
 	return std::make_pair(true, "good");
 }
 
@@ -2605,7 +2605,7 @@ std::pair<bool, std::string> CAchievementMgr::InsertTable(const int in_ID, const
 {
 	if (Get(in_ID) != NULL)
 		return std::make_pair(false, ThreadText("duplicate ACH ID [%d]", in_ID));
-	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CAchievementTable(in_ID, in_Score, in_ParentID, in_Table)));
+	m_List.insert(std::map<int, CAchievement*>::value_type(in_ID, new (std::nothrow) CACH_MultiMissionTwoCondition(in_ID, in_Score, in_ParentID, in_Table)));
 	return std::make_pair(true, "good");
 }
 
@@ -2851,5 +2851,5 @@ void CAchievementMgr::CheckCompleted(CPCAchievementMgr& in_List) const
 	if (iter == m_EventList.end())
 		return;
 	for (const CAchievement* const achievement : iter->second)
-		static_cast<const CAchievementTable*>(achievement)->CheckCompleted(in_List);
+		static_cast<const CACH_MultiMissionTwoCondition*>(achievement)->CheckCompleted(in_List);
 }
