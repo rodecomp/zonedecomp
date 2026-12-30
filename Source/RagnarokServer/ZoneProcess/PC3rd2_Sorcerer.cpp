@@ -1711,60 +1711,57 @@ CActor::SKILL_RETURN CPC::SO_EL_ANALYSIS(const MSG_TYPE_SKILLDATA& in_Data)
 // FUNCTION: fn_04904
 void CPC::SO_EL_ANALYSIS_DISASSEMBLY(bool in_bCancel, const std::vector<std::pair<int, int> >& in_Items)
 {
-	if ((int)m_InstantVar(CInstantVar::enumVAR(0x3d)) == 1)
-	{
-		if (!in_bCancel)
-		{
-			for (std::vector<std::pair<int, int> >::const_iterator it = in_Items.begin(); it != in_Items.end(); ++it)
-			{
-				int index = it->first;
-				int cnt = it->second;
-				IVItItem* item = m_pcitemInventoryMgr.SearchItem(0, (short)index);
-				if (item == NULL || item->GetCount() < cnt)
-				{
-					this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_sorcerer.cpp", 0xb04, 4, timeGetTime());
-					break;
-				}
-				if (!item->m_isIdentified)
-					continue;
-				int newID;
-				switch (item->GetID())
-				{
-				case 0x3e2: newID = 0x3de; break;
-				case 0x3e3: newID = 0x3df; break;
-				case 0x3e4: newID = 0x3e0; break;
-				case 0x3e5: newID = 0x3e1; break;
-				default:
-					newID = 0;
-					break;
-				}
-				if (newID == 0)
-				{
-					this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_sorcerer.cpp", 0xb19, 4, timeGetTime());
-					break;
-				}
-				int total = 0;
-				for (int i = 0; i < cnt; ++i)
-				{
-					const int r = GetServerRandom(0, 20000) % 100;
-					int add = 5;
-					if (r <= 50)
-						add = 3;
-					else if (r <= 90)
-						add = 4;
-					total += add;
-				}
-				if (this->OnAddItem(newID, 0, total, 0, false, 2) != NULL)
-				{
-					m_pcitemInventoryMgr.DeleteItem(0, (short)index, (short)cnt);
-					this->NotifyDeleteItemFromBody((unsigned short)index, (short)cnt, 7);
-				}
-			}
-		}
-	}
-	else
+	if ((int)m_InstantVar(CInstantVar::enumVAR(0x3d)) != 1)
 	{
 		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_sorcerer.cpp", 0xb3f, 4, timeGetTime());
+	}
+	else if (!in_bCancel)
+	{
+		for (std::vector<std::pair<int, int> >::const_iterator it = in_Items.begin(); it != in_Items.end(); ++it)
+		{
+			int index = it->first;
+			int cnt = it->second;
+			IVItItem* item = m_pcitemInventoryMgr.SearchItem(0, (short)index);
+			if (item == NULL || item->GetCount() < cnt)
+			{
+				this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_sorcerer.cpp", 0xb04, 4, timeGetTime());
+				break;
+			}
+			if (!item->m_isIdentified)
+				continue;
+			int newID;
+			switch (item->GetID())
+			{
+			case 0x3e2: newID = 0x3de; break;
+			case 0x3e3: newID = 0x3df; break;
+			case 0x3e4: newID = 0x3e0; break;
+			case 0x3e5: newID = 0x3e1; break;
+			default:
+				newID = 0;
+				break;
+			}
+			if (newID == 0)
+			{
+				this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_sorcerer.cpp", 0xb19, 4, timeGetTime());
+				break;
+			}
+			int total = 0;
+			for (int i = 0; i < cnt; ++i)
+			{
+				const int r = GetServerRandom(0, 20000) % 100;
+				int add = 5;
+				if (r <= 50)
+					add = 3;
+				else if (r <= 90)
+					add = 4;
+				total += add;
+			}
+			if (this->OnAddItem(newID, 0, total, 0, false, 2) != NULL)
+			{
+				m_pcitemInventoryMgr.DeleteItem(0, (short)index, (short)cnt);
+				this->NotifyDeleteItemFromBody((unsigned short)index, (short)cnt, 7);
+			}
+		}
 	}
 
 	if (this->GetEffective(EFST_SO_EL_ANALYSIS_DISASSEMBLY_OPERATOR, 0) == 0)
