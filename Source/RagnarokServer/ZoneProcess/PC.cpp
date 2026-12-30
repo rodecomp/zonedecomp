@@ -12362,7 +12362,6 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 		return;
 	if (GetGDID() <= 0)
 		return;
-	CInsertGuildStorageLogADBWork* work = NULL;
 	switch (in_pItem->GetType())
 	{
 	case INVENTORYITEMTYPE_NORMALITEM:
@@ -12370,14 +12369,19 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 		CITP* itp = g_itpMgr.GetITP(in_pItem->GetID());
 		if (itp == NULL)
 			return;
-		work = CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Get();
+		CInsertGuildStorageLogADBWork* work = CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Get();
 		if (work == NULL)
 			return;
 		const int itemType = itp->GetType();
-		const bool isIdentified = in_pItem->IsIdentified();
 		work->Init(GetAccountID(), GetCharacterID(), m_characterInfo.characterName, GetGDID(), in_pItem->GetID(), in_pItem->GetCount(),
-			in_Action, 0, 0, isIdentified, itemType, in_pItem->m_slotInfo.info[0],
-			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3] , 0);
+			in_Action, 0, 0, in_pItem->IsIdentified(), itemType, in_pItem->m_slotInfo.info[0],
+			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3], 0);
+		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
+		{
+			CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Put(work);
+			return;
+		}
+		SetEffective(EFST_NOACTION_WAIT, 40000, work->GetIdentity(), work->GetType(), timeGetTime(), 0);
 		break;
 	}
 	case INVENTORYITEMTYPE_NORMALARROWITEM:
@@ -12385,14 +12389,19 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 		CITP* itp = g_itpMgr.GetITP(in_pItem->GetID());
 		if (itp == NULL)
 			return;
-		work = CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Get();
+		CInsertGuildStorageLogADBWork* work = CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Get();
 		if (work == NULL)
 			return;
 		const int itemType = itp->GetType();
-		const bool isIdentified = in_pItem->IsIdentified();
 		work->Init(GetAccountID(), GetCharacterID(), m_characterInfo.characterName, GetGDID(), in_pItem->GetID(), in_pItem->GetCount(),
-			in_Action, 0, 0, isIdentified, itemType, in_pItem->m_slotInfo.info[0],
-			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3] , 0);
+			in_Action, 0, 0, in_pItem->IsIdentified(), itemType, in_pItem->m_slotInfo.info[0],
+			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3], 0);
+		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
+		{
+			CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Put(work);
+			return;
+		}
+		SetEffective(EFST_NOACTION_WAIT, 40000, work->GetIdentity(), work->GetType(), timeGetTime(), 0);
 		break;
 	}
 	case INVENTORYITEMTYPE_EQUIPITEM:
@@ -12400,14 +12409,19 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 		CITP* itp = g_itpMgr.GetITP(in_pItem->GetID());
 		if (itp == NULL)
 			return;
-		work = CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Get();
+		CInsertGuildStorageLogADBWork* work = CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Get();
 		if (work == NULL)
 			return;
 		const int itemType = itp->GetType();
-		const bool isIdentified = in_pItem->IsIdentified();
 		work->Init(GetAccountID(), GetCharacterID(), m_characterInfo.characterName, GetGDID(), in_pItem->GetID(), 1,
-			in_Action, static_cast<const IVItEquipItem*>(in_pItem)->GetRefiningLevel(), in_pItem->GetUniqueIdentityNumV2(), isIdentified, itemType, in_pItem->m_slotInfo.info[0],
-			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3] , 0);
+			in_Action, static_cast<const IVItEquipItem*>(in_pItem)->GetRefiningLevel(), in_pItem->GetUniqueIdentityNumV2(), in_pItem->IsIdentified(), itemType, in_pItem->m_slotInfo.info[0],
+			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3], 0);
+		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
+		{
+			CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Put(work);
+			return;
+		}
+		SetEffective(EFST_NOACTION_WAIT, 40000, work->GetIdentity(), work->GetType(), timeGetTime(), 0);
 		break;
 	}
 	case INVENTORYITEMTYPE_QUESTITEM:
@@ -12415,25 +12429,24 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 		CITP* itp = g_itpMgr.GetITP(in_pItem->GetID());
 		if (itp == NULL)
 			return;
-		work = CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Get();
+		CInsertGuildStorageLogADBWork* work = CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Get();
 		if (work == NULL)
 			return;
 		const int itemType = itp->GetType();
-		const bool isIdentified = in_pItem->IsIdentified();
 		work->Init(GetAccountID(), GetCharacterID(), m_characterInfo.characterName, GetGDID(), in_pItem->GetID(), in_pItem->GetCount(),
-			in_Action, 0, 0, isIdentified, itemType, in_pItem->m_slotInfo.info[0],
-			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3] , 0);
+			in_Action, 0, 0, in_pItem->IsIdentified(), itemType, in_pItem->m_slotInfo.info[0],
+			in_pItem->m_slotInfo.info[1], in_pItem->m_slotInfo.info[2], in_pItem->m_slotInfo.info[3], 0);
+		if (!NAsyncDBMgr::GetObj()->RequestWork(work))
+		{
+			CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Put(work);
+			return;
+		}
+		SetEffective(EFST_NOACTION_WAIT, 40000, work->GetIdentity(), work->GetType(), timeGetTime(), 0);
 		break;
 	}
 	default:
 		return;
 	}
-	if (!NAsyncDBMgr::GetObj()->RequestWork(work))
-	{
-		CObjectRecycleMgr<CInsertGuildStorageLogADBWork>::Instance()->Put(work);
-		return;
-	}
-	SetEffective(EFST_NOACTION_WAIT, 40000, work->GetIdentity(), work->GetType(), timeGetTime(), 0);
 }
 
 // ASB6 0x45b218

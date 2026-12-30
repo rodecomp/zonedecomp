@@ -194,33 +194,6 @@ CInsertGuildStorageLogADBWork::~CInsertGuildStorageLogADBWork()
 {
 }
 
-// OFFSET: 0x006CC564
-// FUNCTION: fn_17988
-void CInsertGuildStorageLogADBWork::Init(const unsigned long in_AID, const unsigned long in_GID,
-	const std::string in_CharName, const int in_GDID, const ITEMID in_ITID, const int in_Count, const int in_Action,
-	const int in_RefiningLevel, const __int64 in_UniqueID, const int in_isIdentified, const int in_ItemType,
-	const ITEMID in_Slot1, const ITEMID in_Slot2, const ITEMID in_Slot3,
-	const ITEMID in_Slot4, const __int64)
-{
-	this->NAsyncDBWork::Init(in_AID);
-	m_GID = in_GID;
-	m_GDID = in_GDID;
-	m_ITID = in_ITID;
-	m_Count = in_Count;
-	m_Action = (short)in_Action;
-	m_RefiningLevel = in_RefiningLevel;
-	m_UniqueID = in_UniqueID;
-	m_isIdentified = (short)in_isIdentified;
-	m_ItemType = (short)in_ItemType;
-	m_Slot1 = in_Slot1;
-	m_Slot2 = in_Slot2;
-	m_Slot3 = in_Slot3;
-	m_AID = in_AID;
-	m_Slot4 = in_Slot4;
-	m_Time = (int)time(NULL);
-	_snprintf_s(m_CharName, sizeof(m_CharName), _TRUNCATE, "%s", in_CharName.c_str());
-}
-
 // OFFSET: 0x006CC31C
 // FUNCTION: fn_17987
 bool CInsertGuildStorageLogADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)

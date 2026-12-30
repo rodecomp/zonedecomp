@@ -2,9 +2,9 @@
 // methods and record types are ours, their order and types read from ASB6's code. The bodies are in
 // GuildStorageADBWorks.inc, which NAsyncDBMgr.cpp includes.
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 #include "NAsyncDBWork.h"
-#include "../Player/Inventory/CItemDBFmtBuffer.h"
+#include "Player/Inventory/CItemDBFmtBuffer.h"
 #include <string>
 #include <vector>
 
@@ -93,7 +93,7 @@ private:
 public:
 	void Init(const unsigned long in_AID, const unsigned long in_GID, const std::string in_CharName, const int in_GDID,
 		const ITEMID in_ITID, const int in_Count, const int in_Action, const int in_RefiningLevel,
-		const __int64 in_UniqueID, const int in_isIdentified, const int in_ItemType, const ITEMID in_Slot1,
+		const __int64 in_UniqueID, const short in_isIdentified, const int in_ItemType, const ITEMID in_Slot1,
 		const ITEMID in_Slot2, const ITEMID in_Slot3, const ITEMID in_Slot4, const __int64 in_Unused);  // always 0
 
 private:
