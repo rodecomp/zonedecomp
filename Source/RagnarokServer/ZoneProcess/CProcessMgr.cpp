@@ -288,6 +288,8 @@ StartupResult ZsvrStartup1st()
 		g_serverInfo.SetServerPort(g_serverInfo.GetDestinationSID(1), g_characterServerPort);
 	g_ZGuildMgr.Init(GetPrivateProfileIntA("ETC", "MAXGUILD", 0, ".\\RO.inf"));
 	NOutputTextMgr::GetObj()->InsertFmt("guild max number = %d", g_ZGuildMgr.GetFreeSize());
+	if (false)
+		FAIL_INIT("CZGuildMgr");
 	if (!CCharacterNameDictionary::CreateInstance())
 		FAIL_CREATE("CCharacterNameDictionary");
 	if (!CSimpleCashShopScript::CreateInstance())
