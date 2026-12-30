@@ -55,8 +55,8 @@ void CPCFormula_MagicSupport::ModifyMagicBaseATKPower(int& power)
 // FUNCTION: fn_07952
 int CPCFormula_MagicSupport::GetMagicAtkerSTDValue(CCharacter* target, int value, int a)
 {
-	int bonus = 0;
 	int out = 0;
+	int bonus = 0;
 	int basePower = m_pc->GetEffective(EFST_PLUSMAGICPOWER, 0);
 	basePower += m_pc->m_characterInfo.extAttMPower + m_pc->m_pcSkill.GetNumOfSouls() * 3;
 	const int& base = basePower;
