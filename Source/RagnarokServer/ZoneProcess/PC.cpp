@@ -8914,20 +8914,20 @@ namespace
 {
 // OFFSET: 0x0048B6BC
 // FUNCTION: fn_03984
-const std::vector<CActor*> GetTrapSplashTargetList(CPC* in_cpPlayer, const std::vector<CCharacter*>& in_List)
+const std::vector<CCharacter*> GetTrapSplashTargetList(CPC* in_cpPlayer, const std::vector<CCharacter*>& in_List)
 {
-	std::vector<CActor*> result;
+	std::vector<CCharacter*> result;
 	for (std::vector<CCharacter*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
-		CActor* ch = static_cast<CActor*>(*iter);
+		CCharacter* ch = *iter;
 		if (ch->GetType() == SKILL_TYPE)
 		{
-			if (static_cast<CSkill*>(static_cast<CCharacter*>(ch))->m_property & 1)  // CSkill: a trap
+			if (static_cast<CSkill*>(ch)->m_property & 1)  // CSkill: a trap
 			{
 				ch->UpdateParameterValue(VAR_JOB, 140);
-				static_cast<CSkill*>(static_cast<CCharacter*>(ch))->SetExpireTime(1500);
+				static_cast<CSkill*>(ch)->SetExpireTime(1500);
 			}
-			if (SKID_WZ_ICEWALL == static_cast<CSkill*>(static_cast<CCharacter*>(ch))->GetSKID())
+			if (SKID_WZ_ICEWALL == static_cast<CSkill*>(ch)->GetSKID())
 				result.push_back(ch);
 		}
 		else if (ch->IsActor() == true && ch->IsTarget(in_cpPlayer, 6))
@@ -8938,11 +8938,11 @@ const std::vector<CActor*> GetTrapSplashTargetList(CPC* in_cpPlayer, const std::
 	return result;
 }
 
-struct HT_TRAPSPLASHoperation : public SkillStuff::Operation_BT
+struct HT_TRAPSPLASHoperation : public SkillStuff::Operation_BT_V2
 {
 	// OFFSET: 0x0047EE39
 	// FUNCTION: fn_03750
-	virtual void operator()(CActor* in_cpActor) const
+	virtual void operator()(CCharacter* in_cpTarget) const
 	{
 		SKILLATTACK_MSG msg;
 		msg.SKID = (unsigned short)m_SKID;
@@ -8953,8 +8953,8 @@ struct HT_TRAPSPLASHoperation : public SkillStuff::Operation_BT
 		msg.m_HitCount = 1;
 		msg.msgtype = 1;
 		msg.actionType = ACTION_SPLASH;
-		msg.targetAID = in_cpActor->GetAccountID();
-		msg.par1 = (__int64)((double)(m_Damage * CActorFormula_CommonSupport(m_cpPlayer).GetFinalDamageATKPercent_AfterApplyTargetMDEF(in_cpActor, 0x7b)) / 100.0);
+		msg.targetAID = in_cpTarget->GetAccountID();
+		msg.par1 = (__int64)((double)(m_Damage * CActorFormula_CommonSupport(m_cpPlayer).GetFinalDamageATKPercent_AfterApplyTargetMDEF(in_cpTarget, 0x7b)) / 100.0);
 		static_cast<CActor*>(m_cpPlayer)->SkillAttack(&msg, 100, 100, 0);
 	}
 	HT_TRAPSPLASHoperation(CPC* in_cpPlayer, int in_SKID, int in_SKLevel, __int64 in_Damage, int in_xPos, int in_yPos)
@@ -9551,7 +9551,7 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 	{
 		if (!target->IsTarget(this, 6))
 			return;
-		const std::vector<CActor*> actors = GetTrapSplashTargetList(this,
+		const std::vector<CCharacter*> actors = GetTrapSplashTargetList(this,
 			SkillStuff::GetNeighborCharacterList(m_mapRes, xPos, yPos, 1));
 		int count = (int)actors.size();
 		if (count != 0)
@@ -9573,7 +9573,7 @@ void CPC::OnTouchedSkillObject(int in_AID, int in_Par, int in_c)
 	{
 		if (!target->IsTarget(this, 6))
 			return;
-		const std::vector<CActor*> actors = GetTrapSplashTargetList(this,
+		const std::vector<CCharacter*> actors = GetTrapSplashTargetList(this,
 			SkillStuff::GetNeighborCharacterList(m_mapRes, xPos, yPos, 2));
 		int count = (int)actors.size();
 		if (count != 0)
