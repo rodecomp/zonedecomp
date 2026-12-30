@@ -519,11 +519,14 @@ CActor::SKILL_RETURN CPC::GC_POISONINGWEAPON(const MSG_TYPE_SKILLDATA& in_Data)
 		packet->PacketType = HEADER_ZC_MAKINGARROW_LIST;
 		packet->PacketLength = (unsigned short)length;
 		this->Send(packet->PacketLength, packet);
-		m_InstantVar(CInstantVar::USED_SKILL_LEVEL_GC_POISONINGWEAPON, in_Data.skLevel);
+		this->SetInstantVar(CInstantVar::USED_SKILL_LEVEL_GC_POISONINGWEAPON, in_Data.skLevel);
 		return SKILL_RETURN_SUCCESS;
 	}
-	this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL_GUILLONTINE_POISON);
-	return SKILL_RETURN_FAIL_CONDITION;
+	else
+	{
+		this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL_GUILLONTINE_POISON);
+		return SKILL_RETURN_FAIL_CONDITION;
+	}
 }
 
 
@@ -792,25 +795,25 @@ CActor::SKILL_RETURN CPC::NC_EMERGENCYCOOL(const MSG_TYPE_SKILLDATA& in_Data)
 	this->ConsumeItemByUseSkill(6146, 1, true);
 	int amount = cpSK_NC_EMERGENCYCOOL->GetDecOverHeatLimitPointAmount(this);
 	int point = this->GetEffective(EFST_OVERHEAT_LIMITPOINT, 1);
-	if (point > 0)
+	if (point <= 0)
+		return SKILL_RETURN_SUCCESS;
+
+	if (point - amount < 0)
+		amount = point;
+	this->UpdateEffective(EFST_OVERHEAT_LIMITPOINT, -amount, 1);
+	if (this->GetEffective(EFST_OVERHEAT, 0) != 0)
 	{
-		if (point - amount < 0)
-			amount = point;
-		this->UpdateEffective(EFST_OVERHEAT_LIMITPOINT, -amount, 1);
-		if (this->GetEffective(EFST_OVERHEAT, 0) != 0)
-		{
-			ZC_OVERHEAT_POINT packet = { 0 };
-			packet.PacketType = HEADER_ZC_MSG_STATE_CHANGE3;
-			packet.index = EFST_OVERHEAT;
-			packet.TotalMS = 9999;
-			packet.RemainMS = 9999;
-			packet.AID = this->GetAccountID();
-			packet.state = true;
-			packet.val[0] = point - amount;
-			packet.val[1] = 0;
-			packet.val[2] = 0;
-			this->Send(sizeof(packet), (char*)&packet);
-		}
+		ZC_OVERHEAT_POINT packet = { 0 };
+		packet.PacketType = HEADER_ZC_MSG_STATE_CHANGE3;
+		packet.index = EFST_OVERHEAT;
+		packet.TotalMS = 9999;
+		packet.RemainMS = 9999;
+		packet.AID = this->GetAccountID();
+		packet.state = true;
+		packet.val[0] = point - amount;
+		packet.val[1] = 0;
+		packet.val[2] = 0;
+		this->Send(sizeof(packet), (char*)&packet);
 	}
 	return SKILL_RETURN_SUCCESS;
 }

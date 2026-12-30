@@ -1282,9 +1282,14 @@ void CNPCStateUpdater::DropItem(unsigned long killer , int in_unknown1, int in_u
 			chance = levelPercent * chance / 100;
 		if (chance < 9000)
 		{
-			chance = min(chance * dropLevelRatio, 9000);
+			const int scaled = chance * dropLevelRatio;
+			chance = scaled < 9000 ? scaled : 9000;
 			if (cashItemPlusDrop != 0)
-				chance = min(chance + cashItemPlusDrop * rate / 100, 9000);
+			{
+				chance += cashItemPlusDrop * rate / 100;
+				if (chance > 9000)
+					chance = 9000;
+			}
 		}
 		if (srand <= chance)
 		{

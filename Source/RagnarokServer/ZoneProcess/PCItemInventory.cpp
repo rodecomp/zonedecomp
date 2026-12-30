@@ -360,37 +360,39 @@ CARItemPtr CPCItemInventory::Remove(short index, short count)
 			CARItemPtr item = *iter;
 			const short itemIndex = item->GetIndex();
 			const ITEMID ITID = item->GetID();
-			if (index != itemIndex)
-				continue;
-
-			const short itemCount = item->GetCount();
-			if (count == itemCount)
+			if (index == itemIndex)
 			{
-				m_itemData.erase(iter);
-				this->MinusWeight(g_itpMgr.GetItemWeight(ITID) * itemCount);
-				return item;
+				if (count == item->GetCount())
+				{
+					m_itemData.erase(iter);
+					this->MinusWeight(g_itpMgr.GetItemWeight(ITID) * count);
+					return item;
+				}
+				else if (count < item->GetCount())
+				{
+					this->MinusWeight(g_itpMgr.GetItemWeight(ITID) * count);
+					item->SetCount(item->GetCount() - count);
+					CARItemPtr newItem = CRecycleARItemMgr::GetObj()->AllocInventoryItem(ITID, count);
+					if (newItem.get() != NULL)
+					{
+						newItem->m_slotInfo = item->m_slotInfo;
+						newItem->SetIndex(index);
+						newItem->SetUniqueIdentityNumV2(item->GetUniqueIdentityNumV2());
+						newItem->SetHireExpireDate(item->GetHireExpireDate());
+						newItem->m_isFavorite = item->m_isFavorite;
+						return newItem;
+					}
+				}
+				else
+				{
+					CPC* const pc = m_owner->m_owner;
+					pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 604, 1, timeGetTime());
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 606,
+						"Item_Remove_Error(1) AID(%d), CallIndex(%d), ItemIndex(%d), ItemID(%d), Count(%d)",
+						m_owner->m_owner->GetAccountID(), index, item->GetIndex(), ITID, count);
+					return CARItemPtr();
+				}
 			}
-			else if (count < itemCount)
-			{
-				this->MinusWeight(g_itpMgr.GetItemWeight(ITID) * count);
-				item->SetCount(item->GetCount() - count);
-				CARItemPtr newItem = CRecycleARItemMgr::GetObj()->AllocInventoryItem(ITID, count);
-				if (newItem.get() == NULL)
-					continue;
-				newItem->m_slotInfo = item->m_slotInfo;
-				newItem->SetIndex(index);
-				newItem->SetUniqueIdentityNumV2(item->GetUniqueIdentityNumV2());
-				newItem->SetHireExpireDate(item->GetHireExpireDate());
-				newItem->m_isFavorite = item->m_isFavorite;
-				return newItem;
-			}
-
-			CPC* const pc = m_owner->m_owner;
-			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 604, 1, timeGetTime());
-			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 606,
-				"Item_Remove_Error(1) AID(%d), CallIndex(%d), ItemIndex(%d), ItemID(%d), Count(%d)",
-				m_owner->m_owner->GetAccountID(), index, item->GetIndex(), ITID, count);
-			return CARItemPtr();
 		}
 	}
 	CPC* const pc = m_owner->m_owner;
@@ -516,7 +518,7 @@ void CPCItemInventory::GetAllEquipedItemInfoWithBinaryFormat3(std::vector<unsign
 		if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 			continue;
 
-		CITP* itp = g_itpMgr.GetITP(item->m_ID);
+		CITP* itp = g_itpMgr.GetITP(item->GetID());
 		if (itp == NULL)
 		{
 			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1173, "found itp is NULL itid(%d), AID(%d) GID(%d)",
@@ -525,19 +527,19 @@ void CPCItemInventory::GetAllEquipedItemInfoWithBinaryFormat3(std::vector<unsign
 			return;
 		}
 
-		IVItEquipItem* equipItem = static_cast<IVItEquipItem*>(item);
 		EQUIPMENTITEM_EXTRAINFO_V5 NotifyItem = { 0 };
 		NotifyItem.wItemSpriteNumber = itp->GetClass();
-		NotifyItem.ITID = item->m_ID;
+		NotifyItem.ITID = item->GetID();
 		NotifyItem.RefiningLevel = item->GetRefiningLevel();
 		NotifyItem.type = (unsigned char)itp->GetType();
-		NotifyItem.index = item->m_index;
+		NotifyItem.index = item->GetIndex();
 		NotifyItem.WearState = item->GetWearState();
 		NotifyItem.slot = item->m_slotInfo;
-		NotifyItem.HireExpireDate = item->m_hire_expire_date;
-		NotifyItem.bindOnEquipType = 0;
+		const long hire = item->GetHireExpireDate();
 		const bool isFavorite = item->m_isFavorite;
-		const bool isDamaged = equipItem->m_isDamaged;
+		NotifyItem.HireExpireDate = hire;
+		NotifyItem.bindOnEquipType = 0;
+		const bool isDamaged = static_cast<IVItEquipItem*>(item)->m_isDamaged;
 		const bool isIdentified = item->m_isIdentified;
 		NotifyItem.IsIdentified = isIdentified;
 		NotifyItem.IsDamaged = isDamaged;
