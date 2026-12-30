@@ -826,8 +826,7 @@ CActor::SKILL_RETURN CPC::WL_CHAINLIGHTNING_ATK(CCharacter* in_cpTarget, const M
 	const MSGpar::CHARS count = MSGpar::GetChars(in_Var);
 	const int cur = count.second;
 	const int total = count.first;
-	const double bonus = (3 == GetEffective(EFST_WIND_INSIGNIA, 0)) ? 25 : 0;
-	int dmg = (int)((in_Msg.skLevel + 5) * 100 * (m_characterInfo.clevel / 100.0) + bonus + (total - cur) * 100);
+	int dmg = (int)((in_Msg.skLevel + 5) * 100 * (m_characterInfo.clevel / 100.0) + (double)((3 == GetEffective(EFST_WIND_INSIGNIA, 0)) ? 25 : 0) + (total - cur) * 100);
 	static_cast<CActor*>(this)->SkillAttack(&msg, dmg, 100, true);
 	if (cur < total)
 	{
