@@ -141,7 +141,7 @@ STATUS* CStatusPlusInfoByJLV::GetResultPlusStatusInfo(unsigned long job, unsigne
 	}
 	else if (IsThirdJob((unsigned short)job))
 	{
-		if (level > 70)
+		if (level >= 71)
 		{
 			job = 0;
 			level = 1;
@@ -149,7 +149,7 @@ STATUS* CStatusPlusInfoByJLV::GetResultPlusStatusInfo(unsigned long job, unsigne
 	}
 	else if (job == JT_KAGEROU || job == JT_OBORO || job == JT_REBELLION)
 	{
-		if (level > 70)
+		if (level >= 71)
 		{
 			job = 0;
 			level = 1;
@@ -157,7 +157,7 @@ STATUS* CStatusPlusInfoByJLV::GetResultPlusStatusInfo(unsigned long job, unsigne
 	}
 	else if (job >= JT_STAR_EMPEROR && job <= JT_SOUL_REAPER_B)
 	{
-		if (level > 70)
+		if (level >= 71)
 		{
 			job = 0;
 			level = 1;
