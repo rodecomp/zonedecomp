@@ -1926,6 +1926,8 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 		if (!target->IsTarget(this, 0))
 			break;
 		int str;
+		int agi;
+		int luk;
 		target->GetParameterValue(VAR_STR, str);
 		int percent = (int)msg->data2 - str * 270 / 100;
 		if (GetServerRandom(0, 20000) % 1000 < percent)
@@ -1942,8 +1944,6 @@ void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)
 			else
 			{
 				target->ResetEffective(EFST_JOINTBEAT, 0);
-				int agi;
-				int luk;
 				target->GetParameterValue(VAR_AGI, agi);
 				target->GetParameterValue(VAR_LUK, luk);
 				target->SetEffective(EFST_JOINTBEAT, (30 - (agi * 20 / 100 + luk * 50 / 100) / 2) * 1000, state, 0, 0, 0);
