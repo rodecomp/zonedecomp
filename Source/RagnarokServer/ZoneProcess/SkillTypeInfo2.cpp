@@ -13,7 +13,6 @@
 #include "Skills/CSkillTypeInfo_ThirdJob_Ground.h"
 #include "Skills/CSkillTypeInfo_ThirdJob_Operate.h"
 
-#include "StlWipe.h"
 #include "SkillTypeInfo2Asb7.inl"
 
 // OFFSET: 0x0071C442

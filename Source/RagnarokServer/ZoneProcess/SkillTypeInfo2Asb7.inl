@@ -15,7 +15,8 @@ bool IsValidLevel(int level)
 // FUNCTION: fn_19967
 CSkillTypeInfo2::~CSkillTypeInfo2()
 {
-	DeleteSecond(m_infoMap);
+	for (std::map<unsigned long, STRUCT_SK*>::iterator iter = m_infoMap.begin(); iter != m_infoMap.end(); ++iter)
+		delete iter->second;
 }
 
 // OFFSET: 0x0071B34D
