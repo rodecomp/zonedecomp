@@ -801,15 +801,14 @@ CItemRandomOptMgr::lcItemOption CItemRandomOptMgr::MakeItemOption(std::string in
 	stdext::hash_map<std::string, int>::iterator countIter = m_CountTable.find(in_Group);
 	if (countIter == m_CountTable.end())
 		return lcItemOption(true, options);
-	int filled = 0;
+	int must = 0;
 	const int count = countIter->second < MAX_ITEM_RANDOM_OPTION ? countIter->second : MAX_ITEM_RANDOM_OPTION;
-	if (count <= 0)
-		return lcItemOption(true, options);
-	for (; filled < count; ++filled)
+	for (; must < count; ++must)
 	{
-		if (!SelectMustOption(options.option, in_Group, filled))
+		if (!SelectMustOption(options.option, in_Group, must))
 			break;
 	}
+	int filled = must;
 	if (count <= filled)
 		return lcItemOption(true, options);
 	OptionTable::iterator iter = m_RandomTable.find(in_Group);
