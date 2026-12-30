@@ -1849,51 +1849,71 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	case TYPE_SCHANGE:
 	default:
 	{
-		switch (ITID)
 		{
-		case 0x31f6:
-		{
+			P2_PACKET_ZC_MSG_VALUE slotPacket;
 			P2_PACKET_ZC_MSG_VALUE changePacket;
 			P2_PACKET_ZC_MSG_VALUE guildPacket;
-			if (m_owner->m_characterInfo.m_nCharNameChangeCnt > 0)
+			P2_PACKET_ZC_MSG_VALUE* pMsgPacket = NULL;
+			switch (ITID)
 			{
-				P2_SendMsgValue(m_owner, changePacket, MSI_CHARNAME_CHANGE_DUPLICATE, m_owner->m_characterInfo.m_nCharNameChangeCnt);
-				outpacket.result = false;
-				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-				return;
-			}
-			if (m_owner->GetGDID() != 0)
+			case 0x31f6:
 			{
-				P2_SendMsgValue(m_owner, guildPacket, MSI_CHARNAME_CHANGE_FILED_GUILDMEMBER, m_owner->m_characterInfo.m_nCharNameChangeCnt);
-				outpacket.result = false;
-				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-				return;
-			}
-			else
-			{
-				int var = 0;
-				m_owner->GetParameterValue(VAR_GROUPID, var);
-				if (var != 0)
+				const int cnt = m_owner->m_characterInfo.m_nCharNameChangeCnt;
+				if (cnt > 0)
 				{
-					P2_PACKET_ZC_MSG_VALUE packet;
-					P2_SendMsgValue(m_owner, packet, MSI_CHARNAME_CHANGE_FILED_PARTYMEMBER, m_owner->m_characterInfo.m_nCharNameChangeCnt);
-					outpacket.result = false;
-					m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-					return;
+					changePacket.PacketType = HEADER_ZC_MSG_VALUE;
+					changePacket.msg = MSI_CHARNAME_CHANGE_DUPLICATE;
+					changePacket.value = cnt;
+					pMsgPacket = &changePacket;
+					break;
 				}
+				if (m_owner->GetGDID() != 0)
+				{
+					const int gcnt = m_owner->m_characterInfo.m_nCharNameChangeCnt;
+					guildPacket.PacketType = HEADER_ZC_MSG_VALUE;
+					guildPacket.msg = MSI_CHARNAME_CHANGE_FILED_GUILDMEMBER;
+					guildPacket.value = gcnt;
+					pMsgPacket = &guildPacket;
+					break;
+				}
+				else
+				{
+					int var = 0;
+					m_owner->GetParameterValue(VAR_GROUPID, var);
+					if (var != 0)
+					{
+						P2_PACKET_ZC_MSG_VALUE partyPacket;
+						partyPacket.PacketType = HEADER_ZC_MSG_VALUE;
+						partyPacket.msg = MSI_CHARNAME_CHANGE_FILED_PARTYMEMBER;
+						partyPacket.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
+						m_owner->Send(sizeof(partyPacket), (char*)&partyPacket);
+						outpacket.result = false;
+						m_owner->Send(sizeof(outpacket), (char*)&outpacket);
+						return;
+					}
+				}
+				break;
 			}
-			break;
-		}
-		case 0x31f2:
-			P2_PACKET_ZC_MSG_VALUE packet;
-			if (m_owner->m_characterInfo.m_nChrSlotChangeCnt > 0)
+			case 0x31f2:
 			{
-				P2_SendMsgValue(m_owner, packet, MSI_CHARSLOT_CHANGE_DUPLICATE, m_owner->m_characterInfo.m_nChrSlotChangeCnt);
+				const int cnt = m_owner->m_characterInfo.m_nChrSlotChangeCnt;
+				if (cnt > 0)
+				{
+					slotPacket.PacketType = HEADER_ZC_MSG_VALUE;
+					slotPacket.msg = MSI_CHARSLOT_CHANGE_DUPLICATE;
+					slotPacket.value = cnt;
+					pMsgPacket = &slotPacket;
+				}
+				break;
+			}
+			}
+			if (pMsgPacket != NULL)
+			{
+				m_owner->Send(sizeof(*pMsgPacket), (char*)pMsgPacket);
 				outpacket.result = false;
 				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 				return;
 			}
-			break;
 		}
 
 		switch (ITID)
@@ -1923,34 +1943,34 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		jobCategory = CPC::GetCategorySecondJob(m_owner->m_characterInfo.job);
 		switch (ITID)
 		{
+		case 0x283:
+			if (m_owner->GetEffective(EFST_GROOMY, 0) != 0)
+			{
+				m_owner->SendZCMsg(MSI_NOTUSE_GROOMY);
+				result = 0;
+			}
+			break;
 		case 0x265:
 		case 0x266:
 		case 0x267:
 			if (!m_owner->IsExistItem(0x3da, 1, true) && !m_owner->IsExistItem(0x3db, 1, true)
 				&& !m_owner->IsExistItem(0x3dc, 1, true) && !m_owner->IsExistItem(0x3dd, 1, true))
 			{
-				m_owner->SendZCMsg(MSI_HAVENOT_ANVIL);
 				result = 0;
+				m_owner->SendZCMsg(MSI_HAVENOT_ANVIL);
 			}
 			break;
 		case 0x262:
 			if (!m_owner->IsSkillUsable(0x36) || P2_SpellCastingSKID(m_owner) != 0)
 				result = 0;
 			break;
-		case 0x283:
-			if (m_owner->GetEffective(EFST_GROOMY, 0) != 0)
-			{
-				result = 0;
-				m_owner->SendZCMsg(MSI_NOTUSE_GROOMY);
-			}
-			break;
 		case 0x25c:
 		case 0x2f47:
 		case 0x2f4d:
 			if (m_owner->IsItPossible(6) == 0)
 			{
-				result = 0;
 				m_owner->SendZCMsg(MSI_CALLMONSTER_FAIL_AREA);
+				result = 0;
 			}
 			break;
 		case 0x2a6:
