@@ -1361,8 +1361,10 @@ void CPC::OnTouchedSkillObj22_1(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 			const int atk = GetNormalAttackPower(target, 2, 1, 0, 0, 0, false);
 			const int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_CR_GRANDCROSS, 0);
 			int damage = (matk + atk) / 2;
-			int def = GetModifiedTargetTotalDEF(target) + GetModifiedTargetTotalMDEF(target);
-			damage = (int)((data->data2 * 40 + 100) * damage / 100) - def;
+			int def = GetModifiedTargetTotalDEF(target);
+			int mdef = GetModifiedTargetTotalMDEF(target);
+			int totalDef = def + mdef;
+			damage = (int)((data->data2 * 40 + 100) * damage / 100) - totalDef;
 			if (damage <= 0)
 				damage = 1;
 			int property;
