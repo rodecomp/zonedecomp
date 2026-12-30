@@ -339,8 +339,13 @@ bool CPCFormula_PhysicsSupport::GetActionAttackCount(short& count, int& arrows, 
 		return true;
 	int percent = 0;  // the bow's chance has the double attack's in it too
 	const int doubleLevel = m_pc->m_pcSkill.GetSkillLevel(SKID_TF_DOUBLE, 0);
-	if (doubleLevel >= 1 && (m_pc->m_pcSkill.GetSkillType(SKID_TF_DOUBLE) != 0 || 1 == weapon->GetClass()))
-		percent = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_TF_DOUBLE, SM_GETINFO_SKILL, doubleLevel, 0, 0, 0);
+	if (doubleLevel >= 1)
+	{
+		if (m_pc->m_pcSkill.GetSkillType(SKID_TF_DOUBLE) != 0)
+			percent = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_TF_DOUBLE, SM_GETINFO_SKILL, doubleLevel, 0, 0, 0);
+		else if (1 == weapon->GetClass())
+			percent = g_skillTypeInfoMgr.SendMsg(m_pc, SKID_TF_DOUBLE, SM_GETINFO_SKILL, doubleLevel, 0, 0, 0);
+	}
 	if (8 == weapon->GetType() || 0xf == weapon->GetType())
 	{
 		if (m_pc->m_pcitemInventoryMgr.GetEquipedArrow() == NULL)
