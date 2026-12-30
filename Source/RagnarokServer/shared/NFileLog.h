@@ -13,6 +13,8 @@ public:
 	// 0x753dd1, name ours: the same without asking whether the log is on
 	void WriteFmtAlways(const char* in_pSourceFileName, int in_SourceLineNum, const char* in_pFmt, ...);
 private:
+	enum enumDate { DATE_YEAR = 0, DATE_MONTH, DATE_DAY, DATE_COUNT };
+
 	bool Create(const char* in_pFolder, const char* in_pName);  // 0x753962
 	int GetFileIndex();
 	void GetFileName(char (&out_FileName)[1024], int in_Year, int in_Month, int in_Day, int in_FileIndex);  // name ours
@@ -29,9 +31,7 @@ private:
 	char m_Path[1024];
 	char m_FileName[1024];
 	// +0x820, names ours: the day of the file being written (0x7539fe sets them, 0x753ebc compares them with today)
-	int m_Year;
-	int m_Month;
-	int m_Day;
+	int m_Date[DATE_COUNT];
 	int m_FileIndex;
 	int m_FileSize;
 };

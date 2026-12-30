@@ -28,9 +28,7 @@ NFileLog::~NFileLog()
 	DeleteCriticalSection(&m_CS);
 }
 
-// The index of the file to log into: the last of today's files while it has room, else the next. Inlined into
-// Create (its locals are unnamed in the base build's PDB, and its two file name buffers keep slots apart from each
-// other and from Create's own), which /Ob1's `inline` doesn't get from LTCG here; the base build dropped the copy.
+// INLINED
 __forceinline int NFileLog::GetFileIndex()
 {
 	int LastIndex = -1;
@@ -39,7 +37,7 @@ __forceinline int NFileLog::GetFileIndex()
 	{
 		char FileName[1024] = { 0 };
 		char BaseName[1024] = { 0 };
-		_snprintf_s(BaseName, sizeof(BaseName), _TRUNCATE, "%s\\%s(%04d%02d%02d)", m_Path, m_FileName, m_Year, m_Month, m_Day);
+		_snprintf_s(BaseName, sizeof(BaseName), _TRUNCATE, "%s\\%s(%04d%02d%02d)", m_Path, m_FileName, m_Date[DATE_YEAR], m_Date[DATE_MONTH], m_Date[DATE_DAY]);
 		if (Index == 0)
 			_snprintf_s(FileName, sizeof(FileName), _TRUNCATE, "%s.txt", BaseName);
 		else
@@ -53,7 +51,7 @@ __forceinline int NFileLog::GetFileIndex()
 	{
 		char FileName[1024] = { 0 };
 		char BaseName[1024] = { 0 };
-		_snprintf_s(BaseName, sizeof(BaseName), _TRUNCATE, "%s\\%s(%04d%02d%02d)", m_Path, m_FileName, m_Year, m_Month, m_Day);
+		_snprintf_s(BaseName, sizeof(BaseName), _TRUNCATE, "%s\\%s(%04d%02d%02d)", m_Path, m_FileName, m_Date[DATE_YEAR], m_Date[DATE_MONTH], m_Date[DATE_DAY]);
 		if (LastIndex == 0)
 			_snprintf_s(FileName, sizeof(FileName), _TRUNCATE, "%s.txt", BaseName);
 		else
@@ -86,9 +84,9 @@ bool NFileLog::Create(const char* in_pFolder, const char* in_pName)
 	SYSTEMTIME st;
 	GetLocalTime(&st);
 	_snprintf_s(m_FileName, sizeof(m_FileName), _TRUNCATE, "%s", in_pName);
-	m_Year = st.wYear;
-	m_Month = st.wMonth;
-	m_Day = st.wDay;
+	m_Date[DATE_YEAR] = st.wYear;
+	m_Date[DATE_MONTH] = st.wMonth;
+	m_Date[DATE_DAY] = st.wDay;
 	this->DeleteLogFile(m_Path, m_FileName, 180);
 
 	m_FileIndex = this->GetFileIndex();
@@ -148,17 +146,17 @@ bool NFileLog::GetOutput() const
 	return m_bOutput;
 }
 
-// name ours: the file to write into today; a new day begins with its first file
+// INLINED
 __forceinline void NFileLog::GetFileName(char (&out_FileName)[1024], int in_Year, int in_Month, int in_Day, int in_FileIndex)
 {
-	if (m_Year != in_Year || m_Month != in_Month || m_Day != in_Day)
+	if (m_Date[DATE_YEAR] != in_Year || m_Date[DATE_MONTH] != in_Month || m_Date[DATE_DAY] != in_Day)
 	{
-		m_Year = in_Year;
-		m_Month = in_Month;
-		m_Day = in_Day;
-		in_FileIndex = 0;
+		m_Date[DATE_YEAR] = in_Year;
+		m_Date[DATE_MONTH] = in_Month;
+		m_Date[DATE_DAY] = in_Day;
 		m_FileIndex = 0;
 		m_FileSize = 0;
+		in_FileIndex = 0;
 	}
 
 	char BaseName[1024] = { 0 };
