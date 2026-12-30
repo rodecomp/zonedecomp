@@ -403,14 +403,13 @@ void CNPC::SplashAttack3(int in_Damage, const PosInfo in_Dest, int in_IsPush, in
 void CNPC::SPAttackSkillToCharacter(int in_SKID, int in_TargetAID, int in_Par)
 {
 	const MSG_TYPE4_FIVEDWORD* data = (const MSG_TYPE4_FIVEDWORD*)in_Par;
-	const unsigned short skillID = (unsigned short)in_SKID;
 	CCharacter* target = CCharacterMgr::GetObj()->FastFindCharacter(in_TargetAID);
 	if (target == NULL)
 		return;
 	PosInfo pos;
 	target->GetParameterValue(VAR_CURXPOS, pos.x);
 	target->GetParameterValue(VAR_CURYPOS, pos.y);
-	NotifyMissSkill(skillID, in_TargetAID, GetAccountID(), -30000);
+	NotifyMissSkill((unsigned short)in_SKID, in_TargetAID, GetAccountID(), -30000);
 	MSG_TYPE1_TWODWORD skillInfo;
 	skillInfo.data1 = in_SKID;
 	skillInfo.data2 = data->data5;
@@ -420,15 +419,9 @@ void CNPC::SPAttackSkillToCharacter(int in_SKID, int in_TargetAID, int in_Par)
 	case SKID_SM_MAGNUM:
 	case SKID_MS_MAGNUM:
 		if (data->data5 == 10 && GetType() == NPC_MOB_TYPE)
-		{
-			MSG_TYPE2_THREEDWORD splash(in_SKID, (int)data->data5, 0);
-			SplashAttack(600, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 1, 4, 1, m_characterInfo.accountID, &splash, 600, data->data5);
-		}
+			SplashAttack(600, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 1, 4, 1, m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(in_SKID, (int)data->data5, 0), 600, data->data5);
 		else
-		{
-			MSG_TYPE2_THREEDWORD splash(in_SKID, (int)data->data5, 0);
-			SplashAttack(data->data1, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 1, 2, 1, m_characterInfo.accountID, &splash, data->data2, 1);
-		}
+			SplashAttack(data->data1, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, 1, 2, 1, m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(in_SKID, (int)data->data5, 0), data->data2, 1);
 		break;
 	case SKID_KN_BRANDISHSPEAR:
 		SplashAttack2(data->data1, pos, 1, 2, data->data2, &skillInfo, 1, 100, NULL);
@@ -437,21 +430,15 @@ void CNPC::SPAttackSkillToCharacter(int in_SKID, int in_TargetAID, int in_Par)
 		SplashAttack3(data->data1, pos, 1, SKID_KN_SPEARSTAB, data->data5, data->data2, 1);
 		break;
 	case SKID_NPC_SPLASHATTACK:
-	{
-		MSG_TYPE2_THREEDWORD splash(SKID_NPC_SPLASHATTACK, (int)data->data5, 0);
-		SplashAttack(data->data1, pos.x, pos.y, 0, 3, 3, m_characterInfo.accountID, &splash, data->data2, 1);
+		SplashAttack(data->data1, pos.x, pos.y, 0, 3, 3, m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(SKID_NPC_SPLASHATTACK, (int)data->data5, 0), data->data2, 1);
 		break;
-	}
 	case SKID_AS_GRIMTOOTH:
-	{
-		MSG_TYPE2_THREEDWORD splash(SKID_AS_GRIMTOOTH, (int)data->data5, 0);
-		SplashAttack(data->data1, pos.x, pos.y, 0, 1, 1, m_characterInfo.accountID, &splash, data->data2, 1);
+		SplashAttack(data->data1, pos.x, pos.y, 0, 1, 1, m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(SKID_AS_GRIMTOOTH, (int)data->data5, 0), data->data2, 1);
 		break;
-	}
 	default:
 	{
 		SKILLATTACK_MSG msg;
-		msg.SKID = skillID;
+		msg.SKID = (unsigned short)in_SKID;
 		msg.targetAID = in_TargetAID;
 		msg.m_SKLevel = data->data5;
 		msg.skLevel = data->data5;
