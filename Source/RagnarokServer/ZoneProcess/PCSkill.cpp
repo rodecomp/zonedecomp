@@ -104,14 +104,12 @@ __forceinline bool P1_IsPlusAttRangeSkill(unsigned short in_SKID)
 
 // 3: third job, 2: second job, 1: first job, 0: novice or other
 // INLINED
-template <class T>
-__forceinline int P1_GetJobTier(T in_Job)
+__forceinline unsigned int P1_GetJobTier(int in_Job)
 {
-	int tier = 0;
+	unsigned int tier = 0;
 	if (in_Job > 4251 && in_Job < 4300)
 		tier = 4;
-	else
-	if (static_cast<unsigned short>(in_Job - 0xfd6) <= 0x3a)
+	else if (static_cast<unsigned short>(in_Job - 0xfd6) <= 0x3a)
 		tier = 3;
 	else if (IsSecondJob(in_Job))
 		tier = 2;
@@ -1389,8 +1387,8 @@ int CPCSkill::IsEnableSkill(unsigned short in_SKID, short in_Level)
 		}
 		else
 		{
-			int myTier = P1_GetJobTier(in_Level);
-			int reqTier = P1_GetJobTier(validJob);
+			const unsigned int myTier = P1_GetJobTier(in_Level);
+			const unsigned int reqTier = P1_GetJobTier(validJob);
 			if (myTier <= reqTier)
 				return 0;
 			if (reqTier == 3)
