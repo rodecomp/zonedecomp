@@ -1260,7 +1260,8 @@ void CPCPacketHandler::OnCZ_MOVE_ITEM_FROM_GUILDSTORE_TO_CART(const PACKET_CZ_MO
 		m_pc->MoveItem(9, in_packet.index, in_packet.count);
 }
 
-// ---- DispatchPacket (draft: 1)
+// OFFSET: 0x0050CD60
+// FUNCTION: fn_05872
 #pragma pack(push, 1)
 int CPCPacketHandler::DispatchPacket(short header, int len)
 {
