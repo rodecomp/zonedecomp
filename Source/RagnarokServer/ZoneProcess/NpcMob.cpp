@@ -143,7 +143,8 @@ private:
 class CTask_CreateMobTomb : public MapResScheduler::CTask
 {
 public:
-	virtual ~CTask_CreateMobTomb() {}
+	// INLINED
+	__forceinline virtual ~CTask_CreateMobTomb() {}
 	// OFFSET: 0x00567695
 	// FUNCTION: fn_07432
 	virtual bool operator()(CMapRes* in_cpMapRes)
@@ -704,10 +705,10 @@ void CNpcMob::ResetEffectiveByDispel()
 		const int id = in_Effect.first;
 		if (id < 100)
 		{
-			if (exceptions.find(id) == exceptions.end())
+			if (exceptions.end() == exceptions.find(id))
 				ResetEffective(id, 0);
 		}
-		else if (targets.find(id) != targets.end())
+		else if (targets.end() != targets.find(id))
 		{
 			ResetEffective(id, 0);
 		}

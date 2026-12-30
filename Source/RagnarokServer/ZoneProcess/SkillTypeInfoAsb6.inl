@@ -2407,12 +2407,13 @@ std::pair<bool, int> SK_RL_D_TAIL::IsSpellConditionGratify2nd(CCharacter* ch, CC
 }
 
 // 0x42b6b3: SK_WL_EARTHSTRAIN's
+// FOLDED: fn_03016
 int SK_RL_FIRE_RAIN::GetDirection(const CMyPoint& in_Pos, const CMyPoint& in_Target) const
 {
 	// slope |dy / dx| (dy alone when dx is 0) against 1/3 and 3.0: shallow means east/west, steep north/south
 	int dx = in_Target.x() - in_Pos.x();
 	int dy = in_Target.y() - in_Pos.y();
-	float slope = (float)fabs(dy / (dx != 0 ? (double)dx : 1.0));
+	float slope = (float)fabs(dy / (dx != 0 ? (float)dx : 1.0));
 	if (slope <= 1.0 / 3.0)
 	{
 		if (dx > 0)
@@ -2428,8 +2429,14 @@ int SK_RL_FIRE_RAIN::GetDirection(const CMyPoint& in_Pos, const CMyPoint& in_Tar
 			return 4;
 	}
 	if (abs(dx) > abs(dy))
-		return dx >= 0 ? 6 : 2;
-	return dy > 0 ? 0 : 4;
+	{
+		if (dx < 0)
+			return 2;
+		return 6;
+	}
+	if (dy > 0)
+		return 0;
+	return 4;
 }
 
 // 0x42b750
