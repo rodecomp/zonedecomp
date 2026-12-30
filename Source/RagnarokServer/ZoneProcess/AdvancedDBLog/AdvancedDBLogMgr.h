@@ -502,6 +502,10 @@ public:
 
 	CAdvancedDBLogThread(const std::string& in_ConnectStr, CAdvancedDBLogRequestQueue* in_pRequestQueue);
 	virtual ~CAdvancedDBLogThread();
+	// FOLDED: fn_00413
+	bool Start() { return this->Begin(); }
+	// FOLDED: fn_00414
+	void Stop() { this->End(); }
 	virtual void PostThreadQuitMessage();
 	virtual void Receive(const unsigned int in_Msg, const unsigned int in_wParam, const unsigned int in_lParam);
 };

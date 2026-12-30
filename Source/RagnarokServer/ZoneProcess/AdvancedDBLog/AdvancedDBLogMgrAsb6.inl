@@ -384,7 +384,7 @@ void CAdvancedDBLogMgr::DestroyInstance()
 bool CAdvancedDBLogMgr::Start()
 {
 	for (std::vector<CAdvancedDBLogThread*>::iterator iter = m_Threads.begin(); iter != m_Threads.end(); ++iter)
-		if (!(*iter)->Begin())
+		if (!(*iter)->Start())
 			return false;
 	return true;
 }
@@ -406,7 +406,7 @@ void CAdvancedDBLogMgr::Stop()
 		return;
 	for (std::vector<CAdvancedDBLogThread*>::iterator iter = m_Threads.begin(); iter != m_Threads.end(); ++iter)
 		if (*iter != NULL)
-			(*iter)->End();
+			(*iter)->Stop();
 }
 
 // OFFSET: 0x004031B2
