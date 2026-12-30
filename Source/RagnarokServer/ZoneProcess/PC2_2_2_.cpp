@@ -1274,7 +1274,6 @@ void CPC::OnGroundSkill22_2(int SKID, int targetAID, int par)
 		if (!isNear)
 			break;
 		const unsigned long groupID = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		result = 1;
 		for (int dx = -3; dx <= 3; ++dx)
 		{
 			for (int dy = -3; dy <= 3; ++dy)
@@ -1296,6 +1295,7 @@ void CPC::OnGroundSkill22_2(int SKID, int targetAID, int par)
 		m_pcSkill.m_playStartedTime = timeGetTime();
 		m_pcSkill.m_encoreSKID = 0x1e8;
 		m_pcSkill.m_encoreSkLevel = msgLevel;
+		result = 1;
 		break;
 	}
 	case SKID_CR_CULTIVATION:
@@ -1319,14 +1319,15 @@ void CPC::OnGroundSkill22_2(int SKID, int targetAID, int par)
 			if (SummonMobBySkill(0x563, data3 * 10, (int)msg->data4 * 10, xPos, yPos) == NULL)
 				break;
 			SetEffective(EFST_DACCEL, 0x270f, -0x4b, 0, 0, 1);
+			result = 1;
 		}
 		else
 		{
 			if (SummonMobBySkill(0x425, data3, (int)msg->data4, xPos, yPos) == NULL)
 				break;
 			SetEffective(EFST_DACCEL, 0x270f, 0x19, 0, 0, 1);
+			result = 1;
 		}
-		result = 1;
 		break;
 	}
 	}
@@ -1362,7 +1363,7 @@ void CPC::OnTouchedSkillObj22_2(CCharacter* target, MSG_TYPE4_FIVEDWORD* data, i
 		{
 			msg.SKID = (unsigned short)SKID;
 			msg.targetAID = target->GetAccountID();
-			msg.m_SKLevel = msg.skLevel;
+			msg.m_SKLevel = (short)level;
 			msg.actionType = ACTION_SPLASH;
 			msg.m_HitCount = 1;
 			msg.srcAID = (unsigned long)data->data1;
