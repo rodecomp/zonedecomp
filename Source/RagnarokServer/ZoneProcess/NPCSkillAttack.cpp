@@ -3864,15 +3864,16 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		}
 		SendPacket_ZC_NOTIFY_ACT(this, GetAccountID(), GetEnemyAID(), timeGetTime(), motion,
 			attackedMT, damage, 1, type, 0);
-		if (damage <= 0)
-			return;
-		COMMAND_QUEUE command;
-		command.commandID = ATTACKED_IN;
-		command.executionTime = timeGetTime() + motion;
-		command.sender = GetMyCreatorPCAID();
-		command.par1 = damage;
-		command.par5 = SKID_NPC_REVENGE;
-		enemy->InsertCommand(&command);
+		if (damage > 0)
+		{
+			COMMAND_QUEUE command;
+			command.commandID = ATTACKED_IN;
+			command.executionTime = timeGetTime() + motion;
+			command.sender = GetMyCreatorPCAID();
+			command.par1 = damage;
+			command.par5 = SKID_NPC_REVENGE;
+			enemy->InsertCommand(&command);
+		}
 		return;
 	}
 	case SKID_NPC_CALLSLAVE:
