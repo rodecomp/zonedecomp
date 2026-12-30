@@ -8945,9 +8945,8 @@ const std::vector<CActor*> GetTrapSplashTargetList(CPC* in_cpPlayer, const std::
 	return result;
 }
 
-class HT_TRAPSPLASHoperation : public SkillStuff::Operation_BT
+struct HT_TRAPSPLASHoperation : public SkillStuff::Operation_BT
 {
-public:
 	// OFFSET: 0x0047EE39
 	// FUNCTION: fn_03750
 	virtual void operator()(CActor* in_cpActor) const

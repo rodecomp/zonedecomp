@@ -1755,12 +1755,12 @@ static CSkillTypeInfo2* GetSkillInfo2(const int in_SKID)
 namespace
 {
 // 0x45178d: everybody that the mercenary may hit; names ours
-struct MS_BOWLINGBASH_Operation : public SkillStuff::OperationCharacter_BT
+struct MS_BOWLINGBASHoperation : public SkillStuff::OperationCharacter_BT
 {
 	CNpcMercenary* m_cpMercenary;
 	mutable std::vector<CCharacter*> m_List;
 
-	explicit MS_BOWLINGBASH_Operation(CNpcMercenary* in_cpMercenary) : m_cpMercenary(in_cpMercenary) {}
+	explicit MS_BOWLINGBASHoperation(CNpcMercenary* in_cpMercenary) : m_cpMercenary(in_cpMercenary) {}
 	virtual void operator()(CCharacter* in_cpCharacter) const
 	{
 		if (m_cpMercenary == in_cpCharacter)
@@ -1770,6 +1770,8 @@ struct MS_BOWLINGBASH_Operation : public SkillStuff::OperationCharacter_BT
 	}
 
 	// 0x574f63: hits them and pushes them away from the mercenary
+	// OFFSET: 0x00574F63
+	// FUNCTION: fn_07803
 	void final(const int in_SKLevel, const int in_ATKPercent, const int in_Distance) const
 	{
 		if (m_List.empty())
@@ -1814,7 +1816,7 @@ void CNpcMercenary::MS_BOWLINGBASH(CCharacter* in_cpTarget, const MSG_TYPE4_FIVE
 	const __int64 xPos = in_cpTarget->GetParameterValue64(VAR_CURXPOS);
 	const __int64 yPos = in_cpTarget->GetParameterValue64(VAR_CURYPOS);
 	const int range = cpSK_MS_BOWLINGBASH->GetVAL1(skLevel);
-	MS_BOWLINGBASH_Operation operation(this);
+	MS_BOWLINGBASHoperation operation(this);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, (int)xPos, (int)yPos, range), operation);
 	const int distance = cpSK_MS_BOWLINGBASH->GetVAL2(skLevel);
 	operation.final(skLevel, cpSK_MS_BOWLINGBASH->GetATKPercent(skLevel), distance);

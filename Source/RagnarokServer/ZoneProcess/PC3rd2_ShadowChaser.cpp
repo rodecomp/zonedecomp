@@ -44,9 +44,8 @@
 
 namespace SkillStuff
 {
-class Operation_BT
+struct Operation_BT
 {
-public:
 	virtual void operator()(CActor*) const = 0;
 };
 const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
@@ -318,9 +317,8 @@ CActor::SKILL_RETURN CPC::SC_MAELSTROM(const MSG_TYPE_SKILLDATA& in_Data)
 
 namespace
 {
-class SC_BODYPAINToperation : public SkillStuff::Operation_BT
+struct SC_BODYPAINToperation : public SkillStuff::Operation_BT
 {
-public:
 	// OFFSET: 0x004BC08D
 	// FUNCTION: fn_04605
 	virtual void operator()(CActor* in_cpActor) const
@@ -364,9 +362,8 @@ CActor::SKILL_RETURN CPC::SC_BODYPAINT(const MSG_TYPE_SKILLDATA& in_Data)
 
 namespace
 {
-class SC_FATALMENACEoperation : public SkillStuff::Operation_BT
+struct SC_FATALMENACEoperation : public SkillStuff::Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (!in_cpActor->IsTarget(m_cpPC, 0))

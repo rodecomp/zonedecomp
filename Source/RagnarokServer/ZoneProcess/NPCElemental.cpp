@@ -1165,8 +1165,7 @@ inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT
 }
 
 namespace {
-class square_area_atk_operation : public SkillStuff::Operation_BT {
-public:
+struct square_area_atk_operation : public SkillStuff::Operation_BT {
 	virtual void operator()(CActor* a) const
 	{
 		if (a->IsTarget((CCharacter*)m_self, 0) && a != m_self)

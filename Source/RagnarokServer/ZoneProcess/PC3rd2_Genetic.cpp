@@ -61,9 +61,8 @@ void SendPacket_ZC_NOTIFY_ACT(CCharacter* in_cpCharacter, unsigned long in_Src, 
 
 namespace SkillStuff
 {
-class Operation_BT
+struct Operation_BT
 {
-public:
 	virtual void operator()(CActor*) const = 0;
 };
 const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);

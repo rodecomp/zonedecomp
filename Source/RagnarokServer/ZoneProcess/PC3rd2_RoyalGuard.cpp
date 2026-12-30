@@ -75,8 +75,9 @@ int PAR_SEGREATE_INT_LOW(int in_Value);
 namespace
 {
 // 0x4c883b: what stands within a cell of the line from the player to the target; an ice wall counts too
-struct LG_CANNONSPEAR_Operation : public SkillStuff::OperationCharacter_BT
+class LG_CANNONSPEARoperation : public SkillStuff::OperationCharacter_BT
 {
+public:
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
 	CMapRes* m_cpMapRes;
@@ -85,11 +86,13 @@ struct LG_CANNONSPEAR_Operation : public SkillStuff::OperationCharacter_BT
 	int m_xTo;
 	int m_yTo;
 
-	LG_CANNONSPEAR_Operation(CPC* in_cpPC, int in_xTo, int in_yTo) : m_cpPC(in_cpPC), m_cpMapRes(in_cpPC->GetMapRes()), m_xTo(in_xTo), m_yTo(in_yTo)
+	LG_CANNONSPEARoperation(CPC* in_cpPC, int in_xTo, int in_yTo) : m_cpPC(in_cpPC), m_cpMapRes(in_cpPC->GetMapRes()), m_xTo(in_xTo), m_yTo(in_yTo)
 	{
 		in_cpPC->GetParameterValue(VAR_CURXPOS, m_xFrom);
 		in_cpPC->GetParameterValue(VAR_CURYPOS, m_yFrom);
 	}
+	// OFFSET: 0x004C883B
+	// FUNCTION: fn_04784
 	virtual void operator()(CCharacter* in_cpCharacter) const
 	{
 		if (in_cpCharacter->IsTarget(m_cpPC, 0) == 0 || in_cpCharacter == m_cpPC)
@@ -120,7 +123,9 @@ struct LG_CANNONSPEAR_Operation : public SkillStuff::OperationCharacter_BT
 		CCharacter* target = in_cpCharacter;
 		m_List.push_back(target);
 	}
-	~LG_CANNONSPEAR_Operation() {}
+	// OFFSET: 0x004C87F6
+	// FUNCTION: fn_04783
+	~LG_CANNONSPEARoperation() {}
 	void final(int in_SKLevel, int in_Percent) const
 	{
 		SKILLATTACK_MSG msg;
@@ -152,7 +157,7 @@ CActor::SKILL_RETURN CPC::LG_CANNONSPEAR(CCharacter* in_cpTarget, MSG_TYPE_SKILL
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, pos.x);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, pos.y);
 	Broadcast_ZC_NOTIFY_SKILL2(in_cpTarget->GetAccountID(), (unsigned short)in_pData->SKID, in_pData->skLevel);
-	const LG_CANNONSPEAR_Operation op(this, pos.x, pos.y);
+	const LG_CANNONSPEARoperation op(this, pos.x, pos.y);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos,
 		cp->GetAttackRange(in_pData->skLevel)), op);
 	const int percent = (GetStrValue() + 50) * (CLEVEL * in_pData->skLevel) / 100;
@@ -563,9 +568,8 @@ CActor::SKILL_RETURN CPC::LG_MOONSLASHER(MSG_TYPE_SKILLDATA* in_pData)
 
 namespace
 {
-class LG_RAYOFGENESISoperation : public SkillStuff::Operation_BT_V2
+struct LG_RAYOFGENESISoperation : public SkillStuff::Operation_BT_V2
 {
-public:
 	LG_RAYOFGENESISoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 	virtual void operator()(CCharacter* in_cpCharacter)  // 0x4c8996
 	{

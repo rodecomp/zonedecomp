@@ -203,9 +203,8 @@ CActor::SKILL_RETURN CPC::RK_PHANTOMTHRUST(CCharacter* in_cpTarget, MSG_TYPE_SKI
 namespace SkillStuff
 {
 // the functor the skills hand to an area; the 2013 RTTI names it as the base of every *operation
-class Operation_BT
+struct Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const = 0;
 };
 // name ours: Gravity's code walks the list that GetNeighborActorList returns in an inlined helper
@@ -219,9 +218,8 @@ inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT
 namespace
 {
 
-class RA_ARROWSTORMoperation : public SkillStuff::Operation_BT
+struct RA_ARROWSTORMoperation : public SkillStuff::Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (m_cpPlayer == in_cpActor || !in_cpActor->IsTarget(m_cpPlayer, 0))

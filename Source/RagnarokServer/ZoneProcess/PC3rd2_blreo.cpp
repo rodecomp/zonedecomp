@@ -18,9 +18,8 @@
 #include "ZoneEnums.h"
 namespace SkillStuff
 {
-class Operation_BT
+struct Operation_BT
 {
-public:
 	virtual void operator()(CActor*) const = 0;
 };
 const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
@@ -34,9 +33,8 @@ inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT
 
 namespace
 {
-class WM_UNLIMITED_HUMMING_VOICEoperation : public SkillStuff::Operation_BT
+struct WM_UNLIMITED_HUMMING_VOICEoperation : public SkillStuff::Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->GetType() == PC_TYPE)

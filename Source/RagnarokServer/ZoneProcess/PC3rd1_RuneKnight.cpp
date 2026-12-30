@@ -33,9 +33,8 @@ extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 #include "PCFormula_PhysicsSupport.h"
 namespace SkillStuff
 {
-class Operation_BT
+struct Operation_BT
 {
-public:
 	virtual void operator()(CActor*) const = 0;
 };
 const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
@@ -52,12 +51,12 @@ const std::vector<CCharacter*> GetNeighborCharacterList(CMapRes* in_cpMapRes, in
 namespace
 {
 // 0x451f6d: the actors and the ice walls that the player may attack
-struct DragonBreathOperation : public SkillStuff::OperationCharacter_BT
+struct RK_DRAGONBREATHoperation : public SkillStuff::OperationCharacter_BT
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
 
-	explicit DragonBreathOperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	explicit RK_DRAGONBREATHoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 	virtual void operator()(CCharacter* in_cpCharacter) const
 	{
 		if (in_cpCharacter == m_cpPC || in_cpCharacter->IsTarget(m_cpPC, 0) == 0)
@@ -73,6 +72,8 @@ struct DragonBreathOperation : public SkillStuff::OperationCharacter_BT
 	}
 
 	// 0x4bf884: the target's MDEF counts after its DEF
+	// OFFSET: 0x004BF884
+	// FUNCTION: fn_04654
 	void final(int in_xPos, int in_yPos, int in_SKLevel, int in_Damage, int in_Property) const
 	{
 		for (std::vector<CCharacter*>::const_iterator it = m_List.begin(); it != m_List.end(); ++it)
@@ -165,7 +166,7 @@ CActor::SKILL_RETURN CPC::RK_DRAGONBREATH(MSG_TYPE_SKILLDATA* in_pData)
 	const STRUCT_SK_INTVALUE* const info = (STRUCT_SK_INTVALUE*)cpRK_DRAGONBREATH->GetInfo(0x2719);
 	int range = info->value.GetValue(in_pData->skLevel - 1);
 	NotifyGroundSkillUsing((unsigned short)in_pData->SKID, (short)in_pData->skLevel, (short)in_pData->xPos, (short)in_pData->yPos, timeGetTime());
-	DragonBreathOperation operation(this);
+	RK_DRAGONBREATHoperation operation(this);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), in_pData->xPos, in_pData->yPos, range), operation);
 	operation.final(in_pData->xPos, in_pData->yPos, in_pData->skLevel, dmg, cpRK_DRAGONBREATH->GetProperty());
 	// 0x4bef6f: the fire burns the catnip powder

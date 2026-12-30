@@ -860,9 +860,8 @@ void CPC::SO_CLOUD_KILL_OnTouched(CCharacter* in_cpOther, int in_Level, unsigned
 
 namespace SkillStuff
 {
-class Operation_BT
+struct Operation_BT
 {
-public:
 	virtual void operator()(CActor*) const = 0;
 };
 const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
@@ -876,9 +875,8 @@ inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT
 
 namespace
 {
-class SO_POISON_BUSTERoperation : public SkillStuff::Operation_BT
+struct SO_POISON_BUSTERoperation : public SkillStuff::Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		int v = 0;
@@ -969,9 +967,8 @@ CActor::SKILL_RETURN CPC::SO_STRIKING(CCharacter* in_cpTarget, const MSG_TYPE_SK
 
 namespace
 {
-class SO_ARRULLOoperation : public SkillStuff::Operation_BT
+struct SO_ARRULLOoperation : public SkillStuff::Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor == m_cpPC)
@@ -1005,9 +1002,8 @@ public:
 	CPC* m_cpPC;
 	std::vector<CActor*> m_list;
 };
-class SO_EARTHGRAVEoperation : public SkillStuff::OperationCharacter_BT
+struct SO_EARTHGRAVEoperation : public SkillStuff::OperationCharacter_BT
 {
-public:
 	virtual void operator()(CCharacter* in_cpActor) const
 	{
 		if (in_cpActor == m_cpPC)
@@ -1048,9 +1044,8 @@ public:
 
 namespace
 {
-class SO_DIAMONDDUSToperation : public SkillStuff::OperationCharacter_BT
+struct SO_DIAMONDDUSToperation : public SkillStuff::OperationCharacter_BT
 {
-public:
 	// OFFSET: 0x004CE1D4
 	// FUNCTION: fn_04860
 	virtual void operator()(CCharacter* in_cpCharacter) const
@@ -1111,9 +1106,8 @@ public:
 
 namespace
 {
-class SO_VARETYR_SPEARoperation : public SkillStuff::Operation_BT
+struct SO_VARETYR_SPEARoperation : public SkillStuff::Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor == m_cpPC)

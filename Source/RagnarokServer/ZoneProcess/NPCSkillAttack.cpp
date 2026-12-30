@@ -796,8 +796,7 @@ inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT
 }
 
 namespace {
-class NPC_WIDEHEALTHFEARoperation : public SkillStuff::Operation_BT {
-public:
+struct NPC_WIDEHEALTHFEARoperation : public SkillStuff::Operation_BT {
 	// OFFSET: 0x0054FA21
 	// FUNCTION: fn_07146
 	virtual void operator()(CActor* a) const
@@ -809,8 +808,7 @@ public:
 	explicit NPC_WIDEHEALTHFEARoperation(CNPC* owner) : m_owner(owner) {}
 	CNPC* m_owner;
 };
-class NPC_WIDEBODYBURNNINGoperation : public SkillStuff::Operation_BT {
-public:
+struct NPC_WIDEBODYBURNNINGoperation : public SkillStuff::Operation_BT {
 	// OFFSET: 0x0054F8D9
 	// FUNCTION: fn_07143
 	virtual void operator()(CActor* a) const
@@ -822,8 +820,7 @@ public:
 	explicit NPC_WIDEBODYBURNNINGoperation(CNPC* owner) : m_owner(owner) {}
 	CNPC* m_owner;
 };
-class NPC_WIDEFROSTMISTYoperation : public SkillStuff::Operation_BT {
-public:
+struct NPC_WIDEFROSTMISTYoperation : public SkillStuff::Operation_BT {
 	// OFFSET: 0x0054F9DD
 	// FUNCTION: fn_07145
 	virtual void operator()(CActor* a) const
@@ -835,8 +832,7 @@ public:
 	explicit NPC_WIDEFROSTMISTYoperation(CNPC* owner) : m_owner(owner) {}
 	CNPC* m_owner;
 };
-class NPC_WIDE_COLDoperation : public SkillStuff::Operation_BT {
-public:
+struct NPC_WIDE_COLDoperation : public SkillStuff::Operation_BT {
 	// OFFSET: 0x0054FC50
 	// FUNCTION: fn_07151
 	virtual void operator()(CActor* a) const
@@ -849,8 +845,7 @@ public:
 	CNPC* m_owner;
 	int m_life;
 };
-class NPC_WIDE_DEEP_SLEEPoperation : public SkillStuff::Operation_BT {
-public:
+struct NPC_WIDE_DEEP_SLEEPoperation : public SkillStuff::Operation_BT {
 	// OFFSET: 0x0054FC91
 	// FUNCTION: fn_07152
 	virtual void operator()(CActor* a) const
@@ -863,8 +858,7 @@ public:
 	CNPC* m_owner;
 	int m_life;
 };
-class NPC_WIDESIRENoperation : public SkillStuff::Operation_BT {
-public:
+struct NPC_WIDESIRENoperation : public SkillStuff::Operation_BT {
 	// OFFSET: 0x0054FB64
 	// FUNCTION: fn_07148
 	virtual void operator()(CActor* a) const

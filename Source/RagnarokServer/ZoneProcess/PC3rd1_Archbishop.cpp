@@ -123,9 +123,8 @@ void CPC::AB_EPICLESIS_OnTouched(CCharacter* in_cpTarget, int in_SKLevel)
 namespace
 {
 // 0x4b924e; name ours
-class AB_RENOVATIOoperation : public SkillStuff::Operation_BT
+struct AB_RENOVATIOoperation : public SkillStuff::Operation_BT
 {
-public:
 	const unsigned long m_casterAID;
 	const int m_lifeTM;
 	const int m_level;
@@ -202,9 +201,8 @@ CActor::SKILL_RETURN CPC::AB_EXPIATIO(CCharacter* in_cpTarget, const MSG_TYPE_SK
 namespace
 {
 // Canto Candidus / Clementia style buff applied to each party member in range.
-class AB_CANTOoperation : public SkillStuff::Operation_BT
+struct AB_CANTOoperation : public SkillStuff::Operation_BT
 {
-public:
 	CPC* m_caster;
 	int m_level;
 	int m_lifeTM;
@@ -250,9 +248,8 @@ CActor::SKILL_RETURN CPC::AB_CANTO(const MSG_TYPE_SKILLDATA& in_Data)
 namespace
 {
 // Canto Candidus / Clementia style buff applied to each party member in range.
-class AB_CLEMENTIAoperation : public SkillStuff::Operation_BT
+struct AB_CLEMENTIAoperation : public SkillStuff::Operation_BT
 {
-public:
 	CPC* m_caster;
 	int m_level;
 	int m_blessingLevel;  // +0xc (name ours)
@@ -300,9 +297,8 @@ CActor::SKILL_RETURN CPC::AB_CLEMENTIA(const MSG_TYPE_SKILLDATA& in_Data)
 namespace
 {
 // Praefatio: collects the living party members in range, then buffs them with the size of the group.
-class AB_PRAEFATIOoperation : public SkillStuff::Operation_BT
+struct AB_PRAEFATIOoperation : public SkillStuff::Operation_BT
 {
-public:
 	std::vector<CActor*> m_members;
 	virtual void operator()(CActor* in_cpActor) const
 	{
@@ -351,9 +347,8 @@ CActor::SKILL_RETURN CPC::AB_PRAEFATIO(CCharacter* in_cpTarget, const MSG_TYPE_S
 namespace
 {
 // LAUDAAGNUS: debuff cure style effect on every party member in range (VIT).
-class AB_LAUDAAGNUSoperation : public SkillStuff::Operation_BT
+struct AB_LAUDAAGNUSoperation : public SkillStuff::Operation_BT
 {
-public:
 	CPC* m_caster;
 	int m_level;
 	int m_percent;
@@ -411,9 +406,8 @@ CActor::SKILL_RETURN CPC::AB_LAUDAAGNUS(CCharacter* in_cpTarget, const MSG_TYPE_
 namespace
 {
 // LAUDARAMUS: debuff cure style effect on every party member in range (LUK).
-class AB_LAUDARAMUSoperation : public SkillStuff::Operation_BT
+struct AB_LAUDARAMUSoperation : public SkillStuff::Operation_BT
 {
-public:
 	CPC* m_caster;
 	int m_level;
 	int m_percent;
@@ -499,7 +493,7 @@ extern bool IsOn_SA_LANDPROTECTOR(CCharacter* in_cpCharacter);
 namespace
 {
 // 0x4b8c2a, name ours: Adoramus on everybody around the target
-struct AB_ADORAMUS_Operation : public SkillStuff::Operation_BT
+struct AB_ADORAMUSoperation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpPC;
 	int m_SKLevel;
@@ -508,7 +502,7 @@ struct AB_ADORAMUS_Operation : public SkillStuff::Operation_BT
 	int m_DECAGIAmount;
 	int m_xPos;
 	int m_yPos;
-	AB_ADORAMUS_Operation(CPC* in_cpPC, int in_SKLevel, int in_DECAGILifeTM, int in_BLINDLifeTM, int in_DECAGIAmount, int in_xPos, int in_yPos)
+	AB_ADORAMUSoperation(CPC* in_cpPC, int in_SKLevel, int in_DECAGILifeTM, int in_BLINDLifeTM, int in_DECAGIAmount, int in_xPos, int in_yPos)
 		: m_cpPC(in_cpPC), m_SKLevel(in_SKLevel), m_DECAGILifeTM(in_DECAGILifeTM), m_BLINDLifeTM(in_BLINDLifeTM), m_DECAGIAmount(in_DECAGIAmount),
 		  m_xPos(in_xPos), m_yPos(in_yPos)
 	{
@@ -588,7 +582,7 @@ CActor::SKILL_RETURN CPC::AB_ADORAMUS(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	const PARAMVALUE y = in_cpTarget->GetParameterValue64(VAR_CURYPOS);
 	CMapRes* const mapRes = m_mapRes;
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(mapRes, (int)x, (int)y, cpAB_ADORAMUS->GetVAL4(skLevel)),
-		AB_ADORAMUS_Operation(this, in_Data.skLevel, cpAB_ADORAMUS->GetDECAGILifeTM(skLevel), cpAB_ADORAMUS->GetBLINDLifeTM(skLevel),
+		AB_ADORAMUSoperation(this, in_Data.skLevel, cpAB_ADORAMUS->GetDECAGILifeTM(skLevel), cpAB_ADORAMUS->GetBLINDLifeTM(skLevel),
 			cpAB_ADORAMUS->GetDECAGIAmount(skLevel), (int)x, (int)y));
 	return SKILL_RETURN_SUCCESS;
 }
@@ -649,9 +643,8 @@ CActor::SKILL_RETURN CPC::AB_SILENTIUM(CCharacter* in_cpTarget, const MSG_TYPE_S
 namespace
 {
 // Cheal: heals every living party member in range, more the bigger the group is.
-class AB_CHEALoperation : public SkillStuff::Operation_BT
+struct AB_CHEALoperation : public SkillStuff::Operation_BT
 {
-public:
 	std::vector<CCharacter*> m_members;
 	// OFFSET: 0x004B8E2A
 	// FUNCTION: fn_04556

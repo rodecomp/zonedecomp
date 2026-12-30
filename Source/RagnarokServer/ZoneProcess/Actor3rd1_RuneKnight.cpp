@@ -28,9 +28,8 @@ const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPo
 namespace SkillStuff
 {
 // the functor the skills hand to an area; the 2013 RTTI names it as the base of every *operation
-class Operation_BT
+struct Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const = 0;
 };
 // name ours: Gravity's code walks the list that GetNeighborActorList returns in an inlined helper

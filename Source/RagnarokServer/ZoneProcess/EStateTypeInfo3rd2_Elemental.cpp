@@ -712,9 +712,8 @@ public:
 };
 
 // the Circle of Fire's counter attack: every enemy next to the player is hit and pushed back
-class CIRCLE_OF_FIRE_OPTIONoperation : public SkillStuff::Operation_BT
+struct CIRCLE_OF_FIRE_OPTIONoperation : public SkillStuff::Operation_BT
 {
-public:
 	CPC* const m_cpPlayer;
 	CNpcElemental* const m_cpElemental;
 	std::vector<CActor*> m_Targets;

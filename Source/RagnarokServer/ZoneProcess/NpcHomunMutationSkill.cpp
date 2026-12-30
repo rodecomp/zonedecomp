@@ -915,9 +915,8 @@ const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_X, 
 namespace SkillStuff
 {
 // the functor the skills hand to an area; the 2013 RTTI names it as the base of every *operation
-class Operation_BT
+struct Operation_BT
 {
-public:
 	virtual void operator()(CActor* in_cpActor) const = 0;
 };
 // name ours: the base walks the list that GetNeighborActorList returns in an inlined helper
@@ -930,9 +929,8 @@ inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT
 
 namespace
 {
-class MH_MAGMA_FLOWSplashOperation : public SkillStuff::Operation_BT
+struct MH_MAGMA_FLOWSplashOperation : public SkillStuff::Operation_BT
 {
-public:
 	// OFFSET: 0x0058FCE2
 	// FUNCTION: fn_08486
 	virtual void operator()(CActor* in_cpActor) const
@@ -981,9 +979,8 @@ void CNpcHomun::MH_MAGMA_FLOWoperation()
 
 namespace
 {
-class MH_XENO_SLASHEROperation : public SkillStuff::Operation_BT
+struct MH_XENO_SLASHEROperation : public SkillStuff::Operation_BT
 {
-public:
 	// OFFSET: 0x0058FD59
 	// FUNCTION: fn_08487
 	virtual void operator()(CActor* in_cpActor) const
