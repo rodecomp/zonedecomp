@@ -26,6 +26,12 @@ public:
 		int BeforeCash;  // column 2
 		int AfterCash;  // column 3
 		int Result;  // column 1
+
+		// INLINED
+		lcMinusResult(const int in_BeforePoint, const int in_AfterPoint, const int in_BeforeCash, const int in_AfterCash, const int in_Result)
+			: BeforePoint(in_BeforePoint), AfterPoint(in_AfterPoint), BeforeCash(in_BeforeCash), AfterCash(in_AfterCash), Result(in_Result)
+		{
+		}
 	};
 
 	static bool CreateInstance();  // 0x43c51b

@@ -105,23 +105,6 @@ struct lcUnlockCashPoint
 	// FUNCTION: fn_24757
 	~lcUnlockCashPoint() { if (m_unlock == true) m_pHandler->m_bLockCashPoint = 0; }
 };
-
-// one piece; in_LogPrice goes to the cash shop's log
-// INLINED
-__forceinline void GiveItem(CPC* in_pPC, const __int64 in_PurchaseID, const int in_ITID, const int in_LogPrice, const int in_ItemLogPrice,
-	const int in_Line)
-{
-	IVItItem* const item = in_pPC->m_pcitemInventoryMgr.BuyCashPointItem(in_ITID);
-	if (item == NULL)
-	{
-		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpctaiwan.cpp", in_Line,
-			"InsertCashPointItem error AID(%d) GID(%d) ITID(%d) ITCnt(1)", in_pPC->GetAccountID(), in_pPC->GetCharacterID(), in_ITID);
-		CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_FAIL, in_PurchaseID, in_pPC, in_LogPrice, NULL);
-		return;
-	}
-	CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_GIVEN, in_PurchaseID, in_pPC, in_LogPrice, item);
-	AEGIS_ADDITEMLOG(35, in_pPC, NULL, item, in_ItemLogPrice, 1, 0, "", 0);
-}
 }
 
 // OFFSET: 0x0042D0AF
@@ -151,11 +134,25 @@ void CPC::InsertCashPointItem(ITEMID in_ITID, short in_Count, int in_Cash, int i
 {
 	m_packetHandler.m_bLockCashPoint = 0;
 	const __int64 purchaseID = CUIDGenerator::GetObj()->Get();
-	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1), in_ITID, in_Count, in_Cash, in_Point, in_BeforeCash,
-		in_AfterCash, in_BeforePoint, in_AfterPoint);
+	CCharacter* const npc = CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1);
+	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, npc, in_ITID, in_Count, in_Cash, in_Point, in_BeforeCash, in_AfterCash,
+		in_BeforePoint, in_AfterPoint);
 	const int price = (in_Cash + in_Point) / in_Count;
 	for (int i = 0; i < in_Count; ++i)
-		GiveItem(this, purchaseID, in_ITID, -1, price, 0x5e);
+	{
+		IVItItem* const item = m_pcitemInventoryMgr.BuyCashPointItem(in_ITID);
+		if (item == NULL)
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpctaiwan.cpp", 94,
+				"InsertCashPointItem error AID(%d) GID(%d) ITID(%d) ITCnt(1)", GetAccountID(), GetCharacterID(), in_ITID);
+			CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_FAIL, purchaseID, this, -1, NULL);
+		}
+		else
+		{
+			CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_GIVEN, purchaseID, this, -1, item);
+			AEGIS_ADDITEMLOG(35, this, NULL, item, price, 1, 0, "", 0);
+		}
+	}
 	AsyncSaveBodyItem();
 }
 
@@ -173,8 +170,7 @@ void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& 
 		return;
 
 	int total = 0;
-	std::vector<CASH_BUY_ITEM>::const_iterator iter;
-	for (iter = in_List.begin(); iter != in_List.end(); ++iter)
+	for (std::vector<CASH_BUY_ITEM>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
 		const int price = CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID) * iter->count;
 		if (price <= 0)
@@ -192,72 +188,86 @@ void CPC::OnSEPcBuyCashItemList(int in_Count, const std::vector<CASH_BUY_ITEM>& 
 
 	{
 		std::vector<CImitationInventory::lcItem> items;
-		for (iter = in_List.begin(); iter != in_List.end(); ++iter)
+		for (std::vector<CASH_BUY_ITEM>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 		{
-			for (int i = 1; i <= iter->count; ++i)  // every piece has its own number
+			for (int i = 1; i <= iter->count; ++i)
 			{
-				const CImitationInventory::lcItem item = { iter->itemID, 1, CUIDGenerator::GetObj()->Get(), 0, 0 };
+				CImitationInventory::lcItem item;
+				item.ITID = iter->itemID;
+				item.Count = 1;
+				item.HireExpireDate = 0;
+				item.MakerGID = 0;
+				item.UniqueID = CUIDGenerator::GetObj()->Get();
 				items.push_back(item);
 			}
 		}
-		const int check = CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(),
-			m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, items).GetResult();
-		if (check != CImitationInventory::RESULT_OK)
+		const int maxCount = m_pcitemInventoryMgr.m_BodyItemExtendSize + 100;
+		switch (CImitationInventory(m_pcitemInventoryMgr, GetBodyMaxItemWeight(), maxCount, items).GetResult())
 		{
-			short result;
-			switch (check)
-			{
-			case CImitationInventory::RESULT_WEIGHT: result = 4; break;
-			case CImitationInventory::RESULT_PLACE: result = 5; break;
-			case CImitationInventory::RESULT_RUNE_COUNT: result = 9; break;
-			case CImitationInventory::RESULT_COUNT: result = 10; break;
-			default: result = 11; break;
-			}
-			SendBuyResult(this, 0, 0, result);
+		case CImitationInventory::RESULT_OK:
+			break;
+		case CImitationInventory::RESULT_WEIGHT:
+			SendBuyResult(this, 0, 0, 4);
+			return;
+		case CImitationInventory::RESULT_PLACE:
+			SendBuyResult(this, 0, 0, 5);
+			return;
+		case CImitationInventory::RESULT_RUNE_COUNT:
+			SendBuyResult(this, 0, 0, 9);
+			return;
+		case CImitationInventory::RESULT_COUNT:
+			SendBuyResult(this, 0, 0, 10);
+			return;
+		default:
+			SendBuyResult(this, 0, 0, 11);
 			return;
 		}
 	}
 
 	const int cash = total - in_UsePoint;
-	const CTWSSCashDB::lcMinusResult minus = CTWSSCashDB::GetObj()->Minus(GetAccountID(), GetAccountName(),
-		in_UsePoint - total, -in_UsePoint);
+	const CTWSSCashDB::lcMinusResult minus = CTWSSCashDB::GetObj()->Minus(GetAccountID(), GetAccountName(), in_UsePoint - total, -in_UsePoint);
 	if (minus.Result != CTWSSCashDB::lcMinusResult::RESULT_OK)
 	{
-		SendBuyResult(this, 0, 0, minus.Result == 4 ? 2 : 11);
+		if (minus.Result == 4)
+			SendBuyResult(this, 0, 0, 2);
+		else
+			SendBuyResult(this, 0, 0, 11);
 		return;
 	}
 	m_seCashPoint = minus.AfterCash;
 	m_sePoint = minus.AfterPoint;
 	const __int64 purchaseID = CUIDGenerator::GetObj()->Get();
-	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1), 0, 0, cash, in_UsePoint,
-		minus.BeforeCash, minus.AfterCash, minus.BeforePoint, minus.AfterPoint);
+	CCharacter* const npc = CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1);
+	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, npc, 0, 0, cash, in_UsePoint, minus.BeforeCash, minus.AfterCash, minus.BeforePoint,
+		minus.AfterPoint);
 
 	std::vector<CASH_BUY_ITEM> bargainSales;
-	for (iter = in_List.begin(); iter != in_List.end(); ++iter)
+	for (std::vector<CASH_BUY_ITEM>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
-		if (iter->tab == BARGAIN_SALE_TAB)
+		if (BARGAIN_SALE_TAB == iter->tab)
 			bargainSales.push_back(*iter);
 		for (int i = 1; i <= iter->count; ++i)
 		{
 			IVItItem* const item = m_pcitemInventoryMgr.BuyCashPointItem(iter->itemID);
 			if (item == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpctaiwan.cpp", 0x1ed,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cpctaiwan.cpp", 493,
 					"InsertCashPointItem error AID(%d) GID(%d) ITID(%d) ITCnt(1)", GetAccountID(), GetCharacterID(), iter->itemID);
 				CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_FAIL, purchaseID, this,
 					CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID), NULL);
-				continue;
 			}
-			CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_GIVEN, purchaseID, this,
-				CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID), item);
-			AEGIS_ADDITEMLOG(35, this, NULL, item, CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID), 1, 0, "", 0);
+			else
+			{
+				CAdvancedDBLogMgr::GetObj()->SetCashShopLog(CTWSSCashShopDBLog::TYPE_GIVEN, purchaseID, this,
+					CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID), item);
+				AEGIS_ADDITEMLOG(35, this, NULL, item, CSimpleCashShopScript::GetObj()->GetPrice(iter->tab, iter->itemID), 1, 0, "", 0);
+			}
 		}
 	}
 	AsyncSaveBodyItem();
 	SendBuyResult(this, m_seCashPoint, m_sePoint, 0);
 
-	// the sold numbers go to the DB and to the inter server, which has every zone count down
-	for (iter = bargainSales.begin(); iter != bargainSales.end(); ++iter)
+	for (std::vector<CASH_BUY_ITEM>::const_iterator iter = bargainSales.begin(); iter != bargainSales.end(); ++iter)
 	{
 		const std::pair<bool, BARGAIN_SALE_ITEM> item = CCashBargainSaleMgr::GetObj()->Get(iter->itemID);
 		if (item.first == false)
