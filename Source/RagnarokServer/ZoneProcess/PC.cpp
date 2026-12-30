@@ -11161,19 +11161,21 @@ void CPC::AckReqExchangeItem(unsigned char in_Result)
 	{
 		other->m_exchangeItemInfo.AID = 0;
 		m_exchangeItemInfo.AID = 0;
-		return;
 	}
-	PACKET_ZC_ACK_EXCHANGE_ITEM2 packet;
-	packet.PacketType = HEADER_ZC_ACK_EXCHANGE_ITEM2;
-	packet.result = in_Result;
-	packet.GID = m_characterInfo.characterID;
-	packet.level = m_characterInfo.clevel;
-	other->Send(sizeof(packet), (char*)&packet);
-	packet.GID = other->GetCharacterID();
-	packet.level = other->m_characterInfo.clevel;
-	m_exchangeItemInfo.isExchanging = true;
-	other->m_exchangeItemInfo.isExchanging = true;
-	Send(sizeof(packet), (char*)&packet);
+	else
+	{
+		PACKET_ZC_ACK_EXCHANGE_ITEM2 packet;
+		packet.PacketType = HEADER_ZC_ACK_EXCHANGE_ITEM2;
+		packet.result = in_Result;
+		packet.GID = m_characterInfo.characterID;
+		packet.level = m_characterInfo.clevel;
+		other->Send(sizeof(packet), (char*)&packet);
+		packet.GID = other->GetCharacterID();
+		packet.level = other->m_characterInfo.clevel;
+		m_exchangeItemInfo.isExchanging = true;
+		other->m_exchangeItemInfo.isExchanging = true;
+		Send(sizeof(packet), (char*)&packet);
+	}
 }
 
 namespace Skill3rd
