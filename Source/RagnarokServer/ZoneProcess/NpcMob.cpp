@@ -150,9 +150,10 @@ public:
 	virtual bool operator()(CMapRes* in_cpMapRes)
 	{
 		CStaticNPCAID aid(CStaticNPCAIDGenerator::GetObj()->Alloc());
-		if (aid.m_aid != 0)
+		const int& AID = aid.m_aid;
+		if (AID != 0)
 		{
-			CNpc* npc = g_npcSvr.m_staticNpcMgr.Add(aid.m_aid);
+			CNpc* npc = g_npcSvr.m_staticNpcMgr.Add(AID);
 			if (npc != NULL)
 			{
 				const CScriptMobTombInfo::MobTombInfo& tomb = InstanceCScriptMobTombInfo()->GetMobTombInfo();
@@ -167,11 +168,11 @@ public:
 				info.direction = 0;
 				info.w = 0;
 				info.h = 0;
-				npc->SetInfo(aid.m_aid, &info);
+				npc->SetInfo(AID, &info);
 				npc->m_OnInit = true;
 				PACKET_NZ_NEWNPC pkt;
 				memset(&pkt, 0, sizeof(pkt));
-				pkt.NAID = aid.m_aid;
+				pkt.NAID = AID;
 				pkt.npcType = (unsigned char)info.type;
 				pkt.xPos = (short)(info.x + info.dx);
 				pkt.yPos = (short)(info.y + info.dy);
@@ -188,16 +189,16 @@ public:
 				if (CCharacterMgr::GetObj()->AddNPC(&pkt, 0, 0) != NULL)
 				{
 					g_npcSvr.AddNpcName(info.name);
-					in_cpMapRes->AddMobTombInfo(aid.m_aid, m_Hour, m_Min, m_PCName, m_MobName);
+					in_cpMapRes->AddMobTombInfo(AID, m_Hour, m_Min, m_PCName, m_MobName);
 					{
 						std::tr1::shared_ptr<MapResScheduler::CTask> task(
-							new (std::nothrow) CTask_CheckMobRespawn(m_MobAID, aid.m_aid));
+							new (std::nothrow) CTask_CheckMobRespawn(m_MobAID, AID));
 						in_cpMapRes->InsertSchedule(task);
 					}
 					aid.m_aid = 0;
 					return true;
 				}
-				g_npcSvr.m_staticNpcMgr.Delete(aid.m_aid);
+				g_npcSvr.m_staticNpcMgr.Delete(AID);
 			}
 		}
 		return true;
