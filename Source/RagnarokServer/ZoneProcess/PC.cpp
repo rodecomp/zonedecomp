@@ -5540,6 +5540,27 @@ int CPC::GetOldTrapCountFromSkillID(int in_SKID)
 	return count;
 }
 
+// INLINED
+static __forceinline int GetTrapJobFromSKID(int in_SKID)
+{
+	if (in_SKID < SKID_HT_SKIDTRAP || in_SKID > SKID_HT_CLAYMORETRAP)
+		return 0;
+	int job = 0;
+	switch (in_SKID)
+	{
+	case SKID_HT_SKIDTRAP: job = JT_TRAP_SKIDTRAP; break;
+	case SKID_HT_LANDMINE: job = JT_TRAP_LANDMINE; break;
+	case SKID_HT_ANKLESNARE: job = JT_TRAP_ANKLESNARE; break;
+	case SKID_HT_SHOCKWAVE: job = JT_TRAP_SHOCKWAVE; break;
+	case SKID_HT_SANDMAN: job = JT_TRAP_SANDMAN; break;
+	case SKID_HT_FLASHER: job = JT_TRAP_FLASHER; break;
+	case SKID_HT_FREEZINGTRAP: job = JT_TRAP_FREEZINGTRAP; break;
+	case SKID_HT_BLASTMINE: job = JT_TRAP_BLASTMINE; break;
+	case SKID_HT_CLAYMORETRAP: job = JT_TRAP_CLAYMORETRAP; break;
+	}
+	return job;
+}
+
 std::pair<int, std::vector<SKILL_CELL_OFFSET> > GetFireWallCells(short in_xPos, short in_yPos, int in_toX, int in_toY);
 // OFFSET: 0x004945F0
 // FUNCTION: fn_04162
@@ -5844,19 +5865,7 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		else
 			itemID = 1065;
 		UpdateParameterValue(VAR_SP, -msgSP);
-		int job = 0;
-		switch (in_SKID)
-		{
-		case SKID_HT_SKIDTRAP: job = JT_TRAP_SKIDTRAP; break;
-		case SKID_HT_LANDMINE: job = JT_TRAP_LANDMINE; break;
-		case SKID_HT_ANKLESNARE: job = JT_TRAP_ANKLESNARE; break;
-		case SKID_HT_SHOCKWAVE: job = JT_TRAP_SHOCKWAVE; break;
-		case SKID_HT_SANDMAN: job = JT_TRAP_SANDMAN; break;
-		case SKID_HT_FLASHER: job = JT_TRAP_FLASHER; break;
-		case SKID_HT_FREEZINGTRAP: job = JT_TRAP_FREEZINGTRAP; break;
-		case SKID_HT_BLASTMINE: job = JT_TRAP_BLASTMINE; break;
-		case SKID_HT_CLAYMORETRAP: job = JT_TRAP_CLAYMORETRAP; break;
-		}
+		int job = GetTrapJobFromSKID(in_SKID);
 		int time = (int)data->data4;
 		int percent = m_mapRes->GetPropertyTrapDurationPercent(in_SKID);
 		if (percent != 100)
