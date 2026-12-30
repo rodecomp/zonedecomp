@@ -501,7 +501,9 @@ void C2InterServerClientPacketHandler:: OnBargainSaleSold(const RELAY_BARGAIN_SA
 	if (-1 == CSimpleCashShopScript::GetObj()->GetPrice(8, in_Sold.itemID))
 		return;
 	const std::pair<bool, BARGAIN_SALE_ITEM> item = CCashBargainSaleMgr::GetObj()->Get(static_cast<ITEMID>(in_Sold.itemID));
-	if (item.first == false || item.second.state != BARGAIN_SALE_ITEM::STATE_SALE)
+	if (item.first == false)
+		return;
+	if (item.second.state != BARGAIN_SALE_ITEM::STATE_SALE)
 		return;
 	const int count = CCashBargainSaleMgr::GetObj()->DecCount(static_cast<ITEMID>(in_Sold.itemID), in_Sold.count);
 	if (count == -1)

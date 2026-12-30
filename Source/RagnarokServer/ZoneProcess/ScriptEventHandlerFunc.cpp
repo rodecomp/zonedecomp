@@ -754,43 +754,42 @@ bool CScriptEventHandler::FuncStriptPC2(int part)  // 0x6ba9b8: the shadow slots
 	if (part != 0)
 	{
 		if (pc->GetEquipItem(GetEquipLocation(part)) != NULL)
-			pc->m_pcitemInventoryMgr.TakeOffEquip(GetEquipLocation(part));
+			pc->TakeOffEquip(GetEquipLocation(part));
 	}
 	else
 	{
-		CPCItemInventoryMgr& inventoryMgr = pc->m_pcitemInventoryMgr;
 		if (pc->GetEquipItem(LOCATION_HEAD) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_HEAD);
+			pc->TakeOffEquip(LOCATION_HEAD);
 		if (pc->GetEquipItem(LOCATION_BODY) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_BODY);
+			pc->TakeOffEquip(LOCATION_BODY);
 		if (pc->GetEquipItem(LOCATION_LARM) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_LARM);
+			pc->TakeOffEquip(LOCATION_LARM);
 		if (pc->GetEquipItem(LOCATION_RARM) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_RARM);
+			pc->TakeOffEquip(LOCATION_RARM);
 		if (pc->GetEquipItem(LOCATION_ROBE) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_ROBE);
+			pc->TakeOffEquip(LOCATION_ROBE);
 		if (pc->GetEquipItem(LOCATION_SHOES) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_SHOES);
+			pc->TakeOffEquip(LOCATION_SHOES);
 		if (pc->GetEquipItem(LOCATION_ACCESSORY1) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_ACCESSORY1);
+			pc->TakeOffEquip(LOCATION_ACCESSORY1);
 		if (pc->GetEquipItem(LOCATION_ACCESSORY2) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_ACCESSORY2);
+			pc->TakeOffEquip(LOCATION_ACCESSORY2);
 		if (pc->GetEquipItem(LOCATION_HEAD2) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_HEAD2);
+			pc->TakeOffEquip(LOCATION_HEAD2);
 		if (pc->GetEquipItem(LOCATION_HEAD3) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_HEAD3);
+			pc->TakeOffEquip(LOCATION_HEAD3);
 		if (pc->GetEquipItem(LOCATION_ARMOR_SHADOW) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_ARMOR_SHADOW);
+			pc->TakeOffEquip(LOCATION_ARMOR_SHADOW);
 		if (pc->GetEquipItem(LOCATION_WEAPON_SHADOW) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_WEAPON_SHADOW);
+			pc->TakeOffEquip(LOCATION_WEAPON_SHADOW);
 		if (pc->GetEquipItem(LOCATION_SHIELD_SHADOW) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_SHIELD_SHADOW);
+			pc->TakeOffEquip(LOCATION_SHIELD_SHADOW);
 		if (pc->GetEquipItem(LOCATION_SHOES_SHADOW) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_SHOES_SHADOW);
+			pc->TakeOffEquip(LOCATION_SHOES_SHADOW);
 		if (pc->GetEquipItem(LOCATION_R_ACCESSORY_SHADOW) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_R_ACCESSORY_SHADOW);
+			pc->TakeOffEquip(LOCATION_R_ACCESSORY_SHADOW);
 		if (pc->GetEquipItem(LOCATION_L_ACCESSORY_SHADOW) != NULL)
-			inventoryMgr.TakeOffEquip(LOCATION_L_ACCESSORY_SHADOW);
+			pc->TakeOffEquip(LOCATION_L_ACCESSORY_SHADOW);
 	}
 	pc->CheckWeaponState();
 	return true;
