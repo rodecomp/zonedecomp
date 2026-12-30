@@ -20,12 +20,13 @@ struct PACKET_DYNAMICNPC_RESULT  // 0xa17, name ours: 1 not now, 2 no such NPC, 
 };
 #pragma pack(pop)
 
-class CDynamicNpcMgr  // 0x74 bytes
+class CDynamicNPCMgr
 {
 public:
 	static bool CreateInstance();  // 0x6ff00c
 	static void DestroyInstance();  // 0x6ff08b
-	static CDynamicNpcMgr* GetObj() { return m_cpSelf; }
+	// INLINED
+	static CDynamicNPCMgr* GetObj() { return m_cpSelf; }
 
 	std::pair<bool, std::string> GetNpcName(const std::string& in_CallName) const;  // 0x6ff0a3
 	std::pair<bool, NpcSvrNpcInfo> GetInfo(const std::string& in_NpcName) const;  // 0x6ff111
@@ -35,14 +36,12 @@ public:
 	bool IsDynamic(const std::string& in_NpcName) const;  // 0x6ff7eb
 
 private:
-	CDynamicNpcMgr();
-	// OFFSET: 0x006FEF70
-	// FUNCTION: fn_19226
-	virtual ~CDynamicNpcMgr() {}
+	CDynamicNPCMgr();
+	virtual ~CDynamicNPCMgr();
 	bool LoadLuaFile();  // 0x6ff338
 
 private:
-	static CDynamicNpcMgr* m_cpSelf;  // 0x97efcc
+	static CDynamicNPCMgr* m_cpSelf;
 
 	bool m_bOK;  // +0x4
 	stdext::hash_map<std::string, std::string> m_names;  // +0x8, call name -> NPC name

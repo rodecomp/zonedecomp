@@ -1061,7 +1061,7 @@ unsigned long CNpcEvent::FuncNpc2(NpcSvrNpcInfo* info, bool)  // 0x730cc4
 {
 	const std::string mapName = GetMapFileName(info->zone);
 	// an NPC that players can call is a template on every zone server
-	if (GetLocalServerID() != CMapInfoMgr::GetObj()->GetServerID(mapName) && !CDynamicNpcMgr::GetObj()->IsDynamic(info->name))
+	if (GetLocalServerID() != CMapInfoMgr::GetObj()->GetServerID(mapName) && !CDynamicNPCMgr::GetObj()->IsDynamic(info->name))
 	{
 		m_curInitNpc = 0;
 		return 1;
@@ -1072,8 +1072,8 @@ unsigned long CNpcEvent::FuncNpc2(NpcSvrNpcInfo* info, bool)  // 0x730cc4
 		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 5056, "FuncNpc: npc over aid\n");
 		return 0;
 	}
-	if (CDynamicNpcMgr::GetObj()->IsDynamic(info->name) == true)
-		CDynamicNpcMgr::GetObj()->InsertInfo(info->name, aid.m_aid, *info);
+	if (CDynamicNPCMgr::GetObj()->IsDynamic(info->name) == true)
+		CDynamicNPCMgr::GetObj()->InsertInfo(info->name, aid.m_aid, *info);
 	CNpc* npc = g_npcSvr.m_staticNpcMgr.Add(aid.m_aid);
 	if (npc == NULL)
 	{

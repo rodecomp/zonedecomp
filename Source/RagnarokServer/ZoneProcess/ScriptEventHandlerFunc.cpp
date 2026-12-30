@@ -329,7 +329,7 @@ bool CScriptEventHandler::FuncCallDynamicNPC(const char* in_callName)
 	CPC* pc = (CPC*)CCharacterMgr::GetObj()->FindCharacter(m_ownerID, PC_TYPE);
 	if (pc == NULL)
 		return false;
-	const std::pair<bool, std::string> npcName = CDynamicNpcMgr::GetObj()->GetNpcName(in_callName);
+	const std::pair<bool, std::string> npcName = CDynamicNPCMgr::GetObj()->GetNpcName(in_callName);
 	if (!npcName.first)
 	{
 		PACKET_DYNAMICNPC_RESULT packet;

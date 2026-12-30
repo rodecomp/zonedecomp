@@ -125,7 +125,7 @@ CPCDynamicNpc::~CPCDynamicNpc()
 }
 
 // GLOBAL: gl_00169
-CDynamicNpcMgr* CDynamicNpcMgr::m_cpSelf = NULL;
+CDynamicNPCMgr* CDynamicNPCMgr::m_cpSelf = NULL;
 
 // what a function that a script calls gives back; the text is made after the flag has been pushed
 #define LUA_RESULT(L, in_bOK, in_Msg) { lua_pushboolean(L, in_bOK); lua_pushstring(L, in_Msg); return 2; }
@@ -140,25 +140,31 @@ extern "C" int LuaGlueFunc_InsertDynamicCreateNPCName(lua_State* L)  // 0x6ff81d
 		LUA_RESULT(L, false, FormatText("argment 2 is must string"));
 	const std::string callName = lua_tostring(L, -2);
 	const std::string npcName = lua_tostring(L, -1);
-	if (!CDynamicNpcMgr::GetObj()->InsertName(callName, npcName))
+	if (!CDynamicNPCMgr::GetObj()->InsertName(callName, npcName))
 		LUA_RESULT(L, false, FormatText("insert fail"));
 	LUA_RESULT(L, true, FormatText("good"));
 }
 
 // OFFSET: 0x006FEC9E
 // FUNCTION: fn_19216
-CDynamicNpcMgr::CDynamicNpcMgr()
+CDynamicNPCMgr::CDynamicNPCMgr()
 {
 	m_bOK = true;
 }
 
+// OFFSET: 0x006FEF70
+// FUNCTION: fn_19226
+CDynamicNPCMgr::~CDynamicNPCMgr()
+{
+}
+
 // OFFSET: 0x006FF00C
 // FUNCTION: fn_19228
-bool CDynamicNpcMgr::CreateInstance()
+bool CDynamicNPCMgr::CreateInstance()
 {
 	if (m_cpSelf != NULL)
 		return false;
-	m_cpSelf = new (std::nothrow) CDynamicNpcMgr();
+	m_cpSelf = new (std::nothrow) CDynamicNPCMgr();
 	if (m_cpSelf == NULL)
 		return false;
 	if (!m_cpSelf->m_bOK)
@@ -178,7 +184,7 @@ bool CDynamicNpcMgr::CreateInstance()
 
 // OFFSET: 0x006FF08B
 // FUNCTION: fn_19229
-void CDynamicNpcMgr::DestroyInstance()
+void CDynamicNPCMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
 	{
@@ -189,7 +195,7 @@ void CDynamicNpcMgr::DestroyInstance()
 
 // OFFSET: 0x006FF338
 // FUNCTION: fn_19235
-bool CDynamicNpcMgr::LoadLuaFile()
+bool CDynamicNPCMgr::LoadLuaFile()
 {
 	NLuaState luaState;
 	if (!luaState.isOK())
@@ -230,7 +236,7 @@ bool CDynamicNpcMgr::LoadLuaFile()
 
 // OFFSET: 0x006FF0A3
 // FUNCTION: fn_19230
-std::pair<bool, std::string> CDynamicNpcMgr::GetNpcName(const std::string& in_CallName) const
+std::pair<bool, std::string> CDynamicNPCMgr::GetNpcName(const std::string& in_CallName) const
 {
 	stdext::hash_map<std::string, std::string>::const_iterator it = m_names.find(in_CallName);
 	if (it != m_names.end())
@@ -240,9 +246,10 @@ std::pair<bool, std::string> CDynamicNpcMgr::GetNpcName(const std::string& in_Ca
 
 // OFFSET: 0x006FF111
 // FUNCTION: fn_19231
-std::pair<bool, NpcSvrNpcInfo> CDynamicNpcMgr::GetInfo(const std::string& in_NpcName) const
+std::pair<bool, NpcSvrNpcInfo> CDynamicNPCMgr::GetInfo(const std::string& in_NpcName) const
 {
-	static const NpcSvrNpcInfo NONE;  // 0x97f7d0
+	// GLOBAL: gl_00171
+	static const NpcSvrNpcInfo NONE;
 	stdext::hash_map<std::string, NpcSvrNpcInfo>::const_iterator it = m_infos.find(in_NpcName);
 	if (it == m_infos.end())
 		return std::make_pair(false, NONE);
@@ -251,7 +258,7 @@ std::pair<bool, NpcSvrNpcInfo> CDynamicNpcMgr::GetInfo(const std::string& in_Npc
 
 // OFFSET: 0x006FF1DC
 // FUNCTION: fn_19232
-unsigned long CDynamicNpcMgr::GetTemplateAID(const std::string& in_NpcName) const
+unsigned long CDynamicNPCMgr::GetTemplateAID(const std::string& in_NpcName) const
 {
 	stdext::hash_map<std::string, unsigned long>::const_iterator it = m_templateAIDs.find(in_NpcName);
 	if (it == m_templateAIDs.end())
@@ -261,14 +268,14 @@ unsigned long CDynamicNpcMgr::GetTemplateAID(const std::string& in_NpcName) cons
 
 // OFFSET: 0x006FF205
 // FUNCTION: fn_19233
-bool CDynamicNpcMgr::InsertName(std::string in_CallName, std::string in_NpcName)
+bool CDynamicNPCMgr::InsertName(std::string in_CallName, std::string in_NpcName)
 {
 	return m_names.insert(stdext::hash_map<std::string, std::string>::value_type(in_CallName, in_NpcName)).second;
 }
 
 // OFFSET: 0x006FF26D
 // FUNCTION: fn_19234
-bool CDynamicNpcMgr::InsertInfo(const std::string in_NpcName, const unsigned long in_AID, const NpcSvrNpcInfo in_Info)
+bool CDynamicNPCMgr::InsertInfo(const std::string in_NpcName, const unsigned long in_AID, const NpcSvrNpcInfo in_Info)
 {
 	stdext::hash_map<std::string, NpcSvrNpcInfo>::iterator it = m_infos.find(in_NpcName);
 	if (it != m_infos.end())
@@ -280,7 +287,7 @@ bool CDynamicNpcMgr::InsertInfo(const std::string in_NpcName, const unsigned lon
 
 // OFFSET: 0x006FF7EB
 // FUNCTION: fn_19254
-bool CDynamicNpcMgr::IsDynamic(const std::string& in_NpcName) const
+bool CDynamicNPCMgr::IsDynamic(const std::string& in_NpcName) const
 {
 	for (stdext::hash_map<std::string, std::string>::const_iterator it = m_names.begin(); it != m_names.end(); ++it)
 	{
@@ -430,11 +437,11 @@ int CPCDynamicNpc::Call(std::string in_NpcName)
 {
 	if ((int)m_npcs.size() >= MAX_CALLED_NPC)
 		return RESULT_TOO_MANY;
-	if (!CDynamicNpcMgr::GetObj()->IsDynamic(in_NpcName))
+	if (!CDynamicNPCMgr::GetObj()->IsDynamic(in_NpcName))
 		return RESULT_NOT_DYNAMIC;
 	if (IsCalled(in_NpcName) == true)
 		return RESULT_ALREADY_CALLED;
-	const unsigned long templateAID = CDynamicNpcMgr::GetObj()->GetTemplateAID(in_NpcName);
+	const unsigned long templateAID = CDynamicNPCMgr::GetObj()->GetTemplateAID(in_NpcName);
 	if (templateAID == 0)
 		return RESULT_FAIL;
 
@@ -444,7 +451,7 @@ int CPCDynamicNpc::Call(std::string in_NpcName)
 	m_owner->GetParameterValue(VAR_CURYPOS, yPos);
 	const PLACE place = GetPlace(xPos, yPos);
 
-	const std::pair<bool, NpcSvrNpcInfo> found = CDynamicNpcMgr::GetObj()->GetInfo(in_NpcName);
+	const std::pair<bool, NpcSvrNpcInfo> found = CDynamicNPCMgr::GetObj()->GetInfo(in_NpcName);
 	if (!found.first)
 		return RESULT_FAIL;
 	NpcSvrNpcInfo info = found.second;

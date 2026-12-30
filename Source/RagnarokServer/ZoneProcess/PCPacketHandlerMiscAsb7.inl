@@ -593,7 +593,7 @@ void CPCPacketHandler::OnCallDynamicNpc(const PACKET_CALL_DYNAMICNPC& in_packet)
 	}
 	char callName[25] = { 0 };
 	_snprintf_s(callName, sizeof(callName), _TRUNCATE, "%s", in_packet.name);
-	const std::pair<bool, std::string> npcName = CDynamicNpcMgr::GetObj()->GetNpcName(callName);
+	const std::pair<bool, std::string> npcName = CDynamicNPCMgr::GetObj()->GetNpcName(callName);
 	if (!npcName.first)
 	{
 		SendDynamicNpcResult(m_pc, 2);

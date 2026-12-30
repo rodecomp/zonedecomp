@@ -626,7 +626,7 @@ StartupResult ZsvrStartup5st()
 		return StartupResult(false, "CreateInstance()", "CQuestMgr");
 	if (!CQuestArlimiMgr::CreateInstance())
 		return StartupResult(false, "CreateInstance()", "CQuestArlimiMgr");
-	if (!CDynamicNpcMgr::CreateInstance())
+	if (!CDynamicNPCMgr::CreateInstance())
 		return StartupResult(false, "CreateInstance()", "CDynamicNPCMgr");
 	if (!CEntryLobbyMgr::CreateInstance())
 		return StartupResult(false, "CreateInstance()", "CEntryLobbyMgr");
@@ -867,7 +867,7 @@ void ZsvrCleanup5st()
 {
 	CEntryQueueMgr::DestroyInstance();
 	CEntryLobbyMgr::DestroyInstance();
-	CDynamicNpcMgr::DestroyInstance();
+	CDynamicNPCMgr::DestroyInstance();
 	CQuestArlimiMgr::DestroyInstance();
 	CQuestMgr::DestroyInstance();
 }
