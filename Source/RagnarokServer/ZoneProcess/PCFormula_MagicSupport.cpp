@@ -55,13 +55,14 @@ void CPCFormula_MagicSupport::ModifyMagicBaseATKPower(int& power)
 // FUNCTION: fn_07952
 int CPCFormula_MagicSupport::GetMagicAtkerSTDValue(CCharacter* target, int value, int a)
 {
+	int base = 0;
 	int out = 0;
 	int bonus = 0;
-	int basePower = m_pc->GetEffective(EFST_PLUSMAGICPOWER, 0);
-	basePower += m_pc->m_characterInfo.extAttMPower + m_pc->m_pcSkill.GetNumOfSouls() * 3;
-	const int& base = basePower;
+	base += m_pc->GetEffective(EFST_PLUSMAGICPOWER, 0);
+	base += m_pc->m_pcSkill.GetNumOfSouls() * 3;
+	base += m_pc->m_characterInfo.extAttMPower;
 	if (m_pc->m_characterInfo.extMagicAtkPercent != 0)
-		bonus = (value + base) * m_pc->m_characterInfo.extMagicAtkPercent / 100;
+		bonus += (base + bonus + value) * m_pc->m_characterInfo.extMagicAtkPercent / 100;
 	int scale = 0;
 	target->GetParameterValue(VAR_SCALE, scale);
 	const int scalePercent = m_pc->m_fvarind_AttackMDamagePercent_Scale(scale);
@@ -77,7 +78,7 @@ int CPCFormula_MagicSupport::GetMagicAtkerSTDValue(CCharacter* target, int value
 	}
 	int targetProperty = 0;
 	target->GetParameterValue(VAR_CURRENTSTATE, targetProperty);
-	targetProperty = targetProperty % 10;
+	targetProperty %= 10;
 	bonus += (base + bonus + value) * m_pc->m_fvarind_AttackMDamagePercent_Property(targetProperty) / 100;
 	CActorFormula_CommonSupport::Check_SPIDERWEB(target, out + bonus + base + value, out, a);
 	return out + bonus + base;
