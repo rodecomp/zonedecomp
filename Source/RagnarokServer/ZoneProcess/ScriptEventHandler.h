@@ -8,7 +8,7 @@
 
 class CNPC;
 #define NpcSvrNpcInfo NpcSvrNpcInfo2  // the name in ASB7's RTTI
-struct NpcSvrNpcInfo;
+class NpcSvrNpcInfo;
 
 class CScriptEventHandler : public CInterpretHandler
 {

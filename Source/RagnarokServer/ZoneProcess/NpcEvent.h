@@ -11,7 +11,7 @@ class CNpcMgr;
 class CNpc;
 class CAgitMapRes;
 class CBattleFieldMapRes;
-struct NpcSvrNpcInfo;
+class NpcSvrNpcInfo;
 struct MSG_TYPE7_EIGHTWORD
 {
 	int xPos;

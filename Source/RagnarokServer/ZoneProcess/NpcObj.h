@@ -8,8 +8,9 @@
 #include "../ScriptLib/TokenData.h"
 
 #define NpcSvrNpcInfo NpcSvrNpcInfo2  // the name in ASB7's RTTI
-struct NpcSvrNpcInfo2  // 0x68 bytes; its own copies of the two texts
+class NpcSvrNpcInfo2
 {
+public:
 	// OFFSET: 0x0056738A
 	// FUNCTION: fn_07421
 	NpcSvrNpcInfo2() {}  // 0x56738a

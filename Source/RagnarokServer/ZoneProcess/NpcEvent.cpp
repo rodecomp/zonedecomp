@@ -7073,3 +7073,94 @@ bool CNpcEvent::FuncSetClanMaster()
 #include "Rodex/CRodexMgr.h"
 #include "CZoneStrMgr.h"
 #include "NpcEventAsb7.inl"
+
+// OFFSET: 0x00730CC4
+// FUNCTION: fn_20555
+unsigned long CNpcEvent::FuncNpc2(NpcSvrNpcInfo* info, bool)
+{
+	const std::string mapName = GetMapFileName(info->zone);
+	if (GetLocalServerID() != CMapInfoMgr::GetObj()->GetServerID(mapName) && !CDynamicNPCMgr::GetObj()->IsDynamic(info->name))
+	{
+		m_curInitNpc = 0;
+		return 1;
+	}
+	CStaticNPCAID aid(CStaticNPCAIDGenerator::GetObj()->Alloc());
+	if (aid.m_aid == 0)
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 5056, "FuncNpc: npc over aid\n");
+		return 0;
+	}
+	if (CDynamicNPCMgr::GetObj()->IsDynamic(info->name) == true)
+		CDynamicNPCMgr::GetObj()->InsertInfo(info->name, aid.m_aid, *info);
+	CNpc* npc = g_npcSvr.m_staticNpcMgr.Add(aid.m_aid);
+	if (npc == NULL)
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 5081, "FuncNpc: NpcMgr's add() failed. addr: hex[%x] dec[%d]\n",
+			m_interpreter.GetCurPos(), m_interpreter.GetCurPos());
+		return 0;
+	}
+	npc->SetInfo(aid.m_aid, info);
+	npc->m_OnInit = true;
+	m_curInitNpc = aid.m_aid;
+	if (GetLocalServerID() == CMapInfoMgr::GetObj()->GetServerID(mapName))
+	{
+		if (AddNpc(aid.m_aid, mapName, info) == NULL)
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 5099,
+				"CNpcEvent::FuncNpc, Can't Not AddNpc, MapName[%s], NpcName[%s], Pos[%d, %d]", mapName.c_str(), info->name.c_str(),
+				info->x, info->y);
+			g_npcSvr.m_staticNpcMgr.Delete(aid.m_aid);
+			m_curInitNpc = 0;
+			return 1;
+		}
+	}
+	const unsigned long id = aid.m_aid;
+	aid.m_aid = 0;
+	return id;
+}
+
+// OFFSET: 0x0072FB97
+// FUNCTION: fn_20529
+bool CNpcEvent::FuncMDungeon_Npc(NpcSvrNpcInfo* info, bool)
+{
+	TokenData npcName;
+	info->npcType = 1;
+	FuncMDungeon_NpcName(info->name.c_str(), npcName);
+	info->name = npcName.GetStr();
+	TokenData mapName;
+	FuncMDungeon_MapName(info->zone.c_str(), mapName);
+	const char* zone = mapName.GetStr();
+	info->zone = GetMapFileName(zone);
+	CStaticNPCAID aid(CStaticNPCAIDGenerator::GetObj()->Alloc());
+	if (aid.m_aid == 0)
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 0x2154, "Mdun - FuncNpc: npc over aid\n");
+		return false;
+	}
+	if (GetLocalServerID() != CMapInfoMgr::GetObj()->GetServerID(info->zone))
+	{
+		m_curInitNpc = 0;
+		return true;
+	}
+	CNpc* npc = g_npcSvr.m_staticNpcMgr.Add(aid.m_aid);
+	if (npc == NULL)
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 0x216c, "Mdun - FuncNpc: NpcMgr's add() failed. addr: hex[%x] dec[%d]\n",
+			m_interpreter.GetCurPos(), m_interpreter.GetCurPos());
+		return false;
+	}
+	npc->SetInfo(aid.m_aid, info);
+	npc->m_OnInit = true;
+	m_curInitNpc = aid.m_aid;
+	if (AddNpc(aid.m_aid, info->zone, info) == NULL)
+	{
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 0x217a,
+			"MDun - CNpcEvent::FuncNpc, Can't Not AddNpc, MapName[%s], NpcName[%s], Pos[%d, %d]", info->zone.c_str(), info->name.c_str(),
+			info->x, info->y);
+		g_npcSvr.m_staticNpcMgr.Delete(aid.m_aid);
+		m_curInitNpc = 0;
+		return true;
+	}
+	aid.m_aid = 0;
+	return true;
+}
