@@ -1429,11 +1429,21 @@ bool CCharDBGetZeny::Operate()
 	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_UBIGINT, SQL_BIGINT, 0, 0, &m_MailID, 0, &cbInt);
 	Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &m_GID, 0, &cbInt);
 	Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_TINYINT, SQL_TINYINT, 0, 0, &m_isReturn, 0, &cbInt);
-	char title[0x33] = { 0 };
+	union
+	{
+		/* 0000 */ char str[0x33];
+		struct
+		{
+			/* 0000 */ char c0;
+			/* 0001 */ char c1;
+			/* 0002 */ char c2;
+			/* 0003 */ char c3;
+		};
+	} title = { 0 };
 	__int64 zenyCode = 0;
 	Handler.BindCol(1, SQL_C_UBIGINT, &m_Zeny, sizeof(m_Zeny), &cbInt);
 	Handler.BindCol(2, SQL_C_UBIGINT, &zenyCode, sizeof(zenyCode), &cbInt);
-	Handler.BindCol(3, SQL_C_CHAR, title, sizeof(title), &cbInt);
+	Handler.BindCol(3, SQL_C_CHAR, title.str, sizeof(title.str), &cbInt);
 	SQLRETURN ret = Handler.ExecDirect("{call Usp_GetZenyFromRoDex(?,?,?)}");
 	if (RODEX_IS_ERROR(ret))
 	{
@@ -1454,11 +1464,7 @@ bool CCharDBGetZeny::Operate()
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
-	const int first = title[0];
-	const int second = title[1];
-	const int third = title[2];
-	const int fourth = title[3];
-	if (m_Zeny != (zenyCode ^ (__int64)abs(third * first + second * fourth) ^ 0x2948d4fabI64))
+	if (m_Zeny != (zenyCode ^ (__int64)abs(title.c3 * title.c1 + title.c2 * title.c0) ^ 0x2948d4fabI64))
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbgetzenyfromrodex.cpp", 0x5b,
 			"mail checksum error !! zeny (%d) checksum( %d ), AID:%d,GID:%d, mailID%d\n", m_Zeny, zenyCode, m_AID, m_GID,
@@ -1856,15 +1862,28 @@ bool CCharDBReadRoDex::Operate()
 	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_UBIGINT, SQL_BIGINT, 0, 0, &m_MailID, 0, &cbInt);
 	Handler.BindParameter(2, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &m_GID, 0, &cbInt);
 	Handler.BindParameter(3, SQL_PARAM_INPUT, SQL_C_TINYINT, SQL_TINYINT, 0, 0, &m_isReturn, 0, &cbInt);
-	char title[0x33] = { 0 };
-	char sender[0x18] = { 0 };
+	union
+	{
+		/* 0000 */ char str[0x33];
+		struct
+		{
+			/* 0000 */ char c0;
+			/* 0001 */ char c1;
+			/* 0002 */ char c2;
+			/* 0003 */ char c3;
+		};
+	} title = { 0 };
+	struct
+	{
+		/* 0000 */ char str[0x18];
+	} sender = { 0 };
 	__int64 zenyCode = 0;
 	SecureZeroMemory(m_Items, sizeof(m_Items));
 	m_ItemLength = 0;
 	SQLINTEGER cbItem = SQL_NTS;
 	SQLINTEGER cbStr = SQL_NTS;
-	Handler.BindCol(1, SQL_C_CHAR, sender, sizeof(sender), &cbStr);
-	Handler.BindCol(2, SQL_C_CHAR, title, sizeof(title), &cbStr);
+	Handler.BindCol(1, SQL_C_CHAR, sender.str, sizeof(sender.str), &cbStr);
+	Handler.BindCol(2, SQL_C_CHAR, title.str, sizeof(title.str), &cbStr);
 	Handler.BindCol(3, SQL_C_CHAR, m_Body, sizeof(m_Body), &cbStr);
 	Handler.BindCol(4, SQL_C_UBIGINT, &m_Zeny, sizeof(m_Zeny), &cbInt);
 	Handler.BindCol(5, SQL_C_UBIGINT, &zenyCode, sizeof(zenyCode), &cbInt);
@@ -1892,11 +1911,7 @@ bool CCharDBReadRoDex::Operate()
 	}
 	if (m_Zeny > 0)
 	{
-		const int first = title[0];
-		const int second = title[1];
-		const int third = title[2];
-		const int fourth = title[3];
-		if (m_Zeny != (zenyCode ^ (__int64)abs(third * first + second * fourth) ^ 0x2948d4fabI64))
+		if (m_Zeny != (zenyCode ^ (__int64)abs(title.c3 * title.c1 + title.c2 * title.c0) ^ 0x2948d4fabI64))
 		{
 			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbreadrodex.cpp", 0xf2,
 				"mail checksum error !! zeny (%d) checksum(:%d  AID:%d,GID:%d, mailID%d\n", m_Zeny, zenyCode, m_AID, m_GID,
