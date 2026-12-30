@@ -14,6 +14,9 @@ public:
 	// OFFSET: 0x0056738A
 	// FUNCTION: fn_07421
 	NpcSvrNpcInfo2() {}  // 0x56738a
+	// OFFSET: 0x006FD950
+	// FUNCTION: fn_19178
+	NpcSvrNpcInfo2(const NpcSvrNpcInfo2&) = default;
 	// OFFSET: 0x005675B2
 	// FUNCTION: fn_07429
 	virtual ~NpcSvrNpcInfo2() {}

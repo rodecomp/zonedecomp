@@ -4,6 +4,12 @@
 #include <winsock2.h>
 #include <windows.h>
 #include <mmsystem.h>
+#include <utility>
+#include "NpcObj.h"
+
+// OFFSET: 0x006FD9F3
+// FUNCTION: fn_19179
+template std::pair<bool, NpcSvrNpcInfo>::~pair();
 #include "AegisBuilds.h"
 #include "ExpParameter.h"
 #include "CDynamicNpcMgr.h"
@@ -24,6 +30,7 @@
 #include "ZoneEnums.h"
 #include "ZoneProcessStuff.h"
 #include "NLuaMonsterAIMgr.h"
+
 
 namespace
 {
