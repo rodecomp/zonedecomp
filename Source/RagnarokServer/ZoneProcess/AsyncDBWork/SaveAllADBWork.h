@@ -176,18 +176,17 @@ public:
 		}
 	};
 
-	class CShortCutKeyData  // name ours
+	class CUserConfigData
 	{
 	public:
 		bool m_bActive;
 		int m_Rotate;  // +0x4: the shortcut bar that is on top
 		unsigned char m_Data[0x10a];  // +0x8
 
-		CShortCutKeyData() {}  // m_bActive is set by CSaveAllADBWork::Init only
+		// INLINED
+		CUserConfigData() {}
 
-		// OFFSET: 0x006DDE50
-		// FUNCTION: fn_18464
-		virtual ~CShortCutKeyData() {}
+		virtual ~CUserConfigData();
 	};
 
 	class CSwapEquipItemData  // +0x76ac, name ours
@@ -277,7 +276,7 @@ private:
 public:
 	CCharacterData m_CharacterData;  // +0x24
 	CMapMoveOtherSvr m_MapMoveOtherSvr;  // +0xcc
-	CShortCutKeyData m_ShortCutKeyData;  // +0xd8
+	CUserConfigData m_ShortCutKeyData;  /* 00d8 */
 	CWarpInfoData m_WaprpInfoData;  // +0xd4
 	CBodyItemData m_BodyItemData;  // +0xe4
 	CStoreItemData m_StoreItemData;  // +0xfc

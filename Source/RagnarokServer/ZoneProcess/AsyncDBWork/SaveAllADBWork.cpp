@@ -29,6 +29,12 @@ vector<NAsyncDBWork::tagSwapEquipItem>::vector(const vector& _Right)
 }
 }
 
+// OFFSET: 0x006DDE50
+// FUNCTION: fn_18464
+inline CSaveAllADBWork::CUserConfigData::~CUserConfigData()
+{
+}
+
 namespace Skill3rd
 {
 	int GetAttr(int in_SKID);  // PCSkill.cpp
