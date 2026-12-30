@@ -192,12 +192,13 @@ int CPC::AttackByAutoSpell(unsigned long in_AID, char in_isRangeAttack)
 		if (g_skillTypeInfoMgr.GetType(skill) == 2)
 		{
 			CCharacter* target = g_characterMgr.FastFindCharacter(in_AID);
-			if (target == NULL)
-				return 1;
-			MSG_TYPE1_TWODWORD pos = { 0 };
-			pos.data1 = target->GetParameterValue64(VAR_CURXPOS);
-			pos.data2 = target->GetParameterValue64(VAR_CURYPOS);
-			g_skillTypeInfoMgr.SendMsg(this, skill, SM_USE_SKILL, useLevel, spCost, (int)&pos, MSGpar::CVar());
+			if (target != NULL)
+			{
+				MSG_TYPE1_TWODWORD pos = { 0 };
+				pos.data1 = target->GetParameterValue64(VAR_CURXPOS);
+				pos.data2 = target->GetParameterValue64(VAR_CURYPOS);
+				g_skillTypeInfoMgr.SendMsg(this, skill, SM_USE_SKILL, useLevel, spCost, (int)&pos, MSGpar::CVar());
+			}
 		}
 		else if (!g_skillTypeInfoMgr.IsSkillCategory(skill, 1))
 			g_skillTypeInfoMgr.SendMsg(this, skill, SM_USE_SKILL, useLevel, in_AID, spCost, MSGpar::CVar());
