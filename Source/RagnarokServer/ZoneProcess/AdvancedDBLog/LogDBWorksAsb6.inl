@@ -1170,7 +1170,7 @@ void CPetLogDB::SetPetLog(const unsigned long in_GID, const PET_PROPERTY in_Prop
 	const int in_LogType)
 {
 	m_Key = static_cast<int>(time(NULL));
-	memcpy_s(&m_Property, sizeof(m_Property), &in_Property, sizeof(in_Property));
+	memmove_s(&m_Property, sizeof(m_Property), &in_Property, sizeof(in_Property));
 	m_GID = in_GID;
 	m_LogType = in_LogType;
 	_snprintf_s(m_MapName, sizeof(m_MapName), _TRUNCATE, "%s", in_pMapName);
@@ -1796,7 +1796,7 @@ void CRoDexLogDB::Set(const __int64 in_MailID, const int in_SenderAID, const int
 {
 	Set(in_MailID, in_SenderAID, in_SenderGID, in_ReceiverAID, in_ReceiverGID, in_SenderName, in_ReceiverName, in_MapID, in_Type,
 		in_SendTime, in_ExpireTime);
-	memcpy_s(&m_Item, sizeof(m_Item), &in_Item, sizeof(in_Item));
+	memmove_s(&m_Item, sizeof(m_Item), &in_Item, sizeof(in_Item));
 }
 
 // 0x4100b7
@@ -2306,7 +2306,7 @@ void CBankingLogDB::SetBankingLog(int in_AID, int in_GID, std::string in_MapName
 	m_Key = static_cast<int>(time(NULL));
 	m_AID = in_AID;
 	m_GID = in_GID;
-	memcpy_s(m_MapName, sizeof(m_MapName), in_MapName.c_str(), sizeof(m_MapName));
+	memmove_s(m_MapName, sizeof(m_MapName), in_MapName.c_str(), sizeof(m_MapName));
 	m_Money = in_Money;
 	m_Amount = in_Amount;
 	m_Balance = in_Balance;
