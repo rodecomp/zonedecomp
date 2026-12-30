@@ -7383,8 +7383,9 @@ void CPCItemInventoryMgr::OpenBuyingStore(const PACKET_CZ_REQ_OPEN_BUYING_STORE*
 		++store_it)
 	{
 		const PRODUCTINFO_IN_BUYING_STORE* product = *store_it;
-		if (!m_BuyingStore.SetItem(product->ITID, product->price, product->count,
-				(unsigned char)g_itpMgr.GetInventoryItemType(product->ITID)))
+		const enumInventoryItemType type = g_itpMgr.GetInventoryItemType(product->ITID);
+		const short count = product->count;
+		if (!m_BuyingStore.SetItem(product->ITID, product->price, count, (unsigned char)type))
 		{
 			m_BuyingStore.Reset();
 			m_owner->m_lockCounter--;
