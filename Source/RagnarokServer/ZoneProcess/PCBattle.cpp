@@ -354,6 +354,13 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 	IVItItem* arrow = m_pc->m_pcitemInventoryMgr.GetEquipedArrow();
 	switch (SKID)
 	{
+	case SKID_GS_TRIPLEACTION:
+	case SKID_GS_BULLSEYE:
+		if (arrow == NULL || m_pc->m_pcSkill.GetNumOfSpirits() < 1)
+			goto ARROW_FAIL;
+		arrowCount = 1;
+		m_pc->m_pcSkill.MinusSpirits(1);
+		break;
 	case SKID_AC_DOUBLE:
 	case SKID_AC_SHOWER:
 	case SKID_AC_CHARGEARROW:
@@ -361,18 +368,6 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 		if (arrow == NULL)
 			goto ARROW_FAIL;
 		arrowCount = 1;
-		break;
-	case SKID_GS_TRIPLEACTION:
-		if (arrow == NULL || m_pc->m_pcSkill.GetNumOfSpirits() < 1)
-			goto ARROW_FAIL;
-		arrowCount = 1;
-		m_pc->m_pcSkill.MinusSpirits(1);
-		break;
-	case SKID_GS_BULLSEYE:
-		if (arrow == NULL || m_pc->m_pcSkill.GetNumOfSpirits() < 1)
-			goto ARROW_FAIL;
-		arrowCount = 1;
-		m_pc->m_pcSkill.MinusSpirits(1);
 		break;
 	case SKID_GS_TRACKING:
 	case SKID_GS_PIERCINGSHOT:
