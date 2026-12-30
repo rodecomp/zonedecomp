@@ -131,9 +131,13 @@ protected:
 
 struct ACHIEVEMENT_ENTRY  // 0xc bytes: one of up to ten values, each with a count of its own
 {
-	const int value;
-	const int target;
-	const int index;
+	int value;
+	int target;
+	int index;
+
+	// INLINED
+	ACHIEVEMENT_ENTRY(const int in_Value, const int in_Target, const int in_Index)
+		: value(in_Value), target(in_Target), index(in_Index) {}
 };
 
 class CAchievementMgr  // 0x38 bytes
