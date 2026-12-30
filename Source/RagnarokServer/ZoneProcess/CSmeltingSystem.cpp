@@ -231,9 +231,11 @@ std::string CSmeltingSystem::GetRankTableName(int in_Value) const
 	std::string name;
 	for (std::map<std::string, std::vector<int> >::const_iterator iter = m_RankTables.begin(); iter != m_RankTables.end(); ++iter)
 	{
-		for (std::vector<int>::const_iterator range = iter->second.begin(); range != iter->second.end(); range += 2)
+		for (std::vector<int>::const_iterator range = iter->second.begin(); range != iter->second.end(); ++range)
 		{
-			if (range[0] <= in_Value && range[1] >= in_Value)
+			const int from = *range++;
+			const int to = *range;
+			if (from <= in_Value && to >= in_Value)
 			{
 				name = iter->first;
 				break;
