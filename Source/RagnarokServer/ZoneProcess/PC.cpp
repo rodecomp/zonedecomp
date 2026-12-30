@@ -17196,7 +17196,7 @@ public:
 		if (in_cpActor->GetType() != PC_TYPE)
 			return true;
 		CPC* pc = static_cast<CPC*>(in_cpActor);
-		if (pc->m_isValid == 0 || pc->m_mapRes == NULL)
+		if (!pc->IsValid() || pc->GetMapRes() == NULL)
 			return false;
 		const std::vector<CASH_ITEM_LIST2>& list = CSimpleCashShopScript::GetObj()->GetTab(m_Tab);
 		const int remain = static_cast<int>(list.size()) - m_Index;
