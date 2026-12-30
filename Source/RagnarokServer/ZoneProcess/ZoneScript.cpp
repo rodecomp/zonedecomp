@@ -883,11 +883,20 @@ CMatchTable::CMatchTable()
 // FUNCTION: fn_03330
 CMatchTable::~CMatchTable()
 {
-	while (!m_table.empty())
+	std::map<int, std::vector<int>*>& table = m_table;
+	bool done = false;
+	while (!done)
 	{
-		std::map<int, std::vector<int>*>::iterator it = m_table.begin();
-		delete it->second;
-		m_table.erase(it->first);
+		if (m_table.empty())
+		{
+			done = true;
+		}
+		else
+		{
+			std::map<int, std::vector<int>*>::iterator it = table.begin();
+			delete it->second;
+			table.erase(it->first);
+		}
 	}
 }
 
