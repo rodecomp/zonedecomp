@@ -567,7 +567,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FALLEN_ANGEL(CPC* in_cpPC, const MSG_TYP
 		in_cpPC->SetEffective(EFST_FALLEN_ANGEL, 2000, RL_VALUE(RL_FALLEN_ANGEL, GetVAL2, 0x271a, in_Data.skLevel), 0, 0, 0);
 		return CActor::SKILL_RETURN_SUCCESS;
 	}
-	in_cpPC->AddErrorCnt("PCUpperExtended_Rebellion.cpp", 1544, 4, timeGetTime());
+	in_cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcupperextended_rebellion.cpp", 1544, 4, timeGetTime());
 	return CActor::SKILL_RETURN_FAIL;
 }
 

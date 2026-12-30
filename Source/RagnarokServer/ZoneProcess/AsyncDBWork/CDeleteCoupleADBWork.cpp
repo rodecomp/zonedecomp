@@ -20,7 +20,7 @@ bool CDeleteCoupleADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call Usp_DeleteCouple(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CDeleteCoupleADBWork.cpp", 25, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cdeletecoupleadbwork.cpp", 25, NULL);
 		return false;
 	}
 

@@ -2144,23 +2144,23 @@ int CSkill::OnMsg(CCharacter* sender, CCharacter* receiver, unsigned long msgID,
 	{
 		if (m_mapRes == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("Skill.cpp", 707,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skillobject\\skill.cpp", 707,
 				"CSkill::OnMsg, CM_MOVE_STOP, mapRes=NULL, SkillName = %s", g_skillTypeInfoMgr.GetSkillName(m_SKID));
 			if (m_master == NULL)
 			{
 				NCriticalErrorLog::GetObj()->WriteFmt(
-					"Skill.cpp", 710, "CSkill::OnMsg, CM_MOVE_STOP, Master Disappeared");
+					"d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skillobject\\skill.cpp", 710, "CSkill::OnMsg, CM_MOVE_STOP, Master Disappeared");
 				ONMSG_DONE;
 			}
 			if (m_master->GetType() != PC_TYPE)
 				ONMSG_DONE;
 			if (m_master->m_mapRes == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("Skill.cpp", 715,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skillobject\\skill.cpp", 715,
 					"CSkill::OnMsg, CM_MOVE_STOP, MasterPC_AID = %d, mapRes=NULL", m_master->GetAccountID());
 				return 0;
 			}
-			NCriticalErrorLog::GetObj()->WriteFmt("Skill.cpp", 717,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skillobject\\skill.cpp", 717,
 				"CSkill::OnMsg, CM_MOVE_STOP, MasterPC_AID = %d, MasterPC_mapName = %s, skillXpos = %d, skillYPos = %d, "
 				"par1 = %d, par2 = %d",
 				m_master->GetAccountID(), m_master->m_mapRes->m_mapName, (int)m_xPos, (int)m_yPos, par1, par2);

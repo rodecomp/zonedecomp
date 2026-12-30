@@ -455,9 +455,9 @@ void CPCItemInventory::GetAllNormalItemInfoWithBinaryFormat3(std::vector<unsigne
 		IVItItem* item = *iter;
 		if (item == NULL)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventory.cpp", 947, "found m_itemData container is NULL AID(%d) GID(%d) num=%d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 947, "found m_itemData container is NULL AID(%d) GID(%d) num=%d",
 				pc->GetAccountID(), pc->GetCharacterID(), m_itemData.size());
-			pc->AddErrorCnt("PCItemInventory.cpp", 952, 4, timeGetTime());
+			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 952, 4, timeGetTime());
 			return;
 		}
 
@@ -470,9 +470,9 @@ void CPCItemInventory::GetAllNormalItemInfoWithBinaryFormat3(std::vector<unsigne
 			CITP* itp = g_itpMgr.GetITP(item->m_ID);
 			if (itp == NULL)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventory.cpp", 965, "found itp is NULL itid(%d), AID(%d) GID(%d)",
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 965, "found itp is NULL itid(%d), AID(%d) GID(%d)",
 					item->GetID(), pc->GetAccountID(), pc->GetCharacterID());
-				pc->AddErrorCnt("PCItemInventory.cpp", 970, 4, timeGetTime());
+				pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 970, 4, timeGetTime());
 				return;
 			}
 

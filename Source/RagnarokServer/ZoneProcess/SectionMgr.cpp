@@ -333,7 +333,7 @@ void CSectionMgr::RemoveCharacter(CCharacter* character)
 	}
 	else
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CSectionMgr.cpp", 227, "not find from section list");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\csectionmgr.cpp", 227, "not find from section list");
 	}
 
 	character->SetSectionList(NULL);

@@ -146,10 +146,10 @@ namespace SKcastingTMvarStuff
 	{
 		if (abs(in_Item->m_Value) > 1000)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("SKcastingTMvar.cpp", 154,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skcastingtmvar.cpp", 154,
 				"\xbc\xf6\xc4\xa1\xb0\xaa\xc0\xc7 \xc0\xfd\xb4\xeb\xb0\xaa\xc0\xcc 1000 \xba\xb8\xb4\xd9 \xc4\xbf\xbc\xad\xb4\xc2 \xbe\xca\xb5\xcb\xb4\xcf\xb4\xd9.(%d)",
 				in_Item->m_Value);
-			NCriticalErrorLog::GetObj()->WriteFmt("SKcastingTMvar.cpp", 155, "Kind(%d) ID(%d)", in_Item->m_Identity.m_Kind,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skcastingtmvar.cpp", 155, "Kind(%d) ID(%d)", in_Item->m_Identity.m_Kind,
 				in_Item->m_Identity.m_ID);
 			return;
 		}

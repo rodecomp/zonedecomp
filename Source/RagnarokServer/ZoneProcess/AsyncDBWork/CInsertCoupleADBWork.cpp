@@ -31,7 +31,7 @@ bool CInsertCoupleADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call InsertCouple2(?,?,?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CInsertCoupleADBWork.cpp", 38, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinsertcoupleadbwork.cpp", 38, NULL);
 		return false;
 	}
 

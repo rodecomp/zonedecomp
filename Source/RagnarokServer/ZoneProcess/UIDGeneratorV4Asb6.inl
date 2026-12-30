@@ -11,7 +11,7 @@ bool CUIDGenerator::LoadBootingSequenceNum()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("UIDGeneratorV4.cpp", 91, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\uidgeneratorv4.cpp", 91, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -26,7 +26,7 @@ bool CUIDGenerator::LoadBootingSequenceNum()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("UIDGeneratorV4.cpp", 108, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\uidgeneratorv4.cpp", 108, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -35,19 +35,19 @@ bool CUIDGenerator::LoadBootingSequenceNum()
 	switch (errorCode)
 	{
 	case 0:
-		NCriticalErrorLog::GetObj()->WriteFmt("UIDGeneratorV4.cpp", 117, "[proc :usp_get_new_svr_boot_squence_num] Read SvrBootSequnceNum=%d", m_ServerBootSequeceNum);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\uidgeneratorv4.cpp", 117, "[proc :usp_get_new_svr_boot_squence_num] Read SvrBootSequnceNum=%d", m_ServerBootSequeceNum);
 		return true;
 	case 1:
-		NCriticalErrorLog::GetObj()->WriteFmt("UIDGeneratorV4.cpp", 120, "[proc :usp_get_new_svr_boot_squence_num] overflow server booting sequence number");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\uidgeneratorv4.cpp", 120, "[proc :usp_get_new_svr_boot_squence_num] overflow server booting sequence number");
 		return false;
 	case 2:
-		NCriticalErrorLog::GetObj()->WriteFmt("UIDGeneratorV4.cpp", 124, "[proc: usp_get_new_svr_boot_squence_num] unknown error found");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\uidgeneratorv4.cpp", 124, "[proc: usp_get_new_svr_boot_squence_num] unknown error found");
 		return false;
 	case 3:
-		NCriticalErrorLog::GetObj()->WriteFmt("UIDGeneratorV4.cpp", 128, "[proc: usp_get_new_svr_boot_squence_num] table or data record error in database");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\uidgeneratorv4.cpp", 128, "[proc: usp_get_new_svr_boot_squence_num] table or data record error in database");
 		return false;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("UIDGeneratorV4.cpp", 132, "[proc: usp_get_new_svr_boot_squence_num] unknown error code found");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\uidgeneratorv4.cpp", 132, "[proc: usp_get_new_svr_boot_squence_num] unknown error code found");
 		return false;
 	}
 }

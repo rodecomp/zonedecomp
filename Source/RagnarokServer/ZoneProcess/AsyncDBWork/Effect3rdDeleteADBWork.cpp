@@ -31,7 +31,7 @@ NAsyncDBWork::enumRETURN CEffect3rdDeleteADBWork::Effect3rd_Delete(NODBCCtrl& in
 	SQLRETURN ret = Handler.ExecDirect("{call usp_effect_Rebuild_delete(?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\Effect3rdDeleteADBWork.cpp", 91, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\effect3rddeleteadbwork.cpp", 91, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;

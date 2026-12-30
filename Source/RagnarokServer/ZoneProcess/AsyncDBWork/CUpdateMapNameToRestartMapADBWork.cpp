@@ -25,7 +25,7 @@ bool CUpdateMapNameToRestartMapADBWork::Operate()
 	const SQLRETURN ret = Handler.ExecDirect("{ call usp_UpdateMapNameToRestartMap(?) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\CUpdateMapNameToRestartMapADBWork.cpp", 0x32, "%s", Handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cupdatemapnametorestartmapadbwork.cpp", 0x32, "%s", Handler.GetErrorString().c_str());
 		Handler.Disconnect();
 		m_Result = 1;
 		return false;

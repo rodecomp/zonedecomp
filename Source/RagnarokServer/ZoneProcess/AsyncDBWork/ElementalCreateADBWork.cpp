@@ -77,7 +77,7 @@ NAsyncDBWork::enumRETURN CElementalCreateADBWork::Create(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN sqlRet = Handler.ExecDirect("{?=call usp_elemental_create(?,?,?,?,?,?,?,?,?,?,?,?,?,?)}");
 	if (sqlRet != SQL_SUCCESS && sqlRet != SQL_SUCCESS_WITH_INFO)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\ElementalCreateADBWork.cpp", 85, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\elementalcreateadbwork.cpp", 85, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 

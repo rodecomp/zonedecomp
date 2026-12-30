@@ -1029,7 +1029,7 @@ bool SK_SC_AUTOSHADOWSPELL::LoadAllowSkillListFile()
 		int SKID = g_skillTypeInfoMgr.GetSKID(name);
 		if (SKID == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("SkillTypeInfo3rd2_ShadowChaser.cpp", 1789, "skill name(%s) not found ",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skilltypeinfo3rd2_shadowchaser.cpp", 1789, "skill name(%s) not found ",
 				name);
 			lua_close(L);
 			return false;
