@@ -939,7 +939,8 @@ CActor::SKILL_RETURN CPC::WL_TETRAVORTEX(CCharacter* in_cpTarget, const MSG_TYPE
 		}
 	}
 	int out = 0;
-	in_cpTarget->GetParameterValue(VAR_ISMAGICIMMUNE, out);
+	int (CCharacter::*getParam)(unsigned short, int&) = &CCharacter::GetParameterValue;
+	(in_cpTarget->*getParam)(VAR_ISMAGICIMMUNE, out);
 	if (out == 0)
 	{
 		int cellX = m_pathInfo.m_moveInfo.xPos;
