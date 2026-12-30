@@ -4904,19 +4904,22 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 {
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
 		return;
-	if (m_pc->m_isTraderOpen != 0)  // 0x521823
-		return;
-	PC_SKILL_INFO *skillInfo = m_pc->m_pcSkill.GetSkill(in_SKID, 0);
-	if (skillInfo == 0)
+	if (m_pc->m_isTraderOpen != 0)
 		return;
 	bool noCast = false;
-	if (skillInfo->skillUseType == 4)
+	int skillType;
 	{
-		if (in_TargetID != m_pc->GetAccountID())
+		PC_SKILL_INFO *skillInfo = m_pc->m_pcSkill.GetSkill(in_SKID, 0);
+		if (skillInfo == 0)
 			return;
-		noCast = true;
+		if (skillInfo->skillUseType == 4)
+		{
+			if (in_TargetID != m_pc->GetAccountID())
+				return;
+			noCast = true;
+		}
+		skillType = skillInfo->type;
 	}
-	int skillType = skillInfo->type;
 	switch (skillType)
 	{
 	case 0:
@@ -4949,7 +4952,7 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 		break;
 	}
 	if (in_SKID == SKID_SL_SMA && m_pc->GetEffective(EFST_SMA_READY, 0) == 0 && m_pc->GetEffective(EFST_USE_SKILL_SP_SHA, 0) == 0
-		&& m_pc->GetEffective(EFST_SP_KAUTE, 0) == 0)  // 0x521898
+		&& m_pc->GetEffective(EFST_SP_KAUTE, 0) == 0)
 		return;
 	int skid = in_SKID;
 	switch (skid)
@@ -4980,34 +4983,36 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 	}
 	if (!m_pc->IsDirectPath(target, 0))
 		return;
-	int state;
-	target->GetParameterValue(VAR_STATE, state);
-	int bodyState = target->GetEffective(0x1d, 0);
-	switch (skid)
 	{
-	case SKID_ALL_RESURRECTION:
-		if (bodyState != BODYSTATE_NORMAL)
-			return;
-		if (!target->IsRightProperty(PROPERTY_UNDEAD) && state != 5)
-			return;
-		break;
-	case SKID_WM_DEADHILLHERE:
-	case SKID_WE_ONEFOREVER:  // 0x521b5d: both raise the dead
-		if (bodyState != BODYSTATE_NORMAL)
-			return;
-		if (state != 5)
-			return;
-		break;
-	default:
-		if (state == 5 && bodyState == BODYSTATE_NORMAL)
-			return;
-		break;
-	}
-	if (in_TargetID != m_pc->m_characterInfo.accountID)
-	{
-		target->GetParameterValue(VAR_EFFECTSTATE, state);
-		if (state & 6)
-			return;
+		int state;
+		target->GetParameterValue(VAR_STATE, state);
+		int bodyState = target->GetEffective(0x1d, 0);
+		switch (skid)
+		{
+		case SKID_ALL_RESURRECTION:
+			if (bodyState != BODYSTATE_NORMAL)
+				return;
+			if (!target->IsRightProperty(PROPERTY_UNDEAD) && state != 5)
+				return;
+			break;
+		case SKID_WM_DEADHILLHERE:
+		case SKID_WE_ONEFOREVER:
+			if (bodyState != BODYSTATE_NORMAL)
+				return;
+			if (state != 5)
+				return;
+			break;
+		default:
+			if (state == 5 && bodyState == BODYSTATE_NORMAL)
+				return;
+			break;
+		}
+		if (in_TargetID != m_pc->m_characterInfo.accountID)
+		{
+			target->GetParameterValue(VAR_EFFECTSTATE, state);
+			if (state & 6)
+				return;
+		}
 	}
 	int cancelLockOn = 1;
 	if ((short)CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == JT_MONK)
@@ -5015,7 +5020,7 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 		switch (skid)
 		{
 		case SKID_MO_EXTREMITYFIST:
-			if (m_pc->GetEffective(EFST_COMBOATTACK, 0) >= 100)  // 0x521baf
+			if (m_pc->GetEffective(EFST_COMBOATTACK, 0) >= 100)
 				cancelLockOn = 0;
 			if (m_pc->GetEffective(EFST_COMBOATTACK, 0) == 4)
 				cancelLockOn = 0;
@@ -5089,7 +5094,7 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 		int range = m_pc->m_pcSkill.GetSkillRange(in_SKID, in_Level);
 		range += InstanceCBigMonster()->GetRadius(target);
 		if (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == 0x17 || in_SKID == SKID_AC_DOUBLE || in_SKID == SKID_AC_SHOWER || in_SKID == SKID_AC_CHARGEARROW || in_SKID == SKID_HT_BLITZBEAT || in_SKID == SKID_HT_POWER
-			|| in_SKID == SKID_DC_THROWARROW || in_SKID == SKID_BA_MUSICALSTRIKE || in_SKID == SKID_CG_ARROWVULCAN)  // 0x521dfb
+			|| in_SKID == SKID_DC_THROWARROW || in_SKID == SKID_BA_MUSICALSTRIKE || in_SKID == SKID_CG_ARROWVULCAN)
 		{
 			range += m_pc->GetPlusAttRange();
 			if (range > 14)
@@ -5138,7 +5143,7 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 		if (in_SKID != SKID_GC_CLOAKINGEXCEED && in_SKID != SKID_TF_HIDING && in_SKID != SKID_AS_CLOAKING)
 			m_pc->ResetEffective(EFST_CLOAKINGEXCEED, 0);
 	}
-	else if (in_SKID != SKID_AS_CLOAKING && in_SKID != SKID_ST_CHASEWALK && in_SKID != SKID_SJ_FULLMOONKICK && in_SKID != SKID_SJ_NEWMOONKICK && (m_pc->GetEffectState() & EFFECTSTATE_HIDING))  // 0x522025
+	else if (in_SKID != SKID_AS_CLOAKING && in_SKID != SKID_ST_CHASEWALK && in_SKID != SKID_SJ_FULLMOONKICK && in_SKID != SKID_SJ_NEWMOONKICK && (m_pc->GetEffectState() & EFFECTSTATE_HIDING))
 	{
 		m_pc->ResetEffectState((EFFECTSTATE_HIDING | EFFECTSTATE_FOOTPRINT));
 		m_pc->ResetEffective(EFST_NEWMOON, 0);
@@ -5152,12 +5157,13 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 	command.par2 = in_TargetID;
 	command.par3 = level;
 	command.par4 = spCost;
-	int castTime;
-	if (noCast == true)
-		castTime = 0;
-	else
+	int castTime = 0;
+	if (noCast == false)
 		castTime = m_pc->m_pcBattle.GetSKCastingTM(info, level, target, 0, 0, spCost);
-	SendPACKET_ZC_USESKILL_ACK2(m_pc, in_TargetID, in_SKID, info->GetProperty(), 0, 0, castTime, skillType == 2 || skillType == 3);
+	bool isDisposable = false;
+	if (skillType == 2 || skillType == 3)
+		isDisposable = true;
+	SendPACKET_ZC_USESKILL_ACK2(m_pc, in_TargetID, in_SKID, info->GetProperty(), 0, 0, castTime, isDisposable);
 	if (castTime > 0)
 	{
 		m_pc->SetSpellCasting(in_SKID, level);
