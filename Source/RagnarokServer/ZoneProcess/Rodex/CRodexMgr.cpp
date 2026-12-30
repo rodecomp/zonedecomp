@@ -394,7 +394,7 @@ void CRoDexMgr::GetAccountItem(CPC* in_pPC, const __int64 in_MailID)
 		return;
 	}
 	NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::GlobalDBGetItemFromRoDex);
-	CGlobalDBGetItem* const item = static_cast<CGlobalDBGetItem*>(work.Get());
+	CGlobalDBGetItemFromRoDex* const item = static_cast<CGlobalDBGetItemFromRoDex*>(work.Get());
 	if (item != NULL)
 	{
 		item->Init(in_MailID, in_pPC->GetAccountID(), in_pPC->GetCharacterID());
@@ -440,7 +440,7 @@ void CRoDexMgr::OnAccountItemRead(CPC* in_pPC, const __int64 in_MailID, const in
 void CRoDexMgr::RequestRemoveItem(CPC* in_pPC, const __int64 in_MailID)
 {
 	NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::GlobalDBRemoveItemFromRoDex);
-	CGlobalDBRemoveItem* const item = static_cast<CGlobalDBRemoveItem*>(work.Get());
+	CGlobalDBRemoveItemFromRoDex* const item = static_cast<CGlobalDBRemoveItemFromRoDex*>(work.Get());
 	if (item != NULL)
 	{
 		item->Init(in_MailID, in_pPC->GetAccountID(), in_pPC->GetCharacterID(), in_pPC->GetMapID(), in_pPC->GetMapName());
@@ -582,7 +582,7 @@ void CRoDexMgr::GetZeny(CPC* in_pPC, const unsigned char in_Type, const __int64 
 	if (in_Type == MAIL_ACCOUNT)
 	{
 		NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::GlobalDBGetZenyFromRoDex);
-		CGlobalDBGetZeny* const zeny = static_cast<CGlobalDBGetZeny*>(work.Get());
+		CGlobalDBGetZenyFromRoDex* const zeny = static_cast<CGlobalDBGetZenyFromRoDex*>(work.Get());
 		if (zeny != NULL)
 		{
 			zeny->Init(in_MailID, in_pPC->GetAccountID(), in_pPC->GetCharacterID());
@@ -595,7 +595,7 @@ void CRoDexMgr::GetZeny(CPC* in_pPC, const unsigned char in_Type, const __int64 
 	else
 	{
 		NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::CharDBGetZenyFromRoDex);
-		CCharDBGetZeny* const zeny = static_cast<CCharDBGetZeny*>(work.Get());
+		CCharDBGetZenyFromRoDex* const zeny = static_cast<CCharDBGetZenyFromRoDex*>(work.Get());
 		if (zeny != NULL)
 		{
 			zeny->Init(in_MailID, in_pPC->GetAccountID(), in_pPC->GetCharacterID(), in_Type == MAIL_RETURNED);
@@ -614,7 +614,7 @@ void CRoDexMgr::RemoveZeny(CPC* in_pPC, const unsigned char in_Type, const __int
 	if (in_Type == MAIL_ACCOUNT)
 	{
 		NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::GlobalDBRemoveZenyFromRoDex);
-		CGlobalDBRemoveZeny* const zeny = static_cast<CGlobalDBRemoveZeny*>(work.Get());
+		CGlobalDBRemoveZenyFromRoDex* const zeny = static_cast<CGlobalDBRemoveZenyFromRoDex*>(work.Get());
 		if (zeny != NULL)
 		{
 			zeny->Init(in_MailID, in_pPC->GetAccountID(), in_pPC->GetCharacterID(), in_Zeny, in_pPC->GetMapID(), in_pPC->GetMapName());
@@ -627,7 +627,7 @@ void CRoDexMgr::RemoveZeny(CPC* in_pPC, const unsigned char in_Type, const __int
 	else
 	{
 		NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::CharDBGetRemoveZenyFromRoDex);
-		CCharDBRemoveZeny* const zeny = static_cast<CCharDBRemoveZeny*>(work.Get());
+		CCharDBRemoveZenyFromRoDex* const zeny = static_cast<CCharDBRemoveZenyFromRoDex*>(work.Get());
 		if (zeny != NULL)
 		{
 			zeny->Init(in_MailID, in_pPC->GetAccountID(), in_pPC->GetCharacterID(), in_Zeny, in_Type == MAIL_RETURNED);
@@ -818,7 +818,7 @@ void CRoDexMgr::OnUnreadGlobal(const unsigned long in_AID, const int in_Count)
 void CRoDexMgr::RequestUnread(const unsigned long in_AID, const unsigned long in_GID)
 {
 	NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::CharDBGetCntUnReadRodex);
-	CCharDBGetCntUnRead* const count = static_cast<CCharDBGetCntUnRead*>(work.Get());
+	CCharDBGetCntUnReadRoDex* const count = static_cast<CCharDBGetCntUnReadRoDex*>(work.Get());
 	if (count != NULL)
 	{
 		count->Init(in_AID, in_GID);
@@ -831,7 +831,7 @@ void CRoDexMgr::RequestUnread(const unsigned long in_AID, const unsigned long in
 void CRoDexMgr::RequestUnreadGlobal(const unsigned long in_AID)
 {
 	NAsyncWorkPtr work(CAsyncWorkMgr::GetObj()->GetPoolMgr(), WORKNAME::GlobalDBGetCntUnReadRodex);
-	CGlobalDBGetCntUnRead* const count = static_cast<CGlobalDBGetCntUnRead*>(work.Get());
+	CGlobalDBGetCntUnReadRoDex* const count = static_cast<CGlobalDBGetCntUnReadRoDex*>(work.Get());
 	if (count != NULL)
 	{
 		count->Init(in_AID);

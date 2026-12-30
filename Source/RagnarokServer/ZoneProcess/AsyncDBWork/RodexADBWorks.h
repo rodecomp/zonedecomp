@@ -47,20 +47,29 @@ public:
 	// FUNCTION: fn_17805
 	CCharDBBringItemFromMail()
 		: NAsyncWork(WORKNAME::CharDBBringItemFromMail), m_Step(0), m_Result(1), m_AID(0), m_GID(0), m_MailID(0),
+	// INLINED
 		m_isReturn(false), m_WaitID(0) {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
+	// INLINED
 	virtual ~CCharDBBringItemFromMail() {}
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID, const int in_Step,
 		const bool in_isReturn);
 
+	// INLINED
 	int GetStep() const { return m_Step; }
+	// INLINED
 	int GetResult() const { return m_Result; }
+	// INLINED
 	__int64 GetMailID() const { return m_MailID; }
+	// INLINED
 	bool IsReturn() const { return m_isReturn; }
+	// INLINED
 	const unsigned char* GetItems() const { return m_Items; }
+	// INLINED
 	unsigned short GetItemLength() const { return (unsigned short)m_ItemLength; }
+	// INLINED
 	unsigned int GetWaitID() const { return m_WaitID; }
 
 private:
@@ -84,10 +93,12 @@ public:
 	// OFFSET: 0x006C5D71
 	// FUNCTION: fn_17819
 	CCharDBCheckReceiveCharName()
+	// INLINED
 		: NAsyncWork(WORKNAME::CharDBCheckReceiveCharName), m_Result(1), m_AID(0), m_ReceiverGID(0) {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
+	// INLINED
 	virtual ~CCharDBCheckReceiveCharName() {}
 	void Init(const unsigned long in_AID, const char* in_Name);
 
@@ -106,10 +117,12 @@ public:
 	// OFFSET: 0x006C5FC4
 	// FUNCTION: fn_17825
 	CCharDBDeleteReturnRoDex()
+	// INLINED
 		: NAsyncWork(WORKNAME::CharDBDeleteReturnRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0) {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
+	// INLINED
 	virtual ~CCharDBDeleteReturnRoDex() {}
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID);
 
@@ -140,6 +153,7 @@ public:
 	// OFFSET: 0x006C6328
 	// FUNCTION: fn_17835
 	CGetAllRoDex()
+	// INLINED
 		: NAsyncWork(WORKNAME::GetAllRoDex), m_Result(1), m_AID(0), m_GID(0), m_ID(0), m_ReturnedID(0), m_AccountID(0) {}
 	virtual void Reset();
 	virtual bool Operate();
@@ -164,15 +178,12 @@ private:
 };
 
 // usp_GetCntUnReadRoDex: how many mails are not read, of a character (0x6c72ae) or of an account (0x6c9307)
-class CCharDBGetCntUnRead : public NAsyncWork
+class CCharDBGetCntUnReadRoDex : public NAsyncWork
 {
 public:
-	// OFFSET: 0x006C71AF
-	// FUNCTION: fn_17851
-	CCharDBGetCntUnRead()
-		: NAsyncWork(WORKNAME::CharDBGetCntUnReadRodex), m_Result(1), m_AID(0), m_GID(0), m_Count(0) {}
+	CCharDBGetCntUnReadRoDex();
 	// INLINED
-	virtual ~CCharDBGetCntUnRead() {}
+	virtual ~CCharDBGetCntUnReadRoDex() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
@@ -185,14 +196,12 @@ private:
 	int m_Count;
 };
 
-class CGlobalDBGetCntUnRead : public NAsyncWork
+class CGlobalDBGetCntUnReadRoDex : public NAsyncWork
 {
 public:
-	// OFFSET: 0x006C9213
-	// FUNCTION: fn_17913
-	CGlobalDBGetCntUnRead() : NAsyncWork(WORKNAME::GlobalDBGetCntUnReadRodex), m_Result(1), m_AID(0), m_Count(0) {}
+	CGlobalDBGetCntUnReadRoDex();
 	// INLINED
-	virtual ~CGlobalDBGetCntUnRead() {}
+	virtual ~CGlobalDBGetCntUnReadRoDex() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
@@ -204,21 +213,18 @@ private:
 	int m_Count;
 };
 
-class CCharDBRemoveZeny : public NAsyncWork  // Usp_RemoveZenyFromRoDex, 0x6c75f1
+class CCharDBRemoveZenyFromRoDex : public NAsyncWork
 {
 public:
-	// OFFSET: 0x006C73A8
-	// FUNCTION: fn_17857
-	CCharDBRemoveZeny()
-		: NAsyncWork(WORKNAME::CharDBGetRemoveZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0),
-		m_isReturn(false), m_WaitID(0) {}
+	CCharDBRemoveZenyFromRoDex();
 	// INLINED
-	virtual ~CCharDBRemoveZeny() {}
+	virtual ~CCharDBRemoveZenyFromRoDex() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID, const __int64 in_Zeny,
 		const bool in_isReturn);
+	// INLINED
 	unsigned int GetWaitID() const { return m_WaitID; }
 
 private:
@@ -239,7 +245,10 @@ public:
 	// FUNCTION: fn_17865
 	CCharDBWriteRoDexNpc()
 		: NAsyncWork(WORKNAME::CharDBWriteRoDexNpc), m_Result(1), m_Flags(0), m_SenderAID(0), m_SenderGID(0),
+	// INLINED
 		m_ReceiverAID(0), m_ReceiverGID(0), m_Zeny(0), m_pItemBuffer(new CItemDBFmtBuffer(500)) {}
+	// OFFSET: 0x006C78AB
+	// FUNCTION: fn_17867
 	virtual ~CCharDBWriteRoDexNpc()
 	{
 		if (m_pItemBuffer != NULL)
@@ -254,6 +263,7 @@ public:
 
 	void Init(const unsigned long in_ReceiverGID, const char* in_ReceiverName, const __int64 in_Zeny,
 		const char* in_Sender, const int in_MapID, const char* in_Title, const char* in_Body);
+	// INLINED
 	CItemDBFmtBuffer& GetItemBuffer() { return *m_pItemBuffer; }
 	void AddLogItem(const CRoDexLogDB::ITEM& in_Item);  // 0x6c79e2
 
@@ -310,6 +320,7 @@ public:
 	void Init(const int in_AssistantAID, const int in_ReceiverGID, const int in_MapID, const char* in_Title);
 	void SetBody(const char* in_Body);  // 0x6c83aa
 	void SetZeny(const __int64 in_Zeny);  // 0x6c83c8
+	// INLINED
 	CItemDBFmtBuffer& GetItemBuffer() { return *m_pItemBuffer; }
 	void AddLogItem(const CRoDexLogDB::ITEM& in_Item);  // 0x6c82bc; a mail about a sale has only these
 
@@ -339,6 +350,7 @@ public:
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
+	// INLINED
 	virtual ~CGlobalDBDeleteRoDex() {}
 	void Init(const __int64 in_MailID, const unsigned long in_AID);
 
@@ -348,18 +360,16 @@ private:
 	__int64 m_MailID;  // +0x30
 };
 
-class CGlobalDBGetItem : public NAsyncWork  // Usp_GetItemFromRoDex2, 0x6c966a
+class CGlobalDBGetItemFromRoDex : public NAsyncWork
 {
 public:
-	// OFFSET: 0x006C9401
-	// FUNCTION: fn_17919
-	CGlobalDBGetItem()
-		: NAsyncWork(WORKNAME::GlobalDBGetItemFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_ITID(0), m_Count(0) {}
+	CGlobalDBGetItemFromRoDex();
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
-	virtual ~CGlobalDBGetItem();
+	virtual ~CGlobalDBGetItemFromRoDex();
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID);
+	// INLINED
 	unsigned int GetWaitID() const { return m_WaitID; }
 
 private:
@@ -372,20 +382,17 @@ private:
 	unsigned int m_WaitID;
 };
 
-class CCharDBGetZeny : public NAsyncWork  // Usp_GetZenyFromRoDex, 0x6c9a2f
+class CCharDBGetZenyFromRoDex : public NAsyncWork
 {
 public:
-	// OFFSET: 0x006C97BF
-	// FUNCTION: fn_17926
-	CCharDBGetZeny()
-		: NAsyncWork(WORKNAME::CharDBGetZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0), m_WaitID(0),
-		m_isReturn(false) {}
+	CCharDBGetZenyFromRoDex();
 	// INLINED
-	virtual ~CCharDBGetZeny() {}
+	virtual ~CCharDBGetZenyFromRoDex() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID, const bool in_isReturn);
+	// INLINED
 	unsigned int GetWaitID() const { return m_WaitID; }
 
 private:
@@ -404,10 +411,12 @@ public:
 	// OFFSET: 0x006C9C2C
 	// FUNCTION: fn_17932
 	CCharDBDeleteRoDex()
+	// INLINED
 		: NAsyncWork(WORKNAME::CharDBDeleteRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0) {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
+	// INLINED
 	virtual ~CCharDBDeleteRoDex() {}
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID);
 
@@ -418,19 +427,17 @@ private:
 	__int64 m_MailID;
 };
 
-class CGlobalDBGetZeny : public NAsyncWork  // Usp_GetZenyFromRoDex2, 0x6ca026
+class CGlobalDBGetZenyFromRoDex : public NAsyncWork
 {
 public:
-	// OFFSET: 0x006C9DC3
-	// FUNCTION: fn_17936
-	CGlobalDBGetZeny()
-		: NAsyncWork(WORKNAME::GlobalDBGetZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0), m_WaitID(0) {}
+	CGlobalDBGetZenyFromRoDex();
 	// INLINED
-	virtual ~CGlobalDBGetZeny() {}
+	virtual ~CGlobalDBGetZenyFromRoDex() {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID);
+	// INLINED
 	unsigned int GetWaitID() const { return m_WaitID; }
 
 private:
@@ -448,6 +455,7 @@ public:
 	// OFFSET: 0x006CA2B5
 	// FUNCTION: fn_17944
 	CGlobalDBReadRoDex()
+	// INLINED
 		: NAsyncWork(WORKNAME::GlobalDBReadRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0) {}
 	virtual void Reset();
 	virtual bool Operate();
@@ -471,10 +479,12 @@ public:
 	// OFFSET: 0x006CA7A4
 	// FUNCTION: fn_17957
 	CCharDBReadRoDex()
+	// INLINED
 		: NAsyncWork(WORKNAME::CharDBReadRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0), m_isReturn(false) {}
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
+	// INLINED
 	virtual ~CCharDBReadRoDex() {}
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID, const bool in_isReturn);
 
@@ -502,7 +512,10 @@ public:
 	// FUNCTION: fn_17964
 	CCharDBWriteRoDex()
 		: NAsyncWork(WORKNAME::CharDBWriteRoDex), m_Result(1), m_Flags(0), m_AID(0), m_GID(0), m_ReceiverAID(0),
+	// INLINED
 		m_ReceiverGID(0), m_Zeny(0), m_pItemBuffer(new CItemDBFmtBuffer(500)) {}
+	// OFFSET: 0x006CAECD
+	// FUNCTION: fn_17965
 	virtual ~CCharDBWriteRoDex()
 	{
 		if (m_pItemBuffer != NULL)
@@ -518,8 +531,10 @@ public:
 	void Init(const unsigned long in_AID, const unsigned long in_GID, const unsigned long in_ReceiverGID,
 		const char* in_ReceiverName, const char* in_Sender, const __int64 in_Zeny, const int in_MapID, const char* in_Title,
 		const char* in_Body);
+	// INLINED
 	CItemDBFmtBuffer& GetItemBuffer() { return *m_pItemBuffer; }
 	void AddLogItem(const CRoDexLogDB::ITEM& in_Item);
+	// INLINED
 	unsigned int GetWaitID() const { return m_WaitID; }
 
 private:
@@ -546,21 +561,17 @@ private:
 	std::vector<CRoDexLogDB::ITEM> m_ItemList;  // +0x4e8: the same items, for the log
 };
 
-class CGlobalDBRemoveItem : public NAsyncWork  // Usp_RemoveItemFromRoDex3, 0x6cbb4c
+class CGlobalDBRemoveItemFromRoDex : public NAsyncWork
 {
 public:
-	// OFFSET: 0x006CB834
-	// FUNCTION: fn_17970
-	CGlobalDBRemoveItem()
-		: NAsyncWork(WORKNAME::GlobalDBRemoveItemFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_ITID(0), m_Count(0) {}
-	// OFFSET: 0x006CB8A5
-	// FUNCTION: fn_17971
-	virtual ~CGlobalDBRemoveItem() {}
+	CGlobalDBRemoveItemFromRoDex();
+	virtual ~CGlobalDBRemoveItemFromRoDex();
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID, const int in_MapID,
 		const char* in_MapName);
+	// INLINED
 	unsigned int GetWaitID() const { return m_WaitID; }
 
 private:
@@ -576,22 +587,17 @@ private:
 	std::string m_MapName;  // +0x64
 };
 
-class CGlobalDBRemoveZeny : public NAsyncWork  // Usp_RemoveZenyFromRoDex3, 0x6cc044
+class CGlobalDBRemoveZenyFromRoDex : public NAsyncWork
 {
 public:
-	// OFFSET: 0x006CBD90
-	// FUNCTION: fn_17977
-	CGlobalDBRemoveZeny()
-		: NAsyncWork(WORKNAME::GlobalDBRemoveZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0),
-		m_WaitID(0) {}
-	// OFFSET: 0x006CBE05
-	// FUNCTION: fn_17978
-	virtual ~CGlobalDBRemoveZeny() {}
+	CGlobalDBRemoveZenyFromRoDex();
+	virtual ~CGlobalDBRemoveZenyFromRoDex();
 	virtual void Reset();
 	virtual bool Operate();
 	virtual void Answer();
 	void Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID, const __int64 in_Zeny,
 		const int in_MapID, const char* in_MapName);
+	// INLINED
 	unsigned int GetWaitID() const { return m_WaitID; }
 
 private:

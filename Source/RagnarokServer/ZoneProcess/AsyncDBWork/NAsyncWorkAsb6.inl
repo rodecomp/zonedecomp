@@ -123,9 +123,9 @@ void CAsyncWorkRecycleObjectPoolMgr::Destroy()
 // FUNCTION: fn_18719
 bool CAsyncWorkRecycleObjectPoolMgr::Create()
 {
-	if (!Add(WORKNAME::CharDBGetCntUnReadRodex, new (std::nothrow) NRecycleObjectPool<CCharDBGetCntUnRead>(100)))
+	if (!Add(WORKNAME::CharDBGetCntUnReadRodex, new (std::nothrow) NRecycleObjectPool<CCharDBGetCntUnReadRoDex>(100)))
 		return false;
-	if (!Add(WORKNAME::GlobalDBGetCntUnReadRodex, new (std::nothrow) NRecycleObjectPool<CGlobalDBGetCntUnRead>(100)))
+	if (!Add(WORKNAME::GlobalDBGetCntUnReadRodex, new (std::nothrow) NRecycleObjectPool<CGlobalDBGetCntUnReadRoDex>(100)))
 		return false;
 	if (!Add(WORKNAME::CharDBWriteRoDex, new (std::nothrow) NRecycleObjectPool<CCharDBWriteRoDex>(100)))
 		return false;
@@ -137,21 +137,21 @@ bool CAsyncWorkRecycleObjectPoolMgr::Create()
 		return false;
 	if (!Add(WORKNAME::CharDBDeleteReturnRoDex, new (std::nothrow) NRecycleObjectPool<CCharDBDeleteReturnRoDex>(100)))
 		return false;
-	if (!Add(WORKNAME::CharDBGetZenyFromRoDex, new (std::nothrow) NRecycleObjectPool<CCharDBGetZeny>(100)))
+	if (!Add(WORKNAME::CharDBGetZenyFromRoDex, new (std::nothrow) NRecycleObjectPool<CCharDBGetZenyFromRoDex>(100)))
 		return false;
-	if (!Add(WORKNAME::CharDBGetRemoveZenyFromRoDex, new (std::nothrow) NRecycleObjectPool<CCharDBRemoveZeny>(100)))
+	if (!Add(WORKNAME::CharDBGetRemoveZenyFromRoDex, new (std::nothrow) NRecycleObjectPool<CCharDBRemoveZenyFromRoDex>(100)))
 		return false;
 	if (!Add(WORKNAME::CharDBBringItemFromMail, new (std::nothrow) NRecycleObjectPool<CCharDBBringItemFromMail>(100)))
 		return false;
 	if (!Add(WORKNAME::CharDBCheckReceiveCharName, new (std::nothrow) NRecycleObjectPool<CCharDBCheckReceiveCharName>(100)))
 		return false;
-	if (!Add(WORKNAME::GlobalDBGetItemFromRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBGetItem>(100)))
+	if (!Add(WORKNAME::GlobalDBGetItemFromRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBGetItemFromRoDex>(100)))
 		return false;
-	if (!Add(WORKNAME::GlobalDBRemoveItemFromRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBRemoveItem>(100)))
+	if (!Add(WORKNAME::GlobalDBRemoveItemFromRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBRemoveItemFromRoDex>(100)))
 		return false;
-	if (!Add(WORKNAME::GlobalDBGetZenyFromRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBGetZeny>(100)))
+	if (!Add(WORKNAME::GlobalDBGetZenyFromRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBGetZenyFromRoDex>(100)))
 		return false;
-	if (!Add(WORKNAME::GlobalDBRemoveZenyFromRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBRemoveZeny>(100)))
+	if (!Add(WORKNAME::GlobalDBRemoveZenyFromRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBRemoveZenyFromRoDex>(100)))
 		return false;
 	if (!Add(WORKNAME::GlobalDBDeleteRoDex, new (std::nothrow) NRecycleObjectPool<CGlobalDBDeleteRoDex>(100)))
 		return false;

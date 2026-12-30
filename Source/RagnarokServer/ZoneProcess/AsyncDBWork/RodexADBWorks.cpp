@@ -583,11 +583,17 @@ bool CGetAllRoDex::Operate()
 	return false;
 }
 
-// --- CCharDBGetCntUnRead ---
+// OFFSET: 0x006C71AF
+// FUNCTION: fn_17851
+CCharDBGetCntUnReadRoDex::CCharDBGetCntUnReadRoDex()
+	: NAsyncWork(WORKNAME::CharDBGetCntUnReadRodex), m_Result(1), m_AID(0), m_GID(0), m_Count(0)
+{
+}
+
 // 0x6c725e
 // OFFSET: 0x006C725E
 // FUNCTION: fn_17853
-void CCharDBGetCntUnRead::Init(const unsigned long in_AID, const unsigned long in_GID)
+void CCharDBGetCntUnReadRoDex::Init(const unsigned long in_AID, const unsigned long in_GID)
 {
 	m_Key = in_AID;
 	m_AID = in_AID;
@@ -599,7 +605,7 @@ void CCharDBGetCntUnRead::Init(const unsigned long in_AID, const unsigned long i
 // 0x6c7283
 // OFFSET: 0x006C7283
 // FUNCTION: fn_17854
-void CCharDBGetCntUnRead::Reset()
+void CCharDBGetCntUnReadRoDex::Reset()
 {
 	m_Result = RESULT_DB_ERROR;
 	m_Count = 0;
@@ -610,7 +616,7 @@ void CCharDBGetCntUnRead::Reset()
 // 0x6c7296
 // OFFSET: 0x006C7296
 // FUNCTION: fn_17855
-void CCharDBGetCntUnRead::Answer()
+void CCharDBGetCntUnReadRoDex::Answer()
 {
 	if (m_Result == RESULT_OK)
 		CRoDexMgr::GetObj()->OnUnread(m_AID, m_Count);
@@ -619,7 +625,7 @@ void CCharDBGetCntUnRead::Answer()
 // 0x6c72ae
 // OFFSET: 0x006C72AE
 // FUNCTION: fn_17856
-bool CCharDBGetCntUnRead::Operate()
+bool CCharDBGetCntUnReadRoDex::Operate()
 {
 	int count = 0;
 	NODBCSessionHandler Handler(DBNAME::character);
@@ -649,11 +655,18 @@ bool CCharDBGetCntUnRead::Operate()
 	return false;
 }
 
-// --- CCharDBRemoveZeny ---
+// OFFSET: 0x006C73A8
+// FUNCTION: fn_17857
+CCharDBRemoveZenyFromRoDex::CCharDBRemoveZenyFromRoDex()
+	: NAsyncWork(WORKNAME::CharDBGetRemoveZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0),
+	m_isReturn(false), m_WaitID(0)
+{
+}
+
 // 0x6c7466
 // OFFSET: 0x006C7466
 // FUNCTION: fn_17859
-void CCharDBRemoveZeny::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID,
+void CCharDBRemoveZenyFromRoDex::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID,
 	const __int64 in_Zeny, const bool in_isReturn)
 {
 	m_Key = in_AID;
@@ -669,7 +682,7 @@ void CCharDBRemoveZeny::Init(const __int64 in_MailID, const unsigned long in_AID
 // 0x6c74b9
 // OFFSET: 0x006C74B9
 // FUNCTION: fn_17860
-void CCharDBRemoveZeny::Reset()
+void CCharDBRemoveZenyFromRoDex::Reset()
 {
 	m_Result = RESULT_DB_ERROR;
 	m_AID = 0;
@@ -683,7 +696,7 @@ void CCharDBRemoveZeny::Reset()
 // 0x6c74db
 // OFFSET: 0x006C74DB
 // FUNCTION: fn_17861
-void CCharDBRemoveZeny::Answer()
+void CCharDBRemoveZenyFromRoDex::Answer()
 {
 	CPC* const pc = CCharacterMgr::GetObj()->FindPCByGID(m_GID);
 	if (pc == NULL)
@@ -719,7 +732,7 @@ void CCharDBRemoveZeny::Answer()
 // 0x6c75f1
 // OFFSET: 0x006C75F1
 // FUNCTION: fn_17862
-bool CCharDBRemoveZeny::Operate()
+bool CCharDBRemoveZenyFromRoDex::Operate()
 {
 	NODBCSessionHandler Handler(DBNAME::character);
 	SQLINTEGER cbInt = 0;
@@ -1159,11 +1172,16 @@ bool CGlobalDBDeleteRoDex::Operate()
 	return false;
 }
 
-// --- CGlobalDBGetCntUnRead ---
+// OFFSET: 0x006C9213
+// FUNCTION: fn_17913
+CGlobalDBGetCntUnReadRoDex::CGlobalDBGetCntUnReadRoDex() : NAsyncWork(WORKNAME::GlobalDBGetCntUnReadRodex), m_Result(1), m_AID(0), m_Count(0)
+{
+}
+
 // 0x6c92c0
 // OFFSET: 0x006C92C0
 // FUNCTION: fn_17915
-void CGlobalDBGetCntUnRead::Init(const unsigned long in_AID)
+void CGlobalDBGetCntUnReadRoDex::Init(const unsigned long in_AID)
 {
 	m_Key = in_AID;
 	m_AID = in_AID;
@@ -1174,7 +1192,7 @@ void CGlobalDBGetCntUnRead::Init(const unsigned long in_AID)
 // 0x6c92df
 // OFFSET: 0x006C92DF
 // FUNCTION: fn_17916
-void CGlobalDBGetCntUnRead::Reset()
+void CGlobalDBGetCntUnReadRoDex::Reset()
 {
 	m_Count = 0;
 	m_AID = 0;
@@ -1184,7 +1202,7 @@ void CGlobalDBGetCntUnRead::Reset()
 // 0x6c92ef
 // OFFSET: 0x006C92EF
 // FUNCTION: fn_17917
-void CGlobalDBGetCntUnRead::Answer()
+void CGlobalDBGetCntUnReadRoDex::Answer()
 {
 	if (m_Result == RESULT_OK)
 		CRoDexMgr::GetObj()->OnUnreadGlobal(m_AID, m_Count);
@@ -1193,7 +1211,7 @@ void CGlobalDBGetCntUnRead::Answer()
 // 0x6c9307
 // OFFSET: 0x006C9307
 // FUNCTION: fn_17918
-bool CGlobalDBGetCntUnRead::Operate()
+bool CGlobalDBGetCntUnReadRoDex::Operate()
 {
 	int count = 0;
 	NODBCSessionHandler Handler(DBNAME::global);
@@ -1223,17 +1241,23 @@ bool CGlobalDBGetCntUnRead::Operate()
 	return false;
 }
 
-// --- CGlobalDBGetItem ---
+// OFFSET: 0x006C9401
+// FUNCTION: fn_17919
+CGlobalDBGetItemFromRoDex::CGlobalDBGetItemFromRoDex()
+	: NAsyncWork(WORKNAME::GlobalDBGetItemFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_ITID(0), m_Count(0)
+{
+}
+
 // OFFSET: 0x006C9465
 // FUNCTION: fn_17920
-CGlobalDBGetItem::~CGlobalDBGetItem()
+CGlobalDBGetItemFromRoDex::~CGlobalDBGetItemFromRoDex()
 {
 }
 
 // 0x6c94c9
 // OFFSET: 0x006C94C9
 // FUNCTION: fn_17922
-void CGlobalDBGetItem::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID)
+void CGlobalDBGetItemFromRoDex::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID)
 {
 	m_Key = in_AID;
 	m_WaitID = CAsyncWorkIdentityMgr::GetObj()->GetID();
@@ -1248,7 +1272,7 @@ void CGlobalDBGetItem::Init(const __int64 in_MailID, const unsigned long in_AID,
 // 0x6c9514
 // OFFSET: 0x006C9514
 // FUNCTION: fn_17923
-void CGlobalDBGetItem::Reset()
+void CGlobalDBGetItemFromRoDex::Reset()
 {
 	m_Result = RESULT_DB_ERROR;
 	m_AID = 0;
@@ -1261,7 +1285,7 @@ void CGlobalDBGetItem::Reset()
 // 0x6c9531
 // OFFSET: 0x006C9531
 // FUNCTION: fn_17924
-void CGlobalDBGetItem::Answer()
+void CGlobalDBGetItemFromRoDex::Answer()
 {
 	CPC* const pc = CCharacterMgr::GetObj()->FindPCByGID(m_GID);
 	if (pc == NULL)
@@ -1300,7 +1324,7 @@ void CGlobalDBGetItem::Answer()
 // 0x6c966a
 // OFFSET: 0x006C966A
 // FUNCTION: fn_17925
-bool CGlobalDBGetItem::Operate()
+bool CGlobalDBGetItemFromRoDex::Operate()
 {
 	enum { RESULT_NO_MAIL = 5 };
 
@@ -1331,11 +1355,18 @@ bool CGlobalDBGetItem::Operate()
 	return false;
 }
 
-// --- CCharDBGetZeny ---
+// OFFSET: 0x006C97BF
+// FUNCTION: fn_17926
+CCharDBGetZenyFromRoDex::CCharDBGetZenyFromRoDex()
+	: NAsyncWork(WORKNAME::CharDBGetZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0), m_WaitID(0),
+	m_isReturn(false)
+{
+}
+
 // 0x6c987d
 // OFFSET: 0x006C987D
 // FUNCTION: fn_17928
-void CCharDBGetZeny::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID,
+void CCharDBGetZenyFromRoDex::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID,
 	const bool in_isReturn)
 {
 	m_Key = in_AID;
@@ -1351,7 +1382,7 @@ void CCharDBGetZeny::Init(const __int64 in_MailID, const unsigned long in_AID, c
 // 0x6c98cc
 // OFFSET: 0x006C98CC
 // FUNCTION: fn_17929
-void CCharDBGetZeny::Reset()
+void CCharDBGetZenyFromRoDex::Reset()
 {
 	m_Result = RESULT_DB_ERROR;
 	m_AID = 0;
@@ -1365,7 +1396,7 @@ void CCharDBGetZeny::Reset()
 // 0x6c98ee: the zeny leaves the mail before the player gets it
 // OFFSET: 0x006C98EE
 // FUNCTION: fn_17930
-void CCharDBGetZeny::Answer()
+void CCharDBGetZenyFromRoDex::Answer()
 {
 	CPC* const pc = CCharacterMgr::GetObj()->FindPCByGID(m_GID);
 	if (pc == NULL)
@@ -1420,7 +1451,7 @@ void CCharDBGetZeny::Answer()
 // 0x6c9a2f
 // OFFSET: 0x006C9A2F
 // FUNCTION: fn_17931
-bool CCharDBGetZeny::Operate()
+bool CCharDBGetZenyFromRoDex::Operate()
 {
 	enum { RESULT_WRONG_CODE = 2, RESULT_NO_MAIL = 3 };
 
@@ -1524,11 +1555,17 @@ bool CCharDBDeleteRoDex::Operate()
 	return false;
 }
 
-// --- CGlobalDBGetZeny ---
+// OFFSET: 0x006C9DC3
+// FUNCTION: fn_17936
+CGlobalDBGetZenyFromRoDex::CGlobalDBGetZenyFromRoDex()
+	: NAsyncWork(WORKNAME::GlobalDBGetZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0), m_WaitID(0)
+{
+}
+
 // 0x6c9e7e
 // OFFSET: 0x006C9E7E
 // FUNCTION: fn_17938
-void CGlobalDBGetZeny::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID)
+void CGlobalDBGetZenyFromRoDex::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID)
 {
 	m_Key = in_AID;
 	m_WaitID = CAsyncWorkIdentityMgr::GetObj()->GetID();
@@ -1542,7 +1579,7 @@ void CGlobalDBGetZeny::Init(const __int64 in_MailID, const unsigned long in_AID,
 // 0x6c9ec7
 // OFFSET: 0x006C9EC7
 // FUNCTION: fn_17939
-void CGlobalDBGetZeny::Reset()
+void CGlobalDBGetZenyFromRoDex::Reset()
 {
 	m_Result = RESULT_DB_ERROR;
 	m_AID = 0;
@@ -1555,7 +1592,7 @@ void CGlobalDBGetZeny::Reset()
 // 0x6c9ee6
 // OFFSET: 0x006C9EE6
 // FUNCTION: fn_17940
-void CGlobalDBGetZeny::Answer()
+void CGlobalDBGetZenyFromRoDex::Answer()
 {
 	CPC* const pc = CCharacterMgr::GetObj()->FindPCByGID(m_GID);
 	if (pc == NULL)
@@ -1608,7 +1645,7 @@ void CGlobalDBGetZeny::Answer()
 // 0x6ca026
 // OFFSET: 0x006CA026
 // FUNCTION: fn_17941
-bool CGlobalDBGetZeny::Operate()
+bool CGlobalDBGetZenyFromRoDex::Operate()
 {
 	enum { RESULT_NO_MAIL = 3 };
 
@@ -2156,11 +2193,23 @@ bool CCharDBWriteRoDex::Operate()
 	return false;
 }
 
-// --- CGlobalDBRemoveItem ---
+// OFFSET: 0x006CB834
+// FUNCTION: fn_17970
+CGlobalDBRemoveItemFromRoDex::CGlobalDBRemoveItemFromRoDex()
+	: NAsyncWork(WORKNAME::GlobalDBRemoveItemFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_ITID(0), m_Count(0)
+{
+}
+
+// OFFSET: 0x006CB8A5
+// FUNCTION: fn_17971
+CGlobalDBRemoveItemFromRoDex::~CGlobalDBRemoveItemFromRoDex()
+{
+}
+
 // 0x6cb91e
 // OFFSET: 0x006CB91E
 // FUNCTION: fn_17973
-void CGlobalDBRemoveItem::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID,
+void CGlobalDBRemoveItemFromRoDex::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID,
 	const int in_MapID, const char* in_MapName)
 {
 	m_Key = in_AID;
@@ -2182,7 +2231,7 @@ void CGlobalDBRemoveItem::Init(const __int64 in_MailID, const unsigned long in_A
 // 0x6cb9a5
 // OFFSET: 0x006CB9A5
 // FUNCTION: fn_17974
-void CGlobalDBRemoveItem::Reset()
+void CGlobalDBRemoveItemFromRoDex::Reset()
 {
 	m_AID = 0;
 	m_GID = 0;
@@ -2199,7 +2248,7 @@ void CGlobalDBRemoveItem::Reset()
 // 0x6cb9f6
 // OFFSET: 0x006CB9F6
 // FUNCTION: fn_17975
-void CGlobalDBRemoveItem::Answer()
+void CGlobalDBRemoveItemFromRoDex::Answer()
 {
 	CPC* const pc = CCharacterMgr::GetObj()->FindPCByGID(m_GID);
 	if (pc == NULL)
@@ -2242,7 +2291,7 @@ void CGlobalDBRemoveItem::Answer()
 // 0x6cbb4c
 // OFFSET: 0x006CBB4C
 // FUNCTION: fn_17976
-bool CGlobalDBRemoveItem::Operate()
+bool CGlobalDBRemoveItemFromRoDex::Operate()
 {
 	enum { RESULT_NO_MAIL = 5 };
 
@@ -2281,11 +2330,24 @@ bool CGlobalDBRemoveItem::Operate()
 	return false;
 }
 
-// --- CGlobalDBRemoveZeny ---
+// OFFSET: 0x006CBD90
+// FUNCTION: fn_17977
+CGlobalDBRemoveZenyFromRoDex::CGlobalDBRemoveZenyFromRoDex()
+	: NAsyncWork(WORKNAME::GlobalDBRemoveZenyFromRoDex), m_Result(1), m_AID(0), m_GID(0), m_MailID(0), m_Zeny(0),
+	m_WaitID(0)
+{
+}
+
+// OFFSET: 0x006CBE05
+// FUNCTION: fn_17978
+CGlobalDBRemoveZenyFromRoDex::~CGlobalDBRemoveZenyFromRoDex()
+{
+}
+
 // 0x6cbe7b
 // OFFSET: 0x006CBE7B
 // FUNCTION: fn_17980
-void CGlobalDBRemoveZeny::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID,
+void CGlobalDBRemoveZenyFromRoDex::Init(const __int64 in_MailID, const unsigned long in_AID, const unsigned long in_GID,
 	const __int64 in_Zeny, const int in_MapID, const char* in_MapName)
 {
 	m_Key = in_AID;
@@ -2305,7 +2367,7 @@ void CGlobalDBRemoveZeny::Init(const __int64 in_MailID, const unsigned long in_A
 // 0x6cbef3
 // OFFSET: 0x006CBEF3
 // FUNCTION: fn_17981
-void CGlobalDBRemoveZeny::Reset()
+void CGlobalDBRemoveZenyFromRoDex::Reset()
 {
 	m_AID = 0;
 	m_GID = 0;
@@ -2320,7 +2382,7 @@ void CGlobalDBRemoveZeny::Reset()
 // 0x6cbf31
 // OFFSET: 0x006CBF31
 // FUNCTION: fn_17982
-void CGlobalDBRemoveZeny::Answer()
+void CGlobalDBRemoveZenyFromRoDex::Answer()
 {
 	CPC* const pc = CCharacterMgr::GetObj()->FindPCByGID(m_GID);
 	if (pc == NULL)
@@ -2351,7 +2413,7 @@ void CGlobalDBRemoveZeny::Answer()
 // 0x6cc044
 // OFFSET: 0x006CC044
 // FUNCTION: fn_17983
-bool CGlobalDBRemoveZeny::Operate()
+bool CGlobalDBRemoveZenyFromRoDex::Operate()
 {
 	enum { RESULT_NOT_REMOVED = 2 };
 
