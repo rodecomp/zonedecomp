@@ -82,6 +82,7 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 			char reserved;
 		};
 	};
+	SKILLDATA newData;
 	switch (in_SKID)
 	{
 	case SKID_RK_CRUSHSTRIKE:
@@ -173,7 +174,6 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 		{
 			DeleteSkill(static_cast<unsigned short>(oldData.SKID), 0);
 			NotifySkillInfoDelete(oldData.SKID);
-			SKILLDATA newData;
 			newData.SKID = 0;
 			newData.level = 0;
 			newData.reserved = 0;
@@ -202,7 +202,6 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 			DeleteSkill(static_cast<unsigned short>(oldData.SKID), 0);
 			const int oldSKID = oldData.SKID;
 			NotifySkillInfoDelete(oldSKID);
-			SKILLDATA newData;
 			newData.SKID = 0;
 			newData.level = 0;
 			newData.reserved = 0;
@@ -294,7 +293,6 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 		oldData.value = reproduce->Data;
 		if (oldData.SKID != in_SKID || ((oldData.value << 8) >> 24) != level)
 		{
-			SKILLDATA newData;
 			newData.SKID = in_SKID;
 			newData.level = static_cast<char>(level);
 			newData.reserved = 0;
