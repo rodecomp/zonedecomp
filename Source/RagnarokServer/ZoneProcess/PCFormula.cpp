@@ -71,13 +71,18 @@ int CPC::GetTargetSTDValue(CCharacter* attacker, int value, unsigned short skill
 	attackerProperty %= 10;
 	const int pattern = g_skillTypeInfoMgr.GetSkillPattern(skill);
 	int add = 0;
-	int scalePercent;
 	if (isMagic)
-		scalePercent = m_fvarind_AttackedMDamagePercent_Scale(scale);
+	{
+		const int scalePercent = m_fvarind_AttackedMDamagePercent_Scale(scale);
+		if (scalePercent != 0)
+			add += (value + add) * scalePercent / 100;
+	}
 	else
-		scalePercent = m_fvarind_AttackedDamagePercent_Scale(scale);
-	if (scalePercent != 0)
-		add += (value + add) * scalePercent / 100;
+	{
+		const int scalePercent = m_fvarind_AttackedDamagePercent_Scale(scale);
+		if (scalePercent != 0)
+			add += (value + add) * scalePercent / 100;
+	}
 
 	if (m_pcBattle.m_damagePercent_MON[0].size() > 0)
 	{
@@ -100,12 +105,17 @@ int CPC::GetTargetSTDValue(CCharacter* attacker, int value, unsigned short skill
 			add += (value + add) * rangePercent / 100;
 	}
 
-	int propertyPercent;
+	int propertyAdd = 0;
 	if (pattern == 2)
-		propertyPercent = m_fvarind_AttackedMDamagePercent_Property(attackerProperty);
+	{
+		const int p = m_fvarind_AttackedMDamagePercent_Property(attackerProperty);
+		propertyAdd = (value + add) * p / 100;
+	}
 	else
-		propertyPercent = m_fvarind_AttackedDamagePercent_Property(attackerProperty);
-	const int propertyAdd = (add + value) * propertyPercent / 100;
+	{
+		const int p = m_fvarind_AttackedDamagePercent_Property(attackerProperty);
+		propertyAdd = (value + add) * p / 100;
+	}
 
 	int resist = m_resistByProperty(property);
 	if (property == m_pcSkill.m_spiritsType)
@@ -114,7 +124,7 @@ int CPC::GetTargetSTDValue(CCharacter* attacker, int value, unsigned short skill
 	{
 		resist += m_fvarind_MagicTolerance_Property(property);
 	}
-	else if (skill == 0)
+	else if (0 == skill)
 	{
 		resist += m_fvarind_MeleeTolerance_Property(property);
 	}
@@ -132,7 +142,7 @@ int CPC::GetTargetSTDValue(CCharacter* attacker, int value, unsigned short skill
 	}
 
 	int result = add + (propertyAdd - (propertyAdd + add + value) * resist / 100);
-	if (skill != 0 && attacker->GetType() == PC_TYPE && pattern == 2)
+	if (0 != skill && attacker->GetType() == PC_TYPE && pattern == 2)
 	{
 		const int percent = static_cast<CPC*>(attacker)->m_pcBattle.GetMagicDamagePercent_PROP((unsigned short)property);
 		if (percent != 0)
