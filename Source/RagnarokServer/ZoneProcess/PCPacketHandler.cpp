@@ -31,6 +31,7 @@ void TransformFloatPosCellPos(float in_Pos, int& out_Cell, int& out_Sub);  // PC
 #include "Client/C2StreamObject.h"
 #include "PacketLengthExMgr.h"
 #include "NCriticalErrorLog.h"
+#include "CDisconnectLog.h"
 #include "MSGpar.h"
 #include "SkillTypeInfoMgr.h"
 #include "Skills/SK_SA_AUTOSPELL.h"
@@ -1265,45 +1266,46 @@ void CPCPacketHandler::OnCZ_MOVE_ITEM_FROM_GUILDSTORE_TO_CART(const PACKET_CZ_MO
 #pragma pack(push, 1)
 int CPCPacketHandler::DispatchPacket(short header, int len)
 {
-	PACKET_XX_2911 packet2911;
-	if (m_pc->m_isMapLoading != 0
-		&& ((header != 0x7d && header != 0x21d && header != 0x1c0 && header != 0x2c0 && header != 0x2be && header != 0x2af
+	if (((m_pc->m_isMapLoading != 0
+		&& ((header != 0x7d && header != 0x21d && header != 0x1c0
 				&& header != 0x90 && header != 0x9b && header != 0x361 && header != 0xaba
-				)
-			|| (m_pc->m_isMapLoading != 0 && (header == 0x7e || (m_pc->m_isMapLoading != 0 && header == 0x360))))
+				&& header != 0x2c0 && header != 0x2be && header != 0x2af)
+			|| header == 0x7e))
+		|| (m_pc->m_isMapLoading != 0 && header == 0x360))
 		&& header != 0x234)
 	{
 		m_pc->m_invalidPacket++;
 		if (m_pc->m_invalidPacket > 10)
-	{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0xda4, 4, timeGetTime());
-			NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0xda5, "AID(%d) invalid packet recv when not ready map header:%d",
-				m_pc->GetAccountID(), header);
+		{
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0xda4, 4, timeGetTime());
+			CDisconnectLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0xda5,
+				"AID(%d) invalid packet recv when not ready map header:%d", m_pc->GetAccountID(), header);
 		}
 	}
-	if (m_pc->m_isValid == 0)
+	if (m_pc->m_isValid == 0
+		&& header != 0x72 && header != 0x436 && header != 0x7e && header != 0x360 && header != 0x85 && header != 0x35f
+		&& header != 0x94 && header != 0x368 && header != 0x151 && header != 0x8c && header != 0x7d && header != 0xb2
+		&& header != 0x1c6 && header != 0x2c0 && header != 0x2be && header != 0x2af && header != 0x2e5 && header != 0xaee)
+		return 0;
+	if (m_pc->m_isValid != 0 && (header == 0x72 || header == 0x436))
 	{
-		if (header != 0x72 && header != 0x436 && header != 0x7e && header != 0x360 && header != 0x85 && header != 0x35f
-			&& header != 0x94 && header != 0x368 && header != 0x151 && header != 0x8c && header != 0x7d && header != 0xb2
-			&& header != 0x1c6 && header != 0x2c0 && header != 0x2be && header != 0x2af && header != 0x2e5
-			&& header != 0xaee
-			)
-			return 0;
-	}
-	else if (header == 0x72 || header == 0x436)
-	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 3526, "Dispatch Packet Fail Second");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 3527, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 3526, "Dispatch Packet Fail Second");
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 3527, 4, timeGetTime());
 		return 0;
 	}
 	if ((m_pc->m_pcClientUpdater.m_disconnectType == 1 || m_pc->m_pcClientUpdater.m_disconnectType == 2)
 		&& header != 0x7e && header != 0x360 && header != 0x85 && header != 0x35f && header != 0x94 && header != 0x368
 		&& header != 0x151 && header != 0x9b && header != 0x361 && header != 0x2e5)
 	{
-		if (header != 0x140)
+		if (header == 0x140)
+		{
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 3545,
+				"Dispatch Packet Fail : Name :%s, disconnectType  %d", m_pc->m_characterInfo.characterName, m_pc->m_pcClientUpdater.m_disconnectType);
+		}
+		else
+		{
 			return m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 ? -1 : 0;
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 3545, "Dispatch Packet Fail : Name :%s, disconnectType  %d",
-			m_pc->m_characterInfo.characterName, m_pc->m_pcClientUpdater.m_disconnectType);
+		}
 	}
 	m_pc->m_characterTimeInfo.lastPacketArrivedTime = timeGetTime();
 	if (m_pc->GetErrorCount() >= 4)
@@ -1311,12 +1313,83 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	CDumpAnalysisHelper::GetObj()->SetClientPacket(m_pc->GetAccountID(), m_pc->GetCharacterID(), header);
 	switch (header)
 	{
+	case HEADER_CZ_CONFIG:
+		{
+			PACKET_CZ_CONFIG packet = { 0 };
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_CONFIG(packet);
+		}
+		break;
+	case HEADER_CZ_EQUIPWIN_MICROSCOPE:
+		{
+			PACKET_CZ_EQUIPWIN_MICROSCOPE packet = { 0 };
+			m_recvQueue->GetData(6, (char*)&packet);
+			OnCZ_EQUIPWIN_MICROSCOPE(packet);
+		}
+		break;
+	case HEADER_CZ_MEMORIALDUNGEON_COMMAND:
+		{
+			PACKET_CZ_MEMORIALDUNGEON_COMMAND packet = { 0 };
+			m_recvQueue->GetData(6, (char*)&packet);
+			OnCZ_MEMORIALDUNGEON_COMMAND(packet);
+		}
+		break;
+	case HEADER_CZ_PARTY_JOIN_REQ_ACK:
+		{
+			struct { short PacketType; unsigned long requesterAID; unsigned char accept; } packet = { 0 };
+			m_recvQueue->GetData(7, (char*)&packet);
+			OnCZ_PARTY_JOIN_REQ_ACK((const char*)&packet);
+		}
+		break;
+	case HEADER_CZ_PARTY_CONFIG:
+		{
+			struct { short PacketType; unsigned char flag; } packet = { 0 };
+			m_recvQueue->GetData(3, (char*)&packet);
+			OnCZ_PARTY_CONFIG((const char*)&packet);
+		}
+		break;
+	case HEADER_CZ_PARTY_JOIN_REQ:
+		{
+			PACKET_CZ_PARTY_JOIN_REQ packet = { 0 };
+			m_recvQueue->GetData(26, (char*)&packet);
+			OnCZ_PARTY_JOIN_REQ(packet);
+		}
+		break;
+	case HEADER_CZ_MER_COMMAND:
+		{
+			PACKET_CZ_MER_COMMAND packet = { 0 };
+			m_recvQueue->GetData(3, (char*)&packet);
+			OnMercenary_Command(&packet);
+		}
+		break;
+	case 0x9fb:
+		{
+			char* buf = (char*)_malloca(len);
+			m_recvQueue->GetData(len, buf);
+			OnCZ_PET_EVOLUTION(buf, len);
+			_freea(buf);
+		}
+		break;
 	case HEADER_CZ_REQUEST_CHAT:
 		{
-			char *buf = (char *)_malloca(len);
+			char* buf = (char*)_malloca(len);
 			m_recvQueue->GetData(len, buf);
 			OnChat((PACKET_CZ_REQUEST_CHAT*)buf);
 			_freea(buf);
+		}
+		break;
+	case HEADER_CZ_ENTER2:
+		{
+			struct { short PacketType; unsigned long AID; unsigned long GID; unsigned long AuthCode; unsigned long clientTime; unsigned char Sex; } packet = { 0 };
+			m_recvQueue->GetData(19, (char*)&packet);
+			OnEnter(packet.AID, packet.GID, packet.AuthCode, packet.clientTime, packet.Sex);
+		}
+		break;
+	case HEADER_CZ_ENTER:
+		{
+			struct { short PacketType; unsigned long AID; unsigned long GID; unsigned long AuthCode; unsigned long clientTime; unsigned char Sex; } packet;
+			m_recvQueue->GetData(19, (char*)&packet);
+			OnEnter(packet.AID, packet.GID, packet.AuthCode, packet.clientTime, packet.Sex);
 		}
 		break;
 	case HEADER_CZ_CONTACTNPC:
@@ -1336,22 +1409,36 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			_freea(buf);
 		}
 		break;
+	case HEADER_CZ_REQUEST_TIME2:
+		{
+			struct { short PacketType; unsigned long clientTime; } packet;
+			m_recvQueue->GetData(6, (char*)&packet);
+			OnRequestTime(packet.clientTime);
+		}
+		break;
 	case HEADER_CZ_REQUEST_TIME:
 		{
 			struct { short PacketType; unsigned long clientTime; } packet;
 			m_recvQueue->GetData(6, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 4030, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 4030, 4, timeGetTime());
 			OnRequestTime(packet.clientTime);
 		}
 		break;
 	case HEADER_CZ_NOTIFY_ACTORINIT:
 		OnActorInit();
 		break;
+	case HEADER_CZ_REQNAME2:
+		{
+			struct { short PacketType; unsigned long AID; } packet;
+			m_recvQueue->GetData(6, (char*)&packet);
+			OnReqName(packet.AID);
+		}
+		break;
 	case HEADER_CZ_REQNAME:
 		{
 			struct { short PacketType; unsigned long AID; } packet;
 			m_recvQueue->GetData(6, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 4054, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 4054, 4, timeGetTime());
 			OnReqName(packet.AID);
 		}
 		break;
@@ -1361,11 +1448,18 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_LOCALBROADCAST:
 		OnLocalBroadCast(len);
 		break;
+	case HEADER_CZ_CHANGE_DIRECTION2:
+		{
+			struct { short PacketType; short headDir; unsigned char dir; } packet;
+			m_recvQueue->GetData(5, (char*)&packet);
+			OnChangeDir(packet.headDir, packet.dir);
+		}
+		break;
 	case HEADER_CZ_CHANGE_DIRECTION:
 		{
 			struct { short PacketType; short headDir; unsigned char dir; } packet;
 			m_recvQueue->GetData(5, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 4079, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 4079, 4, timeGetTime());
 			OnChangeDir(packet.headDir, packet.dir);
 		}
 		break;
@@ -1378,19 +1472,23 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_REQUEST_ACT:
 		OnReqAct1(len, 0);
 		break;
+	case HEADER_CZ_ITEM_THROW2:
+		{
+			struct { short PacketType; unsigned short Index; short count; } packet;
+			m_recvQueue->GetData(6, (char*)&packet);
+			OnThrowItem(packet.Index, packet.count);
+		}
+		break;
 	case HEADER_CZ_ITEM_THROW:
 		{
 			struct { short PacketType; unsigned short Index; short count; } packet;
 			m_recvQueue->GetData(6, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 4139, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 4139, 4, timeGetTime());
 			OnThrowItem(packet.Index, packet.count);
 		}
 		break;
 	case HEADER_CZ_USE_ITEM:
 		OnUseItem(len);
-		break;
-	case HEADER_CZ_REQ_WEAR_EQUIP_V5:
-		OnWearEquip();
 		break;
 	case HEADER_CZ_REQ_TAKEOFF_EQUIP:
 		OnTakeOffEquip();
@@ -1401,14 +1499,14 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_CHOOSE_MENU:
 		{
 			PACKET_CZ_CHOOSE_MENU packet;
-			m_recvQueue->GetData((short)len, (char*)&packet);
+			m_recvQueue->GetData(len, (char*)&packet);
 			OnChooseMenu(packet);
 		}
 		break;
 	case HEADER_CZ_REQ_NEXT_SCRIPT:
 		{
 			PACKET_CZ_REQ_NEXT_SCRIPT packet;
-			m_recvQueue->GetData((short)len, (char*)&packet);
+			m_recvQueue->GetData(len, (char*)&packet);
 			OnReqNextScript(packet);
 		}
 		break;
@@ -1438,10 +1536,10 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 		{
 			if ((unsigned int)len >= 0x204)
 			{
-				m_pc->AddErrorCnt("PCPacketHandler.cpp", 4255, 4, timeGetTime());
+				m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 4255, 4, timeGetTime());
 				break;
 			}
-			char *buf = (char *)_malloca(len);
+			char* buf = (char*)_malloca(len);
 			m_recvQueue->GetData(len, buf);
 			OnCZ_PC_SELL_ITEMLIST((const PACKET_CZ_PC_SELL_ITEMLIST*)buf);
 			_freea(buf);
@@ -1492,19 +1590,33 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_CANCEL_EXCHANGE_ITEM:
 		OnCancelExchangeItem();
 		break;
+	case HEADER_CZ_MOVE_ITEM_FROM_BODY_TO_STORE2:
+		{
+			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet;
+			m_recvQueue->GetData(8, (char*)&packet);
+			OnMoveItemFromBodyToStore(packet.index, packet.count);
+		}
+		break;
 	case HEADER_CZ_MOVE_ITEM_FROM_BODY_TO_STORE:
 		{
 			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet;
 			m_recvQueue->GetData(8, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x10f2, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x10f2, 4, timeGetTime());
 			OnMoveItemFromBodyToStore(packet.index, packet.count);
+		}
+		break;
+	case HEADER_CZ_MOVE_ITEM_FROM_STORE_TO_BODY2:
+		{
+			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet;
+			m_recvQueue->GetData(8, (char*)&packet);
+			OnMoveItemFromStoreToBody(packet.index, packet.count);
 		}
 		break;
 	case HEADER_CZ_MOVE_ITEM_FROM_STORE_TO_BODY:
 		{
 			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet;
 			m_recvQueue->GetData(8, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x1107, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1107, 4, timeGetTime());
 			OnMoveItemFromStoreToBody(packet.index, packet.count);
 		}
 		break;
@@ -1519,156 +1631,6 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 		break;
 	case HEADER_CZ_MOVE_ITEM_FROM_CART_TO_STORE:
 		OnMoveItemFromCartToStore();
-		break;
-	case 0xb46:
-		{
-			OnGuildEmblemVersion();
-		}
-		break;
-	case 0xb48:  // 0x5106f2: read and ignored
-		{
-			char data[18];
-			m_recvQueue->GetData(sizeof(data), data);
-		}
-		break;
-	case 0xa01:  // 0x5180cd: another bar of the hotkeys is on top
-		{
-			struct { short PacketType; char Rotate; } packet = {0};
-			m_recvQueue->GetData(3, (char*)&packet);
-			OnShortcutKeyRotate((const char*)&packet);
-		}
-		break;
-	case 0xa97:  // 0x514eeb: the equipment swap's packets, PCItemInventoryMgrSwapAsb7.inc
-		{
-			SWAP_EQUIP_ADD_PACKET packet = {0};
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
-			OnSwapEquipAdd(packet);
-		}
-		break;
-	case 0xa99:
-		{
-			struct { short PacketType; unsigned short index; } packet = {0};
-			m_recvQueue->GetData(4, (char*)&packet);
-			m_pc->m_pcitemInventoryMgr.RemoveSwapEquip(packet.index);
-		}
-		break;
-	case 0xa9c:  // 0x516149
-		{
-			short type = 0;
-			m_recvQueue->GetData(sizeof(type), (char*)&type);
-			OnSwapAllEquip();
-		}
-		break;
-	case 0xace:
-		{
-			struct { short PacketType; unsigned short index; short pad; } packet = {0};
-			m_recvQueue->GetData(4, (char*)&packet);
-			m_pc->m_pcitemInventoryMgr.SwapEquip(packet.index);
-		}
-		break;
-	case 0xaf4:  // 0x5104bd: a skill on the ground with the direction to look in
-		{
-#pragma pack(push, 1)
-			struct
-			{
-				short PacketType;
-				short selectedLevel;
-				unsigned short SKID;
-				short xPos;
-				short yPos;
-				char dir;
-			} packet;
-#pragma pack(pop)
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
-			OnCZ_USE_SKILL_TOGROUND(packet.SKID, packet.selectedLevel, packet.xPos, packet.yPos, packet.dir);
-		}
-		break;
-	case 0x9d6:
-		{
-			std::vector<char> data(len);
-			m_recvQueue->GetData(len, &data[0]);
-			OnMarketPurchase(&data[0], len);
-		}
-		break;
-	case 0x9d8:
-		{
-			short type;
-			m_recvQueue->GetData(sizeof(type), (char*)&type);
-			OnMarketClose();
-		}
-		break;
-	case 0x9ce:  // GM command, 100 characters
-		{
-			struct { short PacketType; char itemName[100]; } packet;
-			m_recvQueue->GetData(0x66, (char*)&packet);
-			packet.itemName[99] = 0;
-			OnItemCreateText((const char*)&packet);
-		}
-		break;
-	case 0x9d4:
-		{
-			short PacketType;
-			m_recvQueue->GetData(2, (char*)&PacketType);
-			OnCloseTrader();
-		}
-		break;
-	case 0xa16:
-		{
-			PACKET_CALL_DYNAMICNPC packet;
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
-			OnCallDynamicNpc(packet);
-		}
-		break;
-	case 0x9d0:  // read, no effect in ASB6
-		{
-			std::vector<char> data(len);
-			m_recvQueue->GetData(len, &data[0]);
-		}
-		break;
-	case 0x9fb:
-		{
-			char* buf = (char*)_malloca(len);
-			m_recvQueue->GetData(len, buf);
-			OnCZ_PET_EVOLUTION(buf, len);
-			_freea(buf);
-		}
-		break;
-	case 0xa2a:  // the case is empty in ASB6: the packet stays in the queue
-		break;
-	case 0x9be:
-		{
-			short PacketType = 0;
-			m_recvQueue->GetData(len, (char*)&PacketType);
-			OnCZ_CLOSE_GUILDSTORE(PacketType);
-		}
-		break;
-	case 0x9e1:
-		{
-			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet = { 0 };
-			m_recvQueue->GetData(len, (char*)&packet);
-			OnCZ_MOVE_ITEM_FROM_BODY_TO_GUILDSTORE(packet);
-		}
-		break;
-	case 0x9e2:
-		{
-			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet = { 0 };
-			m_recvQueue->GetData(len, (char*)&packet);
-			OnCZ_MOVE_ITEM_FROM_GUILDSTORE_TO_BODY(packet);
-		}
-		break;
-	case 0x9e3:
-		{
-			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet = { 0 };
-			m_recvQueue->GetData(len, (char*)&packet);
-			OnCZ_MOVE_ITEM_FROM_CART_TO_GUILDSTORE(packet);
-		}
-		break;
-	case 0x9e4:  // to the cart
-		{
-			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet;
-			m_recvQueue->GetData(8, (char*)&packet);
-			OnCZ_MOVE_ITEM_FROM_GUILDSTORE_TO_CART(packet);
-		}
 		break;
 	case HEADER_CZ_CLOSE_STORE:
 		OnCloseStore();
@@ -1685,7 +1647,7 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 		break;
 	case HEADER_CZ_REQ_LEAVE_GROUP:
 		{
-			PACKET_CZ_REQ_LEAVE_GROUP packet;
+			PACKET_CZ_REQ_LEAVE_GROUP packet = { 0 };
 			m_recvQueue->GetData(2, (char*)&packet);
 			OnCZ_REQ_LEAVE_GROUP(packet);
 		}
@@ -1737,7 +1699,12 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 		OnPKModeChange();
 		break;
 	case HEADER_CZ_ITEM_CREATE:
-		OnItemCreate();
+		{
+			PACKET_CZ_ITEM_CREATE packet;
+			m_recvQueue->GetData(sizeof(PACKET_CZ_ITEM_CREATE), (char*)&packet);
+			packet.itemName[23] = 0;
+			OnItemCreateText((const char*)&packet);
+		}
 		break;
 	case HEADER_CZ_MOVETO_MAP:
 		OnAdminMapMove();
@@ -1778,13 +1745,6 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_REQ_JOIN_GUILD:
 		OnReqJoinGuild();
 		break;
-	case HEADER_CZ_REQ_JOIN_GUILD2:
-	{
-		PACKET_CZ_REQ_JOIN_GUILD2 packet = {};
-		m_recvQueue->GetData(len, (char *)&packet);
-		OnCZ_REQ_JOIN_GUILD2(packet);
-		break;
-	}
 	case HEADER_CZ_JOIN_GUILD:
 		OnJoinGuild();
 		break;
@@ -1828,7 +1788,7 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_REQ_ITEMREPAIR:
 		{
 			struct { short PacketType; REPAIRITEM_INFO info; } packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 			m_pc->ReqItemRepair(packet.info);
 		}
 		break;
@@ -1838,19 +1798,33 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_REQMAKINGITEM:
 		OnReqMakingItem();
 		break;
+	case HEADER_CZ_USE_SKILL_TOGROUND_WITHTALKBOX2:
+		{
+			struct { short type; short lv; unsigned short skid; short x; short y; char text[80]; } packet;
+			m_recvQueue->GetData(90, (char*)&packet);
+			OnReqUSE_SKILL_TOGROUND_WITHTALKBOX(packet.lv, packet.skid, packet.x, packet.y, packet.text);
+		}
+		break;
 	case HEADER_CZ_USE_SKILL_TOGROUND_WITHTALKBOX:
 		{
 			struct { short type; short lv; unsigned short skid; short x; short y; char text[80]; } packet;
 			m_recvQueue->GetData(90, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 4822, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 4822, 4, timeGetTime());
 			OnReqUSE_SKILL_TOGROUND_WITHTALKBOX(packet.lv, packet.skid, packet.x, packet.y, packet.text);
+		}
+		break;
+	case HEADER_CZ_REQNAME_BYGID2:
+		{
+			PACKET_CZ_REQNAME_BYGID packet;
+			m_recvQueue->GetData(6, (char*)&packet);
+			OnReqNameByGID(packet.GID);
 		}
 		break;
 	case HEADER_CZ_REQNAME_BYGID:
 		{
 			PACKET_CZ_REQNAME_BYGID packet;
 			m_recvQueue->GetData(6, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 4846, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 4846, 4, timeGetTime());
 			OnReqNameByGID(packet.GID);
 		}
 		break;
@@ -1872,6 +1846,9 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_RENAME_PET:
 		OnRenamePet();
 		break;
+	case HEADER_CZ_RENAME_MER:
+		OnRenameHomun();
+		break;
 	case HEADER_CZ_SELECT_PETEGG:
 		OnSelectPetEgg();
 		break;
@@ -1884,13 +1861,12 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_REQ_MAKINGARROW:
 		{
 			PACKET_CZ_REQ_MAKINGARROW packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-			int pureJob = GetPureJob(m_pc->m_characterInfo.job);
-			if (pureJob == JT_GUILLOTINE_CROSS)
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			if (GetPureJob(m_pc->m_characterInfo.job) == JT_GUILLOTINE_CROSS)
 				m_pc->GC_POISONINGWEAPONoperation(packet.id);
-			else if (pureJob == JT_MECHANIC)
+			else if (GetPureJob(m_pc->m_characterInfo.job) == JT_MECHANIC)
 				m_pc->NC_MAGICDECOY_operate(packet.id);
-			else if (pureJob == JT_WARLOCK)
+			else if (GetPureJob(m_pc->m_characterInfo.job) == JT_WARLOCK)
 				m_pc->WL_READING_SBoperation(packet.id);
 			else
 			{
@@ -1899,20 +1875,26 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			}
 		}
 		break;
+	case HEADER_CZ_REQ_MAKINGITEM:
+		OnMakingItem();
+		break;
 	case HEADER_CZ_REQ_CHANGECART:
 		{
 			PACKET_CZ_REQ_CHANGECART packet;
-			m_recvQueue->GetData(4, (char *)&packet);
+			m_recvQueue->GetData(4, (char*)&packet);
 			OnCZ_REQ_CHANGECART(packet);
 		}
 		break;
 	case HEADER_CZ_REQMAKINGHOMUN:
 		{
 			PACKET_CZ_REQMAKINGHOMUN packet;
-			m_recvQueue->GetData(3, (char *)&packet);
+			m_recvQueue->GetData(3, (char*)&packet);
 			if (packet.result != 0)
 				m_pc->AM_ReqMakingHomun();
 		}
+		break;
+	case HEADER_CZ_GUILD_ZENY:
+		OnGuildZeny(len);
 		break;
 	case HEADER_CZ_REMOVE_AID:
 		{
@@ -1940,7 +1922,7 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			m_recvQueue->GetData(2, buf);
 			reply.PacketType = HEADER_ZH_REQ_REMAINTIME;
 			reply.AID = m_pc->GetAccountID();
-			g_characterMgr.SendToHServer(6, (char *)&reply);
+			g_characterMgr.SendToHServer(6, (char*)&reply);
 		}
 		break;
 	case HEADER_CZ_SELECTAUTOSPELL:
@@ -1955,7 +1937,7 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			char* const buffer = (char*)_malloca(len);
 			if (buffer != NULL)
 			{
-				m_recvQueue->GetData((short)len, buffer);
+				m_recvQueue->GetData(len, buffer);
 				OnInputEditDlgStr(buffer);
 				_freea(buffer);
 			}
@@ -1964,45 +1946,45 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_REQ_ACCOUNTNAME:
 		{
 			PACKET_CZ_REQ_ACCOUNTNAME packet;
-			PACKET_ZC_ACK_ACCOUNTNAME reply = { 0 };  // base zeroes it: the name is sent even without a target
-			m_recvQueue->GetData(6, (char *)&packet);
-			if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), 0) == 0)
+			m_recvQueue->GetData(6, (char*)&packet);
+			if (g_zoneScript.CheckAccount(m_pc->m_characterInfo.accountName, m_pc->GetAccountID(), 0) == 0)
 				break;
+			PACKET_ZC_ACK_ACCOUNTNAME reply = { 0 };
 			reply.PacketType = HEADER_ZC_ACK_ACCOUNTNAME;
 			reply.AID = packet.AID;
-			CCharacter *target = g_characterMgr.FindCharacter(packet.AID, 0);
+			CCharacter* target = g_characterMgr.FindCharacter(packet.AID, 0);
 			if (target != 0)
-				memcpy_s(reply.name, 24, ((CPC *)target)->m_characterInfo.accountName, 24);
-			m_pc->Send(30, (char *)&reply);
+				memcpy_s(reply.name, 24, ((CPC*)target)->m_characterInfo.accountName, 24);
+			m_pc->Send(30, (char*)&reply);
 		}
 		break;
 	case HEADER_CZ_REQ_JOIN_COUPLE:
 		{
 			PACKET_CZ_REQ_COUPLE packet;
 			PACKET_ZC_REQ_COUPLE reply;
-			m_recvQueue->GetData(6, (char *)&packet);
-			CCharacter *target = g_characterMgr.FindCharacter(packet.AID, 0);
+			m_recvQueue->GetData(6, (char*)&packet);
+			CCharacter* target = g_characterMgr.FindCharacter(packet.AID, 0);
 			if (target == 0)
 				break;
 			reply.PacketType = HEADER_ZC_REQ_COUPLE;
 			reply.AID = m_pc->GetAccountID();
 			reply.GID = m_pc->GetCharacterID();
 			memcpy_s(reply.name, 24, m_pc->m_characterInfo.characterName, 24);
-			((CPC *)target)->Send(34, (char *)&reply);
+			((CPC*)target)->Send(34, (char*)&reply);
 		}
 		break;
 	case HEADER_CZ_JOIN_COUPLE:
 		{
 			PACKET_CZ_JOIN_COUPLE packet;
-			m_recvQueue->GetData(14, (char *)&packet);
-			CCharacter *target = g_characterMgr.FindCharacter(packet.AID, 0);
+			m_recvQueue->GetData(14, (char*)&packet);
+			CCharacter* target = g_characterMgr.FindCharacter(packet.AID, 0);
 			if (target == 0)
 				break;
 			if (packet.answer == 0)
 				break;
 			if (m_pc->m_marriageInfo.bMarried != 0)
 				break;
-			g_characterMgr.SendMsg(0, m_pc, CM_GETMARRIED, ((CPC *)target)->GetCharacterID(), 0, 0 , MSGpar::CVar());
+			g_characterMgr.SendMsg(0, m_pc, CM_GETMARRIED, ((CPC*)target)->GetCharacterID(), 0, 0, MSGpar::CVar());
 		}
 		break;
 	case HEADER_CZ_DORIDORI:
@@ -2011,79 +1993,82 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			m_recvQueue->GetData(2, buf);
 			if (m_pc->GetState() != CHARACTER_STATE_SIT)
 				break;
-			int category = CPC::GetCategorySecondJob(m_pc->m_characterInfo.job);
-			if (category == 0x17)
+			if (CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) != 0x17)
+			{
+				if (g_skillTypeInfoMgr.IsAvailableJob(m_pc->m_characterInfo.job, 0x1a6) == 0)
+					break;
+				if (m_pc->m_specialSP != 1 && CPC::GetCategorySecondJob(m_pc->m_characterInfo.job) == 0xfcf && GetServerRandom(0, 20000) % 5000 == 27)
+				{
+					m_pc->m_pcSkill.UpdateStarPlace((char*)"", 100);
+					m_pc->OnShowEffect(0x246);
+					struct { short PacketType; char mapName[24]; int monsterID; char star; char result; } packet;
+					packet.PacketType = HEADER_ZC_STARSKILL;
+					packet.mapName[0] = 0;
+					packet.monsterID = 0;
+					packet.star = 0;
+					packet.result = 0x1e;
+					m_pc->Send(0x20, (char*)&packet);
+				}
+				m_pc->m_specialSP = 1;
+			}
+			else
 			{
 				m_pc->m_specialSP = 1;
-				break;
 			}
-			if (g_skillTypeInfoMgr.IsAvailableJob(m_pc->m_characterInfo.job, 0x1a6) == 0)
-				break;
-			if (m_pc->m_specialSP != 1 && category == 0xfcf && GetServerRandom(0, 20000) % 5000 == 27)
-			{
-				m_pc->m_pcSkill.UpdateStarPlace((char *)"", 100);
-				m_pc->OnShowEffect(0x246);
-				struct { short PacketType; char mapName[24]; int monsterID; char star; char result; } packet;
-				packet.monsterID = 0;
-				packet.PacketType = HEADER_ZC_STARSKILL;
-				packet.mapName[0] = 0;
-				packet.star = 0;
-				packet.result = 0x1e;
-				m_pc->Send(0x20, (char *)&packet);
-			}
-			m_pc->m_specialSP = 1;
 		}
 		break;
 	case HEADER_CZ_CHOPOKGI:
 		{
 			PACKET_CZ_CHOPOKGI packet;
-			m_recvQueue->GetData(2, (char *)&packet);
+			m_recvQueue->GetData(2, (char*)&packet);
 			OnCZ_CHOPOKGI(packet);
 		}
 		break;
 	case HEADER_CZ_REQ_JOIN_BABY:
 		{
 			PACKET_CZ_REQ_JOIN_BABY packet;
-			PACKET_ZC_BABYMSG msg;
-			PACKET_ZC_REQ_BABY reply;
-			m_recvQueue->GetData(6, (char *)&packet);
-			CPC *partner = g_characterMgr.FindPCByGID(m_pc->m_marriageInfo.partnerGID);
-			if (m_pc->m_familyInfo.familyIndex != 0 || partner != 0 && partner->m_familyInfo.familyIndex != 0)
+			m_recvQueue->GetData(6, (char*)&packet);
+			CPC* partner = g_characterMgr.FindPCByGID(m_pc->m_marriageInfo.partnerGID);
+			if (m_pc->m_familyInfo.familyIndex != 0 || (partner != 0 && partner->m_familyInfo.familyIndex != 0))
 			{
+				PACKET_ZC_BABYMSG msg;
 				msg.PacketType = HEADER_ZC_BABYMSG;
 				msg.MsgNo = 0;
-				m_pc->Send(6, (char *)&msg);
+				m_pc->Send(6, (char*)&msg);
 				break;
 			}
-			if (m_pc->m_characterInfo.clevel < 70 || partner != 0 && partner->m_characterInfo.clevel < 70)
+			if (m_pc->m_characterInfo.clevel < 70 || (partner != 0 && partner->m_characterInfo.clevel < 70))
 			{
+				PACKET_ZC_BABYMSG msg;
 				msg.PacketType = HEADER_ZC_BABYMSG;
 				msg.MsgNo = 1;
-				m_pc->Send(6, (char *)&msg);
+				m_pc->Send(6, (char*)&msg);
 				break;
 			}
-			CCharacter *target = g_characterMgr.FindCharacter(packet.AID, 0);
+			CCharacter* target = g_characterMgr.FindCharacter(packet.AID, 0);
 			if (target == 0)
 				break;
-			if (((CPC *)target)->m_marriageInfo.bMarried != 0)
+			if (((CPC*)target)->m_marriageInfo.bMarried != 0)
 			{
+				PACKET_ZC_BABYMSG msg;
 				msg.PacketType = HEADER_ZC_BABYMSG;
 				msg.MsgNo = 2;
-				m_pc->Send(6, (char *)&msg);
+				m_pc->Send(6, (char*)&msg);
 				break;
 			}
+			PACKET_ZC_REQ_BABY reply;
 			reply.PacketType = HEADER_ZC_REQ_BABY;
 			reply.AID = m_pc->GetAccountID();
 			reply.GID = m_pc->GetCharacterID();
 			memcpy_s(reply.name, 24, m_pc->m_characterInfo.characterName, 24);
-			((CPC *)target)->Send(34, (char *)&reply);
+			((CPC*)target)->Send(34, (char*)&reply);
 		}
 		break;
 	case HEADER_CZ_JOIN_BABY:
 		{
 			PACKET_CZ_JOIN_BABY packet;
-			m_recvQueue->GetData(14, (char *)&packet);
-			CPC *target = (CPC *)g_characterMgr.FindCharacter(packet.AID, 0);
+			m_recvQueue->GetData(14, (char*)&packet);
+			CPC* target = (CPC*)g_characterMgr.FindCharacter(packet.AID, 0);
 			if (target == 0)
 				break;
 			if (packet.answer == 0)
@@ -2096,46 +2081,10 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 				m_pc->OnMakeFamily(target->m_marriageInfo.partnerGID, target->GetCharacterID());
 		}
 		break;
-	case HEADER_CZ_ADD_FRIENDS:
-		OnAddFriend();
-		break;
-	case HEADER_CZ_USE_SKILL_TOGROUND:
-		{
-			PACKET_CZ_USE_SKILL_TOGROUND packet;
-			m_recvQueue->GetData(10, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 5828, 4, timeGetTime());
-			OnCZ_USE_SKILL_TOGROUND(packet.SKID, packet.selectedLevel, packet.xPos, packet.yPos);
-		}
-		break;
-	case HEADER_CZ_REQUEST_MOVE:
-		{
-			struct { short PacketType; unsigned char dest[3]; } packet;
-			m_recvQueue->GetData(5, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 5871, 4, timeGetTime());
-			OnCZ_REQUEST_MOVE(packet.dest);
-		}
-		break;
-	case HEADER_CZ_ITEM_PICKUP:
-		{
-			struct { short PacketType; unsigned long ITAID; } packet;
-			m_recvQueue->GetData(6, (char*)&packet);
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 5924, 4, timeGetTime());
-			OnCZ_ITEM_PICKUP(packet.ITAID);
-		}
-		break;
-	case HEADER_CZ_DELETE_FRIENDS:
-		OnDeleteFriend();
-		break;
-	case HEADER_CZ_RENAME_MER:
-		OnRenameHomun();
-		break;
-	case HEADER_CZ_REQ_MAKINGITEM:
-		OnMakingItem();
-		break;
 	case HEADER_CZ_AGREE_STARPLACE:
 		{
 			PACKET_CZ_AGREE_STARPLACE packet;
-			m_recvQueue->GetData(3, (char *)&packet);
+			m_recvQueue->GetData(3, (char*)&packet);
 			if (packet.which == 10)
 			{
 				if (m_pc->m_characterInfo.job >= JT_NOVICE_H && m_pc->m_characterInfo.job <= JT_CHICKEN2_H)
@@ -2152,6 +2101,12 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 				m_pc->OnStarPlaceRemember(packet.which + 200, 0, 0);
 		}
 		break;
+	case HEADER_CZ_ADD_FRIENDS:
+		OnAddFriend();
+		break;
+	case HEADER_CZ_DELETE_FRIENDS:
+		OnDeleteFriend();
+		break;
 	case HEADER_CZ_ACK_REQ_ADD_FRIENDS:
 		OnAckReqAddFriends();
 		break;
@@ -2161,10 +2116,8 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_REQ_STATUS_GM:
 		OnReqStatus();
 		break;
-	case HEADER_CZ_BLACKSMITH_RANK:
-	case HEADER_CZ_ALCHEMIST_RANK:
-	case HEADER_CZ_TAEKWON_RANK:
-	case HEADER_CZ_KILLER_RANK:
+	case HEADER_CZ_KSY_EVENT:
+		OnReqKSY();
 		break;
 	case HEADER_CZ_LESSEFFECT:
 		OnLessEffect();
@@ -2172,7 +2125,7 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_REQ_WEAPONREFINE:
 		{
 			PACKET_CZ_REQ_WEAPONREFINE packet;
-			m_recvQueue->GetData(6, (char *)&packet);
+			m_recvQueue->GetData(6, (char*)&packet);
 			m_pc->ReqWeaponRefine((short)packet.Index);
 		}
 		break;
@@ -2198,31 +2151,14 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_HUNTINGLIST:
 		OnHuntingList();
 		break;
-	case HEADER_CZ_KSY_EVENT:
-		OnReqKSY();
-		break;
-	case HEADER_CZ_MER_COMMAND:
-		{
-			PACKET_CZ_MER_COMMAND packet;
-			m_recvQueue->GetData(3, (char *)&packet);
-			OnMercenary_Command(&packet);
-		}
+	case HEADER_CZ_PC_BUY_CASH_POINT_ITEM:
+		OnPCBuyCashPointItem(len);
 		break;
 	case HEADER_CZ_STANDING_RESURRECTION:
 		OnStandingResurrection();
 		break;
-	case HEADER_CZ_PC_BUY_CASH_POINT_ITEM:
-		OnPCBuyCashPointItem(len);
-		break;
 	case HEADER_CZ_ACK_CASH_PASSWORD:
 		OnCashPassword();
-		break;
-	case HEADER_CZ_PARTY_JOIN_REQ:
-		{
-			PACKET_CZ_PARTY_JOIN_REQ packet = {0};
-			m_recvQueue->GetData(26, (char *)&packet);
-			OnCZ_PARTY_JOIN_REQ(packet);
-		}
 		break;
 	case HEADER_CZ_SHORTCUT_KEY_CHANGE:
 		OnShortcutKey_Change();
@@ -2230,113 +2166,45 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 	case HEADER_CZ_ACTIVE_QUEST:
 		OnActiveQuest();
 		break;
-	case HEADER_CZ_PARTY_JOIN_REQ_ACK:
-		{
-			struct { short PacketType; unsigned long requesterAID; unsigned char accept; } packet = {0};
-			m_recvQueue->GetData(7, (char *)&packet);
-			OnCZ_PARTY_JOIN_REQ_ACK((const char*)&packet);
-		}
+	case HEADER_CZ_BATTLEFIELD_CHAT:
+		OnBattleFieldChat(len);
 		break;
 	case HEADER_CZ_PROGRESS:
 		OnProgress();
 		break;
-	case HEADER_CZ_BATTLEFIELD_CHAT:
-		OnBattleFieldChat(len);
-		break;
-	case HEADER_CZ_CONFIG:
-		{
-			PACKET_CZ_CONFIG packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-			OnCZ_CONFIG(packet);
-		}
-		break;
-	case HEADER_CZ_EQUIPWIN_MICROSCOPE:
-		{
-			PACKET_CZ_EQUIPWIN_MICROSCOPE packet;
-			m_recvQueue->GetData(6, (char *)&packet);
-			OnCZ_EQUIPWIN_MICROSCOPE(packet);
-		}
-		break;
-	case HEADER_CZ_MEMORIALDUNGEON_COMMAND:
-		{
-			PACKET_CZ_MEMORIALDUNGEON_COMMAND packet;
-			m_recvQueue->GetData(6, (char *)&packet);
-			OnCZ_MEMORIALDUNGEON_COMMAND(packet);
-		}
-		break;
-	case HEADER_CZ_PARTY_CONFIG:
-		{
-			struct { short PacketType; unsigned char flag; } packet = {0};
-			m_recvQueue->GetData(3, (char *)&packet);
-			OnCZ_PARTY_CONFIG((const char*)&packet);
-		}
-		break;
 	case HEADER_CZ_OPEN_SIMPLE_CASHSHOP_ITEMLIST:
 		OnCzOpenSimpleCashShopItemList();
 		break;
-	case HEADER_CZ_REQUEST_TIME2:
-		{
-			struct { short PacketType; unsigned long clientTime; } packet;
-			m_recvQueue->GetData(6, (char*)&packet);
-			OnRequestTime(packet.clientTime);
-		}
-		break;
-	case HEADER_CZ_REQNAME2:
-		{
-			struct { short PacketType; unsigned long AID; } packet;
-			m_recvQueue->GetData(6, (char*)&packet);
-			OnReqName(packet.AID);
-		}
-		break;
-	case HEADER_CZ_CHANGE_DIRECTION2:
-		{
-			struct { short PacketType; short headDir; unsigned char dir; } packet;
-			m_recvQueue->GetData(5, (char*)&packet);
-			OnChangeDir(packet.headDir, packet.dir);
-		}
-		break;
-	case HEADER_CZ_ITEM_THROW2:
-		{
-			struct { short PacketType; unsigned short Index; short count; } packet;
-			m_recvQueue->GetData(6, (char*)&packet);
-			OnThrowItem(packet.Index, packet.count);
-		}
-		break;
-	case HEADER_CZ_MOVE_ITEM_FROM_BODY_TO_STORE2:
-		{
-			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet;
-			m_recvQueue->GetData(8, (char*)&packet);
-			OnMoveItemFromBodyToStore(packet.index, packet.count);
-		}
-		break;
-	case HEADER_CZ_MOVE_ITEM_FROM_STORE_TO_BODY2:
-		{
-			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet;
-			m_recvQueue->GetData(8, (char*)&packet);
-			OnMoveItemFromStoreToBody(packet.index, packet.count);
-		}
-		break;
-	case HEADER_CZ_USE_SKILL_TOGROUND_WITHTALKBOX2:
-		{
-			struct { short type; short lv; unsigned short skid; short x; short y; char text[80]; } packet;
-			m_recvQueue->GetData(90, (char*)&packet);
-			OnReqUSE_SKILL_TOGROUND_WITHTALKBOX(packet.lv, packet.skid, packet.x, packet.y, packet.text);
-		}
-		break;
-	case HEADER_CZ_REQNAME_BYGID2:
-		{
-			PACKET_CZ_REQNAME_BYGID packet;
-			m_recvQueue->GetData(6, (char*)&packet);
-			OnReqNameByGID(packet.GID);
-		}
-		break;
 	case HEADER_CZ_CLOSE_WINDOW:
 		OnCZOnCloseWindow(len);
+		break;
+	case HEADER_CZ_USE_SKILL_NEW_JAPEN:
+	case HEADER_CZ_USE_SKILL:
+		{
+			PACKET_CZ_USE_SKILL packet;
+			m_recvQueue->GetData(10, (char*)&packet);
+			OnCZ_USE_SKILL(packet.SKID, packet.selectedLevel, packet.targetID, 0);
+		}
+		break;
+	case 0xaf4:
+		{
+			struct { short PacketType; short selectedLevel; unsigned short SKID; short xPos; short yPos; char dir; } packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_USE_SKILL_TOGROUND(packet.SKID, packet.selectedLevel, packet.xPos, packet.yPos, packet.dir);
+		}
 		break;
 	case HEADER_CZ_USE_SKILL_TOGROUND2:
 		{
 			PACKET_CZ_USE_SKILL_TOGROUND packet;
 			m_recvQueue->GetData(10, (char*)&packet);
+			OnCZ_USE_SKILL_TOGROUND(packet.SKID, packet.selectedLevel, packet.xPos, packet.yPos);
+		}
+		break;
+	case HEADER_CZ_USE_SKILL_TOGROUND:
+		{
+			PACKET_CZ_USE_SKILL_TOGROUND packet;
+			m_recvQueue->GetData(10, (char*)&packet);
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 5828, 4, timeGetTime());
 			OnCZ_USE_SKILL_TOGROUND(packet.SKID, packet.selectedLevel, packet.xPos, packet.yPos);
 		}
 		break;
@@ -2347,6 +2215,14 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			OnCZ_REQUEST_MOVE(packet.dest);
 		}
 		break;
+	case HEADER_CZ_REQUEST_MOVE:
+		{
+			struct { short PacketType; unsigned char dest[3]; } packet;
+			m_recvQueue->GetData(5, (char*)&packet);
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 5871, 4, timeGetTime());
+			OnCZ_REQUEST_MOVE(packet.dest);
+		}
+		break;
 	case HEADER_CZ_ITEM_PICKUP2:
 		{
 			struct { short PacketType; unsigned long ITAID; } packet;
@@ -2354,101 +2230,100 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			OnCZ_ITEM_PICKUP(packet.ITAID);
 		}
 		break;
-	case HEADER_CZ_ENTER2:
+	case HEADER_CZ_ITEM_PICKUP:
 		{
-			struct { short PacketType; unsigned long AID; unsigned long GID; unsigned long AuthCode; unsigned long clientTime; unsigned char Sex; } packet = {0};
-			m_recvQueue->GetData(19, (char*)&packet);
-			OnEnter(packet.AID, packet.GID, packet.AuthCode, packet.clientTime, packet.Sex);
-		}
-		break;
-	case HEADER_CZ_ENTER:
-		{
-			struct { short PacketType; unsigned long AID; unsigned long GID; unsigned long AuthCode; unsigned long clientTime; unsigned char Sex; } packet;
-			m_recvQueue->GetData(19, (char*)&packet);
-			OnEnter(packet.AID, packet.GID, packet.AuthCode, packet.clientTime, packet.Sex);
-		}
-		break;
-	case HEADER_CZ_USE_SKILL2:
-		{
-			PACKET_CZ_USE_SKILL packet = {0};
-			m_recvQueue->GetData(10, (char *)&packet);
-			OnCZ_USE_SKILL(packet.SKID, packet.selectedLevel, packet.targetID , 0);
-		}
-		break;
-	case HEADER_CZ_USE_SKILL_NEW_JAPEN:
-	case HEADER_CZ_USE_SKILL:
-		{
-			PACKET_CZ_USE_SKILL packet;
-			m_recvQueue->GetData(10, (char *)&packet);
-			OnCZ_USE_SKILL(packet.SKID, packet.selectedLevel, packet.targetID , 0);
+			struct { short PacketType; unsigned long ITAID; } packet;
+			m_recvQueue->GetData(6, (char*)&packet);
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 5924, 4, timeGetTime());
+			OnCZ_ITEM_PICKUP(packet.ITAID);
 		}
 		break;
 	case HEADER_CZ_REQUEST_ACT2:
 		{
-			struct { short PacketType; unsigned long targetGID; unsigned char action; } packet;
-			m_recvQueue->GetData(7, (char *)&packet);
+			struct { short PacketType; unsigned long targetGID; unsigned char action; } packet = { 0 };
+			m_recvQueue->GetData(7, (char*)&packet);
 			OnReqAct2(packet.targetGID, packet.action, true);
+		}
+		break;
+	case HEADER_CZ_USE_SKILL2:
+		{
+			PACKET_CZ_USE_SKILL packet = { 0 };
+			m_recvQueue->GetData(10, (char*)&packet);
+			OnCZ_USE_SKILL(packet.SKID, packet.selectedLevel, packet.targetID, 0);
 		}
 		break;
 	case HEADER_CZ_USE_ITEM2:
 		{
-			struct { short PacketType; unsigned short index; unsigned long AID; } packet;
-			m_recvQueue->GetData(8, (char *)&packet);
+			struct { short PacketType; unsigned short index; unsigned long AID; } packet = { 0 };
+			m_recvQueue->GetData(8, (char*)&packet);
 			OnUseItem2(packet.index, packet.AID);
+		}
+		break;
+	case HEADER_CZ_SKILL_SELECT_RESPONSE:
+		{
+			PACKET_CZ_SKILL_SELECT_RESPONSE packet = { 0 };
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_SKILL_SELECT_RESPONSE(packet);
+		}
+		break;
+	case HEADER_CZ_SIMPLE_BUY_CASH_POINT_ITEM:
+		OnPCBuyCashPointItemSimpleShop();
+		break;
+	case HEADER_CZ_BLOCKING_PLAY_CANCEL:
+		{
+			struct { short PacketType; } packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			CPC* const pc = m_pc;
+			if (pc->GetMapLoadingFlag() == 0)
+				pc->ResetEffective(EFST_BLOCKING_PLAY, 0);
 		}
 		break;
 	case HEADER_CZ_CLIENT_VERSION:
 		OnCZClientVersion(len);
 		break;
-	case HEADER_CZ_SIMPLE_BUY_CASH_POINT_ITEM:
-		OnPCBuyCashPointItemSimpleShop();
-		break;
-	case HEADER_CZ_SKILL_SELECT_RESPONSE:
-		{
-			PACKET_CZ_SKILL_SELECT_RESPONSE packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-			OnCZ_SKILL_SELECT_RESPONSE(packet);
-		}
-		break;
 	case HEADER_CZ_CLOSE_SIMPLECASH_SHOP:
 		OnCZCloseSimpleCashShop(len);
 		break;
-	case HEADER_CZ_ITEMLISTWIN_RES:
+	case HEADER_CZ_GROUPINFO_CHANGE_V2:
 		{
-			char *buf = (char *)_malloca(len);
-			m_recvQueue->GetData(len, buf);
-			OnCZ_ITEMLISTWIN_RES((const unsigned char *)buf, len);
-			_freea(buf);
+			PACKET_CZ_GROUPINFO_CHANGE_V2 packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_GROUPINFO_CHANGE_V2(packet);
 		}
 		break;
 	case HEADER_CZ_CHANGE_GROUP_MASTER:
 		OnChangeGroupMaster();
 		break;
-	case HEADER_CZ_GROUPINFO_CHANGE_V2:
+	case HEADER_CZ_ITEMLISTWIN_RES:
 		{
-			PACKET_CZ_GROUPINFO_CHANGE_V2 packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-			OnCZ_GROUPINFO_CHANGE_V2(packet);
+			char* buf = (char*)_malloca(len);
+			m_recvQueue->GetData(len, buf);
+			OnCZ_ITEMLISTWIN_RES((const unsigned char*)buf, len);
+			_freea(buf);
 		}
 		break;
 	case HEADER_CZ_GM_FULLSTRIP:
 		{
 			PACKET_CZ_GM_FULLSTRIP packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 			OnCZ_GM_FULLSTRIP(packet);
 		}
 		break;
-	case HEADER_CZ_REQ_OPEN_BUYING_STORE:
-		OnReqOpenBuyingStore(len);
+	case HEADER_CZ_PC_PURCHASE_ITEMLIST_FROMMC2:
+		PurchaseItemFromMCStore2(len);
 		break;
-	case HEADER_CZ_SIMPLE_CASH_BTNSHOW:
-		OnCZSimpleCashBtnShow(len);
-		break;
-	case HEADER_CZ_PARTY_BOOKING_REQ_UPDATE:
+	case HEADER_CZ_PARTY_BOOKING_REQ_REGISTER:
 		{
-			struct { short PacketType; short Job[6]; } packet;
-			m_recvQueue->GetData(0xe, (char *)&packet);
-			CPartyBookingSystemMgr::GetObj()->RequestUpdate(m_pc, packet.Job);
+			struct { short PacketType; PARTY_BOOKING_DETAIL detail; } packet;
+			m_recvQueue->GetData(0x12, (char*)&packet);
+			CPartyBookingSystemMgr::GetObj()->RequestRegister(m_pc, packet.detail);
+		}
+		break;
+	case HEADER_CZ_PARTY_BOOKING_REQ_SEARCH:
+		{
+			struct { short PacketType; short Level; short MapID; short Job; unsigned long LastIndex; short ResultCount; } packet;
+			m_recvQueue->GetData(0xe, (char*)&packet);
+			OnPartyBookingSearch((const char*)&packet);
 		}
 		break;
 	case HEADER_CZ_PARTY_BOOKING_REQ_DELETE:
@@ -2458,100 +2333,188 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			CPartyBookingSystemMgr::GetObj()->RequestDelete(m_pc, true);
 		}
 		break;
-	case HEADER_CZ_PARTY_BOOKING_REQ_SEARCH:
+	case HEADER_CZ_PARTY_BOOKING_REQ_UPDATE:
 		{
-			struct { short PacketType; short Level; short MapID; short Job; unsigned long LastIndex; short ResultCount; } packet;
-			m_recvQueue->GetData(0xe, (char *)&packet);
-			OnPartyBookingSearch((const char*)&packet);
+			struct { short PacketType; short Job[6]; } packet;
+			m_recvQueue->GetData(0xe, (char*)&packet);
+			CPartyBookingSystemMgr::GetObj()->RequestUpdate(m_pc, packet.Job);
 		}
 		break;
-	case HEADER_CZ_PARTY_BOOKING_REQ_REGISTER:
-		{
-			struct { short PacketType; PARTY_BOOKING_DETAIL detail; } packet;
-			m_recvQueue->GetData(0x12, (char *)&packet);
-			CPartyBookingSystemMgr::GetObj()->RequestRegister(m_pc, packet.detail);
-		}
+	case HEADER_CZ_SIMPLE_CASH_BTNSHOW:
+		OnCZSimpleCashBtnShow(len);
 		break;
-	case HEADER_CZ_PC_PURCHASE_ITEMLIST_FROMMC2:
-		PurchaseItemFromMCStore2(len);
-		break;
-	case HEADER_CZ_REQ_CLOSE_BUYING_STORE:
-		OnReqCloseBuyingStore(len);
-		break;
-	case HEADER_CZ_RECALL_SSO:
-		OnCZRecall_SSO();
-		break;
-	case HEADER_CZ_SSILIST_ITEM_CLICK:
-		OnSSIListItemClick(len);
-		break;
-	case HEADER_CZ_CLOSE_SEARCH_STORE_INFO:
-		OnCloseSearchStoreInfo(len);
-		break;
-	case HEADER_CZ_SEARCH_STORE_INFO_NEXT_PAGE:
-		OnSearchStoreInfoNexPage(len);
-		break;
-	case HEADER_CZ_SEARCH_STORE_INFO:
-		OnSearchStoreInfo(len);
-		break;
-	case HEADER_CZ_REQ_TRADE_BUYING_STORE:
-		OnReqTradeBuyingStore(len);
+	case HEADER_CZ_REQ_OPEN_BUYING_STORE:
+		OnReqOpenBuyingStore(len);
 		break;
 	case HEADER_CZ_REQ_CLICK_TO_BUYING_STORE:
 		OnReqClickToBuyingStore(len);
 		break;
+	case HEADER_CZ_REQ_TRADE_BUYING_STORE:
+		OnReqTradeBuyingStore(len);
+		break;
+	case HEADER_CZ_REQ_CLOSE_BUYING_STORE:
+		OnReqCloseBuyingStore(len);
+		break;
+	case HEADER_CZ_SEARCH_STORE_INFO:
+		OnSearchStoreInfo(len);
+		break;
+	case HEADER_CZ_SEARCH_STORE_INFO_NEXT_PAGE:
+		{
+			short packet;
+			m_recvQueue->GetData(2, (char*)&packet);
+			OnSearchStoreInfoNexPage((int)&packet);
+		}
+		break;
+	case HEADER_CZ_CLOSE_SEARCH_STORE_INFO:
+		OnCloseSearchStoreInfo(len);
+		break;
+	case HEADER_CZ_SSILIST_ITEM_CLICK:
+		OnSSIListItemClick(len);
+		break;
 	case HEADER_CZ_REMOVE_AID_SSO:
 		OnCZRemoveAID_SSO();
 		break;
-	case HEADER_CZ_MACRO_REQUEST_MOVE:
+	case HEADER_CZ_RECALL_SSO:
+		OnCZRecall_SSO();
+		break;
+	case HEADER_CZ_SE_CASHSHOP_OPEN:
 		{
-			PACKET_CZ_MACRO_REQUEST_MOVE packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-			OnCZ_MACRO_REQUEST_MOVE(packet);
+			PACKET_CZ_SE_CASHSHOP_OPEN packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_SE_CASHSHOP_OPEN(packet);
+		}
+		break;
+	case HEADER_CZ_REQ_SE_CASH_TAB_CODE:
+		OnCZReqSeCashTabCode();
+		break;
+	case HEADER_CZ_SE_PC_BUY_CASHITEM_LIST:
+		OnCZSePcBuyCashItemList(len);
+		break;
+	case HEADER_CZ_SE_CASHSHOP_CLOSE:
+		OnCZSeCashShopClose();
+		break;
+	case HEADER_CZ_MACRO_USE_SKILL:
+		{
+			PACKET_CZ_MACRO_USE_SKILL packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_MACRO_USE_SKILL(packet);
 		}
 		break;
 	case HEADER_CZ_MACRO_USE_SKILL_TOGROUND:
 		{
 			PACKET_CZ_MACRO_USE_SKILL_TOGROUND packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 			OnCZ_MACRO_USE_SKILL_TOGROUND(packet);
 		}
 		break;
-	case HEADER_CZ_MACRO_USE_SKILL:
+	case HEADER_CZ_MACRO_REQUEST_MOVE:
 		{
-			PACKET_CZ_MACRO_USE_SKILL packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-			OnCZ_MACRO_USE_SKILL(packet);
-		}
-		break;
-	case HEADER_CZ_SE_CASHSHOP_CLOSE:
-		OnCZSeCashShopClose();
-		break;
-	case HEADER_CZ_SE_PC_BUY_CASHITEM_LIST:
-		OnCZSePcBuyCashItemList(len);
-		break;
-	case HEADER_CZ_REQ_SE_CASH_TAB_CODE:
-		OnCZReqSeCashTabCode();
-		break;
-	case HEADER_CZ_SE_CASHSHOP_OPEN:
-		{
-			PACKET_CZ_SE_CASHSHOP_OPEN packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-			OnCZ_SE_CASHSHOP_OPEN(packet);
+			PACKET_CZ_MACRO_REQUEST_MOVE packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_MACRO_REQUEST_MOVE(packet);
 		}
 		break;
 	case HEADER_CZ_MACRO_ITEM_PICKUP:
 		{
 			PACKET_CZ_MACRO_ITEM_PICKUP packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 			OnCZ_MACRO_ITEM_PICKUP(packet);
 		}
 		break;
-	case HEADER_CZ_BLOCKING_PLAY_CANCEL:  // the player's client has drawn the map: the protection after a map change ends
+	case HEADER_CZ_MACRO_REQUEST_ACT:
 		{
-			short type;
-			m_recvQueue->GetData(sizeof(type), (char*)&type);
-			if (m_pc->GetMapLoadingFlag() == 0)
-				m_pc->ResetEffective(EFST_BLOCKING_PLAY, 0);
+			PACKET_CZ_MACRO_REQUEST_ACT packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_MACRO_REQUEST_ACT(packet);
+		}
+		break;
+	case HEADER_CZ_GPK_DYNCODE_RELOAD:
+		{
+			short PacketType;
+			m_recvQueue->GetData(sizeof(PacketType), (char*)&PacketType);
+			OnCZ_GPK_DYNCODE_RELOAD(PacketType);
+		}
+		break;
+	case HEADER_CZ_GPK_AUTH:
+		{
+			std::vector<unsigned char> buf(len, 0);
+			m_recvQueue->GetData(buf.size(), (char*)&buf[0]);
+			OnCZ_GPK_AUTH((const char*)&buf[0]);
+		}
+		break;
+	case HEADER_CZ_TRYCOLLECTION:
+		{
+			struct { short PacketType; unsigned long AID; } packet = { 0 };
+			m_recvQueue->GetData(6, (char*)&packet);
+			m_pc->TryCollection(packet.AID);
+		}
+		break;
+	case HEADER_CZ_MACRO_START:
+		{
+			PACKET_CZ_MACRO_START packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+		}
+		break;
+	case HEADER_CZ_MACRO_STOP:
+		{
+			char packet[2];
+			m_recvQueue->GetData(2, packet);
+		}
+		break;
+	case HEADER_CZ_REQ_SCHEDULER_CASHITEM:
+		{
+			short PacketType;
+			m_recvQueue->GetData(len, (char*)&PacketType);
+			OnCZ_REQ_SCHEDULER_CASHITEM(PacketType);
+		}
+		break;
+	case HEADER_CZ_REQ_ENTRY_QUEUE_APPLY:
+		{
+			PACKET_CZ_REQ_ENTRY_QUEUE_APPLY packet = { 0 };
+			m_recvQueue->GetData(28, (char*)&packet);
+			OnReqEntryQueueApply(packet);
+		}
+		break;
+	case HEADER_CZ_REQ_ENTRY_QUEUE_CANCEL:
+		{
+			PACKET_CZ_ENTRY_QUEUE packet = { 0 };
+			m_recvQueue->GetData(26, (char*)&packet);
+			OnReqEntryQueueCancel(packet);
+		}
+		break;
+	case HEADER_CZ_REPLY_ENTRY_QUEUE_ADMISSION:
+		{
+			PACKET_CZ_REPLY_ENTRY_QUEUE_ADMISSION packet = { 0 };
+			m_recvQueue->GetData(27, (char*)&packet);
+			OnReplyEntryQueueAdmission(packet);
+		}
+		break;
+	case HEADER_CZ_REPLY_LOBBY_ADMISSION:
+		{
+			PACKET_CZ_REPLY_LOBBY_ADMISSION packet = { 0 };
+			m_recvQueue->GetData(51, (char*)&packet);
+			OnReplyLobbyAdmission(packet);
+		}
+		break;
+	case HEADER_CZ_INVENTORY_TAB:
+		{
+			PACKET_CZ_INVENTORY_TAB packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCZ_INVENTORY_TAB(packet);
+		}
+		break;
+	case HEADER_CZ_REQ_ENTRY_QUEUE_RANKING:
+		{
+			PACKET_CZ_ENTRY_QUEUE packet = { 0 };
+			m_recvQueue->GetData(26, (char*)&packet);
+			OnReqEntryQueueRanking(packet);
+		}
+		break;
+	case HEADER_CZ_REQ_JOIN_GUILD2:
+		{
+			PACKET_CZ_REQ_JOIN_GUILD2 packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCZ_REQ_JOIN_GUILD2(packet);
 		}
 		break;
 	case HEADER_CZ_REASSEMBLY_AUTH01:
@@ -2641,105 +2604,23 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 		{
 			char packet[2];
 			m_recvQueue->GetData(2, packet);
-				OnReassemblyPacketAnswer(*reinterpret_cast<unsigned short*>(packet));
-		}
-		break;
-	case HEADER_CZ_GPK_AUTH:
-		{
-			std::vector<unsigned char> buf(len, 0);
-			m_recvQueue->GetData(buf.size(), (char*)&buf[0]);
-			OnCZ_GPK_AUTH((const char*)&buf[0]);
-		}
-		break;
-	case HEADER_CZ_GPK_DYNCODE_RELOAD:
-		{
-			short PacketType;
-			m_recvQueue->GetData(sizeof(PacketType), (char*)&PacketType);
-			OnCZ_GPK_DYNCODE_RELOAD(PacketType);
-		}
-		break;
-	case HEADER_CZ_MACRO_REQUEST_ACT:
-		{
-			PACKET_CZ_MACRO_REQUEST_ACT packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-			OnCZ_MACRO_REQUEST_ACT(packet);
-		}
-		break;
-	case HEADER_CZ_TRYCOLLECTION:
-		{
-			struct { short PacketType; char data[4]; } packet = {0};
-			m_recvQueue->GetData(6, (char *)&packet);
-			m_pc->TryCollection(*(unsigned long *)packet.data);  // the picked monster's AID
-		}
-		break;
-	case HEADER_CZ_REQ_ENTRY_QUEUE_APPLY:
-		{
-			struct { short PacketType; char data[26]; } packet = {0};
-			m_recvQueue->GetData(28, (char *)&packet);
-			OnReqEntryQueueApply(*(const PACKET_CZ_REQ_ENTRY_QUEUE_APPLY*)&packet);
-		}
-		break;
-	case HEADER_CZ_MACRO_STOP:
-		{
-			char packet[2];
-			m_recvQueue->GetData(2, packet);
-		}
-		break;
-	case HEADER_CZ_MACRO_START:
-		{
-			PACKET_CZ_MACRO_START packet;
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
-		}
-		break;
-	case HEADER_CZ_REQ_ENTRY_QUEUE_CANCEL:
-		{
-			struct { short PacketType; char data[24]; } packet = {0};
-			m_recvQueue->GetData(26, (char *)&packet);
-			OnReqEntryQueueCancel(*(const PACKET_CZ_ENTRY_QUEUE*)&packet);
-		}
-		break;
-	case HEADER_CZ_REPLY_LOBBY_ADMISSION:
-		{
-			struct { short PacketType; char data[49]; } packet = {0};
-			m_recvQueue->GetData(51, (char *)&packet);
-			OnReplyLobbyAdmission(*(const PACKET_CZ_REPLY_LOBBY_ADMISSION*)&packet);
-		}
-		break;
-	case HEADER_CZ_REPLY_ENTRY_QUEUE_ADMISSION:
-		{
-			struct { short PacketType; char data[25]; } packet = {0};
-			m_recvQueue->GetData(27, (char *)&packet);
-			OnReplyEntryQueueAdmission(*(const PACKET_CZ_REPLY_ENTRY_QUEUE_ADMISSION*)&packet);
-		}
-		break;
-	case HEADER_CZ_REQ_ENTRY_QUEUE_RANKING:
-		{
-			struct { short PacketType; char data[24]; } packet = {0};
-			m_recvQueue->GetData(26, (char *)&packet);
-			OnReqEntryQueueRanking(*(const PACKET_CZ_ENTRY_QUEUE*)&packet);
-		}
-		break;
-	case HEADER_CZ_INVENTORY_TAB:
-		{
-			PACKET_CZ_INVENTORY_TAB packet;
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
-			OnCZ_INVENTORY_TAB(packet);
-		}
-		break;
-	case HEADER_CZ_CANCEL_MERGE_ITEM:
-		{
-			struct { short PacketType; } packet = {0};
-			m_recvQueue->GetData(2, (char *)&packet);
-			OnCZ_CANCEL_MERGE_ITEM();
+			OnReassemblyPacketAnswer(header);
 		}
 		break;
 	case HEADER_CZ_REQ_MERGE_ITEM:
 		{
-			char *buf = (char *)_malloca(len);
+			char* buf = (char*)_malloca(len);
 			m_recvQueue->GetData(len, buf);
 			OnCZ_REQ_MERGE_ITEM(len, buf);
 			if (buf != 0)
 				_freea(buf);
+		}
+		break;
+	case HEADER_CZ_CANCEL_MERGE_ITEM:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(2, (char*)&packet);
+			OnCZ_CANCEL_MERGE_ITEM();
 		}
 		break;
 	case HEADER_CZ_REQ_RANKING:
@@ -2749,78 +2630,832 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 			OnCZ_REQ_RANKING(packet);
 		}
 		break;
-	default:
-		if (DispatchPacketAsb7(header, len) || DispatchPacketRodex(header, len)
-			|| DispatchPacketAchievement(header, len) || DispatchPacketBanking(header, len)
-			|| DispatchPacketBox(header, len) || DispatchPacketMisc(header, len))
-			break;
-		g_UserBlockMgr.AddR2(CUserBlock::TYPE_WARNNING, CUserBlock::REASON_UNKNOWN_PACKET, m_pc->GetAccountID(), CGVar::GetObj()->GetUserBlockUnknownPacket());
-		m_recvQueue->Reset();
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x1bb7, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 4621, "Not Header %d AID : %d", header, m_pc->GetAccountID());
-		return 0;
-	case HEADER_CONNECTION_CLOSED:
-		m_recvQueue->GetData(4, (char *)&packet2911);
-		return packet2911.value;
 	case HEADER_CZ_SELECTCART:
 		{
-			PACKET_CZ_SELECTCART packet = {0};
-			m_recvQueue->GetData(sizeof(packet), (char *)&packet);
+			PACKET_CZ_SELECTCART packet = { 0 };
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 			OnCZ_SELECTCART(packet);
 		}
 		break;
 	case HEADER_CZ_CLAN_CHAT:
 		OnClanChat(len);
 		break;
-	case HEADER_CZ_REQ_SCHEDULER_CASHITEM:
+	case HEADER_CZ_REQ_WEAR_EQUIP_V5:
+		OnWearEquip();
+		break;
+	case HEADER_CZ_REQ_BANKING_DEPOSIT:
 		{
-			short PacketType;
-			m_recvQueue->GetData(sizeof(PacketType), (char*)&PacketType);
-			OnCZ_REQ_SCHEDULER_CASHITEM(PacketType);
+			PACKET_CZ_REQ_BANKING packet = { 0 };
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnBankingDeposit(packet);
+		}
+		break;
+	case HEADER_CZ_REQ_BANKING_WITHDRAW:
+		{
+			PACKET_CZ_REQ_BANKING packet = { 0 };
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnBankingWithdraw(packet);
+		}
+		break;
+	case HEADER_CZ_REQ_BANKING_CHECK:
+		{
+			PACKET_CZ_REQ_BANKING_AID packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnBankingCheck(packet);
 		}
 		break;
 	case 0x9ac:
 		{
-			std::vector<char> data(len);
-			m_recvQueue->GetData(len, &data[0]);
-			OnCZ_BARGAIN_SALE_ITEM_INFO(len, &data[0]);
+			char* buf = (char*)_malloca(len);
+			if (buf == NULL)
+				break;
+			m_recvQueue->GetData(len, buf);
+			OnCZ_BARGAIN_SALE_ITEM_INFO(len, buf);
+			_freea(buf);
 		}
 		break;
 	case 0x9ae:
 		{
-			PACKET_CZ_REQ_APPLY_BARGAIN_SALE_ITEM packet;
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			PACKET_CZ_REQ_APPLY_BARGAIN_SALE_ITEM packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
 			OnCZ_BARGAIN_SALE_APPLY(packet);
 		}
 		break;
 	case 0x9b0:
 		{
-			PACKET_CZ_REQ_REMOVE_BARGAIN_SALE_ITEM packet;
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			PACKET_CZ_REQ_REMOVE_BARGAIN_SALE_ITEM packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
 			OnCZ_BARGAIN_SALE_REMOVE(packet);
 		}
 		break;
 	case 0x9b4:
 		{
-			PACKET_CZ_BARGAIN_SALE_TOOL packet;
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			PACKET_CZ_BARGAIN_SALE_TOOL packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
 			OnCZ_OPEN_BARGAIN_SALE_TOOL(packet);
+		}
+		break;
+	case HEADER_CZ_REQ_OPEN_BANKING:
+		{
+			PACKET_CZ_REQ_BANKING_AID packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnPacket9B6((const char*)&packet);
+		}
+		break;
+	case HEADER_CZ_REQ_CLOSE_BANKING:
+		{
+			PACKET_CZ_REQ_BANKING_AID packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCZ_REQ_CLOSE_BANKING(packet);
+		}
+		break;
+	case 0x9d4:
+		{
+			short PacketType;
+			m_recvQueue->GetData(2, (char*)&PacketType);
+			OnCloseTrader();
+		}
+		break;
+	case 0x9ce:
+		{
+			struct { short PacketType; char itemName[100]; } packet;
+			m_recvQueue->GetData(0x66, (char*)&packet);
+			packet.itemName[99] = 0;
+			OnItemCreateText((const char*)&packet);
+		}
+		break;
+	case 0x9d0:
+		{
+			char* buf = (char*)_malloca(len);
+			if (buf == NULL)
+				break;
+			m_recvQueue->GetData(len, buf);
+			_freea(buf);
 		}
 		break;
 	case 0x9bc:
 		{
-			PACKET_CZ_BARGAIN_SALE_TOOL packet;
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			PACKET_CZ_BARGAIN_SALE_TOOL packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
 			OnCZ_CLOSE_BARGAIN_SALE_TOOL(packet);
 		}
 		break;
 	case 0x9c3:
 		{
-			PACKET_CZ_REQ_COUNT_BARGAIN_SALE_ITEM packet;
-			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			PACKET_CZ_REQ_COUNT_BARGAIN_SALE_ITEM packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
 			OnCZ_BARGAIN_SALE_ITEM_COUNT(packet);
 		}
 		break;
+	case 0x9be:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCZ_CLOSE_GUILDSTORE(packet.PacketType);
+		}
+		break;
+	case 0x9e1:
+		{
+			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCZ_MOVE_ITEM_FROM_BODY_TO_GUILDSTORE(packet);
+		}
+		break;
+	case 0x9e2:
+		{
+			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCZ_MOVE_ITEM_FROM_GUILDSTORE_TO_BODY(packet);
+		}
+		break;
+	case 0x9e3:
+		{
+			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCZ_MOVE_ITEM_FROM_CART_TO_GUILDSTORE(packet);
+		}
+		break;
+	case 0x9e4:
+		{
+			PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCZ_MOVE_ITEM_FROM_GUILDSTORE_TO_CART(packet);
+		}
+		break;
+	case 0x9d6:
+		{
+			char* buf = (char*)_malloca(len);
+			m_recvQueue->GetData(len, buf);
+			OnMarketPurchase(buf, len);
+			_freea(buf);
+		}
+		break;
+	case 0x9d8:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnMarketClose();
+		}
+		break;
+	case 0x9e8:
+		{
+			struct { short PacketType; __int64 a; unsigned char b; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0x9e9:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexClose();
+		}
+		break;
+	case 0x9ee:
+		{
+			struct { short PacketType; __int64 a; unsigned char b; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0x9ef:
+		{
+			struct { short PacketType; __int64 a; unsigned char b; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0x9f5:
+		{
+			PACKET_CZ_RODEX_MAIL packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexDelete(packet);
+		}
+		break;
+	case 0x9ea:
+		{
+			PACKET_CZ_RODEX_MAIL packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexRead(packet);
+		}
+		break;
+	case 0x9ec:
+		{
+			char* buf = (char*)_malloca(len);
+			m_recvQueue->GetData(len, buf);
+			OnRodexSend(*(PACKET_CZ_RODEX_SEND*)buf, len);
+			_freea(buf);
+		}
+		break;
+	case 0x9f3:
+		{
+			PACKET_CZ_RODEX_TAKE packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexGetItem(packet);
+		}
+		break;
+	case 0x9f1:
+		{
+			PACKET_CZ_RODEX_TAKE packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexGetZeny(packet);
+		}
+		break;
+	case 0xa77:
+		{
+			PACKET_CAMERA_INFO packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCameraInfo(packet);
+		}
+		break;
+	case 0xa35:
+		OnReqOneClickItemIdentify();
+		break;
+	case 0xa8e:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCloseStorePassword(packet.PacketType);
+		}
+		break;
+	case 0xa8b:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCloseCashShopPassword(packet.PacketType);
+		}
+		break;
+	case 0xa16:
+		{
+			PACKET_CALL_DYNAMICNPC packet = { 0 };
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
+			OnCallDynamicNpc(packet);
+		}
+		break;
+	case 0xa01:
+		{
+			struct { short PacketType; char Rotate; } packet = { 0 };
+			m_recvQueue->GetData(3, (char*)&packet);
+			OnShortcutKeyRotate((const char*)&packet);
+		}
+		break;
+	case 0xa04:
+		{
+			PACKET_CZ_RODEX_ITEM packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexAddItem(packet);
+		}
+		break;
+	case 0xa06:
+		{
+			PACKET_CZ_RODEX_ITEM packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexRemoveItem(packet);
+		}
+		break;
+	case 0xa03:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexCancelWrite(packet.PacketType);
+		}
+		break;
+	case 0xa08:
+		{
+			PACKET_CZ_RODEX_NAME packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			packet.name[23] = 0;
+			OnRodexOpenWrite(packet);
+		}
+		break;
+	case 0xa13:
+		{
+			PACKET_CZ_RODEX_NAME packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			packet.name[23] = 0;
+			OnRodexCheckReceiver(packet);
+		}
+		break;
+	case 0xa25:
+		{
+			PACKET_CZ_ACHIEVEMENT packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnAchievementReward(packet);
+		}
+		break;
+	case 0xa2e:
+		{
+			PACKET_CZ_ACHIEVEMENT packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnChangeTitle(packet);
+		}
+		break;
+	case 0xa46:
+		{
+			struct { short PacketType; unsigned short headPalette; unsigned short head; unsigned short bodyPalette; unsigned short costumeTop; unsigned short costumeMid; unsigned short costumeBottom; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnStyleChange_0xa46(*(const PACKET_CZ_REQ_STYLE_CHANGE*)&packet);
+		}
+		break;
+	case 0xa48:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			m_pc->m_isStylingShopOpen = false;
+		}
+		break;
+	case 0xa4f:
+		{
+			char* buf = (char*)_malloca(len);
+			if (buf == NULL)
+				break;
+			m_recvQueue->GetData(len, buf);
+			m_pc->OnCZ_REQ_RANDOM_COMBINE_ITEM(len, buf);
+			_freea(buf);
+		}
+		break;
+	case 0xa6e:
+		{
+			char* buf = (char*)_malloca(len);
+			m_recvQueue->GetData(len, buf);
+			OnRodexSend(*(PACKET_CZ_RODEX_SEND*)buf, len);
+			_freea(buf);
+		}
+		break;
+	case 0xa70:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			m_pc->m_isLapineBoxOpen = false;
+		}
+		break;
+	case 0xab5:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			m_pc->m_isLapineUpgradeOpen = false;
+		}
+		break;
+	case 0xa68:
+		{
+			PACKET_CZ_OPEN_UI packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnOpenUI(packet);
+		}
+		break;
+	case 0xa52:
+		{
+			PACKET_CZ_CAPTCHA_REGISTER packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCaptchaRegister(packet);
+		}
+		break;
+	case 0xa54:
+		{
+			char* buf = (char*)_malloca(len);
+			m_recvQueue->GetData(len, buf);
+			OnCaptchaUpload((const PACKET_CZ_CAPTCHA_UPLOAD*)buf, len);
+			if (buf != NULL)
+				_freea(buf);
+		}
+		break;
+	case 0xa56:
+		{
+			PACKET_CZ_MACRO_REPORTER_REPORT packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			CMacroDetectorMgr::GetObj()->Report(m_pc, packet.AID);
+		}
+		break;
+	case 0xa5a:
+		{
+			PACKET_CZ_MACRO_DETECTOR_IMAGE_RECEIVED packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			CMacroDetectorMgr::GetObj()->OnImageReceived(m_pc);
+		}
+		break;
+	case 0xa5c:
+		{
+			PACKET_CZ_MACRO_DETECTOR_ANSWER packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			CMacroDetectorMgr::GetObj()->OnAnswer(m_pc, packet.answer);
+		}
+		break;
+	case 0xa69:
+		{
+			PACKET_CZ_CAPTCHA_PREVIEW packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCaptchaPreview(packet);
+		}
+		break;
+	case 0xa6c:
+		{
+			PACKET_CZ_PLAYER_AID_IN_RANGE packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnPlayerAIDInRange(packet);
+		}
+		break;
+	case 0xa7c:
+		{
+			char* buf = (char*)_malloca(len);
+			if (buf == NULL)
+				break;
+			m_recvQueue->GetData(len, buf);
+			_freea(buf);
+		}
+		break;
+	case 0xa88:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xa7f:
+		{
+			char* buf = (char*)_malloca(len);
+			m_recvQueue->GetData(len, buf);
+			OnOpenAssistantVending(buf, len);
+			if (buf != NULL)
+				_freea(buf);
+		}
+		break;
+	case 0xa8c:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			StoreAssistant::CancelVending(m_pc);
+		}
+		break;
+	case 0xa80:
+		{
+			struct { short PacketType; unsigned long AID; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			StoreAssistant::ReqDismiss(m_pc, packet.AID);
+		}
+		break;
+	case 0xa92:
+		{
+			char* buf = (char*)_malloca(len);
+			m_recvQueue->GetData(len, buf);
+			OnOpenAssistantBuying(buf, len);
+			if (buf != NULL)
+				_freea(buf);
+		}
+		break;
+	case 0xa94:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			StoreAssistant::CancelBuying(m_pc);
+		}
+		break;
+	case 0xaa1:
+		{
+			PACKET_CZ_REFINING_ADD_ITEM packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRefiningAddItem(packet);
+		}
+		break;
+	case 0xaa3:
+		{
+			PACKET_CZ_REFINING packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRefining(packet);
+		}
+		break;
+	case 0xaa4:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCloseRefining();
+		}
+		break;
+	case 0xa97:
+		{
+			SWAP_EQUIP_ADD_PACKET packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnSwapEquipAdd(packet);
+		}
+		break;
+	case 0xa99:
+		{
+			struct { short PacketType; unsigned short index; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			m_pc->m_pcitemInventoryMgr.RemoveSwapEquip(packet.index);
+		}
+		break;
+	case 0xa9c:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnSwapAllEquip();
+		}
+		break;
+	case 0xaae:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xaaf:
+		{
+			struct { short PacketType; int a; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnPacketAAF((const char*)&packet);
+		}
+		break;
+	case 0xa49:
+		{
+			PACKET_CZ_PRIVATE_AIRPLANE packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnPrivateAirplane(packet);
+		}
+		break;
+	case 0xab6:
+		{
+			char* buf = (char*)_malloca(len);
+			if (buf == NULL)
+				break;
+			m_recvQueue->GetData(len, buf);
+			m_pc->OnLapineUpgrade(len, buf);
+			_freea(buf);
+		}
+		break;
+	case 0xaba:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xac0:
+		{
+			PACKET_CZ_RODEX_LIST packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexOpen(packet);
+		}
+		break;
+	case 0xac1:
+		{
+			PACKET_CZ_RODEX_LIST packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnRodexRequestList(packet);
+		}
+		break;
+	case 0xace:
+		{
+			struct { short PacketType; unsigned short index; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			m_pc->m_pcitemInventoryMgr.SwapEquip(packet.index);
+		}
+		break;
+	case 0xad5:
+		{
+			char packet[2];
+			m_recvQueue->GetData(2, packet);
+		}
+		break;
+	case 0xad7:
+		{
+			struct { short PacketType; int a; short b; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xad8:
+		{
+			struct { short PacketType; int a; short b; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xae6:
+		{
+			struct { short PacketType; int a; int b; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xae8:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnTakeOffCosplay();
+		}
+		break;
+	case 0xaee:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnPacketAEE((const char*)&packet);
+		}
+		break;
+	case 0xaef:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCheckAttendance();
+		}
+		break;
+	case 0xaf8:
+		{
+			struct { short PacketType; __int64 a; unsigned char b; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xaf9:
+		{
+			PACKET_CZ_DISMISS_ASSISTANT_GM packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnDismissAssistantGM(packet);
+		}
+		break;
+	case 0xafc:
+		{
+			PACKET_CZ_REQ_STYLE_CHANGE packet;
+			SecureZeroMemory(&packet, sizeof(packet));
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnStyleChange(packet);
+		}
+		break;
+	case 0xb0f:
+		{
+			char* buf = (char*)_malloca(len);
+			if (buf == NULL)
+				break;
+			m_recvQueue->GetData(len, buf);
+			_freea(buf);
+		}
+		break;
+	case 0xb10:
+		{
+			struct { short PacketType; int a; int b; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb11:
+		{
+			struct { short PacketType; short a; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb12:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb14:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnAskExtendBodyItemSize(packet.PacketType);
+		}
+		break;
+	case 0xb16:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCZ_REQ_EXTEND_BODYITEM_SIZE(packet.PacketType);
+		}
+		break;
+	case 0xb19:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+			OnCloseExtendBodyItemSize(packet.PacketType);
+		}
+		break;
+	case 0xb1c:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb23:
+		{
+			struct { short PacketType; int a; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb24:
+		{
+			struct { short PacketType; int a; } packet = { 0 };
+			m_recvQueue->GetData(6, (char*)&packet);
+		}
+		break;
+	case 0xb28:
+		{
+			struct { short PacketType; unsigned char a; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb2c:
+		{
+			struct { short PacketType; unsigned char a; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb34:
+		{
+			struct { short PacketType; int a[12]; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb35:
+		{
+			struct { short PacketType; unsigned char a; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb46:
+		OnGuildEmblemVersion();
+		break;
+	case 0xb48:
+		{
+			struct { short PacketType; int a; int b; int c; int d; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb4a:
+		{
+			struct { short PacketType; int a; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb4c:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb4f:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb51:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb53:
+		{
+			struct { short PacketType; short a; int b[12]; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb57:
+		{
+			char* buf = (char*)_malloca(len);
+			if (buf == NULL)
+				break;
+			m_recvQueue->GetData(len, buf);
+			_freea(buf);
+		}
+		break;
+	case 0xb58:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb59:
+		{
+			struct { short PacketType; short a; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb5b:
+		{
+			struct { short PacketType; int a; int b; int c; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb5c:
+		{
+			struct { short PacketType; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case 0xb66:
+		{
+			struct { short PacketType; int a; int b; int c; int d; int e; int f; } packet = { 0 };
+			m_recvQueue->GetData(len, (char*)&packet);
+		}
+		break;
+	case HEADER_CZ_BLACKSMITH_RANK:
+	case HEADER_CZ_ALCHEMIST_RANK:
+	case HEADER_CZ_TAEKWON_RANK:
+	case HEADER_CZ_KILLER_RANK:
+	case 0xa2a:
+		break;
+	case HEADER_CONNECTION_CLOSED:
+		{
+			PACKET_XX_2911 packet2911;
+			m_recvQueue->GetData(4, (char*)&packet2911);
+			return packet2911.value;
+		}
+	default:
+		g_UserBlockMgr.AddR2(CUserBlock::TYPE_WARNNING, CUserBlock::REASON_UNKNOWN_PACKET, m_pc->GetAccountID(), CGVar::GetObj()->GetUserBlockUnknownPacket());
+		m_recvQueue->Reset();
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1bb7, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x1bb8, "Not Header %d AID : %d", header, m_pc->GetAccountID());
+		return 0;
 	}
 	return -1;
 }
