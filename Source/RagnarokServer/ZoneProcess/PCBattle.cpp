@@ -1002,7 +1002,7 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		return;
 
 	CPC* pc = m_pc;
-	int result = 0;
+	bool result = false;
 	unsigned char err = USESKILL_FAIL;
 	bool isPostDelay = true;
 	const int msgSP = (int)data->data4;
