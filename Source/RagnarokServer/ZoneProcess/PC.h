@@ -879,8 +879,8 @@ public:
 	virtual void NotifyStatusAmount(unsigned short, int);
 	bool IsDeadState();
 	void SendNPCCashPoint(unsigned long, int, int);
-	void InsertCashPointItem(ITEMID in_ITID, short in_Count, int in_Cash, int in_Point, int in_BeforeCash, int in_AfterCash,
-		int in_BeforePoint, int in_AfterPoint);  // 0x42d0ed, CPCTaiwan.cpp
+	void InsertCashPointItem(ITEMID in_ITID, short in_Count, const std::pair<int, int> in_Used, const std::pair<int, int> in_Cash,
+		const std::pair<int, int> in_Point);  // 0x42d0ed, CPCTaiwan.cpp
 	void SendPacketToPartyInMap(int, char*, bool);
 	void SendPacketToPartyInMapOuterRange(int, char*);
 	void NotifyEquipItemDamaged(unsigned short);

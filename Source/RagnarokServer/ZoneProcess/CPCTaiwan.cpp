@@ -129,15 +129,15 @@ void CPC::OnSECashShopOpen()  // 0x42d2ac
 
 // OFFSET: 0x0042D0ED
 // FUNCTION: fn_01443
-void CPC::InsertCashPointItem(ITEMID in_ITID, short in_Count, int in_Cash, int in_Point, int in_BeforeCash, int in_AfterCash,
-	int in_BeforePoint, int in_AfterPoint)
+void CPC::InsertCashPointItem(ITEMID in_ITID, short in_Count, const std::pair<int, int> in_Used, const std::pair<int, int> in_Cash,
+	const std::pair<int, int> in_Point)
 {
 	m_packetHandler.m_bLockCashPoint = 0;
 	const __int64 purchaseID = CUIDGenerator::GetObj()->Get();
 	CCharacter* const npc = CCharacterMgr::GetObj()->FindCharacter(m_lastNPCAID, 1);
-	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, npc, in_ITID, in_Count, in_Cash, in_Point, in_BeforeCash, in_AfterCash,
-		in_BeforePoint, in_AfterPoint);
-	const int price = (in_Cash + in_Point) / in_Count;
+	CAdvancedDBLogMgr::GetObj()->SetCashLog(purchaseID, this, npc, in_ITID, in_Count, std::get<0>(in_Used), std::get<1>(in_Used),
+		std::get<0>(in_Cash), std::get<1>(in_Cash), std::get<0>(in_Point), std::get<1>(in_Point));
+	const int price = (std::get<0>(in_Used) + std::get<1>(in_Used)) / in_Count;
 	for (int i = 0; i < in_Count; ++i)
 	{
 		IVItItem* const item = m_pcitemInventoryMgr.BuyCashPointItem(in_ITID);
@@ -332,8 +332,8 @@ void CPC::PCBuyCashPointItem(ITEMID in_ITID, short in_Count, int in_UsePoint, in
 		switch (std::get<0>(minus))
 		{
 		case CTWSSCashDB::MINUS_RESULT_OK:
-			InsertCashPointItem(in_ITID, in_Count, totalPrice - in_UsePoint, in_UsePoint, std::get<1>(minus).first, std::get<1>(minus).second,
-				std::get<2>(minus).first, std::get<2>(minus).second);
+			InsertCashPointItem(in_ITID, in_Count, std::pair<int, int>(totalPrice - in_UsePoint, in_UsePoint), std::get<1>(minus),
+				std::get<2>(minus));
 			m_CashPoint = std::get<1>(minus).second;
 			packet.CashPoint = std::get<1>(minus).second;
 			packet.Point = std::get<2>(minus).second;
