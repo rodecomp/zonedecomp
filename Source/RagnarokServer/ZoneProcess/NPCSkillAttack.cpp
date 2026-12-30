@@ -1626,30 +1626,21 @@ void CNPC::OnGroundSkill(int in_SKID, int in_TargetAID, int in_Par)
 
 	switch (in_SKID)
 	{
-	case SKID_AC_SHOWER:
-	{
-		MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
-		skillInfo.data1 = SKID_AC_SHOWER;
-		skillInfo.data2 = SKLevel;
-		SplashAttack(data->data3, (short)xPos, (short)yPos, 1, 2, 2, m_characterInfo.accountID, &skillInfo, data->data3, 1);
-		break;
-	}
 	case SKID_BS_HAMMERFALL:
 	{
 		if (SKLevel == 10)
 		{
-			MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
-			skillInfo.data1 = SKID_BS_HAMMERFALL;
-			skillInfo.data2 = SKLevel;
-			SplashAttack(100, (short)xPos, (short)yPos, 0, 12, 2, m_characterInfo.accountID, &skillInfo, 1000, (int)data->data4);
+			SplashAttack(100, (short)xPos, (short)yPos, 0, 12, 2, m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(SKID_BS_HAMMERFALL, SKLevel, 0), 1000, (int)data->data4);
 		}
 		else
 		{
-			MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
-			skillInfo.data1 = SKID_BS_HAMMERFALL;
-			skillInfo.data2 = SKLevel;
-			SplashAttack(100, (short)xPos, (short)yPos, 0, 2, 2, m_characterInfo.accountID, &skillInfo, data->data3, (int)data->data4);
+			SplashAttack(100, (short)xPos, (short)yPos, 0, 2, 2, m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(SKID_BS_HAMMERFALL, SKLevel, 0), data->data3, (int)data->data4);
 		}
+		break;
+	}
+	case SKID_AC_SHOWER:
+	{
+		SplashAttack(data->data3, (short)xPos, (short)yPos, 1, 2, 2, m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(in_SKID, SKLevel, 0), data->data3, 1);
 		break;
 	}
 	case SKID_MG_SAFETYWALL:
@@ -1818,8 +1809,8 @@ void CNPC::OnGroundSkill(int in_SKID, int in_TargetAID, int in_Par)
 	{
 		PosInfo cells[5];
 		GetIceWallNeighborCells((short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, xPos, yPos, 2, cells);
-		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		int count = 0;
+		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		for (int i = 0; i < 5; ++i)
 		{
 			if (NPC_CREATE_SKILL(cells[i].x, cells[i].y, 0x8d, timeGetTime() + data->data3, SKLevel, 0x57, data->data4, 0, 0) != NULL)
@@ -2413,7 +2404,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		if (GetEffective(EFST_ADRENALINE, 0) != 0)
 			return;
 		SetEffective(EFST_ADRENALINE, data->data2, data->data1, 0, 0, 0);
-		NotifyUseSkill(CASE_SKID(SKID_BS_ADRENALINE), b, m_characterInfo.accountID, (int)data->data5, true);
+		NotifyUseSkill((unsigned short)SKID, b, m_characterInfo.accountID, (int)data->data5, true);
 		break;
 	case SKID_TF_HIDING:
 		if (GetEffective(EFST_KG_KAGEHUMI, 0) != 0)
@@ -2503,7 +2494,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		break;
 	case SKID_NPC_SELFDESTRUCTION:
 	{
-		NotifyUseSkill(CASE_SKID(SKID_NPC_SELFDESTRUCTION), b, m_characterInfo.accountID, (int)data->data5, true);
+		NotifyUseSkill((unsigned short)SKID, b, m_characterInfo.accountID, (int)data->data5, true);
 		unsigned long owner = m_characterInfo.accountID;
 		if (GetMyCreatorPCAID() != 0 && m_mapRes != NULL && IsItPossible(0) == 0)
 			owner = GetMyCreatorPCAID();
@@ -2519,11 +2510,8 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		}
 		else
 		{
-			MSG_TYPE2_THREEDWORD splash(0, 0, 0);
-			splash.data1 = SKID_NPC_SELFDESTRUCTION;
-			splash.data2 = (int)data->data5;
 			SplashAttack(data->data1, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 5, 5, owner,
-				&splash, data->data1, 1);
+				&MSG_TYPE2_THREEDWORD(SKID_NPC_SELFDESTRUCTION, (int)data->data5, 0), data->data1, 1);
 		}
 		if (GetEnemyAID() != 0)
 			OnDead(GetEnemyAID());
@@ -2536,7 +2524,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		return;
 	}
 	case SKID_NPC_SUICIDE:
-		NotifyUseSkill(CASE_SKID(SKID_NPC_SUICIDE), m_characterInfo.accountID, m_characterInfo.accountID, (int)data->data5, true);
+		NotifyUseSkill((unsigned short)SKID, m_characterInfo.accountID, m_characterInfo.accountID, (int)data->data5, true);
 		OnDead(0);
 		return;
 	case SKID_NPC_METAMORPHOSIS:
@@ -2556,11 +2544,8 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		goto fsmDelay;
 	case SKID_WZ_SIGHTRASHER:
 	{
-		MSG_TYPE2_THREEDWORD splash(0, 0, 0);
-		splash.data1 = SKID_WZ_SIGHTRASHER;
-		splash.data2 = (int)data->data5;
 		SplashAttack(data->data1, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 5, 2,
-			m_characterInfo.accountID, &splash, data->data1, 1);
+			m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(SKID_WZ_SIGHTRASHER, (int)data->data5, 0), data->data1, 1);
 		break;
 	}
 	case SKID_SM_MAGNUM:
@@ -2568,19 +2553,13 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 	{
 		if (data->data5 == 10 && GetType() == NPC_MOB_TYPE)
 		{
-			MSG_TYPE2_THREEDWORD splash(0, 0, 0);
-			splash.data1 = SKID;
-			splash.data2 = (int)data->data5;
 			SplashAttack(600, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 4, 1,
-				m_characterInfo.accountID, &splash, 600, (int)data->data5);
+				m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(SKID, (int)data->data5, 0), 600, (int)data->data5);
 		}
 		else
 		{
-			MSG_TYPE2_THREEDWORD splash(0, 0, 0);
-			splash.data1 = SKID;
-			splash.data2 = (int)data->data5;
 			SplashAttack(data->data1, (short)m_pathInfo.m_moveInfo.xPos, (short)m_pathInfo.m_moveInfo.yPos, 1, 2, 1,
-				m_characterInfo.accountID, &splash, data->data2, 1);
+				m_characterInfo.accountID, &MSG_TYPE2_THREEDWORD(SKID, (int)data->data5, 0), data->data2, 1);
 		}
 		break;
 	}
@@ -2785,10 +2764,8 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		PosInfo enemyPos;
 		enemy->GetParameterValue(VAR_CURXPOS, enemyPos.x);
 		enemy->GetParameterValue(VAR_CURYPOS, enemyPos.y);
-		int x = m_pathInfo.m_moveInfo.xPos;
-		int y = m_pathInfo.m_moveInfo.yPos;
-		int dx = enemyPos.x - x;
-		int dy = enemyPos.y - y;
+		int dx = enemyPos.x - m_pathInfo.m_moveInfo.xPos;
+		int dy = enemyPos.y - m_pathInfo.m_moveInfo.yPos;
 		int dir;
 		if (dx == 0)
 			dir = (dy < 0) ? 4 : 0;
@@ -2807,7 +2784,7 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 				dir = (dy == 0) ? 2 : 1;
 		}
 		PosInfo pushed;
-		GetPushedPosition2(x, y, dir, 7, pushed);
+		GetPushedPosition2(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, dir, 7, pushed);
 		PACKET_CZ_REQUEST_MOVE move;
 		move.dest[0] = (unsigned char)(pushed.x >> 2);
 		move.dest[1] = (unsigned char)(((pushed.y >> 4) & 0x3f) | (pushed.x << 6));
@@ -2980,9 +2957,9 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 	SKILLATTACK_MSG msg;
 	msg.SKID = (unsigned short)SKID;
 	msg.targetAID = targetAID;
-	msg.m_HitCount = (short)data->data3;
 	msg.m_SKLevel = (short)data->data5;
 	msg.skLevel = (short)data->data5;
+	msg.m_HitCount = (short)data->data3;
 	msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 	msg.actionType = ACTION_SKILL;
 	msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
@@ -3277,18 +3254,15 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		else
 			range = 2;
 		SkillAttack(&msg, damage, 100, false);
-		MSG_TYPE2_THREEDWORD skillInfo(0, 0, 0);
-		skillInfo.data1 = CASE_SKID(SKID_MG_FIREBALL);
-		skillInfo.data2 = msg.skLevel;
-		NEIGHBOR_ATTACK(damage, (short)pos.x, (short)pos.y, 0, range, 1, targetAID, &skillInfo, damage, 1);
+		NEIGHBOR_ATTACK(damage, (short)pos.x, (short)pos.y, 0, range, 1, targetAID, &MSG_TYPE2_THREEDWORD(SKID, msg.skLevel, 0), damage, 1);
 		break;
 	}
 	case SKID_AM_ACIDTERROR:
 	{
 		int vit;
 		target->GetParameterValue(VAR_VIT, vit);
-		int atk = GetAttackPoint(target, SKID_AM_ACIDTERROR, 0, true) * data->data1 / 100;
-		int matk = GetMagicAttackModifiedPower(target, 100, 100, SKID_AM_ACIDTERROR, 0) * data->data1 / 100;
+		int atk = data->data1 * GetAttackPoint(target, SKID_AM_ACIDTERROR, 0, true) / 100;
+		int matk = data->data1 * GetMagicAttackModifiedPower(target, 100, 100, SKID_AM_ACIDTERROR, 0) / 100;
 		const int def = GetModifiedTargetTotalDEF(target);
 		const int mdef = GetModifiedTargetTotalMDEF(target);
 		const int damage = atk + (matk - def) - mdef;
@@ -3375,7 +3349,8 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 		break;
 	case SKID_MG_NAPALMBEAT:
 	{
-		int damage = GetMagicAttackModifiedPower(target, 100, 100, SKID_MG_NAPALMBEAT, GetMagicAttPower() * data->data1 / 100);
+		int damage = data->data1 * GetMagicAttPower() / 100;
+		damage = GetMagicAttackModifiedPower(target, 100, 100, SKID_MG_NAPALMBEAT, damage);
 		PosInfo targetPos;
 		target->GetParameterValue(VAR_CURXPOS, targetPos.x);
 		target->GetParameterValue(VAR_CURYPOS, targetPos.y);
