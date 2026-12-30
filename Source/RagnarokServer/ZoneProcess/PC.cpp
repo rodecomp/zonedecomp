@@ -15892,8 +15892,25 @@ void CPCStore::Init()
 	m_isTakeOnly = false;
 }
 
-__int64 s_lastLoginKey;  // 0x94dc78, name ours
-static inline __int64 CreateLoginKey() { return ++s_lastLoginKey; }  // name ours
+namespace
+{
+class CSessionIdnetityKeyGenerator
+{
+public:
+	// INLINED
+	CSessionIdnetityKeyGenerator() : m_lastKey(0) {}
+	// INLINED
+	virtual ~CSessionIdnetityKeyGenerator() {}
+	// INLINED
+	__int64 Create() { return ++m_lastKey; }
+
+private:
+	__int64 m_lastKey;
+};
+
+// GLOBAL: gl_04095
+CSessionIdnetityKeyGenerator s_sessionIdentityKeyGenerator;
+}
 
 // OFFSET: 0x0059AAA8
 // FUNCTION: fn_08783
@@ -15975,7 +15992,7 @@ void CPC::Init(CAsyncStream* in_cpStream, unsigned long in_IP)
 	m_captureItemList.clear();
 	m_useIncubator = 0;
 	m_isPetOwner = false;
-	SetLoginKey(CreateLoginKey());
+	SetLoginKey(s_sessionIdentityKeyGenerator.Create());
 	SecureZeroMemory(&m_characterInfo, sizeof(CharacterInfo));
 	m_characterInfo.Init();
 	InitTime();
