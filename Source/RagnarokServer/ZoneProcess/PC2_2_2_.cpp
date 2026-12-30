@@ -42,7 +42,7 @@
 #include "NCriticalErrorLog.h"
 #include "CPCFriendClass.h"
 #include "TestTrace.h"
-#include "Refining/CRefiningPercentage.h"
+#include "Refining/CRefiningMgr.h"
 
 #define g_characterMgr (*InstanceCCharacterMgr())
 extern CItemList g_potionItemList;
@@ -268,12 +268,14 @@ void CPC::ReqItemRepair(const REPAIRITEM_INFO& info)
 	target->Send(5, (const char*)&p);
 }
 
+// OFFSET: 0x004B7549
+// FUNCTION: fn_04538
 void CPC::ReqWeaponRefine(short index)
 {
 	static int ores[5] = { 0x3d8, 0x3f2, 0x3f3, 0x3d8, 0x3d8 };
 	if (!GetEffective(EFST_WS_WEAPONREFINE_OPERATOR, 0))  // no list was sent
 	{
-		AddErrorCnt("PC2_2(2).CPP", 4863, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc2_2(2).cpp", 4863, 4, timeGetTime());
 		return;
 	}
 	ResetEffective(EFST_WS_WEAPONREFINE_OPERATOR, 0);
@@ -332,16 +334,12 @@ void CPC::ReqWeaponRefine(short index)
 		Send(sizeof(result), (const char*)&result);
 		return;
 	}
-	int chance = CRefiningPercentage::GetObj()->GetPercent(itemLevel, refiningLevel, false) * 10;
+	int chance = CRefiningMgr::GetObj()->GetPercent(itemLevel, refiningLevel, false) * 10;
 	chance += GetPlusRefinerySuccessPercent();
 	if (JT_MECHANIC_H == m_characterInfo.job)
 		chance += 100;
-	else
-	{
-		const int over = m_characterInfo.joblevel - 50;
-		if (over > 0)
-			chance += over * 5;
-	}
+	else if (m_characterInfo.joblevel - 50 > 0)
+		chance += (m_characterInfo.joblevel - 50) * 5;
 	ack.header = 0x188;
 	ack.result = 1;
 	ack.index = index;

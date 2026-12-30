@@ -295,7 +295,7 @@ CRefiningUIMgr::lcRefiningInfo CRefiningUIMgr::GetRefiningInfo(int in_Location, 
 		if (iter->m_DownRate > 0 && rand() % 100 < iter->m_DownRate)
 			downLevel = iter->m_DownLevel;
 		const bool isEvent = CZoneProcessConfigMgr::GetObj()->IsRefiningEvent();
-		const int percent = CRefiningPercentage::GetObj()->GetPercent(in_ItemLevel, in_RefineLevel, iter->m_bAdvanced);
+		const int percent = CRefiningPercentage::GetObj()->GetPercentage(in_ItemLevel, in_RefineLevel, iter->m_bAdvanced);
 		const unsigned int& price = !isEvent ? iter->m_Price : iter->m_EventPrice;
 		return lcRefiningInfo(price, downLevel, percent);
 	}
@@ -345,7 +345,7 @@ void CRefiningUIMgr::SendMaterialList(CPC* in_pPC, int in_Location, short in_Ind
 		REFINING_MATERIAL_INFO info;
 		info.itemID = iter->m_ItemID;
 		info.zeny = CZoneProcessConfigMgr::GetObj()->IsRefiningEvent() ? iter->m_EventPrice : iter->m_Price;
-		info.percent = (unsigned char)CRefiningPercentage::GetObj()->GetPercent(in_ItemLevel, in_RefineLevel,
+		info.percent = (unsigned char)CRefiningPercentage::GetObj()->GetPercentage(in_ItemLevel, in_RefineLevel,
 			iter->m_bAdvanced);
 		packet.add((unsigned char*)&info, sizeof(info));
 	}
@@ -415,7 +415,9 @@ void CRefiningMgr::DestroyInstance()
 	}
 }
 
-int CRefiningMgr::GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced)
+// OFFSET: 0x00712B92
+// FUNCTION: fn_19795
+int CRefiningMgr::GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const
 {
-	return CRefiningPercentage::GetObj()->GetPercent(in_ItemLevel, in_RefineLevel, in_Advanced);
+	return CRefiningPercentage::GetObj()->GetPercentage(in_ItemLevel, in_RefineLevel, in_Advanced);
 }

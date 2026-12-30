@@ -98,7 +98,7 @@ public:
 	static CRefiningMgr* GetObj() { return m_cpSelf; }
 
 	CRefiningUIMgr& GetUIMgr() { return m_UIMgr; }
-	static int GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced);  // 0x712b92
+	int GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const;
 
 private:
 	CRefiningMgr();  // 0x71286d

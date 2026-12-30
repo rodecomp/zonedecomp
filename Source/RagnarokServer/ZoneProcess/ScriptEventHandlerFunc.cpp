@@ -47,7 +47,7 @@
 #include "AegisChanges.h"
 #include "BattleFieldMapRes.h"
 #include "C2InterServerClient.h"
-#include "Refining/CRefiningPercentage.h"
+#include "Refining/CRefiningMgr.h"
 #include "CEntryQueueMgr.h"
 #include <time.h>
 
@@ -388,7 +388,7 @@ bool CScriptEventHandler::FuncGetEquipIsSuccessRefinery(int equipType, TokenData
 		const int level = item->GetRefiningLevel();
 		CITP* itp = g_itpMgr.GetITP(ITID);
 		const int itemLevel = itp->GetItemLevel();
-		const int percent = CRefiningPercentage::GetObj()->GetPercent(itemLevel, level, advanced) + pc->GetPlusRefinerySuccessPercent();
+		const int percent = CRefiningMgr::GetObj()->GetPercent(itemLevel, level, advanced) + pc->GetPlusRefinerySuccessPercent();
 		ret = (rand() % 100 < percent && itp->IsRefinable()) ? 1 : 0;
 		EventLog("FuncGetEquipIsSuccessRefinery : part:%d %d, SuccessPercent[%d]\n", equipType, ret.GetNum(), percent);
 	}
@@ -407,7 +407,7 @@ bool CScriptEventHandler::FuncGetEquipPercentRefinery(int equipType, TokenData& 
 		const ITEMID ITID = item->m_ID;
 		const int level = item->GetRefiningLevel();
 		const int itemLv = g_itpMgr.GetITP(ITID)->GetItemLevel();
-		ret = CRefiningPercentage::GetObj()->GetPercent(itemLv, level, advanced) + pc->GetPlusRefinerySuccessPercent();
+		ret = CRefiningMgr::GetObj()->GetPercent(itemLv, level, advanced) + pc->GetPlusRefinerySuccessPercent();
 		EventLog("FuncGetEquipPercentRefinery : part:%d %d, itmLv:%d, refiningLevel:%d\n", equipType, ret, itemLv, level);
 	}
 	return true;
@@ -693,7 +693,7 @@ bool CScriptEventHandler::FuncGetExdEquipIsSuccessRefinery(int equipType, bool a
 		const int level = item->GetRefiningLevel();
 		CITP* itp = g_itpMgr.GetITP(ITID);
 		const int itemLevel = itp->GetItemLevel();
-		const int percent = CRefiningPercentage::GetObj()->GetPercent(itemLevel, level, advanced) + pc->GetPlusRefinerySuccessPercent();
+		const int percent = CRefiningMgr::GetObj()->GetPercent(itemLevel, level, advanced) + pc->GetPlusRefinerySuccessPercent();
 		if (rand() % 100 < percent && itp->IsRefinable())
 			ret = 1;
 		else if (level >= 10 && rand() % 100 <= 80)

@@ -149,13 +149,6 @@ void CRefiningPercentage::DestroyInstance()
 	DeleteInstance();
 }
 
-// OFFSET: 0x00712B92
-// FUNCTION: fn_19795
-int CRefiningPercentage::GetPercent(int in_ItemLevel, int in_RefineLevel, bool in_Advanced) const
-{
-	return GetObj()->GetPercentage(in_ItemLevel, in_RefineLevel, in_Advanced);
-}
-
 // OFFSET: 0x00712F7B
 // FUNCTION: fn_19806
 void CRefiningPercentage::DeleteInstance()

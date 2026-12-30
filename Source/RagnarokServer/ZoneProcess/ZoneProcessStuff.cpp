@@ -34,7 +34,7 @@
 #include "ScriptFileName.h"
 #include "ScriptCompiler.h"
 #include "../../common/packet.h"
-#include "Refining/CRefiningPercentage.h"
+#include "Refining/CRefiningMgr.h"
 extern int g_Free_Server;
 extern int g_refTbl[5][10];
 extern int g_advancedRefTbl[5][10];
@@ -392,7 +392,7 @@ void InitRefinerySuccessPercent()
 
 int GetRefinerySuccessPercent(int in_Kind, int in_Level, bool in_Advanced)
 {
-	return CRefiningPercentage::GetObj()->GetPercent(in_Kind, in_Level, in_Advanced);  // 0x712b92
+	return CRefiningMgr::GetObj()->GetPercent(in_Kind, in_Level, in_Advanced);  // 0x712b92
 }
 
 // OFFSET: 0x00691DF6
