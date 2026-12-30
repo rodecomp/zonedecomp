@@ -123,7 +123,7 @@ bool CInsertAssistantVendigADBWork::Operate()
 	if (m_ItemBuffer.GetSize() <= static_cast<int>(sizeof(short)))
 	{
 		m_Result = RESULT_NO_DATA;
-		NCriticalErrorLog::GetObj()->WriteFmt("CInsertAssistantVendigADBWork.cpp", 0x5f, "no data found");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\storeassistantemployment\\cinsertassistantvendigadbwork.cpp", 0x5f, "no data found");
 		return false;
 	}
 	NODBCSessionHandler Handler(DBNAME::character);
@@ -142,7 +142,7 @@ bool CInsertAssistantVendigADBWork::Operate()
 		m_Result = RESULT_FAILED;
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CInsertAssistantVendigADBWork.cpp", 0x78, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\storeassistantemployment\\cinsertassistantvendigadbwork.cpp", 0x78, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return false;
@@ -268,7 +268,7 @@ bool CInsertAssistantBuyingADBWork::Operate()
 		char text[128];
 		sprintf_s(text, sizeof(text), "{call Usp_InsertAssistant_Buying(%d, %d, %I64d, %d ,%d )}", m_AID, m_GID, m_Zeny, ZSID,
 			m_ExpiryDate);
-		Handler.OutputErrorString("CInsertAssistantBuyingADBWork.cpp", 0x6f, text);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\storeassistantemployment\\cinsertassistantbuyingadbwork.cpp", 0x6f, text);
 	}
 	else
 		m_Result = RESULT_OK;
@@ -317,7 +317,7 @@ void CInsertAssistantBuyingADBWork::Answer()
 			CAsyncWorkMgr::GetObj()->Request(work);
 		}
 		else
-			NCriticalErrorLog::GetObj()->WriteFmt("CInsertAssistantBuyingADBWork.cpp", 0xc1,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\storeassistantemployment\\cinsertassistantbuyingadbwork.cpp", 0xc1,
 				"Failed AllocStoreAssistant() - Buying - EmployerAID(%d), EmployerGID(%d)", m_AID, m_GID);
 		PACKET_ZC_STORE_RESULT packet;
 		packet.PacketType = 0xa81;
@@ -398,7 +398,7 @@ bool CUpdateAssistantVendingADBWork::Operate()
 		m_Result = RESULT_FAILED;
 		char text[128];
 		sprintf_s(text, sizeof(text), "{call Usp_UpdateAssistantVending(%d, itembinary)}", m_EmployerAID);
-		Handler.OutputErrorString("CUpdateAssistantVendingADBWork.cpp", 0x6e, text);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\storeassistantemployment\\cupdateassistantvendingadbwork.cpp", 0x6e, text);
 	}
 	else
 		m_Result = RESULT_OK;
@@ -497,7 +497,7 @@ bool CUpdateAssistantBuyingADBWork::Operate()
 		m_Result = RESULT_FAILED;
 		char text[128];
 		sprintf_s(text, sizeof(text), "{call Usp_UpdateAssistantBuying(%u,%I64d)}", m_EmployerAID, m_Zeny);
-		Handler.OutputErrorString("CUpdateAssistantBuyingADBWork.cpp", 0x5d, text);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\storeassistantemployment\\cupdateassistantbuyingadbwork.cpp", 0x5d, text);
 	}
 	else
 		m_Result = RESULT_OK;
@@ -600,7 +600,7 @@ bool CDismissAssistantVendingADBWork::Operate()
 		m_Result = RESULT_FAILED;
 		char text[128];
 		sprintf_s(text, sizeof(text), "{call Usp_DissmissAssistantVending(%d)}", m_EmployerAID);
-		Handler.OutputErrorString("CDismissAssistantVendingADBWork.cpp", 0x63, text);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\storeassistantemployment\\cdismissassistantvendingadbwork.cpp", 0x63, text);
 	}
 	else
 		m_Result = RESULT_OK;
@@ -692,7 +692,7 @@ bool CDismissAssistantBuyingADBWork::Operate()
 		m_Result = RESULT_FAILED;
 		char text[128];
 		sprintf_s(text, sizeof(text), "{call Usp_DissmissAssistantBuying(%d)}", m_EmployerAID);
-		Handler.OutputErrorString("CDismissAssistantBuyingADBWork.cpp", 0x67, text);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\storeassistantemployment\\cdismissassistantbuyingadbwork.cpp", 0x67, text);
 	}
 	else
 		m_Result = RESULT_OK;

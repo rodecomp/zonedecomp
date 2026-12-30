@@ -14,7 +14,7 @@ int CCharInfoDB::LoadMPInfo(unsigned long GID, std::list<MannerPointData>* info,
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CCharInfoDB.cpp", 115, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 115, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return 0;
@@ -35,7 +35,7 @@ int CCharInfoDB::LoadMPInfo(unsigned long GID, std::list<MannerPointData>* info,
 		// (sic) the query's result again, not the fetch's
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CCharInfoDB.cpp", 138, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 138, NULL);
 			Handler.Disconnect();
 			return 0;
 		}
@@ -105,7 +105,7 @@ int CCharInfoDB::InsertHuntingList(int GID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CCharInfoDB.cpp", 301, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 301, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -131,7 +131,7 @@ int CCharInfoDB::SelectHuntingList(unsigned long GID, unsigned char* buf)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CCharInfoDB.cpp", 345, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 345, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -147,7 +147,7 @@ int CCharInfoDB::SelectHuntingList(unsigned long GID, unsigned char* buf)
 	}
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("CCharInfoDB.cpp", 361, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 361, NULL);
 		Handler.Disconnect();
 		return -1;
 	}
@@ -174,7 +174,7 @@ int CCharInfoDB::UpdateHuntingList(unsigned long GID, unsigned char* buf, int le
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				Handler.OutputErrorString("CCharInfoDB.cpp", 389, NULL);
+				Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 389, NULL);
 				Handler.Disconnect();
 			}
 			return -1;
@@ -189,7 +189,7 @@ int CCharInfoDB::UpdateHuntingList(unsigned long GID, unsigned char* buf, int le
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				Handler.OutputErrorString("CCharInfoDB.cpp", 405, NULL);
+				Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 405, NULL);
 				Handler.Disconnect();
 			}
 			return -1;
@@ -213,7 +213,7 @@ int CCharInfoDB::InsertTimeList(int GID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CCharInfoDB.cpp", 322, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 322, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -239,7 +239,7 @@ int CCharInfoDB::SelectTimeList(unsigned long GID, unsigned char* buf)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CCharInfoDB.cpp", 430, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 430, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -255,7 +255,7 @@ int CCharInfoDB::SelectTimeList(unsigned long GID, unsigned char* buf)
 	}
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("CCharInfoDB.cpp", 446, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 446, NULL);
 		Handler.Disconnect();
 		return -1;
 	}
@@ -282,7 +282,7 @@ int CCharInfoDB::UpdateTimeList(unsigned long GID, unsigned char* buf, int lengt
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				Handler.OutputErrorString("CCharInfoDB.cpp", 474, NULL);
+				Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 474, NULL);
 				Handler.Disconnect();
 			}
 			return -1;
@@ -297,7 +297,7 @@ int CCharInfoDB::UpdateTimeList(unsigned long GID, unsigned char* buf, int lengt
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				Handler.OutputErrorString("CCharInfoDB.cpp", 489, NULL);
+				Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ccharinfodb.cpp", 489, NULL);
 				Handler.Disconnect();
 			}
 			return -1;

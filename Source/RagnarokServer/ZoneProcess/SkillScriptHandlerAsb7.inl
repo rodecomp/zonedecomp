@@ -26,13 +26,13 @@ bool CSkillScriptHandler::FuncOnEvent(int eventCase)
 	STRUCT_SK_EVENT* const info = new(std::nothrow) STRUCT_SK_EVENT(m_skillTypeInfo->GetSkillName());
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0xe9, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0xe9, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], Check OnUse, OnSuccess", m_skillTypeInfo->GetName());
 		return false;
 	}
 	if (!m_skillTypeInfo->AddInfo(eventCase, info))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0xf2, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0xf2, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], Check OnUse, OnSuccess", m_skillTypeInfo->GetName());
 		delete info;
 		return false;
@@ -48,7 +48,7 @@ bool CSkillScriptHandler::FuncSkillSplash(ParmQ& parm)
 	STRUCT_SK_SPLASH* const info = new(std::nothrow) STRUCT_SK_SPLASH(m_skillTypeInfo->GetSkillName());
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x10b, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x10b, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail new", m_skillTypeInfo->GetName());
 		return false;
 	}
@@ -61,7 +61,7 @@ bool CSkillScriptHandler::FuncSkillSplash(ParmQ& parm)
 	}
 	if (!m_skillTypeInfo->AddInfo(0x2716, info))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x119, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x119, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail Add", m_skillTypeInfo->GetName());
 		delete info;
 		return false;
@@ -76,7 +76,7 @@ bool CSkillScriptHandler::FuncSkillCommonIntValue(int func, ParmQ& parm)
 	STRUCT_SK_INTVALUE* const info = new(std::nothrow) STRUCT_SK_INTVALUE(m_skillTypeInfo->GetName());
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x12f, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x12f, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail new", m_skillTypeInfo->GetName());
 		return false;
 	}
@@ -88,7 +88,7 @@ bool CSkillScriptHandler::FuncSkillCommonIntValue(int func, ParmQ& parm)
 	}
 	if (!m_skillTypeInfo->AddInfo(func, info))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x13c, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x13c, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail Add", m_skillTypeInfo->GetName());
 		delete info;
 		return false;
@@ -149,14 +149,14 @@ bool CSkillScriptHandler::FuncSkillKnockBack(ParmQ& parm)
 	STRUCT_SK_EVENT* const event = GetEventCase();
 	if (event == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x17b, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x17b, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail get event", m_skillTypeInfo->GetName());
 		return false;
 	}
 	STRUCT_SK_INTVALUE* const info = new(std::nothrow) STRUCT_SK_INTVALUE(m_skillTypeInfo->GetSkillName());
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x184, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x184, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail new", m_skillTypeInfo->GetName());
 		return false;
 	}
@@ -168,7 +168,7 @@ bool CSkillScriptHandler::FuncSkillKnockBack(ParmQ& parm)
 	}
 	if (!event->AddInfo(0x271f, info))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x190, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x190, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail add", m_skillTypeInfo->GetName());
 		delete info;
 		return false;
@@ -182,28 +182,28 @@ bool CSkillScriptHandler::FuncSkillNoDamage()
 {
 	if (m_eventCase != 0x2711)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x19e, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x19e, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillNoDamage, Need OnUse:");
 		return false;
 	}
 	STRUCT_SK_EVENT* const event = GetEventCase();
 	if (event == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x1a8, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x1a8, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail get event", m_skillTypeInfo->GetName());
 		return false;
 	}
 	STRUCT_SK_NODAMAGE* const info = new(std::nothrow) STRUCT_SK_NODAMAGE(m_skillTypeInfo->GetSkillName());
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x1b1, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x1b1, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail new", m_skillTypeInfo->GetName());
 		return false;
 	}
 	// a second one is no error here, unlike the others (0x71af1c)
 	if (!event->AddInfo(0x2720, info))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillScriptHandler.cpp", 0x1b9, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skillscripthandler.cpp", 0x1b9, "[SkillScriptHandler]  %s", m_skillTypeInfo->GetSkillName().c_str());
 		EventLog("SkillName[%s], fail add", m_skillTypeInfo->GetName());
 		delete info;
 		return true;

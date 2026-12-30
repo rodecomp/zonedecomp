@@ -206,7 +206,7 @@ void CISvrIOPacketHandler::OnIZ_MEMORIALDUNGEON_COMMAND(const PACKET_IZ_MEMORIAL
 			packet.msgID = 0xaf0;
 			packet.color = 0xff;
 			pc->Send(sizeof(packet), (const char*)&packet);
-			pc->AddErrorCnt("ISvrIOPacketHandler.cpp", 0x388, 4, timeGetTime());
+			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\isvriopackethandler.cpp", 0x388, 4, timeGetTime());
 			break;
 		}
 	}
@@ -923,7 +923,7 @@ void DisconnectAll()
 	outpacket.PacketType = HEADER_SC_NOTIFY_BAN;
 	outpacket.ErrorCode = 0;
 	CCharacterMgr::GetObj()->BroadCastExceptME(sizeof(outpacket), (char*)&outpacket, "gravity");
-	NCriticalErrorLog::GetObj()->WriteFmt("ISvrIOPacketHandler.cpp", 2237, "DisconnectAll()");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\isvriopackethandler.cpp", 2237, "DisconnectAll()");
 	shutdownlog();
 }
 
@@ -1073,7 +1073,7 @@ void CISvrIOPacketHandler::OnDisconnectCharacter(int len)
 	outpacket.PacketType = HEADER_SC_NOTIFY_BAN;
 	outpacket.ErrorCode = 0;
 	((CPC*)ch)->Send(sizeof(outpacket), (const char*)&outpacket);
-	ch->AddErrorCnt("ISvrIOPacketHandler.cpp", 2632, 4, timeGetTime());
+	ch->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\isvriopackethandler.cpp", 2632, 4, timeGetTime());
 	}
 }
 
@@ -1420,7 +1420,7 @@ void CISvrIOPacketHandler::OnUpdateCharGDID(int len)
 	m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 	if (g_ZGuildMgr.SearchGuild(packet.GDID) == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("ISvrIOPacketHandler.cpp", 2579,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\isvriopackethandler.cpp", 2579,
 			"CISvrIOPacketHandler :: OnUpdateCharGDID GDID == NULL");
 		return;
 	}
@@ -1578,7 +1578,7 @@ void CISvrIOPacketHandler::OnIZ_MEMORIALDUNGEON_SYNC2(const int in_Length)
 		CMemorialDungeonMgr::GetObj()->Remove(packet->hPartyID);
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("ISvrIOPacketHandler.cpp", 3836, "unknown event found");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\isvriopackethandler.cpp", 3836, "unknown event found");
 		break;
 	}
 }
@@ -1771,7 +1771,7 @@ void CISvrIOPacketHandler::OnIZ_MEMORIALDUNGEON_SYNC(const PACKET_IZ_MEMORIALDUN
 		CMemorialDungeonMgr::GetObj()->Remove(in_packet.hPartyID);
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("ISvrIOPacketHandler.cpp", 837, "unknown event found");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\isvriopackethandler.cpp", 837, "unknown event found");
 		break;
 	}
 }

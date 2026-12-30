@@ -15,7 +15,7 @@ bool CMEventDB::LoadV2(int in_aid, std::vector<_MEventItemInfo>& io_zenyList, st
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 72, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 72, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -38,7 +38,7 @@ bool CMEventDB::LoadV2(int in_aid, std::vector<_MEventItemInfo>& io_zenyList, st
 
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 99, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 99, NULL);
 			Handler.Disconnect();
 			return false;
 		}
@@ -76,7 +76,7 @@ bool CMEventDB::LoadV2_Type3(int in_aid, int in_gid, int in_mapID, const char* i
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 143, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 143, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -102,7 +102,7 @@ bool CMEventDB::LoadV2_Type3(int in_aid, int in_gid, int in_mapID, const char* i
 
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 173, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 173, NULL);
 			Handler.Disconnect();
 			return false;
 		}
@@ -146,7 +146,7 @@ bool CMEventDB::LoadV2_Type4(int in_aid, int in_gid, int in_mapID, const char* i
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 224, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 224, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -171,7 +171,7 @@ bool CMEventDB::LoadV2_Type4(int in_aid, int in_gid, int in_mapID, const char* i
 
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 253, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 253, NULL);
 			Handler.Disconnect();
 			return false;
 		}
@@ -214,7 +214,7 @@ bool CMEventDB::LoadV2_Type5(int in_aid, int in_gid, int in_mapID, const char* i
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 303, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 303, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -239,7 +239,7 @@ bool CMEventDB::LoadV2_Type5(int in_aid, int in_gid, int in_mapID, const char* i
 
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 332, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 332, NULL);
 			Handler.Disconnect();
 			return false;
 		}
@@ -315,7 +315,7 @@ bool CMEventDB::DeleteV2(int in_MNum, int in_GID, int in_mapID, const char* in_m
 		Handler.BindParameter(8, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &g_freeServer, 0, &cbInt);
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("CMEventDB.cpp", 412, "RO.inf [ETC] MOBILE_EVENT invalid value");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 412, "RO.inf [ETC] MOBILE_EVENT invalid value");
 		return false;
 	}
 
@@ -324,7 +324,7 @@ bool CMEventDB::DeleteV2(int in_MNum, int in_GID, int in_mapID, const char* in_m
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CMEventDB.cpp", 421, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 421, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -332,7 +332,7 @@ bool CMEventDB::DeleteV2(int in_MNum, int in_GID, int in_mapID, const char* in_m
 
 	if (nRet == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CMEventDB.cpp", 430,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cmeventdb.cpp", 430,
 			"[ETC] MOBILE_EVENT DB Error >> ZSID(%d), GID(%d) (Already Delete Data)", zsid, in_GID);
 		return false;
 	}

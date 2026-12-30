@@ -16,7 +16,7 @@ int CStorePasswordDB::GetStorePassword(int aid, _STORE_PASSWORD_INFO& info)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CStorePasswordDB.cpp", 86, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstorepassworddb.cpp", 86, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -37,7 +37,7 @@ int CStorePasswordDB::GetStorePassword(int aid, _STORE_PASSWORD_INFO& info)
 	}
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("CStorePasswordDB.cpp", 108, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstorepassworddb.cpp", 108, NULL);
 		Handler.Disconnect();
 		return -1;
 	}
@@ -58,7 +58,7 @@ int CStorePasswordDB::InsertStorePassword(int aid)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CStorePasswordDB.cpp", 128, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstorepassworddb.cpp", 128, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -83,7 +83,7 @@ int CStorePasswordDB::UpdateStorePassword(int aid, _STORE_PASSWORD_INFO& info)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CStorePasswordDB.cpp", 158, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstorepassworddb.cpp", 158, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return -1;
@@ -105,7 +105,7 @@ int CStorePasswordDB::GetCashPassword(int aid, _CASHSHOP_PASSWORD_INFO& info)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CStorePasswordDB.cpp", 184, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstorepassworddb.cpp", 184, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return -1;
@@ -126,7 +126,7 @@ int CStorePasswordDB::GetCashPassword(int aid, _CASHSHOP_PASSWORD_INFO& info)
 	}
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CStorePasswordDB.cpp", 207, "%s", Handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstorepassworddb.cpp", 207, "%s", Handler.GetErrorString().c_str());
 		Handler.Disconnect();
 		return -1;
 	}
@@ -147,7 +147,7 @@ int CStorePasswordDB::InsertCashPassword(int aid)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CStorePasswordDB.cpp", 226, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstorepassworddb.cpp", 226, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return -1;
@@ -172,7 +172,7 @@ int CStorePasswordDB::UpdateCashPassword(int aid, _CASHSHOP_PASSWORD_INFO& info)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CStorePasswordDB.cpp", 249, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstorepassworddb.cpp", 249, "%s", Handler.GetErrorString().c_str());
 			Handler.Disconnect();
 		}
 		return -1;
