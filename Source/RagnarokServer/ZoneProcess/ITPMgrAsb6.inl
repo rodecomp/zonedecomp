@@ -955,6 +955,7 @@ void CITPMgr::GetArmor(unsigned long type)
 			char message[128] = { 0 };
 			sprintf_s(message, sizeof(message), "CITPMgr::GetArmor, new %s failed", std::tr1::get<1>(object).c_str());
 			FailLoadItemDB(message, "DB Load Error");
+			return;
 		}
 
 		item->m_ITID = itp.m_ITID;
@@ -986,6 +987,7 @@ void CITPMgr::GetArmor(unsigned long type)
 		{
 			delete item;
 			FailLoadItemDB("CITPMgr::GetArmor, AddITP failed", "DB Load Error");
+			return;
 		}
 	}
 }

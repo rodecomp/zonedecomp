@@ -579,7 +579,6 @@ CActor::SKILL_RETURN CPCFriendClass::SJ_NOVAEXPLOSING(CPC* in_cpPC, CCharacter* 
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
-// 0x461ae9: a player's own strength and burden weigh it down; again to let it go
 // OFFSET: 0x00461AE9
 // FUNCTION: fn_02818
 CActor::SKILL_RETURN CPCFriendClass::SJ_GRAVITYCONTROL(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
@@ -595,14 +594,12 @@ CActor::SKILL_RETURN CPCFriendClass::SJ_GRAVITYCONTROL(CPC* in_cpPC, CCharacter*
 	}
 	else
 	{
-		int damage = in_cpPC->GetNormalAttackPower(in_cpTarget, 1, 0, 0, 0, 0);
-		damage += static_cast<CPC*>(in_cpTarget)->m_pcitemInventoryMgr.GetBodyItemWeight() / 10;
+		const int atk = in_cpPC->GetNormalAttackPower(in_cpTarget, 1, 0, 0, 0, 0);
+		int damage = atk + static_cast<CPC*>(in_cpTarget)->m_pcitemInventoryMgr.GetBodyItemWeight() / 10;
 		damage -= static_cast<CActor*>(in_cpPC)->GetModifiedTargetTotalDEF(in_cpTarget);
-		const int percent = CActorFormula_CommonSupport(in_cpPC).GetFinalDamageATKPercent_AfterApplyTargetMDEF(in_cpTarget, 251);
-		const double factor = percent / 100.0;
-		if (damage < 0)
-			damage = 0;
-		in_cpTarget->SetEffective(EFST_GRAVITYCONTROL, cpSK_SJ_GRAVITYCONTROL->GetVAL1(in_Data.skLevel), 1, (int)(factor * damage), 0, 0);
+		const double factor = CActorFormula_CommonSupport(in_cpPC).GetFinalDamageATKPercent_AfterApplyTargetMDEF(in_cpTarget, 251) / 100.0;
+		const int val = static_cast<int>(factor * (damage >= 0 ? damage : 0));
+		in_cpTarget->SetEffective(EFST_GRAVITYCONTROL, cpSK_SJ_GRAVITYCONTROL->GetVAL1(in_Data.skLevel), 1, val, 0, 0);
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
 }

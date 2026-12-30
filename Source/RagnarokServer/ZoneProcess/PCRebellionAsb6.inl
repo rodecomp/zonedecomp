@@ -954,7 +954,6 @@ struct RL_HAMMER_OF_GOD_Operation : public SkillStuff::Operation_BT
 };
 }  // namespace
 
-// ASB6 0x42861b: without the player's marker it falls up to eight cells beside the target; takes all the coins
 // OFFSET: 0x0045DAC0
 // FUNCTION: fn_02765
 CActor::SKILL_RETURN CPCFriendClass::RL_HAMMER_OF_GOD(CPC* in_cpPC, CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
@@ -966,9 +965,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_HAMMER_OF_GOD(CPC* in_cpPC, CCharacter* 
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
 	const int dx = in_cpPC->m_pathInfo.m_moveInfo.xPos - xPos;
 	const int dy = in_cpPC->m_pathInfo.m_moveInfo.yPos - yPos;
-	const double distance = sqrt((double)(dy * dy + dx * dx));
-	const double range = cpSK_RL_HAMMER_OF_GOD->GetAttackRange(in_Data.skLevel) + 1;
-	if (distance > range)
+	if (sqrt((double)(dy * dy + dx * dx)) > cpSK_RL_HAMMER_OF_GOD->GetAttackRange(in_Data.skLevel) + 1)
 	{
 		in_cpPC->SkillUseAck(SKID_RL_HAMMER_OF_GOD, 0, false, USESKILL_FAIL_POS);
 		return (CActor::SKILL_RETURN)5;
@@ -977,9 +974,8 @@ CActor::SKILL_RETURN CPCFriendClass::RL_HAMMER_OF_GOD(CPC* in_cpPC, CCharacter* 
 	const unsigned short coinCount = in_cpPC->m_pcSkill.GetNumOfSpirits();
 	const int coins = (short)coinCount;
 	in_cpPC->m_pcSkill.MinusSpirits(coinCount);
-	int plusPercent;  // for each coin
-	const int marker = in_cpTarget->GetEffective(EFST_C_MARKER, 0);
-	if (in_cpPC->GetAccountID() != marker)
+	int percent = 0;
+	if (in_cpPC->GetAccountID() != in_cpTarget->GetEffective(EFST_C_MARKER, 0))
 	{
 		const int x = xPos - 7 + GetServerRandom(0, 20000) % 15;
 		const int y = yPos - 7 + GetServerRandom(0, 20000) % 15;
@@ -992,16 +988,13 @@ CActor::SKILL_RETURN CPCFriendClass::RL_HAMMER_OF_GOD(CPC* in_cpPC, CCharacter* 
 			xPos = x;
 			yPos = y;
 		}
-		plusPercent = cpSK_RL_HAMMER_OF_GOD->GetVAL4(in_Data.skLevel);
+		percent = cpSK_RL_HAMMER_OF_GOD->GetVAL4(in_Data.skLevel) * coins + cpSK_RL_HAMMER_OF_GOD->GetATKPercent(in_Data.skLevel);
 	}
 	else
-		plusPercent = cpSK_RL_HAMMER_OF_GOD->GetVAL1(in_Data.skLevel);
-	const int coinBonus = plusPercent * coins;
-	const int percent = coinBonus + cpSK_RL_HAMMER_OF_GOD->GetATKPercent(in_Data.skLevel);
+		percent = cpSK_RL_HAMMER_OF_GOD->GetVAL1(in_Data.skLevel) * coins + cpSK_RL_HAMMER_OF_GOD->GetATKPercent(in_Data.skLevel);
 	in_cpPC->NotifyGroundSkillUsing(SKID_RL_HAMMER_OF_GOD, (short)in_Data.skLevel, (short)xPos, (short)yPos, timeGetTime());
 	RL_HAMMER_OF_GOD_Operation op(in_cpPC);
-	CMapRes* const map = in_cpPC->GetMapRes();
-	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(map, xPos, yPos, cpSK_RL_HAMMER_OF_GOD->GetSplashRange(in_Data.skLevel)), op);
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), xPos, yPos, cpSK_RL_HAMMER_OF_GOD->GetSplashRange(in_Data.skLevel)), op);
 	op.final(in_Data.skLevel, percent, cpSK_RL_HAMMER_OF_GOD->GetStunTM(in_Data.skLevel));
 	return CActor::SKILL_RETURN_SUCCESS;
 }

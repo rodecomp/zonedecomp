@@ -1205,17 +1205,15 @@ int CCharSkill::ExecuteTargetSkill(CCharacter* in_cpSrc, CCharacter* in_cpTarget
 	return 10;
 }
 
-// An area from the skill table around the target: type 1 a square, type 2 x by y.
 // OFFSET: 0x00474977
 // FUNCTION: fn_03397
 int CCharSkill::ExecuteSplashSkill(CCharacter* in_cpSrc, CCharacter* in_cpTarget, STRUCT_SK_SPLASH* in_pSplash, const int in_SKID,
 	MSG_TYPE4_FIVEDWORD* in_pData, SKILLATTACK_MSG* in_pMsg)
 {
-	const int SKID = in_SKID;
-	CSkillTypeInfo2* info = (CSkillTypeInfo2*)g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)SKID);
-	BroadcastSkillEffect(in_cpSrc, (unsigned short)SKID, in_cpTarget->GetAccountID(), in_pData->data5);
+	CSkillTypeInfo2* info = (CSkillTypeInfo2*)g_skillTypeInfoMgr.SearchSkillTypeInfo(LOWORD(in_SKID));
+	BroadcastSkillEffect(in_cpSrc, LOWORD(in_SKID), in_cpTarget->GetAccountID(), in_pData->data5);
 	MSG_TYPE1_TWODWORD msg;
-	msg.data1 = SKID;
+	msg.data1 = in_SKID;
 	msg.data2 = in_pData->data5;
 	const int atkPercent = info->GetATKPercent(in_pData->data5);
 	const int hitPercent = info->GetHitPercent(in_pData->data5);
@@ -1227,7 +1225,7 @@ int CCharSkill::ExecuteSplashSkill(CCharacter* in_cpSrc, CCharacter* in_cpTarget
 	if (in_pSplash->shape == 1)
 	{
 		const int range = info->GetSplashRange(in_pData->data5);
-		MSG_TYPE2_THREEDWORD splash(SKID, (int)in_pData->data5, 0);
+		MSG_TYPE2_THREEDWORD splash(in_SKID, (int)in_pData->data5, 0);
 		actor->SplashAttack(atkPercent, (short)x, (short)y, 0, range, range, in_cpSrc->GetAccountID(), &splash, atkPercent, 1);
 	}
 	else if (in_pSplash->shape == 2)

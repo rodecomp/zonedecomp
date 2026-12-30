@@ -1430,8 +1430,11 @@ void SO_ELEMENTAL_SHIELD_Operation::final(int in_SKLevel) const
 		return;
 	CPC* pc = m_cpPC;
 	const int maxSP = pc->GetMaxSP();
-	const int shieldHP = cpSK_SO_ELEMENTAL_SHIELD->GetShieldHP(in_SKLevel) + maxSP;
-	const int hp = (pc->m_characterInfo.clevel + pc->m_characterInfo.Int) * 65 + shieldHP;
+	const int shieldHP = cpSK_SO_ELEMENTAL_SHIELD->GetShieldHP(in_SKLevel);
+	const int base = shieldHP + maxSP;
+	int intel = pc->m_characterInfo.Int;
+	intel += pc->m_characterInfo.clevel;
+	const int hp = intel * 65 + base;
 	const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 	for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
 	{
@@ -1454,8 +1457,8 @@ void SU_SHRIMPARTYoperation::final(int in_SKLevel) const
 {
 	// GLOBAL: gl_03936
 	static SK_SU_FRESHSHRIMP* cpFreshShrimp = static_cast<SK_SU_FRESHSHRIMP*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SU_FRESHSHRIMP));
-	const int healPercent = m_cpPC->m_pcSkill.GetSkillLevel(SKID_SU_SPIRITOFSEA, 0) > 0 ? 80 : 50;
-	const int interval = cpFreshShrimp->GetVAL1((short)m_cpPC->m_pcSkill.GetSkillLevel(SKID_SU_FRESHSHRIMP, 0));
+	const int healPercent = 0 < m_cpPC->GetSkillLevel(SKID_SU_SPIRITOFSEA, 0) ? 80 : 50;
+	const int interval = cpFreshShrimp->GetVAL1(m_cpPC->m_pcSkill.GetSkillLevel(SKID_SU_FRESHSHRIMP, 0));
 	for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
 	{
 		CActor* actor = *iter;

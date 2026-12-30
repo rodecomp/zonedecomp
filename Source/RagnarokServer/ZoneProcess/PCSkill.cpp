@@ -101,27 +101,7 @@ __forceinline bool P1_IsPlusAttRangeSkill(unsigned short in_SKID)
 	}
 	return false;
 }
-
-// 3: third job, 2: second job, 1: first job, 0: novice or other
-// INLINED
-__forceinline unsigned int P1_GetJobTier(int in_Job)
-{
-	unsigned int tier = 0;
-	if (in_Job > 4251 && in_Job < 4300)
-		tier = 4;
-	else if (static_cast<unsigned short>(in_Job - 0xfd6) <= 0x3a)
-		tier = 3;
-	else if (IsSecondJob(in_Job))
-		tier = 2;
-	else if (IsFirstJob(in_Job))
-		tier = 1;
-	else if (static_cast<unsigned int>(in_Job - 4239) <= 3)
-		tier = 3;
-	return tier;
 }
-}
-
-
 
 // OFFSET: 0x006BADAD
 // FUNCTION: fn_17408
@@ -1380,15 +1360,38 @@ int CPCSkill::IsEnableSkill(unsigned short in_SKID, short in_Level)
 	int validJob = ti->GetAvailableJobLevel_ValidJob();
 	if (needJobLevel != 0)
 	{
-		if (validJob == in_Level)
+		const int job = in_Level;
+		if (validJob == job)
 		{
 			if (jobLevel < needJobLevel)
 				return 0;
 		}
 		else
 		{
-			const unsigned int myTier = P1_GetJobTier(in_Level);
-			const unsigned int reqTier = P1_GetJobTier(validJob);
+			int myTier = 0;
+			if (in_Level > 4251 && in_Level < 4300)
+				myTier = 4;
+			else if (static_cast<unsigned short>(in_Level - 0xfd6) <= 0x3a)
+				myTier = 3;
+			else if (IsSecondJob(job))
+				myTier = 2;
+			else if (IsFirstJob(job))
+				myTier = 1;
+			else if (static_cast<unsigned int>(job - 4239) <= 3)
+				myTier = 3;
+
+			int reqTier = 0;
+			if (validJob > 4251 && validJob < 4300)
+				reqTier = 4;
+			else if (static_cast<unsigned short>(validJob - 0xfd6) <= 0x3a)
+				reqTier = 3;
+			else if (IsSecondJob(validJob))
+				reqTier = 2;
+			else if (IsFirstJob(validJob))
+				reqTier = 1;
+			else if (static_cast<unsigned int>(validJob - 4239) <= 3)
+				reqTier = 3;
+
 			if (myTier <= reqTier)
 				return 0;
 			if (reqTier == 3)
@@ -1684,17 +1687,14 @@ bool CPCSkill::LoadSkill3rd_Correction()
 		if (firstJobLv != NULL && secondJobLv != NULL)
 		{
 			const int total = GetTotalFirstJobSkillLevel() + GetTotalSecondJobSkillLevel() + GetTotalThirdJobSkillLevel();
-			const int jobLv = m_pc->m_characterInfo.joblevel;
-			const int secondLv = secondJobLv->Data;
-			const int firstLv = firstJobLv->Data;
-			const int maxPoint = secondLv + (firstLv - 3) + jobLv;
+			const int maxPoint = (firstJobLv->Data - 1) + (secondJobLv->Data - 1) + (m_pc->m_characterInfo.joblevel - 1);
 			if (maxPoint >= total)
 			{
 				if (m_pc->m_characterInfo.sppoint != maxPoint - total)
 				{
 					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd3d,
 						"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d) mysppoint(%d)",
-						m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstLv, secondLv, jobLv, m_pc->m_characterInfo.sppoint);
+						m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstJobLv->Data, secondJobLv->Data, m_pc->m_characterInfo.joblevel, m_pc->m_characterInfo.sppoint);
 					m_pc->m_characterInfo.sppoint = (short)(maxPoint - total);
 					if (m_pc->m_characterInfo.sppoint < 0)
 						m_pc->m_characterInfo.sppoint = 0;
@@ -1704,7 +1704,7 @@ bool CPCSkill::LoadSkill3rd_Correction()
 			{
 				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xd4d,
 					"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d)",
-					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstLv, secondLv, jobLv);
+					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstJobLv->Data, secondJobLv->Data, m_pc->m_characterInfo.joblevel);
 				return false;
 			}
 		}
@@ -1781,22 +1781,19 @@ bool CPCSkill::LoadSkill3rd_Correction()
 		if (firstJobLv != NULL && secondJobLv != NULL)
 		{
 			const int total = GetTotalFirstJobSkillLevel() + GetTotalSecondJobSkillLevel() + GetTotalThirdJobSkillLevel();
-			const int jobLv = m_pc->m_characterInfo.joblevel;
-			const int secondLv = secondJobLv->Data;
-			const int firstLv = firstJobLv->Data;
-			const int maxPoint = secondLv + (firstLv - 3) + jobLv;
+			const int maxPoint = (firstJobLv->Data - 1) + (secondJobLv->Data - 1) + (m_pc->m_characterInfo.joblevel - 1);
 			if (maxPoint < total)
 			{
 				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdb1,
 					"sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d)",
-					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstLv, secondLv, jobLv);
+					m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstJobLv->Data, secondJobLv->Data, m_pc->m_characterInfo.joblevel);
 				return false;
 			}
 			if (m_pc->m_characterInfo.sppoint != maxPoint - total)
 			{
 				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\skill\\cpcskill.cpp", 0xdbf,
 						"2ndUpperExtended sk point mismatch GID(%d) FirstJobSKlv(%d),SecondJobSKlv(%d),ThirdJobSKlv(%d),FirstJobLv(%d),SecondJobLv(%d),JobLv(%d) mysppoint(%d)",
-						m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstLv, secondLv, jobLv, m_pc->m_characterInfo.sppoint);
+						m_pc->GetCharacterID(), GetTotalFirstJobSkillLevel(), GetTotalSecondJobSkillLevel(), GetTotalThirdJobSkillLevel(), firstJobLv->Data, secondJobLv->Data, m_pc->m_characterInfo.joblevel, m_pc->m_characterInfo.sppoint);
 				m_pc->m_characterInfo.sppoint = (short)(maxPoint - total);
 				if (m_pc->m_characterInfo.sppoint < 0)
 					m_pc->m_characterInfo.sppoint = 0;
@@ -2554,9 +2551,13 @@ int CPCSkill::GetLimitedSkillNum(unsigned long in_SKID)
 // FUNCTION: fn_19607
 void CPCSkill::SetPostdelaySkill(unsigned long in_SKID, unsigned long in_Delay)
 {
-	m_coolTimes.Start(in_SKID, in_Delay, timeGetTime());
+	SKILL_COOLTIME coolTime;
+	coolTime.RemainMS = in_Delay + timeGetTime();
+	coolTime.TotalMS = in_Delay;
+	const int skid = in_SKID;
+	m_coolTimes.m_list[skid] = coolTime;
 
-	PCSKILL41_PKT_SKILL_POSTDELAY packet = { 0 };
+	PCSKILL41_PKT_SKILL_POSTDELAY packet;
 	packet.PacketType = HEADER_ZC_SKILL_POSTDELAY;
 	packet.SKID = (unsigned short)in_SKID;
 	packet.DelayTM = in_Delay;
