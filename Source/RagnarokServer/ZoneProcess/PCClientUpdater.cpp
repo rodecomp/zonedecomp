@@ -1573,7 +1573,7 @@ int CPCClientUpdater::MapMove(const char* mapName, short xPos, short yPos, unsig
 	if (m_pc->m_exchangeItemInfo.AID != 0)
 		m_pc->CancelExchangeItem();
 	m_pc->CancelMCStore();
-	m_pc->m_pcitemInventoryMgr.CancelBuyingStore();
+	m_pc->CancelBuyingStore();
 	m_pc->ClearMail();
 	m_pc->m_Open_SeSimpleCashShop = false;
 	m_pc->m_pcitemInventoryMgr.CloseRefiningUI();
@@ -1590,7 +1590,7 @@ int CPCClientUpdater::MapMove(const char* mapName, short xPos, short yPos, unsig
 	if (serverID != g_serverInfo.GetLocalServerID() && !g_serverInfo.IsActive(serverID))
 	{
 		m_pc->SendZCMsg(MSI_ZONE_MOVE_FAIL);
-		NCriticalErrorLog::GetObj()->WriteFmt("PCClientUpdater.cpp", 2149, "ZSVR(%d) Not Read...", serverID);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcclientupdater.cpp", 2149, "ZSVR(%d) Not Read...", serverID);
 		return 0;
 	}
 
@@ -1669,7 +1669,7 @@ int CPCClientUpdater::MapMove(const char* mapName, short xPos, short yPos, unsig
 		m_pc->ResetShownNpcs();
 		m_pc->ResetEffective(EFST_H_MINE, 0);
 		m_pc->ResetEffective(EFST_C_MARKER, 0);
-		m_pc->m_givenEfst.Reset();
+		m_pc->ResetGivenEfst();
 		m_pc->SetPVPRanking(0);
 		m_pc->m_pvpTotal = 0;
 		m_pc->ResetEffective(EFST_CASH_BOSS_ALARM, 0);
@@ -1736,7 +1736,9 @@ int CPCClientUpdater::MapMove(const char* mapName, short xPos, short yPos, unsig
 	{
 		if (!MapMove_SameServer(mapName, xPos, yPos))
 			return 0;
-		if (oldMapRes == m_pc->m_mapRes)
+		CMapRes* newMapRes = m_pc->m_mapRes;
+		m_pc->OnMapMoved();
+		if (oldMapRes == newMapRes)
 			oldMapRes = NULL;
 	}
 	else if (!MapMove_OtherServer(serverID, mapName, xPos, yPos, NAID))

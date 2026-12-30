@@ -848,6 +848,11 @@ public:
 	void SetLastOpenMailName(char*);
 	void ResetItemScriptEvent();
 	bool IsStatusFixed() const;
+	void OnMapMoved();
+	// INLINED
+	void CancelBuyingStore() { m_pcitemInventoryMgr.CancelBuyingStore(); }
+	// INLINED
+	void ResetGivenEfst() { m_givenEfst.Reset(); }
 	virtual void ReduceSPByUseSkill(int);
 	virtual bool IsExistItem(int, int, bool);
 	virtual bool ConsumeItemByUseSkill(int, int, bool);

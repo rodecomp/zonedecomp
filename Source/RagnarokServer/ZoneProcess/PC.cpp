@@ -1912,6 +1912,11 @@ bool CPC::IsStatusFixed() const
 	return false;
 }
 
+// FOLDED: fn_00591
+void CPC::OnMapMoved()
+{
+}
+
 // OFFSET: 0x0049E7EB
 // FUNCTION: fn_04290
 void CPC::SendShieldInfo()
