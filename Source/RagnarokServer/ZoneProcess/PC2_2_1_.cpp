@@ -2366,7 +2366,7 @@ int CPC::OperSkillToChar22_1_SA_family(int SKID, int level, int spCost, int ITID
 	const int property = typeInfo != NULL ? (int)typeInfo->GetProperty() : 0;
 	if (property == PROPERTY_NOTHING)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PC2_2(1).cpp", 0x52b,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc2_2(1).cpp", 0x52b,
 			"OperSkillToChar22_1_SA_family get PROPERTY_NOTHING SKID=%d AID=%d,GID=%d,Name=%s", SKID, GetAccountID(),
 			GetCharacterID(), m_characterInfo.characterName);
 		return 0;

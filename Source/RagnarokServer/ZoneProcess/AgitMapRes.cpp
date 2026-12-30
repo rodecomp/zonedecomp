@@ -392,7 +392,7 @@ CNPC* CAgitMapRes::GetNPC(int in_id)  // 0x6966a3: a wrong job is reported, the 
 			{
 				const int job = npc->m_characterInfo.job;
 				if (job != JT_1_M_JOBTESTER && job != JT_EMPELIUM && job != JT_4_F_KAFRA1)
-					NCriticalErrorLog::GetObj()->WriteFmt("AgitMapRes.cpp", 0x369, "[AGIT] This isn't a AGIT NPC JOB TYPE, NpcJobType(%d), no(%d)",
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\agitmapres.cpp", 0x369, "[AGIT] This isn't a AGIT NPC JOB TYPE, NpcJobType(%d), no(%d)",
 						job, in_id);
 				return npc;
 			}
@@ -407,7 +407,7 @@ CNPC* CAgitMapRes::GetNPC(int in_id)  // 0x6966a3: a wrong job is reported, the 
 		{
 			const int job = guardian->m_characterInfo.job;
 			if (job != JT_ARCHER_GUARDIAN && job != JT_KNIGHT_GUARDIAN && job != JT_SOLDIER_GUARDIAN)
-				NCriticalErrorLog::GetObj()->WriteFmt("AgitMapRes.cpp", 0x37a, "[AGIT] This isn't a GUARDIAN JOB TYPE, NpcJobType(%d), no(%d)",
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\agitmapres.cpp", 0x37a, "[AGIT] This isn't a GUARDIAN JOB TYPE, NpcJobType(%d), no(%d)",
 					job, in_id);
 			return guardian;
 		}

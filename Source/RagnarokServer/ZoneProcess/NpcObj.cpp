@@ -111,7 +111,7 @@ int CNpc::GetActionScriptPos(int pos)
 	int idx = pos - 1;
 	if (idx < m_actCount && idx >= 0)
 		return m_actionScriptPos[idx];
-	NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcObj.Cpp", 124, "OUT OF RANGE: GetActionScriptPos(%d)", idx);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcobj.cpp", 124, "OUT OF RANGE: GetActionScriptPos(%d)", idx);
 	return 0;
 }
 

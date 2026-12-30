@@ -1294,10 +1294,10 @@ void CNPCSkill::OnUseGroundSkill(int skill, int in_xPos, int in_yPos, int a, int
 			}
 		}
 		else
-			m_npc->AddErrorCnt("NPCSkill.cpp", 1288, 4, timeGetTime());
+			m_npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcskill.cpp", 1288, 4, timeGetTime());
 	}
 	else
-		m_npc->AddErrorCnt("NPCSkill.cpp", 1280, 4, timeGetTime());
+		m_npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcskill.cpp", 1280, 4, timeGetTime());
 }
 
 // ASB6 0x4fab60

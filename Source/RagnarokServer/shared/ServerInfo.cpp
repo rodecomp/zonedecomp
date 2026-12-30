@@ -211,7 +211,7 @@ bool CServerInfo::Init2(const int in_Type, const int in_SID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CServerInfoMgr.cpp", 367, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\cserverinfomgr.cpp", 367, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -252,7 +252,7 @@ bool CServerInfo::Init2(const int in_Type, const int in_SID)
 
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CServerInfoMgr.cpp", 411, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\cserverinfomgr.cpp", 411, NULL);
 			Handler.Disconnect();
 			return false;
 		}

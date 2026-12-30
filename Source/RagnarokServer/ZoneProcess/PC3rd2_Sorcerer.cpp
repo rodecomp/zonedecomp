@@ -1673,7 +1673,7 @@ CActor::SKILL_RETURN CPC::SO_EL_ANALYSIS(const MSG_TYPE_SKILLDATA& in_Data)
 			this->SetEffective(EFST_SO_EL_ANALYSIS_DISASSEMBLY_OPERATOR, 9999, 1, 0, 0, 0);
 			return SKILL_RETURN_SUCCESS;
 		}
-		this->AddErrorCnt("PC3rd2_Sorcerer.cpp", 2782, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_sorcerer.cpp", 2782, 4, timeGetTime());
 	}
 	else if (in_Data.skLevel == 2)
 	{
@@ -1687,7 +1687,7 @@ CActor::SKILL_RETURN CPC::SO_EL_ANALYSIS(const MSG_TYPE_SKILLDATA& in_Data)
 			this->SetEffective(EFST_SO_EL_ANALYSIS_COMBINATION_OPERATOR, 9999, 1, 0, 0, 0);
 			return SKILL_RETURN_SUCCESS;
 		}
-		this->AddErrorCnt("PC3rd2_Sorcerer.cpp", 2802, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_sorcerer.cpp", 2802, 4, timeGetTime());
 	}
 	return SKILL_RETURN_FAIL;
 }

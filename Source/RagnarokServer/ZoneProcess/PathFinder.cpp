@@ -228,7 +228,7 @@ int CPathFinder::GetMapWidth()
 	}
 	__except (EXCEPTION_EXECUTE_HANDLER)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PathFinder.cpp", 0xc0, "GetMapWidth Exception");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pathfinder.cpp", 0xc0, "GetMapWidth Exception");
 	}
 	return 0;
 }

@@ -518,7 +518,7 @@ void CPC::GC_POISONINGWEAPONoperation(int in_ITID)
 	static SK_GC_POISONINGWEAPON* cpSK_GC_POISONINGWEAPON = (SK_GC_POISONINGWEAPON*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GC_POISONINGWEAPON);
 	if (this->GetEffective(EFST_GC_POISONINGWEAPON_OPERATOR, 0) == 0)
 	{
-		this->AddErrorCnt("PC3rd1_sun.cpp", 923, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd1_sun.cpp", 923, 4, timeGetTime());
 		return;
 	}
 	this->ResetEffective(EFST_GC_POISONINGWEAPON_OPERATOR, 0);

@@ -24,7 +24,7 @@ const unsigned char* CReadBufferAddapter::View(int in_Bytes)
 {
 	if (m_ReadBytes + in_Bytes > m_DataBytes)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("Player\\Inventory\\CReadBufferAddapter.cpp", 33,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\inventory\\creadbufferaddapter.cpp", 33,
 			"Item Parse Buffer Overflow(%d)", in_Bytes);
 		return ReadPastEnd();
 	}
@@ -37,7 +37,7 @@ const unsigned char* CReadBufferAddapter::Get(int in_Bytes)
 {
 	if (m_ReadBytes + in_Bytes > m_DataBytes)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("Player\\Inventory\\CReadBufferAddapter.cpp", 53,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\player\\inventory\\creadbufferaddapter.cpp", 53,
 			"Item Parse Buffer Overflow(%d)", in_Bytes);
 		return ReadPastEnd();
 	}

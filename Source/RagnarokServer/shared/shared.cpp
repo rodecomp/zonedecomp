@@ -71,7 +71,7 @@ void	TraceF(const char *str, ...)
 	_vsnprintf_s(szBuffer, sizeof(szBuffer), _TRUNCATE, str, args);
 	va_end(args);
 
-	NTraceLog::GetObj()->WriteFmt("shared.cpp", 212, szBuffer);
+	NTraceLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\shared.cpp", 212, szBuffer);
 }
 
 // the zone's: no exception filter (MyMiniDumpUnhandledExceptionHandler has it) and no InitPacketLen

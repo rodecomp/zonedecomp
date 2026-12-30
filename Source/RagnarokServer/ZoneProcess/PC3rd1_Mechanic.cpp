@@ -288,7 +288,7 @@ void CPC::NC_MAGICDECOY_operate(int in_ITID)
 		(SK_NC_MAGICDECOY*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NC_MAGICDECOY);
 	if (!this->GetEffective(EFST_NC_MAGICDECOY_OPERATOR, 0))  // no list was sent
 	{
-		this->AddErrorCnt("PC3rd1_Mechanic.cpp", 146, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd1_mechanic.cpp", 146, 4, timeGetTime());
 		return;
 	}
 	this->ResetEffective(EFST_NC_MAGICDECOY_OPERATOR, 0);

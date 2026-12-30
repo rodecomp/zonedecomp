@@ -45,10 +45,10 @@ CNpc* CNpcMgr::Add(int npcID)
 		{
 			CCharacter* character = CCharacterMgr::GetObj()->FastFindCharacter(npcID);
 			if (character != NULL)
-				NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcMgr.Cpp", 44, "found Char");
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcmgr.cpp", 44, "found Char");
 			else
-				NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcMgr.Cpp", 48, "not found char");
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcMgr.Cpp", 52,
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcmgr.cpp", 48, "not found char");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcmgr.cpp", 52,
 				"NpcMgr.Add(%d) duplicated npcId %s mapname=%s", npcID, m_map[npcID]->GetName(),
 				m_map[npcID]->GetMapName());
 			delete npc;
