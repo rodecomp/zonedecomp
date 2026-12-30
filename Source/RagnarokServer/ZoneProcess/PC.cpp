@@ -12694,10 +12694,10 @@ void CPC::OnCZ_REQ_RANDOM_COMBINE_ITEM(int in_Length, const char* in_pPacket)
 		return;
 	}
 
-	const CLapineDdukddakBoxMgr::lcPick pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
-	const int newITID = pick.m_ITID;
-	const int newCount = pick.m_Count;
-	const unsigned short refiningLevel = pick.m_Refine;
+	const CLapineDdukddakBoxMgr::PICK_RESULT pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
+	const int newITID = std::get<0>(pick);
+	const int newCount = std::get<1>(pick);
+	const unsigned short refiningLevel = std::get<2>(pick);
 	if (newITID == 0)
 	{
 		ackPacket.result = 10;

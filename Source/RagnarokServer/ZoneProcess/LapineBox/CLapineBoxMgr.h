@@ -8,6 +8,7 @@
 
 #include <map>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -54,12 +55,7 @@ public:
 		lcResultInfo(const std::string in_OptionGroup, unsigned int in_RefineRatioSum, const std::vector<int>& in_RefineRatio);  // 0x447137
 		bool Add(int in_ITID, unsigned int in_Ratio, unsigned int in_Count);  // 0x4475c7
 	};
-	struct lcPick  // 12 bytes
-	{
-		unsigned short m_Refine;
-		unsigned int m_Count;
-		int m_ITID;  // 0: nothing
-	};
+	typedef std::tuple<int, unsigned int, unsigned short> PICK_RESULT;
 
 	static bool CreateInstance();  // 0x447675
 	static void DestroyInstance();  // 0x4477d0
@@ -77,7 +73,7 @@ public:
 	unsigned short GetNeedRefine(int in_BoxITID) const;  // 0x44789b
 	int CheckSourceItem(int in_BoxITID, int in_ITID, unsigned int in_Count) const;  // 0x44762d: 0, or the client's error 6 or 7
 	std::string GetOptionGroup(int in_BoxITID) const;  // 0x447827
-	lcPick PickResult(int in_BoxITID) const;  // 0x4476f1
+	PICK_RESULT PickResult(int in_BoxITID) const;  // 0x4476f1
 
 private:
 	CLapineDdukddakBoxMgr();  // 0x447089

@@ -496,7 +496,7 @@ std::string CLapineDdukddakBoxMgr::GetOptionGroup(int in_BoxITID) const
 
 // OFFSET: 0x004476F1
 // FUNCTION: fn_02321
-CLapineDdukddakBoxMgr::lcPick CLapineDdukddakBoxMgr::PickResult(int in_BoxITID) const
+CLapineDdukddakBoxMgr::PICK_RESULT CLapineDdukddakBoxMgr::PickResult(int in_BoxITID) const
 {
 	std::map<int, lcResultInfo>::const_iterator iter = m_Result.find(in_BoxITID);
 	int refine = 0;
@@ -531,11 +531,7 @@ CLapineDdukddakBoxMgr::lcPick CLapineDdukddakBoxMgr::PickResult(int in_BoxITID) 
 			}
 		}
 	}
-	lcPick pick;
-	pick.m_Refine = (unsigned short)refine;
-	pick.m_Count = item.m_Count;
-	pick.m_ITID = item.m_ITID;
-	return pick;
+	return PICK_RESULT(item.m_ITID, item.m_Count, (unsigned short)refine);
 }
 
 // OFFSET: 0x00448CF1

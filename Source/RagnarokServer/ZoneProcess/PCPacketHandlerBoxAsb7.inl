@@ -304,10 +304,10 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 	const int maxWeight = m_pc->GetBodyMaxItemWeight() > 1 ? m_pc->GetBodyMaxItemWeight() : 1;
 	if (m_pc->m_pcitemInventoryMgr.GetBodyItemWeight() * 100 / maxWeight >= MAX_WEIGHT_PERCENT)
 		return Box_SendMsg(m_pc, 0xb68);
-	const CLapineDdukddakBoxMgr::lcPick& pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
-	const unsigned short pickCount = (unsigned short)pick.m_Count;
-	const int pickITID = pick.m_ITID;
-	const unsigned short pickRefine = pick.m_Refine;
+	const CLapineDdukddakBoxMgr::PICK_RESULT pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
+	const unsigned short pickCount = (unsigned short)std::get<1>(pick);
+	const int pickITID = std::get<0>(pick);
+	const unsigned short pickRefine = std::get<2>(pick);
 	if (pickITID == 0)
 	{
 		result.result = 10;
