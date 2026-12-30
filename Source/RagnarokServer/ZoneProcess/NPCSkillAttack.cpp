@@ -4098,10 +4098,11 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 	SKILLATTACK_MSG msg;
 	msg.SKID = (unsigned short)SKID;
 	msg.targetAID = targetAID;
-	msg.skLevel = msg.m_SKLevel = (short)data->data5;
-	msg.m_HitCount = (short)data->data3;
-	msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 	msg.actionType = ACTION_SKILL;
+	msg.m_HitCount = (short)data->data3;
+	msg.m_SKLevel = (short)data->data5;
+	msg.skLevel = (short)data->data5;
+	msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 	msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 	PosInfo pos;
 	target->GetParameterValue(VAR_CURXPOS, pos.x);

@@ -88,8 +88,8 @@ public:
 	virtual short SplashAttack(__int64, short, short, int, int, int, unsigned long, void*, __int64, int);  // 0x56ec5d
 	virtual int SplashAttack2(int, PosInfo, int, int, int, MSG_TYPE1_TWODWORD*, int, int, PosInfo*);
 	// called on the source: `this` is in the first stack slot at every call
-	int SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time, int in_Delay, int in_Val1, int in_Val2,
-		int in_Val3);  // Actor.cpp
+	int SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time, int in_Delay, unsigned long in_Val1,
+		int in_Val2, int in_Val3);  // Actor.cpp
 	bool ResetHandicapState(CActor* in_cpTarget, int in_State);  // Actor.cpp
 	const unsigned long GetHandcapStateRemainTime(int in_State);  // Actor.cpp, no source
 	bool IsHandicapState(int in_State);  // Actor.cpp, no source

@@ -934,8 +934,8 @@ int GetHandicapStateMathEfst(int in_State)
 // given), in_Val2 lets magic immunity block it, in_Val3 also forces sleep (4)
 // OFFSET: 0x0056E1A8
 // FUNCTION: fn_07625
-int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time, int in_Delay, int in_Val1, int in_Val2,
-	int in_Val3)
+int CActor::SetHandicapState(int in_State, CCharacter* in_cpTarget, int in_Time, int in_Delay, unsigned long in_Val1,
+	int in_Val2, int in_Val3)
 {
 	if (in_cpTarget->GetState() == CHARACTER_STATE_DEAD)
 		return 0;
