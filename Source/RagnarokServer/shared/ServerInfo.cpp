@@ -15,21 +15,21 @@ static const char GLOBALINFO_DSN_FILE[] = "globalinfo.dsn";
 
 // OFFSET: 0x0075A00F
 // FUNCTION: fn_22065
-CThreadText::CThreadText()
+ThreadSafeBuffer::ThreadSafeBuffer()
 {
 	::InitializeCriticalSection(&m_CS);
 }
 
 // OFFSET: 0x0075A13D
 // FUNCTION: fn_22069
-CThreadText::~CThreadText()
+ThreadSafeBuffer::~ThreadSafeBuffer()
 {
 	::DeleteCriticalSection(&m_CS);
 }
 
 // OFFSET: 0x0075A216
 // FUNCTION: fn_22072
-char* CThreadText::Get()
+char* ThreadSafeBuffer::Get()
 {
 	NSYSTEM::NSyncObject sync(m_CS);
 	int threadID = (int)::GetCurrentThread();

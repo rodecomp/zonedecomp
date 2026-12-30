@@ -8,7 +8,7 @@
 
 namespace
 {
-class CThreadText
+class ThreadSafeBuffer
 {
 public:
 	struct TEXT_BUFFER
@@ -24,8 +24,8 @@ public:
 	char* Get();
 
 public:
-	CThreadText();
-	virtual ~CThreadText();
+	ThreadSafeBuffer();
+	virtual ~ThreadSafeBuffer();
 };
 }
 
@@ -33,10 +33,11 @@ public:
 // FUNCTION: fn_22073
 const char* ThreadText(const char* in_Format, ...)
 {
-	static CThreadText s_ThreadText;
+	// GLOBAL: gl_03828
+	static ThreadSafeBuffer s_ThreadText;
 	va_list args;
 	va_start(args, in_Format);
-	_vsnprintf(s_ThreadText.Get(), sizeof(CThreadText::TEXT_BUFFER), in_Format, args);
+	_vsnprintf(s_ThreadText.Get(), sizeof(ThreadSafeBuffer::TEXT_BUFFER), in_Format, args);
 	return s_ThreadText.Get();
 }
 
@@ -53,11 +54,12 @@ std::string Int64Text(const __int64 in_Value)
 // FUNCTION: fn_22077
 const char* SourceLineText(std::string in_File, int in_Line)
 {
-	static CThreadText s_ThreadText;
+	// GLOBAL: gl_03830
+	static ThreadSafeBuffer s_ThreadText;
 	const std::string::size_type pos = in_File.find_last_of("\\");
 	if (pos != std::string::npos)
 		in_File = std::string(in_File.begin() + pos, in_File.end());
-	_snprintf_s(s_ThreadText.Get(), sizeof(CThreadText::TEXT_BUFFER), _TRUNCATE, "%s(%d)", in_File.c_str(), in_Line);
+	_snprintf_s(s_ThreadText.Get(), sizeof(ThreadSafeBuffer::TEXT_BUFFER), _TRUNCATE, "%s(%d)", in_File.c_str(), in_Line);
 	return s_ThreadText.Get();
 }
 
@@ -65,8 +67,9 @@ const char* SourceLineText(std::string in_File, int in_Line)
 // FUNCTION: fn_22078
 const char* FuncResultText(const FUNC_RESULT& in_Result)
 {
-	static CThreadText s_ThreadText;
-	_snprintf_s(s_ThreadText.Get(), sizeof(CThreadText::TEXT_BUFFER), _TRUNCATE, "%s\n%s(%d)",
+	// GLOBAL: gl_03832
+	static ThreadSafeBuffer s_ThreadText;
+	_snprintf_s(s_ThreadText.Get(), sizeof(ThreadSafeBuffer::TEXT_BUFFER), _TRUNCATE, "%s\n%s(%d)",
 		std::get<1>(in_Result).c_str(), std::get<2>(in_Result).c_str(), std::get<3>(in_Result));
 	return s_ThreadText.Get();
 }
@@ -75,9 +78,10 @@ const char* FuncResultText(const FUNC_RESULT& in_Result)
 // FUNCTION: fn_22076
 const char* NIPAddapter(const NIPAddr& in_IPAddr)
 {
-	static CThreadText s_ThreadText;
+	// GLOBAL: gl_03834
+	static ThreadSafeBuffer s_ThreadText;
 	in_addr addr;
 	addr.s_addr = in_IPAddr.m_IPAddr;
-	_snprintf_s(s_ThreadText.Get(), sizeof(CThreadText::TEXT_BUFFER), _TRUNCATE, "%s", inet_ntoa(addr));
+	_snprintf_s(s_ThreadText.Get(), sizeof(ThreadSafeBuffer::TEXT_BUFFER), _TRUNCATE, "%s", inet_ntoa(addr));
 	return s_ThreadText.Get();
 }
