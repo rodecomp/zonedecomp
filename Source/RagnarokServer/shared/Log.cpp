@@ -21,9 +21,7 @@ CLog :: CLog()
 // FUNCTION: fn_22286
 CLog :: ~CLog()
 {
-	m_bufferCounter = 0;
-	m_logFName[0] = '\0';
-	m_logDir[0] = '\0';
+	Reset();
 }
 
 // OFFSET: 0x00767719
