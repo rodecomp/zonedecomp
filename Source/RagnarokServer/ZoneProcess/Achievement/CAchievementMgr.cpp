@@ -296,6 +296,9 @@ private:
 class CACH_MissionCheckComparingListOneCondition : public CAchievement  // 0x34 bytes
 {
 public:
+	// OFFSET: 0x0041277F
+	// FUNCTION: fn_00700
+	virtual ~CACH_MissionCheckComparingListOneCondition() {}
 	// OFFSET: 0x0041232A
 	// FUNCTION: fn_00685
 	CACH_MissionCheckComparingListOneCondition(const int in_ID, const int in_Score, const int in_ParentID, const std::vector<int>& in_List,
