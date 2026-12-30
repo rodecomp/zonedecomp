@@ -20,41 +20,41 @@ private:
 	int m_Type;
 };
 
-// something the log-on sends a player in turns (vftables 0x875ce8 and 0x875f20); names ours
-class CLogonSendTask
-{
-public:
-	virtual bool operator()(CPC* in_cpPlayer) = 0;  // true: all is sent
-	// OFFSET: 0x00701045
-	// FUNCTION: fn_19318
-	virtual ~CLogonSendTask() {}
-};
-
-class CLogonSendTaskPtr
-{
-public:
-	CLogonSendTaskPtr() : m_cpTask(NULL) {}
-	~CLogonSendTaskPtr();
-	void Reset()
-	{
-		if (m_cpTask != NULL)
-			delete m_cpTask;
-		m_cpTask = NULL;
-	}
-	void Set(CLogonSendTask* in_cpTask)
-	{
-		if (m_cpTask != NULL)
-			delete m_cpTask;
-		m_cpTask = in_cpTask;
-	}
-	bool Process(CPC* in_cpPlayer);  // 0x7015d2: false when there is nothing more to send
-private:
-	CLogonSendTask* m_cpTask;
-};
-
 class CAmpLogonPermit : public CAsyncMonopolyProcess
 {
 public:
+	class lcTaskComplementChecker
+	{
+	public:
+		class lcTask
+		{
+		public:
+			virtual bool operator()(CPC* in_cpPlayer) = 0;
+			virtual ~lcTask();
+		};
+
+		// INLINED
+		lcTaskComplementChecker() : m_cpTask(NULL) {}
+		~lcTaskComplementChecker();
+		// INLINED
+		void Reset()
+		{
+			if (m_cpTask != NULL)
+				delete m_cpTask;
+			m_cpTask = NULL;
+		}
+		// INLINED
+		void Set(lcTask* in_cpTask)
+		{
+			if (m_cpTask != NULL)
+				delete m_cpTask;
+			m_cpTask = in_cpTask;
+		}
+		bool Process(CPC* in_cpPlayer);
+	private:
+		lcTask* m_cpTask;
+	};
+
 	virtual bool operator()();
 private:
 	bool preliminary_inspection();
@@ -82,7 +82,7 @@ public:
 	~CAmpLogonPermit();
 private:
 
-	CLogonSendTaskPtr m_SendTask;  // +0x8
+	/* 0008 */ lcTaskComplementChecker m_SendTask;
 	CPC* m_cpPlayer;
 	CLogonPermitADBWork* m_cpLogonPermitADBWork;
 	const unsigned long m_AID;

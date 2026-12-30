@@ -120,9 +120,15 @@ CAmpLogonPermit::CAmpLogonPermit(CPC* in_cpPlayer, CLogonPermitADBWork* in_cpLog
 {
 }
 
+// OFFSET: 0x00701045
+// FUNCTION: fn_19318
+inline CAmpLogonPermit::lcTaskComplementChecker::lcTask::~lcTask()
+{
+}
+
 // OFFSET: 0x0070104C
 // FUNCTION: fn_24751
-inline CLogonSendTaskPtr::~CLogonSendTaskPtr()
+inline CAmpLogonPermit::lcTaskComplementChecker::~lcTaskComplementChecker()
 {
 	if (m_cpTask != NULL)
 	{
@@ -628,7 +634,7 @@ bool CAmpLogonPermit::attendance()
 
 // OFFSET: 0x007015D2
 // FUNCTION: fn_19328
-bool CLogonSendTaskPtr::Process(CPC* in_cpPlayer)
+bool CAmpLogonPermit::lcTaskComplementChecker::Process(CPC* in_cpPlayer)
 {
 	if (m_cpTask == NULL)
 		return false;
@@ -640,97 +646,93 @@ bool CLogonSendTaskPtr::Process(CPC* in_cpPlayer)
 	return true;
 }
 
-namespace
+class CTask_GetAll_InventoryItemList : public CAmpLogonPermit::lcTaskComplementChecker::lcTask
 {
-	// 0x701145: the body's items, at most 50 to a packet and one packet of a kind each turn; name ours
-	class CTask_GetAll_InventoryItemList : public CLogonSendTask
+	const std::vector<unsigned char> m_NormalList;
+	const std::vector<unsigned char> m_EquipList;
+	int m_Pos;
+	int m_Step;
+public:
+	// OFFSET: 0x00700F18
+	// FUNCTION: fn_19315
+	__declspec(noinline) CTask_GetAll_InventoryItemList(const std::vector<unsigned char>& in_NormalList, const std::vector<unsigned char>& in_EquipList)
+		: m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0)
 	{
-		const std::vector<unsigned char> m_NormalList;
-		const std::vector<unsigned char> m_EquipList;
-		int m_Pos;
-		int m_Step;
-	public:
-		// OFFSET: 0x00700F18
-		// FUNCTION: fn_19315
-		__declspec(noinline) CTask_GetAll_InventoryItemList(const std::vector<unsigned char>& in_NormalList, const std::vector<unsigned char>& in_EquipList)
-			: m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0)
+	}
+	// OFFSET: 0x00700FE3
+	// FUNCTION: fn_19317
+	virtual ~CTask_GetAll_InventoryItemList() {}
+	// OFFSET: 0x00701145
+	// FUNCTION: fn_19321
+	virtual bool operator()(CPC* in_cpPlayer)
+	{
+		if (in_cpPlayer->GetType() != PC_TYPE)
+			return true;
+		if (m_Step == 0)
 		{
+			const int BufferSize = sizeof(P7_PACKET_ITEMLIST) + 50 * 36;
+			unsigned char* Buffer = (unsigned char*)_malloca(BufferSize);
+			if (Buffer != NULL)
+			{
+				NMemoryHelper Helper(Buffer, BufferSize);
+				P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
+				const int MaxSize = 50 * ITEMLIST_NORMAL_SIZE;
+				const int Total = m_NormalList.size();
+				const int Left = Total - m_Pos;
+				const int Size = Left > MaxSize ? MaxSize : Left;
+				Packet->PacketType = 0xb09;
+				Packet->type = ITEMLIST_BODY;
+				if (Size > 0)
+					memcpy_s(Helper.Get(Size), Size, &m_NormalList[m_Pos], Size);
+				Packet->PacketLength = (short)Helper.GetUsedBytes();
+				in_cpPlayer->ForceSend(Packet->PacketLength, (char*)Packet);
+				if (Left <= MaxSize)
+				{
+					m_Pos = 0;
+					m_Step = 1;
+				}
+				else
+					m_Pos += Size;
+				_freea(Buffer);
+			}
 		}
-		// OFFSET: 0x00700FE3
-		// FUNCTION: fn_19317
-		virtual ~CTask_GetAll_InventoryItemList() {}
-		// OFFSET: 0x00701145
-		// FUNCTION: fn_19321
-		virtual bool operator()(CPC* in_cpPlayer)
+		if (m_Step == 1)
 		{
-			if (in_cpPlayer->GetType() != PC_TYPE)
-				return true;
-			if (m_Step == 0)
+			const int BufferSize = sizeof(P7_PACKET_ITEMLIST) + 50 * 69;
+			unsigned char* Buffer = (unsigned char*)_malloca(BufferSize);
+			if (Buffer != NULL)
 			{
-				const int BufferSize = sizeof(P7_PACKET_ITEMLIST) + 50 * 36;
-				unsigned char* Buffer = (unsigned char*)_malloca(BufferSize);
-				if (Buffer != NULL)
+				NMemoryHelper Helper(Buffer, BufferSize);
+				P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
+				const int MaxSize = 50 * ITEMLIST_EQUIP_SIZE;
+				const int Total = m_EquipList.size();
+				const int Left = Total - m_Pos;
+				const int Size = Left > MaxSize ? MaxSize : Left;
+				Packet->PacketType = 0xb0a;
+				Packet->type = ITEMLIST_BODY;
+				if (Size > 0)
+					memcpy_s(Helper.Get(Size), Size, &m_EquipList[m_Pos], Size);
+				Packet->PacketLength = (short)Helper.GetUsedBytes();
+				in_cpPlayer->ForceSend(Packet->PacketLength, (char*)Packet);
+				if (Left <= MaxSize)
 				{
-					NMemoryHelper Helper(Buffer, BufferSize);
-					P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
-					const int MaxSize = 50 * ITEMLIST_NORMAL_SIZE;
-					const int Total = m_NormalList.size();
-					const int Left = Total - m_Pos;
-					const int Size = Left > MaxSize ? MaxSize : Left;
-					Packet->PacketType = 0xb09;
-					Packet->type = ITEMLIST_BODY;
-					if (Size > 0)
-						memcpy_s(Helper.Get(Size), Size, &m_NormalList[m_Pos], Size);
-					Packet->PacketLength = (short)Helper.GetUsedBytes();
-					in_cpPlayer->ForceSend(Packet->PacketLength, (char*)Packet);
-					if (Left <= MaxSize)
-					{
-						m_Pos = 0;
-						m_Step = 1;
-					}
-					else
-						m_Pos += Size;
-					_freea(Buffer);
+					m_Pos = 0;
+					m_Step = 2;
 				}
+				else
+					m_Pos += Size;
+				_freea(Buffer);
 			}
-			if (m_Step == 1)
-			{
-				const int BufferSize = sizeof(P7_PACKET_ITEMLIST) + 50 * 69;
-				unsigned char* Buffer = (unsigned char*)_malloca(BufferSize);
-				if (Buffer != NULL)
-				{
-					NMemoryHelper Helper(Buffer, BufferSize);
-					P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
-					const int MaxSize = 50 * ITEMLIST_EQUIP_SIZE;
-					const int Total = m_EquipList.size();
-					const int Left = Total - m_Pos;
-					const int Size = Left > MaxSize ? MaxSize : Left;
-					Packet->PacketType = 0xb0a;
-					Packet->type = ITEMLIST_BODY;
-					if (Size > 0)
-						memcpy_s(Helper.Get(Size), Size, &m_EquipList[m_Pos], Size);
-					Packet->PacketLength = (short)Helper.GetUsedBytes();
-					in_cpPlayer->ForceSend(Packet->PacketLength, (char*)Packet);
-					if (Left <= MaxSize)
-					{
-						m_Pos = 0;
-						m_Step = 2;
-					}
-					else
-						m_Pos += Size;
-					_freea(Buffer);
-				}
-			}
-			if (m_Step == 2)
-			{
-				P7_PACKET_ITEMLIST_END Packet = { 0xb0b, ITEMLIST_BODY, 0 };
-				in_cpPlayer->ForceSend(sizeof(Packet), (char*)&Packet);
-				return true;
-			}
-			return false;
 		}
-	};
-}
+		if (m_Step == 2)
+		{
+			P7_PACKET_ITEMLIST_END Packet = { 0xb0b, ITEMLIST_BODY, 0 };
+			in_cpPlayer->ForceSend(sizeof(Packet), (char*)&Packet);
+			return true;
+		}
+		return false;
+	}
+};
 
 // The list of the second equipment set comes only after a list with items.
 // OFFSET: 0x00702438
