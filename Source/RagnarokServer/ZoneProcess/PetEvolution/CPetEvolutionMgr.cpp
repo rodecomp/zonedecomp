@@ -176,11 +176,11 @@ std::pair<bool, std::string> CPetEvolutionMgr::InsertRecipe(int in_PetEgg, int i
 		evolutions.push_back(EVOLUTION(in_EvolutionPetEgg, in_Material, in_Count));
 		return std::make_pair(true, "good");
 	}
-	std::vector<MATERIAL>::iterator material = std::find_if(evolution->Materials.begin(), evolution->Materials.end(),
-		[in_Material](const MATERIAL& in_Item) { return in_Item.ITID == in_Material; });
+	std::vector<EVOLUTION::MATERIAL>::iterator material = std::find_if(evolution->Materials.begin(), evolution->Materials.end(),
+		[in_Material](const EVOLUTION::MATERIAL& in_Item) { return in_Item.ITID == in_Material; });
 	if (material != evolution->Materials.end())
 		return std::make_pair(false, "duplicate material ITID");
-	evolution->Materials.push_back(MATERIAL(in_Material, in_Count));
+	evolution->Materials.push_back(EVOLUTION::MATERIAL(in_Material, in_Count));
 	return std::make_pair(true, "good");
 }
 
@@ -203,7 +203,7 @@ std::pair<bool, std::vector<CPetEvolutionMgr::MATERIAL> > CPetEvolutionMgr::GetR
 		[in_EvolutionPetEgg](const EVOLUTION& in_Evolution) { return in_Evolution.PetEgg == in_EvolutionPetEgg; });
 	if (evolution == iter->second.end())
 		return std::make_pair(false, materials);
-	std::for_each(evolution->Materials.begin(), evolution->Materials.end(), [&materials](const MATERIAL in_Material) { materials.push_back(in_Material); });
+	std::for_each(evolution->Materials.begin(), evolution->Materials.end(), [&materials](const EVOLUTION::MATERIAL& in_Material) { materials.push_back(MATERIAL(in_Material.ITID, in_Material.count)); });
 	return std::make_pair(true, materials);
 }
 

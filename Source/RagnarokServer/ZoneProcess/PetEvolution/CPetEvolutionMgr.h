@@ -17,7 +17,14 @@ public:
 		int ITID;
 		int count;
 
-		MATERIAL(int in_ITID, int in_Count) : ITID(in_ITID), count(in_Count) {}
+		MATERIAL(const int& in_ITID, const int& in_Count) : ITID(in_ITID), count(in_Count) {}
+		// INLINED
+		MATERIAL& operator=(const MATERIAL& in_Other)
+		{
+			ITID = in_Other.ITID;
+			count = in_Other.count;
+			return *this;
+		}
 
 		// OFFSET: 0x00509FF1
 		// FUNCTION: fn_05751
@@ -41,6 +48,15 @@ public:
 private:
 	struct EVOLUTION
 	{
+		struct MATERIAL
+		{
+			int ITID;
+			int count;
+
+			// INLINED
+			MATERIAL(int in_ITID, int in_Count) : ITID(in_ITID), count(in_Count) {}
+		};
+
 		int PetEgg;
 		std::vector<MATERIAL> Materials;
 

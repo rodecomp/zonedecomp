@@ -11,6 +11,13 @@ struct PETEVOLUTION_ITEM  // one material: the item's place in the body
 	int index;
 	int count;
 	PETEVOLUTION_ITEM(const int in_Index, const int in_Count) : index(in_Index), count(in_Count) {}
+	// INLINED
+	PETEVOLUTION_ITEM& operator=(const PETEVOLUTION_ITEM& in_Other)
+	{
+		index = in_Other.index;
+		count = in_Other.count;
+		return *this;
+	}
 };
 struct PACKET_CZ_REQUEST_MOVE;
 
