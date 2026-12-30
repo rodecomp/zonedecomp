@@ -26,14 +26,7 @@ std::string GetStr(const CVar in_Var)
 INTS GetInts(const CVar in_Var)
 {
 	const std::vector<unsigned char> data = NDataTransferMgr::GetObj()->Get(in_Var);
-	tagINTS value;
-	if (data.size() == sizeof(value))
-		memcpy(&value, &data[0], sizeof(value));
-	else
-	{
-		value.first = 0;
-		value.second = 0;
-	}
+	const tagINTS value = data.size() == sizeof(tagINTS) ? *(const tagINTS*)&data[0] : tagINTS{ 0, 0 };
 	return value;
 }
 
