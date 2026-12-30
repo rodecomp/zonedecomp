@@ -5,15 +5,15 @@
 // Equipment on and off calls it from CPCEquipedItemIV and CPC. Not in the source yet: the five makers of items
 // (0x491430, 0x492060, 0x49284e, 0x516f8b, 0x55f8d9).
 #pragma once
-#include "../AegisBuilds.h"
+#include "AegisBuilds.h"
 
 #include <string>
 #include <hash_map>
 #include <vector>
-#include "../../../common/luautility/NLuaState.h"
+#include "NLuaMonsterAIMgr.h"
 
 #include "ItemRandomOption.h"
-#include "../../shared/FuncResult.h"
+#include "FuncResult.h"
 
 class IVItItem;
 
@@ -27,6 +27,8 @@ public:
 		unsigned short m_Min;
 		unsigned short m_Max;
 		unsigned char m_MaxParam;  // 0: no parameter, else 1 to this
+		// INLINED
+		~lcOption() {}
 	};
 
 #pragma pack(push, 1)
@@ -34,6 +36,11 @@ public:
 	{
 		bool m_bOK;
 		ITEM_RANDOM_OPTION m_Option[MAX_ITEM_RANDOM_OPTION];
+		// INLINED
+		lcItemOption(bool in_bOK, const ITEM_RANDOM_OPTIONS& in_Option) : m_bOK(in_bOK)
+		{
+			*(ITEM_RANDOM_OPTIONS*)m_Option = in_Option;
+		}
 	};
 #pragma pack(pop)
 

@@ -39,13 +39,6 @@ public:
 	}
 };
 
-// INLINED
-inline void SetResult(CItemRandomOptMgr::lcItemOption& out_Result, bool in_bOK, const ITEM_RANDOM_OPTIONS& in_Options)
-{
-	out_Result.m_bOK = in_bOK;
-	*(ITEM_RANDOM_OPTIONS*)out_Result.m_Option = in_Options;
-}
-
 struct lcOptionData  // the five options at a time
 {
 	ITEM_RANDOM_OPTION option[MAX_ITEM_RANDOM_OPTION];
@@ -773,14 +766,14 @@ bool CItemRandomOptMgr::SelectMustOption(ITEM_RANDOM_OPTION* out_Option, std::st
 	std::vector<lcOption>& options = iter->second;
 	std::vector<lcOption> shuffled = options;
 	std::random_shuffle(shuffled.begin(), shuffled.end(), CRandomPred());
-	for (const lcOption& line : shuffled)
+	for (std::vector<lcOption>::iterator line = shuffled.begin(); line != shuffled.end(); ++line)
 	{
-		if (GetServerRandom(0, 20000) % 10000 <= line.m_Rate)
+		if (GetServerRandom(0, 20000) % 10000 <= line->m_Rate)
 		{
 			ITEM_RANDOM_OPTION option;
-			option.index = (short)line.m_Index;
-			option.value = (short)GetServerRandom(line.m_Min, line.m_Max);
-			option.param = line.m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line.m_MaxParam) : 0;
+			option.index = (short)line->m_Index;
+			option.value = (short)GetServerRandom(line->m_Min, line->m_Max);
+			option.param = line->m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line->m_MaxParam) : 0;
 			out_Option[in_Slot] = option;
 			return true;
 		}
@@ -802,58 +795,43 @@ bool CItemRandomOptMgr::SelectMustOption(ITEM_RANDOM_OPTION* out_Option, std::st
 // FUNCTION: fn_18921
 CItemRandomOptMgr::lcItemOption CItemRandomOptMgr::MakeItemOption(std::string in_Group)
 {
-	lcItemOption result;
 	ITEM_RANDOM_OPTIONS options = { 0 };
 	SortGroup(in_Group);
 
 	stdext::hash_map<std::string, int>::iterator countIter = m_CountTable.find(in_Group);
 	if (countIter == m_CountTable.end())
+		return lcItemOption(true, options);
+	int filled = 0;
+	const int count = countIter->second < MAX_ITEM_RANDOM_OPTION ? countIter->second : MAX_ITEM_RANDOM_OPTION;
+	if (count <= 0)
+		return lcItemOption(true, options);
+	for (; filled < count; ++filled)
 	{
-		SetResult(result, true, options);
+		if (!SelectMustOption(options.option, in_Group, filled))
+			break;
 	}
-	else
+	if (count <= filled)
+		return lcItemOption(true, options);
+	OptionTable::iterator iter = m_RandomTable.find(in_Group);
+	if (m_RandomTable.end() == iter)
+		return lcItemOption(false, g_emptyOption);
+	std::vector<lcOption> shuffled = iter->second;
+	std::random_shuffle(shuffled.begin(), shuffled.end(), CRandomPred());
+	for (std::vector<lcOption>::iterator line = shuffled.begin(); line != shuffled.end(); ++line)
 	{
-		int filled = 0;
-		const int count = countIter->second < MAX_ITEM_RANDOM_OPTION ? countIter->second : MAX_ITEM_RANDOM_OPTION;
-		for (; filled < count; ++filled)
-		{
-			if (!SelectMustOption(options.option, in_Group, filled))
-				break;
-		}
 		if (count <= filled)
+			break;
+		if (GetServerRandom(0, 20000) % 10000 <= line->m_Rate)
 		{
-			SetResult(result, true, options);
-		}
-		else
-		{
-			OptionTable::iterator iter = m_RandomTable.find(in_Group);
-			if (m_RandomTable.end() == iter)
-			{
-				SetResult(result, false, g_emptyOption);
-			}
-			else
-			{
-				std::vector<lcOption> shuffled = iter->second;
-				std::random_shuffle(shuffled.begin(), shuffled.end(), CRandomPred());
-				for (std::vector<lcOption>::iterator line = shuffled.begin(); line != shuffled.end(); ++line)
-				{
-					if (count <= filled)
-						break;
-					if (GetServerRandom(0, 20000) % 10000 <= line->m_Rate)
-					{
-						ITEM_RANDOM_OPTION option;
-						option.index = (short)line->m_Index;
-						option.value = (short)GetServerRandom(line->m_Min, line->m_Max);
-						option.param = line->m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line->m_MaxParam) : 0;
-						options.option[filled] = option;
-						++filled;
-					}
-				}
-				SetResult(result, true, options);
-			}
+			ITEM_RANDOM_OPTION option;
+			option.index = (short)line->m_Index;
+			option.value = (short)GetServerRandom(line->m_Min, line->m_Max);
+			option.param = line->m_MaxParam != 0 ? (unsigned char)GetServerRandom(1, line->m_MaxParam) : 0;
+			options.option[filled] = option;
+			++filled;
 		}
 	}
-	return result;
+	return lcItemOption(true, options);
 }
 
 // Calls ItemOptProcess.lua's ItemRandomOption_Process per option, up to the first empty one. ASB7 doesn't take the two
