@@ -1,6 +1,5 @@
 // ASB7 only (AEGIS_ASB7): the monster skills 739-768 that ASB6 has not. Read from the ASB7 exe, 0x550eab-0x556400; the
 // names of the operations are ours. Included in NPCSkillAttack.cpp after NPCSkillAttackAsb6.inc.
-#include "Skills/SkillTypeInfoAsb7.h"
 #include "SkillOperationAsb7.h"
 #include "PACKET_ZC_USESKILL.h"
 #include "PACKET_ZC_NOTIFY_SKILL2.h"
@@ -31,111 +30,6 @@ static void NotifySkillOf(CNPC* in_cpNPC, unsigned short in_SKID, short in_SKLev
 
 struct Asb7NpcSkills  // CNPC's friend
 {
-	// 0x54f36a: the nearer the harder
-	struct NPC_IGNITIONBREAK_Operation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_xPos;
-		int m_yPos;
-		int m_SKLevel;
-		NPC_IGNITIONBREAK_Operation(CNPC* in_cpNPC, int in_xPos, int in_yPos, int in_SKLevel)
-			: m_cpNPC(in_cpNPC), m_xPos(in_xPos), m_yPos(in_yPos), m_SKLevel(in_SKLevel) {}
-		// OFFSET: 0x0054F36A
-		// FUNCTION: fn_07134
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-		static SK_NPC_IGNITIONBREAK* cpSK_NPC_IGNITIONBREAK = static_cast<SK_NPC_IGNITIONBREAK*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_IGNITIONBREAK));
-			if (m_cpNPC == in_cpTarget || in_cpTarget->IsTarget(m_cpNPC, 0) == 0)
-				return;
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_NPC_IGNITIONBREAK;
-			msg.targetAID = in_cpTarget->GetAccountID();
-			msg.actionType = ACTION_SPLASH;
-			msg.m_SKLevel = (short)m_SKLevel;
-			msg.skLevel = (short)m_SKLevel;
-			msg.m_Cell1 = (short)m_xPos;
-			msg.m_Cell2 = (short)m_yPos;
-			msg.Property = (char)cpSK_NPC_IGNITIONBREAK->GetProperty();
-			int xPos = 0;
-			int yPos = 0;
-			in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
-			in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
-			const int xDistance = abs(m_xPos - xPos);
-			const int yDistance = abs(m_yPos - yPos);
-			const int percent = cpSK_NPC_IGNITIONBREAK->GetATKPercentAt(xDistance, yDistance, m_SKLevel);
-			static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, percent, 100, false);
-		}
-	};
-
-	// 0x54f628, 0x55f3b7: the poisoned ones around the target; ends their poison
-	struct NPC_POISON_BUSTER_Operation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		mutable std::vector<CCharacter*> m_List;
-		explicit NPC_POISON_BUSTER_Operation(CNPC* in_cpNPC) : m_cpNPC(in_cpNPC) {}
-		// OFFSET: 0x0054F628
-		// FUNCTION: fn_07138
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || !in_cpTarget->IsActor())
-				return;
-			int property = PROPERTY_NOTHING;
-			CCharacter* cpTarget = in_cpTarget;
-			cpTarget->GetParameterValue(VAR_PROPERTY, property);
-			if (property % 10 == 5 || (static_cast<CActor*>(in_cpTarget)->GetHealthState() & (HEALTHSTATE_POISON | HEALTHSTATE_HEAVYPOISON)) == 0 || in_cpTarget->IsTarget(m_cpNPC, 0) == 0)
-				return;
-			m_List.push_back(cpTarget);
-		}
-
-		// OFFSET: 0x0055F3B7
-		// FUNCTION: fn_07284
-		void SkillAttack(int in_SKLevel, int in_ATKPercent, int in_xPos, int in_yPos) const
-		{
-			if (m_List.empty())
-				return;
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_NPC_POISON_BUSTER;
-			msg.actionType = ACTION_SPLASH;
-			msg.m_SKLevel = (short)in_SKLevel;
-			msg.skLevel = (short)in_SKLevel;
-			msg.m_HitCount = 1;
-			msg.m_Cell1 = (short)in_xPos;
-			msg.m_Cell2 = (short)in_yPos;
-			for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-			{
-				CCharacter* target = *iter;
-				msg.targetAID = target->GetAccountID();
-				if (static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
-				{
-					target->UpdateParameterValue(VAR_RESETHEALTHSTATE, 1);
-					target->UpdateParameterValue(VAR_RESETHEALTHSTATE, 0x80);
-				}
-			}
-		}
-	};
-
-	// 0x54f914
-	struct NPC_WIDEDISPEL_Operation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_SKLevel;
-		NPC_WIDEDISPEL_Operation(CNPC* in_cpNPC, int in_SKLevel) : m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel) {}
-		// OFFSET: 0x0054F914
-		// FUNCTION: fn_07144
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || in_cpTarget->IsTarget(m_cpNPC, 0) == 0 || in_cpTarget->GetType() != PC_TYPE)
-				return;
-			CPC* pc = static_cast<CPC*>(in_cpTarget);
-			if (pc->IsInvincibleTime() == true || pc->GetEffective(EFST_SOULLINK, 0) == 0x11 || CPC::GetCategorySecondJob(pc->m_characterInfo.job) == JT_LINKER)
-				return;
-			static_cast<CActor*>(pc)->ResetAllEffective(1);
-			CCharacterMgr::GetObj()->SendMsg(NULL, pc, CM_TIME_BODYSTATE, 0, 0, 0, MSGpar::CVar());
-			CCharacterMgr::GetObj()->SendMsg(NULL, pc, CM_TIME_HEALTHSTATE, 0, 0, 0, MSGpar::CVar());
-			m_cpNPC->NotifyUseSkill(SKID_NPC_WIDEDISPEL, pc->GetAccountID(), m_cpNPC->GetAccountID(), m_SKLevel, true);
-		}
-	};
-
 	// 0x54fa5c: to the cell beside the monster; another monster only when it is a player's
 	struct NPC_WIDELEASH_Operation : public SkillStuff::Operation_BT_V2
 	{
@@ -176,185 +70,6 @@ struct Asb7NpcSkills  // CNPC's friend
 				return;
 			}
 			m_cpNPC->NotifyUseSkill(SKID_NPC_WIDELEASH, in_cpTarget->GetAccountID(), m_cpNPC->GetAccountID(), m_SKLevel, true);
-		}
-	};
-
-	// 0x54f884: the eight skills 756-763; not on a boss
-	struct NPC_WIDEHANDICAP_Operation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_State;
-		int m_SKLevel;
-		int m_Percent;
-		int m_Time;
-		NPC_WIDEHANDICAP_Operation(CNPC* in_cpNPC, int in_State, int in_SKLevel, int in_Percent, int in_Time)
-			: m_cpNPC(in_cpNPC), m_State(in_State), m_SKLevel(in_SKLevel), m_Percent(in_Percent), m_Time(in_Time) {}
-		// OFFSET: 0x0054F884
-		// FUNCTION: fn_07142
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || m_State <= 0 || in_cpTarget->GetParameterValue64(VAR_CLASS) == 1 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(m_State, in_cpTarget, m_Percent, 0, m_Time, 0, 0);
-		}
-	};
-
-	struct NPC_WIDEBLEEDING2HandicapOperation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_State;
-		int m_SKLevel;
-		int m_Percent;
-		int m_Time;
-		NPC_WIDEBLEEDING2HandicapOperation(CNPC* in_cpNPC, int in_State, int in_SKLevel, int in_Percent, int in_Time)
-			: m_cpNPC(in_cpNPC), m_State(in_State), m_SKLevel(in_SKLevel), m_Percent(in_Percent), m_Time(in_Time) {}
-		// FOLDED: fn_07142
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || m_State <= 0 || in_cpTarget->GetParameterValue64(VAR_CLASS) == 1 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(m_State, in_cpTarget, m_Percent, 0, m_Time, 0, 0);
-		}
-	};
-
-	struct NPC_WIDESILENCE2HandicapOperation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_State;
-		int m_SKLevel;
-		int m_Percent;
-		int m_Time;
-		NPC_WIDESILENCE2HandicapOperation(CNPC* in_cpNPC, int in_State, int in_SKLevel, int in_Percent, int in_Time)
-			: m_cpNPC(in_cpNPC), m_State(in_State), m_SKLevel(in_SKLevel), m_Percent(in_Percent), m_Time(in_Time) {}
-		// FOLDED: fn_07142
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || m_State <= 0 || in_cpTarget->GetParameterValue64(VAR_CLASS) == 1 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(m_State, in_cpTarget, m_Percent, 0, m_Time, 0, 0);
-		}
-	};
-
-	struct NPC_WIDESTONE2HandicapOperation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_State;
-		int m_SKLevel;
-		int m_Percent;
-		int m_Time;
-		NPC_WIDESTONE2HandicapOperation(CNPC* in_cpNPC, int in_State, int in_SKLevel, int in_Percent, int in_Time)
-			: m_cpNPC(in_cpNPC), m_State(in_State), m_SKLevel(in_SKLevel), m_Percent(in_Percent), m_Time(in_Time) {}
-		// FOLDED: fn_07142
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || m_State <= 0 || in_cpTarget->GetParameterValue64(VAR_CLASS) == 1 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(m_State, in_cpTarget, m_Percent, 0, m_Time, 0, 0);
-		}
-	};
-
-	struct NPC_WIDESLEEP2HandicapOperation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_State;
-		int m_SKLevel;
-		int m_Percent;
-		int m_Time;
-		NPC_WIDESLEEP2HandicapOperation(CNPC* in_cpNPC, int in_State, int in_SKLevel, int in_Percent, int in_Time)
-			: m_cpNPC(in_cpNPC), m_State(in_State), m_SKLevel(in_SKLevel), m_Percent(in_Percent), m_Time(in_Time) {}
-		// FOLDED: fn_07142
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || m_State <= 0 || in_cpTarget->GetParameterValue64(VAR_CLASS) == 1 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(m_State, in_cpTarget, m_Percent, 0, m_Time, 0, 0);
-		}
-	};
-
-	struct NPC_WIDECURSE2HandicapOperation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_State;
-		int m_SKLevel;
-		int m_Percent;
-		int m_Time;
-		NPC_WIDECURSE2HandicapOperation(CNPC* in_cpNPC, int in_State, int in_SKLevel, int in_Percent, int in_Time)
-			: m_cpNPC(in_cpNPC), m_State(in_State), m_SKLevel(in_SKLevel), m_Percent(in_Percent), m_Time(in_Time) {}
-		// FOLDED: fn_07142
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || m_State <= 0 || in_cpTarget->GetParameterValue64(VAR_CLASS) == 1 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(m_State, in_cpTarget, m_Percent, 0, m_Time, 0, 0);
-		}
-	};
-
-	struct NPC_WIDECONFUSE2HandicapOperation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_State;
-		int m_SKLevel;
-		int m_Percent;
-		int m_Time;
-		NPC_WIDECONFUSE2HandicapOperation(CNPC* in_cpNPC, int in_State, int in_SKLevel, int in_Percent, int in_Time)
-			: m_cpNPC(in_cpNPC), m_State(in_State), m_SKLevel(in_SKLevel), m_Percent(in_Percent), m_Time(in_Time) {}
-		// FOLDED: fn_07142
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || m_State <= 0 || in_cpTarget->GetParameterValue64(VAR_CLASS) == 1 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(m_State, in_cpTarget, m_Percent, 0, m_Time, 0, 0);
-		}
-	};
-
-	struct NPC_WIDEFREEZE2HandicapOperation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_State;
-		int m_SKLevel;
-		int m_Percent;
-		int m_Time;
-		NPC_WIDEFREEZE2HandicapOperation(CNPC* in_cpNPC, int in_State, int in_SKLevel, int in_Percent, int in_Time)
-			: m_cpNPC(in_cpNPC), m_State(in_State), m_SKLevel(in_SKLevel), m_Percent(in_Percent), m_Time(in_Time) {}
-		// FOLDED: fn_07142
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget || m_State <= 0 || in_cpTarget->GetParameterValue64(VAR_CLASS) == 1 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(m_State, in_cpTarget, m_Percent, 0, m_Time, 0, 0);
-		}
-	};
-
-	// 0x54f2b1
-	struct NPC_HELLJUDGEMENT2_Operation : public SkillStuff::Operation_BT_V2
-	{
-		CNPC* m_cpNPC;
-		int m_SKLevel;
-		int m_ATKPercent;
-		int m_HitPercent;
-		int m_CursePercent;
-		int m_CurseTime;
-		__forceinline NPC_HELLJUDGEMENT2_Operation(CNPC* in_cpNPC, int in_SKLevel, int in_ATKPercent, int in_HitPercent, int in_CursePercent, int in_CurseTime)
-			: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel), m_ATKPercent(in_ATKPercent), m_HitPercent(in_HitPercent),
-			m_CursePercent(in_CursePercent), m_CurseTime(in_CurseTime) {}
-		// OFFSET: 0x0054F2B1
-		// FUNCTION: fn_07133
-		virtual void operator()(CCharacter* in_cpTarget) const
-		{
-			if (m_cpNPC == in_cpTarget)
-				return;
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_NPC_HELLJUDGEMENT2;
-			msg.targetAID = in_cpTarget->GetAccountID();
-			msg.srcAID = m_cpNPC->GetAccountID();
-			msg.actionType = ACTION_SPLASH;
-			msg.skLevel = (short)m_SKLevel;
-			msg.m_SKLevel = (short)m_SKLevel;
-			msg.m_Cell1 = (short)m_cpNPC->GetParameterValue64(VAR_CURXPOS);
-			msg.m_Cell2 = (short)m_cpNPC->GetParameterValue64(VAR_CURYPOS);
-			if (static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, m_ATKPercent, m_HitPercent, false) == 0 || in_cpTarget->IsTarget(m_cpNPC, 8) == 0)
-				return;
-			m_cpNPC->SetHandicapState(HEALTH_CURSE, in_cpTarget, m_CursePercent, m_cpNPC->GetParameterValue64(VAR_ATTACKMT), m_CurseTime, 0, 0);
 		}
 	};
 };
@@ -583,7 +298,7 @@ void CNPC::HELLJUDGEMENT2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_HELLJUDGEMENT2->GetVAL1(in_SKLevel)),
-		Asb7NpcSkills::NPC_HELLJUDGEMENT2_Operation(this, in_SKLevel, cpSK_NPC_HELLJUDGEMENT2->GetATKPercent(in_SKLevel),
+		NPC_Helljugement2Operation(this, in_SKLevel, cpSK_NPC_HELLJUDGEMENT2->GetATKPercent(in_SKLevel),
 		cpSK_NPC_HELLJUDGEMENT2->GetHitPercent(in_SKLevel), cpSK_NPC_HELLJUDGEMENT2->GetVAL2(in_SKLevel), cpSK_NPC_HELLJUDGEMENT2->GetVAL3(in_SKLevel)));
 }
 
@@ -617,7 +332,7 @@ void CNPC::IGNITIONBREAK(int in_SKLevel)
 	GetParameterValue(VAR_CURYPOS, yPos);
 	NotifyUseSkill(SKID_NPC_IGNITIONBREAK, GetAccountID(), GetAccountID(), in_SKLevel, true);
 	Broadcast_ZC_NOTIFY_SKILL2(GetAccountID(), SKID_RK_IGNITIONBREAK, in_SKLevel);
-	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, 5), Asb7NpcSkills::NPC_IGNITIONBREAK_Operation(this, xPos, yPos, in_SKLevel));
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, 5), NPC_IGNITIONBREAKoperation(this, xPos, yPos, in_SKLevel));
 }
 
 // 0x5532ea: level 1 to 10 is property 0 to 9
@@ -694,7 +409,7 @@ void CNPC::POISON_BUSTER(int in_SKLevel, CCharacter* in_cpTarget)
 	int yPos = 0;
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
-	Asb7NpcSkills::NPC_POISON_BUSTER_Operation op(this);
+	NPC_POISON_BUSTERoperation op(this);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, xPos, yPos, cpSK_NPC_POISON_BUSTER->GetVAL1(in_SKLevel)), op);
 	op.SkillAttack(in_SKLevel, cpSK_NPC_POISON_BUSTER->GetATKPercent(in_SKLevel), xPos, yPos);
 }
@@ -712,7 +427,7 @@ void CNPC::WIDEBLEEDING2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_WIDEBLEEDING2->GetVAL2(in_SKLevel)),
-		Asb7NpcSkills::NPC_WIDEBLEEDING2HandicapOperation(this, 12, in_SKLevel, cpSK_NPC_WIDEBLEEDING2->GetVAL1(in_SKLevel), cpSK_NPC_WIDEBLEEDING2->GetVAL3(in_SKLevel)));
+		NPC_WIDEBLEEDING2HandicapOperation(this, 12, in_SKLevel, cpSK_NPC_WIDEBLEEDING2->GetVAL1(in_SKLevel), cpSK_NPC_WIDEBLEEDING2->GetVAL3(in_SKLevel)));
 }
 
 // 0x555320
@@ -728,7 +443,7 @@ void CNPC::WIDECONFUSE2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_WIDECONFUSE2->GetVAL2(in_SKLevel)),
-		Asb7NpcSkills::NPC_WIDECONFUSE2HandicapOperation(this, 9, in_SKLevel, cpSK_NPC_WIDECONFUSE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDECONFUSE2->GetVAL3(in_SKLevel)));
+		NPC_WIDECONFUSE2HandicapOperation(this, 9, in_SKLevel, cpSK_NPC_WIDECONFUSE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDECONFUSE2->GetVAL3(in_SKLevel)));
 }
 
 // 0x555449
@@ -744,7 +459,7 @@ void CNPC::WIDECURSE2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_WIDECURSE2->GetVAL2(in_SKLevel)),
-		Asb7NpcSkills::NPC_WIDECURSE2HandicapOperation(this, 7, in_SKLevel, cpSK_NPC_WIDECURSE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDECURSE2->GetVAL3(in_SKLevel)));
+		NPC_WIDECURSE2HandicapOperation(this, 7, in_SKLevel, cpSK_NPC_WIDECURSE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDECURSE2->GetVAL3(in_SKLevel)));
 }
 
 // 0x55567b
@@ -760,7 +475,7 @@ void CNPC::WIDEFREEZE2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_WIDEFREEZE2->GetVAL2(in_SKLevel)),
-		Asb7NpcSkills::NPC_WIDEFREEZE2HandicapOperation(this, 2, in_SKLevel, cpSK_NPC_WIDEFREEZE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDEFREEZE2->GetVAL3(in_SKLevel)));
+		NPC_WIDEFREEZE2HandicapOperation(this, 2, in_SKLevel, cpSK_NPC_WIDEFREEZE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDEFREEZE2->GetVAL3(in_SKLevel)));
 }
 
 // 0x555a6d
@@ -776,7 +491,7 @@ void CNPC::WIDESILENCE2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_WIDESILENCE2->GetVAL2(in_SKLevel)),
-		Asb7NpcSkills::NPC_WIDESILENCE2HandicapOperation(this, 8, in_SKLevel, cpSK_NPC_WIDESILENCE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDESILENCE2->GetVAL3(in_SKLevel)));
+		NPC_WIDESILENCE2HandicapOperation(this, 8, in_SKLevel, cpSK_NPC_WIDESILENCE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDESILENCE2->GetVAL3(in_SKLevel)));
 }
 
 // 0x555c78
@@ -792,7 +507,7 @@ void CNPC::WIDESLEEP2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_WIDESLEEP2->GetVAL2(in_SKLevel)),
-		Asb7NpcSkills::NPC_WIDESLEEP2HandicapOperation(this, 4, in_SKLevel, cpSK_NPC_WIDESLEEP2->GetVAL1(in_SKLevel), cpSK_NPC_WIDESLEEP2->GetVAL3(in_SKLevel)));
+		NPC_WIDESLEEP2HandicapOperation(this, 4, in_SKLevel, cpSK_NPC_WIDESLEEP2->GetVAL1(in_SKLevel), cpSK_NPC_WIDESLEEP2->GetVAL3(in_SKLevel)));
 }
 
 // 0x555da1
@@ -808,7 +523,7 @@ void CNPC::WIDESTONE2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_WIDESTONE2->GetVAL2(in_SKLevel)),
-		Asb7NpcSkills::NPC_WIDESTONE2HandicapOperation(this, 1, in_SKLevel, cpSK_NPC_WIDESTONE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDESTONE2->GetVAL3(in_SKLevel)));
+		NPC_WIDESTONE2HandicapOperation(this, 1, in_SKLevel, cpSK_NPC_WIDESTONE2->GetVAL1(in_SKLevel), cpSK_NPC_WIDESTONE2->GetVAL3(in_SKLevel)));
 }
 
 // 0x555eca
@@ -824,7 +539,7 @@ void CNPC::WIDESTUN2(int in_SKLevel)
 	const int xPos = this->GetParameterValue64(VAR_CURXPOS);
 	const int yPos = this->GetParameterValue64(VAR_CURYPOS);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, cpSK_NPC_WIDESTUN2->GetVAL2(in_SKLevel)),
-		Asb7NpcSkills::NPC_WIDEHANDICAP_Operation(this, 3, in_SKLevel, cpSK_NPC_WIDESTUN2->GetVAL1(in_SKLevel), cpSK_NPC_WIDESTUN2->GetVAL3(in_SKLevel)));
+		NPC_WIDESTUN2HandicapOperation(this, 3, in_SKLevel, cpSK_NPC_WIDESTUN2->GetVAL1(in_SKLevel), cpSK_NPC_WIDESTUN2->GetVAL3(in_SKLevel)));
 }
 
 // 0x555572
@@ -840,7 +555,7 @@ void CNPC::WIDEDISPEL(int in_SKLevel, CCharacter* in_cpTarget)
 	int yPos = 0;
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
-	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, range), Asb7NpcSkills::NPC_WIDEDISPEL_Operation(this, in_SKLevel));
+	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(GetMapRes(), xPos, yPos, range), NPC_WIDEDISPELoperation(this, in_SKLevel));
 }
 
 // 0x55592a

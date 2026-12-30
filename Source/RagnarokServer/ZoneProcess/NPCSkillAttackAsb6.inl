@@ -1,806 +1,6 @@
 // ASB6 only (AEGIS_ASB6_LOGIC): the monster skills 706-738 that the base build has not. Read from the ASB6 exe,
 // 0x50558c-0x508c61 and 0x4fd0f1-0x4fd372; the names of the functions and classes are ours. Included in
 // NPCSkillAttack.cpp before CNPC::OnGroundSkill.
-#include "Skills/SkillTypeInfoAsb6.h"
-#include "NPCSkillAttackAsb6.h"
-
-extern bool IsOn_SA_LANDPROTECTOR(CCharacter* in_cpCharacter);
-
-
-namespace
-{
-#pragma pack(push, 1)
-struct PACKET_ZC_USE_SKILL_ASB6
-{
-	short PacketType;  // 0x11a
-	unsigned short SKID;
-	int level;  // packet 0x9cb
-	unsigned long targetAID;
-	unsigned long srcAID;
-	unsigned char result;
-};
-
-struct PACKET_ZC_NOTIFY_GROUNDSKILL_ASB6
-{
-	short PacketType;  // 0x117
-	unsigned short SKID;
-	unsigned long AID;
-	short level;
-	short xPos;
-	short yPos;
-	unsigned long startTime;
-};
-#pragma pack(pop)
-
-// 0x4fd0f1, 0x4fd136: the nearer to the centre the harder
-struct NPC_COMET_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit NPC_COMET_Operation(CNPC* in_cpNPC)
-		: m_cpNPC(in_cpNPC)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor != m_cpNPC && in_cpActor->IsTarget(m_cpNPC, 0) != 0 && in_cpActor->GetType() != NPC_MOB_TYPE
-			&& !IsOn_SA_LANDPROTECTOR(in_cpActor))
-			m_List.push_back(in_cpActor);
-	}
-	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent1, int in_ATKPercent2, int in_ATKPercent3, int in_ATKPercent4) const
-	{
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			SKILLATTACK_MSG msg;  // without a source, as in ASB6
-			msg.SKID = SKID_NPC_COMET;
-			msg.targetAID = target->GetAccountID();
-			msg.m_SKLevel = (short)in_SKLevel;
-			msg.skLevel = (short)in_SKLevel;
-			msg.m_Cell1 = (short)in_xPos;
-			msg.m_Cell2 = (short)in_yPos;
-			msg.actionType = ACTION_SPLASH;
-			msg.m_HitCount = 20;
-			msg.m_Flag = 1;
-			msg.Property = -1;
-			msg.bSilenceSkill = false;
-			int xPos = 0;
-			int yPos = 0;
-			target->GetParameterValue(VAR_CURXPOS, xPos);
-			target->GetParameterValue(VAR_CURYPOS, yPos);
-			int percent = in_ATKPercent4;
-			if (abs(in_xPos - xPos) <= 3 && abs(in_yPos - yPos) <= 3)
-				percent = in_ATKPercent1;
-			else if (abs(in_xPos - xPos) <= 5 && abs(in_yPos - yPos) <= 5)
-				percent = in_ATKPercent2;
-			else if (abs(in_xPos - xPos) <= 7 && abs(in_yPos - yPos) <= 7)
-				percent = in_ATKPercent3;
-			if (static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, percent, 100, false) != 0)
-				m_cpNPC->SetHandicapState(BODY_BURNNING, target, 1000, 0, 0, 0, 0);
-		}
-	}
-};
-
-// 0x505d3c, 0x505d68
-struct NPC_PULSESTRIKE2_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit NPC_PULSESTRIKE2_Operation(CNPC* in_cpNPC)
-		: m_cpNPC(in_cpNPC)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor != m_cpNPC && in_cpActor->IsTarget(m_cpNPC, 0) != 0)
-			m_List.push_back(in_cpActor);
-	}
-	void final(int in_ATKPercent, int in_Property) const
-	{
-		if (m_List.empty())
-			return;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_NPC_PULSESTRIKE2;
-			msg.srcAID = m_cpNPC->GetAccountID();
-			msg.targetAID = target->GetAccountID();
-			msg.m_HitCount = 1;
-			msg.m_SKLevel = 1;
-			msg.skLevel = 1;
-			msg.Property = (char)in_Property;
-			msg.msgtype = 1;
-			msg.actionType = ACTION_SKILL;
-			msg.par1 = m_cpNPC->m_characterInfo.atk1;
-			PosInfo targetPos = { 0 };
-			PosInfo pos = { 0 };
-			PosInfo pushed = { 0 };
-			m_cpNPC->GetParameterValue(VAR_CURXPOS, pos.x);
-			m_cpNPC->GetParameterValue(VAR_CURYPOS, pos.y);
-			target->GetParameterValue(VAR_CURXPOS, targetPos.x);
-			target->GetParameterValue(VAR_CURYPOS, targetPos.y);
-			m_cpNPC->GetPushedPosition(pos, targetPos, 3, pushed);
-			const int& xPos = pushed.x;
-			const int& yPos = pushed.y;
-			msg.m_Cell1 = (short)xPos;
-			msg.m_Cell2 = (short)yPos;
-			if (static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
-				CCharacterMgr::GetObj()->SendMsg(m_cpNPC, target, CM_KNOCKBACK, xPos, yPos, 1, MSGpar::CVar());
-		}
-	}
-};
-
-// 0x50601a, 0x505ec8
-class CTask_NPC_PULSESTRIKE2 : public ActorScheduler::CTask
-{
-public:
-	int m_Property;
-	int m_ATKPercent;
-	int m_AttackCount;
-	int m_IntervalTM;
-	int m_Count;
-
-	CTask_NPC_PULSESTRIKE2() : CTask(99, timeGetTime()), m_Count(0)
-	{
-		static SK_NPC_PULSESTRIKE2* cpSK_NPC_PULSESTRIKE2 = static_cast<SK_NPC_PULSESTRIKE2*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_PULSESTRIKE2));
-		m_Property = cpSK_NPC_PULSESTRIKE2->GetProperty();
-		m_ATKPercent = cpSK_NPC_PULSESTRIKE2->GetATKPercent(1);
-		m_AttackCount = cpSK_NPC_PULSESTRIKE2->GetAttackCount();
-		m_IntervalTM = cpSK_NPC_PULSESTRIKE2->GetIntervalTM();
-		m_Time = timeGetTime() + 200;
-	}
-	virtual ~CTask_NPC_PULSESTRIKE2() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		CNPC* npc = (CNPC*)in_cpActor;
-		NPC_PULSESTRIKE2_Operation op(npc);
-		int xPos = 0;
-		int yPos = 0;
-		npc->GetParameterValue(VAR_CURXPOS, xPos);
-		npc->GetParameterValue(VAR_CURYPOS, yPos);
-		SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), xPos, yPos, 5), op);
-		npc->NotifyGroundSkillUsing(SKID_NPC_PULSESTRIKE2, 1, (short)xPos, (short)yPos, timeGetTime());
-		op.final(m_ATKPercent, m_Property);
-		m_Time += m_IntervalTM;
-		++m_Count;
-		if (m_Count >= m_AttackCount)
-			return true;
-		return false;
-	}
-};
-
-// 0x506b1b
-struct NPC_WIDEWEB_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-
-	explicit NPC_WIDEWEB_Operation(CNPC* in_cpNPC, int in_SKLevel)
-		: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor != m_cpNPC && in_cpActor->GetType() == PC_TYPE)
-		{
-			m_cpNPC->InsertAddEffectTarget(EFST_WIDEWEB, in_cpActor->GetAccountID());
-			in_cpActor->SetEffective(EFST_WIDEWEB, 3000, m_cpNPC->GetAccountID(), 0, 0, 0);
-		}
-	}
-};
-
-// 0x506c11, 0x506c4b: takes in_Percent of the players' HP
-struct NPC_WIDESUCK_Operation : public SkillStuff::Operation_BT
-{
-	CActor* m_cpActor;
-	mutable std::vector<CActor*> m_List;
-
-	explicit NPC_WIDESUCK_Operation(CActor* in_cpActor) : m_cpActor(in_cpActor) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpActor != in_cpActor && in_cpActor->GetType() == PC_TYPE && in_cpActor->GetState() != CHARACTER_STATE_DEAD)
-			m_List.push_back((CPC*)in_cpActor);
-	}
-	void final(int in_Percent) const
-	{
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CPC* target = (CPC*)*iter;
-			int maxHP = 0;
-			target->GetParameterValue(VAR_MAXHP, maxHP);
-			target->UpdateParameterValue(VAR_HP, (int)(maxHP * in_Percent / -100.0));
-			int hp = 0;
-			target->GetParameterValue(VAR_HP, hp);
-			if (hp <= 0)
-				target->m_pcClientUpdater.OnDead(m_cpActor->GetAccountID());
-		}
-	}
-};
-
-// 0x506cd2
-class CTask_NPC_WIDESUCK : public ActorScheduler::CTask
-{
-public:
-	int m_SuckCount;
-	int m_SuckPercent;
-	int m_ApplyRange;
-	int m_Count;
-
-	CTask_NPC_WIDESUCK(int in_SuckCount, int in_SuckPercent, int in_ApplyRange)
-		: CTask(108, timeGetTime()), m_SuckCount(in_SuckCount), m_SuckPercent(in_SuckPercent), m_ApplyRange(in_ApplyRange), m_Count(0)
-	{
-		m_Time = timeGetTime();
-	}
-	virtual ~CTask_NPC_WIDESUCK() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		if (m_Count > m_SuckCount)
-			return true;
-		if (in_cpActor->GetType() != NPC_MOB_TYPE)
-			return true;
-		++m_Count;
-		m_Time += 1000;
-		int xPos = 0;
-		int yPos = 0;
-		in_cpActor->GetParameterValue(VAR_CURXPOS, xPos);
-		in_cpActor->GetParameterValue(VAR_CURYPOS, yPos);
-		{
-			PACKET_ZC_NOTIFY_GROUNDSKILL_ASB6 packet;
-			packet.PacketType = HEADER_ZC_NOTIFY_GROUNDSKILL;
-			packet.SKID = SKID_NPC_WIDESUCK;
-			packet.AID = in_cpActor->GetAccountID();
-			packet.level = -1;
-			packet.xPos = (short)xPos;
-			packet.yPos = (short)yPos;
-			packet.startTime = timeGetTime();
-			in_cpActor->MultiCast((char*)&packet, sizeof(packet));
-		}
-		NPC_WIDESUCK_Operation op(in_cpActor);
-		SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpActor->GetMapRes(), xPos, yPos, m_ApplyRange), op);
-		op.final(m_SuckPercent);
-		return false;
-	}
-};
-
-// 0x50717e, 0x5071ac
-struct NPC_FIRESTORM_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-	mutable std::vector<CActor*> m_List;
-
-	explicit NPC_FIRESTORM_Operation(CNPC* in_cpNPC, int in_SKLevel)
-		: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		CCharacter* target = in_cpActor;
-		if (target != m_cpNPC && target->IsActor() && target->IsTarget(m_cpNPC, 8) != 0)  // 0x54f272
-			m_List.push_back(static_cast<CActor*>(target));
-	}
-	void final() const
-	{
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			if (target == NULL)
-				continue;
-			static SK_NPC_FIRESTORM* cpSK_NPC_FIRESTORM = static_cast<SK_NPC_FIRESTORM*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_FIRESTORM));
-			PosInfo pos;
-			target->GetParameterValue(VAR_CURXPOS, pos.x);
-			target->GetParameterValue(VAR_CURYPOS, pos.y);
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_NPC_FIRESTORM;
-			msg.targetAID = target->GetAccountID();
-			msg.m_SKLevel = (short)m_SKLevel;  // ASB6 sets only this level
-			msg.actionType = ACTION_SPLASH;
-			msg.m_HitCount = 1;
-			msg.srcAID = m_cpNPC->GetAccountID();
-			msg.m_Cell1 = (short)pos.x;
-			msg.m_Cell2 = (short)pos.y;
-			msg.Property = 3;
-			msg.par1 = m_cpNPC->m_characterInfo.atk2;
-			int percent = cpSK_NPC_FIRESTORM->GetATKPercent(m_SKLevel);
-			static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, percent, 100, false);
-			target->SetEffective(EFST_BURNT, 10000, 1, 0, 0, 0);
-		}
-	}
-};
-
-// 0x5073ea, 0x5072bf
-class CTask_NPC_FIRESTORM : public ActorScheduler::CTask
-{
-public:
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-	int m_AttackCount;
-	int m_ApplyRange;
-	int m_ATKPercent;
-	int m_Count;
-
-	CTask_NPC_FIRESTORM(CNPC* in_cpNPC, int in_SKLevel, int in_AttackCount, int in_ApplyRange, int in_ATKPercent)
-		: CTask(110, timeGetTime()), m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel), m_AttackCount(in_AttackCount),
-		  m_ApplyRange(in_ApplyRange), m_ATKPercent(in_ATKPercent), m_Count(0)
-	{
-		m_Time = timeGetTime();
-	}
-	virtual ~CTask_NPC_FIRESTORM() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		++m_Count;
-		m_Time += 1000;
-		int xPos = 0;
-		int yPos = 0;
-		in_cpActor->GetParameterValue(VAR_CURXPOS, xPos);
-		in_cpActor->GetParameterValue(VAR_CURYPOS, yPos);
-		NPC_FIRESTORM_Operation op(m_cpNPC, m_SKLevel);
-		SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpActor->GetMapRes(), xPos, yPos, m_ApplyRange), op);
-		op.final();
-		if (m_AttackCount <= m_Count)
-			return true;
-		return false;
-	}
-};
-
-// 0x507568: the players near the monsters' reverberation
-struct NPC_REVERBERATION_Operation : public SkillStuff::Operation_BT
-{
-	mutable std::vector<CCharacter*> m_List;
-	CNPC* m_cpNPC;
-
-	explicit NPC_REVERBERATION_Operation(CNPC* in_cpNPC) : m_cpNPC(in_cpNPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->GetType() == PC_TYPE)
-			m_List.push_back(in_cpActor);
-	}
-	int final(int in_SKLevel, unsigned long in_SkillAID, int in_ATKPercent) const
-	{
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_NPC_REVERBERATION;
-		msg.m_SKLevel = (short)in_SKLevel;  // ASB6 sets only this level
-		msg.actionType = ACTION_SPLASH;
-		msg.srcAID = in_SkillAID;
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CCharacter* target = *iter;
-			int xPos;
-			int yPos;
-			target->GetParameterValue(VAR_CURXPOS, xPos);
-			target->GetParameterValue(VAR_CURYPOS, yPos);
-			msg.targetAID = target->GetAccountID();
-			msg.m_Cell1 = (short)xPos;
-			msg.m_Cell2 = (short)yPos;
-			static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, in_ATKPercent, 100, false);
-		}
-		return m_List.size();
-	}
-};
-
-// 0x50782b
-struct NPC_LEX_AETERNA_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-
-	explicit NPC_LEX_AETERNA_Operation(CNPC* in_cpNPC, int in_SKLevel)
-		: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor != m_cpNPC && in_cpActor->IsActor() && in_cpActor->IsTarget(m_cpNPC, 0) != 0 && 1 != in_cpActor->GetBodyState()
-			&& 2 != in_cpActor->GetBodyState())
-			CCharacterMgr::GetObj()->SendMsg(m_cpNPC, in_cpActor, CM_SETEFFECTIVE, 0x16, 9999, 1, MSGpar::CVar());
-	}
-};
-
-// 0x507982
-struct NPC_ARROWSTORM_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-	int m_AttackCount;
-	int m_ATKPercent;
-	short m_xPos;
-	short m_yPos;
-
-	explicit NPC_ARROWSTORM_Operation(CNPC* in_cpNPC, int in_SKLevel, int in_AttackCount, int in_ATKPercent, int in_xPos, int in_yPos)
-		: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel), m_AttackCount(in_AttackCount), m_ATKPercent(in_ATKPercent), m_xPos((short)in_xPos), m_yPos((short)in_yPos)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpNPC == in_cpActor || in_cpActor->IsTarget(m_cpNPC, 8) == 0)
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_NPC_ARROWSTORM;
-		msg.targetAID = in_cpActor->GetAccountID();
-		msg.m_SKLevel = (short)m_SKLevel;
-		msg.skLevel = (short)m_SKLevel;
-		msg.m_HitCount = (short)m_AttackCount;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_Flag = 1;
-		msg.m_Cell1 = m_xPos;
-		msg.m_Cell2 = m_yPos;
-		static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, m_ATKPercent, 100, false);
-	}
-};
-
-// 0x507b03
-struct NPC_CHEAL_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	PARAMVALUE m_HealAmount;
-
-	explicit NPC_CHEAL_Operation(CNPC* in_cpNPC, PARAMVALUE in_HealAmount)
-		: m_cpNPC(in_cpNPC), m_HealAmount(in_HealAmount)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->GetType() != NPC_MOB_TYPE || in_cpActor->GetState() == CHARACTER_STATE_DEAD)
-			return;
-		in_cpActor->ResetEffective(EFST_BITESCAR, 0);  // 0x54f0b9
-		CCharacterMgr::GetObj()->SendMsg(m_cpNPC, in_cpActor, CM_HEAL_HP, m_HealAmount, 0, 0, MSGpar::CVar());
-		m_cpNPC->NotifyUseSkill(SKID_AB_CHEAL, in_cpActor->GetAccountID(), m_cpNPC->GetAccountID(), (AEGIS_USESKILL_LEVEL)m_HealAmount, true);
-	}
-};
-
-// 0x507c64
-struct NPC_SR_CURSEDCIRCLE_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_LifeTM;
-	int m_StonePercent;
-
-	explicit NPC_SR_CURSEDCIRCLE_Operation(CNPC* in_cpNPC, int in_LifeTM, int in_StonePercent)
-		: m_cpNPC(in_cpNPC), m_LifeTM(in_LifeTM), m_StonePercent(in_StonePercent)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor == m_cpNPC || in_cpActor->IsTarget(m_cpNPC, 8) == 0)
-			return;
-		if (in_cpActor->GetState() == CHARACTER_STATE_DEAD || in_cpActor->GetEffective(EFST_ONAIR, 0) != 0)  // 0x54f719
-			return;
-		if (in_cpActor->GetType() == PC_TYPE && ((CPC*)in_cpActor)->IsInvincibleTime() == true)
-			return;
-		in_cpActor->SetHandicapState(HEALTH_SILENCE, in_cpActor, m_StonePercent, 0, 0, 0, 0);  // the target itself is the source, as in ASB6
-		if (in_cpActor->GetEffective(EFST_CURSEDCIRCLE_TARGET, 0) == 0)
-		{
-			in_cpActor->SetEffective(EFST_CURSEDCIRCLE_TARGET, m_LifeTM, m_cpNPC->GetAccountID(), 0, 0, 0);
-			static_cast<CActor*>(m_cpNPC)->InsertAddEffectTarget(EFST_CURSEDCIRCLE_TARGET, in_cpActor->GetAccountID());
-		}
-	}
-};
-
-// 0x507ea9
-struct NPC_DRAGONBREATH_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	short m_xPos;
-	short m_yPos;
-	int m_ApplyRange;
-	int m_Property;
-	int m_StatePercent;
-	int m_ATKPercent;
-	int m_SKLevel;
-
-	explicit NPC_DRAGONBREATH_Operation(CNPC* in_cpNPC, int in_xPos, int in_yPos, int in_ApplyRange, int in_Property, int in_StatePercent, int in_ATKPercent, int in_SKLevel)
-		: m_cpNPC(in_cpNPC), m_xPos((short)in_xPos), m_yPos((short)in_yPos), m_ApplyRange(in_ApplyRange), m_Property(in_Property), m_StatePercent(in_StatePercent), m_ATKPercent(in_ATKPercent), m_SKLevel(in_SKLevel)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor == m_cpNPC || in_cpActor->IsTarget(m_cpNPC, 8) == 0)
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_NPC_DRAGONBREATH;
-		msg.srcAID = m_cpNPC->GetAccountID();
-		msg.targetAID = in_cpActor->GetAccountID();
-		msg.m_SKLevel = (short)m_SKLevel;
-		msg.skLevel = (short)m_SKLevel;
-		msg.m_HitCount = 1;
-		msg.m_Cell1 = m_xPos;
-		msg.m_Cell2 = m_yPos;
-		msg.actionType = ACTION_SPLASH;
-		msg.Property = (char)m_Property;
-		msg.m_Flag = 1;
-		int percent = m_ATKPercent;
-		if (static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, percent, 100, false) != 1)
-			return;
-		if (m_Property == 3)
-			m_cpNPC->SetHandicapState(BODY_BURNNING, in_cpActor, m_StatePercent, 0, 0, 0, 0);
-		else if (m_Property == 1)
-			m_cpNPC->SetHandicapState(HANDICAPSTATE_FROSTMISTY, in_cpActor, m_StatePercent, 0, 0, 0, 0);
-	}
-};
-
-// 0x508075, 0x5080a1: takes the targets along to another place of the map
-struct NPC_FATALMENACE_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit NPC_FATALMENACE_Operation(CNPC* in_cpNPC)
-		: m_cpNPC(in_cpNPC)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpNPC != in_cpActor && in_cpActor->IsTarget(m_cpNPC, 8) != 0)
-			m_List.push_back(in_cpActor);
-	}
-	void final(int in_SKLevel, int in_ATKPercent, int in_WarpPercent) const
-	{
-		if (m_List.empty())
-			return;
-		const unsigned long now = timeGetTime();
-		CMapRes* mapRes = m_cpNPC->GetMapRes();
-		int xPos = 0;
-		int yPos = 0;
-		m_cpNPC->GetParameterValue(VAR_CURXPOS, xPos);
-		m_cpNPC->GetParameterValue(VAR_CURYPOS, yPos);
-		int warpX = xPos;
-		int warpY = yPos;
-		if (mapRes->GetRandomPosExceptWarp(warpX, warpY) == 0)
-			return;
-		int warpCount = 0;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_NPC_FATALMENACE;
-			msg.targetAID = target->GetAccountID();
-			msg.m_SKLevel = (short)in_SKLevel;
-			msg.skLevel = (short)in_SKLevel;
-			msg.m_HitCount = 1;
-			msg.actionType = ACTION_SPLASH;
-			msg.m_Cell1 = (short)xPos;
-			msg.m_Cell2 = (short)yPos;
-			if (static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, in_ATKPercent, 100, false) == 0)
-				continue;
-			if (GetServerRandom(0, 20000) % 1000 > in_WarpPercent)
-				continue;
-			int x = warpX;
-			int y = warpY;
-			if (mapRes->GetRandomPosByRange(x, y, 2, 2, 0) == 0)
-				continue;
-			COMMAND_QUEUE command;
-			command.commandID = TELEPORT_IN;
-			command.executionTime = now + 500 + warpCount * 50;
-			command.sender = m_cpNPC->GetAccountID();
-			command.par1 = (unsigned long)mapRes->m_mapName;
-			command.par2 = x;
-			command.par3 = y;
-			command.par4 = 0;
-			target->InsertCommand(&command);
-			++warpCount;
-		}
-		if (warpCount > 0)
-		{
-			COMMAND_QUEUE command;
-			command.commandID = TELEPORT_IN;
-			command.executionTime = now + 300;
-			command.sender = m_cpNPC->GetAccountID();
-			command.par1 = (unsigned long)mapRes->m_mapName;
-			command.par2 = warpX;
-			command.par3 = warpY;
-			command.par4 = 0;
-			static_cast<CActor*>(m_cpNPC)->InsertCommand(&command);
-		}
-	}
-};
-
-// 0x508382
-struct NPC_MAGMA_ERUPTION_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-	short m_xPos;
-	short m_yPos;
-	int m_ATKPercent;
-	int m_AttackCount;
-	int m_StunPercent;
-
-	explicit NPC_MAGMA_ERUPTION_Operation(CNPC* in_cpNPC, int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent, int in_AttackCount, int in_StunPercent)
-		: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel), m_xPos((short)in_xPos), m_yPos((short)in_yPos), m_ATKPercent(in_ATKPercent), m_AttackCount(in_AttackCount), m_StunPercent(in_StunPercent)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor == m_cpNPC || in_cpActor->IsTarget(m_cpNPC, 8) == 0)
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_NPC_MAGMA_ERUPTION;
-		msg.m_SKLevel = (short)m_SKLevel;
-		msg.skLevel = (short)m_SKLevel;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_Cell1 = m_xPos;
-		msg.m_Cell2 = m_yPos;
-		msg.targetAID = in_cpActor->GetAccountID();
-		int percent = m_ATKPercent;
-		if (static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, percent, 100, false) == 1)
-			m_cpNPC->SetHandicapState(BODY_STUN, in_cpActor, m_StunPercent, m_cpNPC->GetAttackMotionTime(), 0, 0, 0);
-	}
-};
-
-// 0x508688
-struct NPC_MANDRAGORA_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-	int m_SuccessPercent;
-	int m_LifeTM;
-	int m_EFSTVal3;
-	int m_EFSTVal2;
-
-	explicit NPC_MANDRAGORA_Operation(CNPC* in_cpNPC, int in_SKLevel, int in_SuccessPercent, int in_LifeTM, int in_EFSTVal3, int in_EFSTVal2)
-		: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel), m_SuccessPercent(in_SuccessPercent), m_LifeTM(in_LifeTM), m_EFSTVal3(in_EFSTVal3), m_EFSTVal2(in_EFSTVal2)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpNPC == in_cpActor || in_cpActor->IsTarget(m_cpNPC, 8) == 0)
-			return;
-		if (in_cpActor->GetState() == CHARACTER_STATE_DEAD)  // 0x54f5b9
-			return;
-		int percent = m_SuccessPercent;
-		if (GetServerRandom(0, 20000) % 100 < percent)
-			in_cpActor->SetEffective(EFST_MANDRAGORA, m_LifeTM, m_SKLevel, m_EFSTVal2, m_EFSTVal3, 0);
-	}
-};
-
-// 0x50893e
-struct NPC_RAYOFGENESIS_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-	int m_AttackCount;
-	int m_StatePercent;
-	short m_xPos;
-	short m_yPos;
-	int m_ATKPercent;
-
-	explicit NPC_RAYOFGENESIS_Operation(CNPC* in_cpNPC, int in_SKLevel, int in_AttackCount, int in_StatePercent, int in_xPos, int in_yPos, int in_ATKPercent)
-		: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel), m_AttackCount(in_AttackCount), m_StatePercent(in_StatePercent), m_xPos((short)in_xPos), m_yPos((short)in_yPos), m_ATKPercent(in_ATKPercent)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpNPC == in_cpActor || in_cpActor->IsTarget(m_cpNPC, 8) == 0)
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_NPC_RAYOFGENESIS;
-		msg.targetAID = in_cpActor->GetAccountID();
-		msg.m_SKLevel = (short)m_SKLevel;
-		msg.skLevel = (short)m_SKLevel;
-		msg.m_HitCount = (short)m_AttackCount;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_Cell1 = m_xPos;
-		msg.m_Cell2 = m_yPos;
-		static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, m_ATKPercent, 100, false);
-	}
-};
-
-// 0x508aba
-struct NPC_VENOMIMPRESS_Operation : public SkillStuff::Operation_BT
-{
-	CNPC* m_cpNPC;
-	int m_SKLevel;
-	int m_LifeTM;
-	int m_ReducePercent;
-	short m_xPos;
-	short m_yPos;
-	int m_ATKPercent;
-
-	explicit NPC_VENOMIMPRESS_Operation(CNPC* in_cpNPC, int in_SKLevel, int in_LifeTM, int in_ReducePercent, int in_xPos, int in_yPos, int in_ATKPercent)
-		: m_cpNPC(in_cpNPC), m_SKLevel(in_SKLevel), m_LifeTM(in_LifeTM), m_ReducePercent(in_ReducePercent), m_xPos((short)in_xPos), m_yPos((short)in_yPos), m_ATKPercent(in_ATKPercent)
-	{
-	}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpNPC == in_cpActor || in_cpActor->IsTarget(m_cpNPC, 8) == 0)
-			return;
-		in_cpActor->SetEffective(EFST_VENOMIMPRESS, m_LifeTM, m_ReducePercent, 0, 0, 0);
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_NPC_VENOMIMPRESS;
-		msg.targetAID = in_cpActor->GetAccountID();
-		msg.m_SKLevel = (short)m_SKLevel;
-		msg.skLevel = (short)m_SKLevel;
-		msg.m_HitCount = 1;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_Flag = 1;
-		msg.m_Cell1 = m_xPos;
-		msg.m_Cell2 = m_yPos;
-		static_cast<CActor*>(m_cpNPC)->SkillAttack(&msg, m_ATKPercent, 100, false);
-	}
-};
-
-// 0x4fd007, 0x4fcf6f, 0x4fcd6e: the Warlock's Tetra Vortex cast by a monster: always the four elements in the same order, then
-// one of their states at random
-class CTask_NPC_TETRAVORTEX : public ActorScheduler::CTask
-{
-public:
-	int m_Count;
-	int m_Percent;
-	SKILLATTACK_MSG m_Msg;
-
-	CTask_NPC_TETRAVORTEX(const SKILLATTACK_MSG& in_Msg, int in_Percent)
-		: CTask(0x2a, timeGetTime()), m_Count(0), m_Percent(in_Percent), m_Msg(in_Msg)
-	{
-		m_Time = timeGetTime() + 200;
-	}
-	virtual ~CTask_NPC_TETRAVORTEX() {}
-
-	virtual bool operator()(CActor* in_cpActor)
-	{
-		CNPC* npc = (CNPC*)in_cpActor;
-		CCharacter* target = CCharacterMgr::GetObj()->FastFindCharacter(m_Msg.targetAID);
-		if (target == NULL || npc->GetMapRes() != target->GetMapRes())
-			return true;
-		if (target->GetType() == PC_TYPE && ((CPC*)target)->IsDeadState())
-			return true;
-		if (m_Count >= 4)
-		{
-			CActor* actor = (CActor*)target;
-			switch (GetServerRandom(0, 20000) % 4)
-			{
-			case 0:
-				npc->SetHandicapState(BODY_BURNNING, actor, 1000, 0, 0, 0, 0);
-				npc->NotifyUseSkill(SKID_WL_TETRAVORTEX_FIRE, m_Msg.targetAID, npc->GetAccountID(), 1, true);
-				break;
-			case 1:
-				target->SetEffective(EFST_FROSTMISTY, ESTATE_FROSTMISTY::GetDefaultLifeTM(target), m_Msg.m_SKLevel, 0, 0, 0);
-				npc->NotifyUseSkill(SKID_WL_TETRAVORTEX_WATER, m_Msg.targetAID, npc->GetAccountID(), 1, true);
-				break;
-			case 2:
-				npc->SetHandicapState(HEALTH_BLOODING, actor, 10000, 0, 0, 0, 0);
-				npc->NotifyUseSkill(SKID_WL_TETRAVORTEX_WIND, m_Msg.targetAID, npc->GetAccountID(), 1, true);
-				break;
-			case 3:
-				npc->SetHandicapState(BODY_STUN, actor, 1000, 0, 0, 0, 0);
-				npc->NotifyUseSkill(SKID_WL_TETRAVORTEX_GROUND, m_Msg.targetAID, npc->GetAccountID(), 1, true);
-				break;
-			}
-			return true;
-		}
-		if (m_Count == 0)
-		{
-			m_Msg.Property = 0;
-			npc->NotifyUseSkill(SKID_WL_TETRAVORTEX_FIRE, m_Msg.targetAID, npc->GetAccountID(), 1, true);
-		}
-		else if (m_Count == 1)
-		{
-			m_Msg.Property = 2;
-			npc->NotifyUseSkill(SKID_WL_TETRAVORTEX_WIND, m_Msg.targetAID, npc->GetAccountID(), 1, true);
-		}
-		else if (m_Count == 2)
-		{
-			m_Msg.Property = 1;
-			npc->NotifyUseSkill(SKID_WL_TETRAVORTEX_WATER, m_Msg.targetAID, npc->GetAccountID(), 1, true);
-		}
-		else if (m_Count == 3)
-		{
-			m_Msg.Property = 3;
-			npc->NotifyUseSkill(SKID_WL_TETRAVORTEX_GROUND, m_Msg.targetAID, npc->GetAccountID(), 1, true);
-		}
-		static_cast<CActor*>(npc)->SkillAttack(&m_Msg, m_Percent, 100, false);
-		++m_Count;
-		m_Time += 200;
-		return false;
-	}
-};
-
-}  // namespace
 
 // 0x4fd492: the Warlock's Earth Strain cast by a monster, a row of 15 cells beside the caster. Both points GetDirection
 // gets are the caster's own cell, so the row always goes the same way
@@ -884,7 +84,7 @@ void CNPC::TETRAVORTEX(int in_SKLevel, CCharacter* target)
 	msg.m_Cell2 = (short)npc->m_pathInfo.m_moveInfo.yPos;
 	msg.bSilenceSkill = true;
 	int percent = in_SKLevel * 2000 + 500;
-	npc->InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new(std::nothrow) CTask_NPC_TETRAVORTEX(msg, percent)));
+	npc->InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(new(std::nothrow) CTask_WL_TETRAVORTEX_NPC(msg, percent)));
 }
 
 // 0x50558c
@@ -961,7 +161,7 @@ void CNPC::VENOMFOG_Touch(CCharacter* target, int in_SKLevel, unsigned long in_S
 void CNPC::COMET(int in_SKLevel)
 {  CNPC* const npc = this;
 	static SK_NPC_COMET* cpSK_NPC_COMET = static_cast<SK_NPC_COMET*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_COMET));
-	NPC_COMET_Operation op(npc);
+	NPC_COMEToperation op(npc);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), npc->m_pathInfo.m_moveInfo.xPos, npc->m_pathInfo.m_moveInfo.yPos, 9), op);
 	op.final(in_SKLevel, npc->m_pathInfo.m_moveInfo.xPos, npc->m_pathInfo.m_moveInfo.yPos, cpSK_NPC_COMET->GetATKPercentByStep(in_SKLevel, 1),
 		cpSK_NPC_COMET->GetATKPercentByStep(in_SKLevel, 2), cpSK_NPC_COMET->GetATKPercentByStep(in_SKLevel, 3),
@@ -1339,7 +539,7 @@ void CNPC::WIDEWEB(int in_SKLevel)
 	int yPos = npc->m_pathInfo.m_moveInfo.yPos;
 	npc->NotifyUseSkill(SKID_NPC_WIDEWEB, npc->m_characterInfo.accountID, npc->m_characterInfo.accountID, in_SKLevel, true);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), xPos, yPos, range),
-		NPC_WIDEWEB_Operation(npc, in_SKLevel));
+		NPC_WIDEWEBoperation(npc, in_SKLevel));
 }
 
 // 0x506e95
@@ -1435,7 +635,7 @@ void CNPC::LEX_AETERNA(int in_SKLevel)
 	int yPos = 0;
 	npc->GetParameterValue(VAR_CURXPOS, xPos);
 	npc->GetParameterValue(VAR_CURYPOS, yPos);
-	NPC_LEX_AETERNA_Operation op(npc, in_SKLevel);
+	NPC_LEX_AETERNAoperation op(npc, in_SKLevel);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), xPos, yPos,
 		cpSK_NPC_LEX_AETERNA->GetApplyRange(in_SKLevel)), op);
 }
@@ -1454,7 +654,7 @@ void CNPC::ARROWSTORM(int in_SKLevel, CCharacter* target)
 	int attackCount = cpSK_NPC_ARROWSTORM->GetAttackCount(in_SKLevel);
 	int percent = cpSK_NPC_ARROWSTORM->GetATKPercent(in_SKLevel);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(target->GetMapRes(), xPos, yPos, range),
-		NPC_ARROWSTORM_Operation(npc, in_SKLevel, attackCount, percent, xPos, yPos));
+		NPC_ARROWSTORMoperation(npc, in_SKLevel, attackCount, percent, xPos, yPos));
 }
 
 // 0x507b85: heals the monsters around, itself too
@@ -1470,7 +670,7 @@ void CNPC::CHEAL(int in_SKLevel)
 	npc->GetParameterValue(VAR_CURYPOS, yPos);
 	PARAMVALUE heal = (npc->GetIntValue() + npc->m_characterInfo.clevel) / 5 * 30;
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), xPos, yPos, range),
-		NPC_CHEAL_Operation(npc, heal));
+		NPC_CHEALoperation(npc, heal));
 }
 
 
@@ -1489,7 +689,7 @@ void CNPC::SR_CURSEDCIRCLE(int in_SKLevel)
 	int stonePercent = cpSK_NPC_SR_CURSEDCIRCLE->GetStonePercent(in_SKLevel);
 	npc->NotifyUseSkill(SKID_NPC_SR_CURSEDCIRCLE, npc->GetAccountID(), npc->GetAccountID(), in_SKLevel, true);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), xPos, yPos, range),
-		NPC_SR_CURSEDCIRCLE_Operation(npc, lifeTM, stonePercent));
+		NPC_SR_CURSEDCIRCLEoperation(npc, lifeTM, stonePercent));
 	npc->SetEffective(EFST_CURSEDCIRCLE_ATKER, lifeTM, in_SKLevel, 0, 0, 0);  // 0x5548a1
 }
 
@@ -1504,7 +704,7 @@ void CNPC::DRAGONBREATH(int in_SKLevel, int in_xPos, int in_yPos)
 	int statePercent = cpSK_NPC_DRAGONBREATH->GetStatePercent(in_SKLevel);
 	int percent = cpSK_NPC_DRAGONBREATH->GetATKPercent(in_SKLevel);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), in_xPos, in_yPos, range),
-		NPC_DRAGONBREATH_Operation(npc, in_xPos, in_yPos, range, property, statePercent, percent, in_SKLevel));
+		NPC_DRAGONBREATHoperation(npc, in_xPos, in_yPos, range, property, statePercent, percent, in_SKLevel));
 }
 
 // 0x508287
@@ -1513,7 +713,7 @@ void CNPC::DRAGONBREATH(int in_SKLevel, int in_xPos, int in_yPos)
 void CNPC::FATALMENACE(int in_SKLevel)
 {  CNPC* const npc = this;
 	static SK_NPC_FATALMENACE* cpSK_NPC_FATALMENACE = static_cast<SK_NPC_FATALMENACE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_NPC_FATALMENACE));
-	NPC_FATALMENACE_Operation op(npc);
+	NPC_FATALMENACEoperation op(npc);
 	int xPos = 0;
 	int yPos = 0;
 	npc->GetParameterValue(VAR_CURXPOS, xPos);
@@ -1541,7 +741,7 @@ void CNPC::MAGMA_ERUPTION(int in_SKLevel, int in_xPos, int in_yPos)
 		npc->GetAccountID(), timeGetTime() + lifeTM, (short)in_SKLevel, SKID_NPC_MAGMA_ERUPTION, attackCount, 0, 0) != NULL)
 	{
 		SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), in_xPos, in_yPos, range),
-			NPC_MAGMA_ERUPTION_Operation(npc, in_SKLevel, in_xPos, in_yPos, percent, attackCount, stunPercent));
+			NPC_MAGMA_ERUPTIONoperation(npc, in_SKLevel, in_xPos, in_yPos, percent, attackCount, stunPercent));
 	}
 }
 
@@ -1590,7 +790,7 @@ void CNPC::MANDRAGORA(int in_SKLevel)
 	int val2 = cpSK_NPC_MANDRAGORA->GetEFSTVal2(in_SKLevel);
 	npc->NotifyUseSkill(SKID_NPC_MANDRAGORA, npc->GetAccountID(), npc->GetAccountID(), in_SKLevel, true);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), xPos, yPos, range),
-		NPC_MANDRAGORA_Operation(npc, in_SKLevel, successPercent, lifeTM, val3, val2));
+		NPC_MANDRAGORAoperation(npc, in_SKLevel, successPercent, lifeTM, val3, val2));
 }
 
 // 0x5087fc
@@ -1636,7 +836,7 @@ void CNPC::RAYOFGENESIS(int in_SKLevel, int in_xPos, int in_yPos)
 	int percent = cpSK_NPC_RAYOFGENESIS->GetATKPercent(in_SKLevel);
 	npc->NotifyGroundSkillUsing(SKID_NPC_RAYOFGENESIS, (short)in_SKLevel, (short)in_xPos, (short)in_yPos, timeGetTime());
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), in_xPos, in_yPos, range),
-		NPC_RAYOFGENESIS_Operation(npc, in_SKLevel, attackCount, statePercent, in_xPos, in_yPos, percent));
+		NPC_RAYOFGENESISoperation(npc, in_SKLevel, attackCount, statePercent, in_xPos, in_yPos, percent));
 }
 
 // 0x508b5f
@@ -1654,7 +854,7 @@ void CNPC::VENOMIMPRESS(int in_SKLevel)
 	int lifeTM = cpSK_NPC_VENOMIMPRESS->GetLifeTM(in_SKLevel);
 	int reducePercent = cpSK_NPC_VENOMIMPRESS->GetReducePercent(in_SKLevel);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), xPos, yPos, range),
-		NPC_VENOMIMPRESS_Operation(npc, in_SKLevel, lifeTM, reducePercent, xPos, yPos, percent));
+		NPC_VENOMIMPRESSoperation(npc, in_SKLevel, lifeTM, reducePercent, xPos, yPos, percent));
 }
 
 // 0x5075fb: a hit on the monsters' reverberation, or its time is up: the players within two cells (Skill.cpp calls it too)
@@ -1666,7 +866,7 @@ void CNPC::REVERBERATION_Explode(int in_SKLevel, unsigned long in_SkillAID)
 	CSkill* skill = (CSkill*)CCharacterMgr::GetObj()->FindCharacter(in_SkillAID, 3);
 	if (skill == NULL)
 		return;
-	NPC_REVERBERATION_Operation op(npc);
+	NPC_REVERBERATIONoperation op(npc);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(npc->GetMapRes(), skill->GetxPos(), skill->GetyPos(), 2), op);
 	int level = skill->m_level;
 	if (op.final(level, skill->GetAccountID(), cpSK_NPC_REVERBERATION->GetATKPercent(in_SKLevel)) > 0)
