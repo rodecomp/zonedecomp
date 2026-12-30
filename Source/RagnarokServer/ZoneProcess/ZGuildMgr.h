@@ -1,7 +1,6 @@
 #pragma once
 #include "GuildMgr.h"
 #include "ZGuildInfo.h"
-#include "StlWipe.h"
 #include <set>
 #include <deque>
 #include <new>
@@ -55,7 +54,9 @@ private:
 // FUNCTION: fn_16567
 template <typename T> CRecycleObjMgr<T>::~CRecycleObjMgr()
 {
-	Wipe(m_List);
+	for (typename std::set<T*>::iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		delete *iter;
+	m_List.clear();
 	m_FreeList.clear();
 }
 
