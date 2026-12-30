@@ -2261,8 +2261,8 @@ void CPC::OnGroundSkill22_1(int SKID, int targetAID, int par, int in_Dir)
 			SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, msgX, msgY, 2), operation);
 			operation.final(msgLevel, percent, (int)data->data3);
 			UpdateParameterValue(VAR_SP, -msgSP);
+			break;
 		}
-		break;
 	default:
 		if (GetCharSkill()->OnGroundSkill(this, targetAID, SKID, data) != -1)
 		{
