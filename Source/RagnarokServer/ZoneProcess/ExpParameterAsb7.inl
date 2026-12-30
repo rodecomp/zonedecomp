@@ -17,8 +17,7 @@ int GetMaxCharacterLevel()  // 0x68eb24
 static std::map<int, int> GetMaxCharacterLevelTable()
 {
 	std::map<int, int> table;
-	const int maxExpandedLevel = AEGIS_LEVEL7(175, 200);
-	const int maxSuperNoviceLevel = AEGIS_LEVEL7(160, 200);
+	const int maxExpandedLevel = MAX_CHARACTER_LEVEL;
 	for (int job = JT_RUNE_KNIGHT, maxLevel = GetMaxCharacterLevel(); job < JT_MADOGEAR_B + 1; ++job)
 		table[job] = maxLevel;
 	table[4215] = maxExpandedLevel;
@@ -27,6 +26,7 @@ static std::map<int, int> GetMaxCharacterLevelTable()
 	table[4223] = maxExpandedLevel;
 	table[JT_OBORO] = maxExpandedLevel;
 	table[4224] = maxExpandedLevel;
+	const int maxSuperNoviceLevel = GetMaxCharacterLevel();
 	table[JT_SUPERNOVICE2] = maxSuperNoviceLevel;
 	table[JT_SUPERNOVICE2_B] = maxSuperNoviceLevel;
 	table[4218] = g_expParameter.GetMaxTribeLevel(4218);
