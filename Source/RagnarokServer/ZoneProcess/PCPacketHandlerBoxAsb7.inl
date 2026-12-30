@@ -265,7 +265,7 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 		const unsigned short index = check->index;
 		const unsigned short itemCount = check->count;
 		IVItItem* const item = m_pc->m_pcitemInventoryMgr.SearchItem(BODY, index);
-		if (item == NULL || Box_GetCount(item) <= 0)
+		if (item == NULL || item->GetCount() <= 0)
 		{
 			result.result = 3;
 			m_pc->Send(sizeof(result), (char*)&result);
@@ -284,7 +284,7 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 			m_pc->Send(sizeof(result), (char*)&result);
 			return;
 		}
-		if (Box_GetCount(item) < itemCount)
+		if (item->GetCount() < itemCount)
 		{
 			result.result = 5;
 			m_pc->Send(sizeof(result), (char*)&result);
@@ -298,12 +298,20 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 			return;
 		}
 	}
-	const int maxSize = (short)(m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100);
-	if (maxSize <= m_pc->m_pcitemInventoryMgr.GetBodyItemSize())
-		return Box_SendMsg(m_pc, 0x624);
+	const int maxItemSize = m_pc->GetBodyMaxItemSize();
+	if (maxItemSize <= m_pc->m_pcitemInventoryMgr.GetBodyItemSize())
+	{
+		PACKET_ZC_MSG_COLOR_ASB7 packet = { 0x9cd, 0x624, 0xff };
+		m_pc->Send(sizeof(packet), (char*)&packet);
+		return;
+	}
 	const int maxWeight = m_pc->GetBodyMaxItemWeight() > 1 ? m_pc->GetBodyMaxItemWeight() : 1;
 	if (m_pc->m_pcitemInventoryMgr.GetBodyItemWeight() * 100 / maxWeight >= MAX_WEIGHT_PERCENT)
-		return Box_SendMsg(m_pc, 0xb68);
+	{
+		PACKET_ZC_MSG_COLOR_ASB7 packet = { 0x9cd, 0xb68, 0xff };
+		m_pc->Send(sizeof(packet), (char*)&packet);
+		return;
+	}
 	const std::tuple<int, short, unsigned short> pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
 	const int pickCount = std::get<1>(pick);
 	const int pickITID = std::get<0>(pick);
@@ -323,8 +331,8 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 		if (itemType == 3 || itemType == 8)
 			item.UniqueID = CUIDGenerator::GetObj()->Get();
 		list.push_back(item);
-		const int error = CImitationInventory(m_pc->m_pcitemInventoryMgr, m_pc->GetBodyMaxItemWeight(), m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100, list).GetResult();
-		switch (error)
+		const int maxCount = m_pc->m_pcitemInventoryMgr.m_BodyItemExtendSize + 100;
+		switch (CImitationInventory(m_pc->m_pcitemInventoryMgr, m_pc->GetBodyMaxItemWeight(), maxCount, list).GetResult())
 		{
 		case CImitationInventory::RESULT_OK:
 			break;
@@ -379,7 +387,7 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 	}
 	if (added->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
 	{
-		if (pickRefine > 0)
+		if (pickRefine != 0)
 			((IVItEquipItem*)added)->m_refiningLevel = (unsigned char)pickRefine;
 		const std::string group = CLapineDdukddakBoxMgr::GetObj()->GetOptionGroup(boxITID);
 		if (group.size() > 0)
@@ -393,7 +401,7 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 	m_pc->m_pcitemInventoryMgr.RefreshItemWeight();
 	CLogDBWorkPtr itemLogWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CItemLogDB"));
 	CItemLogDB* const itemLogDB = static_cast<CItemLogDB*>(itemLogWork.get());
-	if (itemLogDB != NULL && itemLogDB->SetItemLog(0x3a, m_pc, NULL, added, 0, Box_GetCount(added), 0, 0, "", 0))
+	if (itemLogDB != NULL && itemLogDB->SetItemLog(0x3a, m_pc, NULL, added, 0, added->GetCount(), 0, 0, "", 0))
 		CAdvancedDBLogMgr::GetObj()->Request(itemLogWork);
 	m_pc->Send(sizeof(result), (char*)&result);
 }
