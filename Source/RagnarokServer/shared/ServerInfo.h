@@ -28,7 +28,8 @@ struct	SERVER_ADDR
 };
 
 #pragma pack()  // ASB6 packs neither the entry (0x74 bytes) nor the class
-typedef struct	_SERVERINFO {
+class	CServerInfo {
+public:
 	int		SID;
 	int		Type;
 	DWORD	ip;
@@ -43,13 +44,11 @@ typedef struct	_SERVERINFO {
 	bool	bReady;
 	bool	bOverpopulation;
 
-	// OFFSET: 0x00755DE6
-	// FUNCTION: fn_21879
-	_SERVERINFO() : bReady(false), bOverpopulation(false) {}
-	// OFFSET: 0x00755E70
-	// FUNCTION: fn_21881
-	virtual ~_SERVERINFO() {}
-} SERVERINFO, *LPSERVERINFO;
+	CServerInfo();
+	virtual ~CServerInfo();
+};
+
+typedef CServerInfo SERVERINFO, *LPSERVERINFO;
 
 typedef		std::map<int, SERVERINFO*>		ServerInfoMAP;
 typedef		ServerInfoMAP::iterator		ServerInfoMAPIterator;

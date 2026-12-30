@@ -98,7 +98,7 @@ DWORD	CServerInfoMgr::GetServerPrivateIPAddr(int SID)
 	ServerInfoMAP::const_iterator	iterator = m_serverInfoMap.find(SID);
 	if (iterator != m_serverInfoMap.end())
 	{
-		struct	_SERVERINFO* pServerInfo = iterator->second;
+		CServerInfo* pServerInfo = iterator->second;
 		return	pServerInfo->PrivateIP;
 	}
 	return	0;
@@ -133,7 +133,7 @@ int		CServerInfoMgr::GetServerPrivatePort(int SID)
 	ServerInfoMAPIterator	iterator;
 
 	if ((iterator = m_serverInfoMap.find(SID)) != m_serverInfoMap.end()) {
-		struct	_SERVERINFO* pServerInfo = iterator->second;
+		CServerInfo* pServerInfo = iterator->second;
 		return	pServerInfo->PrivatePort;
 	}
 	return	0;
@@ -142,6 +142,18 @@ int		CServerInfoMgr::GetServerPrivatePort(int SID)
 
 // GLOBAL: gl_00137
 CServerInfoMgr* CServerInfoMgr::m_cpSelf = NULL;
+
+// OFFSET: 0x00755DE6
+// FUNCTION: fn_21879
+CServerInfo::CServerInfo() : bReady(false), bOverpopulation(false)
+{
+}
+
+// OFFSET: 0x00755E70
+// FUNCTION: fn_21881
+CServerInfo::~CServerInfo()
+{
+}
 
 // OFFSET: 0x00755E29
 // FUNCTION: fn_21880
