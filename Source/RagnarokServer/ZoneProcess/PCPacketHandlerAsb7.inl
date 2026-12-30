@@ -195,16 +195,18 @@ void CPCPacketHandler::OnOpenUI(const PACKET_CZ_OPEN_UI& in_Packet)
 	}
 	switch (in_Packet.type)
 	{
-	case 2:  // the macro detector's two windows
+	case 2:
 	case 3:
+	{
+		PACKET_ZC_OPEN_UI packet;
 		if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), ZONE_ID_MACRO_DETECTOR))
 		{
-			PACKET_ZC_OPEN_UI packet;
 			packet.PacketType = 0xa38;
 			packet.type = in_Packet.type;
 			m_pc->Send(sizeof(packet), (const char*)&packet);
 		}
 		break;
+	}
 	case 5:
 	{
 		SYSTEMTIME now = { 0 };

@@ -3151,6 +3151,7 @@ void CPCPacketHandler::OnWhisper(const char* in_pPacket)
 	};
 #pragma pack(pop)
 	const PACKET_CZ_WHISPER* const request = (const PACKET_CZ_WHISPER*)in_pPacket;
+	const char* const text = in_pPacket + sizeof(PACKET_CZ_WHISPER);
 	if ((unsigned short)request->PacketLength > 0x169)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2057, 4, timeGetTime());
@@ -3180,7 +3181,7 @@ void CPCPacketHandler::OnWhisper(const char* in_pPacket)
 	memcpy_s(packet->sender, sizeof(packet->sender), m_pc->m_characterInfo.characterName, sizeof(packet->sender));
 	memcpy_s(packet->receiver, sizeof(packet->receiver), request->receiver, sizeof(packet->receiver));
 	_snprintf_s(packet->senderAccount, sizeof(packet->senderAccount), _TRUNCATE, "%s", m_pc->GetAccountName());
-	memcpy_s(packet + 1, size - sizeof(PACKET_ZI_WHISPER02), request + 1, textLength);
+	memcpy_s(packet + 1, size - sizeof(PACKET_ZI_WHISPER02), text, textLength);
 	CCharacterMgr::GetObj()->SendToIServer(packet->PacketLength, (char*)packet);
 	_freea(packet);
 }
@@ -8489,8 +8490,8 @@ void CPCPacketHandler::OnReqOpenBuyingStore(int in_Length)
 	char buffer[sizeof(AegisPkt35OpenBuyingStore) + 10] = { 0 };
 	AegisPkt35OpenBuyingStore& packet = *(AegisPkt35OpenBuyingStore *)buffer;
 	m_recvQueue->GetData(in_Length, buffer);
-	int maxItems = m_pc->m_MaxItemCnt_BuyingStore;
 	int count = (int)(productLength / sizeof(AegisPkt35BuyingProduct));
+	int maxItems = m_pc->m_MaxItemCnt_BuyingStore;
 	if (m_pc->CheckRestraintTrade("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5a57))
 		return;
 	if (packet.isPublic != 0 && CPCFriendClass::CheckNPCAround(m_pc) == true)

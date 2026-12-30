@@ -203,25 +203,57 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 	}
 	if (m_pc->m_eventNo != 0)
 	{
-		SendRodexWriteResult(m_pc, 1);
+		RODEX_SYSTEM::PACKET_ZC_RODEX_WRITE_RESULT packet;
+		packet.PacketType = 0x9ed;
+		packet.result = 1;
+		m_pc->Send(sizeof(packet), (const char*)&packet);
 		m_pc->SendZCMsg(MSI_BUSY);
 		return;
 	}
-	if (m_pc->GetEffective(EFST_BLOCKING_PLAY, 0) != 0 || m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 || m_pc->GetEffective(EFST_NOACTION, 0) != 0)
+	if (m_pc->GetEffective(EFST_BLOCKING_PLAY, 0) != 0)
+		return;
+	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
+		return;
+	if (m_pc->GetEffective(EFST_NOACTION, 0) != 0)
 		return;
 	if (m_pc->m_exchangeItemInfo.AID > 0)
 	{
-		SendRodexWriteResult(m_pc, 1);
+		RODEX_SYSTEM::PACKET_ZC_RODEX_WRITE_RESULT packet;
+		packet.PacketType = 0x9ed;
+		packet.result = 1;
+		m_pc->Send(sizeof(packet), (const char*)&packet);
 		return;
 	}
-	if (!m_pc->IsMailWriting() || m_pc->m_isLapineBoxOpen == true || m_pc->m_isStylingShopOpen == true)
+	if (!m_pc->IsMailWriting())
 	{
-		SendRodexWriteResult(m_pc, 1);
+		RODEX_SYSTEM::PACKET_ZC_RODEX_WRITE_RESULT packet;
+		packet.PacketType = 0x9ed;
+		packet.result = 1;
+		m_pc->Send(sizeof(packet), (const char*)&packet);
+		return;
+	}
+	if (m_pc->m_isLapineBoxOpen == true)
+	{
+		RODEX_SYSTEM::PACKET_ZC_RODEX_WRITE_RESULT packet;
+		packet.PacketType = 0x9ed;
+		packet.result = 1;
+		m_pc->Send(sizeof(packet), (const char*)&packet);
+		return;
+	}
+	if (m_pc->m_isStylingShopOpen == true)
+	{
+		RODEX_SYSTEM::PACKET_ZC_RODEX_WRITE_RESULT packet;
+		packet.PacketType = 0x9ed;
+		packet.result = 1;
+		m_pc->Send(sizeof(packet), (const char*)&packet);
 		return;
 	}
 	if (!m_pc->IsMailReceiverOK())
 	{
-		SendRodexWriteResult(m_pc, 4);
+		RODEX_SYSTEM::PACKET_ZC_RODEX_WRITE_RESULT packet;
+		packet.PacketType = 0x9ed;
+		packet.result = 4;
+		m_pc->Send(sizeof(packet), (const char*)&packet);
 		return;
 	}
 	if (in_Length != (int)sizeof(io_Packet) + io_Packet.bodyLength + io_Packet.titleLength)
@@ -239,8 +271,8 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a46, 4, timeGetTime());
 		return;
 	}
-	const int itemCount = m_pc->m_pcitemInventoryMgr.m_writeMail.GetSize();
-	const __int64 fee = (__int64)(io_Packet.zeny * 2 / 100.0 + itemCount * MAIL_ITEM_FEE);
+	const int itemCnt = m_pc->m_pcitemInventoryMgr.m_writeMail.GetSize();
+	const __int64 fee = (__int64)((double)(io_Packet.zeny * 2) / 100.0 + itemCnt * MAIL_ITEM_FEE);
 	if (fee + io_Packet.zeny > m_pc->m_characterInfo.money)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a56, 4, timeGetTime());
@@ -248,10 +280,13 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 	}
 	if (io_Packet.zeny > 0)
 	{
-		if (g_zoneScript.CheckAccount(m_pc->GetAccountName(), m_pc->GetAccountID(), ZONE_ID_NO_TRADE)
+		if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), ZONE_ID_NO_TRADE)
 			|| !RODEX_SYSTEM::CRoDexMgr::GetObj()->IsAttachAllowed())
 		{
-			SendRodexWriteResult(m_pc, 1);
+			RODEX_SYSTEM::PACKET_ZC_RODEX_WRITE_RESULT packet;
+			packet.PacketType = 0x9ed;
+			packet.result = 1;
+			m_pc->Send(sizeof(packet), (const char*)&packet);
 			return;
 		}
 	}
