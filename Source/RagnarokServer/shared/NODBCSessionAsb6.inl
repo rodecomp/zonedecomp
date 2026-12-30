@@ -93,7 +93,7 @@ bool NODBCSessionObject::Connect()
 	if (ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO)
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt(
-			"NSF(nexus server framework)\\ODBC(open database connectivity)\\NODBCSessionObject.cpp", 85, "%s",
+			"d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\nsf(nexus server framework)\\odbc(open database connectivity)\\nodbcsessionobject.cpp", 85, "%s",
 			HidePassword(szConnection).c_str());
 		SQLCHAR state[64] = { 0 };
 		SQLCHAR msg[1024] = { 0 };
@@ -105,7 +105,7 @@ bool NODBCSessionObject::Connect()
 			if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 				break;
 			NCriticalErrorLog::GetObj()->WriteFmtAlways(
-				"NSF(nexus server framework)\\ODBC(open database connectivity)\\NODBCSessionObject.cpp", 94, "%s, %d, %s, %d",
+				"d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\nsf(nexus server framework)\\odbc(open database connectivity)\\nodbcsessionobject.cpp", 94, "%s, %d, %s, %d",
 				state, NativeError, msg, msgLen);
 		}
 		SQLFreeHandle(SQL_HANDLE_DBC, m_hDbc);

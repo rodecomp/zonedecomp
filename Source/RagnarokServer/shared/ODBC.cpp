@@ -66,18 +66,18 @@ BOOL	CODBC :: Init(const char *FileDSN, const char *PWD)
                 if (m_retcode==SQL_SUCCESS || m_retcode==SQL_SUCCESS_WITH_INFO) {
 					return	TRUE;
 				} else {
-					NCriticalErrorLog::GetObj()->WriteFmt("ODBC.cpp", 76, "strConnectInfo : %s", strConnectInfo.c_str());
-					NCriticalErrorLog::GetObj()->WriteFmt("ODBC.cpp", 77, "FileDSN : %s", FileDSN);
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\odbc.cpp", 76, "strConnectInfo : %s", strConnectInfo.c_str());
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\odbc.cpp", 77, "FileDSN : %s", FileDSN);
 
 					char szError[1024] = {0};
 					char szState[1024] = {0};
 					SQLError(m_henv, m_hdbc, NULL, (SQLCHAR *)szState, NULL, (SQLCHAR *)szError, 1024, NULL);
-					NCriticalErrorLog::GetObj()->WriteFmt("ODBC.cpp", 83, "Error:%s State:%s", szError, szState);
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\odbc.cpp", 83, "Error:%s State:%s", szError, szState);
 					MessageBox(NULL, szError, NULL, MB_OK);
 
                     char	temp[1024];
 					sprintf_s(temp, sizeof(temp), "DBServer connect error DSNFILE :%s", FileDSN);
-					NCriticalErrorLog::GetObj()->WriteFmt("ODBC.cpp", 89, "%s", temp);
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\odbc.cpp", 89, "%s", temp);
 					MessageBox(NULL, temp, "db connect error", MB_OK);
 				}
 			}
@@ -88,7 +88,7 @@ BOOL	CODBC :: Init(const char *FileDSN, const char *PWD)
 
 	char temp[1024];
 	sprintf_s(temp, sizeof(temp), "DBServer Init Error DSNFILE:%s", FileDSN);
-	NCriticalErrorLog::GetObj()->WriteFmt("ODBC.cpp", 99, "%s", temp);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\shared\\odbc.cpp", 99, "%s", temp);
 	MessageBox(NULL, temp, "alloc handle error", MB_OK);
 	return	FALSE;
 }

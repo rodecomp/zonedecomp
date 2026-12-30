@@ -856,9 +856,9 @@ void CPCPacketHandler::AddSendBytes(int in_Bytes)
 void CPCPacketHandler::OnClose()
 {
 	if (m_pc->IsDisconnectable() != 0 || m_pc->m_pcClientUpdater.m_disconnectType == 1)
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 360, 0xffff, timeGetTime() - 4000);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 360, 0xffff, timeGetTime() - 4000);
 	else
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 362, 0xffff, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 362, 0xffff, timeGetTime());
 }
 
 // OFFSET: 0x0051B66E
@@ -1176,14 +1176,14 @@ inline void CPCPacketHandler::OnCZ_SKILL_SELECT_RESPONSE(const PACKET_CZ_SKILL_S
 	PC_SKILL_INFO *skillInfo = m_pc->m_pcSkill.GetSkill(SKID_SC_AUTOSHADOWSPELL, 0);
 	if (skillInfo == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0xbc0, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0xbc0, 4, timeGetTime());
 		return;
 	}
 	int requestTime = m_pc->GetInstantVar((CInstantVar::enumVAR)2);
 	int level = m_pc->GetInstantVar((CInstantVar::enumVAR)3);
 	if (skillInfo->level < level)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0xbc7, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0xbc7, 4, timeGetTime());
 		return;
 	}
 	if (requestTime != 0 && (unsigned long)(requestTime + 10000) >= timeGetTime())
@@ -3573,13 +3573,13 @@ void CPCPacketHandler::OnEnter(unsigned long in_AID, unsigned long in_GID, int i
 {
 	if (g_characterMgr.SearchPCFromIndexInfo(in_AID) != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 7481, "try duplicate login AID: %d, %d", in_AID, m_pc->GetErrorCount());
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 7482, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 7481, "try duplicate login AID: %d, %d", in_AID, m_pc->GetErrorCount());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 7482, 4, timeGetTime());
 	}
 	else if (in_AID <= 100000 || in_GID <= 100000)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 7488, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 7489, "PC Index Valid (AID:%d <= 100000) or (newGID:%d <= 100000)", in_AID, in_GID);
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 7488, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 7489, "PC Index Valid (AID:%d <= 100000) or (newGID:%d <= 100000)", in_AID, in_GID);
 	}
 	else
 	{
@@ -3615,8 +3615,8 @@ void CPCPacketHandler::OnMove(PACKET_CZ_REQUEST_MOVE *packet)
 	int sx0;
 	if (m_pc->m_isValid == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 7737, "OnMove Error");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 7738, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 7737, "OnMove Error");
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 7738, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->IsMovable() == 0)
@@ -3830,13 +3830,13 @@ void CPCPacketHandler::OnLocalBroadCast(int len)
 	char packet[256];
 	if (len < 1 || len > 200)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2100, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2100, 4, timeGetTime());
 		return;
 	}
 	m_recvQueue->GetData(len, packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2108, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2108, 4, timeGetTime());
 		return;
 	}
 	if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), 0) == 0)
@@ -3855,14 +3855,14 @@ void CPCPacketHandler::OnBroadCast(int len)
 {
 	if (len < 1 || len > 200)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2119, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2119, 4, timeGetTime());
 		return;
 	}
 	char packet[256] = { 0 };
 	m_recvQueue->GetData(len, packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2121, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2121, 4, timeGetTime());
 		return;
 	}
 	if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), 1) == 0)
@@ -3880,14 +3880,14 @@ void CPCPacketHandler::OnChangeDir(short in_HeadDir, unsigned char in_Dir)
 	char reply[9];
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2141, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2141, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 || m_pc->GetEffective(EFST_BLOCKING_PLAY, 0) != 0)
 		return;
 	if (in_HeadDir != 0 && in_HeadDir != 1 && in_HeadDir != 2)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2154, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2154, 4, timeGetTime());
 		return;
 	}
 	*(short *)reply = HEADER_ZC_CHANGE_DIRECTION;
@@ -3914,7 +3914,7 @@ void CPCPacketHandler::OnDisconnectCharacter()
 		if (m_pc->m_isValid == 0)
 		{
 			Trace("AE:OnDisconnectCharacter pc invalid\n");
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2162, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2162, 4, timeGetTime());
 			return;
 		}
 		reply.PacketType = HEADER_ZC_ACK_DISCONNECT_CHARACTER;
@@ -3927,7 +3927,7 @@ void CPCPacketHandler::OnDisconnectCharacter()
 			((CPC *)target)->Send(3, (char *)&kick);
 			reply.result = 1;
 			Trace("AE:PACKET_ZC_ACK_DISCONNECT_CHARACTER\n");
-			target->AddErrorCnt("PCPacketHandler.cpp", 0x2173, 4, timeGetTime());
+			target->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2173, 4, timeGetTime());
 		}
 		else
 			reply.result = 0;
@@ -3946,7 +3946,7 @@ void CPCPacketHandler::OnDisconnectAllCharacter()
 	if (m_pc->m_isValid == 0)
 	{
 		Trace("AE:DisconnectAllCharacter\n");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 8577, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 8577, 4, timeGetTime());
 		return;
 	}
 	if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), 3) != 0)
@@ -4048,12 +4048,12 @@ void CPCPacketHandler::OnThrowItem(unsigned short in_Index, short in_Count)
 {
 	if (in_Count < 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x227b, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x227b, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2281, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2281, 4, timeGetTime());
 		return;
 	}
 	Request request;
@@ -4132,7 +4132,7 @@ void CPCPacketHandler::OnUseItem(int)
 	PACKET_CZ_USE_ITEM packet;
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 9006, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 9006, 4, timeGetTime());
 		return;
 	}
 	m_recvQueue->GetData(8, (char *)&packet);
@@ -4162,7 +4162,7 @@ void CPCPacketHandler::OnTakeOffEquip()
 	m_recvQueue->GetData(4, (char *)&packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 9183, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 9183, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetState() == CHARACTER_STATE_DEAD)
@@ -4218,7 +4218,7 @@ void CPCPacketHandler::OnReqNextScript(const PACKET_CZ_REQ_NEXT_SCRIPT& in_Packe
 	m_pc->m_characterTimeInfo.LastNPCEventAnswerTime = GetTickCount();
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x24a0, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x24a0, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetState() == CHARACTER_STATE_DEAD)
@@ -4278,7 +4278,7 @@ void CPCPacketHandler::OnRestart_QUIT_EXIT()
 	if (m_pc->GetEffective(EFST_BERSERK, 0) > 0)
 		m_pc->m_HPAmount = 100;
 	if (!OnRestart_QUIT_EXIT_Part1())
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 9479, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 9479, 4, timeGetTime());
 }
 
 // ---- OnRestart_QUIT_EXIT_Part1
@@ -4407,8 +4407,8 @@ void CPCPacketHandler::OnRestart(int)
 	m_recvQueue->GetData(3, (char *)&packet);
 	if (m_pc->m_isValid == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 9820, "On Restart");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 9821, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 9820, "On Restart");
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 9821, 4, timeGetTime());
 		return;
 	}
 	if (packet.type == 0)
@@ -4421,7 +4421,7 @@ void CPCPacketHandler::OnRestart(int)
 		OnRestart_QUIT_EXIT();
 	}
 	else
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 9855, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 9855, 4, timeGetTime());
 }
 
 void SendPacket_ZC_STATUS_CHANGE(CPC* const in_cpPC, unsigned short in_statusID, unsigned char in_value);
@@ -4437,7 +4437,7 @@ void CPCPacketHandler::OnStatusChange(const PACKET_CZ_STATUS_CHANGE& in_packet)
 	// 0x5204d1: several points at a time
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x2690, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2690, 4, timeGetTime());
 		return;
 	}
 	reply.PacketType = HEADER_ZC_STATUS_CHANGE_ACK;
@@ -4630,7 +4630,7 @@ void CPCPacketHandler::OnReqEmotion()
 	m_recvQueue->GetData(3, (char *)&packet);
 	if (m_pc->IsValid() == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 10365, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 10365, 4, timeGetTime());
 		return;
 	}
 	if (g_skillTypeInfoMgr.SendMsg(m_pc, SKID_NV_BASIC, SM_REQ_EMOTION, m_pc->m_pcSkill.GetSkillLevel(SKID_NV_BASIC, 0), 0, 0, MSGpar::CVar()) == 0 && 0 == m_pc->m_pcSkill.GetSkillLevel(SKID_SU_BASIC_SKILL, 0))
@@ -4664,7 +4664,7 @@ void CPCPacketHandler::OnReqUserCount()
 	m_recvQueue->GetData(2, (char *)&packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 10416, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 10416, 4, timeGetTime());
 		return;
 	}
 	reply.PacketType = HEADER_ZI_REQ_USER_COUNT;
@@ -4681,7 +4681,7 @@ void CPCPacketHandler::OnSelectDealType()
 	m_recvQueue->GetData(7, (char *)&packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 10434, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 10434, 4, timeGetTime());
 		return;
 	}
 	m_pc->SelectDealType(packet.NAID, packet.type);
@@ -4697,12 +4697,12 @@ void CPCPacketHandler::OnPurchaseItem(int size)
 	unsigned short length = (unsigned short)(size - 4);
 	if (length < 1 || length > 512)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x28cf, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x28cf, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x28d5, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x28d5, 4, timeGetTime());
 		return;
 	}
 	// 0x4c1d2c: the list leaves the queue also when the character can't buy
@@ -4829,7 +4829,7 @@ void CPCPacketHandler::OnCreateChatRoom(int len)
 	unsigned long roomID;
 	if (m_pc->GetMapRes() == 0 || m_pc->IsValid() == 0 || (len < 0x10 || len > 0x8f))  // the base takes a title of 1 to 0x80 bytes
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 10718, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 10718, 4, timeGetTime());
 		return;
 	}
 	char title[0x8a] = {0};
@@ -4918,7 +4918,7 @@ void CPCPacketHandler::OnChangeChatRoom(int size)
 		g_roomMgr.UpdateRoom(m_pc->GetRoomID(), m_pc->GetAccountID(), packet.size, packet.type, (char *)packet.passwd, title);
 		return;
 	}
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 10862, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 10862, 4, timeGetTime());
 }
 
 // ---- OnReqChangeRole (draft: 1)
@@ -4993,7 +4993,7 @@ void CPCPacketHandler::OnAddExchangeItem()
 	m_recvQueue->GetData(8, (char *)&packet);
 	if (packet.count < 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 10971, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 10971, 4, timeGetTime());
 		return;
 	}
 	m_pc->AddExchangeItem(packet.index, packet.count);
@@ -5085,7 +5085,7 @@ void CPCPacketHandler::OnMoveItemFromBodyToCart()
 {
 	PACKET_CZ_MOVE_ITEM_FROM_BODY_TO_STORE packet;
 	m_recvQueue->GetData(8, (char *)&packet);
-	if (m_pc->CheckRestraintTrade("PCPacketHandler.cpp", 0x2b56))
+	if (m_pc->CheckRestraintTrade("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2b56))
 		return;
 	if (m_pc->IsItPossible(40) == 0)  // MAPPROPERTY_USECART
 		return;
@@ -6121,7 +6121,7 @@ void CPCPacketHandler::OnReqCloseMCStore()
 // FUNCTION: fn_06127
 void CPCPacketHandler::OnReqOpenMCStore(int)
 {
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x363f, 4, timeGetTime() - 4000);
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x363f, 4, timeGetTime() - 4000);
 }
 
 // OFFSET: 0x0051E7BF
@@ -6255,7 +6255,7 @@ void CPCPacketHandler::PurchaseItemFromMCStore(int size)
 	}
 	else
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 14234, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 14234, 4, timeGetTime());
 	}
 }
 
@@ -7037,7 +7037,7 @@ void CPCPacketHandler::OnReqOpenMemberInfo(int len)
 		g_characterMgr.SendToIServer(size, data);
 	}
 	else
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 18814, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 18814, 4, timeGetTime());
 }
 
 // ---- OnReqLeaveGuild (draft: 1)
@@ -7164,12 +7164,12 @@ void CPCPacketHandler::OnReqChangeGuildPositionInfo(int len)
 	int size = len - 4;
 	if (size % sizeof(GUILD_REG_POSITION_INFO) != 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x4a53, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x4a53, 4, timeGetTime());
 		return;
 	}
 	if (size <= 0 || len > 1024)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x4a58, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x4a58, 4, timeGetTime());
 		return;
 	}
 	char buf[1024] = {0};
@@ -7187,10 +7187,10 @@ void CPCPacketHandler::OnReqChangeGuildPositionInfo(int len)
 		const unsigned long elapsed = now - last;
 		if (elapsed < 250)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x4a6d,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x4a6d,
 				"Guild position changed packet received faster than 250ms.( %dms ) AID(%d) GID(%d)", elapsed,
 				m_pc->GetAccountID(), m_pc->GetCharacterID());
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x4a6e, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x4a6e, 4, timeGetTime());
 			return;
 		}
 	}
@@ -7321,14 +7321,14 @@ void CPCPacketHandler::OnClanChat(int len)
 	m_recvQueue->GetData(len, buf);
 	if (((PACKET_CZ_CLAN_CHAT*)buf)->PacketLength != len)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x65cc, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x65cc, 4, timeGetTime());
 		_freea(buf);
 		return;
 	}
 	const int length = len - (int)sizeof(PACKET_CZ_CLAN_CHAT);
 	if (length > 219)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x65d4, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x65d4, 4, timeGetTime());
 		_freea(buf);
 		return;
 	}
@@ -7925,7 +7925,7 @@ void CPCPacketHandler::OnTryCaptureMonster()
 	m_recvQueue->GetData(6, (char *)&packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 20350, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 20350, 4, timeGetTime());
 		return;
 	}
 	Trace("PACKET_CZ_TRYCAPTURE_MONSTER [%d]\n", packet.targetAID);
@@ -7941,7 +7941,7 @@ void CPCPacketHandler::OnCommandPet()
 	m_recvQueue->GetData(3, packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 20373, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 20373, 4, timeGetTime());
 		return;
 	}
 	Trace("PACKET_CZ_COMMAND_PET [%d]\n", packet[2]);
@@ -7957,7 +7957,7 @@ void CPCPacketHandler::OnRenamePet()
 	m_recvQueue->GetData(26, packet);
 	if (m_pc->IsValid() == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 20388, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 20388, 4, timeGetTime());
 		return;
 	}
 	packet[25] = 0;
@@ -7974,7 +7974,7 @@ void CPCPacketHandler::OnRenameHomun()
 	m_recvQueue->GetData(26, packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 20411, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 20411, 4, timeGetTime());
 		return;
 	}
 	packet[25] = 0;
@@ -7993,7 +7993,7 @@ void CPCPacketHandler::OnSelectPetEgg()
 	m_recvQueue->GetData(4, (char *)packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 20429, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 20429, 4, timeGetTime());
 		return;
 	}
 	Trace("PACKET_CZ_SELECT_PETEGG [%d]\n", packet[1]);
