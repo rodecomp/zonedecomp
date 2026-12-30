@@ -21,6 +21,8 @@ extern CItemLog g_itemLog;
 #include "PACKET_ZC_STARSKILL.h"
 #define g_characterMgr (*CCharacterMgr::GetObj())
 #include "Skills/SK_RA_RESEARCHTRAP.h"
+#include "MakerRankMgr.h"
+#include "NpcHomun.h"
 
 
 #pragma pack(push, 1)
@@ -2859,6 +2861,146 @@ void CPCSkill::ResetForceOfVanguard()
 {
 	m_forceOfVanguard.clear();
 	this->NotifyForceOfVanguardCount();
+}
+
+// OFFSET: 0x0070639E
+// FUNCTION: fn_19504
+int CPCSkill::AM_ManufactureItem(const int in_ITID, unsigned long type, int in_Count, MAKABLEITEM_INFO* in_pInfo)
+{
+	CITP* const itp = g_itpMgr.GetITP(in_ITID);
+	if (itp == NULL)
+		return 0;
+
+	int jobLevel;
+	m_pc->GetParameterValue(VAR_JOBLEVEL, jobLevel);
+	int rate = (GetSkillLevel(SKID_AM_PHARMACY, 0) * 6 + GetSkillLevel(SKID_AM_LEARNINGPOTION, 0)) * 5
+		+ m_pc->GetIntValue() / 2 + m_pc->GetDexValue() + m_pc->GetLukValue() + jobLevel * 2;
+
+	CNpcHomun* const homun = m_pc->m_pcBattle.GetMyHomun();
+	if (homun != NULL)
+		rate += g_skillTypeInfoMgr.SendMsg(NULL, SKID_HVAN_INSTRUCT, SM_GETINFO_SKILL2, homun->GetSKLevel(0x1f4f), 0, 0, MSGpar::CVar());
+
+	struct MATERIAL
+	{
+		ITEMID ITID;
+		unsigned short count;
+	};
+	struct RECIPE
+	{
+		ITEMID ITID;
+		unsigned short kinds;
+		MATERIAL material[4];
+	};
+	RECIPE recipes[20] = {
+		{ 0x1f5, 2, { { 0x1fb, 1 }, { 0x445, 1 } } },
+		{ 0x1f7, 2, { { 0x1fc, 1 }, { 0x445, 1 } } },
+		{ 0x1f8, 2, { { 0x1fd, 1 }, { 0x445, 1 } } },
+		{ 0x1f9, 3, { { 0x1fe, 1 }, { 0x38f, 1 }, { 0x445, 1 } } },
+		{ 0x221, 3, { { 0x1f5, 1 }, { 0x444, 1 }, { 0x3b8, 1 } } },
+		{ 0x222, 3, { { 0x1f7, 1 }, { 0x444, 1 }, { 0x3f9, 1 } } },
+		{ 0x223, 3, { { 0x1f8, 1 }, { 0x444, 1 }, { 0x425, 1 } } },
+		{ 0x3ca, 4, { { 0x389, 5 }, { 0x2c9, 1 }, { 0x1b79, 5 }, { 0x444, 1 } } },
+		{ 0x1bdf, 3, { { 0x3ca, 1 }, { 0x423, 1 }, { 0x2c9, 1 } } },
+		{ 0x1be0, 2, { { 0x3a1, 1 }, { 0x2c9, 1 } } },
+		{ 0x1be1, 2, { { 0x408, 2 }, { 0x2c9, 1 } } },
+		{ 0x1be2, 3, { { 0x41b, 1 }, { 0x41a, 1 }, { 0x2c9, 1 } } },
+		{ 0x1be3, 4, { { 0x3ca, 1 }, { 0x414, 1 }, { 0x3b6, 1 }, { 0x2c9, 1 } } },
+		{ 0x25d, 3, { { 0x2c4, 1 }, { 0x3ca, 1 }, { 0x2c9, 1 } } },
+		{ 0x25e, 3, { { 0x2c0, 1 }, { 0x206, 1 }, { 0x2c9, 1 } } },
+		{ 0x1be6, 3, { { 0x1be4, 1 }, { 0x1be5, 1 }, { 0x1be7, 1 } } },
+		{ 0x2f56, 3, { { 0x3f4, 2 }, { 0x2cc, 1 }, { 0x445, 1 } } },
+		{ 0x2f57, 3, { { 0x3b6, 3 }, { 0x2cd, 1 }, { 0x445, 1 } } },
+		{ 0x2f58, 3, { { 0x1bd6, 2 }, { 0x2cb, 1 }, { 0x445, 1 } } },
+		{ 0x2f59, 3, { { 0x421, 3 }, { 0x2cd, 1 }, { 0x445, 1 } } },
+	};
+
+	for (int i = 0; i < 20; ++i)
+	{
+		if (in_ITID != recipes[i].ITID)
+			continue;
+		int k;
+		for (k = 0; k < recipes[i].kinds; ++k)
+		{
+			const MATERIAL& material = recipes[i].material[k];
+			if (m_pc->GetItemCount(material.ITID) < material.count * in_Count)
+				return 0;
+		}
+		for (k = 0; k < recipes[i].kinds; ++k)
+			m_pc->ConsumeItem(recipes[i].material[k].ITID, recipes[i].material[k].count * in_Count, NULL, 0);
+		break;
+	}
+
+	switch (in_ITID)
+	{
+	case 0x1f5:
+	case 0x1f7:
+	case 0x1f8:
+		rate += 200 + GetServerRandom(1, 100);
+		break;
+	case 0x222:
+		rate -= GetServerRandom(1, 50);
+		break;
+	case 0x223:
+	case 0x1be3:
+		rate -= GetServerRandom(1, 100);
+		break;
+	case 0x3ca:
+		rate += 100 + GetServerRandom(1, 100);
+		break;
+	case 0x1bdf:
+	case 0x1be0:
+	case 0x1be1:
+	case 0x1be2:
+		rate += GetServerRandom(1, 100);
+		break;
+	}
+
+	int success = 0;
+	int bonus = 0;
+	for (int n = 0; n < in_Count; ++n)
+	{
+		if (rate > GetServerRandom(0, 20000) % 1000)
+		{
+			++success;
+			if (in_ITID >= 0x221 && in_ITID <= 0x223)
+			{
+				++m_pc->m_makerAMPoint;
+				if (in_Count == 200)
+				{
+					if (m_pc->m_makerAMPoint == 3)
+						bonus += 1;
+					else if (m_pc->m_makerAMPoint == 5)
+						bonus += 3;
+					else if (m_pc->m_makerAMPoint == 7)
+						bonus += 10;
+					else if (m_pc->m_makerAMPoint == 10)
+					{
+						bonus += 50;
+						m_pc->m_makerAMPoint = 0;
+					}
+				}
+				else
+				{
+					CMakerRankMgr::GetObj()->UpdateMakerRank(m_pc, ALCHEMIST_VERSION, m_pc->m_makerAMPoint);
+					if (m_pc->m_makerAMPoint == 10)
+						m_pc->m_makerAMPoint = 0;
+				}
+			}
+		}
+		else if (in_ITID >= 0x221 && in_ITID <= 0x223)
+		{
+			m_pc->m_makerAMPoint = 0;
+		}
+	}
+
+	if (success > 0)
+	{
+		if (in_Count == 200 && bonus > 0)
+			CMakerRankMgr::GetObj()->UpdateMakerRank(m_pc, ALCHEMIST_VERSION, bonus + 100);
+		g_characterMgr.SendMsg(NULL, m_pc, CM_CREATE_ITEMOFMYGID, in_ITID, success, 0, MSGpar::CVar());
+		return 1;
+	}
+	return 0;
 }
 
 // OFFSET: 0x00706DF6
