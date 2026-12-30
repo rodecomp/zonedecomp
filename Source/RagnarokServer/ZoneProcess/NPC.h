@@ -12,6 +12,7 @@
 #include "NPCStateUpdater.h"
 #include "HostPathFinder.h"
 #include "../NetLib/MemoryMgr.h"
+#include <tuple>
 
 // NpcInfo (base build PDB, 0x138 bytes)
 struct NpcInfo
@@ -471,7 +472,7 @@ protected:
 	void UseSkillToCharacter(int skill, int targetAID, int c);
 	int GetMagicAttackFinalDamage(CCharacter* target, int percent, int hitPercent, unsigned short skill, int property);
 	// SkillAttack's parts, names ours
-	struct SKILLATTACK_INFO GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg);  // 0x4516b8
+	std::tuple<bool, int, int, bool, CSkillTypeInfo*> GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg);  // 0x4516b8
 	int GetSkillAttackDamage(int& in_Property, int in_Pattern, int in_isRangeAttack, CCharacter* in_cpTarget,
 		SKILLATTACK_MSG* in_msg, int in_Percent, int in_Percent2);  // 0x451282
 	int ApplySkillAttack(CSkillTypeInfo* in_pInfo, int in_OriginalSKID, unsigned long in_SrcAID, int in_Damage, int in_Property,

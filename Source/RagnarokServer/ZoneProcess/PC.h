@@ -68,6 +68,7 @@
 #include <map>
 #include <deque>
 #include <list>
+#include <tuple>
 #include <vector>
 class CPC;
 class CNpcElemental;
@@ -1199,7 +1200,7 @@ public:
 		int in_SKID, int in_par);  // PC.obj, no source
 	int SkillAttack_Manual(SKILLATTACK_MSG* in_msg, int in_Percent, int in_Percent2);  // no source
 	// SkillAttack_Manual's parts, names ours
-	struct SKILLATTACK_INFO GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg);  // 0x458192
+	std::tuple<bool, int, int, bool, CSkillTypeInfo*> GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg);  // 0x458192
 	int GetSkillAttackDamage(int& in_Property, int in_Pattern, int in_isRangeAttack, CCharacter* in_cpTarget,
 		SKILLATTACK_MSG* in_msg, int in_Percent, int in_Percent2);  // 0x457d54
 	int ApplySkillAttack(int in_OriginalSKID, int in_Property, int in_Pattern, int in_isRangeAttack, CCharacter* in_cpTarget,

@@ -289,14 +289,14 @@ int CPC::SkillAttack_Manual(SKILLATTACK_MSG* in_msg, int in_Percent, int in_Perc
 	CCharacter* const target = CCharacterMgr::GetObj()->FastFindCharacter(in_msg->targetAID);
 	if (target == NULL)
 		return 0;
-	const SKILLATTACK_INFO info = GetSkillAttackInfo(target, in_msg);
-	if (info.m_isEnable == false)
+	const std::tuple<bool, int, int, bool, CSkillTypeInfo*> info = GetSkillAttackInfo(target, in_msg);
+	if (std::get<0>(info) == false)
 		return 0;
 
-	int property = info.m_Property;
-	const int isRangeAttack = info.m_isRangeAttack;
-	const int damage = GetSkillAttackDamage(property, info.m_Pattern, isRangeAttack, target, in_msg, in_Percent, in_Percent2);
-	return ApplySkillAttack(originalSKID, property, info.m_Pattern, isRangeAttack, target, info.m_pInfo, damage, in_msg);
+	int property = std::get<1>(info);
+	const int isRangeAttack = std::get<3>(info);
+	const int damage = GetSkillAttackDamage(property, std::get<2>(info), isRangeAttack, target, in_msg, in_Percent, in_Percent2);
+	return ApplySkillAttack(originalSKID, property, std::get<2>(info), isRangeAttack, target, std::get<4>(info), damage, in_msg);
 }
 
 // OFFSET: 0x00457D54
@@ -433,7 +433,7 @@ int CPC::ApplySkillAttack(int in_OriginalSKID, int in_Property, int in_Pattern, 
 
 // OFFSET: 0x00458192
 // FUNCTION: fn_02685
-SKILLATTACK_INFO CPC::GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg)
+std::tuple<bool, int, int, bool, CSkillTypeInfo*> CPC::GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg)
 {
 	CPCFormula_SkillAttackSupport formula(this);
 	if (SKID_WZ_FROSTNOVA == in_msg->SKID)
@@ -442,12 +442,12 @@ SKILLATTACK_INFO CPC::GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MS
 	if (in_msg->actionType != ACTION_SPLASH)
 		m_pcClientUpdater.StopMove();
 	if (CPCFormula_SkillAttackSupport::IsEnableSkillAttack(this, in_cpTarget, in_msg) == false)
-		return SKILLATTACK_INFO(info, false, 0, PROPERTY_NOTHING, false);
+		return std::tuple<bool, int, int, bool, CSkillTypeInfo*>(false, PROPERTY_NOTHING, 0, false, info);
 
 	const int property = in_msg->Property < 0 ? formula.GetSkillAttackProperty(in_msg, info) : in_msg->Property;
 	const int pattern = formula.GetSkillAttackPattern(in_msg, info);
 	const int isRangeAttack = info != NULL ? ExceptionRangeAttack(info->GetAttackRange(in_msg->m_SKLevel) >= 4, in_msg->SKID, this, in_cpTarget) : 0;
-	return SKILLATTACK_INFO(info, isRangeAttack == 1, pattern, property, true);
+	return std::tuple<bool, int, int, bool, CSkillTypeInfo*>(true, property, pattern, isRangeAttack == 1, info);
 }
 
 // OFFSET: 0x00579563

@@ -62,13 +62,13 @@ int CNPC::SkillAttack(SKILLATTACK_MSG* msg, int a, int b, const bool c)
 	CCharacter* const target = CCharacterMgr::GetObj()->FastFindCharacter(msg->targetAID);
 	if (target == NULL)
 		return 0;
-	const SKILLATTACK_INFO info = GetSkillAttackInfo(target, msg);
-	if (info.m_isEnable == false)
+	const std::tuple<bool, int, int, bool, CSkillTypeInfo*> info = GetSkillAttackInfo(target, msg);
+	if (std::get<0>(info) == false)
 		return 0;
 
-	int property = info.m_Property;
-	const int damage = GetSkillAttackDamage(property, info.m_Pattern, info.m_isRangeAttack, target, msg, a, b);
-	return ApplySkillAttack(info.m_pInfo, originalSKID, srcAID, damage, property, info.m_Pattern, info.m_isRangeAttack, target, msg);
+	int property = std::get<1>(info);
+	const int damage = GetSkillAttackDamage(property, std::get<2>(info), std::get<3>(info), target, msg, a, b);
+	return ApplySkillAttack(std::get<4>(info), originalSKID, srcAID, damage, property, std::get<2>(info), std::get<3>(info), target, msg);
 }
 
 // OFFSET: 0x00451282
@@ -203,12 +203,12 @@ int CNPC::ApplySkillAttack(CSkillTypeInfo* in_pInfo, int in_OriginalSKID, unsign
 
 // OFFSET: 0x004516B8
 // FUNCTION: fn_02576
-SKILLATTACK_INFO CNPC::GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg)
+std::tuple<bool, int, int, bool, CSkillTypeInfo*> CNPC::GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_MSG* in_msg)
 {
 	if (SKID_WZ_FROSTNOVA == in_msg->SKID)
 		in_msg->SKID = SKID_MG_FROSTDIVER;
 	if (CNPCFormula_SkillAttackSupport::IsEnableSkillAttack(this, in_cpTarget, in_msg) == false)
-		return SKILLATTACK_INFO(NULL, false, 0, PROPERTY_NOTHING, false);
+		return std::tuple<bool, int, int, bool, CSkillTypeInfo*>(false, PROPERTY_NOTHING, 0, false, nullptr);
 
 	CSkillTypeInfo* const info = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_msg->SKID);
 	const int skillProperty = info != NULL ? info->GetProperty() : 0;
@@ -217,7 +217,7 @@ SKILLATTACK_INFO CNPC::GetSkillAttackInfo(CCharacter* in_cpTarget, SKILLATTACK_M
 	int isRangeAttack = 0;
 	if (info != NULL)
 		isRangeAttack = IsRangeSkillAttackAsb7(info->GetAttackRange(in_msg->m_SKLevel) >= 4, in_msg->SKID);
-	return SKILLATTACK_INFO(info, isRangeAttack == 1, pattern, property, true);
+	return std::tuple<bool, int, int, bool, CSkillTypeInfo*>(true, property, pattern, isRangeAttack == 1, info);
 }
 
 // the target side: EFST 0x2f level 5 takes 1, EFST 0x11f an eighth of a ranged non-magic hit, then the damage-to-zero

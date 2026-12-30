@@ -50,17 +50,3 @@ inline SKILLATTACK_MSG::SKILLATTACK_MSG()
 	m_Kind = 1;
 	bSilenceSkill = false;
 }
-
-class CSkillTypeInfo;
-
-// what a skill attack's skill says of it (0x4516b8, 0x458192); name and members ours
-struct SKILLATTACK_INFO
-{
-	CSkillTypeInfo* m_pInfo;  // +0
-	bool m_isRangeAttack;  // +0x4
-	int m_Pattern;  // +0x8
-	int m_Property;  // +0xc
-	bool m_isEnable;  // +0x10
-	SKILLATTACK_INFO(CSkillTypeInfo* in_pInfo, bool in_isRangeAttack, int in_Pattern, int in_Property, bool in_isEnable)
-		: m_pInfo(in_pInfo), m_isRangeAttack(in_isRangeAttack), m_Pattern(in_Pattern), m_Property(in_Property), m_isEnable(in_isEnable) {}
-};
