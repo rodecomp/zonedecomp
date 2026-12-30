@@ -47,7 +47,7 @@ public:
 
 	// false: nothing to log
 	bool SetItemLog(int in_Type, CPC* in_src, CCharacter* in_des, IVItItem* in_item, int in_par1, int in_par2,
-		unsigned long in_AuctionID, const __int64 in_Identity, std::string in_Data1, __int64 in_Data2);  // 0x40ac09
+		const char* in_SenderName, const __int64 in_Identity, std::string in_Data1, __int64 in_Data2);
 	void SetMoneyLog(int in_Type, CPC* in_src, CCharacter* in_des, int in_par1, int in_par2, unsigned long in_AuctionID,
 		const __int64 in_Identity);
 	void SetMailAuctionLog(unsigned long in_AuctionID, int in_Type, unsigned long in_srcAID, unsigned long in_srcGID,
@@ -64,7 +64,7 @@ public:
 
 private:
 	bool SetItem(int in_Type, CPC* in_src, CCharacter* in_des, IVItItem* in_item, int in_par1, int in_par2,
-		unsigned long in_AuctionID, const __int64 in_Identity);  // 0x40b11a
+		const char* in_SenderName, const __int64 in_Identity);
 };
 
 // the last arguments of CItemLogDB::SetItemLog for a record with nothing but an identity
@@ -107,7 +107,8 @@ public:
 		this->SetName("CMakingLogDB");
 		SecureZeroMemory(&m_Record, sizeof(m_Record));
 	}
-	virtual ~CMakingLogDB();
+	// INLINED
+	virtual ~CMakingLogDB() {}
 	// OFFSET: 0x0040C2BC
 	// FUNCTION: fn_00488
 	virtual void Init() { SecureZeroMemory(&m_Record, sizeof(m_Record)); }
@@ -145,7 +146,8 @@ public:
 		this->SetName("CRefiningLogDB");
 		SecureZeroMemory(&m_Record, sizeof(m_Record));
 	}
-	virtual ~CRefiningLogDB();
+	// INLINED
+	virtual ~CRefiningLogDB() {}
 	// FOLDED: fn_00451
 	virtual void Init() { SecureZeroMemory(&m_Record, sizeof(m_Record)); }
 	virtual int Operate(N3ODBCCtrl& in_ODBCCtrl);

@@ -330,7 +330,7 @@ void CStylingShopMgr::BuyStyle(CPC* in_pPC, unsigned short in_HeadPalette, unsig
 
 	// OFFSET: 0x00720C14
 	// FUNCTION: fn_20091
-	std::for_each(styles.begin(), styles.end(), [&in_pPC, &packet](const lcStylingInfo in_Info)  // 0x720c14
+	std::for_each(styles.begin(), styles.end(), [&in_pPC, &packet](const lcStylingInfo in_Info)
 	{
 		if (in_Info.m_MaterialType == MATERIAL_ZENY)
 		{

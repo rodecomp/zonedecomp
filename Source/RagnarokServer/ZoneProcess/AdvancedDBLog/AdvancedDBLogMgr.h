@@ -554,7 +554,7 @@ public:
 	int GetRequestCount() { return m_RequestQueue.GetSize(); }
 	void Request(CLogDBWorkPtr in_Work);
 	void AddItemLog(const int in_Type, CPC* in_src, CCharacter* in_des, IVItItem* in_item, const int in_par1, const int in_par2,
-		const unsigned long in_AuctionID, const __int64 in_Identity, const std::string in_Data1, const __int64 in_Data2);  // 0x4027d4, name ours
+		const char* const in_SenderName, const __int64 in_Identity, const std::string in_Data1, const __int64 in_Data2);
 	void SetPetLog(const int in_Type, const unsigned long in_CharacterID, const char* const in_MapName, const PET_PROPERTY& in_Property);  // 0x402916, name ours
 	void SetRefiningLog(CPC* in_pPC, const int in_isSuccess, const int in_ITID, const int in_RefiningLevel, const __int64 in_ItemUniqueID,
 		const int in_ItemLevel);  // 0x4029d8, with the next two; names ours

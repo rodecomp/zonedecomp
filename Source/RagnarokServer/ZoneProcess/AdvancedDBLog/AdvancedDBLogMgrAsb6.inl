@@ -1,5 +1,3 @@
-// ASB6 only (AEGIS_ASB6): the ADL's manager, threads, request queue and pools (ASB6 0x4011fd-0x405a57). Included in
-// ItemLog.cpp.
 #include "AdvancedDBLog/AdvancedDBLogMgr.h"
 #include "AdvancedDBLog/LogDBWorks.h"
 #include "AdvancedDBLog/CPlayTimeMapLogMgr.h"
@@ -400,6 +398,8 @@ void CAdvancedDBLogMgr::ConnectAll()
 	}
 }
 
+// OFFSET: 0x00403260
+// FUNCTION: fn_00162
 void CAdvancedDBLogMgr::Stop()
 {
 	if (this == NULL)  // ASB6 0x40161c tests it
@@ -466,17 +466,6 @@ void CAdvancedDBLogMgr::OnDisconnect(const unsigned int in_ThreadID)
 	NOutputTextMgr::GetObj()->InsertFmt("[LogDB (%d) ] disconnect", in_ThreadID);
 	NCriticalErrorLog::GetObj()->WriteFmt(ADL_SOURCE("CAdvancedDBLogMgr.cpp"), 0xf1, "[LogDB (%d) ] disconnect", in_ThreadID);
 	m_Scheduler.Insert(N3Scheduler<CAdvancedDBLogMgr>::TASKPTR(new (std::nothrow) lcLogDBConnect(in_ThreadID , 1000)));
-}
-
-// OFFSET: 0x004027D4
-// FUNCTION: fn_00138
-void CAdvancedDBLogMgr::AddItemLog(const int in_Type, CPC* in_src, CCharacter* in_des, IVItItem* in_item, const int in_par1,
-	const int in_par2, const unsigned long in_AuctionID, const __int64 in_Identity, const std::string in_Data1, const __int64 in_Data2)
-{
-	CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork("CItemLogDB");
-	CItemLogDB* const itemLogDB = static_cast<CItemLogDB*>(logWork.get());
-	if (itemLogDB != NULL && itemLogDB->SetItemLog(in_Type, in_src, in_des, in_item, in_par1, in_par2, in_AuctionID, in_Identity, in_Data1, in_Data2))
-		CAdvancedDBLogMgr::GetObj()->Request(logWork);
 }
 
 // OFFSET: 0x004028C3

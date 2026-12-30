@@ -121,8 +121,7 @@ void CPCItemInventoryMgr::AddCashPointItems(const ITEMID in_ITID, const int in_c
 		CItemLogDB* itemLogDB = static_cast<CItemLogDB*>(logWork.get());
 		if (itemLogDB != NULL)
 		{
-			// the name's address goes where the auction's number belongs: Gravity's
-			if (itemLogDB->SetItemLog(in_logType, m_owner, NULL, added, 0, added->GetCount(), (unsigned long)in_senderName, 0, "", 0))
+			if (itemLogDB->SetItemLog(in_logType, m_owner, NULL, added, 0, added->GetCount(), in_senderName, 0, "", 0))
 				CAdvancedDBLogMgr::GetObj()->Request(logWork);
 		}
 	}

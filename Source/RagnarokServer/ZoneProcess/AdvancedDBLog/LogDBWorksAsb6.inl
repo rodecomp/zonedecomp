@@ -39,19 +39,9 @@ CLevelUPJobChangeLogDB::~CLevelUPJobChangeLogDB()
 {
 }
 
-// INLINED
-inline CMakingLogDB::~CMakingLogDB()
-{
-}
-
 // OFFSET: 0x0040D15F
 // FUNCTION: fn_00507
 CPlayTimeLogDB::~CPlayTimeLogDB()
-{
-}
-
-// INLINED
-inline CRefiningLogDB::~CRefiningLogDB()
 {
 }
 
@@ -677,31 +667,6 @@ inline int CheckItemLog(int in_Type, IVItItem* in_item, int in_par1)
 }
 }
 
-// OFFSET: 0x0040AC09
-// FUNCTION: fn_00464
-bool CItemLogDB::SetItemLog(int in_Type, CPC* in_src, CCharacter* in_des, IVItItem* in_item, int in_par1, int in_par2,
-	unsigned long in_AuctionID, const __int64 in_Identity, std::string in_Data1, __int64 in_Data2)  // 0x40ac09
-{
-	bool result = false;
-	m_Data1 = in_Data1;
-	m_Data2 = in_Data2;
-	const CItemLogKind kind;
-	switch (kind(in_item != NULL ? in_item->GetID() : 0, in_par1, in_Type))
-	{
-	case LOGKIND_NONE:
-		result = false;
-		break;
-	case LOGKIND_ITEM:
-		result = this->SetItem(in_Type, in_src, in_des, in_item, in_par1, in_par2, in_AuctionID, in_Identity);
-		break;
-	case LOGKIND_MONEY:
-		this->SetMoneyLog(in_Type, in_src, in_des, in_par1, in_par2, 0, in_Identity);
-		result = true;
-		break;
-	}
-	return result;
-}
-
 // OFFSET: 0x0040AE26
 // FUNCTION: fn_00466
 bool CItemLogDB::SetStoreAssistantLog(int in_Type, CPC* in_pPC, unsigned long in_EmployerAID, unsigned long in_EmployerGID,
@@ -825,51 +790,6 @@ void CItemLog::AddMailReceiveLog(int type, CPC* des, unsigned long srcAID, unsig
 		return;
 	work->SetMailReceiveLog(des, srcAID, srcGID, srcCharName, item, Money);
 	CAdvancedDBLogMgr::GetObj()->Request(work.m_Work);
-}
-
-// OFFSET: 0x0040B11A
-// FUNCTION: fn_00469
-bool CItemLogDB::SetItem(int in_Type, CPC* in_src, CCharacter* in_des, IVItItem* in_item, int in_par1, int in_par2,
-	unsigned long in_AuctionID,
-	const __int64 in_Identity)
-{
-	static int nServerID = g_serverInfo.GetLocalServerID();
-	m_Key = static_cast<int>(time(NULL));
-	m_Log.m_nServerID = nServerID;
-	m_Log.m_Identity = in_Identity;
-	m_Log.m_ActionType = in_Type;
-	in_src->GetParameterValue(VAR_CURXPOS, m_Log.m_nEventPosX);
-	in_src->GetParameterValue(VAR_CURYPOS, m_Log.m_nEventPosY);
-	ItemLog_SetUserInfo(&m_Log.m_srcUserInfo, in_src);
-	if (in_des != NULL)
-		ItemLog_SetUserInfo(&m_Log.m_desUserInfo, in_des);
-	m_Log.m_nVersion = 2;
-	strcpy(m_Log.m_szIP, inet_ntoa(*reinterpret_cast<in_addr*>(&in_src->m_ip)));
-
-	CITP* itp = g_itpMgr.GetITP(in_item->GetID());
-	if (itp == NULL)
-		return false;
-	if (in_item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
-	{
-		m_Log.m_dwItemSerialcode = (unsigned long)in_item->m_unique_identity_number;
-		m_Log.m_equipSlotInfo = in_item->m_slotInfo;
-		m_Log.m_nRefingLevel = static_cast<IVItEquipItem*>(in_item)->GetRefiningLevel();
-		reinterpret_cast<ITEM_RANDOM_OPTIONS&>(m_Log.m_RandomOption) = reinterpret_cast<const ITEM_RANDOM_OPTIONS&>(static_cast<IVItEquipItem*>(in_item)->m_randomOption);
-	}
-	m_Log.m_dwITID = itp->m_ITID;
-	m_Log.m_dwPrice = in_par1;
-	m_Log.m_dwItemCount = in_par2;
-	strncpy_s(m_Log.m_szItemName, sizeof(m_Log.m_szItemName), itp->m_name, _TRUNCATE);
-	strncpy_s(m_Log.m_szMapName, sizeof(m_Log.m_szMapName), in_src->m_characterInfo.mapName, _TRUNCATE);
-	m_Log.m_NP_ItemSerialNum = in_item->m_unique_identity_number;
-	m_Log.m_NP_ItemHireExpireDate = in_item->m_hire_expire_date;
-	m_Log.m_NP_bCashItem = itp->IsCashItem();
-	in_src->GetParameterValue(VAR_MONEY, (int&)m_Log.m_dwRemainZeny);
-	if (in_des != NULL)
-		in_des->GetParameterValue(VAR_MONEY, (int&)m_Log.m_dwDestRemainZeny);
-	else
-		m_Log.m_dwDestRemainZeny = 0xffffffff;
-	return true;
 }
 
 // OFFSET: 0x0040B356
