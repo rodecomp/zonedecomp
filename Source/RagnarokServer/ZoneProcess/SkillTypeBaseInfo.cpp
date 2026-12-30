@@ -4,6 +4,7 @@
 #include "AegisBuilds.h"
 #include <stdio.h>
 #include <string>
+#include "ZGuildMgr.h"
 #include "SkillTypeBaseInfo.h"
 #include "SkillTypeInfoMgr.h"
 #include "SkillTypeInfo.h"
@@ -1254,74 +1255,72 @@ void CSkillTypeBaseInfo::SetSKTyepBase()
 	InitElementalSkill();
 }
 
-static std::set<int> s_guildSkillIDs;  // 0x97eb94, name ours: filled here (0x6190b7), no reader in the program
-
 // OFFSET: 0x0061903D
 // FUNCTION: fn_14093
 void CSkillTypeBaseInfo::InitGDSkill()
 {
 	m_skillNameMap["GD_APPROVAL"] = SKID_GD_APPROVAL;
 	AddSkillType(new SK_GD_APPROVAL);
-	s_guildSkillIDs.insert(SKID_GD_APPROVAL);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_APPROVAL);
 	m_skillNameMap["GD_KAFRACONTRACT"] = SKID_GD_KAFRACONTRACT;
 	AddSkillType(new SK_GD_KAFRACONTRACT);
-	s_guildSkillIDs.insert(SKID_GD_KAFRACONTRACT);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_KAFRACONTRACT);
 	m_skillNameMap["GD_GUARDRESEARCH"] = SKID_GD_GUARDRESEARCH;
 	AddSkillType(new SK_GD_GUARDRESEARCH);
-	s_guildSkillIDs.insert(SKID_GD_GUARDRESEARCH);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_GUARDRESEARCH);
 	m_skillNameMap["GD_GUARDUP"] = SKID_GD_GUARDUP;
 	AddSkillType(new SK_GD_GUARDUP);
-	s_guildSkillIDs.insert(SKID_GD_GUARDUP);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_GUARDUP);
 	m_skillNameMap["GD_EXTENSION"] = SKID_GD_EXTENSION;
 	AddSkillType(new SK_GD_EXTENSION);
-	s_guildSkillIDs.insert(SKID_GD_EXTENSION);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_EXTENSION);
 	m_skillNameMap["GD_LEADERSHIP"] = SKID_GD_LEADERSHIP;
 	AddSkillType(new SK_GD_LEADERSHIP);
-	s_guildSkillIDs.insert(SKID_GD_LEADERSHIP);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_LEADERSHIP);
 	m_skillNameMap["GD_GLORYWOUNDS"] = SKID_GD_GLORYWOUNDS;
 	AddSkillType(new SK_GD_GLORYWOUNDS);
-	s_guildSkillIDs.insert(SKID_GD_GLORYWOUNDS);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_GLORYWOUNDS);
 	m_skillNameMap["GD_SOULCOLD"] = SKID_GD_SOULCOLD;
 	AddSkillType(new SK_GD_SOULCOLD);
-	s_guildSkillIDs.insert(SKID_GD_SOULCOLD);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_SOULCOLD);
 	m_skillNameMap["GD_HAWKEYES"] = SKID_GD_HAWKEYES;
 	AddSkillType(new SK_GD_HAWKEYES);
-	s_guildSkillIDs.insert(SKID_GD_HAWKEYES);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_HAWKEYES);
 	m_skillNameMap["GD_BATTLEORDER"] = SKID_GD_BATTLEORDER;
 	AddSkillType(new SK_GD_BATTLEORDER);
-	s_guildSkillIDs.insert(SKID_GD_BATTLEORDER);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_BATTLEORDER);
 	m_skillNameMap["GD_REGENERATION"] = SKID_GD_REGENERATION;
 	AddSkillType(new SK_GD_REGENERATION);
-	s_guildSkillIDs.insert(SKID_GD_REGENERATION);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_REGENERATION);
 	m_skillNameMap["GD_RESTORE"] = SKID_GD_RESTORE;
 	AddSkillType(new SK_GD_RESTORE);
-	s_guildSkillIDs.insert(SKID_GD_RESTORE);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_RESTORE);
 	m_skillNameMap["GD_EMERGENCYCALL"] = SKID_GD_EMERGENCYCALL;
 	AddSkillType(new SK_GD_EMERGENCYCALL);
-	s_guildSkillIDs.insert(SKID_GD_EMERGENCYCALL);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_EMERGENCYCALL);
 	m_skillNameMap["GD_DEVELOPMENT"] = SKID_GD_DEVELOPMENT;
 	AddSkillType(new SK_GD_DEVELOPMENT);
-	s_guildSkillIDs.insert(SKID_GD_DEVELOPMENT);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_DEVELOPMENT);
 	m_skillNameMap["GD_ITEMEMERGENCYCALL"] = SKID_GD_ITEMEMERGENCYCALL;
 	AddSkillType(new SK_GD_ITEMEMERGENCYCALL);
 	m_skillNameMap["GD_GUILD_STORAGE"] = SKID_GD_GUILD_STORAGE;
 	AddSkillType(new SK_GD_GUILD_STORAGE);
-	s_guildSkillIDs.insert(SKID_GD_GUILD_STORAGE);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_GUILD_STORAGE);
 	m_skillNameMap["GD_EMERGENCY_MOVE"] = SKID_GD_EMERGENCY_MOVE;
 	CSkillTypeInfo* skill = new SK_GD_EMERGENCY_MOVE;
 	skill->SetSKID(SKID_GD_EMERGENCY_MOVE);
 	AddSkillType(skill);
-	s_guildSkillIDs.insert(SKID_GD_EMERGENCY_MOVE);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_EMERGENCY_MOVE);
 	m_skillNameMap["GD_CHARGESHOUT_FLAG"] = SKID_GD_CHARGESHOUT_FLAG;
 	skill = new SK_GD_CHARGESHOUT_FLAG;
 	skill->SetSKID(SKID_GD_CHARGESHOUT_FLAG);
 	AddSkillType(skill);
-	s_guildSkillIDs.insert(SKID_GD_CHARGESHOUT_FLAG);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_CHARGESHOUT_FLAG);
 	m_skillNameMap["GD_CHARGESHOUT_BEATING"] = SKID_GD_CHARGESHOUT_BEATING;
 	skill = new SK_GD_CHARGESHOUT_BEATING;
 	skill->SetSKID(SKID_GD_CHARGESHOUT_BEATING);
 	AddSkillType(skill);
-	s_guildSkillIDs.insert(SKID_GD_CHARGESHOUT_BEATING);
+	g_ZGuildMgr.AddGuildSkillID(SKID_GD_CHARGESHOUT_BEATING);
 }
 
 // OFFSET: 0x00619A6A

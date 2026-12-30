@@ -78,6 +78,8 @@ public:
 	int JoinInsertGID(unsigned long GDID, unsigned long joinGID);
 	int JoinChkeckGID(unsigned long GDID, unsigned long joinGID);
 	int isAgitGuild(unsigned long GDID);
+	// INLINED
+	void AddGuildSkillID(const int in_SKID) { m_guildSkillIDs.insert(in_SKID); }
 private:
 	std::set<unsigned long> m_set;  /* 0030 */
 	int m_MaxGuildCounter;  /* 0038 */
