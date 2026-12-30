@@ -902,8 +902,9 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 		if (GetEffective(EFST_EXPLOSIONSPIRITS, 0))
 			break;
 	case SKID_MO_KITRANSLATION:
-		if (m_pcSkill.GetNumOfSpirits() == 0)
-			result = 0;
+		if (m_pcSkill.GetNumOfSpirits() != 0)
+			break;
+		result = 0;
 		break;
 	case SKID_MO_FINGEROFFENSIVE:
 		if (m_pcSkill.GetNumOfSpirits() == 0)
@@ -919,8 +920,9 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 		break;
 	case SKID_MO_STEELBODY:
 	case SKID_MO_EXPLOSIONSPIRITS:
-		if (m_pcSkill.GetNumOfSpirits() < 5)
-			result = 0;
+		if (m_pcSkill.GetNumOfSpirits() >= 5)
+			break;
+		result = 0;
 		break;
 	case SKID_MO_CHAINCOMBO:
 		if ((GetEffective(EFST_BLADESTOP, 0) <= 0 || m_pcSkill.GetSkillLevel(SKID_MO_BLADESTOP, 0) < 4)
@@ -942,7 +944,7 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 				if (spirits < 1)
 					result = 0;
 				else if (GetEffective(EFST_COMBOATTACK, 0) != 4 && GetEffective(EFST_COMBOATTACK, 0) != 6
-					&& (GetEffective(EFST_BLADESTOP, 0) <= 0 || m_pcSkill.GetSkillLevel(SKID_MO_BLADESTOP, 0) < 5))
+					&& (GetEffective(EFST_BLADESTOP, 0) <= 0 || 5 > m_pcSkill.GetSkillLevel(SKID_MO_BLADESTOP, 0)))
 					result = 0;
 			}
 		}
@@ -1125,18 +1127,18 @@ int CPC::IsSkillEnable22_1(int SKID, int level, int& failReason, CCharacter* tar
 		}
 		break;
 	case SKID_KN_CHARGEATK:
-		if (target == NULL)
-		{
-			result = 0;
-			failReason = USESKILL_FAIL;
-		}
-		else
+		if (target != NULL)
 		{
 			PosInfo pos;
 			target->GetParameterValue(VAR_CURXPOS, pos.x);
 			target->GetParameterValue(VAR_CURYPOS, pos.y);
 			if (!m_mapRes->IsDirectPath(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos, pos.x, pos.y, 1))
 				result = 0;
+		}
+		else
+		{
+			result = 0;
+			failReason = USESKILL_FAIL;
 		}
 		break;
 	}
