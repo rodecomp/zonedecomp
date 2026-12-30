@@ -196,7 +196,7 @@ void CPCPacketHandler::OnRodexGetItem(const PACKET_CZ_RODEX_TAKE& in_Packet)
 // FUNCTION: fn_06003
 void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in_Length)
 {
-	if (m_pc->m_isValid == 0)
+	if (m_pc->IsValid() == 0)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x69d4, 4, timeGetTime());
 		return;
@@ -264,7 +264,7 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 	}
 	const char* const title_text = (const char*)(&io_Packet + 1);
 	const char* const body_text = title_text + io_Packet.titleLength;
-	const std::string title(title_text, body_text);
+	const std::string title(title_text, title_text + io_Packet.titleLength);
 	if (title.size() <= 4)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a7c, 4, timeGetTime());

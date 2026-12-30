@@ -304,8 +304,8 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 	const int maxWeight = m_pc->GetBodyMaxItemWeight() > 1 ? m_pc->GetBodyMaxItemWeight() : 1;
 	if (m_pc->m_pcitemInventoryMgr.GetBodyItemWeight() * 100 / maxWeight >= MAX_WEIGHT_PERCENT)
 		return Box_SendMsg(m_pc, 0xb68);
-	const CLapineDdukddakBoxMgr::PICK_RESULT pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
-	const unsigned short pickCount = (unsigned short)std::get<1>(pick);
+	const std::tuple<int, short, unsigned short> pick = CLapineDdukddakBoxMgr::GetObj()->PickResult(boxITID);
+	const int pickCount = std::get<1>(pick);
 	const int pickITID = std::get<0>(pick);
 	const unsigned short pickRefine = std::get<2>(pick);
 	if (pickITID == 0)
@@ -316,7 +316,9 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 	}
 	{
 		std::vector<CImitationInventory::lcItem> list;
-		CImitationInventory::lcItem item = { pickITID, (short)pickCount, 0, 0, 0 };
+		CImitationInventory::lcItem item = { 0 };
+		item.ITID = pickITID;
+		item.Count = pickCount;
 		const int itemType = g_itpMgr.GetInventoryItemType(pickITID);
 		if (itemType == 3 || itemType == 8)
 			item.UniqueID = CUIDGenerator::GetObj()->Get();
@@ -380,7 +382,7 @@ void CPCPacketHandler::OnReqRandomCombineItem(const int in_Length, const char* c
 		if (pickRefine > 0)
 			((IVItEquipItem*)added)->m_refiningLevel = (unsigned char)pickRefine;
 		const std::string group = CLapineDdukddakBoxMgr::GetObj()->GetOptionGroup(boxITID);
-		if (!group.empty())
+		if (group.size() > 0)
 		{
 			const CItemRandomOptMgr::lcItemOption option = CItemRandomOptMgr::GetObj()->MakeItemOption(group);
 			if (option.m_bOK == true)
