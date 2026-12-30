@@ -6244,7 +6244,7 @@ namespace
 {
 	// 0x4f1b6b: the items of the cart or a storage, at most 100 to a packet and one packet each 100 ms, then the count.
 	// EFST 0x120 is on until the end; name ours
-	class CTask_SendItemList : public ActorScheduler::CTask
+	class CTask_GetAll_ItemList : public ActorScheduler::CTask
 	{
 		const std::vector<unsigned char> m_NormalList;
 		const std::vector<unsigned char> m_EquipList;
@@ -6255,7 +6255,7 @@ namespace
 	public:
 		// OFFSET: 0x004F18E5
 		// FUNCTION: fn_05506
-		CTask_SendItemList(const int in_Type, const int in_WaitID, const std::vector<unsigned char>& in_NormalList,
+		CTask_GetAll_ItemList(const int in_Type, const int in_WaitID, const std::vector<unsigned char>& in_NormalList,
 			const std::vector<unsigned char>& in_EquipList)
 			: CTask(136, timeGetTime()), m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0),
 			  m_Type(in_Type), m_WaitID(in_WaitID)
@@ -6263,7 +6263,7 @@ namespace
 		}
 		// OFFSET: 0x004F1ACF
 		// FUNCTION: fn_05510
-		virtual ~CTask_SendItemList()
+		virtual ~CTask_GetAll_ItemList()
 		{
 		}
 		// OFFSET: 0x004F1B6B
@@ -6391,7 +6391,7 @@ void CPCItemInventoryMgr::NotifyItemInfo(unsigned long in_Type)
 		m_cartItem.GetAllNormalItemInfoWithBinaryFormat3(NormalList);
 		m_cartItem.GetAllEquipedItemInfoWithBinaryFormat3(EquipList );
 		m_owner->InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(
-			new (std::nothrow) CTask_SendItemList(ITEMLIST_CART, WaitID, NormalList, EquipList)));
+			new (std::nothrow) CTask_GetAll_ItemList(ITEMLIST_CART, WaitID, NormalList, EquipList)));
 		break;
 	}
 	case 2:
@@ -6416,7 +6416,7 @@ void CPCItemInventoryMgr::NotifyItemInfo(unsigned long in_Type)
 			m_storeItem.GetAllNormalItemInfoWithBinaryFormat3(NormalList);
 			m_storeItem.GetAllEquipedItemInfoWithBinaryFormat3(EquipList );
 			m_owner->InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(
-				new (std::nothrow) CTask_SendItemList(ITEMLIST_STORE, WaitID, NormalList, EquipList)));
+				new (std::nothrow) CTask_GetAll_ItemList(ITEMLIST_STORE, WaitID, NormalList, EquipList)));
 			_freea(Buffer);
 		}
 		break;
@@ -6443,7 +6443,7 @@ void CPCItemInventoryMgr::NotifyItemInfo(unsigned long in_Type)
 			m_storeItem.GetAllNormalItemInfoWithBinaryFormat3(NormalList);
 			m_storeItem.GetAllEquipedItemInfoWithBinaryFormat3(EquipList );
 			m_owner->InsertSchedule(std::tr1::shared_ptr<ActorScheduler::CTask>(
-				new (std::nothrow) CTask_SendItemList(ITEMLIST_GUILDSTORE, WaitID, NormalList, EquipList)));
+				new (std::nothrow) CTask_GetAll_ItemList(ITEMLIST_GUILDSTORE, WaitID, NormalList, EquipList)));
 			_freea(Buffer);
 		}
 		break;

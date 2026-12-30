@@ -643,7 +643,7 @@ bool CLogonSendTaskPtr::Process(CPC* in_cpPlayer)
 namespace
 {
 	// 0x701145: the body's items, at most 50 to a packet and one packet of a kind each turn; name ours
-	class CLogonSendTask_ItemList : public CLogonSendTask
+	class CTask_GetAll_InventoryItemList : public CLogonSendTask
 	{
 		const std::vector<unsigned char> m_NormalList;
 		const std::vector<unsigned char> m_EquipList;
@@ -652,13 +652,13 @@ namespace
 	public:
 		// OFFSET: 0x00700F18
 		// FUNCTION: fn_19315
-		__declspec(noinline) CLogonSendTask_ItemList(const std::vector<unsigned char>& in_NormalList, const std::vector<unsigned char>& in_EquipList)
+		__declspec(noinline) CTask_GetAll_InventoryItemList(const std::vector<unsigned char>& in_NormalList, const std::vector<unsigned char>& in_EquipList)
 			: m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0)
 		{
 		}
 		// OFFSET: 0x00700FE3
 		// FUNCTION: fn_19317
-		virtual ~CLogonSendTask_ItemList() {}
+		virtual ~CTask_GetAll_InventoryItemList() {}
 		// OFFSET: 0x00701145
 		// FUNCTION: fn_19321
 		virtual bool operator()(CPC* in_cpPlayer)
@@ -751,7 +751,7 @@ bool CAmpLogonPermit::item_list()
 		m_Step = 18;
 		return true;
 	}
-	m_SendTask.Set(new (std::nothrow) CLogonSendTask_ItemList(NormalList, EquipList));
+	m_SendTask.Set(new (std::nothrow) CTask_GetAll_InventoryItemList(NormalList, EquipList));
 	m_Step = 17;
 	item_list_send();
 	return true;
