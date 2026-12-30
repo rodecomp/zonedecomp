@@ -3444,7 +3444,7 @@ void CPCItemInventoryMgr::OnReqOpenMCStore2(int len, char* buf)
 				*(ITEM_RANDOM_OPTIONS*)info->randomOption = *(const ITEM_RANDOM_OPTIONS*)itemInfo->m_randomOption;
 			}
 			info->SSI_ID = m_mcStoreItem.GetSSI_ID(itemInfo->GetIndex());
-			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertMCStore(m_owner->GetMapID(), in_NewData);
+			CStoreSearchMgr2::GetObj()->InsertMCStore(m_owner->GetMapID(), in_NewData);
 		}
 	}
 	else
@@ -3577,7 +3577,7 @@ void CPCItemInventoryMgr::CancelMCStore()
 	if (m_mcStoreItem.IsMCStoreOpen())
 	{
 		CPC* pc = m_owner;
-		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteMCStore(pc->GetMapID(), pc->GetAccountID());
+		CStoreSearchMgr2::GetObj()->DeleteMCStore(pc->GetMapID(), pc->GetAccountID());
 	}
 	m_mcStoreItem.Reset();
 	m_owner->ResetEffective(EFST_STOP, 0);
@@ -3685,9 +3685,9 @@ void CPCItemInventoryMgr::PurchaseItemFromMCStore(unsigned long targetAID, int c
 			if (removed.get() == NULL)
 				return;
 			const short storeIndex = removed->m_index;
-			STORE_SEARCH2::CData searchData = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetMCStore(other->GetMapID(),
+			STORE_SEARCH2::CData searchData = CStoreSearchMgr2::GetObj()->GetMCStore(other->GetMapID(),
 				item->GetID(), SSI_ID);
-			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateMCStore(other->GetMapID(), SSI_ID, org_itemcnt - content.count);
+			CStoreSearchMgr2::GetObj()->UpdateMCStore(other->GetMapID(), SSI_ID, org_itemcnt - content.count);
 			if (Add(removed, 0, 0, 1, 0) != NULL)
 			{
 				removed->m_isFavorite = false;
@@ -3709,9 +3709,9 @@ void CPCItemInventoryMgr::PurchaseItemFromMCStore(unsigned long targetAID, int c
 				// back into the store, under a new number of the store search
 				removed->m_index = storeIndex;
 				mcStore.Add(removed, price, 0);
-				STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateMCStore(other->GetMapID(), searchData.SSI_ID, 0);
+				CStoreSearchMgr2::GetObj()->UpdateMCStore(other->GetMapID(), searchData.SSI_ID, 0);
 				searchData.SSI_ID = mcStore.GetSSI_ID(storeIndex);
-				STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertMCStore(other->GetMapID(), searchData);
+				CStoreSearchMgr2::GetObj()->InsertMCStore(other->GetMapID(), searchData);
 			}
 		} while ((unsigned int)contentLength >= begin);
 	}
@@ -7416,7 +7416,7 @@ void CPCItemInventoryMgr::OpenBuyingStore(const PACKET_CZ_REQ_OPEN_BUYING_STORE*
 			data->x = (short)m_owner->m_pathInfo.m_moveInfo.xPos;
 			data->y = (short)m_owner->m_pathInfo.m_moveInfo.yPos;
 			data->SSI_ID = m_BuyingStore.GetSSI_ID(it->ITID);
-			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertBuyingStore(m_owner->GetMapID(), in_NewData);
+			CStoreSearchMgr2::GetObj()->InsertBuyingStore(m_owner->GetMapID(), in_NewData);
 			++it; // only here in base: an unknown item or a failed new repeats the same entry
 		}
 	}
@@ -7504,7 +7504,7 @@ void CPCItemInventoryMgr::CloseBuyingStore()
 		m_BuyingStore.Reset();
 		NotifyDisappearBuyingStoreEntry();
 		CPC* pc = m_owner;
-		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteBuyingStore(pc->GetMapID(),
+		CStoreSearchMgr2::GetObj()->DeleteBuyingStore(pc->GetMapID(),
 			pc->GetAccountID());
 	}
 }
@@ -7519,7 +7519,7 @@ void CPCItemInventoryMgr::CancelBuyingStore()
 		NotifyDisappearBuyingStoreEntry();
 		m_owner->ResetEffective(EFST_STOP, 0);
 		CPC* pc = m_owner;
-		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteBuyingStore(pc->GetMapID(),
+		CStoreSearchMgr2::GetObj()->DeleteBuyingStore(pc->GetMapID(),
 			pc->GetAccountID());
 	}
 }
@@ -7672,7 +7672,7 @@ void CPCItemInventoryMgr::ReqTradeBuyingStore(const char* pData, int len)
 				disappear_packet.price = (int)StorePC_price;
 				P6_SendMsgOwner(m_owner, &disappear_packet, sizeof(disappear_packet));
 
-				STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateBuyingStore(m_owner->GetMapID(), SSI_ID,
+				CStoreSearchMgr2::GetObj()->UpdateBuyingStore(m_owner->GetMapID(), SSI_ID,
 					StorePC_count - pItem->count);
 				AEGIS_ADDITEMLOG(ITEMLOG_TRADE_ITEM_BUYING_STORE, m_owner, pStorePC, RemoveItem, (int)nPayment2,
 					RemoveItem->GetCount(), 0, "", 0);

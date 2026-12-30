@@ -124,7 +124,7 @@ void CPC::ClearSearchStoreInfo()
 	this->ResetEffective(EFST_SEARCH_STORE_INFO, 0);
 	m_SSI_LimitSearchCnt = 0;
 	m_SSI_OpenType = -1;
-	STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteSearchData(GetAccountID());
+	CStoreSearchMgr2::GetObj()->DeleteSearchData(GetAccountID());
 }
 
 // OFFSET: 0x004A33CD

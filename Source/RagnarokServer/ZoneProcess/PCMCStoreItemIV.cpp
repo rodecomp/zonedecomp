@@ -38,7 +38,7 @@ IVItItem* CPCMCStoreItemIV::Add(CARItemPtr item, int par1, int isIndexChangable)
 		return NULL;
 	MCSTORE_ITEMEXTRA_INFO extrainfo;
 	extrainfo.price = par1;
-	extrainfo.SSI_ID = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GeneratorSSI_ID();
+	extrainfo.SSI_ID = CStoreSearchMgr2::GetObj()->GeneratorSSI_ID();
 	IVItItem* tempResult = CPCItemInventory::Add(item, par1, isIndexChangable);
 	m_extraInfo[item->GetIndex()] = extrainfo;
 	return tempResult;

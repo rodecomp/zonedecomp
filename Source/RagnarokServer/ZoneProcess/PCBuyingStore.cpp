@@ -50,7 +50,7 @@ bool CPCBuyingStore::SetItem(const ITEMID ITID, const int price, const short cou
 	}
 
 	m_ItemList.push_back(BUYING_STORE_ITEMLIST(ITID, price, count, type));
-	m_item_extraInfo[ITID].SSI_ID = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GeneratorSSI_ID();
+	m_item_extraInfo[ITID].SSI_ID = CStoreSearchMgr2::GetObj()->GeneratorSSI_ID();
 	return true;
 }
 

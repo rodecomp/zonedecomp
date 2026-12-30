@@ -526,7 +526,7 @@ StartupResult ZsvrStartup2st()
 		return StartupResult(false, "CreateInstance()", "CGeneticSlingItemMgr");
 	if (!CBroadCastingSpecialItemListMgr::CreateInstance())
 		return StartupResult(false, "CreateInstance()", "CBroadCastingSpecialItemListMgr");
-	if (!STORE_SEARCH2::CStoreSearchMgr2::CreateInstance())
+	if (!CStoreSearchMgr2::CreateInstance())
 		return StartupResult(false, "CreateInstance()", "CStoreSearchMgr2");
 	if (!CScriptMobTombInfo::CreateInstance())
 		return StartupResult(false, "CreateInstance()", "CScriptMobTombInfo");
@@ -908,7 +908,7 @@ void ZsvrCleanup2st()
 	NEO_PACKAGEITEM::CTestNeoPackageItem::DestroyInstance();
 	NEO_PACKAGEITEM::CActualNeoPackageItem::DestroyInstance();
 	CScriptMobTombInfo::DestroyInstance();
-	STORE_SEARCH2::CStoreSearchMgr2::DestroyInstance();
+	CStoreSearchMgr2::DestroyInstance();
 	CBroadCastingSpecialItemListMgr::DestroyInstance();
 	CGeneticSlingItemMgr::DestroyInstance();
 	CObjectRecycleMgr<CSaveBodyItemADBWork>::DestoryInstance();
@@ -1144,7 +1144,7 @@ unsigned int CProcessMgr::ThreadFunction()
 		NLuaMonsterAIMgr::GetObj()->Process();
 		CNpcMobRecycleMgr::GetObj()->Process();
 		CPartyBookingSystemMgr::GetObj()->Process();
-		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->Proc();
+		CStoreSearchMgr2::GetObj()->Proc();
 		CAdvancedDBLogMgr::GetObj()->Process();
 		m_Scheduler.Process(this);
 		CAsyncWorkMgr::GetObj()->Process(1000);

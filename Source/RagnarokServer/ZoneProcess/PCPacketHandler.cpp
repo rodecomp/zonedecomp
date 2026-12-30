@@ -9378,7 +9378,7 @@ void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 23491, 4, timeGetTime());
 		return;
 	}
-	if (!STORE_SEARCH2::CStoreSearchMgr2::GetObj()->PossibleTime(m_pc->GetAccountID()))
+	if (!CStoreSearchMgr2::GetObj()->PossibleTime(m_pc->GetAccountID()))
 	{
 		struct { short PacketType; unsigned char result; } busy;
 		busy.PacketType = HEADER_ZC_SEARCH_STORE_INFO_FAILED;
@@ -9390,7 +9390,7 @@ void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 	STORE_SEARCH2::CRequestData request;
 	request.Set(packet.MaxPrice, packet.MinPrice, m_pc->GetAccountID(), packet.StoreType, m_pc->GetMapID(), packet.list,
 		items, cardList, cards);
-	STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertRequest(request);
+	CStoreSearchMgr2::GetObj()->InsertRequest(request);
 }
 
 // ---- OnSearchStoreInfoNexPage
@@ -9418,11 +9418,11 @@ void CPCPacketHandler::OnSearchStoreInfoNexPage(int in_Length)
 		return;
 	{
 		page->PacketType = HEADER_ZC_SEARCH_STORE_INFO_ACK;
-		page->hasMore = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetCurSearchingDataCnt(AID) > 10;
+		page->hasMore = CStoreSearchMgr2::GetObj()->GetCurSearchingDataCnt(AID) > 10;
 		page->reserved = 0;
 		const int limitCount = m_pc->m_SSI_LimitSearchCnt;
 		page->limitCount = (unsigned char)limitCount;
-		std::vector<ResultItemInfo> results = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetSearchingData(AID , 10);
+		std::vector<ResultItemInfo> results = CStoreSearchMgr2::GetObj()->GetSearchingData(AID , 10);
 		if (!results.empty())
 			memcpy_s(page->items, sizeof(page->items), &results[0], (int)results.size() * (int)sizeof(ResultItemInfo));
 		page->length = (short)((int)results.size() * (int)sizeof(ResultItemInfo) + 7);
@@ -9459,7 +9459,7 @@ void CPCPacketHandler::OnSSIListItemClick(int in_Length)
 		return;
 	if (m_pc->m_SSI_OpenType == 0)
 	{
-		tagPOINTS pos = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetStorePos(m_pc->GetAccountID(), m_pc->GetMapID(), packet.ITID, packet.SSI_ID);
+		tagPOINTS pos = CStoreSearchMgr2::GetObj()->GetStorePos(m_pc->GetAccountID(), m_pc->GetMapID(), packet.ITID, packet.SSI_ID);
 		if (-1 == pos.x && -1 == pos.y)
 		{
 			struct { short PacketType; unsigned char result; } notFound;
@@ -9476,7 +9476,7 @@ void CPCPacketHandler::OnSSIListItemClick(int in_Length)
 	}
 	else if (m_pc->m_SSI_OpenType == 1)
 	{
-		if (STORE_SEARCH2::CStoreSearchMgr2::GetObj()->IsExistSSI_ID(m_pc->GetAccountID(), m_pc->GetMapID(), packet.ITID, packet.SSI_ID) == false)
+		if (CStoreSearchMgr2::GetObj()->IsExistSSI_ID(m_pc->GetAccountID(), m_pc->GetMapID(), packet.ITID, packet.SSI_ID) == false)
 		{
 			struct { short PacketType; unsigned char result; } notFound;
 			notFound.PacketType = HEADER_ZC_SEARCH_STORE_INFO_FAILED;
@@ -9496,9 +9496,9 @@ void CPCPacketHandler::OnSSIListItemClick(int in_Length)
 			return;
 		if (m_pc->m_eventNo != 0)
 			return;
-		if (STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetSearchingStoretype(m_pc->GetAccountID()) == 0)
+		if (CStoreSearchMgr2::GetObj()->GetSearchingStoretype(m_pc->GetAccountID()) == 0)
 			m_pc->OnReqItemListFromMCStore(packet.storeAID);
-		else if (STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GetSearchingStoretype(m_pc->GetAccountID()) == 1)
+		else if (CStoreSearchMgr2::GetObj()->GetSearchingStoretype(m_pc->GetAccountID()) == 1)
 			m_pc->OnReqClickToBuyingStore(packet.storeAID);
 	}
 }

@@ -344,7 +344,7 @@ void CStoreAssistant::AddBuyingItems(const std::vector<STORE_ASSISTANT_WANTED>& 
 		BUYING_ITEM item;
 		item.count = iter->count;
 		item.price = iter->price;
-		item.SSI_ID = STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GeneratorSSI_ID();
+		item.SSI_ID = CStoreSearchMgr2::GetObj()->GeneratorSSI_ID();
 		m_Store.m_BuyingList.insert(std::make_pair(iter->ITID, item));
 	}
 }
@@ -355,7 +355,7 @@ void CStoreAssistant::AddVendingItems(std::vector<STORE_ASSISTANT_ITEM> in_List)
 {
 	for (std::vector<STORE_ASSISTANT_ITEM>::iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
-		VENDING_ITEM item(iter->first, static_cast<int>(iter->second), STORE_SEARCH2::CStoreSearchMgr2::GetObj()->GeneratorSSI_ID());
+		VENDING_ITEM item(iter->first, static_cast<int>(iter->second), CStoreSearchMgr2::GetObj()->GeneratorSSI_ID());
 		m_Store.m_VendingList.push_back(item);
 	}
 }
@@ -429,7 +429,7 @@ void CStoreAssistant::OpenBuying(const unsigned long in_EmployerAID, const unsig
 		data.ItemType = static_cast<unsigned char>(itp->GetType());
 		data.count = iter->second.count;
 		data.SSI_ID = iter->second.SSI_ID;
-		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertBuyingStore(GetMapID(), data);
+		CStoreSearchMgr2::GetObj()->InsertBuyingStore(GetMapID(), data);
 	}
 }
 
@@ -487,7 +487,7 @@ void CStoreAssistant::OpenVending(const unsigned long in_EmployerAID, const unsi
 			*reinterpret_cast<ITEM_RANDOM_OPTIONS*>(data.randomOption) = *reinterpret_cast<const ITEM_RANDOM_OPTIONS*>(equip->m_randomOption);
 		}
 		data.SSI_ID = iter->SSI_ID;
-		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->InsertMCStore(GetMapID(), data);
+		CStoreSearchMgr2::GetObj()->InsertMCStore(GetMapID(), data);
 	}
 }
 
@@ -845,7 +845,7 @@ void CStoreAssistant::Dismiss()
 			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x5fa,
 				"Failed Alloc CDismissAssistantVendingADBWork() AID:%d, EmployerAID(%d), EmployerGID(%d)", m_AID, m_EmployerAID,
 				m_EmployerGID);
-		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteMCStore(GetMapID(), m_AID);
+		CStoreSearchMgr2::GetObj()->DeleteMCStore(GetMapID(), m_AID);
 	}
 	else
 	{
@@ -861,7 +861,7 @@ void CStoreAssistant::Dismiss()
 			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x60e,
 				"Failed Alloc CDismissAssistantBuyingADBWork() NPC AID:%d, EmployerAID(%d), EmployerGID(%d)", m_AID, m_EmployerAID,
 				m_EmployerGID);
-		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteBuyingStore(GetMapID(), m_AID);
+		CStoreSearchMgr2::GetObj()->DeleteBuyingStore(GetMapID(), m_AID);
 	}
 	m_Store.m_Zeny = 0;
 	m_Store.m_VendingList.clear();
@@ -995,7 +995,7 @@ void CStoreAssistant::Purchase(CPC* in_pPC, const unsigned long in_StoreID, std:
 					m_EmployerGID, m_Name, sold.get(), sold->GetCount(), static_cast<int>(tax)))
 					CAdvancedDBLogMgr::GetObj()->Request(logWork);
 			}
-			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateMCStore(GetMapID(), stock->SSI_ID, item->GetCount());
+			CStoreSearchMgr2::GetObj()->UpdateMCStore(GetMapID(), stock->SSI_ID, item->GetCount());
 			if (0 == item->GetCount())
 				m_Store.m_VendingList.erase(stock);
 		}
@@ -1113,7 +1113,7 @@ void CStoreAssistant::Sell(CPC* in_pPC, const unsigned long in_StoreID, std::vec
 		if (wanted != m_Store.m_BuyingList.end())
 		{
 			wanted->second.count -= iter->count;
-			STORE_SEARCH2::CStoreSearchMgr2::GetObj()->UpdateBuyingStore(GetMapID(), wanted->second.SSI_ID, wanted->second.count);
+			CStoreSearchMgr2::GetObj()->UpdateBuyingStore(GetMapID(), wanted->second.SSI_ID, wanted->second.count);
 			if (0 >= wanted->second.count)
 				m_Store.m_BuyingList.erase(wanted);
 			{
