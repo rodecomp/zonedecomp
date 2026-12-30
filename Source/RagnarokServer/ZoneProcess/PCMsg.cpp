@@ -161,8 +161,7 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	{
 		if (0 == p[1])
 		{
-			__int64 maxHP = GetMaxHP();
-			UpdateParameterValue(VAR_HP, p[0] * maxHP / 100);
+			UpdateParameterValue(VAR_HP, p[0] * GetMaxHP() / 100);
 			break;
 		}
 		const int amount = abs(p[1] - m_HPAmount);
@@ -868,7 +867,12 @@ void CPC::OnMsgFromItemServer(unsigned long par1, CITZMsg* msg)
 	case SF_AddReceiveItem_Equip:
 		m_pcBattle.m_optionInfo.receiveItem_Equip += p[0];
 		break;
-	case SF_AddOnlyJobExpTime: SetEffective(EFST_CASH_PLUSONLYJOBEXP, p[1] * 60000, p[0], 0, 0, 0); break;
+	case SF_AddOnlyJobExpTime:
+	{
+		const __int64 time = p[1] * 60000;
+		SetEffective(EFST_CASH_PLUSONLYJOBEXP, time, p[0], 0, 0, 0);
+		break;
+	}
 	case SF_SetSkillAutoSpell: m_pcBattle.SetSkillAutoSpell(p[0], p[1], p[2], (short)p[3], (short)p[4]); break;
 	case SF_ResetSkillAutoSpell: m_pcBattle.ResetSkillAutoSpell(p[0], p[1], p[2], (short)p[3], (short)p[4]); break;
 	case SF_SetSkillActivate: m_pcBattle.SetSkillActivate(p[0], p[1], p[2], p[3]); break;
