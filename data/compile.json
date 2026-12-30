@@ -653,6 +653,7 @@
   "Source/RagnarokServer/ZoneProcess/ScriptEventMgr.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/SearchingSSIList.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/SectionMgr.cpp": 0,
+  "Source/RagnarokServer/ZoneProcess/SiegeTime.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/SimpleCashItemShopScript.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/Skill.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/SkillLog.cpp": 0,

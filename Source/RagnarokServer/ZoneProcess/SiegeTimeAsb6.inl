@@ -183,3 +183,10 @@ int CSiegeMgr::GetSeconds(int in_kind)
 	std::map<int, CSiegeTime>::iterator it = m_map.find(in_kind);
 	return it != m_map.end() ? it->second.GetSeconds() : 0;
 }
+
+// FOLDED: fn_08617
+bool CSiegeMgr::IsExist(int in_kind) const
+{
+	std::map<int, CSiegeTime>::const_iterator it = m_map.find(in_kind);
+	return it != m_map.end();
+}

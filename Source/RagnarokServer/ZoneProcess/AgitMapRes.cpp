@@ -988,7 +988,7 @@ int CAgitMapRes::RegisterNPC(int type, CNPC* npc, int* isRegistered)
 		{
 			m_createCount = 1;
 			*isRegistered = 1;
-			Schedule(CSiegeMgr::GetObj()->GetSeconds(m_siegeTimeVersion) + CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion), 4);
+			Schedule(CSiegeMgr::GetObj()->GetNext(m_siegeTimeVersion) + CSiegeMgr::GetObj()->GetSeconds(m_siegeTimeVersion), 4);
 			m_isPKTime = 1;
 		}
 		else
@@ -1345,5 +1345,3 @@ bool CAgitMapRes::IsBeforeSiege()
 	}
 	return false;
 }
-
-#include "SiegeTimeAsb6.inl"  // an object of its own in the exe (0x74ae13): nothing here knows what it does

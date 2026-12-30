@@ -35,7 +35,7 @@ public:
 	bool IsSiege(int in_kind);  // whether a siege of this kind runs
 	long GetNext(int in_kind);
 	int GetSeconds(int in_kind);
-	bool IsExist(int in_kind) const { return m_map.find(in_kind) != m_map.end(); }  // the name is ours; folded with 0x595270
+	bool IsExist(int in_kind) const;
 
 private:
 	CSiegeMgr();
