@@ -3842,59 +3842,63 @@ void CNPC::OperationSkillToSelf(int SKID, int b, int par)
 		CCharacter* enemy = CCharacterMgr::GetObj()->FindCharacter(GetEnemyAID(), 1);
 		if (enemy == NULL)
 			return;
-		int tx = 0;
-		int ty = 0;
-		enemy->GetParameterValue(VAR_CURXPOS, tx);
-		enemy->GetParameterValue(VAR_CURYPOS, ty);
-		int isRangeAttack = m_characterInfo.attackRange >= 4;
-		int damage = GetAttackFinalDamage(enemy, 100, 100, SKID_NPC_REVENGE, 0, isRangeAttack);
-		if (enemy->GetType() != PC_TYPE && static_cast<CNPC*>(enemy)->IsMustDamageOne(isRangeAttack, 1))
-			damage = 1;
-		int attackedMT = 0;
-		int motion = GetAttackMotionTime();
-		if (CCharacterMgr::GetObj()->GetSkillByJob(0x85, tx, ty, m_mapRes) != NULL)
-			damage = 0;
-		unsigned char type;
-		if (enemy->IsDamageMotionPossible() == 0)
-			type = 4;
 		else
 		{
-			enemy->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
-			type = 0;
+			int tx = 0;
+			int ty = 0;
+			enemy->GetParameterValue(VAR_CURXPOS, tx);
+			enemy->GetParameterValue(VAR_CURYPOS, ty);
+			int isRangeAttack = m_characterInfo.attackRange >= 4;
+			int damage = GetAttackFinalDamage(enemy, 100, 100, SKID_NPC_REVENGE, 0, isRangeAttack);
+			if (enemy->GetType() != PC_TYPE && static_cast<CNPC*>(enemy)->IsMustDamageOne(isRangeAttack, 1))
+				damage = 1;
+			int attackedMT = 0;
+			int motion = GetAttackMotionTime();
+			if (CCharacterMgr::GetObj()->GetSkillByJob(0x85, tx, ty, m_mapRes) != NULL)
+				damage = 0;
+			unsigned char type;
+			if (enemy->IsDamageMotionPossible() == 0)
+				type = 4;
+			else
+			{
+				enemy->GetParameterValue(VAR_ATTACKEDMT, attackedMT);
+				type = 0;
+			}
+			SendPacket_ZC_NOTIFY_ACT(this, GetAccountID(), GetEnemyAID(), timeGetTime(), motion,
+				attackedMT, damage, 1, type, 0);
+			if (damage > 0)
+			{
+				COMMAND_QUEUE command;
+				command.commandID = ATTACKED_IN;
+				command.executionTime = timeGetTime() + motion;
+				command.sender = GetMyCreatorPCAID();
+				command.par1 = damage;
+				command.par5 = SKID_NPC_REVENGE;
+				enemy->InsertCommand(&command);
+			}
+			return;
 		}
-		SendPacket_ZC_NOTIFY_ACT(this, GetAccountID(), GetEnemyAID(), timeGetTime(), motion,
-			attackedMT, damage, 1, type, 0);
-		if (damage > 0)
-		{
-			COMMAND_QUEUE command;
-			command.commandID = ATTACKED_IN;
-			command.executionTime = timeGetTime() + motion;
-			command.sender = GetMyCreatorPCAID();
-			command.par1 = damage;
-			command.par5 = SKID_NPC_REVENGE;
-			enemy->InsertCommand(&command);
-		}
-		return;
 	}
 	case SKID_NPC_CALLSLAVE:
 	{
 		for (std::list<MYMOBDATA>::iterator it = m_myMobList.begin(); it != m_myMobList.end(); ++it)
 		{
 			CCharacter* mob = CCharacterMgr::GetObj()->FindCharacter(it->AID, 1);
-			if (mob == NULL)
-				continue;
-			PACKET_ZC_NOTIFY_VANISH vanish;
-			vanish.PacketType = HEADER_ZC_NOTIFY_VANISH;
-			vanish.GID = mob->GetAccountID();
-			vanish.type = 3;
-			mob->MultiCast((char*)&vanish, sizeof(vanish) , 25);
-			static_cast<CNPC*>(mob)->m_npcUpdater.RemoveSectionMgr();
-			int px = m_pathInfo.m_moveInfo.xPos;
-			int py = m_pathInfo.m_moveInfo.yPos;
-			m_mapRes->GetRandomPosByRange(px, py, 3, 3, GetAccountID());
-			if (static_cast<CNPC*>(mob)->m_npcUpdater.InitPosition(px, py, 0) == 0)
-				CCharacterMgr::GetObj()->SendMsg(NULL, mob, CM_DISAPPEAR, 0, 0, 0 , MSGpar::CVar());
-			mob->m_neighborCache.Reset();
+			if (mob != NULL)
+			{
+				PACKET_ZC_NOTIFY_VANISH vanish;
+				vanish.PacketType = HEADER_ZC_NOTIFY_VANISH;
+				vanish.GID = mob->GetAccountID();
+				vanish.type = 3;
+				mob->MultiCast((char*)&vanish, sizeof(vanish) , 25);
+				static_cast<CNPC*>(mob)->m_npcUpdater.RemoveSectionMgr();
+				int px = m_pathInfo.m_moveInfo.xPos;
+				int py = m_pathInfo.m_moveInfo.yPos;
+				m_mapRes->GetRandomPosByRange(px, py, 3, 3, GetAccountID());
+				if (static_cast<CNPC*>(mob)->m_npcUpdater.InitPosition(px, py, 0) == 0)
+					CCharacterMgr::GetObj()->SendMsg(NULL, mob, CM_DISAPPEAR, 0, 0, 0 , MSGpar::CVar());
+				mob->m_neighborCache.Reset();
+			}
 		}
 		break;
 	}
