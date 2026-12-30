@@ -644,18 +644,21 @@ void CPC::SPAttSkillToChar22_2(int SKID, int targetAID, int par)
 	msg.par1 = -30000;
 	unsigned short result = (unsigned short)static_cast<CActor*>(this)->SkillAttack(&msg, 100, 100, false);
 
-	if (SKID != SKID_SN_SHARPSHOOTING)
+	switch (SKID)
 	{
-		if (GetCharSkill()->AttSkillToChar(this, target, SKID, data, &msg) == -1)
-			++result;
-	}
-	else
+	case SKID_SN_SHARPSHOOTING:
 	{
 		SN_SHARPSHOOTINGoperation operation(this, xPos, yPos);
 		SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(m_mapRes, m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos,
 			(int)data->data2), operation);
 		operation.final(msg.skLevel, (int)(max(100, m_characterInfo.clevel) / 100.0 * data->data1), -1);
 		++result;
+		break;
+	}
+	default:
+		if (GetCharSkill()->AttSkillToChar(this, target, SKID, data, &msg) == -1)
+			++result;
+		break;
 	}
 
 	if (useArrow)
