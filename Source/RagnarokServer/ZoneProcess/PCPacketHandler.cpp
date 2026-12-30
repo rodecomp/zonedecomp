@@ -9366,8 +9366,8 @@ void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 	}
 	AegisPkt36SearchStoreInfo packet = {0};
 	m_recvQueue->GetData(in_Length, (char *)&packet);
-	const unsigned char cards = packet.CardCount;
-	const unsigned char items = packet.ITIDCount;
+	const unsigned char& cards = packet.CardCount;
+	const unsigned char& items = packet.ITIDCount;
 	const int itemCount = items;
 	const int cardCount = cards;
 	if (m_pc->m_SSI_OpenType == -1)
@@ -9390,7 +9390,7 @@ void CPCPacketHandler::OnSearchStoreInfo(int in_Length)
 	const ITEMID* const cardList = &packet.list[itemCount];
 	STORE_SEARCH2::CRequestData request;
 	request.Set(packet.MaxPrice, packet.MinPrice, m_pc->GetAccountID(), packet.StoreType, m_pc->GetMapID(), packet.list,
-		items, cardList, cards);
+		itemCount, cardList, cardCount);
 	CStoreSearchMgr2::GetObj()->InsertRequest(request);
 }
 
