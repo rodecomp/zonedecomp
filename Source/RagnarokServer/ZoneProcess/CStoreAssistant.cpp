@@ -40,7 +40,7 @@ int GetAssistantVendingExpiryDate(const unsigned long in_AID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CStoreAssistant.cpp", 0x662, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x662, NULL);
 			Handler.Disconnect();
 		}
 		return 0;
@@ -54,7 +54,7 @@ int GetAssistantVendingExpiryDate(const unsigned long in_AID)
 	case SQL_NO_DATA:
 		break;
 	default:
-		Handler.OutputErrorString("CStoreAssistant.cpp", 0x674, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x674, NULL);
 		Handler.Disconnect();
 	}
 	return date;
@@ -72,7 +72,7 @@ int GetAssistantBuyingExpiryDate(const unsigned long in_AID)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CStoreAssistant.cpp", 0x687, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x687, NULL);
 			Handler.Disconnect();
 		}
 		return 0;
@@ -86,7 +86,7 @@ int GetAssistantBuyingExpiryDate(const unsigned long in_AID)
 	case SQL_NO_DATA:
 		break;
 	default:
-		Handler.OutputErrorString("CStoreAssistant.cpp", 0x699, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x699, NULL);
 		Handler.Disconnect();
 	}
 	return date;
@@ -701,7 +701,7 @@ void CStoreAssistant::Close()
 void CStoreAssistant::Finish()
 {
 	Disappear();
-	AddErrorCnt("CStoreAssistant.cpp", 0x62a, 4, timeGetTime());
+	AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x62a, 4, timeGetTime());
 }
 
 // OFFSET: 0x0042A5BD
@@ -842,7 +842,7 @@ void CStoreAssistant::Dismiss()
 			CAsyncWorkMgr::GetObj()->Request(work);
 		}
 		else
-			NCriticalErrorLog::GetObj()->WriteFmt("CStoreAssistant.cpp", 0x5fa,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x5fa,
 				"Failed Alloc CDismissAssistantVendingADBWork() AID:%d, EmployerAID(%d), EmployerGID(%d)", m_AID, m_EmployerAID,
 				m_EmployerGID);
 		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteMCStore(GetMapID(), m_AID);
@@ -858,7 +858,7 @@ void CStoreAssistant::Dismiss()
 			CAsyncWorkMgr::GetObj()->Request(work);
 		}
 		else
-			NCriticalErrorLog::GetObj()->WriteFmt("CStoreAssistant.cpp", 0x60e,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x60e,
 				"Failed Alloc CDismissAssistantBuyingADBWork() NPC AID:%d, EmployerAID(%d), EmployerGID(%d)", m_AID, m_EmployerAID,
 				m_EmployerGID);
 		STORE_SEARCH2::CStoreSearchMgr2::GetObj()->DeleteBuyingStore(GetMapID(), m_AID);
@@ -1206,7 +1206,7 @@ void DeleteSavedVending(const int in_ZSID)
 	const SQLRETURN ret = Handler.ExecDirect("{ call Usp_DeleteAssistantVending(?) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		Handler.OutputErrorString("CStoreAssistant.cpp", 0x6e4, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x6e4, NULL);
 		Handler.Disconnect();
 	}
 }
@@ -1221,7 +1221,7 @@ void DeleteSavedBuying(const int in_ZSID)
 	const SQLRETURN ret = Handler.ExecDirect("{ call Usp_DeleteAssistantBuying(?) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		Handler.OutputErrorString("CStoreAssistant.cpp", 0x744, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x744, NULL);
 		Handler.Disconnect();
 	}
 }
@@ -1240,7 +1240,7 @@ bool StoreAssistant::RestoreAssistantVending()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CStoreAssistant.cpp", 0x6fa, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x6fa, NULL);
 			Handler.Disconnect();
 		}
 		return false;  // 0x42b979
@@ -1269,7 +1269,7 @@ bool StoreAssistant::RestoreAssistantVending()
 			break;
 		}
 		default:
-			Handler.OutputErrorString("CStoreAssistant.cpp", 0x71c, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x71c, NULL);
 			Handler.Disconnect();
 			return false;
 		}
@@ -1294,7 +1294,7 @@ bool StoreAssistant::RestoreAssistantBuying()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CStoreAssistant.cpp", 0x759, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x759, NULL);
 			Handler.Disconnect();
 		}
 		return false;  // 0x42b675
@@ -1312,7 +1312,7 @@ bool StoreAssistant::RestoreAssistantBuying()
 		case SQL_SUCCESS_WITH_INFO:
 			break;
 		default:
-			Handler.OutputErrorString("CStoreAssistant.cpp", 0x778, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cstoreassistant.cpp", 0x778, NULL);
 			Handler.Disconnect();
 			return false;
 		}

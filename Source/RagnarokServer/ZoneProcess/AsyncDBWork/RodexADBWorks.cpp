@@ -59,7 +59,7 @@ bool CCharDBBringItemFromMail::Delete()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBBringItemFromMail.cpp", 0x89, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbbringitemfrommail.cpp", 0x89, NULL);
 	}
 	return false;
 }
@@ -83,7 +83,7 @@ bool CCharDBBringItemFromMail::Read()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBBringItemFromMail.cpp", 0x59, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbbringitemfrommail.cpp", 0x59, NULL);
 		return false;
 	}
 	ret = Handler.Fetch();
@@ -94,7 +94,7 @@ bool CCharDBBringItemFromMail::Read()
 	}
 	if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CCharDBBringItemFromMail.cpp", 0x71, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbbringitemfrommail.cpp", 0x71, NULL);
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
@@ -150,8 +150,8 @@ void CCharDBBringItemFromMail::Answer()
 	const int wait = pc->GetEffective(WAIT_EFFECT, 0);
 	if (wait == 0)
 	{
-		pc->AddErrorCnt("CCharDBBringItemFromMail.cpp", 0x99, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("CCharDBBringItemFromMail.cpp", 0x9a, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbbringitemfrommail.cpp", 0x99, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbbringitemfrommail.cpp", 0x9a, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			pc->GetEffective(WAIT_EFFECT, 0), pc->GetEffective(WAIT_EFFECT, 1), pc->GetEffective(WAIT_EFFECT, 2));
 		pc->EndAsyncMonopolyProcess(MONOPOLY_RODEX);
 		return;
@@ -232,7 +232,7 @@ bool CCharDBCheckReceiveCharName::Operate()
 	SQLRETURN ret = Handler.ExecDirect("{call Usp_CheckReceiveCharName(?)}");
 	if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CCharDBCheckReceiveCharName.cpp", 0x32, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbcheckreceivecharname.cpp", 0x32, NULL);
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
@@ -249,7 +249,7 @@ bool CCharDBCheckReceiveCharName::Operate()
 		break;
 	default:
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBCheckReceiveCharName.cpp", 0x48, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbcheckreceivecharname.cpp", 0x48, NULL);
 		break;
 	}
 	return false;
@@ -302,7 +302,7 @@ bool CCharDBDeleteReturnRoDex::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBDeleteReturnRoDex.cpp", 0x35, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbdeletereturnrodex.cpp", 0x35, NULL);
 	}
 	return false;
 }
@@ -385,7 +385,7 @@ bool CGetAllRoDex::ReadCharacterMail()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		NCriticalErrorLog::GetObj()->WriteFmt("CGetAllRodex.cpp", 0x61, "%s", Handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cgetallrodex.cpp", 0x61, "%s", Handler.GetErrorString().c_str());
 		return false;
 	}
 	for (;;)
@@ -417,7 +417,7 @@ bool CGetAllRoDex::ReadCharacterMail()
 			m_List.push_back(mail);
 			continue;
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("CGetAllRodex.cpp", 0x86, "%s", Handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cgetallrodex.cpp", 0x86, "%s", Handler.GetErrorString().c_str());
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
@@ -455,7 +455,7 @@ bool CGetAllRoDex::ReadReturnedMail()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		NCriticalErrorLog::GetObj()->WriteFmt("CGetAllRodex.cpp", 0xb2, "%s", Handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cgetallrodex.cpp", 0xb2, "%s", Handler.GetErrorString().c_str());
 		return false;
 	}
 	for (;;)
@@ -487,7 +487,7 @@ bool CGetAllRoDex::ReadReturnedMail()
 			m_List.push_back(mail);
 			continue;
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("CGetAllRodex.cpp", 0xd7, "%s", Handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cgetallrodex.cpp", 0xd7, "%s", Handler.GetErrorString().c_str());
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
@@ -527,7 +527,7 @@ bool CGetAllRoDex::ReadAccountMail()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CGetAllRodex.cpp", 0x111, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cgetallrodex.cpp", 0x111, NULL);
 		return false;
 	}
 	for (;;)
@@ -557,7 +557,7 @@ bool CGetAllRoDex::ReadAccountMail()
 			m_List.push_back(mail);
 			continue;
 		}
-		Handler.OutputErrorString("CGetAllRodex.cpp", 0x138, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cgetallrodex.cpp", 0x138, NULL);
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
@@ -628,7 +628,7 @@ bool CCharDBGetCntUnRead::Operate()
 	SQLRETURN ret = Handler.ExecDirect("{call usp_GetCntUnReadRoDex(?)}");
 	if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CCharDBGetCntUnreadRodex.cpp", 0x34, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbgetcntunreadrodex.cpp", 0x34, NULL);
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
@@ -643,7 +643,7 @@ bool CCharDBGetCntUnRead::Operate()
 		break;
 	default:
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBGetCntUnreadRodex.cpp", 0x48, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbgetcntunreadrodex.cpp", 0x48, NULL);
 		break;
 	}
 	return false;
@@ -692,8 +692,8 @@ void CCharDBRemoveZeny::Answer()
 	const int wait = pc->GetEffective(WAIT_EFFECT, 0);
 	if (wait == 0)
 	{
-		pc->AddErrorCnt("CCharDBRemoveZenyFromRoDex.cpp", 0x5f, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("CCharDBRemoveZenyFromRoDex.cpp", 0x60, "[EFST_NOACTION_WAIT] %d,%d",
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbremovezenyfromrodex.cpp", 0x5f, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbremovezenyfromrodex.cpp", 0x60, "[EFST_NOACTION_WAIT] %d,%d",
 			pc->GetEffective(WAIT_EFFECT, 0), pc->GetEffective(WAIT_EFFECT, 1));
 		return;
 	}
@@ -731,7 +731,7 @@ bool CCharDBRemoveZeny::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBRemoveZenyFromRoDex.cpp", 0x4b, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbremovezenyfromrodex.cpp", 0x4b, NULL);
 	}
 	return false;
 }
@@ -911,7 +911,7 @@ bool CCharDBWriteRoDexNpc::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBWriteRoDexNpc.cpp", 0xa4, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodexnpc.cpp", 0xa4, NULL);
 		return false;
 	}
 	Handler.BindCol(1, SQL_C_UBIGINT, &m_MailID, 8, &cbInt);
@@ -927,7 +927,7 @@ bool CCharDBWriteRoDexNpc::Operate()
 		if (RODEX_IS_ERROR(ret))
 		{
 			m_Result = RESULT_DB_ERROR;
-			Handler.OutputErrorString("CCharDBWriteRoDexNpc.cpp", 0xb9, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodexnpc.cpp", 0xb9, NULL);
 			return false;
 		}
 	}
@@ -1082,7 +1082,7 @@ bool CCharDBWriteRoDexStoreAssistant::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBWriteRoDexStoreAssistant.cpp", 0x94, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodexstoreassistant.cpp", 0x94, NULL);
 		return false;
 	}
 	Handler.BindCol(1, SQL_C_UBIGINT, &m_MailID, 8, &cbInt);
@@ -1099,7 +1099,7 @@ bool CCharDBWriteRoDexStoreAssistant::Operate()
 		if (RODEX_IS_ERROR(ret))
 		{
 			m_Result = RESULT_DB_ERROR;
-			Handler.OutputErrorString("CCharDBWriteRoDexStoreAssistant.cpp", 0xaa, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodexstoreassistant.cpp", 0xaa, NULL);
 			return false;
 		}
 	}
@@ -1152,7 +1152,7 @@ bool CGlobalDBDeleteRoDex::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CGlobalDBDeleteRodex.cpp", 0x3e, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbdeleterodex.cpp", 0x3e, NULL);
 	}
 	else
 		m_Result = RESULT_OK;
@@ -1202,7 +1202,7 @@ bool CGlobalDBGetCntUnRead::Operate()
 	SQLRETURN ret = Handler.ExecDirect("{call usp_GetCntUnReadRoDex(?)}");
 	if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CGlobalDBGetCntUnreadRodex.cpp", 0x39, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetcntunreadrodex.cpp", 0x39, NULL);
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
@@ -1217,7 +1217,7 @@ bool CGlobalDBGetCntUnRead::Operate()
 		break;
 	default:
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CGlobalDBGetCntUnreadRodex.cpp", 0x4d, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetcntunreadrodex.cpp", 0x4d, NULL);
 		break;
 	}
 	return false;
@@ -1270,7 +1270,7 @@ void CGlobalDBGetItem::Answer()
 	if (wait == 0)
 	{
 		pc->EndAsyncMonopolyProcess(MONOPOLY_RODEX);
-		NCriticalErrorLog::GetObj()->WriteFmt("CGlobalDBGetItemFromRodex.cpp", 0x81, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetitemfromrodex.cpp", 0x81, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			pc->GetEffective(WAIT_EFFECT, 0), pc->GetEffective(WAIT_EFFECT, 1), pc->GetEffective(WAIT_EFFECT, 2));
 		return;
 	}
@@ -1287,7 +1287,7 @@ void CGlobalDBGetItem::Answer()
 	}
 	else
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CGlobalDBGetItemFromRodex.cpp", 0x98,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetitemfromrodex.cpp", 0x98,
 			"BringItemFromMail -> DB Error Reason(%d)", m_Result);
 		PACKET_ZC_RODEX_RESULT packet = { 0 };
 		packet.PacketType = 0x9f4;
@@ -1316,7 +1316,7 @@ bool CGlobalDBGetItem::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CGlobalDBGetItemFromRodex.cpp", 0x5d, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetitemfromrodex.cpp", 0x5d, NULL);
 		return false;
 	}
 	ret = Handler.Fetch();
@@ -1325,7 +1325,7 @@ bool CGlobalDBGetItem::Operate()
 		m_Result = RESULT_NO_MAIL;
 	else if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CGlobalDBGetItemFromRodex.cpp", 0x6f, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetitemfromrodex.cpp", 0x6f, NULL);
 		m_Result = RESULT_DB_ERROR;
 	}
 	return false;
@@ -1519,7 +1519,7 @@ bool CCharDBDeleteRoDex::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CCharDBDeleteRoDex.cpp", 0x35, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbdeleterodex.cpp", 0x35, NULL);
 	}
 	return false;
 }
@@ -1627,7 +1627,7 @@ bool CGlobalDBGetZeny::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CGlobalDBGetZenyFromRodex.cpp", 0x5a, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetzenyfromrodex.cpp", 0x5a, NULL);
 		return false;
 	}
 	ret = Handler.Fetch();
@@ -1636,7 +1636,7 @@ bool CGlobalDBGetZeny::Operate()
 		m_Result = RESULT_NO_MAIL;
 	else if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CGlobalDBGetZenyFromRodex.cpp", 0x68, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbgetzenyfromrodex.cpp", 0x68, NULL);
 		m_Result = RESULT_DB_ERROR;
 	}
 	return false;
@@ -1715,7 +1715,7 @@ bool CGlobalDBReadRoDex::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CGlobalDBReadRodex.cpp", 0x5d, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbreadrodex.cpp", 0x5d, NULL);
 		return false;
 	}
 	ret = Handler.Fetch();
@@ -1728,7 +1728,7 @@ bool CGlobalDBReadRoDex::Operate()
 	}
 	if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CGlobalDBReadRodex.cpp", 0x81, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbreadrodex.cpp", 0x81, NULL);
 		m_Result = RESULT_DB_ERROR;
 		return false;
 	}
@@ -1801,7 +1801,7 @@ void CCharDBReadRoDex::GetItems(const unsigned char* in_pItems, const unsigned s
 			item->LoadItem(reader, in_Version);
 			break;
 		default:
-			NCriticalErrorLog::GetObj()->WriteFmt("CCharDBReadRodex.cpp", 0x166, "Error unknown Inventory Item Type  ITID=%d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbreadrodex.cpp", 0x166, "Error unknown Inventory Item Type  ITID=%d",
 				ITID);
 			return;
 		}
@@ -2048,8 +2048,8 @@ void CCharDBWriteRoDex::Answer()
 	const int wait = pc->GetEffective(WAIT_EFFECT, 0);
 	if (wait == 0)
 	{
-		pc->AddErrorCnt("CCharDBWriteRoDex.cpp", 0x13c, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("CCharDBWriteRoDex.cpp", 0x13d, "[EFST_NOACTION_WAIT] %d,%d",
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodex.cpp", 0x13c, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodex.cpp", 0x13d, "[EFST_NOACTION_WAIT] %d,%d",
 			pc->GetEffective(WAIT_EFFECT, 0), pc->GetEffective(WAIT_EFFECT, 1));
 		return;
 	}
@@ -2129,8 +2129,8 @@ bool CCharDBWriteRoDex::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		NCriticalErrorLog::GetObj()->WriteFmt("CCharDBWriteRoDex.cpp", 0xb5, "%s", query.c_str());
-		NCriticalErrorLog::GetObj()->WriteFmt("CCharDBWriteRoDex.cpp", 0xb6, "%s", Handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodex.cpp", 0xb5, "%s", query.c_str());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodex.cpp", 0xb6, "%s", Handler.GetErrorString().c_str());
 		return false;
 	}
 	Handler.BindCol(1, SQL_C_UBIGINT, &m_MailID, 8, &cbInt);
@@ -2147,7 +2147,7 @@ bool CCharDBWriteRoDex::Operate()
 		if (RODEX_IS_ERROR(ret))
 		{
 			m_Result = RESULT_DB_ERROR;
-			NCriticalErrorLog::GetObj()->WriteFmt("CCharDBWriteRoDex.cpp", 0xcc, "%s", Handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cchardbwriterodex.cpp", 0xcc, "%s", Handler.GetErrorString().c_str());
 			return false;
 		}
 	}
@@ -2208,8 +2208,8 @@ void CGlobalDBRemoveItem::Answer()
 	const int wait = pc->GetEffective(WAIT_EFFECT, 0);
 	if (wait == 0)
 	{
-		pc->AddErrorCnt("CGlobalDBRemoveItemFromRodex.cpp", 0x97, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("CGlobalDBRemoveItemFromRodex.cpp", 0x98, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbremoveitemfromrodex.cpp", 0x97, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbremoveitemfromrodex.cpp", 0x98, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			pc->GetEffective(WAIT_EFFECT, 0), pc->GetEffective(WAIT_EFFECT, 1), pc->GetEffective(WAIT_EFFECT, 2));
 		return;
 	}
@@ -2229,7 +2229,7 @@ void CGlobalDBRemoveItem::Answer()
 	}
 	else
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CGlobalDBRemoveItemFromRodex.cpp", 0xb0,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbremoveitemfromrodex.cpp", 0xb0,
 			"BringItemFromMail -> DB Error Reason(%d)", m_Result);
 		PACKET_ZC_RODEX_RESULT packet = { 0 };
 		packet.PacketType = 0x9f4;
@@ -2266,7 +2266,7 @@ bool CGlobalDBRemoveItem::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CGlobalDBRemoveItemFromRodex.cpp", 0x73, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbremoveitemfromrodex.cpp", 0x73, NULL);
 		return false;
 	}
 	ret = Handler.Fetch();
@@ -2275,7 +2275,7 @@ bool CGlobalDBRemoveItem::Operate()
 		m_Result = RESULT_NO_MAIL;
 	else if (RODEX_IS_ERROR(ret))
 	{
-		Handler.OutputErrorString("CGlobalDBRemoveItemFromRodex.cpp", 0x85, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbremoveitemfromrodex.cpp", 0x85, NULL);
 		m_Result = RESULT_DB_ERROR;
 	}
 	return false;
@@ -2329,8 +2329,8 @@ void CGlobalDBRemoveZeny::Answer()
 	const int wait = pc->GetEffective(WAIT_EFFECT, 0);
 	if (wait == 0)
 	{
-		pc->AddErrorCnt("CGlobalDBRemoveZenyFromRodex.cpp", 0x8b, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("CGlobalDBRemoveZenyFromRodex.cpp", 0x8c, "[EFST_NOACTION_WAIT] %d,%d",
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbremovezenyfromrodex.cpp", 0x8b, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbremovezenyfromrodex.cpp", 0x8c, "[EFST_NOACTION_WAIT] %d,%d",
 			pc->GetEffective(WAIT_EFFECT, 0), pc->GetEffective(WAIT_EFFECT, 1));
 		return;
 	}
@@ -2374,7 +2374,7 @@ bool CGlobalDBRemoveZeny::Operate()
 	if (RODEX_IS_ERROR(ret))
 	{
 		m_Result = RESULT_DB_ERROR;
-		Handler.OutputErrorString("CGlobalDBRemoveZenyFromRodex.cpp", 0x69, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cglobaldbremovezenyfromrodex.cpp", 0x69, NULL);
 		return false;
 	}
 	ret = Handler.Fetch();

@@ -1262,7 +1262,7 @@ void NAsyncDBMgr::ProcessDBWork_LoadWaprInfoDBWork(CLoadWarpInfoADBWork* const i
 
 	if (CLoadWarpInfoADBWork::RESULT_SUCCESS != in_cpWork->GetResult())
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x6c9, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x6c9, 4, timeGetTime());
 		return;
 	}
 
