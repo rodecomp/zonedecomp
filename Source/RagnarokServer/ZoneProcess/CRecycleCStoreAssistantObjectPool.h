@@ -2,7 +2,6 @@
 // ASB7 only. The class name is Gravity's (RTTI), the names of members and methods are ours.
 #pragma once
 #include "AegisBuilds.h"
-#include "StlWipe.h"
 
 #include <deque>
 #include <new>
@@ -32,7 +31,9 @@ private:
 template <class T>
 CRecycleCStoreAssistantObjectPool<T>::~CRecycleCStoreAssistantObjectPool()
 {
-	Wipe(m_All);
+	for (typename std::set<T*>::iterator iter = m_All.begin(); iter != m_All.end(); ++iter)
+		delete *iter;
+	m_All.clear();
 	m_Free.clear();
 }
 
