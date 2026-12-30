@@ -176,6 +176,10 @@ void CTriggerSetAttackedIn::Call(CCharacter* in_cpChar)
 		iter->func(in_cpChar);
 }
 
+// OFFSET: 0x0047960D
+// FUNCTION: fn_03509
+template std::vector<CTriggerSetNormalAttackedIn::lcData>::~vector();
+
 CTriggerSetNormalAttackedIn::CTriggerSetNormalAttackedIn()
 {
 }
