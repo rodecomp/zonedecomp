@@ -1628,8 +1628,6 @@ std::pair<bool, int> CPC::TK_JUMPKICK(int in_SKLevel, int in_HitCount, int perce
 // skill table). par is the skill's MSG_TYPE4_FIVEDWORD: data1 the power percent, data3 the hit count, data4 the SP
 // cost, data5 the level
 
-namespace
-{
 struct HW_GRAVITATIONoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
@@ -1742,7 +1740,6 @@ struct HW_NAPALMVULCANoperation : public SkillStuff::Operation_BT_V2
 		}
 	}
 };
-}
 // OFFSET: 0x004A533F
 // FUNCTION: fn_04477
 void CPC::AttSkillToChar22_1(int SKID, int targetAID, int par)

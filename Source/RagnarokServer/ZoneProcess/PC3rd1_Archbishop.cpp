@@ -116,8 +116,6 @@ void CPC::AB_EPICLESIS_OnTouched(CCharacter* in_cpTarget, int in_SKLevel)
 	in_cpTarget->SetEffective(EFST_EPICLESIS, 0x270f, cpSK_AB_EPICLESIS->GetMAXHPPercent(in_SKLevel), 0, 0, 0);
 }
 
-namespace
-{
 // 0x4b924e; name ours
 struct AB_RENOVATIOoperation : public SkillStuff::Operation_BT
 {
@@ -145,7 +143,6 @@ struct AB_RENOVATIOoperation : public SkillStuff::Operation_BT
 	{
 	}
 };
-}
 
 // OFFSET: 0x004BA2B5
 // FUNCTION: fn_04578
