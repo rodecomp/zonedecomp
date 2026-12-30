@@ -39,7 +39,7 @@ bool CLoadGuildStoreADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{ call usp_getguildstore( ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CLoadGuildStoreADBWork.cpp", 46, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cloadguildstoreadbwork.cpp", 46, NULL);
 		m_Result = GUILDSTORAGE_ADB_ERROR;
 		return false;
 	}
@@ -79,7 +79,7 @@ bool CLoadGuildStoreADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 				if (err != Z_OK)
 				{
 					// ASB6 goes on after the message, so its result 1 is overwritten below; kept
-					NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\CLoadGuildStoreADBWork.cpp", 92,
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cloadguildstoreadbwork.cpp", 92,
 						"guild stored item uncompress: error %d, (GDID: %d)", err, m_GDID);
 					m_Result = GUILDSTORAGE_ADB_ERROR_DATA;
 				}
@@ -145,7 +145,7 @@ bool CGuildStoreUpdateItemADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		const int err = zlib.Compress(&Buffer[2], &BufferSize, m_ItemDBFmtBuffer.GetDataPtr() + 2, m_ItemDBFmtBuffer.GetSize() - 2);
 		if (err != Z_OK)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\CGuildStoreUpdateItemADBWork.cpp", 68,
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cguildstoreupdateitemadbwork.cpp", 68,
 				"guild storage item compress: error %d", err);
 			m_Result = GUILDSTORAGE_ADB_ERROR;
 			return true;
@@ -166,8 +166,8 @@ bool CGuildStoreUpdateItemADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	}
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\CGuildStoreUpdateItemADBWork.cpp", 0x5b, "%s", Handler.GetErrorString().c_str());
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\CGuildStoreUpdateItemADBWork.cpp", 0x5c, "guild store update fail GDID %d", m_GDID);
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cguildstoreupdateitemadbwork.cpp", 0x5b, "%s", Handler.GetErrorString().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cguildstoreupdateitemadbwork.cpp", 0x5c, "guild store update fail GDID %d", m_GDID);
 		m_Result = GUILDSTORAGE_ADB_ERROR;
 		return false;
 	}
@@ -220,7 +220,7 @@ bool CInsertGuildStorageLogADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		"{ call usp_insertGuildStorageLog2( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CInsertGuildStorageLogADBWork.cpp", 225, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinsertguildstoragelogadbwork.cpp", 225, NULL);
 		m_Result = GUILDSTORAGE_ADB_ERROR;
 		return false;
 	}
@@ -264,7 +264,7 @@ bool CSelectGuildStorageLogADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{ call usp_getGuildStorageLog2( ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CSelectGuildStorageLogADBWork.cpp", 57, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cselectguildstoragelogadbwork.cpp", 57, NULL);
 		m_Result = GUILDSTORAGE_ADB_ERROR;
 		return false;
 	}
@@ -293,7 +293,7 @@ bool CSelectGuildStorageLogADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 			break;
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\CSelectGuildStorageLogADBWork.cpp", 142, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cselectguildstoragelogadbwork.cpp", 142, NULL);
 			m_Result = GUILDSTORAGE_ADB_ERROR_DATA;
 			return false;
 		}
@@ -387,8 +387,8 @@ void NAsyncDBMgr::ProcessDBWork_SAVE_GUILDSTORE(CGuildStoreUpdateItemADBWork* co
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 2596, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 2597, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 2596, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 2597, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -397,8 +397,8 @@ void NAsyncDBMgr::ProcessDBWork_SAVE_GUILDSTORE(CGuildStoreUpdateItemADBWork* co
 		cpPC->ResetEffective(EFST_NOACTION_WAIT, EFST_NOACTION_WAIT_Identity);
 	if (GUILDSTORAGE_ADB_SUCCESS != in_cpWork->m_Result)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 2611, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("AsyncDBWork\\NAsyncDBMgr.cpp", 0xa34,
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 2611, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0xa34,
 			"guild storage update fail GDID(%d) AID(%d)", in_cpWork->m_GDID, in_cpWork->m_AID);
 		return;
 	}
@@ -420,8 +420,8 @@ void NAsyncDBMgr::ProcessDBWork_INSERT_GUILDSTORAGE_LOG(CInsertGuildStorageLogAD
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0xa48, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 0xa49, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0xa48, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0xa49, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -429,7 +429,7 @@ void NAsyncDBMgr::ProcessDBWork_INSERT_GUILDSTORAGE_LOG(CInsertGuildStorageLogAD
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())
 		cpPC->ResetEffective(EFST_NOACTION_WAIT, EFST_NOACTION_WAIT_Identity);
 	if (GUILDSTORAGE_ADB_SUCCESS != in_cpWork->m_Result)
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0xa54, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0xa54, 4, timeGetTime());
 }
 
 // OFFSET: 0x006D157E
@@ -442,8 +442,8 @@ void NAsyncDBMgr::ProcessDBWork_SELECT_GUILDSTORAGE_LOG(CSelectGuildStorageLogAD
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 2852, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 2853, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 2852, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 2853, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -452,7 +452,7 @@ void NAsyncDBMgr::ProcessDBWork_SELECT_GUILDSTORAGE_LOG(CSelectGuildStorageLogAD
 		cpPC->ResetEffective(EFST_NOACTION_WAIT, EFST_NOACTION_WAIT_Identity);
 	if (GUILDSTORAGE_ADB_SUCCESS != in_cpWork->m_Result)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 2867, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 2867, 4, timeGetTime());
 		return;
 	}
 	std::vector<GUILDSTORAGE_LOG_INFO> List = in_cpWork->m_List;

@@ -47,7 +47,7 @@ bool CBargainSaleItemInsertADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	const SQLRETURN ret = Handler.ExecDirect("{ call usp_insert_bargainsale_item( ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CBargainSaleItemInsertADBWork.cpp", 0x37, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbargainsaleiteminsertadbwork.cpp", 0x37, NULL);
 		m_Result = BARGAINSALE_ADB_ERROR;
 		return false;
 	}
@@ -100,7 +100,7 @@ bool CBargainSaleItemUpdateADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	const SQLRETURN ret = Handler.ExecDirect("{ call usp_update_bargainsale_item( ?, ?, ?, ?, ?, ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CBargainSaleItemUpdateADBWork.cpp", 0x35, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbargainsaleitemupdateadbwork.cpp", 0x35, NULL);
 		m_Result = BARGAINSALE_ADB_ERROR;
 		return false;
 	}
@@ -141,7 +141,7 @@ bool CBargainSaleItemDeleteADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	const SQLRETURN ret = Handler.ExecDirect("{ call usp_delete_bargainsale_item( ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CBargainSaleItemDeleteADBWork.cpp", 0x27, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbargainsaleitemdeleteadbwork.cpp", 0x27, NULL);
 		m_Result = BARGAINSALE_ADB_ERROR;
 		return false;
 	}
@@ -180,7 +180,7 @@ bool CBargainSaleItemInitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{ call usp_init_bargainsale_item }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CBargainSaleItemInitADBWork.cpp", 0x23, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbargainsaleiteminitadbwork.cpp", 0x23, NULL);
 		m_Result = BARGAINSALE_ADB_ERROR;
 		return false;
 	}
@@ -204,7 +204,7 @@ bool CBargainSaleItemInitADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 			break;
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\CBargainSaleItemInitADBWork.cpp", 0x3b, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbargainsaleiteminitadbwork.cpp", 0x3b, NULL);
 			m_Result = BARGAINSALE_ADB_ERROR;
 			return false;
 		}
@@ -248,7 +248,7 @@ bool CBargainSaleItemSelectADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{ call usp_select_bargainsale_item( ? ) }");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CBargainSaleItemSelectADBWork.cpp", 0x2b, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbargainsaleitemselectadbwork.cpp", 0x2b, NULL);
 		m_Result = BARGAINSALE_ADB_ERROR;
 		return false;
 	}
@@ -260,7 +260,7 @@ bool CBargainSaleItemSelectADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	ret = Handler.Fetch();
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CBargainSaleItemSelectADBWork.cpp", 0x3a, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cbargainsaleitemselectadbwork.cpp", 0x3a, NULL);
 		m_Result = BARGAINSALE_ADB_ERROR;
 		return false;
 	}

@@ -268,25 +268,25 @@ void NAsyncDBMgr::ProcessMessage()
 	switch (Message)
 	{
 	case 2:
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 323,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 323,
 			"AsyncDBWorkThread(0x%X) database connect fail", FromInter);
 		NInterMessageSystem::GetObj()->PostInterMessage(FromInter, GetMyID(), GetTickCount() + rand() % 10 * 1000, 1,
 			0, 0);
 		break;
 	case 4:
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 337,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 337,
 			"AsyncDBWorkThread(0x%X) found database disconnect", FromInter);
 		NInterMessageSystem::GetObj()->PostInterMessage(FromInter, GetMyID(), GetTickCount() + rand() % 10 * 1000, 1,
 			0, 0);
 		break;
 	case 3:
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 351,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 351,
 			"AsyncDBWorkThread(0x%X) database connect success", FromInter);
 		break;
 	case 5:
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 361,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 361,
 			"AsyncDBWorkThread(0x%X) response queue error", FromInter);
-		MessageBoxA(NULL, "AsyncDBWork\\NAsyncDBMgr.cpp", "NAsyncDBMgr", MB_OK);
+		MessageBoxA(NULL, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", "NAsyncDBMgr", MB_OK);
 		{
 			NAsyncDBWork* cpWork = (NAsyncDBWork*)wParam;
 			if (NULL != cpWork)
@@ -309,7 +309,7 @@ void NAsyncDBMgr::Process()
 			break;
 		if (NULL == cpCompleteWork)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 705,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 705,
 				"notify program team!!!! (NULL == pCompleteWork)");
 			break;
 		}
@@ -430,7 +430,7 @@ void NAsyncDBMgr::Process()
 		return;
 	if (cpPC->GetCharacterID() != in_cpWork->GetGID())
 		return;
-	cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1301, 4, timeGetTime());
+	cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1301, 4, timeGetTime());
 }
 
  // OFFSET: 0x006D13D3
@@ -444,7 +444,7 @@ void NAsyncDBMgr::Process()
 		return;
 	if (CSaveCartADBWork::RESULT_SUCCESS == in_cpWork->GetResult())
 		return;
-	cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x57c, 4, timeGetTime());
+	cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x57c, 4, timeGetTime());
 }
 
  // OFFSET: 0x006D0CB2
@@ -522,7 +522,7 @@ const std::vector<BARGAIN_SALE_DBITEM> CBargainSaleItemInitADBWork::GetItemList(
 		{
 			// "[bargain sale] the item was not registered properly.", in CP949; the original gives no value for ItemID, so
 			// every value stands one place too early
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x9ca,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x9ca,
 				"[\xc7\xd1\xc1\xa4\xc6\xc7\xb8\xc5] \xbe\xc6\xc0\xcc\xc5\xdb \xb5\xee\xb7\xcf\xc0\xcc \xc1\xa6\xb4\xeb\xb7\xce "
 				"\xb5\xc7\xc1\xf6 \xbe\xca\xbe\xd2\xb4\xd9. [ItemID: %d] [Price: %d] [Count: %d] [StartDate: %d] [EndDate: %d]",
 				in_cpWork->GetPrice(), in_cpWork->GetCount(), in_cpWork->GetStartTime(), in_cpWork->GetEndTime());
@@ -663,10 +663,10 @@ void NAsyncDBMgr::ProcessDBWork_Effect3rdUpdateAll(CEffect3rdUpdateAllADBWork* c
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 897, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 897, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 903, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 903, 4, timeGetTime());
 		return;
 	}
 	if (in_cpWork->GetIdentity() == EFST_NOACTION_WAIT_Identity)
@@ -686,10 +686,10 @@ void NAsyncDBMgr::ProcessDBWork_TranscendentJob(CTranscendentJobADBWork* const i
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 921, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 921, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 927, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 927, 4, timeGetTime());
 		return;
 	}
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())
@@ -701,8 +701,8 @@ void NAsyncDBMgr::ProcessDBWork_TranscendentJob(CTranscendentJobADBWork* const i
 	}
 	else
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 937, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 939, "AID=%d GID=%d Result(%d)",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 937, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 939, "AID=%d GID=%d Result(%d)",
 			in_cpWork->GetAID(), in_cpWork->GetGID(), in_cpWork->GetResult());
 	}
 }
@@ -720,8 +720,8 @@ void NAsyncDBMgr::ProcessDBWork_ChangeJob(CChangeJobADBWork* const in_cpWork)
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 958, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 959, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 958, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 959, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -736,8 +736,8 @@ void NAsyncDBMgr::ProcessDBWork_ChangeJob(CChangeJobADBWork* const in_cpWork)
 	}
 	else
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 975, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 977, "AID=%d GID=%d Result(%d)",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 975, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 977, "AID=%d GID=%d Result(%d)",
 			in_cpWork->GetAID(), in_cpWork->GetGID(), in_cpWork->GetResult());
 	}
 }
@@ -755,8 +755,8 @@ void NAsyncDBMgr::ProcessDBWork_Skill3rdReset(CSkill3rdResetADBWork* const in_cp
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 997, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 998, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 997, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 998, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -770,7 +770,7 @@ void NAsyncDBMgr::ProcessDBWork_Skill3rdReset(CSkill3rdResetADBWork* const in_cp
 		if (CSkill3rdResetADBWork::RESULT_SUCCESS == in_cpWork->GetResult())
 			cpPC->OnResetSkill3rdAfter();
 		else
-			cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1013, 4, timeGetTime());
+			cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1013, 4, timeGetTime());
 		break;
 	}
 }
@@ -788,8 +788,8 @@ void NAsyncDBMgr::ProcessDBWork_Skill3rdUpdate(CSkill3rdUpdateADBWork* const in_
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1030, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1031, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1030, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1031, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -803,7 +803,7 @@ void NAsyncDBMgr::ProcessDBWork_Skill3rdUpdate(CSkill3rdUpdateADBWork* const in_
 		if (CSkill3rdUpdateADBWork::RESULT_SUCCESS == in_cpWork->GetResult())
 			cpPC->m_pcSkill.UpgradSkill3rdLevelAfter(in_cpWork->GetSkillID());
 		else
-			cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1046, 4, timeGetTime());
+			cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1046, 4, timeGetTime());
 		break;
 	}
 }
@@ -885,8 +885,8 @@ void NAsyncDBMgr::ProcessDBWork_LogonPermit(CLogonPermitADBWork* const in_cpWork
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1214, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1215, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1214, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1215, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -899,20 +899,20 @@ void NAsyncDBMgr::ProcessDBWork_LogonPermit(CLogonPermitADBWork* const in_cpWork
 
 	if (AsyncMonopolyProcess::TYPE_NONE != cpPC->GetAsyncMonopolyProcessType())
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1231,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1231,
 			"0000 ************* AID(%d) GID(%d) IsValid(%d) ErrorCnt(%d) DisconnectStep(%d) "
 			"AsyncMonopolyProcessType(%d)",
 			cpPC->GetAccountID(), cpPC->GetCharacterID(), cpPC->IsValid(), cpPC->GetErrorCount(),
 			cpPC->GetDisconnectStep(), cpPC->GetAsyncMonopolyProcessType());
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1240, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1240, 4, timeGetTime());
 		return;
 	}
 
 	if (CLogonPermitADBWork::RESULT_SUCCESS != in_cpWork->GetResult())
 	{
 		cpPC->m_isValid = FALSE;
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1282, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1284,
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1282, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1284,
 			"NAsyncDBMgr::ProcessDBWork_LogonPermit(): AID=%d GID=%d Result(%d)", in_cpWork->GetAID(),
 			in_cpWork->GetGID(), in_cpWork->GetResult());
 	}
@@ -940,8 +940,8 @@ void NAsyncDBMgr::ProcessDBWork_LOAD_STORE(CLoadStoreADBWork* const in_cpWork)
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x524, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x525, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x524, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x525, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -952,7 +952,7 @@ void NAsyncDBMgr::ProcessDBWork_LOAD_STORE(CLoadStoreADBWork* const in_cpWork)
 	const CLoadStoreADBWork::enumResult Result = in_cpWork->m_Result;
 	if (CLoadStoreADBWork::RESULT_SUCCESS != Result)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x530, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x530, 4, timeGetTime());
 		return;
 	}
 	cpPC->ParseDBFmtStoreItemData(in_cpWork->m_Length, in_cpWork->m_Data, in_cpWork->GetStoreNumber(),
@@ -972,8 +972,8 @@ void NAsyncDBMgr::ProcessDBWork_SAVE_STORE(CSaveStoreADBWork* const in_cpWork)
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1347, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1348, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1347, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1348, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -983,7 +983,7 @@ void NAsyncDBMgr::ProcessDBWork_SAVE_STORE(CSaveStoreADBWork* const in_cpWork)
 
 	if (CSaveStoreADBWork::RESULT_SUCCESS != in_cpWork->GetResult())
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1359, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1359, 4, timeGetTime());
 		return;
 	}
 	if (in_cpWork->IsCloseStore())
@@ -1037,8 +1037,8 @@ void NAsyncDBMgr::ProcessDBWork_LOAD_CART(CLoadCartADBWork* const in_cpWork)
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x55f, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1376, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x55f, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1376, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
 		return;
@@ -1048,7 +1048,7 @@ void NAsyncDBMgr::ProcessDBWork_LOAD_CART(CLoadCartADBWork* const in_cpWork)
 
 	if (CLoadCartADBWork::RESULT_SUCCESS != in_cpWork->m_Result)
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1387, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1387, 4, timeGetTime());
 		return;
 	}
 	cpPC->AsyncDBComplete_LoadCart(in_cpWork->m_SKLevel, in_cpWork->m_Data, in_cpWork->m_Length);
@@ -1067,10 +1067,10 @@ void NAsyncDBMgr::ProcessDBWork_MERCENARY_CREATE(CMercenaryCreateADBWork* const 
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1418, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1418, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1424, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1424, 4, timeGetTime());
 		return;
 	}
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())
@@ -1078,7 +1078,7 @@ void NAsyncDBMgr::ProcessDBWork_MERCENARY_CREATE(CMercenaryCreateADBWork* const 
 
 	if (CMercenaryCreateADBWork::RESULT_SUCCESS != in_cpWork->GetResult())
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1431, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1431, 4, timeGetTime());
 		return;
 	}
 	cpPC->m_pcBattle.MercenaryCall_Create_After(in_cpWork->GetJob());
@@ -1097,10 +1097,10 @@ void NAsyncDBMgr::ProcessDBWork_MERCENARY_DELETE(CMercenaryDeleteADBWork* const 
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1467, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1467, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1473, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1473, 4, timeGetTime());
 		return;
 	}
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())
@@ -1108,7 +1108,7 @@ void NAsyncDBMgr::ProcessDBWork_MERCENARY_DELETE(CMercenaryDeleteADBWork* const 
 
 	if (CMercenaryDeleteADBWork::RESULT_SUCCESS != in_cpWork->GetResult())
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1480, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1480, 4, timeGetTime());
 		return;
 	}
 	cpPC->m_pcBattle.MercenaryCall_Delete_After(in_cpWork->GetReason());
@@ -1126,10 +1126,10 @@ void NAsyncDBMgr::ProcessDBWork_InsertCouple(CInsertCoupleADBWork* const in_cpWo
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1508, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1508, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1514, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1514, 4, timeGetTime());
 		return;
 	}
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())
@@ -1137,7 +1137,7 @@ void NAsyncDBMgr::ProcessDBWork_InsertCouple(CInsertCoupleADBWork* const in_cpWo
 
 	if (CInsertCoupleADBWork::RESULT_SUCCESS != in_cpWork->GetResult())
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1524, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1524, 4, timeGetTime());
 		return;
 	}
 
@@ -1158,10 +1158,10 @@ void NAsyncDBMgr::ProcessDBWork_InsertFamilyADBWork(CInsertFamilyADBWork* const 
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1546, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1546, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1552, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1552, 4, timeGetTime());
 		return;
 	}
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())
@@ -1169,7 +1169,7 @@ void NAsyncDBMgr::ProcessDBWork_InsertFamilyADBWork(CInsertFamilyADBWork* const 
 
 	if (CInsertFamilyADBWork::RESULT_SUCCESS != in_cpWork->GetResult())
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1562, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1562, 4, timeGetTime());
 		return;
 	}
 	cpPC->OnMakeFamilyAfter(in_cpWork->GetIndex(), in_cpWork->GetFatherGID(), in_cpWork->GetMotherGID());
@@ -1212,10 +1212,10 @@ void NAsyncDBMgr::ProcessDBWork_DeleteCoupleDBWork(CDeleteCoupleADBWork* const i
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x650, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x650, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x656, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x656, 4, timeGetTime());
 		return;
 	}
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())
@@ -1223,7 +1223,7 @@ void NAsyncDBMgr::ProcessDBWork_DeleteCoupleDBWork(CDeleteCoupleADBWork* const i
 
 	if (CDeleteCoupleADBWork::RESULT_SUCCESS != in_cpWork->GetResult())
 	{
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x660, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x660, 4, timeGetTime());
 		return;
 	}
 	cpPC->OnDeleteCoupleAfter();
@@ -1242,10 +1242,10 @@ void NAsyncDBMgr::ProcessDBWork_Elemenal_Delete(CElementalDeleteADBWork* const i
 	const int EFST_NOACTION_WAIT_Identity = cpPC->GetEffective(EFST_NOACTION_WAIT, 0);
 	if (0 == EFST_NOACTION_WAIT_Identity)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 1705, "[EFST_NOACTION_WAIT] %d,%d,%d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1705, "[EFST_NOACTION_WAIT] %d,%d,%d",
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 0), cpPC->GetEffective(EFST_NOACTION_WAIT, 1),
 			cpPC->GetEffective(EFST_NOACTION_WAIT, 2));
-		cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", 1710, 4, timeGetTime());
+		cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 1710, 4, timeGetTime());
 		return;
 	}
 	if (EFST_NOACTION_WAIT_Identity == in_cpWork->GetIdentity())

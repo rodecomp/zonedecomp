@@ -7,8 +7,8 @@
 // ours: a wrong checksum closes the account for a day (0x6cfa6c, 0x6cfc89, 0x6cffca)
 static __forceinline void Banking_BlockUser(CPC* const in_cpPC, const char* in_pText, const int in_Line)
 {
-	in_cpPC->AddErrorCnt("AsyncDBWork\\NAsyncDBMgr.cpp", in_Line, 4, timeGetTime());
-	NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", in_Line + 1,
+	in_cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", in_Line, 4, timeGetTime());
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", in_Line + 1,
 		in_pText, in_cpPC->GetAccountID(), in_cpPC->GetCharacterID());
 	g_UserBlockMgr.AddR2(CUserBlock::TYPE_BLOCK, CUserBlock::REASON_BANKING_ERROR, in_cpPC->GetAccountID(), 86400);
 }
@@ -72,7 +72,7 @@ void NAsyncDBMgr::ProcessDBWork_BANKING_DEPOSIT(CBankingDepositADBWork* const in
 	}
 	cpPC->UpdateParameterValue(VAR_MONEY, in_cpWork->m_Amount);  // CBankingMgr took it
 	cpPC->ForceSend(sizeof(packet), (char*)&packet);
-	NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x789,
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x789,
 		"[Banking_Deposit error] repair to zeny. [AID: %d] [repair money: %d] [chr total money: %d]", in_cpWork->m_AID,
 		in_cpWork->m_Amount, cpPC->m_characterInfo.money);
 	AEGIS_ADDBANKINGLOG(cpPC, in_cpWork->m_Amount, 0, CBankingLogDB::TYPE_DEPOSIT_FAIL)
@@ -110,7 +110,7 @@ void NAsyncDBMgr::ProcessDBWork_BANKING_WITHDRAW(CBankingWithdrawADBWork* const 
 		Banking_BlockUser(cpPC, "[Banking] withdraw : checksum fail AID(%d) GID(%d)", 0x86a);
 	}
 	cpPC->ForceSend(sizeof(packet), (char*)&packet);
-	NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBMgr.cpp", 0x88f,  // the target's text: nothing is repaired
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbmgr.cpp", 0x88f,  // the target's text: nothing is repaired
 		"[Banking_Withdraw error] repair to zeny. [AID: %d] [repair money: %d] [chr total money: %d]", in_cpWork->m_AID,
 		in_cpWork->m_Amount, cpPC->m_characterInfo.money);
 	AEGIS_ADDBANKINGLOG(cpPC, in_cpWork->m_Amount, 0, CBankingLogDB::TYPE_WITHDRAW_FAIL)
