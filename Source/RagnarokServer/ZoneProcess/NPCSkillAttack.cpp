@@ -2796,9 +2796,9 @@ void CNPC::OnGroundSkill(int in_SKID, int in_TargetAID, int in_Par)
 	}
 	case SKID_WZ_METEOR:
 	{
-		const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 		if (SKLevel == 10)
 		{
+			const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 			for (int i = 0; i < 30; ++i)
 			{
 				NPC_CREATE_SKILL(xPos - 16 + GetServerRandom(0, 20000) % 33, yPos - 16 + GetServerRandom(0, 20000) % 33, 0x86,
@@ -2807,6 +2807,7 @@ void CNPC::OnGroundSkill(int in_SKID, int in_TargetAID, int in_Par)
 		}
 		else
 		{
+			const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
 			for (int i = 0; i < data->data3; ++i)
 			{
 				NPC_CREATE_SKILL(xPos - 3 + GetServerRandom(0, 20000) % 7, yPos - 3 + GetServerRandom(0, 20000) % 7, 0x86,
