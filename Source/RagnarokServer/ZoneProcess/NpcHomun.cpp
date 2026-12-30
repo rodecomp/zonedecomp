@@ -1871,8 +1871,10 @@ void CNpcHomun::ATKSkillToChar(int in_SKID, int in_Level, int in_TargetAID)
 	if (IsMutationSkill((unsigned short)in_SKID))
 	{
 		CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
-		std::pair<bool, int> cond(false, USESKILL_FAIL);
-		if (info != NULL)
+		std::pair<bool, int> cond;
+		if (info == NULL)
+			cond = std::make_pair(false, (int)USESKILL_FAIL);
+		else
 			cond = info->IsSpellConditionGratify2nd(this, target, msgLevel, msgSP);
 		if (!cond.first)
 		{
