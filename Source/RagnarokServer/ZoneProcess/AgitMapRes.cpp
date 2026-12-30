@@ -41,6 +41,18 @@ int SIEGE_PERIOD_V15 = 2;
 int EMPELIUM_LIFETIME = SIEGE_PERIOD * 60 * 60;
 int EMPELIUM_LIFETIME_V15 = SIEGE_PERIOD_V15 * 60 * 60;
 
+// OFFSET: 0x00695FBD
+// FUNCTION: fn_16617
+template std::map<unsigned long, CAgitMapRes::lcChargeShoutFlagInfo>::map();
+
+// OFFSET: 0x006961AF
+// FUNCTION: fn_16621
+template std::map<unsigned long, CAgitMapRes::lcChargeShoutFlagInfo>::~map();
+
+// OFFSET: 0x006961EB
+// FUNCTION: fn_16622
+template std::pair<unsigned long const, CAgitMapRes::lcChargeShoutFlagInfo>::~pair();
+
 // The base build keeps these two CMapRes virtuals in this unit.
 
 // OFFSET: 0x00696340
