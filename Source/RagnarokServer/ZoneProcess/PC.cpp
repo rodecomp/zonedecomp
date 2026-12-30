@@ -5559,8 +5559,8 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	{
 		UpdateParameterValue(VAR_SP, -msgSP);
 		int index = m_pcSkill.GetFireWallIndex();
-		const std::pair<int, std::vector<std::pair<short, short> > > wallCells = GetFireWallCells(m_pathInfo.m_moveInfo.xPos,
-			m_pathInfo.m_moveInfo.yPos, msgX, msgY);
+		const std::pair<int, std::vector<std::pair<short, short> > > wallCells = GetFireWallCells((unsigned short)m_pathInfo.m_moveInfo.xPos,
+			(unsigned short)m_pathInfo.m_moveInfo.yPos, msgX, msgY);
 		CSkill* wall = CCharacterMgr::GetObj()->CreateSkillGroup(msgX, msgY, m_mapRes, 127, this,
 			timeGetTime() + data->data4, (short)msgLevel, 18, msgLevel + 4, index, 1, wallCells.second, (char)wallCells.first, 0);
 		if (wall != NULL)
@@ -5610,8 +5610,7 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		UpdateParameterValue(VAR_SP, -msgSP);
 		int created = 0;
 		unsigned int groupID = NEW_SKILL_GROUP();
-		// one object of three by three cells (the skill type's ground range)
-		if (g_characterMgr.CreateSkill3(133, m_mapRes, msgX, msgY, groupID, -1, m_characterInfo.accountID, timeGetTime() + data->data4, (short)msgLevel, 25, 10000, 0, 0) != NULL)
+		if (g_characterMgr.CreateSkill3(133, GetMapRes(), msgX, msgY, groupID, -1, m_characterInfo.accountID, timeGetTime() + data->data4, (short)msgLevel, 25, 10000, 0, 0) != NULL)
 			created = 1;
 		if (created == 0)
 			return;
@@ -5653,16 +5652,15 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 			return;
 		}
 		UpdateParameterValue(VAR_SP, -msgSP);
-		MSG_TYPE2_THREEDWORD msg(0, 0, 0);
-		msg.data1 = SKID_PR_BENEDICTIO;
-		msg.data2 = msgLevel;
-		SplashAttack((GetIntValue() + m_characterInfo.clevel) / 8 * (int)data->data3, (short)msgX, (short)msgY, 0, 1, 1, 0, &msg, data->data4, 1);
+		const int power = (GetIntValue() + m_characterInfo.clevel) / 8 * (int)data->data3;
+		MSG_TYPE2_THREEDWORD msg(SKID_PR_BENEDICTIO, msgLevel, 0);
+		SplashAttack(power, (short)msgX, (short)msgY, 0, 1, 1, 0, &msg, data->data4, 1);
 		break;
 	}
 	case SKID_PR_SANCTUARY:
 	{
-		if (msgSP != 0 && !ConsumeItemForSkill(717, 1))  // free when it costs no SP
-	{
+		if (msgSP != 0 && !ConsumeItemForSkill(717, 1))
+		{
 			SkillUseAck(SKID_PR_SANCTUARY, 0, false, USESKILL_FAIL_BLUEJAMSTONE);
 			return;
 		}
@@ -5719,11 +5717,8 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	{
 		UpdateParameterValue(VAR_SP, -msgSP);
 		unsigned int groupID = NEW_SKILL_GROUP();
-		for (int i = 0; i < data->data3; )
-		{
-			++i;
-			g_characterMgr.CreateSkill2(groupID, msgX + GetServerRandom(0, 20000) % 7 - 3, msgY + GetServerRandom(0, 20000) % 7 - 3, m_mapRes, 134, m_characterInfo.accountID, timeGetTime() + 10000, (short)msgLevel, SKID_WZ_METEOR, i, 0, 0, -1);
-		}
+		for (int i = 0; i < data->data3; ++i)
+			g_characterMgr.CreateSkill2(groupID, msgX + GetServerRandom(0, 20000) % 7 - 3, msgY + GetServerRandom(0, 20000) % 7 - 3, m_mapRes, 134, m_characterInfo.accountID, timeGetTime() + 10000, (short)msgLevel, SKID_WZ_METEOR, i + 1, 0, 0, -1);
 		OWN_POSTDELAY((msgLevel / 2 + 2) * 1000);
 		break;
 	}
@@ -5797,8 +5792,8 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 			SkillUseAck(SKID_AC_SHOWER, 0, false, USESKILL_FAIL);
 			return;
 		}
-		UpdateParameterValue(VAR_SP, -msgSP);
 		useArrow = 1;
+		UpdateParameterValue(VAR_SP, -msgSP);
 		MSG_TYPE2_THREEDWORD msg(0, 0, 0);
 		msg.data1 = SKID_AC_SHOWER;
 		msg.data2 = msgLevel;
@@ -5830,21 +5825,23 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	{
 		if (GetCountInArea(msgX, msgY, 1, 1, 1, 0) > 0)
 		{
-			SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL);
+			SkillUseAck(LOWORD(in_SKID), 0, false, USESKILL_FAIL);
 			return;
 		}
+		int itemID = 0;
 		int count = GetOldTrapCountFromSkillID(in_SKID);
-		int itemID = 1065;
 		if (count <= 0 || ConsumeItemForSkill(1065, count) != 1)
 		{
-			itemID = 7940;
 			if (m_pcSkill.GetSkillLevel(SKID_RA_RESEARCHTRAP, 0) == 0 || ConsumeItemForSkill(7940, 1) != 1)
 			{
-				SkillUseAck((unsigned short)in_SKID, 0, false, USESKILL_FAIL);
+				SkillUseAck(LOWORD(in_SKID), 0, false, USESKILL_FAIL);
 				return;
 			}
 			count = 1;
+			itemID = 7940;
 		}
+		else
+			itemID = 1065;
 		UpdateParameterValue(VAR_SP, -msgSP);
 		int job = 0;
 		switch (in_SKID)
@@ -5863,14 +5860,17 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		int percent = m_mapRes->GetPropertyTrapDurationPercent(in_SKID);
 		if (percent != 100)
 			time = percent * time / 100;
-		CSkill* skill = g_characterMgr.CreateSkill2(NEW_SKILL_GROUP(), msgX, msgY, m_mapRes, job, m_characterInfo.accountID, timeGetTime() + time, (short)msgLevel, (unsigned short)in_SKID, 3500, 0, 0, -1);
+		CSkill* skill = g_characterMgr.CreateSkill2(NEW_SKILL_GROUP(), msgX, msgY, m_mapRes, job, m_characterInfo.accountID, timeGetTime() + time, (short)msgLevel, LOWORD(in_SKID), 3500, 0, 0, -1);
 		if (skill != NULL)
-		{
 			skill->SetInstantVar((CInstantVar::enumVAR)18, itemID);
+		if (skill != NULL)
 			skill->SetInstantVar(CInstantVar::USED_TRAP_ITEMCOUNT, count);
-		}
 		break;
 	}
+	case SKID_HT_DETECTING:
+		UpdateParameterValue(VAR_SP, -msgSP);
+		DetectHidingCharacter(3, NULL, 0, msgX - m_pathInfo.m_moveInfo.xPos, msgY - m_pathInfo.m_moveInfo.yPos);
+		break;
 	case SKID_DA_RUNNER:
 		UpdateParameterValue(VAR_SP, -msgSP);
 		if (GetEffective(EFST_DA_ENERGY, 0) >= 2)
@@ -5880,7 +5880,8 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 				SkillUseAck(SKID_DA_RUNNER, 0, false, USESKILL_FAIL);
 				return;
 			}
-			CCharacterMgr::GetObj()->CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), msgX, msgY, m_mapRes, 200, m_characterInfo.accountID, timeGetTime() + data->data4, (short)msgLevel, SKID_DA_RUNNER, 1, 0, 0, -1);
+			const int time = (int)data->data4;
+			CCharacterMgr::GetObj()->CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), msgX, msgY, m_mapRes, 200, m_characterInfo.accountID, timeGetTime() + time, (short)msgLevel, SKID_DA_RUNNER, 1, 0, 0, -1);
 		}
 		break;
 	case SKID_DA_TRANSFER:
@@ -5892,7 +5893,8 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 				SkillUseAck(SKID_DA_TRANSFER, 0, false, USESKILL_FAIL);
 				return;
 			}
-			CCharacterMgr::GetObj()->CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), msgX, msgY, m_mapRes, 201, m_characterInfo.accountID, timeGetTime() + data->data4, (short)msgLevel, SKID_DA_TRANSFER, 1, 0, 0, -1);
+			const int time = (int)data->data4;
+			CCharacterMgr::GetObj()->CreateSkill2(CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc(), msgX, msgY, m_mapRes, 201, m_characterInfo.accountID, timeGetTime() + time, (short)msgLevel, SKID_DA_TRANSFER, 1, 0, 0, -1);
 		}
 		break;
 	case SKID_HT_TALKIEBOX:
@@ -5936,20 +5938,15 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		}
 		break;
 	}
-	case SKID_HT_DETECTING:
-		UpdateParameterValue(VAR_SP, -msgSP);
-		DetectHidingCharacter(3, NULL, 0, msgX - m_pathInfo.m_moveInfo.xPos, msgY - m_pathInfo.m_moveInfo.yPos);
-		break;
 	case SKID_NJ_SUITON:
 		m_pcBattle.SK_NJ_SuiTon(data);
 		break;
 	case SKID_NJ_HUUMA:
 	{
 		UpdateParameterValue(VAR_SP, -msgSP);
-		MSG_TYPE2_THREEDWORD msg(0, 0, 0);
-		msg.data1 = 525;
-		msg.data2 = msgLevel;
-		SplashAttack(data->data3, (short)msgX, (short)msgY, 0, 1, 1, m_characterInfo.accountID, &msg, data->data3, data->data4);
+		const int value = (int)data->data3;
+		MSG_TYPE2_THREEDWORD msg(525, msgLevel, 0);
+		SplashAttack(value, (short)msgX, (short)msgY, 0, 1, 1, m_characterInfo.accountID, &msg, value, data->data4);
 		break;
 	}
 	case SKID_NJ_SHADOWJUMP:
@@ -5957,28 +5954,29 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 		break;
 	case SKID_NJ_RAIGEKISAI:
 	{
-		if (!ConsumeItem(7523, 1, NULL, 0))
+		if (ConsumeItem(7523, 1, NULL, 0) != 0)
+		{
+			UpdateParameterValue(VAR_SP, -msgSP);
+			int range = data->data3;
+			unsigned int groupID = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+			for (int dx = -range; dx <= range; ++dx)
+				for (int dy = -range; dy <= range; ++dy)
+					CCharacterMgr::GetObj()->CreateSkill2(groupID, msgX + dx, msgY + dy, m_mapRes, 134, GetAccountID(), timeGetTime() + 250, (short)msgLevel, SKID_NJ_RAIGEKISAI, 1, 0, 0, -1);
+		}
+		else
 		{
 			SkillUseAck(SKID_NJ_RAIGEKISAI, 0, false, USESKILL_FAIL);
 			return;
 		}
-		UpdateParameterValue(VAR_SP, -msgSP);
-		int range = data->data3;
-		unsigned int groupID = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
-		for (int dx = -range; dx <= range; ++dx)
-			for (int dy = -range; dy <= range; ++dy)
-				CCharacterMgr::GetObj()->CreateSkill2(groupID, msgX + dx, msgY + dy, m_mapRes, 134, GetAccountID(), timeGetTime() + 250, (short)msgLevel, SKID_NJ_RAIGEKISAI, 1, 0, 0, -1);
 		break;
 	}
 	}
 
 	if (in_SKID != SKID_WZ_METEOR && in_SKID != 769)
-	{
-		NotifyGroundSkillUsing((unsigned short)in_SKID, (short)msgLevel, (short)msgX, (short)msgY, timeGetTime());
-		if (useArrow != 0)
-			m_pcBattle.CheckConsumedArrow(ConsumeEquipedArrow(1));
-	}
-	BeginSkillPostDelay((unsigned short)in_SKID, msgLevel);
+		NotifyGroundSkillUsing(LOWORD(in_SKID), (short)msgLevel, (short)msgX, (short)msgY, timeGetTime());
+	if (useArrow != 0)
+		m_pcBattle.CheckConsumedArrow(ConsumeEquipedArrow(1));
+	BeginSkillPostDelay(LOWORD(in_SKID), msgLevel);
 	m_pcBattle.CheckSkillSpecialOption(in_SKID, this, (short)msgX, (short)msgY);
 }
 
@@ -11175,8 +11173,8 @@ void CPC::AckReqExchangeItem(unsigned char in_Result)
 	packet.level = m_characterInfo.clevel;
 	other->Send(sizeof(packet), (char*)&packet);
 	packet.GID = other->GetCharacterID();
-	m_exchangeItemInfo.isExchanging = true;
 	packet.level = other->m_characterInfo.clevel;
+	m_exchangeItemInfo.isExchanging = true;
 	other->m_exchangeItemInfo.isExchanging = true;
 	Send(sizeof(packet), (char*)&packet);
 }
@@ -13662,17 +13660,23 @@ void CPC::OPSkillToGuild(int SKID, int target, int par)
 	{
 		if (g_isGuildEmergencyCall == 0)
 			return;
-		if (m_mapRes != NULL && m_mapRes->IsAgit() == true && lcIsBlockedBeforeSiege(this))  // 0x490835
+		if (m_mapRes != NULL && m_mapRes->IsAgit() == true && lcIsBlockedBeforeSiege(this))
 			return;
 		int maxCount[4] = { 0, 7, 12, 20 };
 		int count = 0;
-		std::vector<GUILDMINFO*>::iterator member = guild->m_guildMInfo.begin();
-		std::vector<GUILDMINFO*>::iterator lastMember = guild->m_guildMInfo.end();
+		int x;
+		int y;
+		std::vector<GUILDMINFO*>::iterator iter = guild->m_guildMInfo.begin();
+		std::vector<GUILDMINFO*>::iterator iterEnd = guild->m_guildMInfo.end();
 		std::list<std::pair<unsigned long, unsigned long> > names;
-		for (; member != lastMember; ++member)
+		for (; iter != iterEnd; ++iter)
 		{
-			if ((*member)->status == 1 && (*member)->AID != m_characterInfo.accountID && (*member)->GID != m_characterInfo.characterID)
-				names.push_back(std::pair<unsigned long, unsigned long>((*member)->AID, (*member)->GID));
+			GUILDMINFO* member = *iter;
+			if (member->status == 1 && member->AID != m_characterInfo.accountID && member->GID != m_characterInfo.characterID)
+			{
+				std::pair<unsigned long, unsigned long> info(member->AID, member->GID);
+				names.push_back(info);
+			}
 		}
 		bool isRandom = true;
 		if (names.size() <= (unsigned int)maxCount[skLevel])
@@ -13690,10 +13694,19 @@ void CPC::OPSkillToGuild(int SKID, int target, int par)
 				++it;
 				continue;
 			}
-			int x = m_pathInfo.m_moveInfo.xPos;
-			int y = m_pathInfo.m_moveInfo.yPos;
+			x = m_pathInfo.m_moveInfo.xPos;
+			y = m_pathInfo.m_moveInfo.yPos;
 			m_mapRes->GetRandomPosByRange(x, y, 3, 3, 0);
-			PACKET_ZI_MOVE_2 packet = { HEADER_ZI_MOVE_2, 5, (unsigned long)m_characterInfo.accountID, x, y, 0, 0, 0, 0 };
+			PACKET_ZI_MOVE_2 packet;
+			packet.PacketType = HEADER_ZI_MOVE_2;
+			packet.AID = m_characterInfo.accountID;
+			packet.xPos = x;
+			packet.yPos = y;
+			packet.par1 = 0;
+			packet.par2 = 0;
+			packet.par3 = 0;
+			packet.par4 = 0;
+			packet.type = 5;
 			packet.targetAID = it->first;
 			packet.targetGID = it->second;
 			CCharacterMgr::GetObj()->SendToIServer(sizeof(packet), (char*)&packet);
@@ -14379,8 +14392,12 @@ void CPC::DetectHidingCharacter(int range, SKILLATTACK_MSG* msg, int plusAttPowe
 				break;
 			msg->targetAID = other->GetAccountID();
 			SkillAttack(msg, plusAttPower, 100, false);
-			if (isWugBiteInvoked || msg->SKID != SKID_RA_SENSITIVEKEEN || msg->skLevel <= 0
-				|| m_pcSkill.GetSkillLevel(SKID_RA_WUGBITE, 0) <= 0 || other == this || !other->IsTarget(this, 0))
+			if (isWugBiteInvoked || msg->SKID != SKID_RA_SENSITIVEKEEN || msg->skLevel <= 0)
+				break;
+			if (m_pcSkill.GetSkillLevel(SKID_RA_WUGBITE, 0) <= 0)
+				break;
+			const bool isTarget = other != this && other->IsTarget(this, 0);
+			if (isTarget == false)
 				break;
 			static const SK_RA_SENSITIVEKEEN* cpSK_RA_SENSITIVEKEEN = static_cast<const SK_RA_SENSITIVEKEEN*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RA_SENSITIVEKEEN));
 			if (GetServerRandom(0, 20000) % 100 < cpSK_RA_SENSITIVEKEEN->GetRA_WUGBITEInvokePercent(msg->skLevel))
@@ -14430,13 +14447,24 @@ void CPC::DetectHidingCharacter(int range, SKILLATTACK_MSG* msg, int plusAttPowe
 						AEGIS_ADDITEMLOG(0, (CPC*)master, NULL, item, 0, info.count, 0, "", 0);
 						}
 					}
-			if ((job >= 143 && job <= 145) || (unsigned int)(job - 147) <= 6)
+			switch (job)
 			{
+			case JT_TRAP_BLASTMINE:
+			case JT_TRAP_SKIDTRAP:
+			case JT_TRAP_ANKLESNARE:
+			case JT_TRAP_LANDMINE:
+			case JT_TRAP_SHOCKWAVE:
+			case JT_TRAP_SANDMAN:
+			case JT_TRAP_FLASHER:
+			case JT_TRAP_FREEZINGTRAP:
+			case JT_TRAP_CLAYMORETRAP:
+			case 153:
 				if (skill->m_trapState == TRAP_HIDDEN)
 				{
 					skill->m_trapState = TRAP_NORMAL;
 					skill->NotifyUpdateSkillInfo();
 				}
+				break;
 			}
 			break;
 		}

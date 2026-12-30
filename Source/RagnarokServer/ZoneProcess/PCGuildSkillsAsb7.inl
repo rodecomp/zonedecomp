@@ -58,13 +58,13 @@ CActor::SKILL_RETURN GD_CHARGESHOUT_FLAG(CPC* pc, const MSG_TYPE_SKILLDATA& in_D
 	PACKET_NZ_NEWNPC packet = {0};
 	packet.xPos = (short)pc->GetParameterValue64(VAR_CURXPOS);
 	packet.yPos = (short)pc->GetParameterValue64(VAR_CURYPOS);
-	packet.spriteType = GUILD_FLAG_JOB;
-	packet.RegenMinTime = 1;
 	packet.xSize = 1;
 	packet.ySize = 1;
 	packet.force = true;
+	packet.spriteType = GUILD_FLAG_JOB;
 	packet.direction = 0;
 	packet.npcType = (unsigned char)type;
+	packet.RegenMinTime = 1;
 	packet.RegenMaxTime = 1;
 	packet.RegenType = 0;
 	strncpy_s(packet.mapName, 16, pc->GetMapName(), _TRUNCATE);
@@ -99,7 +99,7 @@ struct GD_EMERGENCY_MOVE_Operation : public SkillStuff::OperationCharacter_BT
 // FUNCTION: fn_04447
 CActor::SKILL_RETURN GD_EMERGENCY_MOVE(CPC* pc, const MSG_TYPE_SKILLDATA& in_Data)
 {
-	if (pc->m_mapRes == NULL)
+	if (pc->GetMapRes() == NULL)
 		return CActor::SKILL_RETURN_FAIL;
 	// GLOBAL: gl_03871
 	static SK_GD_EMERGENCY_MOVE* cpSK_GD_EMERGENCY_MOVE = (SK_GD_EMERGENCY_MOVE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GD_EMERGENCY_MOVE);
