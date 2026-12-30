@@ -144,7 +144,7 @@ CActor::SKILL_RETURN GD_CHARGESHOUT_BEATING(CPC* pc, const MSG_TYPE_SKILLDATA& i
 	if (!pc->m_mapRes->IsAgit())
 		return CActor::SKILL_RETURN_FAIL;
 	CAgitMapRes* agit = static_cast<CAgitMapRes*>(pc->m_mapRes);
-	const CAgitMapRes::GUILD_FLAG flag = agit->GetGuildFlag(pc->GetGDID());
+	const CAgitMapRes::lcChargeShoutFlagInfo flag = agit->GetGuildFlag(pc->GetGDID());
 	if (flag.AID == 0)
 		return CActor::SKILL_RETURN_FAIL;
 	pc->BeginSkillPostDelay(SKID_GD_CHARGESHOUT_BEATING, in_Data.skLevel);
@@ -168,7 +168,7 @@ CActor::SKILL_RETURN GD_CHARGESHOUT_FLAG(CPC* pc, const MSG_TYPE_SKILLDATA& in_D
 	if (!pc->m_mapRes->IsAgit())
 		return CActor::SKILL_RETURN_FAIL;
 	CAgitMapRes* agit = static_cast<CAgitMapRes*>(pc->m_mapRes);
-	const CAgitMapRes::GUILD_FLAG old = agit->GetGuildFlag(pc->GetGDID());
+	const CAgitMapRes::lcChargeShoutFlagInfo old = agit->GetGuildFlag(pc->GetGDID());
 	if (old.AID != 0)
 	{
 		CCharacter* npc = CCharacterMgr::GetObj()->FindCharacter(old.AID, 1);

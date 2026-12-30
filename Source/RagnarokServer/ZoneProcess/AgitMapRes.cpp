@@ -1281,11 +1281,11 @@ void CAgitMapRes::TimerProc(long in_time, unsigned long in_msg)
 
 // OFFSET: 0x0069655A
 // FUNCTION: fn_16633
-CAgitMapRes::GUILD_FLAG CAgitMapRes::GetGuildFlag(unsigned long in_GDID) const
+CAgitMapRes::lcChargeShoutFlagInfo CAgitMapRes::GetGuildFlag(unsigned long in_GDID) const
 {
-	std::map<unsigned long, GUILD_FLAG>::const_iterator it = m_guildFlags.find(in_GDID);
+	std::map<unsigned long, lcChargeShoutFlagInfo>::const_iterator it = m_guildFlags.find(in_GDID);
 	if (it == m_guildFlags.end())
-		return GUILD_FLAG(0, 0, 0);
+		return lcChargeShoutFlagInfo(0, 0, 0);
 	return it->second;
 }
 
@@ -1293,15 +1293,15 @@ CAgitMapRes::GUILD_FLAG CAgitMapRes::GetGuildFlag(unsigned long in_GDID) const
 // FUNCTION: fn_16667
 void CAgitMapRes::AddGuildFlag(unsigned long in_GDID, unsigned long in_AID, int in_xPos, int in_yPos)
 {
-	const GUILD_FLAG& flag = GUILD_FLAG(in_AID, in_xPos, in_yPos);
-	m_guildFlags.insert(std::map<unsigned long, GUILD_FLAG>::value_type(in_GDID, flag));
+	const lcChargeShoutFlagInfo& flag = lcChargeShoutFlagInfo(in_AID, in_xPos, in_yPos);
+	m_guildFlags.insert(std::map<unsigned long, lcChargeShoutFlagInfo>::value_type(in_GDID, flag));
 }
 
 // OFFSET: 0x006964CF
 // FUNCTION: fn_16630
 void CAgitMapRes::RemoveGuildFlag(unsigned long in_GDID, unsigned long in_AID)
 {
-	std::map<unsigned long, GUILD_FLAG>::iterator it = m_guildFlags.find(in_GDID);
+	std::map<unsigned long, lcChargeShoutFlagInfo>::iterator it = m_guildFlags.find(in_GDID);
 	if (it != m_guildFlags.end() && in_AID == it->second.AID)
 		m_guildFlags.erase(it);
 }
@@ -1310,10 +1310,10 @@ void CAgitMapRes::RemoveGuildFlag(unsigned long in_GDID, unsigned long in_AID)
 // FUNCTION: fn_16629
 void CAgitMapRes::ClearGuildFlags()
 {
-	std::map<unsigned long, GUILD_FLAG>::iterator it = m_guildFlags.begin();
+	std::map<unsigned long, lcChargeShoutFlagInfo>::iterator it = m_guildFlags.begin();
 	while (it != m_guildFlags.end())
 	{
-		GUILD_FLAG guildFlag = it->second;
+		lcChargeShoutFlagInfo guildFlag = it->second;
 		it = m_guildFlags.erase(it);
 		CCharacter* flag = CCharacterMgr::GetObj()->FindCharacter(guildFlag.AID, 1);
 		if (flag != NULL)

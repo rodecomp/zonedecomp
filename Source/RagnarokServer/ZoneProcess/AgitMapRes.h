@@ -94,20 +94,24 @@ public:
 	int GetEconomy() const { return m_economy; }  // ours: the script functions read it
 	int IsPKTime() const { return m_isPKTime; }  // ours: CPC, CNPC and CNPCUpdater read it
 	// the flag of a guild in the castle (GD_CHARGESHOUT_FLAG), one for each guild; the names are ours
-	struct GUILD_FLAG
+	class lcChargeShoutFlagInfo
 	{
-		GUILD_FLAG(unsigned long in_AID, int in_xPos, int in_yPos) : AID(in_AID), xPos(in_xPos), yPos(in_yPos) {}
-		virtual ~GUILD_FLAG() {}
+	public:
+		// INLINED
+		lcChargeShoutFlagInfo(unsigned long in_AID, int in_xPos, int in_yPos) : AID(in_AID), xPos(in_xPos), yPos(in_yPos) {}
+		// OFFSET: 0x004A30A1
+		// FUNCTION: fn_04432
+		virtual ~lcChargeShoutFlagInfo() {}
 		unsigned long AID;
 		int xPos;
 		int yPos;
 	};
-	GUILD_FLAG GetGuildFlag(unsigned long in_GDID) const;  // 0x69655a
+	lcChargeShoutFlagInfo GetGuildFlag(unsigned long in_GDID) const;
 	void AddGuildFlag(unsigned long in_GDID, unsigned long in_AID, int in_xPos, int in_yPos);  // 0x697777
 	virtual void RemoveGuildFlag(unsigned long in_GDID, unsigned long in_AID);  // 0x6964cf
 private:
 	void ClearGuildFlags();  // 0x69644c
-	std::map<unsigned long, GUILD_FLAG> m_guildFlags;  // +0x81c
+	std::map<unsigned long, lcChargeShoutFlagInfo> m_guildFlags;  /* 081c */
 private:
 	void Save(bool in_bSetNext);
 	int GetTreasureBoxCount();
