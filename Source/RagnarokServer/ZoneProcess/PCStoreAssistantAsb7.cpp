@@ -233,21 +233,21 @@ int CPCItemInventoryMgr::OpenAssistantVending(const short in_xPos, const short i
 		CAdvancedDBLogMgr::GetObj()->AddItemLog(ITEMLOG_ASSISTANT_TAKE, m_owner, NULL, item.get(), 0, item->GetCount(), 0, 0, "", 0);
 		itemList.push_back(std::make_pair(item, iter->price));
 	}
-	if (m_owner->SetAsyncMonopolyProcess(
+	if (!m_owner->SetAsyncMonopolyProcess(
 			std::tr1::shared_ptr<CAsyncMonopolyProcess>(new (std::nothrow) AmpStoreAssistantPermint(m_owner))))
+		return StoreAssistant::RESULT_ERROR;
+	if (!RequestInsertVending(m_owner, in_xPos, in_yPos, in_StoreName, itemList))
 	{
-		if (!RequestInsertVending(m_owner, in_xPos, in_yPos, in_StoreName, itemList))
-		{
-			m_owner->EndAsyncMonopolyProcess(AmpStoreAssistantPermint::TYPE);
-			return StoreAssistant::RESULT_ERROR;
-		}
-		RefreshItemWeight();
+		m_owner->EndAsyncMonopolyProcess(AmpStoreAssistantPermint::TYPE);
+		return StoreAssistant::RESULT_ERROR;
+	}
+	RefreshItemWeight();
+	{
 		Request request;
 		request.SetID(3);
 		Save(&request);
-		return StoreAssistant::RESULT_OK;
 	}
-	return StoreAssistant::RESULT_ERROR;
+	return StoreAssistant::RESULT_OK;
 }
 
 // 0x4f5977: what an assistant may sell
