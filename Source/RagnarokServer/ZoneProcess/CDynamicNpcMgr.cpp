@@ -47,14 +47,6 @@ public:
 	}
 };
 
-class CStaticNPCAID
-{
-public:
-	explicit CStaticNPCAID(int in_AID) : m_aid(in_AID) {}
-	virtual ~CStaticNPCAID() { CStaticNPCAIDGenerator::GetObj()->Free(m_aid); }
-	int m_aid;
-};
-
 // each second: the NPC goes when its player is gone, or when nobody has used it for 60 s (0x6fda7c)
 class CTask_DYNAMIC_NPC : public ActorScheduler::CTask
 {

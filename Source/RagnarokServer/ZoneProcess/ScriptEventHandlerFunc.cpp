@@ -233,17 +233,6 @@ bool CScriptEventHandler::FuncInputStr(TokenData& ret)
 
 void SetMapName(char* out , size_t size, const char* zone);
 
-// the account ID of a script NPC while its NPC is made: given back unless the NPC is kept
-class CStaticNPCAID
-{
-public:
-	// INLINED
-	explicit CStaticNPCAID(int in_AID) : m_aid(in_AID) {}
-	// INLINED
-	virtual ~CStaticNPCAID() { CStaticNPCAIDGenerator::GetObj()->Free(m_aid); }
-	int m_aid;
-};
-
 // OFFSET: 0x006BA10E
 // FUNCTION: fn_17378
 bool CScriptEventHandler::FuncPutMob(const char* zone, int x, int y, int w, int h, int count, int mobId, int regenMin, int regenMax, int regenType, char* name, bool boss, bool tomb)

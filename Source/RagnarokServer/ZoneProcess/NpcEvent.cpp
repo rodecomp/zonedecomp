@@ -4259,17 +4259,6 @@ bool CNpcEvent::FuncGetArenaEventSize(TokenData& ret)
 	return true;
 }
 
-// holds a static NPC AID and frees it on the way out unless m_aid is cleared
-class CStaticNPCAID
-{
-public:
-	// INLINED
-	CStaticNPCAID(const int in_AID) : m_aid(in_AID) {}
-	// INLINED
-	virtual ~CStaticNPCAID() { CStaticNPCAIDGenerator::GetObj()->Free(m_aid); }
-	int m_aid;
-};
-
 // OFFSET: 0x00730F4B
 // FUNCTION: fn_20556
 bool CNpcEvent::FuncNpc(NpcSvrNpcInfo* info, bool flag)

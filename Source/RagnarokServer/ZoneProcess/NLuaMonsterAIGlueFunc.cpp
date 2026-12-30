@@ -87,15 +87,6 @@ __declspec(noinline) int mylua_tocolor(lua_State* L, int in_Index)
 	return (((b << 8) + g) << 8) + r;
 }
 
-// the account id PutMob holds for the new NPC; it goes back to the pool when the call ends
-class CStaticNPCAID
-{
-public:
-	CStaticNPCAID(int aid) : m_aid(aid) {}
-	virtual ~CStaticNPCAID() { CStaticNPCAIDGenerator::GetObj()->Free(m_aid); }
-	int m_aid;
-};
-
 extern "C"
 {
 // OFFSET: 0x0073D654

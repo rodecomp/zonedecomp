@@ -78,17 +78,6 @@ int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGr
 	unsigned long& io_ExpiredTime);
 }
 
-class CStaticNPCAID
-{
-public:
-	// INLINED
-	CStaticNPCAID(const int in_AID) : m_aid(in_AID) {}
-	// INLINED
-	virtual ~CStaticNPCAID() { CObjectAIDGenerator::GetObj()->Free(m_aid); }
-
-	/* 0004 */ int m_aid;
-};
-
 // OFFSET: 0x00597DE2
 // FUNCTION: fn_08701
 CCharacterMgr::CCharacterMgr() : m_curValidPlayChar(0), m_curDisconnectCountPlayChar(0), m_pPCIndexMap(NULL), m_pPCSessionMap(NULL)

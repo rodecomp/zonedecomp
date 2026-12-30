@@ -62,18 +62,6 @@ void CMapRes::AddMobTombInfo(unsigned long in_AID, short in_Hour, short in_Min, 
 	MobTombList(this).insert(std::make_pair(in_AID, stMobTombInfo(in_Hour, in_Min, in_PCName, in_MobName)));
 }
 
-// the account ID of a script NPC while its NPC is made: given back unless the NPC is kept
-class CStaticNPCAID
-{
-public:
-	// INLINED
-	CStaticNPCAID(const int in_AID) : m_aid(in_AID) {}
-	// OFFSET: 0x00567568
-	// FUNCTION: fn_07427
-	virtual ~CStaticNPCAID() { CStaticNPCAIDGenerator::GetObj()->Free(m_aid); }
-	int m_aid;
-};
-
 // OFFSET: 0x00567F67
 // FUNCTION: fn_07449
 void GetSystemTimeAfterTime(SYSTEMTIME& out_Time, unsigned long in_Ms)
