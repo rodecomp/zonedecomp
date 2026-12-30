@@ -177,17 +177,16 @@ int CPCItemInventoryMgr::OpenAssistantBuying(const short in_xPos, const short in
 int CPCItemInventoryMgr::OpenAssistantVending(const short in_xPos, const short in_yPos, std::string in_StoreName,
 	const std::vector<STORE_ASSISTANT_OFFER>& in_List)
 {
-	int result = StoreAssistant::RESULT_ERROR;
 	std::vector<int> fixedList;  // items that may not leave the player: told, and left out
 	std::vector<STORE_ASSISTANT_OFFER> offerList;
 	for (std::vector<STORE_ASSISTANT_OFFER>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
 	{
 		IVItItem* const item = m_bodyItem.SearchItemByIndex(iter->index);
 		if (item == NULL)
-			return result;
+			return StoreAssistant::RESULT_ERROR;
 		if (item->IsMovable() & 2)
 		{
-			if (std::find(fixedList.begin(), fixedList.end(), item->GetID()) == fixedList.end())
+			if (fixedList.end() == std::find(fixedList.begin(), fixedList.end(), item->GetID()))
 				fixedList.push_back(item->GetID());
 			continue;
 		}
@@ -211,8 +210,7 @@ int CPCItemInventoryMgr::OpenAssistantVending(const short in_xPos, const short i
 	}
 	if (offerList.empty())
 	{
-		result = StoreAssistant::RESULT_NO_ITEM;
-		return result;
+		return StoreAssistant::RESULT_NO_ITEM;
 	}
 
 	std::vector<std::pair<CARItemPtr, int> > itemList;
