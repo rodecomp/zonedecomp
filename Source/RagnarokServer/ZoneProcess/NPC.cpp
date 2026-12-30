@@ -650,9 +650,6 @@ void CNPC::OnDead(unsigned long killer , int in_unknown1, int in_unknown2)
 		m_pathInfo.m_moveInfo.yPos);  // 0x4234f2
 }
 
-void TransformFloatPosCellPos(float in_Pos, int& out_Cell, int& out_Sub);
-  // PC.cpp
-
 // StartPath: CPCPacketHandler's move request, for an NPC (CNPCUpdater and OnMove call it)
 // OFFSET: 0x00544F38
 // FUNCTION: fn_06851

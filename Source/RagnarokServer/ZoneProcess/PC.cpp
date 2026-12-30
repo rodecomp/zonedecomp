@@ -6427,23 +6427,6 @@ void CPC::ChangeJob(int in_Job)
 	SetEffective(EFST_NOACTION_WAIT, 40000, work->GetIdentity(), work->GetType(), timeGetTime(), 0);
 }
 
-// OFFSET: 0x004A0AEF
-// FUNCTION: fn_04362
-inline void TransformFloatPosCellPos(float in_Pos, int& out_Cell, int& out_Sub)
-{
-	if (in_Pos <= 0.0f)
-	{
-		out_Cell = 0;
-		out_Sub = 0;
-	}
-	else
-	{
-		in_Pos += 0.5f;
-		out_Cell = (int)in_Pos;
-		out_Sub = (int)((in_Pos - out_Cell) * 16.0f);
-	}
-}
-
 // OFFSET: 0x00482BE8
 // FUNCTION: fn_03811
 void CPC::CheckMove()

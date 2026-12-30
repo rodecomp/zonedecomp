@@ -84,6 +84,23 @@ private:
 
 void TransformCellPosFloatPos(float& out_Pos, int in_Cell, int in_Sub);
 
+// OFFSET: 0x004A0AEF
+// FUNCTION: fn_04362
+inline void TransformFloatPosCellPos(float in_Pos, int& out_Cell, int& out_Sub)
+{
+	if (in_Pos <= 0.0f)
+	{
+		out_Cell = 0;
+		out_Sub = 0;
+	}
+	else
+	{
+		in_Pos += 0.5f;
+		out_Cell = (int)in_Pos;
+		out_Sub = (int)((in_Pos - out_Cell) * 16.0f);
+	}
+}
+
 class CPathInfo
 {
 public:
