@@ -7123,7 +7123,8 @@ void CPCItemInventoryMgr::OnUsePackageItem(int index, int ITID, int type, unsign
 	int count = NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->GetMaxItem(ITID);
 	count += equipedItem.GetSize();
 	count += m_exchangeItem.GetSize();
-	if (MaxSize < count + bodyItem.GetSize())
+	const int& countRef = count;
+	if (MaxSize < countRef + bodyItem.GetSize())
 	{
 		NotifyAckAddItemToBody(PICKUP_OVERCOUNT, NULL);
 		m_owner->Send(sizeof(outpacket), (const char*)&outpacket);
