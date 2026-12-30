@@ -136,11 +136,10 @@ void CPCSkill::GetSkill3rdDBFormat(CSaveAllADBWork::CSkill3rdData& out_Data)
 	const unsigned long now = timeGetTime();
 	for (std::map<int, SKILL_COOLTIME>::const_iterator it = m_coolTimes.m_list.begin(); it != m_coolTimes.m_list.end(); ++it)
 	{
-		const std::pair<const int, SKILL_COOLTIME>& cool = *it;
-		const SKILL_COOLTIME& time = cool.second;
-		if (time.RemainMS > now)
-			out_Data.m_CoolTime[cool.first] = SKILL_COOLTIME(time.RemainMS - now, time.TotalMS);
+		const SKILL_COOLTIME& cool = it->second;
+		if (it->second.RemainMS > now)
+			out_Data.m_CoolTime[it->first] = SKILL_COOLTIME(cool.RemainMS - now, cool.TotalMS);
 		else
-			out_Data.m_CoolTime[cool.first] = SKILL_COOLTIME();
+			out_Data.m_CoolTime[it->first] = SKILL_COOLTIME();
 	}
 }
