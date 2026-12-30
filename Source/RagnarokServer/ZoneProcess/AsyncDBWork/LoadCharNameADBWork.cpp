@@ -30,7 +30,7 @@ bool CLoadCharNameADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call GetCharName(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\LoadCharNameADBWork.cpp", 33, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadcharnameadbwork.cpp", 33, NULL);
 		return false;
 	}
 
@@ -48,7 +48,7 @@ bool CLoadCharNameADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 		m_Result = RESULT_ERROR_NOT_EXIST;
 		break;
 	default:
-		Handler.OutputErrorString("AsyncDBWork\\LoadCharNameADBWork.cpp", 52, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\loadcharnameadbwork.cpp", 52, NULL);
 		return false;
 	}
 	return true;

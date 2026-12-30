@@ -55,7 +55,7 @@ NAsyncDBWork::enumRETURN CMercenaryCreateADBWork::Create(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{call usp_mercenary_createV2(?, ?, ?)}");
 	if (ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\MercenaryCreateADBWork.cpp", 74, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\mercenarycreateadbwork.cpp", 74, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 
@@ -67,7 +67,7 @@ NAsyncDBWork::enumRETURN CMercenaryCreateADBWork::Create(NODBCCtrl& in_ODBCCtrl)
 	case SQL_SUCCESS_WITH_INFO:
 		if (result == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\MercenaryCreateADBWork.cpp", 84,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\mercenarycreateadbwork.cpp", 84,
 				"\xbf\xeb\xba\xb4\xbb\xfd\xbc\xba\xbf\xa1\xb7\xaf charID=%d", m_GID);
 			break;
 		}

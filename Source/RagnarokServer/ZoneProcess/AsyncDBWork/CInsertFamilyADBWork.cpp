@@ -35,14 +35,14 @@ bool CInsertFamilyADBWork::ExecQuery(NODBCCtrl& in_ODBCCtrl)
 	SQLRETURN ret = Handler.ExecDirect("{? = call InsertFamily(?,?,?,?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\CInsertFamilyADBWork.cpp", 41, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinsertfamilyadbwork.cpp", 41, NULL);
 		return false;
 	}
 	while (SQL_NO_DATA != (ret = Handler.MoreResults()))
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\CInsertFamilyADBWork.cpp", 51, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\cinsertfamilyadbwork.cpp", 51, NULL);
 			return false;
 		}
 	}
