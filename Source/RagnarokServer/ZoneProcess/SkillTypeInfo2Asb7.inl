@@ -357,10 +357,12 @@ std::string SkillTypeInfo::CStringArray::GetName() const
 // FUNCTION: fn_19970
 std::string SkillTypeInfo::CStringArray::GetValue(const int in_Index) const
 {
-	if (in_Index >= 0 && in_Index < sizeof(m_value) / sizeof(m_value[0]))
-		return m_value[in_Index];
-	NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x223, "[SkillTypeInfo]  %s", GetName().c_str());
-	return "";
+	if (in_Index < 0 || in_Index >= sizeof(m_value) / sizeof(m_value[0]))
+	{
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x223, "[SkillTypeInfo]  %s", GetName().c_str());
+		return "";
+	}
+	return m_value[in_Index];
 }
 
 // OFFSET: 0x0071C7A0
