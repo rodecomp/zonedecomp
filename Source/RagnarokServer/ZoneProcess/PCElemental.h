@@ -41,5 +41,5 @@ public:
 	unsigned long GetAID() const;
 	// 0x52eb5c, called from CPC's constructor; m_AID stays unset until Init, as in the original
 	CPCElemental();
-	// the PDB's destructor is left implicit
+	~CPCElemental();
 };

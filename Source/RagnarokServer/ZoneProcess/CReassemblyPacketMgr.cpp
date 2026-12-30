@@ -232,6 +232,11 @@ CReassemblyPacketAuth::CReassemblyPacketAuth()
 {
 }
 
+// FOLDED: fn_00591
+CReassemblyPacketAuth::~CReassemblyPacketAuth()
+{
+}
+
 // OFFSET: 0x0070F073
 // FUNCTION: fn_19677
 bool CReassemblyPacketAuth::Start(CPC* in_pPC)

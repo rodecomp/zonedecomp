@@ -80,6 +80,18 @@ void SUSpiritOfLand(CPC* in_cpPC, int in_SKID)
 
 }  // namespace
 
+// FOLDED: fn_03317
+CPC::CRootTwistTargets::CRootTwistTargets()
+{
+	m_targets.clear();
+}
+
+// FOLDED: fn_01508
+CPC::CRootTwistTargets::~CRootTwistTargets()
+{
+	m_targets.clear();
+}
+
 // 0x458786
 // OFFSET: 0x00458786
 // FUNCTION: fn_02696

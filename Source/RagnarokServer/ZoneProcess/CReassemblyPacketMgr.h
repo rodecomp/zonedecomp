@@ -36,6 +36,7 @@ class CReassemblyPacketAuth
 {
 public:
 	CReassemblyPacketAuth();
+	~CReassemblyPacketAuth();
 
 	bool Start(CPC* in_pPC);  // 0x70f073
 	void Stop(CPC* in_pPC);  // 0x70f10d

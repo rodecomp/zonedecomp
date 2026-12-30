@@ -172,7 +172,13 @@ public:
 
 }  // namespace
 
+// FOLDED: fn_08345
 CPCElemental::CPCElemental() : m_State(STATE_NONEXISTENT)
+{
+}
+
+// FOLDED: fn_00591
+CPCElemental::~CPCElemental()
 {
 }
 

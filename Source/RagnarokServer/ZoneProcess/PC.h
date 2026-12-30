@@ -1835,6 +1835,8 @@ public:
 		std::set<__int64> m_targets;  // timeGetTime() << 32 | AID
 		void Remove(const unsigned long in_AID, const int in_MaxCount);  // 0x458b34
 	public:
+		CRootTwistTargets();
+		~CRootTwistTargets();
 		void Add(const unsigned long in_AID, const int in_MaxCount);  // 0x458786
 		void Clear() { m_targets.clear(); }
 	};
