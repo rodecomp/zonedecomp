@@ -710,6 +710,8 @@ private:
 };
 
 // ASB6 0x603f4c: tells the character database that this zone starts
+// OFFSET: 0x00691975
+// FUNCTION: fn_16471
 std::pair<bool, std::string> ZSVRBootDBSPCall()
 {
 	NODBCSessionHandler Handler(DBNAME::character);
@@ -722,7 +724,7 @@ std::pair<bool, std::string> ZSVRBootDBSPCall()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("ZoneProcess2nd.cpp", 1976, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\zoneprocess2nd.cpp", 1976, NULL);
 			Handler.Disconnect();
 		}
 		return std::make_pair(false, "usp_zsvr_boot call");
