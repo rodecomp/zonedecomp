@@ -704,47 +704,46 @@ void SendStorePasswordResult(CPC* in_pPC, const short in_Result, const short in_
 // FUNCTION: fn_04110
 void CPC::OnAckStorePassword(PACKET_CZ_ACK_STORE_PASSWORD& packet)
 {
-	_STORE_PASSWORD_INFO& info = m_storePasswordInfo;
-	if (info.Password == 0 || GetInstantVar((CInstantVar::enumVAR)INSTANTVAR_STORE_PASSWORD) <= 0 || info.PanaltyTime != 0)
+	if (m_storePasswordInfo.Password == 0 || GetInstantVar((CInstantVar::enumVAR)INSTANTVAR_STORE_PASSWORD) <= 0 || m_storePasswordInfo.PanaltyTime != 0)
 	{
 		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x6bf3, 4, timeGetTime());
 		return;
 	}
 	if (3 == packet.Type)
 	{
-		if (info.Password == -1)
+		if (m_storePasswordInfo.Password == -1)
 		{
 			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x6bfd, 4, timeGetTime());
 			return;
 		}
 		int password = 0;
 		DecryptStorePassword(packet.Password, password);
-		if (password == info.Password)
+		if (password == m_storePasswordInfo.Password)
 		{
 			ClosePasswordWindow(false);
-			if (info.ErrorCount != 0)
+			if (m_storePasswordInfo.ErrorCount != 0)
 			{
-				info.ErrorCount = 0;
-				CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, info);
+				m_storePasswordInfo.ErrorCount = 0;
+				CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, m_storePasswordInfo);
 			}
-			SendStorePasswordResult(this, PASSWORD_OK, (short)info.ErrorCount);
+			SendStorePasswordResult(this, PASSWORD_OK, (short)m_storePasswordInfo.ErrorCount);
 			AsyncLoadStore(false, m_pcitemInventoryMgr.m_storeItem.GetStoreNumber(), GetStoreName());
 			return;
 		}
-		info.ErrorCount += 1;
-		if (info.ErrorCount >= g_storePasswordPanaltyCount)
+		m_storePasswordInfo.ErrorCount += 1;
+		if (m_storePasswordInfo.ErrorCount >= g_storePasswordPanaltyCount)
 		{
-			info.PanaltyTime = _time32(NULL) + g_storePasswordPanaltyTime;
-			info.ErrorCount = 0;
+			m_storePasswordInfo.PanaltyTime = _time32(NULL) + g_storePasswordPanaltyTime;
+			m_storePasswordInfo.ErrorCount = 0;
 		}
-		CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, info);
-		if (info.PanaltyTime != 0)
+		CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, m_storePasswordInfo);
+		if (m_storePasswordInfo.PanaltyTime != 0)
 		{
-			SendStorePasswordResult(this, PASSWORD_PENALTY, (short)info.ErrorCount);
+			SendStorePasswordResult(this, PASSWORD_PENALTY, (short)m_storePasswordInfo.ErrorCount);
 			ClosePasswordWindow(false);
+			return;
 		}
-		else
-			SendStorePasswordResult(this, PASSWORD_WRONG, (short)info.ErrorCount);
+		SendStorePasswordResult(this, PASSWORD_WRONG, (short)m_storePasswordInfo.ErrorCount);
 	}
 	else if (2 == packet.Type)
 	{
@@ -757,45 +756,46 @@ void CPC::OnAckStorePassword(PACKET_CZ_ACK_STORE_PASSWORD& packet)
 			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x6c44, 4, timeGetTime());
 			return;
 		}
-		if (info.Password == -1)
+		if (m_storePasswordInfo.Password == -1)
 		{
-			info.Password = newPassword;
-			if (CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, info) != 0)
+			m_storePasswordInfo.Password = newPassword;
+			if (CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, m_storePasswordInfo) != 0)
 			{
-				info.Password = -1;
-				SendStorePasswordResult(this, PASSWORD_NOT_SAVED, (short)info.ErrorCount);
+				m_storePasswordInfo.Password = -1;
+				SendStorePasswordResult(this, PASSWORD_NOT_SAVED, (short)m_storePasswordInfo.ErrorCount);
 				return;
 			}
-			SendStorePasswordResult(this, PASSWORD_SAVED, (short)info.ErrorCount);
+			SendStorePasswordResult(this, PASSWORD_SAVED, (short)m_storePasswordInfo.ErrorCount);
 			return;
 		}
-		if (password == info.Password)
+		if (password == m_storePasswordInfo.Password)
 		{
-			info.ErrorCount = 0;
-			info.Password = newPassword;
-			if (CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, info) != 0)
+			m_storePasswordInfo.ErrorCount = 0;
+			m_storePasswordInfo.Password = newPassword;
+			if (CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, m_storePasswordInfo) != 0)
 			{
-				info.Password = password;
-				SendStorePasswordResult(this, PASSWORD_NOT_SAVED, (short)info.ErrorCount);
+				m_storePasswordInfo.Password = password;
+				SendStorePasswordResult(this, PASSWORD_NOT_SAVED, (short)m_storePasswordInfo.ErrorCount);
 				return;
 			}
-			SendStorePasswordResult(this, PASSWORD_SAVED, (short)info.ErrorCount);
+			SendStorePasswordResult(this, PASSWORD_SAVED, (short)m_storePasswordInfo.ErrorCount);
 			return;
 		}
-		info.ErrorCount += 1;
-		if (info.ErrorCount >= g_storePasswordPanaltyCount)
+		m_storePasswordInfo.ErrorCount += 1;
+		if (m_storePasswordInfo.ErrorCount >= g_storePasswordPanaltyCount)
 		{
-			info.PanaltyTime = _time32(NULL) + g_storePasswordPanaltyTime;
-			info.ErrorCount = 0;
+			m_storePasswordInfo.PanaltyTime = _time32(NULL) + g_storePasswordPanaltyTime;
+			m_storePasswordInfo.ErrorCount = 0;
 		}
-		CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, info);
-		if (info.PanaltyTime != 0)
+		CStorePasswordDB::GetObj()->UpdateStorePassword(m_characterInfo.accountID, m_storePasswordInfo);
+		if (m_storePasswordInfo.PanaltyTime != 0)
 		{
-			SendStorePasswordResult(this, PASSWORD_PENALTY, (short)info.ErrorCount);
+			SendStorePasswordResult(this, PASSWORD_PENALTY, (short)m_storePasswordInfo.ErrorCount);
 			ClosePasswordWindow(false);
+			return;
 		}
-		else
-			SendStorePasswordResult(this, PASSWORD_NOT_SAVED, (short)info.ErrorCount);
+		SendStorePasswordResult(this, PASSWORD_NOT_SAVED, (short)m_storePasswordInfo.ErrorCount);
+		return;
 	}
 	else
 	{

@@ -11511,7 +11511,12 @@ void CPC::OnCM_ADD_MEMBER_TO_GROUP(int in_Length, int in_Data)
 	m_characterInfo.PartyItemPickupRule = info->ItemPickupRule;
 	m_characterInfo.PartyItemDivisionRule = info->ItemDivisionRule;
 	if (m_characterInfo.accountID == info->AID)
-		m_characterInfo.isGroupMaster = (info->role == 0);
+	{
+		if (info->role == 0)
+			m_characterInfo.isGroupMaster = 1;
+		else
+			m_characterInfo.isGroupMaster = 0;
+	}
 	if (info->state == 0)
 		AddGroupMember(info->AID);
 	else
