@@ -829,13 +829,15 @@ CActor::SKILL_RETURN CPC::WL_CHAINLIGHTNING_ATK(CCharacter* in_cpTarget, const M
 	const int total = count.first;
 	int dmg = (int)((in_Msg.skLevel + 5) * 100 * (m_characterInfo.clevel / 100.0) + (double)((3 == GetEffective(EFST_WIND_INSIGNIA, 0)) ? 25 : 0) + (total - cur) * 100);
 	static_cast<CActor*>(this)->SkillAttack(&msg, dmg, 100, true);
-	if (cur < total)
+	do
 	{
+		if (cur >= total)
+			break;
 		CCharacter* next = cpSK_WL_CHAINLIGHTNING_ATK->SelectTarget(this, in_cpTarget);
 		if (next == NULL)
 		{
 			if (cur >= 4)
-				return SKILL_RETURN_SUCCESS;
+				break;
 			next = in_cpTarget;
 		}
 		COMMAND_QUEUE cmd;
@@ -848,7 +850,7 @@ CActor::SKILL_RETURN CPC::WL_CHAINLIGHTNING_ATK(CCharacter* in_cpTarget, const M
 		cmd.par4 = 0;
 		cmd.par7 = MSGpar::PutChars((char)total, (char)(cur + 1));
 		this->InsertCommand(&cmd);
-	}
+	} while (false);
 	return SKILL_RETURN_SUCCESS;
 }
 
@@ -1045,8 +1047,7 @@ void CPC::WL_EARTHSTRAIN_OnTouched(CCharacter* in_cpCh, int in_SKLevel, unsigned
 	msg.m_Cell2 = (short)m_pathInfo.m_moveInfo.yPos;
 	msg.m_HitCount = (short)cpSK_WL_EARTHSTRAIN->GetContinueAtkCnt(in_SKLevel);
 	msg.m_Flag = 1;
-	const double add = (3 == GetEffective(EFST_EARTH_INSIGNIA, 0)) ? 25 : 0;
-	int dmg = (int)((double)(short)m_characterInfo.clevel / 100.0 * (double)((in_SKLevel + 0x14) * 100) + add);
+	int dmg = (int)((double)(short)m_characterInfo.clevel / 100.0 * (double)((in_SKLevel + 0x14) * 100) + ((3 == GetEffective(EFST_EARTH_INSIGNIA, 0)) ? 25 : 0));
 	static_cast<CActor*>(this)->SkillAttack(&msg, dmg, 100, false);
 	InstanceCCharacterMgr()->SendMsg((CCharacter*)this, in_cpCh, CM_SETINVINCIBLE, 500, 0x8a8, 0, MSGpar::CVar());
 }
