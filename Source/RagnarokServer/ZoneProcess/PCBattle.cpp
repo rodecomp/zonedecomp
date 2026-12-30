@@ -1077,40 +1077,58 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		packet.size = (short)size;
 		if (GetPlusPower(property, 1) < 0)
 			packet.propertyTable[0] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[0] = 0;
 		else
-			packet.propertyTable[0] = GetPlusPower(property, 1);
+			packet.propertyTable[0] = (unsigned char)GetPlusPower(property, 1);
 		if (GetPlusPower(property, 2) < 0)
 			packet.propertyTable[1] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[1] = 0;
 		else
-			packet.propertyTable[1] = GetPlusPower(property, 2);
+			packet.propertyTable[1] = (unsigned char)GetPlusPower(property, 2);
 		if (GetPlusPower(property, 3) < 0)
 			packet.propertyTable[2] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[2] = 0;
 		else
-			packet.propertyTable[2] = GetPlusPower(property, 3);
+			packet.propertyTable[2] = (unsigned char)GetPlusPower(property, 3);
 		if (GetPlusPower(property, 4) < 0)
 			packet.propertyTable[3] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[3] = 0;
 		else
-			packet.propertyTable[3] = GetPlusPower(property, 4);
+			packet.propertyTable[3] = (unsigned char)GetPlusPower(property, 4);
 		if (GetPlusPower(property, 5) < 0)
 			packet.propertyTable[4] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[4] = 0;
 		else
-			packet.propertyTable[4] = GetPlusPower(property, 5);
+			packet.propertyTable[4] = (unsigned char)GetPlusPower(property, 5);
 		if (GetPlusPower(property, 6) < 0)
 			packet.propertyTable[5] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[5] = 0;
 		else
-			packet.propertyTable[5] = GetPlusPower(property, 6);
+			packet.propertyTable[5] = (unsigned char)GetPlusPower(property, 6);
 		if (GetPlusPower(property, 7) < 0)
 			packet.propertyTable[6] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[6] = 0;
 		else
-			packet.propertyTable[6] = GetPlusPower(property, 7);
+			packet.propertyTable[6] = (unsigned char)GetPlusPower(property, 7);
 		if (GetPlusPower(property, 8) < 0)
 			packet.propertyTable[7] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[7] = 0;
 		else
-			packet.propertyTable[7] = GetPlusPower(property, 8);
+			packet.propertyTable[7] = (unsigned char)GetPlusPower(property, 8);
 		if (GetPlusPower(property, 9) < 0)
 			packet.propertyTable[8] = 0;
+		else if (g_zoneScript.m_attackPlusPowerInfo == NULL)
+			packet.propertyTable[8] = 0;
 		else
-			packet.propertyTable[8] = GetPlusPower(property, 9);
+			packet.propertyTable[8] = (unsigned char)GetPlusPower(property, 9);
 		for (std::list<unsigned long>::iterator it = m_pc->m_groupMember.begin(); it != m_pc->m_groupMember.end(); ++it)
 		{
 			CCharacter* member = CCharacterMgr::GetObj()->FindCharacter(*it, 0);
@@ -1345,8 +1363,12 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		{
 			if (target->GetEffective(EFST_PROPERTYUNDEAD, 0))
 			{
-				if (((CPC*)target)->m_HPAmount != 1)
-					((CNPC*)m_pc)->NotifySkillAction(m_pc, m_pc, target, 1, 1, 1, SKID_SM_BASH);
+				if (((CPC*)target)->m_HPAmount == 1)
+				{
+					result = 1;
+					break;
+				}
+				((CNPC*)m_pc)->NotifySkillAction(m_pc, m_pc, target, 1, 1, 1, SKID_SM_BASH);
 				result = 1;
 				break;
 			}
@@ -1501,7 +1523,13 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		target->GetParameterValue(VAR_RACE, race);
 		if (!target->IsRightProperty(PROPERTY_UNDEAD) && race != RACETYPE_DEVIL)
 		{
-			if (targetType == PC_TYPE || targetType == NPC_MERSOL_TYPE)
+			if (targetType == PC_TYPE)
+			{
+				target->SetEffective(EFST_ASPERSIO, data->data2, 1, 0, 0, 0);
+				result = 1;
+				break;
+			}
+			else if (targetType == NPC_MERSOL_TYPE)
 			{
 				target->SetEffective(EFST_ASPERSIO, data->data2, 1, 0, 0, 0);
 				result = 1;
