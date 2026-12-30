@@ -940,11 +940,12 @@ CActor::SKILL_RETURN CPC::SO_STRIKING(CCharacter* in_cpTarget, const MSG_TYPE_SK
 	}
 	CITP* weapon = static_cast<CPC*>(in_cpTarget)->m_pcitemInventoryMgr.GetITPEquipedWeapon();
 	int weaponLevel = weapon != NULL ? weapon->GetItemLevel() : 0;
-	const int level1 = (unsigned short)m_pcSkill.GetSkillLevel(SKID_SA_FLAMELAUNCHER, 0);
-	const int level2 = (unsigned short)m_pcSkill.GetSkillLevel(SKID_SA_FROSTWEAPON, 0);
-	const int level3 = (unsigned short)m_pcSkill.GetSkillLevel(SKID_SA_LIGHTNINGLOADER, 0);
-	const int level4 = (unsigned short)m_pcSkill.GetSkillLevel(SKID_SA_SEISMICWEAPON, 0);
-	const int atk = (in_Data.skLevel + 4) * weaponLevel * 2 + ((short)level1 + (short)level2 + (short)level3 + (short)level4) * 5;
+	struct Levels { int level1; int level2; int level3; int level4; } levels;
+	levels.level1 = (unsigned short)m_pcSkill.GetSkillLevel(SKID_SA_FLAMELAUNCHER, 0);
+	levels.level2 = (unsigned short)m_pcSkill.GetSkillLevel(SKID_SA_FROSTWEAPON, 0);
+	levels.level3 = (unsigned short)m_pcSkill.GetSkillLevel(SKID_SA_LIGHTNINGLOADER, 0);
+	levels.level4 = (unsigned short)m_pcSkill.GetSkillLevel(SKID_SA_SEISMICWEAPON, 0);
+	const int atk = (in_Data.skLevel + 4) * weaponLevel * 2 + ((short)levels.level1 + (short)levels.level2 + (short)levels.level3 + (short)levels.level4) * 5;
 	static_cast<CActor*>(in_cpTarget)->SetEffective(EFST_STRIKING, cpSK_SO_STRIKING->GetLifeTM(in_Data.skLevel), atk, in_Data.skLevel, 0, 0);
 	return SKILL_RETURN_SUCCESS;
 }
