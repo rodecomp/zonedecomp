@@ -237,6 +237,9 @@ struct SKILL_CELL_POS
 {
 	short xPos;
 	short yPos;
+
+	// INLINED
+	SKILL_CELL_POS() {}
 };
 
 class SK_NPC_FLAMECROSS : public CSkillTypeInfo2
