@@ -5,10 +5,7 @@
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
 #include "stdafx.h"
 #include "Log.h"
-#include "StackDumpLog.h"
 #include "TestButton.h"
-#include "PCSkillDB.h"
-#include "MakerRankDB.h"
 #include "PvPScoreDB.h"
 #include "LottoDB.h"
 #include "PKInfoMgr.h"
@@ -17,7 +14,6 @@
 #include "PetDB.h"
 #include "GlobalVarDB.h"
 #include "CharInfoDB.h"
-#include "ZGuildInfoDB.h"
 #include "ServerInfo.h"
 #include "MEventDB.h"
 #include "ITPMgr.h"
@@ -49,15 +45,6 @@
 #include <utility>
 #include <time.h>
 
-CLog g_errorLog;
-
-CImportantItem g_importantItem;
-CStackDumpLog g_stackdumpLog;
-
-CPCSkillDB g_pcSkillDB;
-CMakerRankDB g_makerRankDB;
-CZGuildInfoDB g_ZGuildDB;
-CITPMgr g_itpMgr;
 
 // .\RO.inf, the zone's settings file. LTCG put it in CIL and a constant array has no initializer, so its unit is
 // unknown: it stays here with the zone's other globals until a build shows it.
@@ -97,11 +84,18 @@ char g_remotePassword[MAX_PATH];
 #include "AgitDB.h"
 #include "MercenaryDB.h"
 #include "ScriptEventMgr.h"
+#include "BuffInfoMgr.h"
+#include "CZSAcceptHandler.h"
 
+CBuffInfoMgr g_buffInfoMgr;
+CScriptEventMgr g_scriptEventMgr;
+CZSAcceptHandler g_zsAcceptHandler;
 CFSMMgr g_fsmMgr;
 CRoomMgr g_roomMgr;
+CLog g_errorLog;
 CMonParameterMgr g_monParameter;
 CMVPInfo g_mvpInfo;
+CITPMgr g_itpMgr;
 CExpParameter g_expParameter;
 CStatusPlusInfoByJLV g_StatusPlusnfoByJLV;
 CZoneScript g_zoneScript;
@@ -111,11 +105,7 @@ CItemList g_potionItemList;
 CZGuildMgr g_ZGuildMgr;
 CItemLog g_itemLog;
 CChangeMaterialLog g_ChagneMaterialLog;
-CPetDefaultValue g_petDefaultValue;
-CStatpointPerLevel g_statpointPerLevel;
-CPathData g_pathData;
-CPathData g_pathDataNpc;
-CScriptEventMgr g_scriptEventMgr;
+CImportantItem g_importantItem;
 
 // RO.inf's settings and the zone's counters (InitFromRoInf, ZsvrStartup1st...)
 char g_dbPWD[256];
@@ -189,28 +179,26 @@ CTestButton ToggleButtonIdentifyEnterTraceLog((HMENU)30);  // 0x97ec24
 #include "CRecycleARItemMgr.h"
 #include "C2InterServerClient.h"
 #include "C2CharacterServerClient.h"
-#include "CZSAcceptHandler.h"
 #include "CDisconnectLog.h"
 #include "CIdentifyEnterTraceLog.h"
 #include "MapResMgr.h"
 #include "CAuctionCtrl.h"
 #include "MercenaryLog.h"
 #include "BotMngr.h"
-#include "BuffInfoMgr.h"
-#include "DBScriptInfo.h"
 #include "JobCodeForItem.h"
 #include "NpcAddSkillInfo.h"
 
 // the last of the objects whose dynamic initializers and atexit destructors the base build has in
 // this unit (until now defined by their classes' units or by stand-in callers). CNPCAddSkillInfo's constructor, the
 // buff table's map functions and the logs' destructors the base build keeps here come with them.
-CBuffInfoMgr g_buffInfoMgr;
 CMercenaryLog g_MercenaryLog;
-CZSAcceptHandler g_zsAcceptHandler;
+CPetDefaultValue g_petDefaultValue;
 CNPCAddSkillInfo g_npcAddSkillInfo;
 CJobCodeForItem g_jobCodeForItem;
 CBotMngr g_botMngr;
-CDBScriptInfo g_dbScriptInfo;
+CStatpointPerLevel g_statpointPerLevel;
+CPathData g_pathData;
+CPathData g_pathDataNpc;
 
 int MaxOutputLineCnt = -1;  // linker/CIL.obj .data: 0xffffffff
 

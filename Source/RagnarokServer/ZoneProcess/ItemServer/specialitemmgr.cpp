@@ -21,7 +21,6 @@
 #include "NCriticalErrorLog.h"
 #include "ZoneEnums.h"
 #include "AegisBuilds.h"
-CSpecialItemMgr g_specialItmMgr;
 CMemoryMgr<CItemScriptEventHandler> g_itemHandlerPool;
 
 int w_cardItem = 0;

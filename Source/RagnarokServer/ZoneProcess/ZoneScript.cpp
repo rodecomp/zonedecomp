@@ -20,8 +20,8 @@
 extern CPathData g_pathData;
 
 CSummonItemTable g_summonItemTable;
-CSummonMonsterTable g_summonMonsterTable;
 CSummonMobBySkillTable g_summonMobBySkillTable;
+CSummonMonsterTable g_summonMonsterTable;
 
 
 

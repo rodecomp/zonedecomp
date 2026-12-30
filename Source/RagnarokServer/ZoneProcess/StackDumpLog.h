@@ -17,5 +17,3 @@ private:
 	bool m_bSymbolReady;
 	CRITICAL_SECTION m_CS;
 };
-
-extern CStackDumpLog g_stackdumpLog;

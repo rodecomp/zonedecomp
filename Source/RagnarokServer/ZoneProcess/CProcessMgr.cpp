@@ -187,7 +187,11 @@ extern double g_MaxProcessTime;          // ZoneProcess.cpp: the longest turn's 
 
 CNpcSvr g_npcSvr;
 CNewLogRecoder g_logRecorder;
+// GLOBAL: gl_01046
+CSpecialItemMgr g_specialItmMgr;
 CCharMTInfo g_charMTInfo;
+// GLOBAL: gl_00025
+CSkillTypeInfoMgr g_skillTypeInfoMgr;
 CUserBlockMgr g_UserBlockMgr;
 CMakingLog g_makingLog;
 CRefiningLog g_refiningLog;
@@ -196,7 +200,6 @@ CStatusLog g_statusLog;
 CCompositionLog g_compositionLog;
 CPresentLog g_presentLog;
 CHomunLog g_homunLog;
-CGMWhisperLog g_gmWhisperLog;
 
 CProcessMgr* CProcessMgr::m_cpSelf = NULL;
 
@@ -205,15 +208,12 @@ const char* const GetCharDBPwd();
 extern CItemList g_metalItemList;
 extern CItemList g_weaponItemList;
 extern CItemList g_potionItemList;
-extern CPCSkillDB g_pcSkillDB;
-extern CMakerRankDB g_makerRankDB;
 extern char g_GlobaldbPWD[64];
 extern int g_isMobileEventOn;
 extern int g_storePasswordCheck;   // ZoneProcess.cpp, no source
 extern int g_cashShopPasswordCheck;
 extern int g_lottoCheck;
 extern "C" int InitGameguardAuth(const char* in_path, int in_count);  // ggsrvlib
-extern CZGuildInfoDB g_ZGuildDB;   // ZoneProcess2nd.cpp
 extern char g_dbPWD[64];
 extern int g_characterServerPort;
 void Decrypt(const char* encBuf, unsigned char* decBuf);  // shared/shared.cpp

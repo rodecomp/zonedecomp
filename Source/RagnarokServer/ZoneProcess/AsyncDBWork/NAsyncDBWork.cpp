@@ -9,31 +9,6 @@
 #include "AegisChanges.h"
 #include <psapi.h>
 
-// The PDB names the generator's operator() (the next identity, from 100 on) and an empty constructor. Their bodies are
-// written out in Init, where the base build has them inlined: the test image would keep out-of-line copies of them
-// under a name with this file's anonymous-namespace hash, which no list can name.
-namespace
-{
-	class CNAsyncDBWorkIdentityGenerator
-	{
-	public:
-		int m_IdentityCnt;
-
-	public:
-		int operator()();
-
-	public:
-		CNAsyncDBWorkIdentityGenerator() : m_IdentityCnt(100)
-		{
-		}
-		~CNAsyncDBWorkIdentityGenerator()
-		{
-		}
-	};
-
-	CNAsyncDBWorkIdentityGenerator NAsyncDBWorkIdentityGenerator;
-}
-
 // OFFSET: 0x006D2957
 // FUNCTION: fn_18169
 NAsyncDBWork::NAsyncDBWork(const enumType in_Type)

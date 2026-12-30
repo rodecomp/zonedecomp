@@ -50,7 +50,8 @@ std::pair<bool, std::string> CMonsterParameterTable::SetTable(const int in_Job, 
 	return std::make_pair(true, "good");
 }
 
-static std::string s_lastSpriteName;  // the last sprite name taken from the table (0x41eca5; name ours)
+// GLOBAL: gl_00695
+static std::string s_lastSpriteName = "";
 
 // OFFSET: 0x0044D8BE
 // FUNCTION: fn_02466

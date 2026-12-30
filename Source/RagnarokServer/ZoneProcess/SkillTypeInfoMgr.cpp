@@ -27,7 +27,6 @@
 
 extern CPathData g_pathData;
 
-CSkillTypeInfoMgr g_skillTypeInfoMgr;
 
 
 

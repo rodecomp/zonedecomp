@@ -38,6 +38,8 @@ int g_IsDay_v15[7] = { 1, 0, 0, 1, 0, 0, 0 };
 int g_Next_v15[7] = { 3, 3, 3, 0, 0, 0, 0 };
 int g_sHour_v15[7] = { 19, 0, 0, 21, 0, 0, 0 };
 int SIEGE_PERIOD_V15 = 2;
+int EMPELIUM_LIFETIME = SIEGE_PERIOD * 60 * 60;
+int EMPELIUM_LIFETIME_V15 = SIEGE_PERIOD_V15 * 60 * 60;
 
 // The base build keeps these two CMapRes virtuals in this unit.
 
@@ -861,11 +863,6 @@ void CAgitMapRes::RegisterNPC(CNPC* npc)
 	m_flagNpc.push_back(npc);
 	npc->UpdateParameterValue(VAR_GDID, m_guildID);
 }
-
-// the emperium's life: the siege's length in seconds (the base build's dynamic initializers: SIEGE_PERIOD * 0xe10;
-// the variables themselves are in linker/CIL.obj, 0 in its .data until the initializer runs)
-int EMPELIUM_LIFETIME = SIEGE_PERIOD * 60 * 60;
-int EMPELIUM_LIFETIME_V15 = SIEGE_PERIOD_V15 * 60 * 60;
 
 // Parses "SUN19MON21" style text: 5 chars per entry (3-letter day, 2-digit hour). Both siege variants share the shape.
 static const char* const g_siegeDayNames[7] = { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" };
