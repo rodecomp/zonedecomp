@@ -62,6 +62,8 @@ typedef std::list<ENTRY_QUEUE_USER> ENTRY_QUEUE_USERS;
 struct ENTRY_QUEUE_APPLY_RESULT
 {
 	ENTRY_QUEUE_APPLY_RESULT(const int in_code, const int in_value) : code(in_code), value(in_value) {}
+	// INLINED
+	~ENTRY_QUEUE_APPLY_RESULT() {}
 	int code;  // enumEntryQueueResult
 	int value;  // the wrong type, number, level or job; the number of groups after a good apply
 };
