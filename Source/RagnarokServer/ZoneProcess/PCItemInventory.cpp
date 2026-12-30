@@ -387,9 +387,10 @@ CARItemPtr CPCItemInventory::Remove(short index, short count)
 				{
 					CPC* const pc = m_owner->m_owner;
 					pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 604, 1, timeGetTime());
+					CPC* const owner = m_owner->m_owner;
 					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 606,
 						"Item_Remove_Error(1) AID(%d), CallIndex(%d), ItemIndex(%d), ItemID(%d), Count(%d)",
-						m_owner->m_owner->GetAccountID(), index, item->GetIndex(), ITID, count);
+						owner->GetAccountID(), index, item->GetIndex(), ITID, count);
 					return CARItemPtr();
 				}
 			}
