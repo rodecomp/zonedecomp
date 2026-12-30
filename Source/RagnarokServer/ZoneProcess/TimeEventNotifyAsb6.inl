@@ -438,7 +438,7 @@ void CTimeEventNotifyMgr::ProcessSwapEquip(const unsigned int in_AID, const unsi
 		// FUNCTION: fn_20134
 		std::for_each(worn.begin(), worn.end(), [&pc](const std::pair<unsigned long, unsigned short>& in_item)
 		{
-			pc->m_pcitemInventoryMgr.TakeOffEquip(in_item.first);
+			pc->TakeOffEquip(in_item.first);
 			pc->m_pcitemInventoryMgr.AddSwapEquip(in_item.first, in_item.second, true, true);
 		});
 	}
