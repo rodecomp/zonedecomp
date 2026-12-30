@@ -121,6 +121,12 @@ void CPCTemporaryWriteMail::Clear()
 	m_weight = 0;
 }
 
+// FOLDED: fn_01694
+void CPCTemporaryReadMail::Reset()
+{
+	CPCItemInventory::Clear();
+}
+
 // OFFSET: 0x0043679B
 // FUNCTION: fn_01696
 CPCTemporaryReadMail::~CPCTemporaryReadMail()

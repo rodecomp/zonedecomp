@@ -1006,11 +1006,6 @@ unsigned long CNPCUpdater::GetNeighborPcNumber(int range)
 	return iResult;
 }
 
-struct ServerRandomIndex  // CRandomPred in the exe
-{
-	int operator()(int in_Count) const { return (unsigned int)GetServerRandom(0, 20000) % in_Count; }
-};
-
 // OFFSET: 0x00564774
 // FUNCTION: fn_07364
 CCharacter* CNPCUpdater::GetNeighborEnemyOfCreator(int range)
@@ -1091,7 +1086,7 @@ CPC* CNPCUpdater::GetNeighborPc(int range)
 			return NULL;
 	}
 	std::vector<ClientCache*> cacheList = m_npc->m_neighborCache.GetListPoint();
-	std::random_shuffle(cacheList.begin(), cacheList.end(), ServerRandomIndex());
+	std::random_shuffle(cacheList.begin(), cacheList.end());
 	for (std::vector<ClientCache*>::iterator it = cacheList.begin(); it != cacheList.end(); ++it)
 	{
 		ClientCache* const cache = *it;
@@ -1119,7 +1114,7 @@ CPC* CNPCUpdater::GetNeighborPcExceptG(int range)
 	if (m_npc->m_mapRes->IsAgit() == true && static_cast<CAgitMapRes*>(m_npc->m_mapRes)->IsPKTime() == 0)
 		return NULL;
 	std::vector<ClientCache*> cacheList = m_npc->m_neighborCache.GetListPoint();
-	std::random_shuffle(cacheList.begin(), cacheList.end(), ServerRandomIndex());
+	std::random_shuffle(cacheList.begin(), cacheList.end());
 	for (std::vector<ClientCache*>::iterator it = cacheList.begin(); it != cacheList.end(); ++it)
 	{
 		ClientCache* const cache = *it;

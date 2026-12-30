@@ -51,6 +51,8 @@ public:
 	// FUNCTION: fn_08660
 	lcRecipe(const std::vector<lcItem> in_Materials, const std::vector<lcProduct> in_Products, const int in_Chance)
 		: m_Materials(in_Materials), m_Products(in_Products), m_Chance(in_Chance) {}
+	// INLINED
+	~lcRecipe() {}
 };
 
 class lcBook

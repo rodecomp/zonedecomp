@@ -52,8 +52,7 @@ public:
 	CPCTemporaryReadMail() { Init(); }  // 0x436768
 	virtual ~CPCTemporaryReadMail();
 
-	// FOLDED: fn_01694
-	virtual void Reset() { CPCItemInventory::Clear(); }  // 0x436763
+	virtual void Reset();
 	enumCHECK Check() const;  // 0x436931: whether the player can take all of it
 	void MoveToBody(const __int64 in_mailID);  // 0x43680e: into the inventory, with a log
 

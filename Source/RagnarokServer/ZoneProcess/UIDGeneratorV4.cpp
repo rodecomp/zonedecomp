@@ -28,9 +28,10 @@ CUIDGenerator::~CUIDGenerator()
 }
 
 
+// FOLDED: fn_01851
 bool CUIDGenerator::isOK() const
 {
-	return m_cpSelf->m_bOK;
+	return m_bOK;
 }
 
 bool CUIDGenerator::CreateInstance()

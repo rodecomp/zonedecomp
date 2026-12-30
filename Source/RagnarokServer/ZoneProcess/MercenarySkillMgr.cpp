@@ -33,9 +33,10 @@ CMercenarySkillMgr::~CMercenarySkillMgr()
 {
 }
 
+// FOLDED: fn_01124
 bool CMercenarySkillMgr::isOK() const
 {
-	return m_cpSelf->m_bOK;
+	return m_bOK;
 }
 
 void CMercenarySkillMgr::DestoryInstance()

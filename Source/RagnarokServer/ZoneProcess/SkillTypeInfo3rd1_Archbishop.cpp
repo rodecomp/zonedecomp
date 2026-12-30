@@ -579,16 +579,16 @@ int SK_AB_LAUDAAGNUS::GetDeBuffApplyPercent(int in_SKLevel) const
 	return (DeBuffApplyPercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// FOLDED: fn_02895
 int SK_AB_LAUDAAGNUS::GetVITplusTime(int in_SKLevel) const
 {
-	static STRUCT_SK_INTVALUE* VITplusTimeTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10028);
-	return (VITplusTimeTbl)->value.GetValue(in_SKLevel - 1);
+	return this->GetData(0x272c, in_SKLevel);
 }
 
+// FOLDED: fn_02894
 int SK_AB_LAUDAAGNUS::GetVITplusValue(int in_SKLevel) const
 {
-	static STRUCT_SK_INTVALUE* VITplusValueTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
-	return (VITplusValueTbl)->value.GetValue(in_SKLevel - 1);
+	return this->GetData(0x271a, in_SKLevel);
 }
 
 // OFFSET: 0x00664B5C
@@ -599,16 +599,16 @@ int SK_AB_LAUDARAMUS::GetDeBuffApplyPercent(int in_SKLevel) const
 	return (DeBuffApplyPercentTbl)->value.GetValue(in_SKLevel - 1);
 }
 
+// FOLDED: fn_02895
 int SK_AB_LAUDARAMUS::GetLUKplusTime(int in_SKLevel) const
 {
-	static STRUCT_SK_INTVALUE* LUKplusTimeTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10028);
-	return (LUKplusTimeTbl)->value.GetValue(in_SKLevel - 1);
+	return this->GetData(0x272c, in_SKLevel);
 }
 
+// FOLDED: fn_02894
 int SK_AB_LAUDARAMUS::GetLUKplusValue(int in_SKLevel) const
 {
-	static STRUCT_SK_INTVALUE* LUKplusValueTbl = (STRUCT_SK_INTVALUE*)this->GetInfo(10010);
-	return (LUKplusValueTbl)->value.GetValue(in_SKLevel - 1);
+	return this->GetData(0x271a, in_SKLevel);
 }
 
 // OFFSET: 0x0066496C

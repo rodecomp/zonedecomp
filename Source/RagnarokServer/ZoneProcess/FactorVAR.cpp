@@ -319,12 +319,11 @@ namespace FactorVAR
 		data.m_Min = (iter == data.m_History.end()) ? 0 : iter->m_Value;
 	}
 
+	// FOLDED: fn_03517
 	int INDMINHISTORYvar::operator()(const int in_Ind) const
 	{
 		std::map<int, lcData>::const_iterator iter = m_Tbl.find(in_Ind);
-		if (iter == m_Tbl.end())
-			return 0;
-		return iter->second.m_Min;
+		return iter == m_Tbl.end() ? 0 : iter->second.m_Min;
 	}
 
 	// OFFSET: 0x004796E7
