@@ -333,6 +333,9 @@ bool IsKUNAI(int in_ITID)
 void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)par;
+	CPC* pc = m_pc;
+	CMapRes* mapRes = pc->m_mapRes;
+	PosInfo pos;
 	if (m_pc->m_mapRes == NULL)
 		return;
 
@@ -409,9 +412,6 @@ void CPCBattle::ActSkillToChar_ATK(int SKID, int targetAID, int par)
 		break;
 	}
 
-	CPC* pc = m_pc;
-	CMapRes* mapRes = pc->m_mapRes;
-	PosInfo pos;
 	target->GetParameterValue(VAR_CURXPOS, pos.x);
 	target->GetParameterValue(VAR_CURYPOS, pos.y);
 
