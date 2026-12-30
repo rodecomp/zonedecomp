@@ -1,6 +1,6 @@
 # Guidelines for agents (and humans)
 
-This is a **matching decompilation** of Ragnarok Online ZoneProcess 2020-03-23 (x86), using Visual C++ 2017 (19.16.27054).
+This is a **matching decompilation** of Ragnarok Online ZoneProcess 2020-03-23 (x86), using Visual C++ 2017 (19.16.27030).
 The goal is C++ source that does what the original does, reads like code a
 person would have written, and ideally compiles to the same machine code.
 

@@ -1,6 +1,6 @@
 # Coding rules
 
-These apply to zonedecomp: Ragnarok Online ZoneProcess 2020-03-23 (x86), built with Visual C++ 2017 (19.16.27054).
+These apply to zonedecomp: Ragnarok Online ZoneProcess 2020-03-23 (x86), built with Visual C++ 2017 (19.16.27030).
 `AGENTS.md` and the current server response's `guidance` take precedence over this file.
 
 ## 1. No comments in the code

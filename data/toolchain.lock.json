@@ -1,14 +1,14 @@
 {
  "zone-vc1416": {
   "family": "msvc",
-  "version": "19.16.27054",
+  "version": "19.16.27030",
   "machine": "x86",
-  "image": "rodecomp/compiler:zone-vc1416-wine",
-  "clSha256": "a9d9a05f5a843973ef79ddd465325251e43c9f444c9bc1faf21db8172b416fb4",
+  "image": "rodecomp/compiler:zone-vc1416-27030-wibo64",
+  "clSha256": "b43240a9c727f6b532849fce8c9fcf969b36ca96d08093aacb5201af2a8c77c1",
   "compilerFiles": {
-   "c1.dll": "b516ffd6404770fe0421d1fe0b5b993a5ca874469a1382990ddb4af6d45573ae",
-   "c1xx.dll": "1a2e5324dee768562ec3ec97e04c3bf5a2bf819dcb4e03a8ad696749c7e24aee",
-   "c2.dll": "1457c71eaed3e71faea83c4f890a712876bf552d2462ebce237964a45c490c6b"
+   "c1.dll": "3900e7adf2196d2c70560101340769f4ac248a9186bfd8b21fbb9d6e742a555b",
+   "c1xx.dll": "b105f3a72cdc9db84331c7b5b67cd7e8bf160bc125af4ba1cb6bf965b471077e",
+   "c2.dll": "bc04836023312b8aee2a32fa2b21a7f583003d9169c92280a2e10928b97dd911"
   },
   "sdkVersion": "10.0.19041.0"
  }
