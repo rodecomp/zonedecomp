@@ -2242,9 +2242,9 @@ bool ESTATE_MEIKYOUSISUI::SetCheckup(CActor* in_cpActor, int& io_Time, int& io_V
 	return true;
 }
 
-bool ESTATE_IZAYOI::SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3)  // base: ?SetCheckup@ESTATE_AKAITSUKI@@
+// FOLDED: fn_01968
+bool ESTATE_IZAYOI::SetCheckup(CActor* in_cpActor, int& io_Time, int& io_Val1, int& io_Val2, int& io_val3)
 {
-	if (in_cpActor->GetEffective(m_EfstID, 0) != 0)
-		return false;
+	in_cpActor->ResetEffective(m_EfstID, 0);
 	return true;
 }
