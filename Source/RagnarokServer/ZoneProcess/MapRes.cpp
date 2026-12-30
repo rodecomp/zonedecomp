@@ -444,7 +444,7 @@ void CMapRes::Send(int len, const char* data, int type, int param)
 {
 	SendIf(data, len, [&](CCharacter* character) -> bool
 	{
-		if (type == 1 && character->GetParameterValue64(VAR_GDID) != param)
+		if (type == 1 && param != character->GetParameterValue64(VAR_GDID))
 			return false;
 		return true;
 	});
@@ -864,7 +864,7 @@ unsigned long CMapRes::FindEventNpc(int in_job)
 	unsigned long AID = 0;
 	FindIf([in_job, &AID](CCharacter* character) -> bool
 	{
-		if (character != NULL && character->GetType() == NPC_EVT_TYPE && character->GetParameterValue64(VAR_JOB) == in_job)
+		if (character != NULL && character->GetType() == NPC_EVT_TYPE && in_job == character->GetParameterValue64(VAR_JOB))
 		{
 			AID = character->GetAccountID();
 			return true;
