@@ -89,7 +89,7 @@ namespace PERSONAL_INFO
 	public:
 		int GetExpFactor() const { return ExpFactor; }  // name ours
 		CPersonalInfo();
-		~CPersonalInfo() {}
+		~CPersonalInfo();
 	};
 
 	void SendPacket_PACKET_ZC_PERSONAL_INFOMATION(CPC* in_cpPlayer);
