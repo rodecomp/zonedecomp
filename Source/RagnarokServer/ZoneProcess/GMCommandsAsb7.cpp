@@ -103,6 +103,15 @@ CTask_TestUnpackPackage::CTask_TestUnpackPackage(const int in_ITID, const int in
 {
 }
 
+// OFFSET: 0x0047CCA5
+// FUNCTION: fn_03692
+template<>
+CVarLenPacketPtr<PACKET_ZC_UNPACK_TEST, 808>::CVarLenPacketPtr()
+	: m_Vector(sizeof(PACKET_ZC_UNPACK_TEST))
+{
+	m_Vector.reserve(sizeof(PACKET_ZC_UNPACK_TEST) + 808);
+}
+
 // OFFSET: 0x0047E924
 // FUNCTION: fn_03748
 bool CTask_TestUnpackPackage::operator()(CActor* in_cpActor)
