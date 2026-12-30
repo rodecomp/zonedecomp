@@ -36,9 +36,9 @@ std::pair<bool, std::string> NStringCrypt::Decrypt(const std::string in_Text) co
 	std::string text;
 	const int radix = m_Key.size() - 1;
 	const unsigned int count = digits.size() / 3;
-	for (unsigned int i = 0; i < count; ++i)
+	for (unsigned int i = 1; i <= count; ++i)
 	{
-		const int value = ((digits[i * 3] * radix + digits[i * 3 + 1]) * radix + digits[i * 3 + 2]) ^ modulator.Get();
+		const int value = ((digits[(i - 1) * 3] * radix + digits[(i - 1) * 3 + 1]) * radix + digits[(i - 1) * 3 + 2]) ^ modulator.Get();
 		text += (char)value;
 	}
 	return std::make_pair(true, text);
