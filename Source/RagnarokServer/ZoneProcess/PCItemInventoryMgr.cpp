@@ -427,17 +427,13 @@ IVItItem* CPCItemInventoryMgr::Add(CARItemPtr item, unsigned long type, WEARLOCA
 				pItem->SetCount(pItem->GetCount() + item->GetCount());
 				m_equipedItem.PlusWeight(weight);
 				RefreshItemWeight();
-				goto case4_ret;
+				return pItem;
 			}
 			break;
 		}
-		if (m_equipedItem.IsEquipable(desPos, item, 0) == 0)
-			return NULL;
-		if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
-			return NULL;
-		pItem = m_equipedItem.Add(item, desPos, 1);
-	case4_ret:
-		return pItem;
+		if (m_equipedItem.IsEquipable(desPos, item, 0) != 0 && item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
+			return m_equipedItem.Add(item, desPos, 1);
+		return NULL;
 	}
 	case 5:
 		if (m_mcStoreItem.GetSize() >= 10)
