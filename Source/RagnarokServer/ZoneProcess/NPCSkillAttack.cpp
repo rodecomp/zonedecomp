@@ -214,7 +214,11 @@ void CNPC::NotifyUseSkill(unsigned short skill, unsigned long src, unsigned long
 	MultiCast((char*)&packet, sizeof(packet));
 }
 
-bool IsGroundSkillLevelShown(int in_SKID);  // PC.cpp, name ours
+// FOLDED: fn_01344
+static __declspec(noinline) bool IsGroundSkillLevelShown(int in_SKID)
+{
+	return false;
+}
 
 // OFFSET: 0x00556779
 // FUNCTION: fn_07249
@@ -227,11 +231,10 @@ void CNPC::NotifyGroundSkillUsing(unsigned short skill, short level, short x, sh
 	packet.header = HEADER_ZC_NOTIFY_GROUNDSKILL;
 	packet.skill = skill;
 	packet.aid = m_characterInfo.accountID;
-	const short shownLevel = IsGroundSkillLevelShown(skill) ? level : -1;
+	packet.level = IsGroundSkillLevelShown(skill) ? level : -1;
 	packet.x = x;
 	packet.y = y;
 	packet.time = time;
-	packet.level = shownLevel;
 	MultiCast((char*)&packet, 18);
 }
 
