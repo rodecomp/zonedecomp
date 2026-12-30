@@ -297,6 +297,7 @@
   "Source/RagnarokServer/ZoneProcess/AsyncDBWork/NAsyncDBResponseCircularQueue.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/AsyncDBWork/NAsyncDBThread.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/AsyncDBWork/NAsyncDBWork.cpp": 0,
+  "Source/RagnarokServer/ZoneProcess/AsyncDBWork/NAsyncWorkResponseQueue.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/AsyncDBWork/NIDAllocator.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/AsyncDBWork/NInter.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/AsyncDBWork/NInterMessageQueue.cpp": 0,
