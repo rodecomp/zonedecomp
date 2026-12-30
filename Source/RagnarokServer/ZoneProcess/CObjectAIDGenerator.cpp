@@ -29,7 +29,7 @@ int CObjectAIDGenerator::Alloc()
 {
 	if (m_AIDPool.empty())
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CObjectAIDGenerator.cpp", 0x1d, "CObjectAIDGenerator::Alloc() error ***********");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cobjectaidgenerator.cpp", 0x1d, "CObjectAIDGenerator::Alloc() error ***********");
 		return 0;
 	}
 	const int AID = m_AIDPool.front();

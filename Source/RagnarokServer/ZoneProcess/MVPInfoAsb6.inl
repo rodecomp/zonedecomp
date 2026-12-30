@@ -12,7 +12,7 @@ void CMVPInfo::LoadInfoFromDB()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("MVPInfo.cpp", 68, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mvpinfo.cpp", 68, NULL);
 			Handler.Disconnect();
 		}
 		return;
@@ -34,7 +34,7 @@ void CMVPInfo::LoadInfoFromDB()
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("MVPInfo.cpp", 91, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mvpinfo.cpp", 91, NULL);
 			Handler.Disconnect();
 			return;
 		}

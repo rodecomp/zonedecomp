@@ -70,8 +70,8 @@ CCharacterNameDictionary::~CCharacterNameDictionary()
 // FUNCTION: fn_16242
 void CCharacterNameDictionary::shutdownlog() const
 {
-	NCriticalErrorLog::GetObj()->WriteFmt("CharacterNameDictionary.cpp", 35, "[character name dictionary]");
-	NCriticalErrorLog::GetObj()->WriteFmt("CharacterNameDictionary.cpp", 36,
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\characternamedictionary.cpp", 35, "[character name dictionary]");
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\characternamedictionary.cpp", 36,
 		"CurMaxNameCardNum / FinalMaxNameCardNum = %d / %d   TotalSuccessCnt / TotalRefCnt = %d / %d HitRate = %f",
 		m_CurMaxNameCardNum, m_FinalMaxNameCardNum, m_TotalSuccessCnt, m_TotalRefCnt, GetHitRate());
 }

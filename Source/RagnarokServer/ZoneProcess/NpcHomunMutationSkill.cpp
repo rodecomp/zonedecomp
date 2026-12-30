@@ -1209,7 +1209,7 @@ void CNpcHomun::OnTouchedSkillObjectMER(int par1, int par2, int par3)
 		return;
 	if (GetMapRes() == 0 || tgt->GetMapRes() == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcHomunMutationSkill.cpp", 135,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npchomunmutationskill.cpp", 135,
 			"CNpcHomun::OnTouchedSkillObjectMER, MapRes NULL, SKID(%d)\n", TOUCH_SKID);
 		return;
 	}

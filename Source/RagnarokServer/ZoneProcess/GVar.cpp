@@ -77,7 +77,7 @@ bool CGVar::Create()
 	m_DBColumnSizeBodyItem = GetPrivateProfileIntA("CHECK", "DATABASE_COLUMN_SIZE_BODYITEM", 4000, ".\\RO.inf");
 	m_DBColumnSizeCartItem = GetPrivateProfileIntA("CHECK", "DATABASE_COLUMN_SIZE_CARTITEM", 4000, ".\\RO.inf");
 	m_character_data_save_interval_minute = GetPrivateProfileIntA("SETTING", "character data save interval minute", 12, ".\\RO.inf");
-	NCriticalErrorLog::GetObj()->WriteFmt("GVar.cpp", 155, "character data save interval minute=%d", m_character_data_save_interval_minute);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\gvar.cpp", 155, "character data save interval minute=%d", m_character_data_save_interval_minute);
 	m_UserBlock.when_reassembly_time_out = GetPrivateProfileIntA("user block", "when reassembly time out", 1800, ".\\RO.inf");
 	m_UserBlock.when_reassembly_invalid = GetPrivateProfileIntA("user block", "when reassembly invalid", 1800, ".\\RO.inf");
 	m_UserBlock.when_reassembly_modifyIMT_winsock = GetPrivateProfileIntA("user block", "when reassembly modify", 1800, ".\\RO.inf");

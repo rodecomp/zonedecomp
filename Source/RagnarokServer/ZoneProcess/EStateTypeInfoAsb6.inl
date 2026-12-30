@@ -228,7 +228,7 @@ AEGIS_ASB6_PC_ONLY(ESTATE_SO_EL_ANALYSIS_COMBINATION_OPERATOR)
 void ESTATE_ENTRY_QUEUE_NOTIFY_ADMISSION_TIME_OUT::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, int in_Val3)
 {
 	if (in_Val2 != 1)
-		in_cpActor->AddErrorCnt("EStateTypeInfo.cpp", 2257, 4, timeGetTime());
+		in_cpActor->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\estatetypeinfo.cpp", 2257, 4, timeGetTime());
 }
 
 // 0x558661

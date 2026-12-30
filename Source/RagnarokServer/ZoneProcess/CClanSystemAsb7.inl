@@ -388,7 +388,7 @@ bool CClanSystem::SetClanMaster(CNPC* in_cpNpc)
 		in_cpNpc->SetEffective(EFST_CLAN_INFO, 9999, info->m_ClanID, info->m_EmblemID, 0, 0, 0);
 		return true;
 	}
-	NCriticalErrorLog::GetObj()->WriteFmt("CClanSystem.cpp", 198,
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cclansystem.cpp", 198,
 		" [SetClanMaster  func] check Npc Name!! not equal  clanconfig.lua");
 	return false;
 }

@@ -414,7 +414,7 @@ void CPCPacketHandler::EvolvePet(CPC* in_pPC, const int in_EvolutionPetEgg, cons
 	if (!g_petDefaultValue.IsPetEgg(in_EvolutionPetEgg))
 	{
 		SendResult(PETEVOLUTION_NO_EGG);
-		in_pPC->AddErrorCnt("PCPacketHandler.cpp", 0x3d9b, 4, timeGetTime());
+		in_pPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x3d9b, 4, timeGetTime());
 		return;
 	}
 	CNpcPet* const pet = in_pPC->GetMyPetObject();
@@ -437,7 +437,7 @@ void CPCPacketHandler::EvolvePet(CPC* in_pPC, const int in_EvolutionPetEgg, cons
 	if (!recipe.first)
 	{
 		SendResult(PETEVOLUTION_NO_RECIPE);
-		in_pPC->AddErrorCnt("PCPacketHandler.cpp", 0x3dc2, 4, timeGetTime());
+		in_pPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x3dc2, 4, timeGetTime());
 		return;
 	}
 	const CCheckMaterial CheckMaterial(in_pPC);
@@ -446,7 +446,7 @@ void CPCPacketHandler::EvolvePet(CPC* in_pPC, const int in_EvolutionPetEgg, cons
 	{
 		SendResult(PETEVOLUTION_WRONG_MATERIAL);
 		if (check.second == true)
-			in_pPC->AddErrorCnt("PCPacketHandler.cpp", 0x3de9, 4, timeGetTime());
+			in_pPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x3de9, 4, timeGetTime());
 		return;
 	}
 	CNpcPet* const nowPet = in_pPC->GetMyPetObject();
@@ -483,7 +483,7 @@ void CPCPacketHandler::EvolvePet(CPC* in_pPC, const int in_EvolutionPetEgg, cons
 	const int result = in_pPC->GetPetEgg(newKind, 3);
 	if (result != 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x3e2b, "fail : GetPetEgg %d", result);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x3e2b, "fail : GetPetEgg %d", result);
 		SendResult(PETEVOLUTION_FAIL);
 	}
 	else

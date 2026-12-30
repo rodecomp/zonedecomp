@@ -63,7 +63,7 @@ CTWSSCashDB::lcCash CTWSSCashDB::Get(const int in_AID, const char* in_AccountNam
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CTWSSCashDB.cpp", 61, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ctwsscashdb.cpp", 61, NULL);
 			Handler.Disconnect();
 		}
 		return lcCash(0, 0);
@@ -78,7 +78,7 @@ CTWSSCashDB::lcCash CTWSSCashDB::Get(const int in_AID, const char* in_AccountNam
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CTWSSCashDB.cpp", 78, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\ctwsscashdb.cpp", 78, NULL);
 			Handler.Disconnect();
 		}
 		return lcCash(0, 0);

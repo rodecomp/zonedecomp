@@ -51,7 +51,7 @@ std::pair<bool, std::string> CZSAcceptThread::Start(const unsigned long in_IPadd
 		return std::make_pair(false, "listen() Error");
 
 	NOutputTextMgr::GetObj()->InsertFmt("[listen] client %s:%d", NIPAddapter(NIPAddr(in_IPaddr)), in_Port);
-	NCriticalErrorLog::GetObj()->WriteFmt("CZSAcceptThread.cpp", 63, "[listen] client %s:%d",
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\czsacceptthread.cpp", 63, "[listen] client %s:%d",
 		NIPAddapter(NIPAddr(in_IPaddr)), in_Port);
 
 	if (this->Begin())

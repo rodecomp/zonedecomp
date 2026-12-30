@@ -526,7 +526,7 @@ void CNpcElemental::OnTouchedSkillObject(int in_Par1, int in_Par2, int in_Par3)
 		return;
 	if (GetMapRes() == 0 || cpCh->GetMapRes() == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NPCElemental.cpp", 374,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcelemental.cpp", 374,
 			"CPC::OnTouchedSkillObject, MapRes NULL, SKID(%d)\n", SKID);
 		return;
 	}

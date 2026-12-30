@@ -66,7 +66,7 @@ bool CMercenaryConfiguration::Create()
 		lua_pop(L, 1);
 		if (ITID != g_itpMgr.GetITID(name))
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("MercenaryConfiguration.cpp", 63, "ItemID(%d) or ItemName(%s) Miss",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mercenaryconfiguration.cpp", 63, "ItemID(%d) or ItemName(%s) Miss",
 				ITID, name);
 			lua_close(L);
 			return false;

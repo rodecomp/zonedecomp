@@ -110,12 +110,12 @@ CNpcMob* CNpcMobRecycleMgr::Get()
 	// 0x5116cf: a recycled object that isn't there or isn't a monster is logged and replaced
 	if (mob == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcMobRecycleMgr.cpp", 0x3b, "cpNpcMob is null");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcmobrecyclemgr.cpp", 0x3b, "cpNpcMob is null");
 		return new(std::nothrow) CNpcMob();
 	}
 	if (mob->GetType() != NPC_MOB_TYPE)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcMobRecycleMgr.cpp", 0x40, "cpNpcMob(0x%X), mob tpye (%d)  ", mob, mob->GetType());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcmobrecyclemgr.cpp", 0x40, "cpNpcMob(0x%X), mob tpye (%d)  ", mob, mob->GetType());
 		delete mob;
 		return new(std::nothrow) CNpcMob();
 	}
