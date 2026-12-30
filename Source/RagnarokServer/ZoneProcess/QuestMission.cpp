@@ -10,11 +10,12 @@
 
 // OFFSET: 0x00710CB6
 // FUNCTION: fn_19749
-TDATA_HUNT& CQuestHuntList::operator[](const int in_Index)
+TDATA_HUNT& TQUEST_HUNT::operator[](const int in_Index)
 {
 	if (in_Index < 0 || in_Index >= _countof(m_Hunts))
 	{
-		static TDATA_HUNT s_Empty;  // 0x97f888
+		// GLOBAL: gl_01994
+		static TDATA_HUNT s_Empty;
 		return s_Empty;
 	}
 	return m_Hunts[in_Index];

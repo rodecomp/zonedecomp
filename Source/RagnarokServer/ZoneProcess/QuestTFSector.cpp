@@ -4,10 +4,10 @@
 #include "QuestEventMgr.h"
 #include "ITPMgr.h"
 #include "CMonParameterFlagger.h"
+#include "AegisChanges.h"
 #define QUEST_ERROR_TITLE "(QuestMission.txt) ERROR"
 #define QUEST_SIZE_TITLE "(QuestMission.txt) Error"
 #define QUEST_DROP_TITLE "(qeustmission.txt) ERROR"  // (sic)
-#include "AegisChanges.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

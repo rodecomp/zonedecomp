@@ -174,6 +174,18 @@ public:
 };
 }  // namespace
 
+// OFFSET: 0x006BBDEB
+// FUNCTION: fn_17461
+TQUEST_HUNT::TQUEST_HUNT()
+{
+}
+
+// OFFSET: 0x006BC069
+// FUNCTION: fn_17469
+TQUEST_HUNT::~TQUEST_HUNT()
+{
+}
+
 // OFFSET: 0x006BBD2D
 // FUNCTION: fn_17459
 CPCQuestEvent::CPCQuestEvent() { Reset(); }

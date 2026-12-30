@@ -33,21 +33,15 @@ struct TDATA_HUNT
 	bool HasOption() const { return flag != 0 || minLevel != 0 || maxLevel != 0; }  // ours
 };
 
-// The three hunts of a mission (0x98 bytes, 0x6bbdeb). A wrong place gives an empty hunt, not another member. The names
-// are ours; the class has a virtual destructor of its own (0x6bc069).
-class CQuestHuntList
+class TQUEST_HUNT
 {
 public:
 	enum
 	{
 		HUNT_MAX = 3,
 	};
-	// OFFSET: 0x006BBDEB
-	// FUNCTION: fn_17461
-	CQuestHuntList() {}
-	// OFFSET: 0x006BC069
-	// FUNCTION: fn_17469
-	virtual ~CQuestHuntList() {}
+	TQUEST_HUNT();
+	virtual ~TQUEST_HUNT();
 	TDATA_HUNT& operator[](const int in_Index);  // 0x710cb6
 
 private:
@@ -73,7 +67,7 @@ struct TQUEST_MISSION
 	unsigned long questID;
 	std::string questName;
 	int hunt_count;
-	CQuestHuntList hunt;  // +0x20
+	TQUEST_HUNT hunt;  /* 0020 */
 	unsigned long time;
 	TQUEST_FIXEDTIME fixedTime;  // +0xbc
 
@@ -105,7 +99,7 @@ private:
 	unsigned long m_questID;
 	std::string m_questName;
 	int m_huntCount;
-	CQuestHuntList m_hunt;  // +0x28
+	TQUEST_HUNT m_hunt;  /* 0028 */
 	unsigned long m_playTime;
 	TQUEST_FIXEDTIME m_fixedTime;  // +0xc4
 
