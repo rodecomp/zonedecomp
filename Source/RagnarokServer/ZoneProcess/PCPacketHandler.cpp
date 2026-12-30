@@ -462,6 +462,11 @@ struct PACKET_CZ_ITEM_CREATE
 	short PacketType;
 	char itemName[24];
 };
+struct PACKET_CZ_ITEM_CREATE_EX
+{
+	/* 0000 */ short PacketType;
+	/* 0002 */ char itemName[100];
+};
 #pragma pack(pop)
 // NOTE: this block defines PACKET_ZC_ACK_GIVE_MANNER_POINT {short; int}. Delete the copy src already has (before OnGiveMannerPointByName).
 #pragma pack(push, 1)
@@ -2718,10 +2723,10 @@ int CPCPacketHandler::DispatchPacket(short header, int len)
 		break;
 	case 0x9ce:
 		{
-			struct { short PacketType; char itemName[100]; } packet;
-			m_recvQueue->GetData(0x66, (char*)&packet);
+			PACKET_CZ_ITEM_CREATE_EX packet;
+			m_recvQueue->GetData(sizeof(packet), (char*)&packet);
 			packet.itemName[99] = 0;
-			OnItemCreateText((const char*)&packet);
+			OnCZ_ITEM_CREATE_EX(packet);
 		}
 		break;
 	case 0x9d0:
@@ -10588,6 +10593,12 @@ void CPCPacketHandler::OnCZ_REQ_CLOSE_BANKING(const PACKET_CZ_REQ_BANKING_AID& i
 		return;
 	struct { short PacketType; short result; } packet = { HEADER_ZC_ACK_CLOSE_BANKING, 0 };
 	m_pc->Send(sizeof(packet), (char*)&packet);
+}
+
+// FOLDED: fn_05891
+void CPCPacketHandler::OnCZ_ITEM_CREATE_EX(const PACKET_CZ_ITEM_CREATE_EX& in_packet)
+{
+	ItemCreate(in_packet.itemName);
 }
 
 // OFFSET: 0x00515CE7

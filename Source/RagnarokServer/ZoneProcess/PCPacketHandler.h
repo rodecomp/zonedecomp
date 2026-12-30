@@ -385,6 +385,7 @@ private:
 	void OnSwapAllEquip();
 	void OnGuildEmblemVersion();
 	void OnItemCreateText(const char* in_pPacket);
+	void OnCZ_ITEM_CREATE_EX(const struct PACKET_CZ_ITEM_CREATE_EX& in_packet);
 	void OnPartyBookingSearch(const char* in_pPacket);
 	void OnCZ_PARTY_CONFIG(const char* in_pPacket);
 	void OnCZ_PARTY_JOIN_REQ_ACK(const char* in_pPacket);
