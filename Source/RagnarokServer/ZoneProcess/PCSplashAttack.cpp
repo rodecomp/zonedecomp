@@ -800,8 +800,10 @@ short CPC::SplashAttack(__int64 damage, short x, short y, int isPush, int range,
 					msg.m_HitCount = 2;
 				break;
 			case SKID_WZ_SIGHTBLASTER:
+				pushDist = (int)splashDamage;
+				break;
 			case SKID_RK_STORMBLAST:
-				pushDist = splashDamage;
+				pushDist = (int)splashDamage;
 				break;
 			case SKID_RA_ARROWSTORM:
 				if (!IsTarget(ch, 0))
@@ -912,11 +914,10 @@ short CPC::SplashAttack(__int64 damage, short x, short y, int isPush, int range,
 				int b = 0;
 				GetParameterValue(VAR_INT, b);
 				bool hid = DetectAndReleaseHidingState(ch);
-				double r = a / 100.0;
 				if (hid == true)
-					damage = (__int64)(skill->data2 * 150 * r + b * 3);
+					damage = (__int64)(skill->data2 * 150 * (a / 100.0) + b * 3);
 				else
-					damage = (__int64)(skill->data2 * 50 * r + b * 2);
+					damage = (__int64)(skill->data2 * 50 * (a / 100.0) + b * 2);
 				break;
 			}
 			case SKID_SR_TIGERCANNON:
