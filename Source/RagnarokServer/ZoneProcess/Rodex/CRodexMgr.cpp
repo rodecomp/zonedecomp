@@ -1305,8 +1305,7 @@ void RODEX_SYSTEM::CRoDexMgr::SendAssistantItems(int in_AssistantAID, int in_GID
 		if (mail != NULL)
 		{
 			mail->Init(in_AssistantAID, in_GID, in_MapID, "<NR><MSG>2938</MSG>");
-			CItemDBFmtBuffer& buffer = mail->GetItemBuffer();
-			buffer.Add(ITEM_DB_FORMAT);
+			mail->GetItemBuffer().Add(ITEM_DB_FORMAT);
 			int count = 0;
 			__int64 total = 0;
 			__int64 totalTax = 0;
@@ -1316,7 +1315,7 @@ void RODEX_SYSTEM::CRoDexMgr::SendAssistantItems(int in_AssistantAID, int in_GID
 				if (count >= ASSISTANT_MAIL_ITEM_COUNT)
 					break;
 				CARItemPtr item = iter->first;
-				item->SaveItem(buffer, false);
+				item->SaveItem(mail->GetItemBuffer(), false);
 				sprintf_s(body + strlen(body), sizeof(body) - strlen(body), "<MSG>%d</MSG> <ITEML>000000%s'</ITEML>\r\n", 0xb75, GetBase62(item->GetID()).c_str());
 				sprintf_s(body + strlen(body), sizeof(body) - strlen(body), "<MSG>%d</MSG> %I64dz\r\n", 0xb77, iter->second);
 				CRoDexLogDB::ITEM log;
