@@ -90,31 +90,38 @@ CActor::SKILL_RETURN CPC::WL_RELEASE(CCharacter* in_cpTarget, const MSG_TYPE_SKI
 	else
 	{
 		int i = 0;
-		for (const int* p = SK_WL_SUMMON::m_EFSTList; (int)p < (int)(SK_WL_SUMMON::m_EFSTList + 5); ++p)
+		for (int n = 0; n < 5; ++n)
 		{
-			const int efstID = *p;
-			unsigned int v = this->GetEffective(efstID, 0);
-			unsigned int lvl = (v >> 2) & 0xf;
-			if (lvl > 0)
+			const int efstID = SK_WL_SUMMON::m_EFSTList[n];
+			union
+			{
+				/* 0000 */ int value;
+				struct
+				{
+					/* 0000 */ unsigned int type : 2;
+					/* 0000 */ unsigned int level : 4;
+				};
+			} summon;
+			summon.value = this->GetEffective(efstID, 0);
+			if (summon.level > 0)
 			{
 				this->ResetEffective(efstID, 0);
 				COMMAND_QUEUE cmd;
 				cmd.commandID = USE_AUTOSPELL_IN;
 				cmd.executionTime = this->GetAttackMotionTime() * i + timeGetTime();
 				cmd.sender = this->GetAccountID();
-				unsigned int t = v & 3;
 				int SKID;
-				if (t == 0)
+				if (summon.type == 0)
 					SKID = SKID_WL_SUMMON_ATK_FIRE;
-				else if (t == 1)
+				else if (summon.type == 1)
 					SKID = SKID_WL_SUMMON_ATK_WIND;
-				else if (t == 2)
+				else if (summon.type == 2)
 					SKID = SKID_WL_SUMMON_ATK_WATER;
 				else
 					SKID = SKID_WL_SUMMON_ATK_GROUND;
 				cmd.par1 = SKID;
 				cmd.par2 = in_cpTarget->GetAccountID();
-				cmd.par3 = lvl;
+				cmd.par3 = summon.level;
 				cmd.par4 = 0;
 				this->InsertCommand(&cmd);
 				++i;
@@ -301,6 +308,26 @@ CCharacter* TopOwnerOfAsb7(CCharacter* in_cpCharacter)
 	return NULL;
 }
 
+namespace
+{
+// INLINED
+static __forceinline void ApplyStasis(CCharacter* in_cpCh, int in_life, int in_skLevel)
+{
+	int dead = 0;
+	in_cpCh->GetParameterValue(VAR_ISMAGICIMMUNE, dead);
+	if (dead != 0)
+		return;
+	int p0xf = 0, p0x11 = 0;
+	in_cpCh->GetParameterValue(VAR_VIT, p0xf);
+	in_cpCh->GetParameterValue(VAR_DEX, p0x11);
+	int t = in_life - (p0x11 + p0xf) / 0x14 * 0x3e8;
+	int dur = 0x2710;
+	if (t > 0)
+		dur = t + 0x2710;
+	in_cpCh->SetEffective(EFST_STASIS, dur, in_skLevel, 0, 0, 0);
+}
+}
+
 // OFFSET: 0x004C4830
 // FUNCTION: fn_04725
 CActor::SKILL_RETURN CPC::WL_STASIS(CCharacter* in_cpTarget, const MSG_TYPE_SKILLDATA& in_Data)
@@ -340,16 +367,7 @@ CActor::SKILL_RETURN CPC::WL_STASIS(CCharacter* in_cpTarget, const MSG_TYPE_SKIL
 				if (owner != NULL && owner->GetType() == PC_TYPE)
 					continue;
 			}
-			if (IsDeadCharacter(ch))
-				continue;
-			int p0xf = 0, p0x11 = 0;
-			ch->GetParameterValue(VAR_VIT, p0xf);
-			ch->GetParameterValue(VAR_DEX, p0x11);
-			int t = life - (p0xf + p0x11) / 0x14 * 0x3e8;
-			int dur = 0x2710;
-			if (t > 0)
-				dur = t + 0x2710;
-			ch->SetEffective(EFST_STASIS, dur, skLevel, 0, 0, 0);
+			ApplyStasis(ch, life, skLevel);
 		}
 	}
 	return SKILL_RETURN_SUCCESS;
