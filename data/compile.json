@@ -356,6 +356,7 @@
   "Source/RagnarokServer/ZoneProcess/CRecycleQuestEventObjectMgr.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/CSPAmount.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/CScriptEnumMgr.cpp": 0,
+  "Source/RagnarokServer/ZoneProcess/CSiegeTime.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/CSmeltingSystem.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/CStaticNPCAIDGenerator.cpp": 0,
   "Source/RagnarokServer/ZoneProcess/CStaticNpcMgr.cpp": 0,
