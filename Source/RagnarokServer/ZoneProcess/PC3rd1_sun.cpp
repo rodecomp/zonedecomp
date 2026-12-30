@@ -508,6 +508,7 @@ CActor::SKILL_RETURN CPC::GC_POISONINGWEAPON(const MSG_TYPE_SKILLDATA& in_Data)
 		this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL_GUILLONTINE_POISON);
 		return SKILL_RETURN_FAIL_CONDITION;
 	}
+	return SKILL_RETURN_SUCCESS;
 }
 
 

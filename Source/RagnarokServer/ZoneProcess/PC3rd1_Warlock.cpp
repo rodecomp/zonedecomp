@@ -753,6 +753,7 @@ CActor::SKILL_RETURN CPC::WL_READING_SB(CCharacter* in_cpTarget, const MSG_TYPE_
 		this->SkillUseAck((unsigned short)in_Data.SKID, 0, false, USESKILL_FAIL_SPELLBOOK);
 		return SKILL_RETURN_FAIL_CONDITION;
 	}
+	return SKILL_RETURN_SUCCESS;
 }
 
 // OFFSET: 0x004C403B
