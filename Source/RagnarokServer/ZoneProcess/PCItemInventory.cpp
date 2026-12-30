@@ -519,53 +519,53 @@ void CPCItemInventory::GetAllEquipedItemInfoWithBinaryFormat3(std::vector<unsign
 			return;
 		}
 
-		if (item->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
-			continue;
-
-		CITP* itp = g_itpMgr.GetITP(item->GetID());
-		if (itp == NULL)
+		if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1173, "found itp is NULL itid(%d), AID(%d) GID(%d)",
-				item->GetID(), pc->GetAccountID(), pc->GetCharacterID());
-			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1177, 4, timeGetTime());
-			return;
-		}
+			CITP* itp = g_itpMgr.GetITP(item->GetID());
+			if (itp == NULL)
+			{
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1173, "found itp is NULL itid(%d), AID(%d) GID(%d)",
+					item->GetID(), pc->GetAccountID(), pc->GetCharacterID());
+				pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1177, 4, timeGetTime());
+				return;
+			}
 
-		EQUIPMENTITEM_EXTRAINFO_V5 NotifyItem = { 0 };
-		NotifyItem.wItemSpriteNumber = itp->GetClass();
-		NotifyItem.ITID = item->GetID();
-		NotifyItem.RefiningLevel = item->GetRefiningLevel();
-		NotifyItem.type = (unsigned char)itp->GetType();
-		NotifyItem.index = item->GetIndex();
-		NotifyItem.WearState = item->GetWearState();
-		NotifyItem.slot = item->m_slotInfo;
-		const long hire = item->GetHireExpireDate();
-		const bool isFavorite = item->m_isFavorite;
-		NotifyItem.HireExpireDate = hire;
-		NotifyItem.bindOnEquipType = 0;
-		const bool isDamaged = static_cast<IVItEquipItem*>(item)->m_isDamaged;
-		const bool isIdentified = item->m_isIdentified;
-		NotifyItem.IsIdentified = isIdentified;
-		NotifyItem.IsDamaged = isDamaged;
-		NotifyItem.IsFavorite = isFavorite;
-		if (item->HasRandomOption())
-			*(ITEM_RANDOM_OPTIONS*)NotifyItem.RandomOption = *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption;
-		if (!itp->IsApparel())
-		{
-			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1237, "found itp is NULL itid(%d), AID(%d) GID(%d)",
-				item->GetID(), pc->GetAccountID(), pc->GetCharacterID());
-			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1241, 4, timeGetTime());
-			return;
+			EQUIPMENTITEM_EXTRAINFO_V5 NotifyItem = { 0 };
+			NotifyItem.wItemSpriteNumber = itp->GetClass();
+			NotifyItem.ITID = item->GetID();
+			NotifyItem.RefiningLevel = item->GetRefiningLevel();
+			NotifyItem.type = (unsigned char)itp->GetType();
+			NotifyItem.index = item->GetIndex();
+			NotifyItem.WearState = item->GetWearState();
+			NotifyItem.slot = item->m_slotInfo;
+			const long hire = item->GetHireExpireDate();
+			const bool isFavorite = item->m_isFavorite;
+			NotifyItem.HireExpireDate = hire;
+			NotifyItem.bindOnEquipType = 0;
+			const bool isDamaged = static_cast<IVItEquipItem*>(item)->m_isDamaged;
+			const bool isIdentified = item->m_isIdentified;
+			NotifyItem.IsIdentified = isIdentified;
+			NotifyItem.IsDamaged = isDamaged;
+			NotifyItem.IsFavorite = isFavorite;
+			if (item->HasRandomOption())
+				*(ITEM_RANDOM_OPTIONS*)NotifyItem.RandomOption = *(const ITEM_RANDOM_OPTIONS*)item->m_randomOption;
+			if (!itp->IsApparel())
+			{
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1237, "found itp is NULL itid(%d), AID(%d) GID(%d)",
+					item->GetID(), pc->GetAccountID(), pc->GetCharacterID());
+				pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventory.cpp", 1241, 4, timeGetTime());
+				return;
+			}
+			Request reqJob;
+			reqJob.SetID(6);
+			reqJob.par1 = 19;
+			m_owner->OnMediatorRequest(&reqJob);
+			NotifyItem.location = itp->GetLocation((short)reqJob.par2);
+			if (itp->m_isBindOnEquip == true)
+				NotifyItem.bindOnEquipType = item->m_isBind ? 2 : 1;
+			io_vecBuffer.insert(io_vecBuffer.end(), (unsigned char*)&NotifyItem,
+				(unsigned char*)&NotifyItem + sizeof(NotifyItem));
 		}
-		Request reqJob;
-		reqJob.SetID(6);
-		reqJob.par1 = 19;
-		m_owner->OnMediatorRequest(&reqJob);
-		NotifyItem.location = itp->GetLocation((short)reqJob.par2);
-		if (itp->m_isBindOnEquip == true)
-			NotifyItem.bindOnEquipType = item->m_isBind ? 2 : 1;
-		io_vecBuffer.insert(io_vecBuffer.end(), (unsigned char*)&NotifyItem,
-			(unsigned char*)&NotifyItem + sizeof(NotifyItem));
 	}
 }
 

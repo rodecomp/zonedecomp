@@ -5888,7 +5888,8 @@ PASERRET CPCItemInventoryMgr::ParseV4_INVENTORYITEMTYPE_EQUIPITEM(ITEMID in_ITID
 	if (g_petDefaultValue.IsPetEgg(item->GetID()) != 0)
 	{
 		Check_PetNameModified((int)item->GetUniqueIdentityNumV2(), &item->m_slotInfo);
-		if (static_cast<IVItEquipItem*>(item.get())->m_isDamaged != 0)
+		const bool isDamaged = static_cast<IVItEquipItem*>(item.get())->m_isDamaged;
+		if (isDamaged)
 		{
 			m_owner->CallPet(static_cast<IVItEquipItem*>(item.get()));
 			m_owner->SetInstantVar(CInstantVar::CALLED_PET_EGG, item->GetID());  // 0x4ffe41
