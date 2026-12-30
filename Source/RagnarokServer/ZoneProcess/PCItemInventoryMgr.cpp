@@ -1667,7 +1667,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		goto sendOutPacket;
 	if (itp->m_isUseEvent == true)
 	{
-		if (m_owner->m_itemScriptEventNo != 0 || m_owner->m_eventNo != 0)
+		if (m_owner->m_itemScriptEventNo != 0 || m_owner->GetEventNo() != 0)
 		{
 			outpacket.result = false;
 			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
@@ -1885,9 +1885,9 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 			break;
 		}
 		case 0x31f2:
+			P2_PACKET_ZC_MSG_VALUE packet;
 			if (m_owner->m_characterInfo.m_nChrSlotChangeCnt > 0)
 			{
-				P2_PACKET_ZC_MSG_VALUE packet;
 				P2_SendMsgValue(m_owner, packet, MSI_CHARSLOT_CHANGE_DUPLICATE, m_owner->m_characterInfo.m_nChrSlotChangeCnt);
 				outpacket.result = false;
 				m_owner->Send(sizeof(outpacket), (char*)&outpacket);
@@ -2266,7 +2266,7 @@ finish:
 	if (isEventConsume == true)
 		g_specialItmMgr.SendMsg(ITID, 7, m_owner->GetAccountID(), index);
 	CGeneticSlingItemMgr::GetObj()->OnConsume(ITID, m_owner);
-	if (item->GetUniqueIdentityNumV2() != 0 && m_owner->m_isSetEffectiveBySpecialItem == true)
+	if (0 != item->GetUniqueIdentityNumV2() && m_owner->m_isSetEffectiveBySpecialItem == true)
 	{
 		m_owner->AsyncSaveBodyItem();
 		Effect3rd::UpdateAll(m_owner);
