@@ -10515,6 +10515,7 @@ int IsSetting(unsigned int in_Kind);
 // FUNCTION: fn_04147
 void CPC::OnDead(unsigned long in_KillerAID, int& out_Result)
 {
+	__assume(this != 0);
 	if (GetEffectState() & EFFECTSTATE_MADOGEAR)
 		ResetEffectState(EFFECTSTATE_MADOGEAR);
 	m_pcSkill.ResetForceOfVanguard();
