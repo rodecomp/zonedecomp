@@ -38,6 +38,15 @@ char* ThreadSafeBuffer::Get()
 	return m_Buffers[threadID].text;
 }
 
+// OFFSET: 0x0075A778
+// FUNCTION: fn_22083
+template <>
+void std::allocator<std::_Tree_node<std::pair<int const, ThreadSafeBuffer::TEXT_BUFFER>, void*> >::deallocate(
+	std::_Tree_node<std::pair<int const, ThreadSafeBuffer::TEXT_BUFFER>, void*>* _Ptr, unsigned int _Count)
+{
+	std::_Deallocate<8, 0>(_Ptr, _Count * sizeof(std::_Tree_node<std::pair<int const, ThreadSafeBuffer::TEXT_BUFFER>, void*>));
+}
+
 // OFFSET: 0x00756047
 // FUNCTION: fn_21888
 DWORD	CServerInfoMgr::GetLocalIPAddr(int Type)
