@@ -1,6 +1,3 @@
-// CServerInfo: the servers' table (globalinfo's ServerInfo), read at startup. The lobby server's copy
-// (shared/ServerInfo.h) as the base build has it: the zone's server entries carry their addresses as text and a
-// ready/overpopulated state; the local server is found by SID (or by address, SID -1). Layout from the PDB.
 #ifndef __SERVERINFO
 #define	__SERVERINFO
 
@@ -57,7 +54,7 @@ typedef struct	_SERVERINFO {
 typedef		std::map<int, SERVERINFO*>		ServerInfoMAP;
 typedef		ServerInfoMAP::iterator		ServerInfoMAPIterator;
 
-class	CServerInfo {	// CServerInfoMgr in ASB6, without a connection of its own (pooled sessions)
+class	CServerInfoMgr {
 	public:
 		// --- logon42 additions ---
 		friend class CHSvrIOPacketHandler;
@@ -65,8 +62,8 @@ class	CServerInfo {	// CServerInfoMgr in ASB6, without a connection of its own (
 		// --- isvr63 additions ---
 		friend class CISvrIOPacketHandler;
 		// --- end isvr63 additions ---
-						CServerInfo();
-		virtual			~CServerInfo();
+						CServerInfoMgr();
+		virtual			~CServerInfoMgr();
 
 		int				GetServerPort(int SID);
 		void	        SetServerPort(int SID, int port);
@@ -77,24 +74,27 @@ class	CServerInfo {	// CServerInfoMgr in ASB6, without a connection of its own (
 		int				GetServerPrivatePort(int SID);
 		void			Set(int SID, bool bReady, bool bOverpopulation);
 		bool			IsActive(int SID) const;
+		// INLINED
 		int				GetLocalServerID() { return m_localServerInfo.SID; }
+		// INLINED
 		int				GetLocalServerPort() { return m_localServerInfo.Port; }  // procmgr65
 
 		const char*		GetServerName(int SID);  // ASB6 0x687460; name ours
 		bool			Init2(const int in_Type, const int in_SID);  // 0x756159
 		static bool		CreateInstance();  // ASB6 0x6873ae
 		static void		DestroyInstance();  // ASB6 0x687419
-		static CServerInfo*	GetObj() { return m_cpSelf; }
+		// INLINED
+		static CServerInfoMgr*	GetObj() { return m_cpSelf; }
 
 	private:
-		static CServerInfo*	m_cpSelf;  // ASB6 0x860c0c
+		static CServerInfoMgr*	m_cpSelf;
 		bool			m_bOK;
 		int				m_localServerType;
 		ServerInfoMAP	m_serverInfoMap;
 		SERVERINFO		m_localServerInfo;
 };
 
-#define g_serverInfo	(*CServerInfo::GetObj())
+#define g_serverInfo	(*CServerInfoMgr::GetObj())
 
 #pragma pack()
 

@@ -284,7 +284,7 @@ void TopPaint(HDC hdc, int x, int y)  // 0x690f42
 	TextOutA(hdc, x, y, "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX", strlen("XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX"));
 
 	sprintf_s(buf, sizeof(buf), "Path : %s ZSID(%d) ProcessID(%d)", GetRootPath(),
-		CServerInfo::GetObj() != NULL ? CServerInfo::GetObj()->GetLocalServerID() : 0, GetCurrentProcessId());
+		CServerInfoMgr::GetObj() != NULL ? CServerInfoMgr::GetObj()->GetLocalServerID() : 0, GetCurrentProcessId());
 	{
 		const COLORREF oldColor = GetTextColor(hdc);
 		SetTextColor(hdc, RGB(255, 100, 255));
@@ -677,7 +677,7 @@ public:
 	void Cleanup()  // 0x60526b, ASB7 0x68e6d4
 	{
 		NNetworkMgr::DestroyInstance();
-		CServerInfo::DestroyInstance();
+		CServerInfoMgr::DestroyInstance();
 		NODBCSessionMgr::GetObj()->Stop();
 		NODBCSessionMgr::DestroyInstance();
 		CAsyncWorkMgr::DestroyInstance();
@@ -836,7 +836,7 @@ std::pair<bool, std::string> lcApp::Startup()
 	if (!CashResult.first)
 		return std::make_pair(false, CashResult.second);
 
-	if (!CServerInfo::CreateInstance())
+	if (!CServerInfoMgr::CreateInstance())
 		return std::make_pair(false, "CServerInfoMgr::CreateInstance()");
 	if (!g_serverInfo.Init2(ZONEPROCESSSERVERTYPE, InstanceCZoneProcessLocalConfigMgr()->GetZSID()))
 		return std::make_pair(false, "InstanceCServerInfoMgr()->Init2()");

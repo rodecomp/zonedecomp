@@ -1,6 +1,3 @@
-// CServerInfo: the lobby server's copy (shared/ServerInfo.cpp) fixed back to the base build: the table is read with
-// plain SELECTs (FOREIGN_LANGUAGE), each entry keeps its addresses as text, and the local server is the zone entry
-// with the given SID (or, for SID -1, the zone entry on this machine's address).
 #include	"stdafx.h"
 #include	"ServerInfo.h"
 #include "AegisChanges.h"
@@ -43,7 +40,7 @@ char* CThreadText::Get()
 
 // OFFSET: 0x00756047
 // FUNCTION: fn_21888
-DWORD	CServerInfo::GetLocalIPAddr(int Type)
+DWORD	CServerInfoMgr::GetLocalIPAddr(int Type)
 {
 	return ::GetLocalIPAddr(Type);
 }
@@ -51,7 +48,7 @@ DWORD	CServerInfo::GetLocalIPAddr(int Type)
 
 // OFFSET: 0x0075608D
 // FUNCTION: fn_21890
-DWORD	CServerInfo::GetServerIPAddr(int SID)
+DWORD	CServerInfoMgr::GetServerIPAddr(int SID)
 {
 	ServerInfoMAP::const_iterator	iterator = m_serverInfoMap.find(SID);
 	if (iterator != m_serverInfoMap.end())
@@ -63,7 +60,7 @@ DWORD	CServerInfo::GetServerIPAddr(int SID)
 
 // OFFSET: 0x007560C0
 // FUNCTION: fn_21891
-int		CServerInfo::GetServerPort(int SID)
+int		CServerInfoMgr::GetServerPort(int SID)
 {
 	ServerInfoMAP::const_iterator	iterator = m_serverInfoMap.find(SID);
 	if (iterator != m_serverInfoMap.end())
@@ -75,7 +72,7 @@ int		CServerInfo::GetServerPort(int SID)
 
 // OFFSET: 0x0075662F
 // FUNCTION: fn_21897
-void	CServerInfo::SetServerPort(int SID, int port)
+void	CServerInfoMgr::SetServerPort(int SID, int port)
 {
 	ServerInfoMAPIterator	iterator = m_serverInfoMap.find(SID);
 	if (iterator != m_serverInfoMap.end())
@@ -84,7 +81,7 @@ void	CServerInfo::SetServerPort(int SID, int port)
 
 // OFFSET: 0x00756027
 // FUNCTION: fn_21887
-int		CServerInfo::GetDestinationSID(int target)
+int		CServerInfoMgr::GetDestinationSID(int target)
 {
 	if (target == TARGET_ONE_SID)
 		return	m_localServerInfo.DestinationOneSID;
@@ -96,7 +93,7 @@ int		CServerInfo::GetDestinationSID(int target)
 
 // OFFSET: 0x007560F3
 // FUNCTION: fn_21892
-DWORD	CServerInfo::GetServerPrivateIPAddr(int SID)
+DWORD	CServerInfoMgr::GetServerPrivateIPAddr(int SID)
 {
 	ServerInfoMAP::const_iterator	iterator = m_serverInfoMap.find(SID);
 	if (iterator != m_serverInfoMap.end())
@@ -109,7 +106,7 @@ DWORD	CServerInfo::GetServerPrivateIPAddr(int SID)
 
 // OFFSET: 0x007565F2
 // FUNCTION: fn_21896
-void	CServerInfo::Set(int SID, bool bReady, bool bOverpopulation)
+void	CServerInfoMgr::Set(int SID, bool bReady, bool bOverpopulation)
 {
 	ServerInfoMAPIterator	iterator;
 
@@ -121,7 +118,7 @@ void	CServerInfo::Set(int SID, bool bReady, bool bOverpopulation)
 
 // OFFSET: 0x007565B4
 // FUNCTION: fn_21895
-bool	CServerInfo::IsActive(int SID) const
+bool	CServerInfoMgr::IsActive(int SID) const
 {
 	ServerInfoMAP::const_iterator	iterator = m_serverInfoMap.find(SID);
 	if (iterator == m_serverInfoMap.end())
@@ -131,7 +128,7 @@ bool	CServerInfo::IsActive(int SID) const
 
 // OFFSET: 0x00756126
 // FUNCTION: fn_21893
-int		CServerInfo::GetServerPrivatePort(int SID)
+int		CServerInfoMgr::GetServerPrivatePort(int SID)
 {
 	ServerInfoMAPIterator	iterator;
 
@@ -143,11 +140,12 @@ int		CServerInfo::GetServerPrivatePort(int SID)
 }
 
 
-CServerInfo* CServerInfo::m_cpSelf = NULL;
+// GLOBAL: gl_00137
+CServerInfoMgr* CServerInfoMgr::m_cpSelf = NULL;
 
 // OFFSET: 0x00755E29
 // FUNCTION: fn_21880
-CServerInfo::CServerInfo()
+CServerInfoMgr::CServerInfoMgr()
 {
 	m_localServerInfo.ip = 0;
 	m_localServerInfo.SID = -1;
@@ -156,7 +154,7 @@ CServerInfo::CServerInfo()
 
 // OFFSET: 0x00755EC5
 // FUNCTION: fn_21882
-CServerInfo::~CServerInfo()
+CServerInfoMgr::~CServerInfoMgr()
 {
 	ServerInfoMAP& infos = m_serverInfoMap;
 	for (ServerInfoMAPIterator it = infos.begin(); it != infos.end(); ++it)
@@ -166,12 +164,12 @@ CServerInfo::~CServerInfo()
 
 // OFFSET: 0x00755FA2
 // FUNCTION: fn_21885
-bool CServerInfo::CreateInstance()
+bool CServerInfoMgr::CreateInstance()
 {
 	if (m_cpSelf != NULL)
 		return false;
 
-	m_cpSelf = new(std::nothrow) CServerInfo();
+	m_cpSelf = new(std::nothrow) CServerInfoMgr();
 	if (m_cpSelf == NULL)
 		return false;
 
@@ -187,7 +185,7 @@ bool CServerInfo::CreateInstance()
 
 // OFFSET: 0x0075600F
 // FUNCTION: fn_21886
-void CServerInfo::DestroyInstance()
+void CServerInfoMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
 	{
@@ -200,7 +198,7 @@ void CServerInfo::DestroyInstance()
 // address with the given SID (any with SID -1). False if the database fails.
 // OFFSET: 0x00756159
 // FUNCTION: fn_21894
-bool CServerInfo::Init2(const int in_Type, const int in_SID)
+bool CServerInfoMgr::Init2(const int in_Type, const int in_SID)
 {
 	m_localServerInfo.ip = GetLocalIPAddr(PUBLIC_OR_PRIVATE_IP_ADDRESS);
 	m_localServerInfo.IPstr = NIPAddapter(NIPAddr(m_localServerInfo.ip));
@@ -306,7 +304,7 @@ bool CServerInfo::Init2(const int in_Type, const int in_SID)
 
 // OFFSET: 0x00756057
 // FUNCTION: fn_21889
-const char* CServerInfo::GetServerName(int SID)
+const char* CServerInfoMgr::GetServerName(int SID)
 {
 	ServerInfoMAPIterator iter = m_serverInfoMap.find(SID);
 	if (iter != m_serverInfoMap.end())
