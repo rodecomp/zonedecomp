@@ -6394,6 +6394,7 @@ void CPC::ResetEffective(int index, int defaultValue)
 		m_pcBattle.SetSPAmountTime(6069, 10000, (short)-old1);
 		break;
 	case EFST_SUN_COMFORT:
+		break;
 	case EFST_AUTOSHADOWSPELL:
 		break;
 	default:
