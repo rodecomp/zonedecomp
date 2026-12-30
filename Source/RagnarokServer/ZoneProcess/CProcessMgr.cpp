@@ -622,7 +622,7 @@ StartupResult ZsvrStartupLog()
 // the quest events, the quest alarms and the cash shop's trade NPC
 StartupResult ZsvrStartup5st()
 {
-	if (!CQuestEventMgr::CreateInstance())
+	if (!CQuestMgr::CreateInstance())
 		return StartupResult(false, "CreateInstance()", "CQuestMgr");
 	if (!CQuestArlimiMgr::CreateInstance())
 		return StartupResult(false, "CreateInstance()", "CQuestArlimiMgr");
@@ -869,7 +869,7 @@ void ZsvrCleanup5st()
 	CEntryLobbyMgr::DestroyInstance();
 	CDynamicNpcMgr::DestroyInstance();
 	CQuestArlimiMgr::DestroyInstance();
-	CQuestEventMgr::DestroyInstance();
+	CQuestMgr::DestroyInstance();
 }
 
 void ZsvrCleanup4st()

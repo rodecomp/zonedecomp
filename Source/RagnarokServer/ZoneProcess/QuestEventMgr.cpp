@@ -1,5 +1,3 @@
-// CQuestEventMgr (base build: QuestEventMgr.obj): the quest missions of QuestMission.txt and the quest drops of the
-// monsters. The mission table is read by Initialize through CQuestTFile.
 #include "MonParameterMgr.h"  // first: ODBC.h before windows.h
 #include "QuestEventMgr.h"
 #include "QuestTFile.h"
@@ -13,11 +11,18 @@ using namespace std;
 
 extern CPathData g_pathData;
 
-CQuestEventMgr* CQuestEventMgr::m_cpSelf = NULL;
+// GLOBAL: gl_00152
+CQuestMgr* CQuestMgr::m_cpSelf = NULL;
+
+// OFFSET: 0x0070F9AC
+// FUNCTION: fn_19701
+inline CQuestMgr::CDropItem::~CDropItem()
+{
+}
 
 // OFFSET: 0x0070F7A4
 // FUNCTION: fn_19694
-CQuestEventMgr::CQuestEventMgr()
+CQuestMgr::CQuestMgr()
 {
 	m_bOK = false;
 	if (this->Init())
@@ -25,18 +30,18 @@ CQuestEventMgr::CQuestEventMgr()
 }
 
 // FOLDED: fn_00608
-bool CQuestEventMgr::Init()
+bool CQuestMgr::Init()
 {
 	return true;
 }
 
 // OFFSET: 0x0070FEFA
 // FUNCTION: fn_19709
-bool CQuestEventMgr::CreateInstance()
+bool CQuestMgr::CreateInstance()
 {
 	if (m_cpSelf != NULL)
 		return false;
-	m_cpSelf = new(nothrow) CQuestEventMgr;
+	m_cpSelf = new(nothrow) CQuestMgr;
 	if (m_cpSelf == NULL)
 		return false;
 	if (!m_cpSelf->m_bOK)
@@ -56,7 +61,7 @@ bool CQuestEventMgr::CreateInstance()
 
 // OFFSET: 0x0070FFB2
 // FUNCTION: fn_24747
-void CQuestEventMgr::DestroyInstance()
+void CQuestMgr::DestroyInstance()
 {
 	if (m_cpSelf != NULL)
 	{
@@ -67,14 +72,14 @@ void CQuestEventMgr::DestroyInstance()
 
 // OFFSET: 0x0070F9B3
 // FUNCTION: fn_19702
-CQuestEventMgr::~CQuestEventMgr()
+CQuestMgr::~CQuestMgr()
 {
 	Filnalize();
 }
 
 // OFFSET: 0x0070FF79
 // FUNCTION: fn_19710
-void CQuestEventMgr::Filnalize()
+void CQuestMgr::Filnalize()
 {
 	for (map<unsigned long, CQuestMission*>::iterator it = m_map.begin(); it != m_map.end(); ++it)
 	{
@@ -86,7 +91,7 @@ void CQuestEventMgr::Filnalize()
 
 // OFFSET: 0x0071035E
 // FUNCTION: fn_19724
-bool CQuestEventMgr::Initialize()
+bool CQuestMgr::Initialize()
 {
 	CQuestTFile file;
 	string fileName((const char*)g_pathData.SetFileName("QuestMission.txt"));
@@ -102,7 +107,7 @@ bool CQuestEventMgr::Initialize()
 
 // OFFSET: 0x0071041D
 // FUNCTION: fn_19725
-bool CQuestEventMgr::ReplaceAllMonsterName()
+bool CQuestMgr::ReplaceAllMonsterName()
 {
 	for (map<unsigned long, CQuestMission*>::iterator it = m_map.begin(); it != m_map.end(); ++it)
 	{
@@ -114,7 +119,7 @@ bool CQuestEventMgr::ReplaceAllMonsterName()
 
 // OFFSET: 0x0070FDE8
 // FUNCTION: fn_19708
-bool CQuestEventMgr::AddQuest(unsigned long questID, TQUEST_MISSION* mission)
+bool CQuestMgr::AddQuest(unsigned long questID, TQUEST_MISSION* mission)
 {
 	if (questID < 1 || mission == NULL)
 		return false;
@@ -144,7 +149,7 @@ bool CQuestEventMgr::AddQuest(unsigned long questID, TQUEST_MISSION* mission)
 
 // OFFSET: 0x00710288
 // FUNCTION: fn_19720
-bool CQuestEventMgr::GetQuest(unsigned long questID, TQUEST_MISSION* mission)
+bool CQuestMgr::GetQuest(unsigned long questID, TQUEST_MISSION* mission)
 {
 	if (questID != 0)
 	{
@@ -161,7 +166,7 @@ bool CQuestEventMgr::GetQuest(unsigned long questID, TQUEST_MISSION* mission)
 
 // OFFSET: 0x007101C3
 // FUNCTION: fn_19718
-int CQuestEventMgr::GetMobMaxCount(unsigned long questID, unsigned long mobIdent)
+int CQuestMgr::GetMobMaxCount(unsigned long questID, unsigned long mobIdent)
 {
 	if (questID != 0)
 	{
@@ -175,7 +180,7 @@ int CQuestEventMgr::GetMobMaxCount(unsigned long questID, unsigned long mobIdent
 
 // OFFSET: 0x007100BB
 // FUNCTION: fn_19714
-const TDATA_HUNT* CQuestEventMgr::GetHunt(unsigned long questID, __int64 huntIdent)
+const TDATA_HUNT* CQuestMgr::GetHunt(unsigned long questID, __int64 huntIdent)
 {
 	if (questID == 0)
 		return NULL;
@@ -185,7 +190,7 @@ const TDATA_HUNT* CQuestEventMgr::GetHunt(unsigned long questID, __int64 huntIde
 
 // OFFSET: 0x00710100
 // FUNCTION: fn_19715
-int CQuestEventMgr::GetMaxCountByIdent(unsigned long questID, __int64 huntIdent)
+int CQuestMgr::GetMaxCountByIdent(unsigned long questID, __int64 huntIdent)
 {
 	if (questID == 0)
 		return 0;
@@ -195,7 +200,7 @@ int CQuestEventMgr::GetMaxCountByIdent(unsigned long questID, __int64 huntIdent)
 
 // OFFSET: 0x00710145
 // FUNCTION: fn_19716
-QUEST_HUNT_IDENT CQuestEventMgr::GetMissionIdent(unsigned long questID, unsigned long mobIdent)
+QUEST_HUNT_IDENT CQuestMgr::GetMissionIdent(unsigned long questID, unsigned long mobIdent)
 {
 	if (questID != 0)
 	{
@@ -209,7 +214,7 @@ QUEST_HUNT_IDENT CQuestEventMgr::GetMissionIdent(unsigned long questID, unsigned
 
 // OFFSET: 0x00710205
 // FUNCTION: fn_19719
-string CQuestEventMgr::GetMobName(unsigned long questID, unsigned long mobIdent)
+string CQuestMgr::GetMobName(unsigned long questID, unsigned long mobIdent)
 {
 	if (questID < 1)
 		return "";
@@ -222,7 +227,7 @@ string CQuestEventMgr::GetMobName(unsigned long questID, unsigned long mobIdent)
 
 // OFFSET: 0x007102F6
 // FUNCTION: fn_19722
-bool CQuestEventMgr::IsFixedTime(unsigned long questID)
+bool CQuestMgr::IsFixedTime(unsigned long questID)
 {
 	map<unsigned long, CQuestMission*>::iterator it = m_map.find(questID);
 	if (it == m_map.end() || it->second == NULL)
@@ -232,7 +237,7 @@ bool CQuestEventMgr::IsFixedTime(unsigned long questID)
 
 // OFFSET: 0x0071007F
 // FUNCTION: fn_19713
-int CQuestEventMgr::GetFixedPlayTime(unsigned long questID, long startTime)
+int CQuestMgr::GetFixedPlayTime(unsigned long questID, long startTime)
 {
 	map<unsigned long, CQuestMission*>::iterator it = m_map.find(questID);
 	if (it == m_map.end() || it->second == NULL)
@@ -242,7 +247,7 @@ int CQuestEventMgr::GetFixedPlayTime(unsigned long questID, long startTime)
 
 // OFFSET: 0x00710189
 // FUNCTION: fn_19717
-unsigned long CQuestEventMgr::GetMissionPlayTime(unsigned long questID)
+unsigned long CQuestMgr::GetMissionPlayTime(unsigned long questID)
 {
 	map<unsigned long, CQuestMission*>::iterator it;
 	it = m_map.find(questID);
@@ -253,14 +258,14 @@ unsigned long CQuestEventMgr::GetMissionPlayTime(unsigned long questID)
 
 // OFFSET: 0x00710334
 // FUNCTION: fn_19723
-bool CQuestEventMgr::IsQuest(unsigned long questID)
+bool CQuestMgr::IsQuest(unsigned long questID)
 {
 	return m_map.end() != m_map.find(questID);
 }
 
 // OFFSET: 0x0070FACE
 // FUNCTION: fn_19706
-bool CQuestEventMgr::AddDropItem(int mobID, unsigned long questID, ITEMID itid, int random)
+bool CQuestMgr::AddDropItem(int mobID, unsigned long questID, ITEMID itid, int random)
 {
 	map<int, map<unsigned long, CDropItem> >::iterator it;
 	it = m_mapDropItem.find(mobID);
@@ -286,13 +291,13 @@ bool CQuestEventMgr::AddDropItem(int mobID, unsigned long questID, ITEMID itid, 
 
 // OFFSET: 0x007102CC
 // FUNCTION: fn_19721
-bool CQuestEventMgr::IsDropItemMonster(int mobID)
+bool CQuestMgr::IsDropItemMonster(int mobID)
 {
 	return m_mapDropItem.find(mobID) != m_mapDropItem.end();
 }
 // OFFSET: 0x0070FCFB
 // FUNCTION: fn_19707
-bool CQuestEventMgr::AddDropItemMonsterAll(unsigned long questID, ITEMID itid, int random)
+bool CQuestMgr::AddDropItemMonsterAll(unsigned long questID, ITEMID itid, int random)
 {
 	if (m_mapDropItemAllMonster.find(questID) != m_mapDropItemAllMonster.end())
 	{
@@ -307,14 +312,14 @@ bool CQuestEventMgr::AddDropItemMonsterAll(unsigned long questID, ITEMID itid, i
 
 // OFFSET: 0x00710699
 // FUNCTION: fn_19734
-bool CQuestEventMgr::IsDropItemAllMonster(unsigned long questID)
+bool CQuestMgr::IsDropItemAllMonster(unsigned long questID)
 {
 	return m_mapDropItemAllMonster.find(questID) != m_mapDropItemAllMonster.end();
 }
 
 // OFFSET: 0x00710036
 // FUNCTION: fn_19712
-std::tr1::tuple<bool, int, ITEMID> CQuestEventMgr::FindDropItemAllMonster(unsigned long questID)
+std::tr1::tuple<bool, int, ITEMID> CQuestMgr::FindDropItemAllMonster(unsigned long questID)
 {
 	map<unsigned long, CDropItem>::iterator drop = m_mapDropItemAllMonster.find(questID);
 	if (drop != m_mapDropItemAllMonster.end())
@@ -323,7 +328,7 @@ std::tr1::tuple<bool, int, ITEMID> CQuestEventMgr::FindDropItemAllMonster(unsign
 }
 // OFFSET: 0x0070FFCA
 // FUNCTION: fn_19711
-std::tr1::tuple<bool, int, ITEMID> CQuestEventMgr::FindDropItem(int mobID, unsigned long questID)
+std::tr1::tuple<bool, int, ITEMID> CQuestMgr::FindDropItem(int mobID, unsigned long questID)
 {
 	map<int, map<unsigned long, CDropItem> >::iterator it;
 	it = m_mapDropItem.find(mobID);

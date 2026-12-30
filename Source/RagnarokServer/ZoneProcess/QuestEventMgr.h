@@ -1,5 +1,3 @@
-// CQuestEventMgr: the quests' missions (QuestMission.txt, one CQuestMission per quest) and the monsters' quest drop
-// items (QuestEventMgr.cpp, base build PDB; one object, g_questEventMgr). Members as the PDB declares them.
 #pragma once
 #include "AegisBuilds.h"
 #include <map>
@@ -7,7 +5,7 @@
 #include <tuple>
 #include "QuestMission.h"
 
-class CQuestEventMgr
+class CQuestMgr
 {
 public:
 	// one drop: the item and its chance (percent)
@@ -16,9 +14,7 @@ public:
 	public:
 		CDropItem() {}
 		CDropItem(ITEMID itid, int random) : m_ITID(itid), m_nRandom(random) {}
-		// OFFSET: 0x0070F9AC
-		// FUNCTION: fn_19701
-		virtual ~CDropItem() {}
+		virtual ~CDropItem();
 
 		ITEMID m_ITID;
 		int m_nRandom;
@@ -29,8 +25,8 @@ public:
 	bool AddDropItemMonsterAll(unsigned long questID, ITEMID itid, int random);  // 0x70fcfb
 	bool IsDropItemAllMonster(unsigned long questID);  // 0x710699, name ours
 	std::tr1::tuple<bool, int, ITEMID> FindDropItemAllMonster(unsigned long questID);  // 0x710036, name ours
-	CQuestEventMgr();
-	virtual ~CQuestEventMgr();
+	CQuestMgr();
+	virtual ~CQuestMgr();
 	bool Initialize();
 	void Filnalize();
 	bool ReplaceAllMonsterName();
@@ -48,14 +44,15 @@ public:
 	// ASB7 makes the manager at the start (the program calls the class CQuestMgr), and reads the missions with it
 	static bool CreateInstance();  // 0x70fefa
 	static void DestroyInstance();  // 0x70ffb2
-	static CQuestEventMgr* GetObj() { return m_cpSelf; }
+	// INLINED
+	static CQuestMgr* GetObj() { return m_cpSelf; }
 private:
 	bool Init();  // always true; name ours
-	static CQuestEventMgr* m_cpSelf;  // 0x97f880
+	static CQuestMgr* m_cpSelf;
 	bool m_bOK;  // +0x4
 	std::map<int, std::map<unsigned long, CDropItem> > m_mapDropItem;
 	std::map<unsigned long, CDropItem> m_mapDropItemAllMonster;  // +0x10
 	std::map<unsigned long, CQuestMission*> m_map;
 };
 
-#define g_questEventMgr (*CQuestEventMgr::GetObj())
+#define g_questEventMgr (*CQuestMgr::GetObj())
