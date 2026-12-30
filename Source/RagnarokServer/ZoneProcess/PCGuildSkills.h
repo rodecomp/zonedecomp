@@ -1,0 +1,9 @@
+#pragma once
+#include "Actor.h"
+
+class CPC;
+struct MSG_TYPE_SKILLDATA;
+
+CActor::SKILL_RETURN GD_CHARGESHOUT_BEATING(CPC* pc, const MSG_TYPE_SKILLDATA& in_Data);
+CActor::SKILL_RETURN GD_CHARGESHOUT_FLAG(CPC* pc, const MSG_TYPE_SKILLDATA& in_Data);
+CActor::SKILL_RETURN GD_EMERGENCY_MOVE(CPC* pc, const MSG_TYPE_SKILLDATA& in_Data);
