@@ -197,6 +197,7 @@ short CNPC::SplashAttack(__int64 in_Damage, short in_X, short in_Y, int in_IsPus
 		msg.m_Cell1 = in_X;
 		msg.m_Cell2 = in_Y;
 		int property;
+		int plusDamage;
 		target->GetParameterValue(VAR_ISMAGICIMMUNE, property);
 		target->GetParameterValue(VAR_CURXPOS, pos.x);
 		target->GetParameterValue(VAR_CURYPOS, pos.y);
@@ -261,7 +262,7 @@ short CNPC::SplashAttack(__int64 in_Damage, short in_X, short in_Y, int in_IsPus
 		case SKID_NPC_EARTHQUAKE_K:
 		{
 			// what a player takes less or more from the caster's race and class
-			int plusDamage = 0;
+			plusDamage = 0;
 			if (target->GetType() == PC_TYPE)
 			{
 				CActorFormula_CommonSupport formula(static_cast<CPC*>(target));
