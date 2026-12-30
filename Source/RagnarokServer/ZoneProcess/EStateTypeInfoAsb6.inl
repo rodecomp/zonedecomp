@@ -4,28 +4,16 @@
 #include "AegisChanges.h"
 #include "ScriptFunc.h"
 #include "Skills/SkillTypeInfoAsb6.h"
+#include "SkillOperationAsb7.h"
 
 using SKcastingTMvarStuff::CIdentity;
 using SKcastingTMvarStuff::IDENTITY_EFST;
 
 namespace SkillStuff
 {
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
 const std::vector<CCharacter*> GetNeighborCharacterList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
 
-// the operations over a list of actors (ASB6's RTTI: SkillStuff::Operation_BT)
-class Operation_BT
-{
-public:
-	virtual void operator()(CActor* in_cpActor) const = 0;
-};
 
-// FOLDED: fn_02046
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
 }
 
 namespace

@@ -40,16 +40,12 @@
 #include <mmsystem.h>
 #include <list>
 #include <vector>
+#include "SkillOperationAsb7.h"
 
 
 
 namespace SkillStuff
 {
-struct Operation_BT
-{
-public:
-	virtual void operator()(CActor*) const = 0;
-};
 
 // OFFSET: 0x00452B8A
 // FUNCTION: fn_02605
@@ -477,16 +473,6 @@ CActor::SKILL_RETURN CPC::AB_JUDEX(CCharacter* in_cpTarget, const MSG_TYPE_SKILL
 	this->SplashAttack(value, x, y, 0, 1, 1, this->GetAccountID(), &blk, 0x64, 3);
 	return SKILL_RETURN_SUCCESS;
 }
-
-namespace SkillStuff
-{
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
-}  // namespace SkillStuff
 
 extern bool IsOn_SA_LANDPROTECTOR(CCharacter* in_cpCharacter);
 

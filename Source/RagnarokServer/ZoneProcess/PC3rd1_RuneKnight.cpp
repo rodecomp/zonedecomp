@@ -23,6 +23,7 @@
 #include "Skills/SK_RK_DRAGONBREATH.h"
 #include "Skills/SK_RK_DRAGONTRAINING.h"
 #include "Skills/SK_RK_STONEHARDSKIN.h"
+#include "SkillOperationAsb7.h"
 
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 
@@ -33,20 +34,8 @@ extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 #include "PCFormula_PhysicsSupport.h"
 namespace SkillStuff
 {
-struct Operation_BT
-{
-	virtual void operator()(CActor*) const = 0;
-};
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
-// name ours: Gravity's code walks the list that GetNeighborActorList returns in an inlined helper
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
 const std::vector<CCharacter*> GetNeighborCharacterList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
 }
-#include "SkillOperationAsb7.h"
 
 namespace
 {

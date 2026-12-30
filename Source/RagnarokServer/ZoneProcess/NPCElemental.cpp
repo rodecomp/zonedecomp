@@ -47,6 +47,7 @@
 #include "ExpParameter.h"
 #include <string.h>
 #include "ZoneEnums.h"
+#include "SkillOperationAsb7.h"
 
 // OFFSET: 0x005866EB
 // FUNCTION: fn_08269
@@ -1151,17 +1152,6 @@ CActor::SKILL_RETURN CNpcElemental::EL_ICE_NEEDLE(CCharacter* in_Target, const M
 	int percent = cpSkill->GetATKPercent(in_Data.skLevel);
 	SkillAttack(&msg, percent, 0x64, false);
 	return SKILL_RETURN_SUCCESS;
-}
-
-namespace SkillStuff {
-struct Operation_BT { virtual void operator()(CActor*) const = 0; };
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
-// name ours: the base walks the list that GetNeighborActorList returns in an inlined helper
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Op)
-{
-	for (std::vector<CActor*>::const_iterator it = in_List.begin(); it != in_List.end(); ++it)
-		in_Op(*it);
-}
 }
 
 namespace {

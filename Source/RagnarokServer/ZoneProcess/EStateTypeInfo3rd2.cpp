@@ -29,6 +29,7 @@
 #include "PCProperty.h"
 #include "SKILLATTACK_MSG.h"
 #include "ZoneEnums.h"
+#include "SkillOperationAsb7.h"
 
 // effect state, parameter (VAR) and skill IDs are the base build's numbers (ZoneEnums.h lacks most of these names)
 
@@ -39,28 +40,8 @@ void AKAITSUKIOperation(CCharacter* in_cpCharacter, __int64 in_Amount, int in_SK
 void SendPacket_ZC_NOTIFY_ACT(CCharacter* in_cpCharacter, unsigned long in_GID, unsigned long in_targetGID,
 	unsigned long in_startTime, int in_attackMT, int in_attackedMT, int in_damage, short in_count, unsigned char in_action,
 	int in_leftDamage);
-namespace SkillStuff
-{
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
-}
-
 // CPC's members not declared in PC.h yet: the critical bonus (+0x930), the property recalculator (+0x2170)
 // EFFECTIVE_INFO: the end time, then three values
-
-namespace SkillStuff
-{
-// the functor the skills hand to an area; the 2013 RTTI names it as the base of every *operation
-struct Operation_BT
-{
-	virtual void operator()(CActor* in_cpActor) const = 0;
-};
-// name ours: Gravity's code walks the list that GetNeighborActorList returns in an inlined helper
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
-}
 
 namespace
 {

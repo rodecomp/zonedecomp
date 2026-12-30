@@ -20,6 +20,19 @@ inline const std::vector<CActor*>& AsActors(const std::vector<CCharacter*>& in_L
 	return reinterpret_cast<const std::vector<CActor*>&>(in_List);
 }
 
+struct Operation_BT
+{
+	virtual void operator()(CActor*) const = 0;
+};
+const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
+// OFFSET: 0x004400E9
+// FUNCTION: fn_02046
+inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
+{
+	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
+		in_Operation(*iter);
+}
+
 struct Operation_BT_V2
 {
 	virtual void operator()(CCharacter*) const = 0;

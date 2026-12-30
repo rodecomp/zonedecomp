@@ -16,21 +16,7 @@
 #include "Skills/SK_SC_STRIPACCESSARY.h"
 #include "Skills/SK_WM_UNLIMITED_HUMMING_VOICE.h"
 #include "ZoneEnums.h"
-namespace SkillStuff
-{
-struct Operation_BT
-{
-	virtual void operator()(CActor*) const = 0;
-};
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
-// name ours: Gravity's code walks the list that GetNeighborActorList returns in an inlined helper
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
-}
-
+#include "SkillOperationAsb7.h"
 namespace
 {
 struct WM_UNLIMITED_HUMMING_VOICEoperation : public SkillStuff::Operation_BT

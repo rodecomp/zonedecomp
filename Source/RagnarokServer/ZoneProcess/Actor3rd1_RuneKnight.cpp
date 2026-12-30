@@ -19,26 +19,7 @@
 #include "Skills/SK_RK_WINDCUTTER.h"
 #include "Skills/SK_RK_IGNITIONBREAK.h"
 #include <vector>
-
-namespace SkillStuff
-{
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
-}
-
-namespace SkillStuff
-{
-// the functor the skills hand to an area; the 2013 RTTI names it as the base of every *operation
-struct Operation_BT
-{
-	virtual void operator()(CActor* in_cpActor) const = 0;
-};
-// name ours: Gravity's code walks the list that GetNeighborActorList returns in an inlined helper
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
-}
+#include "SkillOperationAsb7.h"
 
 namespace
 {

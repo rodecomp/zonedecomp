@@ -45,6 +45,7 @@
 #include "MSG_TYPE.h"
 #include "ZoneSkillGroupUniqueIDGenerator.h"
 #include "NCriticalErrorLog.h"
+#include "SkillOperationAsb7.h"
 
 #pragma pack(push, 1)
 struct PACKET_ZC_SPIRITS_HOMUN
@@ -910,21 +911,6 @@ CActor::SKILL_RETURN CNpcHomun::MH_MAGMA_FLOW(const int in_Level)
 namespace SkillStuff
 {
 const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_X, int in_Y, int in_Range);
-}
-
-namespace SkillStuff
-{
-// the functor the skills hand to an area; the 2013 RTTI names it as the base of every *operation
-struct Operation_BT
-{
-	virtual void operator()(CActor* in_cpActor) const = 0;
-};
-// name ours: the base walks the list that GetNeighborActorList returns in an inlined helper
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Op)
-{
-	for (std::vector<CActor*>::const_iterator it = in_List.begin(); it != in_List.end(); ++it)
-		in_Op(*it);
-}
 }
 
 namespace

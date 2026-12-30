@@ -27,18 +27,7 @@ bool IsOn_SA_LANDPROTECTOR(CCharacter* in_cpCharacter);
 
 namespace SkillStuff
 {
-struct Operation_BT
-{
-	virtual void operator()(CActor*) const = 0;
-};
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
 void PartyOperation(CPC* in_cpPC, int in_Range, Operation_BT& in_Op, bool in_IncludeSelf);
-// name ours: walks the list that GetNeighborActorList returns
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
 }  // namespace SkillStuff
 
 // ASB6 0x422fa2

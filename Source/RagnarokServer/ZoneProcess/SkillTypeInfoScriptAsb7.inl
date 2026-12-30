@@ -2,13 +2,10 @@
 // included by SkillTypeInfo3rd1_Mechanic.cpp after SkillTypeInfoAsb7.inc. Read from ASB7 (addresses at the functions);
 // local names and those of the functions that read the skill script are ours.
 #include <vector>
+#include "SkillOperationAsb7.h"
 
 namespace SkillStuff
 {
-struct Operation_BT
-{
-	virtual void operator()(CActor*) const = 0;
-};
 void PartyOperation(CPC* in_cpPC, int in_Range, Operation_BT& in_Op, bool in_IncludeSelf);
 }
 

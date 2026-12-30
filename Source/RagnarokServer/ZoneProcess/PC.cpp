@@ -122,6 +122,7 @@
 #include "CSmeltingSystem.h"
 #include "MAKABLEITEM_INFO.h"
 #include "CZNPC2Msg.h"
+#include "SkillOperationAsb7.h"
 
 
 #pragma pack(push, 1)
@@ -8899,21 +8900,6 @@ inline const std::vector<CCharacter*> GetNeighborCharacterList(CMapRes* in_cpMap
 	return result;
 }
 }  // namespace SkillStuff
-
-namespace SkillStuff
-{
-// the functor the skills hand to an area; the 2013 RTTI names it as the base of every *operation
-struct Operation_BT
-{
-	virtual void operator()(CActor* in_cpActor) const = 0;
-};
-// FOLDED: fn_02046
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
-}
 
 namespace
 {

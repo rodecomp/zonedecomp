@@ -41,6 +41,7 @@
 #include "Skills/SK_SR_GATEOFHELL.h"
 #include "EStateTypeInfoStates.h"
 #include "ZoneEnums.h"
+#include "SkillOperationAsb7.h"
 
 
 void SendPacket_ZC_NOTIFY_ACT(CCharacter* in_cpCharacter, unsigned long in_Src, unsigned long in_Dst,
@@ -578,26 +579,6 @@ CActor::SKILL_RETURN CPC::SR_TIGERCANNON(CCharacter* in_cpTarget, MSG_TYPE_SKILL
 // SR_HOWLINGOFLION (473e2f) and its per-actor functor (operator() at 473c7b, vtable 6e9784). The functor is built on
 // the stack with {caster, x, y, skLevel, dmg, fear}; every actor in range that the target test (vt 0x54) accepts is hit
 // and has its Sura states reset, then gets the fear handicap (state 0x1d).
-namespace SkillStuff
-{
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
-}
-
-namespace SkillStuff
-{
-// the functor the skills hand to an area; the 2013 RTTI names it as the base of every *operation
-struct Operation_BT
-{
-	virtual void operator()(CActor* in_cpActor) const = 0;
-};
-// name ours: Gravity's code walks the list that GetNeighborActorList returns in an inlined helper
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Operation)
-{
-	for (std::vector<CActor*>::const_iterator iter = in_List.begin(); iter != in_List.end(); ++iter)
-		in_Operation(*iter);
-}
-}
-
 namespace
 {
 struct SR_HOWLINGOFLIONoperation : public SkillStuff::Operation_BT

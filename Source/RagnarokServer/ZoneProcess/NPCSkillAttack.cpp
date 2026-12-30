@@ -36,6 +36,7 @@
 #include "ActorScheduler.h"
 #include "ESTATE_FROSTMISTY.h"
 #include "Skills/SK_WL_EARTHSTRAIN.h"
+#include "SkillOperationAsb7.h"
 
 extern int g_backpedalTable[][2];
 int GetDirectionX(const int in_Dir);  // PC.cpp
@@ -782,17 +783,6 @@ COMMAND_QUEUE* CNPC::SearchCommand(unsigned long commandID)
 			return &*it;
 	}
 	return NULL;
-}
-
-namespace SkillStuff {
-struct Operation_BT { virtual void operator()(CActor*) const = 0; };
-const std::vector<CActor*> GetNeighborActorList(CMapRes* in_cpMapRes, int in_xPos, int in_yPos, int in_Range);
-// name ours: the base walks the list that GetNeighborActorList returns in an inlined helper
-inline void ForEachActor(const std::vector<CActor*>& in_List, const Operation_BT& in_Op)
-{
-	for (std::vector<CActor*>::const_iterator it = in_List.begin(); it != in_List.end(); ++it)
-		in_Op(*it);
-}
 }
 
 namespace {
