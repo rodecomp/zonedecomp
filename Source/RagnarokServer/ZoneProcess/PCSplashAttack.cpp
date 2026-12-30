@@ -1117,7 +1117,7 @@ short CPC::SplashAttack(__int64 damage, short x, short y, int isPush, int range,
 				else if (ch->GetType() == NPC_MOB_TYPE)
 				{
 					int grade = 0;
-					ch->GetParameterValue(VAR_CLASS, grade);
+					[&]() { ch->GetParameterValue(VAR_CLASS, grade); }();
 					if (grade != 1)
 						SetHandicapState(BODY_STUN, ch, 1000, 100, GetServerRandom(1000, 0xfa0), 0, 0);
 				}
