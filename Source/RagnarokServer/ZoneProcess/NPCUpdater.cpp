@@ -1528,7 +1528,8 @@ void CNPCUpdater::GiveExpToPC()
 	std::list<ATTACK_PC>::iterator it = m_attackPC.begin();
 	while (it != m_attackPC.end())
 	{
-		totaldamage += (float)it->damage;
+		const float damage = (float)it->damage;
+		totaldamage += damage;
 		CCharacter* pc = CCharacterMgr::GetObj()->FastFindCharacter(it->AID);
 		if (pc == NULL)
 			it = m_attackPC.erase(it);
