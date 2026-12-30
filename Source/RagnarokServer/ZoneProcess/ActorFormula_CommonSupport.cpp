@@ -343,6 +343,12 @@ void CActorFormula_CommonSupport::Check_IMITATIONSKILL(CCharacter* target, unsig
 	}
 }
 
+// INLINED
+__declspec(noinline) static int GetNotifySkillID(int skillID)
+{
+	return skillID;
+}
+
 // OFFSET: 0x005760D9
 // FUNCTION: fn_07840
 bool CActorFormula_CommonSupport::Check_ReflectMagicDamage(CCharacter* target, int damage, SKILLATTACK_MSG* msg,
@@ -359,7 +365,7 @@ bool CActorFormula_CommonSupport::Check_ReflectMagicDamage(CCharacter* target, i
 	if (percent > 0 && percent > GetServerRandom(0, 20000) % 100)
 	{
 		ConstraintReflectDamage(target, damage);
-		const int skillID = msg->SKID;
+		const int skillID = GetNotifySkillID(msg->SKID);
 		if (m_actor->GetType() == PC_TYPE)
 			((CPC*)m_actor)->NotifySkillAction(target, target, m_actor, damage, msg->m_HitCount, -1, skillID);
 		else
