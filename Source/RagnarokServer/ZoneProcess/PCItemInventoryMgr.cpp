@@ -1573,7 +1573,6 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	ITEMREUSE itemReuseInfo;
 	int result;
 	short jobCategory;
-	unsigned short busyMsg;
 
 	outpacket.PacketType = HEADER_ZC_USE_ITEM_ACK2;
 	outpacket.index = index;
@@ -1612,9 +1611,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	{
 		outpacket.result = false;
 		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-		busyMsg = MSI_BUSY;
-	sendBusyMsg:
-		m_owner->SendZCMsg(busyMsg);
+		m_owner->SendZCMsg(MSI_BUSY);
 		return;
 	}
 	item = m_bodyItem.SearchItemByIndex(index);
@@ -1706,8 +1703,8 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 	{
 		outpacket.result = false;
 		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-		busyMsg = 0xaf4;
-		goto sendBusyMsg;
+		m_owner->SendZCMsg(0xaf4);
+		return;
 	}
 	if (NEO_PACKAGEITEM::CActualNeoPackageItem::GetObj()->IsPackageItem(ITID))
 	{
@@ -1753,7 +1750,8 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 			skill += maker;
 			amount += (m_owner->m_pcBattle.GetHealPercent_ITEM(ITID) + skill) * amount / 100;
 			m_owner->GetModifiedHealAmount(amount);
-			m_owner->m_HPAmount += amount;
+			CPC* pc = m_owner;
+			pc->m_HPAmount += amount;
 			if ((int)m_owner->m_HPAmount > m_owner->GetMaxHP())
 			{
 				const __int64 maxAmount = m_owner->GetMaxHP();
@@ -1847,7 +1845,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		{
 			P2_PACKET_ZC_MSG_VALUE changePacket;
 			P2_PACKET_ZC_MSG_VALUE guildPacket;
-			P2_PACKET_ZC_MSG_VALUE partyPacket;
+			P2_PACKET_ZC_MSG_VALUE slotPacket;
 			P2_PACKET_ZC_MSG_VALUE* pMsgPacket;
 			switch (ITID)
 			{
@@ -1877,6 +1875,7 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 					m_owner->GetParameterValue(VAR_GROUPID, var);
 					if (var != 0)
 					{
+						P2_PACKET_ZC_MSG_VALUE partyPacket;
 						partyPacket.PacketType = HEADER_ZC_MSG_VALUE;
 						partyPacket.msg = MSI_CHARNAME_CHANGE_FILED_PARTYMEMBER;
 						partyPacket.value = m_owner->m_characterInfo.m_nCharNameChangeCnt;
@@ -1891,7 +1890,6 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 				const int cnt = m_owner->m_characterInfo.m_nChrSlotChangeCnt;
 				if (cnt > 0)
 				{
-					P2_PACKET_ZC_MSG_VALUE slotPacket;
 					slotPacket.PacketType = HEADER_ZC_MSG_VALUE;
 					slotPacket.msg = MSI_CHARSLOT_CHANGE_DUPLICATE;
 					slotPacket.value = cnt;
