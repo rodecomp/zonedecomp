@@ -919,13 +919,16 @@ CActor::SKILL_RETURN CPCFriendClass::KG_KAGEHUMI(CPC* in_cpPlayer, const MSG_TYP
 	KG_KAGEHUMIoperation operation(in_cpPlayer);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPlayer->GetMapRes(), x, y, cpSK_KG_KAGEHUMI->GetApplyRadius(in_Data.skLevel)), operation);
 	int tm = cpSK_KG_KAGEHUMI->GetContinuousTM(in_Data.skLevel);
-	for (std::vector<CActor*>::iterator it = operation.m_list.begin(); it != operation.m_list.end(); ++it)
+	if (!operation.m_list.empty())
 	{
-		CActor* a = *it;
-		if (a->GetType() != PC_TYPE)
-			continue;
-		if (operation.IsApplyTarget(a) == true)
-			a->SetEffective(EFST_KG_KAGEHUMI, tm, 1, 0, 0, 0);
+		for (std::vector<CActor*>::iterator it = operation.m_list.begin(); it != operation.m_list.end(); ++it)
+		{
+			CActor* a = *it;
+			if (a->GetType() != PC_TYPE)
+				continue;
+			if (operation.IsApplyTarget(a) == true)
+				a->SetEffective(EFST_KG_KAGEHUMI, tm, 1, 0, 0, 0);
+		}
 	}
 	return CActor::SKILL_RETURN_SUCCESS;
 }
