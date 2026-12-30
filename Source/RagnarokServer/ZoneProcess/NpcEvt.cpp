@@ -1488,45 +1488,6 @@ void CNpcEvt::OnCashItemList(CPC* pc, int in_CashPoint, int in_Point)
 	}
 }
 
-// a player's name with its last two characters hidden when `mask` is set (the special item announcement)
-// OFFSET: 0x004F587A
-// FUNCTION: fn_05580
-std::vector<char> GetMarkingName(const char *name, bool mask)
-{
-	std::vector<char> result(name, name + 0x18);
-	if (!mask)
-		return result;
-	unsigned int pos = 0;
-	for (int i = 0; i < 0x18; ) {
-		if (name[i] == 0)
-			break;
-		pos = (pos << 16) + i;
-		if (IsDBCSLeadByte(name[i]))
-			i += 2;
-		else
-			i++;
-	}
-	int last = pos & 0xffff;
-	if (last >= 2) {
-		if (IsDBCSLeadByte(name[last])) {
-			for (int j = 0; j < 2; j++)
-				result[last + j] = '*';
-			return result;
-		}
-		result[last] = '*';
-	}
-	int prev = pos >> 16;
-	if (prev >= 2) {
-		if (IsDBCSLeadByte(name[prev])) {
-			for (int j = 0; j < 2; j++)
-				result[prev + j] = '*';
-		} else {
-			result[prev] = '*';
-		}
-	}
-	return result;
-}
-
 // OFFSET: 0x00549244
 // FUNCTION: fn_06971
 void CNpcEvt::OnChangeItem(unsigned long aid, int itid, int count, int key, int announce, int log)

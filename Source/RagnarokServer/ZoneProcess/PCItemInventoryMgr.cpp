@@ -15,8 +15,6 @@
 #include "AsyncDBWork/Effect3rdUpdateAllADBWork.h"
 #include <new>
 
-std::vector<char> GetMarkingName(const char* name, bool mask);  // NpcEvt.cpp's
-
 extern int g_ForeignCode;  // ZoneProcess.cpp, no source
 extern CItemLog g_itemLog;  // ItemLog.cpp's
 void CopyEquipItemSlotInfo(EQUIPSLOTINFO* out_Slot, EQUIPSLOTINFO* in_Slot);
@@ -2550,6 +2548,24 @@ void CPCItemInventoryMgr::OnInventoryTab(const int index, bool tab)
 	m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 }
 
+// OFFSET: 0x004F5977
+// FUNCTION: fn_05582
+void CPCItemInventoryMgr::GetAssistantVendingItems(std::vector<unsigned short>& out_List)
+{
+	for (std::vector<CARItemPtr>::iterator iter = m_bodyItem.GetDataBeginIterator(); iter != m_bodyItem.GetDataEndIterator(); ++iter)
+	{
+		IVItItem* const item = iter->get();
+		CITP* const itp = g_itpMgr.GetITP(item->m_ID);
+		if (itp == NULL || TYPE_QUEST == itp->GetType() || (item->IsMovable() & 2))
+			continue;
+		if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM && !item->m_isIdentified)
+			continue;
+		if (IsSwapEquipItem(item->GetIndex(), false))
+			continue;
+		out_List.push_back(item->GetIndex());
+	}
+}
+
 // OFFSET: 0x004F59FB
 // FUNCTION: fn_05583
 short CPCItemInventoryMgr::GetStatusValueOfEquipedItem(unsigned long var)
@@ -4055,6 +4071,44 @@ std::string CPCItemInventoryMgr::GetStoreName()
 int CPCItemInventoryMgr::IsStoreOpen()
 {
 	return m_storeItem.IsOpen();
+}
+
+// OFFSET: 0x004F587A
+// FUNCTION: fn_05580
+std::vector<char> GetMarkingName(const char* name, bool mask)
+{
+	std::vector<char> result(name, name + 0x18);
+	if (!mask)
+		return result;
+	unsigned int pos = 0;
+	for (int i = 0; i < 0x18; ) {
+		if (name[i] == 0)
+			break;
+		pos = (pos << 16) + i;
+		if (IsDBCSLeadByte(name[i]))
+			i += 2;
+		else
+			i++;
+	}
+	int last = pos & 0xffff;
+	if (last >= 2) {
+		if (IsDBCSLeadByte(name[last])) {
+			result[last] = '*';
+			result[last + 1] = '*';
+			return result;
+		}
+		result[last] = '*';
+	}
+	int prev = pos >> 16;
+	if (prev >= 2) {
+		if (IsDBCSLeadByte(name[prev])) {
+			result[prev] = '*';
+			result[prev + 1] = '*';
+			return result;
+		}
+		result[prev] = '*';
+	}
+	return result;
 }
 
 // OFFSET: 0x004F5961
@@ -6999,9 +7053,6 @@ struct P6_PACKET_ZC_USE_ITEM_ACK
 	bool result;
 };
 #pragma pack(pop)
-
-std::vector<char> GetMarkingName(const char* name, bool mask);
-  // NpcEvt.cpp
 
 // ASB7 0x4f9f1e, name ours: gives the content of a package item the player doesn't have (the script command
 // ConsumePackageItem). 0: given, 1: no places, 2: too heavy, 3: refused by IsUnPackItem

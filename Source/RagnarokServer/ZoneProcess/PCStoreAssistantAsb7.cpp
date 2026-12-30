@@ -250,25 +250,6 @@ int CPCItemInventoryMgr::OpenAssistantVending(const short in_xPos, const short i
 	return StoreAssistant::RESULT_OK;
 }
 
-// 0x4f5977: what an assistant may sell
-// OFFSET: 0x004F5977
-// FUNCTION: fn_05582
-void CPCItemInventoryMgr::GetAssistantVendingItems(std::vector<unsigned short>& out_List)
-{
-	for (std::vector<CARItemPtr>::iterator iter = m_bodyItem.GetDataBeginIterator(); iter != m_bodyItem.GetDataEndIterator(); ++iter)
-	{
-		IVItItem* const item = iter->get();
-		CITP* const itp = g_itpMgr.GetITP(item->m_ID);
-		if (itp == NULL || TYPE_QUEST == itp->GetType() || (item->IsMovable() & 2))
-			continue;
-		if (item->GetType() == INVENTORYITEMTYPE_EQUIPITEM && !item->m_isIdentified)
-			continue;
-		if (IsSwapEquipItem(item->GetIndex(), false))
-			continue;
-		out_List.push_back(item->GetIndex());
-	}
-}
-
 void StoreAssistant::SendResult(CPC* in_pPC, const int in_Skill, const int in_Result)
 {
 	PACKET_ZC_ASSISTANT_RESULT packet = { 0xa81, static_cast<unsigned char>(in_Skill), static_cast<unsigned char>(in_Result) };

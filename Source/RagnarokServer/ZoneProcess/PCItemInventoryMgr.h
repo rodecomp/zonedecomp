@@ -314,3 +314,4 @@ public:
 };
 
 void PurchaseMarketItem(CPC* in_cpPlayer, const std::vector<CPCItemInventoryMgr::CZ_MARKET_ITEM>& in_items);
+std::vector<char> GetMarkingName(const char* name, bool mask);
