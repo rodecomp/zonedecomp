@@ -118,10 +118,13 @@ class CTriggerSetNormalAttackedIn : public NTriggerSet
 {
 public:
 	typedef void (*FUNC)(CCharacter* in_cpChar);
-	struct lcData
+	class lcData
 	{
+	public:
 		bool operator==(const lcData& in_rhs) const { return id == in_rhs.id; }
 		lcData(const int in_ID, FUNC in_Func) : id(in_ID), func(in_Func) {}
+		// OFFSET: 0x00722C81
+		// FUNCTION: fn_20180
 		virtual ~lcData() {}
 		int id;
 		FUNC func;
