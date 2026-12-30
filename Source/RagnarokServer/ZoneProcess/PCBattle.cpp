@@ -3615,6 +3615,7 @@ void CPCBattle::ProcessRegionSkill(int in_SKID, short in_range, CCharacter* in_e
 				}
 				break;
 			case SKID_AB_ORATIO:
+			{
 				int isMagicImmune;
 				if (ch->IsTarget(m_pc, 0))
 				{
@@ -3629,6 +3630,7 @@ void CPCBattle::ProcessRegionSkill(int in_SKID, short in_range, CCharacter* in_e
 					}
 				}
 				break;
+			}
 			}
 		}
 	}
