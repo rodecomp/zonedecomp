@@ -3788,13 +3788,13 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 		if (partner == NULL)
 			return;
 		int amount;
+		int maxHP;
 		if (partner->GetEffective(EFST_BERSERK, 0) > 0)
 		{
 			amount = 0;
 		}
 		else
 		{
-			int maxHP;
 			GetParameterValue(VAR_MAXHP, maxHP);
 			if (maxHP < 10) return;
 			UpdateParameterValue(VAR_HP, -maxHP * 10 / 100);
