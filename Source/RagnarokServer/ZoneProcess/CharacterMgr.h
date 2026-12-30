@@ -31,6 +31,12 @@ class CITZMsg;
 class IVItEquipItem;
 struct ITEM_INFO;
 
+struct SKILL_CELL_OFFSET
+{
+	/* 0000 */ short x;
+	/* 0002 */ short y;
+};
+
 // PC_INDEX_DATA (base build PDB): where a player's account ID is in m_PC, and since when
 struct PC_INDEX_DATA
 {
@@ -99,6 +105,10 @@ public:
 		ADD_PC_PLAYING_SKILL = 0x10,  // the cells go to the player's playing skills
 		ADD_NPC_PLAYING_SKILL = 0x20,  // to the monster's
 	};
+	CSkill* CreateSkillGroup(const int in_xPos, const int in_yPos, CMapRes* const in_cpMapRes, const int in_Job,
+		CCharacter* const in_cpCreator, unsigned long in_ExpiredTime, const short in_Level, const unsigned short in_SKID,
+		const int in_Par1, const int in_Par2, const int in_IgnorePath,
+		const std::vector<SKILL_CELL_OFFSET> in_Cells, const char in_RadiusRange, const int in_Option);
 	CSkill* CreateSkillGroup(const int in_xPos, const int in_yPos, CMapRes* const in_cpMapRes, const int in_Job,
 		CCharacter* const in_cpCreator, unsigned long in_ExpiredTime, const short in_Level, const unsigned short in_SKID,
 		const int in_Par1, const int in_Par2, const int in_IgnorePath,

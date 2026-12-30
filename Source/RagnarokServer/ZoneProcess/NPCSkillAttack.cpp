@@ -1611,7 +1611,7 @@ void CNPC::CollideSplashAttack(int in_Damage, CCharacter* const in_cpSrc, CChara
 void MG_THUNDERSTORM(CActor* in_cpCaster, int in_xPos, int in_yPos, int in_SKLevel, int in_SPCost);
   // PC1st_Magician.cpp
 
-std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_xPos, int in_yPos, int in_toX, int in_toY);  // CharacterMgr.cpp
+std::pair<int, std::vector<SKILL_CELL_OFFSET> > GetFireWallCells(short in_xPos, short in_yPos, int in_toX, int in_toY);  // CharacterMgr.cpp
 
 // OFFSET: 0x005568D3
 // FUNCTION: fn_07252
@@ -4046,7 +4046,7 @@ void CNPC::MG_FIREWALL(const int in_SKLevel, const int in_xPos, const int in_yPo
 	const int yPos = m_pathInfo.m_moveInfo.yPos;
 	if (!m_mapRes->IsDirectPath2(xPos, yPos, in_xPos, in_yPos, 1))
 		return;
-	const std::pair<int, std::vector<std::pair<short, short> > > wallCells = GetFireWallCells(xPos, yPos, in_xPos, in_yPos);
+	const std::pair<int, std::vector<SKILL_CELL_OFFSET> > wallCells = GetFireWallCells((short)xPos, (short)yPos, in_xPos, in_yPos);
 	CCharacterMgr::GetObj()->CreateSkillGroup(in_xPos, in_yPos, m_mapRes, 0x7f, this, timeGetTime() + in_duration, (short)in_SKLevel,
 		SKID_MG_FIREWALL, in_SKLevel + 4, 0, 1, wallCells.second, (char)wallCells.first, 0);
 }

@@ -5539,7 +5539,7 @@ int CPC::GetOldTrapCountFromSkillID(int in_SKID)
 	return count;
 }
 
-std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_xPos, int in_yPos, int in_toX, int in_toY);  // CharacterMgr.cpp
+std::pair<int, std::vector<SKILL_CELL_OFFSET> > GetFireWallCells(short in_xPos, short in_yPos, int in_toX, int in_toY);
 // OFFSET: 0x004945F0
 // FUNCTION: fn_04162
 void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
@@ -5559,7 +5559,7 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	{
 		UpdateParameterValue(VAR_SP, -msgSP);
 		int index = m_pcSkill.GetFireWallIndex();
-		const std::pair<int, std::vector<std::pair<short, short> > > wallCells = GetFireWallCells((unsigned short)m_pathInfo.m_moveInfo.xPos,
+		const std::pair<int, std::vector<SKILL_CELL_OFFSET> > wallCells = GetFireWallCells((unsigned short)m_pathInfo.m_moveInfo.xPos,
 			(unsigned short)m_pathInfo.m_moveInfo.yPos, msgX, msgY);
 		CSkill* wall = CCharacterMgr::GetObj()->CreateSkillGroup(msgX, msgY, m_mapRes, 127, this,
 			timeGetTime() + data->data4, (short)msgLevel, 18, msgLevel + 4, index, 1, wallCells.second, (char)wallCells.first, 0);

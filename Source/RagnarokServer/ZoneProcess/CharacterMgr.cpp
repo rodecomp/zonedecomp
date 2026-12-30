@@ -1774,6 +1774,87 @@ CSkill* CCharacterMgr::CreateSkill2(const unsigned int in_SKGroupUniqueID, const
 CSkill* CCharacterMgr::CreateSkillGroup(const int in_xPos, const int in_yPos, CMapRes* const in_cpMapRes,
 	const int in_Job, CCharacter* const in_cpCreator, unsigned long in_ExpiredTime, const short in_Level,
 	const unsigned short in_SKID, const int in_Par1, const int in_Par2, const int in_IgnorePath,
+	const std::vector<SKILL_CELL_OFFSET> in_Cells, const char in_RadiusRange, const int in_Option)
+{
+	if (in_cpMapRes == NULL || in_cpMapRes->m_asb6Unknown30 != 0)
+		return NULL;
+
+	CSkill* owner = AllocSkill();
+	if (owner == NULL)
+		return NULL;
+
+	const unsigned int group = CZoneSkillGroupUniqueIDGenerator::GetObj()->Alloc();
+	owner->Init2(group, in_xPos, in_yPos, in_cpMapRes, in_Job, in_cpCreator->GetAccountID(), 9999, in_Level, in_SKID,
+		in_Par1, in_Par2, in_RadiusRange, 0, CSkill::GROUP_OWNER | CSkill::GROUP_UNSEEN);
+	if (!AddCharacter(owner))
+	{
+		Free(owner);
+		return NULL;
+	}
+
+	int creatorXpos = 0;
+	int creatorYpos = 0;
+	in_cpCreator->GetParameterValue(VAR_CURXPOS, creatorXpos);
+	in_cpCreator->GetParameterValue(VAR_CURYPOS, creatorYpos);
+
+	std::set<unsigned long> cells;
+	for (std::vector<SKILL_CELL_OFFSET>::const_iterator iter = in_Cells.begin(); iter != in_Cells.end(); ++iter)
+	{
+		const int x = in_xPos + iter->x;
+		const int y = in_yPos + iter->y;
+		if (!in_cpMapRes->IsValidPosition(x, y))
+			continue;
+		if (in_IgnorePath == 0)
+		{
+			if (!in_cpMapRes->IsMovableCell(x, y))
+				continue;
+			if (!in_cpMapRes->IsDirectPath(creatorXpos, creatorYpos, x, y, 0))
+				continue;
+		}
+		if (!IsPossibleCreateSkill(in_cpCreator->GetAccountID(), group, in_SKID, in_Level, x, y, in_cpMapRes,
+				in_ExpiredTime))
+			continue;
+
+		CSkill* cell = AllocSkill();
+		if (cell == NULL)
+			continue;
+		cell->Init2(group, x, y, in_cpMapRes, in_Job, in_cpCreator->GetAccountID(), in_ExpiredTime, in_Level, in_SKID,
+			in_Par1, in_Par2, 0, owner->GetAccountID(), 6);
+		if (!AddCharacter(cell))
+		{
+			Free(cell);
+			continue;
+		}
+		cells.insert(cell->GetAccountID());
+
+		if (in_Option & ADD_PC_PLAYING_SKILL)
+		{
+			if (in_cpCreator->GetType() == PC_TYPE)
+				((CPC*)in_cpCreator)->m_pcSkill.AddPlayingSkill(cell->GetAccountID(), iter->x, iter->y);
+		}
+		else if (in_Option & ADD_NPC_PLAYING_SKILL)
+		{
+			if (in_cpCreator->GetType() == NPC_TYPE)
+				((CNPC*)in_cpCreator)->m_npcSkill.AddPlayingSkill(cell->GetAccountID(), cell->GetSKID(), iter->x,
+					iter->y);
+		}
+	}
+
+	if (cells.empty())
+	{
+		RemoveCharacter(owner);
+		return NULL;
+	}
+
+	owner->SetGroupCells(cells);
+	return owner;
+}
+
+
+// FOLDED: fn_08734
+CSkill* CCharacterMgr::CreateSkillGroup(const int in_xPos, const int in_yPos, CMapRes* const in_cpMapRes,
+	const int in_Job, CCharacter* const in_cpCreator, unsigned long in_ExpiredTime, const short in_Level,
+	const unsigned short in_SKID, const int in_Par1, const int in_Par2, const int in_IgnorePath,
 	const std::vector<std::pair<short, short> > in_Cells, const char in_RadiusRange, const int in_Option)
 {
 	if (in_cpMapRes == NULL || in_cpMapRes->m_asb6Unknown30 != 0)
@@ -1853,26 +1934,26 @@ CSkill* CCharacterMgr::CreateSkillGroup(const int in_xPos, const int in_yPos, CM
 // 0x599b78, name ours: the cells of a fire wall as offsets from its middle, and how far they reach from it
 // OFFSET: 0x00599B78
 // FUNCTION: fn_08760
-std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_xPos, int in_yPos, int in_toX, int in_toY)
+std::pair<int, std::vector<SKILL_CELL_OFFSET> > GetFireWallCells(short in_xPos, short in_yPos, int in_toX, int in_toY)
 {
 	const float slope = (float)((double)(float)(in_toY - (short)in_yPos) / ((double)(float)(in_toX - (short)in_xPos) + 0.0001));
 
-	std::pair<int, std::vector<std::pair<short, short> > > result;
-	std::pair<short, short> pos(0, 0);
+	std::pair<int, std::vector<SKILL_CELL_OFFSET> > result;
+	SKILL_CELL_OFFSET pos = { 0, 0 };
 	result.second.push_back(pos);
 	if (std::abs(slope) <= 0.3333333333333333)
 	{
-		pos.second = -1;
+		pos.y = -1;
 		result.second.push_back(pos);
-		pos.second = 1;
+		pos.y = 1;
 		result.second.push_back(pos);
 		result.first = 1;
 	}
 	else if (std::abs(slope) >= 3)
 	{
-		pos.first = -1;
+		pos.x = -1;
 		result.second.push_back(pos);
-		pos.first = 1;
+		pos.x = 1;
 		result.second.push_back(pos);
 		result.first = 1;
 	}
@@ -1880,32 +1961,32 @@ std::pair<int, std::vector<std::pair<short, short> > > GetFireWallCells(int in_x
 	{
 		if (slope < 0)
 		{
-			pos.first = -1;
-			pos.second = -1;
+			pos.x = -1;
+			pos.y = -1;
 			result.second.push_back(pos);
-			pos.first = 1;
-			pos.second = 1;
+			pos.x = 1;
+			pos.y = 1;
 			result.second.push_back(pos);
-			pos.first = 0;
-			pos.second = -1;
+			pos.x = 0;
+			pos.y = -1;
 			result.second.push_back(pos);
-			pos.first = 1;
-			pos.second = 0;
+			pos.x = 1;
+			pos.y = 0;
 			result.second.push_back(pos);
 		}
 		else
 		{
-			pos.first = 1;
-			pos.second = -1;
+			pos.x = 1;
+			pos.y = -1;
 			result.second.push_back(pos);
-			pos.first = -1;
-			pos.second = 1;
+			pos.x = -1;
+			pos.y = 1;
 			result.second.push_back(pos);
-			pos.first = 0;
-			pos.second = -1;
+			pos.x = 0;
+			pos.y = -1;
 			result.second.push_back(pos);
-			pos.first = -1;
-			pos.second = 0;
+			pos.x = -1;
+			pos.y = 0;
 			result.second.push_back(pos);
 		}
 		result.first = 2;
