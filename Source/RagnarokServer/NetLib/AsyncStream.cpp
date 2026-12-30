@@ -139,13 +139,13 @@ bool	CAsyncStream :: Send2(const unsigned char* in_pData, const int in_Len)
 	if (size < 0)
 	{
 		m_lastError = CAsyncStream::ERR_SENDQUEUEOVERFLOW;
-		Close("AsyncStream.cpp", 0xd4, false);
+		Close("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\netlib\\asyncstream.cpp", 0xd4, false);
 		return false;
 	}
 	if (size <= in_Len)
 	{
 		if (FALSE == SendDataInQueue(in_Len))
-			Close("AsyncStream.cpp", 0xda, false);
+			Close("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\netlib\\asyncstream.cpp", 0xda, false);
 	}
 	return true;
 }
@@ -161,7 +161,7 @@ void	CAsyncStream :: Send(int len, const char *buf)
 	if (size < 0)
     {
 		m_lastError = CAsyncStream::ERR_SENDQUEUEOVERFLOW;
-        Close("AsyncStream.cpp", 0xe7, false);
+        Close("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\netlib\\asyncstream.cpp", 0xe7, false);
         return;
 	}
 
@@ -172,7 +172,7 @@ void	CAsyncStream :: Send(int len, const char *buf)
     else
     {
 	    if (FALSE == SendDataInQueue(len))
-            Close("AsyncStream.cpp", 0xf0, false);
+            Close("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\netlib\\asyncstream.cpp", 0xf0, false);
     }
 }
 
@@ -298,6 +298,6 @@ void    CAsyncStream :: OnComplete(BOOL result, DWORD transferSize, CAsyncOperat
     if (FALSE == result)
     {
 		m_packetHandler->SetLastError(m_lastError);
-        Close("AsyncStream.cpp", 0x17a, false);
+        Close("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\netlib\\asyncstream.cpp", 0x17a, false);
 	}
 }

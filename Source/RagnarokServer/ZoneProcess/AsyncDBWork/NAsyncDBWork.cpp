@@ -50,8 +50,8 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveBodyItem(NODBCCtrl& in_ODBCCtrl, cons
 		int err = zlib.Compress(&Buffer[2], &BufferSize, &in_pData[2], in_Length - 2);
 		if (err != Z_OK)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 90, "item compress: error %d\n", err);
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 92, "GID=%d Length = %d", in_GID,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 90, "item compress: error %d\n", err);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 92, "GID=%d Length = %d", in_GID,
 				in_Length);
 
 			PROCESS_MEMORY_COUNTERS pmc = { 0 };
@@ -59,7 +59,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveBodyItem(NODBCCtrl& in_ODBCCtrl, cons
 			if (hProcess != NULL)
 			{
 				if (GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc)))
-					NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 118, "used memory = %u\n",
+					NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 118, "used memory = %u\n",
 						pmc.PagefileUsage);
 				CloseHandle(hProcess);
 			}
@@ -69,7 +69,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveBodyItem(NODBCCtrl& in_ODBCCtrl, cons
 		int Length = BufferSize + 2;
 		int ColumnSize = CGVar::GetObj()->GetDBColumnSizeBodyItem();
 		if (Length > ColumnSize * 0.8)
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 129,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 129,
 				"body item db column size %d/%d warning", Length, ColumnSize);
 
 		*reinterpret_cast<short*>(&Buffer[0]) = ITEM_DB_VERSION;
@@ -88,7 +88,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveBodyItem(NODBCCtrl& in_ODBCCtrl, cons
 
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 155, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 155, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -165,7 +165,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveCharacterInfo(NODBCCtrl& in_ODBCCtrl,
 		"?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 653, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 653, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -189,7 +189,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveCharacterInfoEx2(NODBCCtrl& in_ODBCCt
 	SQLRETURN ret = Handler.ExecDirect(Query);
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 832, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 832, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -207,7 +207,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveSwapEquipItem(NODBCCtrl& in_ODBCCtrl,
 		SQLRETURN ret = Handler.ExecDirect("{call usp_SwapEquipItemInfo_clear( ? )}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1894, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1894, NULL);
 			return RETURN_ERROR_ODBC;
 		}
 	}
@@ -228,7 +228,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveSwapEquipItem(NODBCCtrl& in_ODBCCtrl,
 		SQLRETURN ret = Handler.ExecDirect("{call usp_SwapEquipItemInfo_update2(?, ?,?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1917, Handler.GetErrorString().c_str());
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1917, Handler.GetErrorString().c_str());
 			return RETURN_ERROR_ODBC;
 		}
 	}
@@ -249,7 +249,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::Skill3rd_UpdateCoolTime(NODBCCtrl& in_ODB
 	SQLRETURN ret = Handler.ExecDirect("{call usp_Skill_CoolTime_update(?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1339, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1339, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -278,7 +278,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveEffect3rd(NODBCCtrl& in_ODBCCtrl, con
 		SQLRETURN ret = Handler.ExecDirect("{call usp_effect_Rebuild_update2(?, ?, ?, ?, ?, ?,?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1176, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1176, NULL);
 			return RETURN_ERROR_ODBC;
 		}
 	}
@@ -302,7 +302,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::Skill3rd_Update(NODBCCtrl& in_ODBCCtrl, c
 	SQLRETURN ret = Handler.ExecDirect("{call usp_Skill_Rebuild_update3(?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1370, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1370, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -324,7 +324,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveStoreItem(NODBCCtrl& in_ODBCCtrl, con
 		int err = zlib.Compress(&Buffer[2], &BufferSize, &in_pData[2], in_Length - 2);
 		if (err != Z_OK)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1460, "item compress: error %d\n", err);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1460, "item compress: error %d\n", err);
 			return RETURN_ERROR;
 		}
 
@@ -349,7 +349,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveStoreItem(NODBCCtrl& in_ODBCCtrl, con
 
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1485, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1485, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -373,14 +373,14 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveCartItem(NODBCCtrl& in_ODBCCtrl, cons
 		int err = zlib.Compress(&Buffer[2], &BufferSize, &in_pData[2], in_Length - 2);
 		if (err != Z_OK)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1613, "item compress: error %d\n", err);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1613, "item compress: error %d\n", err);
 			return RETURN_ERROR;
 		}
 
 		int Length = BufferSize + 2;
 		int ColumnSize = CGVar::GetObj()->GetDBColumnSizeCartItem();
 		if (Length > ColumnSize * 0.8)
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1618,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1618,
 				"cart item db column size %d/%d warning", Length, ColumnSize);
 
 		*reinterpret_cast<short*>(&Buffer[0]) = ITEM_DB_VERSION;
@@ -397,7 +397,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveCartItem(NODBCCtrl& in_ODBCCtrl, cons
 
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1644, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1644, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -430,7 +430,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveQuestEvent(NODBCCtrl& in_ODBCCtrl, co
 
 	if (in_GID < 1)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1695, "QuestEvent GID Is %d\n", in_GID);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1695, "QuestEvent GID Is %d\n", in_GID);
 		return RETURN_ERROR;
 	}
 
@@ -439,13 +439,13 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveQuestEvent(NODBCCtrl& in_ODBCCtrl, co
 		int err = zlib.Compress(QuestEventBuffer, &QuestEventSize, in_pQuestEvent, in_QuestEventLength);
 		if (err != Z_OK)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1702, "QuestEvent compress: error %d\n",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1702, "QuestEvent compress: error %d\n",
 				err);
 			return RETURN_ERROR;
 		}
 		cbQuestEvent = QuestEventSize;
 		if (QuestEventSize > 8000)
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1708, "Quest Event Over Size = %d\n",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1708, "Quest Event Over Size = %d\n",
 				QuestEventSize);
 	}
 
@@ -454,13 +454,13 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveQuestEvent(NODBCCtrl& in_ODBCCtrl, co
 		int err = zlib.Compress(HuntMissionBuffer, &HuntMissionSize, in_pHuntMission, in_HuntMissionLength);
 		if (err != Z_OK)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1716,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1716,
 				"Hunt Mission compress: error %d\n", err);
 			return RETURN_ERROR;
 		}
 		cbHuntMission = HuntMissionSize;
 		if (HuntMissionSize > 8000)
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1722,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1722,
 				"Hunt Mission Over Size = %d\n", HuntMissionSize);
 	}
 
@@ -469,13 +469,13 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveQuestEvent(NODBCCtrl& in_ODBCCtrl, co
 		int err = zlib.Compress(TimeMissionBuffer, &TimeMissionSize, in_pTimeMission, in_TimeMissionLength);
 		if (err != Z_OK)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1730,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1730,
 				"Time Mission compress: error %d\n", err);
 			return RETURN_ERROR;
 		}
 		cbTimeMission = TimeMissionSize;
 		if (TimeMissionSize > 8000)
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1736, "Time Mission Over Siz = %d\n",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1736, "Time Mission Over Siz = %d\n",
 				TimeMissionSize);
 	}
 
@@ -484,13 +484,13 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveQuestEvent(NODBCCtrl& in_ODBCCtrl, co
 		int err = zlib.Compress(CompleteQuestBuffer, &CompleteQuestSize, in_pCompleteQuest, in_CompleteQuestLength);
 		if (err != Z_OK)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1744,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1744,
 				"Complete Quest compress: error %d\n", err);
 			return RETURN_ERROR;
 		}
 		cbCompleteQuest = CompleteQuestSize;
 		if (CompleteQuestSize > 8000)
-			NCriticalErrorLog::GetObj()->WriteFmt("AsyncDBWork\\NAsyncDBWork.cpp", 1750, "Complete Quest Over Size %d\n",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1750, "Complete Quest Over Size %d\n",
 				CompleteQuestSize);
 	}
 
@@ -507,7 +507,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveQuestEvent(NODBCCtrl& in_ODBCCtrl, co
 	SQLRETURN ret = Handler.ExecDirect("{call UpdateQuestEvent(?, ?, ?, ?, ?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1763, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1763, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -536,7 +536,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::UpdateHomunEffect(NODBCCtrl& in_ODBCCtrl,
 		SQLRETURN ret = Handler.ExecDirect("{call usp_homun_update_effect(?, ?, ?, ?, ?, ?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1791, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1791, NULL);
 			return RETURN_ERROR_ODBC;
 		}
 	}
@@ -555,7 +555,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::DeleteHomunEffectAll(NODBCCtrl& in_ODBCCt
 	SQLRETURN ret = Handler.ExecDirect("{call usp_homun_delete_effect(?)}");
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret && SQL_NO_DATA != ret)
 	{
-		Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1806, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1806, NULL);
 		return RETURN_ERROR_ODBC;
 	}
 	return RETURN_SUCCESS;
@@ -586,7 +586,7 @@ NAsyncDBWork::enumRETURN NAsyncDBWork::SaveHomunSkill(NODBCCtrl& in_ODBCCtrl, co
 		SQLRETURN ret = Handler.ExecDirect("{call usp_homun_update_skill(?, ?, ?, ?)}");
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("AsyncDBWork\\NAsyncDBWork.cpp", 1830, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\nasyncdbwork.cpp", 1830, NULL);
 			return RETURN_ERROR_ODBC;
 		}
 	}

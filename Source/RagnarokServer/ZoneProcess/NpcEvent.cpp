@@ -837,7 +837,7 @@ bool CNpcEvent::DefaultNpcFunc(int func, ParmQ& parm, TokenData& ret)
 		return FuncRepairDamagedItem();
 	case FUNC_NO(0x113, 0xc9):
 		if (!CheckFixedVarNum(parm, 1)) {
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 0x478, "SavePPL Parameter Error!!!");
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 0x478, "SavePPL Parameter Error!!!");
 			return false;
 		}
 		return FuncSavePPL(parm[0]);
@@ -3179,7 +3179,7 @@ bool CNpcEvent::FuncSavePPL(int value)
 {
 	CCharacter *pc = CCharacterMgr::GetObj()->FindCharacter(m_pcId, 0);
 	if (pc == 0) {
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 5722, "Func SavePPL Find PC Failed!!");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 5722, "Func SavePPL Find PC Failed!!");
 		return false;
 	}
 	CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CPresentLogDB"));
@@ -3595,7 +3595,7 @@ bool CNpcEvent::FuncGetGlobalVar(char const *name, TokenData &out)
 			char buf[128] = { 0 };
 			sprintf_s(buf, sizeof(buf), "too long globalvar name (getglobalvar) %s\n", name);
 			EventLog(buf);
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 6255, buf);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 6255, buf);
 			return false;
 		}
 		int value;
@@ -3609,7 +3609,7 @@ bool CNpcEvent::FuncGetGlobalVar(char const *name, TokenData &out)
 			char buf[128];
 			sprintf_s(buf, sizeof(buf), "FuncGetGlobalVar failed! no %s in db \n", name);
 			EventLog(buf);
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 6274, buf);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 6274, buf);
 			return false;
 		}
 		EventLog("FuncGetGlobalVar failed! \n", name);
@@ -3626,7 +3626,7 @@ bool CNpcEvent::FuncSetGlobalVar(char const *name, int value)
 			char buf[128] = { 0 };
 			sprintf_s(buf, sizeof(buf), "too long globalvar name (setglobalvar) %s\n", name);
 			EventLog(buf);
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 6297, buf);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 6297, buf);
 			return false;
 		}
 		int ret = InstanceCGlobalVarDB()->SetGlobalVar(name, value);
@@ -3638,7 +3638,7 @@ bool CNpcEvent::FuncSetGlobalVar(char const *name, int value)
 			char buf[128];
 			sprintf_s(buf, sizeof(buf), "FuncSetGlobalVar failed! no %s in db \n", name);
 			EventLog(buf);
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 6314, buf);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 6314, buf);
 			return false;
 		}
 		EventLog("FuncSetGlobalVar failed! %s\n", name);
@@ -3703,7 +3703,7 @@ bool CNpcEvent::FuncGetGlobalStr(char const *name, TokenData &out)
 		char buf[128] = { 0 };
 		sprintf_s(buf, sizeof(buf), "too long setglobalstr name = %s\n", name);
 		EventLog(buf);
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 6414, buf);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 6414, buf);
 		return false;
 	}
 	char value[24];
@@ -3717,7 +3717,7 @@ bool CNpcEvent::FuncGetGlobalStr(char const *name, TokenData &out)
 		memset(buf, 0, sizeof(buf));
 		sprintf_s(buf, sizeof(buf), "FuncGetGlobalStr failed! no %s in db \n", name);
 		EventLog(buf);
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 6431, buf);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 6431, buf);
 	}
 	return ok;
 }
@@ -3731,7 +3731,7 @@ bool CNpcEvent::FuncSetGlobalStr(char const *name, char *value)
 			char buf[128] = { 0 };
 			sprintf_s(buf, sizeof(buf), "too long setglobalStr name = %s  value = %s\n", name, value);
 			EventLog(buf);
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 6451, buf);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 6451, buf);
 			return false;
 		}
 		bool ok = InstanceCGlobalVarDB()->SetGlobalStr(name, value);
@@ -3741,7 +3741,7 @@ bool CNpcEvent::FuncSetGlobalStr(char const *name, char *value)
 			char buf[128];
 			sprintf_s(buf, sizeof(buf), "FuncSetGlobalStr failed! no %s in db \n", name);
 			EventLog(buf);
-			NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 6466, buf);
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 6466, buf);
 		}
 		return ok;
 	}
@@ -4932,7 +4932,7 @@ bool CNpcEvent::FuncMdungeon_Subscription(const char* dungeonName, TokenData& re
 	unsigned char* buf = (unsigned char*)_malloca(bufSize);
 	if (buf == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 7590, "Stack Memory Buffer is NULL.");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 7590, "Stack Memory Buffer is NULL.");
 		return false;
 	}
 
@@ -4955,8 +4955,8 @@ bool CNpcEvent::FuncMdungeon_Subscription(const char* dungeonName, TokenData& re
 	*(short*)(packet + 2) = length;
 	C2InterServerClient::GetObj()->Send(length, (const char*)packet);
 	NFileLog* log = g_cpInstantMapTraceLog;
-	WriteInstantMapTrace(log, "NpcServer\\NpcEvent.Cpp", 0x1a5a, 0, GRID, "Subscription Request AID(%d) [%s]", pc->GetAccountID(), dungeonName);
-	MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "NpcServer\\NpcEvent.Cpp", 0x1dba, 0, GRID,
+	WriteInstantMapTrace(log, "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 0x1a5a, 0, GRID, "Subscription Request AID(%d) [%s]", pc->GetAccountID(), dungeonName);
+	MemorialDungeon::WriteLog(CMemorialDungeonFileLog::GetObj(), "d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 0x1dba, 0, GRID,
 		"Subscription Request AID(%d) [%s]", pc->GetAccountID(), dungeonName);
 	_freea(buf);
 
@@ -5849,7 +5849,7 @@ bool CNpcEvent::FuncGetMyMercenary(TokenData& ret)
 // FUNCTION: fn_20436
 bool CNpcEvent::FuncErrorLog(const char* str)
 {
-	NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 9272, "%s", str);
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 9272, "%s", str);
 	return true;
 }
 
@@ -6953,7 +6953,7 @@ bool CNpcEvent::FuncGetNonSlotItemSocket3(int in_refLevel, const char* in_itemNa
 	ITEMID ITID = g_itpMgr.GetITID(in_itemName);
 	if (0 == ITID)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 10838,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 10838,
 			"invalid item name refLevel(%d) ItemName(%s) card1(%d) card2(%d) card3(%d) card4(%d)", in_refLevel, in_itemName,
 			in_card1, in_card2, in_card3, in_card4);
 		return false;
@@ -6961,7 +6961,7 @@ bool CNpcEvent::FuncGetNonSlotItemSocket3(int in_refLevel, const char* in_itemNa
 	CITP* itp = g_itpMgr.GetITP(ITID);
 	if (itp == NULL || itp->IsApparel() == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 10846,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 10846,
 			"not equip item refLevel(%d) ItemName(%s) card1(%d) card2(%d) card3(%d) card4(%d)", in_refLevel, in_itemName,
 			in_card1, in_card2, in_card3, in_card4);
 		return false;
@@ -6972,7 +6972,7 @@ bool CNpcEvent::FuncGetNonSlotItemSocket3(int in_refLevel, const char* in_itemNa
 	int cards[4] = { in_card1, in_card2, in_card3, in_card4 };
 	if (pc->m_pcitemInventoryMgr.OnGetNonSlotItemSocket(ITID, cards, in_refLevel) == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("NpcServer\\NpcEvent.Cpp", 10857,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcserver\\npcevent.cpp", 10857,
 			"give item fail refLevel(%d) ItemName(%s) card1(%d) card2(%d) card3(%d) card4(%d)", in_refLevel, in_itemName,
 			in_card1, in_card2, in_card3, in_card4);
 		return false;

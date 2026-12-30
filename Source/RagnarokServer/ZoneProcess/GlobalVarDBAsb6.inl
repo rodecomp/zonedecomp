@@ -19,7 +19,7 @@ int CGlobalVarDB::CreateGlobalVar(const char* name, int value)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 57, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 57, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -49,7 +49,7 @@ int CGlobalVarDB::GetGlobalVar(const char* name, int& value)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 89, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 89, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -59,7 +59,7 @@ int CGlobalVarDB::GetGlobalVar(const char* name, int& value)
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 102, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 102, NULL);
 			Handler.Disconnect();
 			return -1;
 		}
@@ -92,7 +92,7 @@ int CGlobalVarDB::SetGlobalVar(const char* name, int value)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 134, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 134, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -102,7 +102,7 @@ int CGlobalVarDB::SetGlobalVar(const char* name, int value)
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 146, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 146, NULL);
 			Handler.Disconnect();
 			return -1;
 		}
@@ -132,7 +132,7 @@ bool CGlobalVarDB::CreateGlobalStr(const char* name, char* value)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 172, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 172, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -157,7 +157,7 @@ bool CGlobalVarDB::GetGlobalStr(const char* name, char* value)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 195, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 195, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -169,7 +169,7 @@ bool CGlobalVarDB::GetGlobalStr(const char* name, char* value)
 		return false;
 	if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 	{
-		Handler.OutputErrorString("CGlobalVarDB.cpp", 209, NULL);
+		Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 209, NULL);
 		Handler.Disconnect();
 		return false;
 	}
@@ -194,7 +194,7 @@ bool CGlobalVarDB::SetGlobalStr(const char* name, char* value)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 230, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 230, NULL);
 			Handler.Disconnect();
 		}
 		return false;
@@ -225,7 +225,7 @@ int CGlobalVarDB::IncGlobalVar(const char* in_Name, int in_nValue)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 259, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 259, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -235,7 +235,7 @@ int CGlobalVarDB::IncGlobalVar(const char* in_Name, int in_nValue)
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 271, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 271, NULL);
 			Handler.Disconnect();
 			return -1;
 		}
@@ -270,7 +270,7 @@ int CGlobalVarDB::DecGlobalVar(const char* in_Name, int in_nValue)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 305, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 305, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -280,7 +280,7 @@ int CGlobalVarDB::DecGlobalVar(const char* in_Name, int in_nValue)
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CGlobalVarDB.cpp", 317, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cglobalvardb.cpp", 317, NULL);
 			Handler.Disconnect();
 			return -1;
 		}
