@@ -424,11 +424,13 @@ public:
 	{
 	public:
 		std::vector<tagAchievement> m_List;
+		int m_FriendCount;
 
 		// OFFSET: 0x006D8538
 		// FUNCTION: fn_18358
 		~CAchievementData() {}
-		void Init() { m_List.clear(); }
+		// INLINED
+		void Init() { m_List.clear(); m_FriendCount = 0; }
 	};
 	class CSwapEquipItemData  // name ours
 	{
@@ -452,7 +454,6 @@ public:
 private:
 	CBodyItemData m_BodyItemInfo;
 	CAchievementData m_AchievementData;  // +0x97c8
-	int m_FriendCount;  // +0x97d4
 	CSwapEquipItemData m_SwapEquipItemData;  // +0x97d8
 	CCharacterInfoData m_CharacterInfo;
 	CCharacterInfoEx2 m_CharacterInfoEx2;  // +0x98b0

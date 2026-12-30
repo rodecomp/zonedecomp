@@ -192,7 +192,6 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadAchievement(NODBCCtrl& in_ODBC
 {
 	NODBCHandler Handler(in_ODBCCtrl);
 	m_AchievementData.Init();
-	m_FriendCount = 0;
 	SQLINTEGER cbInt = 0;
 	SQLINTEGER cbTime = SQL_NTS;
 	Handler.BindParameter(1, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, (SQLPOINTER)&m_GID, 0, &cbInt);
@@ -256,7 +255,7 @@ NAsyncDBWork::enumRETURN CLogonPermitADBWork::LoadFriendCount(NODBCCtrl& in_ODBC
 		Count = 0;
 	else
 		Count = (unsigned long)cbFriends / sizeof(Friends[0]);
-	m_FriendCount = Count;
+	m_AchievementData.m_FriendCount = Count;
 	return RETURN_SUCCESS;
 }
 

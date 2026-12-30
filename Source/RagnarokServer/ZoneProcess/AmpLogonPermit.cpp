@@ -604,7 +604,7 @@ bool CAmpLogonPermit::client_setting()
 // FUNCTION: fn_19330
 bool CAmpLogonPermit::friend_and_achievement()
 {
-	m_cpPlayer->m_InstantVar((CInstantVar::enumVAR)0x6c, m_cpLogonPermitADBWork->m_FriendCount);
+	m_cpPlayer->m_InstantVar((CInstantVar::enumVAR)0x6c, m_cpLogonPermitADBWork->m_AchievementData.m_FriendCount);
 	if (!m_cpPlayer->m_achievementMgr.Load(m_cpLogonPermitADBWork->m_AchievementData.m_List))
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt(ALP_FILE, 0x4c7, "Parse Error AchievementData(GID=%d)", m_cpPlayer->GetCharacterID());

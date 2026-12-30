@@ -64,7 +64,6 @@ void CLogonPermitADBWork::Init(const unsigned long in_AID, const unsigned long i
 	m_Elemental.m_Kind = 0;
 	m_Elemental.m_Scale = 0;
 	m_AchievementData.Init();
-	m_FriendCount = 0;
 	m_SwapEquipItemData.Init();
 	m_CheckAttendance.m_Count = 0;
 	m_CheckAttendance.m_Date = 0;
