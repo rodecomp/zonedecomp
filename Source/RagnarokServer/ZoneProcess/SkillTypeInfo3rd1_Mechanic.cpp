@@ -855,9 +855,10 @@ void SK_NC_COLDSLOWER::OperationATKSuccess(CPC* in_cpPC, int in_SKLevel, CCharac
 }
 
 // the base build keeps this Init under SK_KO_HAPPOKUNAI's name (ICF with the identical Init of SK_NC_ARMSCANNON)
+// FOLDED: fn_15293
 void SK_KO_HAPPOKUNAI::Init()
 {
-	m_flag |= 0x100;
+	this->AddFlag(0x100);
 }
 
 // OFFSET: 0x00668D77
@@ -1308,19 +1309,22 @@ int SK_NC_TRAININGAXE::OnMsg(CCharacter* sender, unsigned short receiver, int Ms
 }
 
 // ICF twins of SK_KO_HAPPOKUNAI::Init (one body at 0x5afe0f in the base build; npcevent69)
+// FOLDED: fn_15293
 void SK_KO_BAKURETSU::Init()
 {
-	m_flag |= 0x100;
+	this->AddFlag(0x100);
 }
 
+// FOLDED: fn_15293
 void SK_GN_CARTCANNON::Init()
 {
-	m_flag |= 0x100;
+	this->AddFlag(0x100);
 }
 
+// FOLDED: fn_15293
 void SK_NC_ARMSCANNON::Init()
 {
-	m_flag |= 0x100;
+	this->AddFlag(0x100);
 }
 
 #include "CInstantVar.h"

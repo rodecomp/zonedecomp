@@ -1763,9 +1763,10 @@ int SK_NC_MAGMA_ERUPTION::IsSpellConditionGratify(CCharacter* ch, CCharacter* ta
 }
 
 // 0x5e4a4b
+// FOLDED: fn_15293
 void SK_RK_DRAGONBREATH_WATER::Init()
 {
-	m_flag |= 0x100;
+	this->AddFlag(0x100);
 }
 
 // 0x5e4aa4
@@ -1979,6 +1980,7 @@ int SK_RL_FALLEN_ANGEL::OnMsg(CCharacter* sender, unsigned short receiver, int M
 	return 0;
 }
 
+// FOLDED: fn_03067
 int SK_RL_FIRE_RAIN::OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int spCost, int position,
 	MSGpar::CVar par4)
 {
@@ -1992,7 +1994,7 @@ int SK_RL_FIRE_RAIN::OnMsg(CCharacter* sender, unsigned short receiver, int MsgI
 		data.spCost = spCost;
 		data.xPos = ((__int64*)position)[0];
 		data.yPos = ((__int64*)position)[1];
-		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_UPPEREXTENDEDJOB_SKILL_TOGROUND, receiver, 0, (int)&data, par4);  // the direction
+		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_UPPEREXTENDEDJOB_SKILL_TOGROUND, receiver, 0, (int)&data, MSGpar::CVar());
 		break;
 	}
 	default:

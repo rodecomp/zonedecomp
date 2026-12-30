@@ -4277,6 +4277,7 @@ void SK_BS_REPAIRWEAPON::Init()
 	m_attackRange = 2;
 }
 
+// FOLDED: fn_14419
 int SK_BS_REPAIRWEAPON::OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4)
 {
 	switch (MsgID)
@@ -4290,6 +4291,7 @@ int SK_BS_REPAIRWEAPON::OnMsg(CCharacter* sender, unsigned short receiver, int M
 		data.data4 = par3;
 		data.data5 = skLevel;
 		CCharacterMgr::GetObj()->SendMsg(NULL, sender, CM_OPERSKILL_TOCHAR22_2, receiver, targetID, (int)&data, MSGpar::CVar());
+		break;
 	}
 	default:
 		CSkillTypeInfo::OnMsg(sender, receiver, MsgID, skLevel, targetID, par3, MSGpar::CVar());

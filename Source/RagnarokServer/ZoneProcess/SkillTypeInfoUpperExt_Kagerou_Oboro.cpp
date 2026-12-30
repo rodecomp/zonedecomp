@@ -293,6 +293,7 @@ int SK_KO_DOHU_KOUKAI::IsSpellConditionGratify(CCharacter* ch, CCharacter* targe
 	return 1;
 }
 
+// FOLDED: fn_15930
 int SK_KO_ZENKAI::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, const int level, int& result) const
 {
 	if (ch->GetType() != PC_TYPE)
@@ -300,7 +301,7 @@ int SK_KO_ZENKAI::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, co
 		result = 10;
 		return 0;
 	}
-	if (0 < ((CPC*)ch)->m_pcSkill.GetNumOfCharms() && ((CPC*)ch)->m_pcSkill.IsSpiritsCharm())
+	if (0 < ((CPC*)ch)->m_pcSkill.GetNumOfCharms())
 		return 1;
 	result = 20;
 	return 0;

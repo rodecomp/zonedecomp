@@ -4428,6 +4428,7 @@ void SK_SG_MOON_ANGER::Init()
 	this->SetType(0);
 }
 
+// FOLDED: fn_14974
 int SK_SG_MOON_ANGER::OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4)
 {
 	switch (MsgID)
@@ -4440,7 +4441,7 @@ int SK_SG_MOON_ANGER::OnMsg(CCharacter* sender, unsigned short receiver, int Msg
 		sender->GetParameterValue(VAR_DEX, dex); // VAR_DEX
 		if (skLevel > 0)
 		{
-			float plusATK = ((float)luk + clevel + dex) / 9.0 * skLevel;
+			float plusATK = ((float)luk + clevel + dex) / 9.0f * skLevel;
 			return (int)plusATK;
 		}
 		break;
@@ -4574,6 +4575,7 @@ void SK_SG_STAR_COMFORT::Init()
 	this->SetType(4);
 }
 
+// FOLDED: fn_14975
 int SK_SG_STAR_COMFORT::OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4)
 {
 	switch (MsgID)
@@ -4588,7 +4590,7 @@ int SK_SG_STAR_COMFORT::OnMsg(CCharacter* sender, unsigned short receiver, int M
 			sender->GetParameterValue(VAR_CLEVEL, clevel); // VAR_CLEVEL
 			sender->GetParameterValue(VAR_LUK, luk); // VAR_LUK
 			sender->GetParameterValue(VAR_DEX, dex); // VAR_DEX
-			float aspd = ((float)luk + clevel + dex) / 10.0;
+			float aspd = ((float)luk + clevel + dex) / 10.0f;
 			data.data3 = (int)aspd;
 		}
 		data.data4 = par3;

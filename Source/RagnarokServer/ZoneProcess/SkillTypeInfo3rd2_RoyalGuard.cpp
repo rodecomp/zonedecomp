@@ -711,13 +711,18 @@ int SK_LG_EARTHDRIVE::IsSpellConditionGratify(CCharacter* ch, CCharacter* target
 	return 1;
 }
 
-// the base build folds this one into SK_LG_EARTHDRIVE's
+// FOLDED: fn_15527
 int SK_LG_REFLECTDAMAGE::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, const int level, int& result) const
 {
 	if (ch->GetType() == PC_TYPE)
 	{
 		IVItEquipItem* shield = ((CPC*)ch)->m_pcitemInventoryMgr.GetEquipedItem(LOCATION_LARM);
-		CITP* shieldITP = shield != NULL ? g_itpMgr.GetITP(shield->GetID()) : NULL;
+		if (shield == NULL)
+		{
+			result = 6;
+			return 0;
+		}
+		CITP* shieldITP = g_itpMgr.GetITP(shield->GetID());
 		if (shieldITP == NULL || shieldITP->GetType() != TYPE_ARMOR)
 		{
 			result = 6;
@@ -3745,12 +3750,18 @@ int SK_WM_VOICEOFSIREN::OnMsg(CCharacter* sender, unsigned short SKID, int MsgID
 	return 0;
 }
 
+// FOLDED: fn_15527
 int SK_LG_SHIELDPRESS::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, const int level, int& result) const
 {
 	if (ch->GetType() == PC_TYPE)
 	{
 		IVItEquipItem* shield = ((CPC*)ch)->m_pcitemInventoryMgr.GetEquipedItem(LOCATION_LARM);
-		CITP* shieldITP = shield != NULL ? g_itpMgr.GetITP(shield->GetID()) : NULL;
+		if (shield == NULL)
+		{
+			result = 6;
+			return 0;
+		}
+		CITP* shieldITP = g_itpMgr.GetITP(shield->GetID());
 		if (shieldITP == NULL || shieldITP->GetType() != TYPE_ARMOR)
 		{
 			result = 6;
@@ -3760,12 +3771,18 @@ int SK_LG_SHIELDPRESS::IsSpellConditionGratify(CCharacter* ch, CCharacter* targe
 	return 1;
 }
 
+// FOLDED: fn_15527
 int SK_LG_SHIELDSPELL::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, const int level, int& result) const
 {
 	if (ch->GetType() == PC_TYPE)
 	{
 		IVItEquipItem* shield = ((CPC*)ch)->m_pcitemInventoryMgr.GetEquipedItem(LOCATION_LARM);
-		CITP* shieldITP = shield != NULL ? g_itpMgr.GetITP(shield->GetID()) : NULL;
+		if (shield == NULL)
+		{
+			result = 6;
+			return 0;
+		}
+		CITP* shieldITP = g_itpMgr.GetITP(shield->GetID());
 		if (shieldITP == NULL || shieldITP->GetType() != TYPE_ARMOR)
 		{
 			result = 6;

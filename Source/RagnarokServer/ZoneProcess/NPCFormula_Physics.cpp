@@ -243,10 +243,11 @@ int CNPC::GetDefencePoint()
 	return (int)GetModifiedValueByEnemySize(value);
 }
 
+// FOLDED: fn_07580
 int CNPC::GetModifiedTargetItemMDEF2(CCharacter* in_cpTarget)
 {
-	int value = 0;
-	in_cpTarget->GetParameterValue(VAR_MAGICITEMDEFPOWER, value);
+	int value;
+	value = (int)in_cpTarget->GetParameterValue64(VAR_MAGICITEMDEFPOWER);
 	return value;
 }
 

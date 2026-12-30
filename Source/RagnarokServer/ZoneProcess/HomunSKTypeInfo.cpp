@@ -1694,13 +1694,15 @@ int SK_MH_CBC::IsSpellConditionGratify(CCharacter* ch, CCharacter* target, const
 	return 1;
 }
 
+// FOLDED: fn_08998
 int SK_MH_CBC::OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4)
 {
 	switch (MsgID)
 	{
 	case SM_USE_SKILL:
 	{
-		MSG_TYPE4_FIVEDWORD data = { 100 };
+		MSG_TYPE4_FIVEDWORD data;
+		data.data1 = 100;
 		data.data2 = 100;
 		data.data3 = 1;
 		data.data4 = par3;

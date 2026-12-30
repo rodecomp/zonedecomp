@@ -1279,7 +1279,6 @@ void SK_NPC_GRANDDARKNESS::Init()
 // FOLDED: fn_12374
 int SK_NPC_GRANDDARKNESS::OnMsg(CCharacter* sender, unsigned short receiver, int MsgID, int skLevel, int targetID, int par3 , MSGpar::CVar par4)
 {
-	int* pos = (int*)par3;
 	switch (MsgID)
 	{
 	case SM_USE_SKILL:
@@ -1295,7 +1294,7 @@ int SK_NPC_GRANDDARKNESS::OnMsg(CCharacter* sender, unsigned short receiver, int
 		break;
 	}
 	default:
-		CSkillTypeInfo::OnMsg(sender, receiver, MsgID, skLevel, targetID, par3 , par4);
+		CSkillTypeInfo::OnMsg(sender, receiver, MsgID, skLevel, targetID, par3, par4);
 		break;
 	}
 	return 0;
