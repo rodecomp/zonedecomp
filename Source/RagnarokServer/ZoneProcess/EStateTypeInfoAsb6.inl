@@ -1213,46 +1213,21 @@ void ESTATE_H_MINE::SetComplete(CActor* in_cpActor, int in_Time, int in_Val1, in
 namespace
 {
 // 0x417598, 0x42851c: the mine bursts on everybody near it that its owner may hit
-struct RL_H_MINE_Operation : public SkillStuff::Operation_BT
+struct H_MINEoperation : public SkillStuff::Operation_BT
 {
 	CPC* m_cpOwner;
 	mutable std::vector<CActor*> m_List;
 
-	explicit RL_H_MINE_Operation(CPC* in_cpOwner) : m_cpOwner(in_cpOwner) {}
-	~RL_H_MINE_Operation() {}
+	// INLINED
+	explicit H_MINEoperation(CPC* in_cpOwner) : m_cpOwner(in_cpOwner) {}
+	~H_MINEoperation();
 	// FOLDED: fn_02013
 	virtual void operator()(CActor* in_cpActor) const
 	{
 		if (in_cpActor->IsTarget(m_cpOwner, 0) && m_cpOwner != in_cpActor)
 			m_List.push_back(in_cpActor);
 	}
-	void final(int in_SKLevel, int in_xPos, int in_yPos) const
-	{
-		static const SK_RL_H_MINE* cpSK_RL_H_MINE = static_cast<const SK_RL_H_MINE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_H_MINE));
-		if (m_List.empty())
-			return;
-		if (m_cpOwner == NULL)
-			return;
-		int percent = cpSK_RL_H_MINE->GetDamagePercent(in_SKLevel);  // 0x44011f
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_RL_H_MINE;
-		msg.actionType = ACTION_SPLASH;
-		msg.skLevel = (short)in_SKLevel;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.m_HitCount = 1;
-		msg.srcAID = m_cpOwner->GetAccountID();
-		msg.m_Cell1 = (short)in_xPos;
-		msg.Property = 3;
-		msg.m_Cell2 = (short)in_yPos;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			if (target == NULL)
-				break;
-			msg.targetAID = target->GetAccountID();
-			m_cpOwner->SkillAttack_Manual(&msg, percent, 100);
-		}
-	}
+	void final(int in_SKLevel, int in_xPos, int in_yPos) const;
 };
 }
 
@@ -1273,7 +1248,7 @@ void ESTATE_H_MINE::ResetComplete(CActor* in_cpActor, int in_Val1, int in_Val2, 
 			int yPos = 0;
 			in_cpActor->GetParameterValue(VAR_CURXPOS, xPos);
 			in_cpActor->GetParameterValue(VAR_CURYPOS, yPos);
-			RL_H_MINE_Operation op(static_cast<CPC*>(owner));
+			H_MINEoperation op(static_cast<CPC*>(owner));
 			SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpActor->GetMapRes(), xPos, yPos, 2), op);
 			op.final(in_Val2, xPos, yPos);
 		}

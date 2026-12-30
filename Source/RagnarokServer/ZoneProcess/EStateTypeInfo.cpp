@@ -1393,6 +1393,47 @@ public:
 }
 
 #include "EStateTypeInfoAsb6.inl"
+
+namespace
+{
+// OFFSET: 0x0043F3CD
+// FUNCTION: fn_02010
+inline H_MINEoperation::~H_MINEoperation()
+{
+}
+
+// OFFSET: 0x0044011F
+// FUNCTION: fn_02048
+void H_MINEoperation::final(int in_SKLevel, int in_xPos, int in_yPos) const
+{
+	// GLOBAL: gl_03615
+	static const SK_RL_H_MINE* cpSK_RL_H_MINE = static_cast<const SK_RL_H_MINE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_H_MINE));
+	if (m_List.empty())
+		return;
+	if (m_cpOwner == NULL)
+		return;
+	int percent = cpSK_RL_H_MINE->GetDamagePercent(in_SKLevel);
+	SKILLATTACK_MSG msg;
+	msg.SKID = SKID_RL_H_MINE;
+	msg.actionType = ACTION_SPLASH;
+	msg.skLevel = (short)in_SKLevel;
+	msg.m_SKLevel = (short)in_SKLevel;
+	msg.m_HitCount = 1;
+	msg.srcAID = m_cpOwner->GetAccountID();
+	msg.m_Cell1 = (short)in_xPos;
+	msg.Property = 3;
+	msg.m_Cell2 = (short)in_yPos;
+	for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+	{
+		CActor* target = *iter;
+		if (target == NULL)
+			break;
+		msg.targetAID = target->GetAccountID();
+		m_cpOwner->SkillAttack_Manual(&msg, percent, 100);
+	}
+}
+}
+
 #include "Rodex/CRodexMgr.h"
 #include "TimeEventNotify.h"
 #include "EStateTypeInfoAsb7.h"
