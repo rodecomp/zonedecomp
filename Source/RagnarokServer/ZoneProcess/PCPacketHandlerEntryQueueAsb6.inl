@@ -13,7 +13,7 @@ void CPCPacketHandler::OnReqEntryQueueApply(const PACKET_CZ_REQ_ENTRY_QUEUE_APPL
 {
 	if (in_packet.EntryQueueName[0] == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x63eb, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x63eb, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->m_isValid != 1 || m_pc->m_mapRes == NULL)
@@ -29,7 +29,7 @@ void CPCPacketHandler::OnReqEntryQueueCancel(const PACKET_CZ_ENTRY_QUEUE& in_pac
 {
 	if (in_packet.EntryQueueName[0] == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x63ff, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x63ff, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->m_isValid != 1 || m_pc->m_mapRes == NULL)
@@ -43,7 +43,7 @@ void CPCPacketHandler::OnReplyEntryQueueAdmission(const PACKET_CZ_REPLY_ENTRY_QU
 {
 	if (in_packet.EntryQueueName[0] == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6412, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6412, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->m_isValid != 1 || m_pc->m_mapRes == NULL)
@@ -63,7 +63,7 @@ void CPCPacketHandler::OnReplyLobbyAdmission(const PACKET_CZ_REPLY_LOBBY_ADMISSI
 			std::string(in_packet.LobbyName, in_packet.LobbyName + 24));
 	}
 	else
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6425, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6425, 4, timeGetTime());
 }
 
 // OFFSET: 0x005162A9
@@ -72,7 +72,7 @@ void CPCPacketHandler::OnReqEntryQueueRanking(const PACKET_CZ_ENTRY_QUEUE& in_pa
 {
 	if (in_packet.EntryQueueName[0] == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x643a, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x643a, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->m_isValid != 1 || m_pc->m_mapRes == NULL)

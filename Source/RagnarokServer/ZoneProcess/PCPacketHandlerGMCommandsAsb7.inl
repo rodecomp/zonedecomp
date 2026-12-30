@@ -465,7 +465,7 @@ void CPCPacketHandler::ItemCreate(const std::string in_itemName)
 			else
 				CCharacterMgr::GetObj()->SendMsg(m_pc, m_pc, CM_ADD_ITEM, ITID, 4, 20, 0);
 		}
-		CCreateLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x458f, "Item Create ID:%d Item:%s", m_pc->m_characterInfo.accountID,
+		CCreateLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x458f, "Item Create ID:%d Item:%s", m_pc->m_characterInfo.accountID,
 			in_itemName.c_str());
 	}
 	else
@@ -485,7 +485,7 @@ void CPCPacketHandler::ItemCreate(const std::string in_itemName)
 		m_pc->GetParameterValue(VAR_CURYPOS, y);
 		m_pc->m_mapRes->GetRandomPos(x, y, 4, 8, m_pc->GetAccountID());
 		m_pc->CallMonster(job, x, y, m_pc->m_characterInfo.mapName, monsterName, 0, 0, g_monParameter.GetMonsterType(job));
-		CCreateLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x45e2, "Summon Monster ID:%d Mon:%s", m_pc->GetAccountID(),
+		CCreateLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x45e2, "Summon Monster ID:%d Mon:%s", m_pc->GetAccountID(),
 			in_itemName.c_str());
 	}
 }

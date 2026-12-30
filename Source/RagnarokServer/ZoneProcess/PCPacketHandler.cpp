@@ -8009,7 +8009,7 @@ void CPCPacketHandler::OnPetEggInfo()
 	m_recvQueue->GetData(4, (char *)packet);
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 20451, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 20451, 4, timeGetTime());
 		return;
 	}
 	Trace("PACKET_CZ_PETEGG_INFO [%d]\n", packet[1]);
@@ -8027,7 +8027,7 @@ void CPCPacketHandler::OnPetAct()
 	m_recvQueue->GetData(6, (char *)&packet);
 	if (m_pc->IsValid() == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x4ff1, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x4ff1, 4, timeGetTime());
 		return;
 	}
 	Trace("PACKET_CZ_PET_ACT [%d]\n", packet.act);
@@ -8411,7 +8411,7 @@ void CPCPacketHandler::OnCommandMercenary()
 		m_recvQueue->GetData(sizeof(packet), (char *)&packet);
 		if (m_pc->IsValid() == 0)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x52d0, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x52d0, 4, timeGetTime());
 			return;
 		}
 		unsigned long homunID = m_pc->m_pcBattle.GetMyHomunID();
@@ -8449,7 +8449,7 @@ void CPCPacketHandler::OnRequestMoveToOwner()
 		m_recvQueue->GetData(sizeof(packet), (char *)&packet);
 		if (m_pc->m_isValid == 0)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x52f3, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x52f3, 4, timeGetTime());
 			return;
 		}
 		if (m_pc->m_isMapLoading != 0)
@@ -8480,7 +8480,7 @@ void CPCPacketHandler::OnRequestMoveNpc()
 		m_recvQueue->GetData(9, packet);
 		if (m_pc->m_isValid == 0)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x5315, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5315, 4, timeGetTime());
 			return;
 		}
 		if (*(unsigned long *)(packet + 2) == m_pc->m_pcBattle.GetMyHomunID())
@@ -8517,7 +8517,7 @@ void CPCPacketHandler::OnRequestActNpc()
 		m_recvQueue->GetData(11, packet);
 		if (m_pc->m_isValid == 0)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x5344, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5344, 4, timeGetTime());
 			return;
 		}
 		if (*(unsigned long *)(packet + 2) == m_pc->m_pcBattle.GetMyHomunID() && packet[10] == 0)
@@ -8595,7 +8595,7 @@ void CPCPacketHandler::OnPCBuyCashPointItem(int)
 				m_pc->PCBuyCashPointItem(packet.itemID, packet.count, packet.usePoint, 0);
 			}
 			else
-				m_pc->AddErrorCnt("PCPacketHandler.cpp", 21976, 4, timeGetTime());
+				m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 21976, 4, timeGetTime());
 		}
 	}
 }
@@ -8618,7 +8618,7 @@ void CPCPacketHandler::OnPCBuyCashPointItemSimpleShop()
 	if (g_SimpleCashShop == 1 && m_bLockCashPoint != 1 && m_pc->m_open_simpleCashShop == 1 && m_pc->m_isTraderOpen != 0)
 	{
 		if (packet.count < 1 || packet.count > 30000)
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x5614, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5614, 4, timeGetTime());
 		else if (packet.count <= 100)
 		{
 			m_bLockCashPoint = 1;
@@ -8680,7 +8680,7 @@ void CPCPacketHandler::OnMercenary_Command(const PACKET_CZ_MER_COMMAND* in_pPack
 	if (CheckRequestNpcTime())
 	{
 		if (m_pc->IsValid() != 1)
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x566d, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x566d, 4, timeGetTime());
 		else
 		{
 			unsigned long mercenaryID = m_pc->m_pcBattle.GetMercenaryID();
@@ -8709,7 +8709,7 @@ void CPCPacketHandler::OnMercenary_RequestActNpc(const PACKET_CZ_REQUEST_ACTNPC*
 	if (mercenary != NULL && in_pPacket->GID == mercenary->GetAccountID() && CheckRequestNpcTime())
 	{
 		if (m_pc->m_isValid != 1)
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x5691, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5691, 4, timeGetTime());
 		else
 		{
 			if (mercenary->GetSpellCasting() != 0 && mercenary->GetSKLevel(0x116) == 0)
@@ -8810,7 +8810,7 @@ void CPCPacketHandler::OnShortcutKey_Change()
 	if (packet.index < 0x26)
 		m_pc->OnShortcutKey_Change(packet.index, packet.key);
 	else
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 22505, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 22505, 4, timeGetTime());
 }
 
 // ---- OnActiveQuest
@@ -8822,7 +8822,7 @@ void CPCPacketHandler::OnActiveQuest()
 	struct { short PacketType; unsigned long questID; bool active; } packet;
 	m_recvQueue->GetData(7, (char *)&packet);
 	if (packet.questID < 1)
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 22521, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 22521, 4, timeGetTime());
 	else
 		m_pc->m_questEvent.OnActiveQuest(packet.questID, packet.active);
 }
@@ -8837,9 +8837,9 @@ void CPCPacketHandler::OnBattleFieldChat(int in_Length)
 	int textLength = in_Length - 4;
 	if (textLength > 0x200)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 22534, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnBattleFieldChat",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 22534, "%s AID(%d) GID(%d)", "CPCPacketHandler::OnBattleFieldChat",
 			m_pc->GetAccountID(), m_pc->GetCharacterID());
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 22535, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 22535, 4, timeGetTime());
 		return;
 	}
 	char head[4];
@@ -8933,7 +8933,7 @@ void CPCPacketHandler::OnProgress()
 	m_pc->m_characterTimeInfo.LastNPCEventAnswerTime = now;
 	if (m_pc->m_isValid == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x5860, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5860, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetState() == CHARACTER_STATE_DEAD)
@@ -9528,12 +9528,12 @@ void CPCPacketHandler::OnCZ_SE_CASHSHOP_OPEN(const PACKET_CZ_SE_CASHSHOP_OPEN& i
 	// 0x51803f: no cash shop outside a map and on the event map; what the shop's opening sets, it sets only when no password is asked
 	if (m_pc->m_mapRes == NULL)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x5e33, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5e33, 4, timeGetTime());
 		return;
 	}
 	if (strcmp("new_event.gat", m_pc->m_mapRes->GetName()) == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x5e38, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5e38, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->m_Open_SeSimpleCashShop)
@@ -9632,10 +9632,10 @@ void CPCPacketHandler::OnReassemblyPacketAnswer(const int in_PacketID)
 		auth.m_SendCount = 0;
 		return;
 	}
-	NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0xc7d,
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0xc7d,
 		"[ReassemblyPacket] unknown auth recv SendPacketID(%d) RecvPacketID(%d) SendCnt(%d) -- GID(%d)",
 		auth.m_SentPacketID, auth.m_AnswerPacketID, auth.m_SendCount, m_pc->GetCharacterID());
-	m_pc->AddErrorCnt("PCPacketHandler.cpp", 0xc82, 4, timeGetTime());
+	m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0xc82, 4, timeGetTime());
 }
 
 // ---- OnCZSeCashShopClose (written)
@@ -9794,8 +9794,8 @@ void CPCPacketHandler::OnUseSkillToGround_Homun(int in_SKID, int in_Level, int i
 	CSkillTypeInfo *info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
 	if (info == 0 || info->m_type != 2)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x5fe2, "SKILLTYPE != SKILLTYPE_TOGROUND");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 24547, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x5fe2, "SKILLTYPE != SKILLTYPE_TOGROUND");
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 24547, 4, timeGetTime());
 		return;
 	}
 	unsigned short level = homun->GetSKLevel((unsigned short)in_SKID);
@@ -10064,8 +10064,8 @@ void CPCPacketHandler::OnCZ_REQUEST_MOVE(const unsigned char* const in_pDest)
 {
 	if (m_pc->m_isValid == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCPacketHandler.cpp", 0x61af, "On Move Error");
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 25008, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x61af, "On Move Error");
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 25008, 4, timeGetTime());
 		return;
 	}
 	unsigned long now = timeGetTime();
@@ -10117,7 +10117,7 @@ void CPCPacketHandler::OnCZ_ITEM_PICKUP(unsigned long in_ITAID)
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 25085, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 25085, 4, timeGetTime());
 	}
 	else
 	{
@@ -10233,7 +10233,7 @@ void CPCPacketHandler::OnCZ_CONTACTNPC(const PACKET_CZ_CONTACTNPC& in_packet)
 {
 	if (m_pc->IsValid() == 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6341, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6341, 4, timeGetTime());
 		return;
 	}
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0)
@@ -10274,7 +10274,7 @@ void CPCPacketHandler::OnCZ_CONTACTNPC(const PACKET_CZ_CONTACTNPC& in_packet)
 		return;
 	if (npc->m_mapRes != m_pc->m_mapRes)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6398, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6398, 4, timeGetTime());
 		return;
 	}
 	int x = 0, y = 0;

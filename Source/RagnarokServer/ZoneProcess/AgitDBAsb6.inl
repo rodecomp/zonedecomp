@@ -32,7 +32,7 @@ int CAgitDB::Update(const char* mapName, AGIT_DBINFO* pInfo)
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CAgitDB.cpp", 115, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cagitdb.cpp", 115, NULL);
 			Handler.Disconnect();
 		}
 		return -1;
@@ -53,7 +53,7 @@ std::pair<bool, std::vector<AGIT_DBINFO> > CAgitDB::Get()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			Handler.OutputErrorString("CAgitDB.cpp", 139, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cagitdb.cpp", 139, NULL);
 			Handler.Disconnect();
 		}
 		return std::make_pair(false, list);
@@ -83,7 +83,7 @@ std::pair<bool, std::vector<AGIT_DBINFO> > CAgitDB::Get()
 			return std::make_pair(true, list);
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			Handler.OutputErrorString("CAgitDB.cpp", 177, NULL);
+			Handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\cagitdb.cpp", 177, NULL);
 			Handler.Disconnect();
 			return std::make_pair(false, list);
 		}

@@ -74,7 +74,7 @@ void CPCPacketHandler::OnCZ_BARGAIN_SALE_ITEM_INFO(int in_Length, const char* in
 		return;
 	if (g_zoneScript.CheckAccount(pc->GetAccountName(), pc->GetAccountID(), 4) == false)
 	{
-		pc->AddErrorCnt("PCPacketHandler.cpp", 0x671a, 4, timeGetTime());
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x671a, 4, timeGetTime());
 		return;
 	}
 	PACKET_ZC_ACK_CASH_BARGAIN_SALE_ITEM_INFO packet = {0};
@@ -158,7 +158,7 @@ void CPCPacketHandler::OnCZ_BARGAIN_SALE_REMOVE(const PACKET_CZ_REQ_REMOVE_BARGA
 		return;
 	if (g_zoneScript.CheckAccount(pc->GetAccountName(), pc->GetAccountID(), 4) == false)
 	{
-		pc->AddErrorCnt("PCPacketHandler.cpp", 26614, 4, timeGetTime());
+		pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 26614, 4, timeGetTime());
 		return;
 	}
 	PACKET_ZC_BARGAIN_SALE_RESULT packet = {0};

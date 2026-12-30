@@ -115,7 +115,7 @@ void CPCPacketHandler::OnAchievementReward(const PACKET_CZ_ACHIEVEMENT& in_Packe
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6c74, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6c74, 4, timeGetTime());
 		return;
 	}
 	m_pc->m_achievementMgr.ReqReward(in_Packet.ID);

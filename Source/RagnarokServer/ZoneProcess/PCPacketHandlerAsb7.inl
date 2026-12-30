@@ -113,13 +113,13 @@ void CPCPacketHandler::OnOpenAssistantBuying(char* in_pPacket, int in_Length)
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x7077, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x7077, 4, timeGetTime());
 		return;
 	}
 	const int length = in_Length - static_cast<int>(sizeof(PACKET_CZ_OPEN_ASSISTANT_BUYING));
 	if (length <= 0 || length % sizeof(STORE_ASSISTANT_WANTED) != 0)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x7081, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x7081, 4, timeGetTime());
 		return;
 	}
 	const int count = length / sizeof(STORE_ASSISTANT_WANTED);
@@ -127,13 +127,13 @@ void CPCPacketHandler::OnOpenAssistantBuying(char* in_pPacket, int in_Length)
 	const int expiry = m_pc->GetInstantVar((CInstantVar::enumVAR)0x7d);
 	if ((maxCount == 0 || expiry == 0) && maxCount < count)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x708d, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x708d, 4, timeGetTime());
 		return;
 	}
 	PACKET_CZ_OPEN_ASSISTANT_BUYING* const packet = reinterpret_cast<PACKET_CZ_OPEN_ASSISTANT_BUYING*>(in_pPacket);
 	if (m_pc->m_characterInfo.money < packet->zeny)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x709a, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x709a, 4, timeGetTime());
 		return;
 	}
 	if (!m_pc->m_mapRes->IsMovableCell(packet->xPos, packet->yPos))
@@ -238,7 +238,7 @@ void CPCPacketHandler::OnCaptchaRegister(const PACKET_CZ_CAPTCHA_REGISTER& in_Pa
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6f30, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6f30, 4, timeGetTime());
 		return;
 	}
 	if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), ZONE_ID_MACRO_DETECTOR))
@@ -252,7 +252,7 @@ void CPCPacketHandler::OnCaptchaUpload(const PACKET_CZ_CAPTCHA_UPLOAD* in_pPacke
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6f40, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6f40, 4, timeGetTime());
 		return;
 	}
 	if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), ZONE_ID_MACRO_DETECTOR))
@@ -260,7 +260,7 @@ void CPCPacketHandler::OnCaptchaUpload(const PACKET_CZ_CAPTCHA_UPLOAD* in_pPacke
 		const int size = in_Length - sizeof(PACKET_CZ_CAPTCHA_UPLOAD);
 		if (size < 1 || size > 1024)
 		{
-			m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6f4f, 4, timeGetTime());
+			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6f4f, 4, timeGetTime());
 			return;
 		}
 		CMacroDetectorMgr::GetObj()->Upload(m_pc, in_pPacket->key, (const char*)(in_pPacket + 1), size);
@@ -274,7 +274,7 @@ void CPCPacketHandler::OnCaptchaPreview(const PACKET_CZ_CAPTCHA_PREVIEW& in_Pack
 {
 	if (!m_pc->m_isValid)
 	{
-		m_pc->AddErrorCnt("PCPacketHandler.cpp", 0x6f69, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6f69, 4, timeGetTime());
 		return;
 	}
 	if (g_zoneScript.CheckAccount((m_pc)->GetAccountName(), (m_pc)->GetAccountID(), ZONE_ID_MACRO_DETECTOR))
