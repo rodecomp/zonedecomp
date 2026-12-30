@@ -4,7 +4,7 @@
 #include "N3MessageMgr.h"
 #include "NMessageMgr.h"
 typedef NMessageMgr WORKMESSAGEMGR;
-#include "N3SyncObject.h"
+#include "NSystemAsb6.h"
 #include <new>
 
 // OFFSET: 0x006C5736
@@ -200,7 +200,7 @@ bool CAsyncWorkRecycleObjectPoolMgr::Create()
 // FUNCTION: fn_22958
 void NAsyncWorkRequestQueue::PutBack(const NAsyncWorkPtr& in_Work)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	m_List.push_back(in_Work);
 	ReleaseSemaphore(m_hSemaphore, 1, NULL);
 }
@@ -209,7 +209,7 @@ void NAsyncWorkRequestQueue::PutBack(const NAsyncWorkPtr& in_Work)
 // FUNCTION: fn_22957
 void NAsyncWorkRequestQueue::OnComplete()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	if (m_DuplicateCount != 0)
 	{
 		--m_DuplicateCount;
@@ -221,7 +221,7 @@ void NAsyncWorkRequestQueue::OnComplete()
 // FUNCTION: fn_22955
 void NAsyncWorkRequestQueue::Complete(const WORKKEY in_Key)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	CAsyncWorkSerializeMgr::GetObj()->Remove(in_Key);
 	if (m_DuplicateCount != 0)
 	{
@@ -424,7 +424,7 @@ void CAsyncWorkSerializeMgr::DestroyInstance()
 // FUNCTION: fn_22418
 bool CAsyncWorkSerializeMgr::Insert(const WORKKEY in_Key)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	std::list<WORKKEY>::iterator iter = std::find(m_List.begin(), m_List.end(), in_Key);
 	if (iter == m_List.end())
 	{
@@ -438,7 +438,7 @@ bool CAsyncWorkSerializeMgr::Insert(const WORKKEY in_Key)
 // FUNCTION: fn_22415
 void CAsyncWorkSerializeMgr::Remove(const WORKKEY in_Key)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	std::list<WORKKEY>::iterator iter = std::find(m_List.begin(), m_List.end(), in_Key);
 	if (iter != m_List.end())
 		m_List.erase(iter);
@@ -470,7 +470,7 @@ NAsyncWorkRequestQueue::~NAsyncWorkRequestQueue()
 // FUNCTION: fn_22959
 void NAsyncWorkRequestQueue::PutFront(const NAsyncWorkPtr& in_Work)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	m_List.push_front(in_Work);
 	ReleaseSemaphore(m_hSemaphore, 1, NULL);
 }
@@ -479,7 +479,7 @@ void NAsyncWorkRequestQueue::PutFront(const NAsyncWorkPtr& in_Work)
 // FUNCTION: fn_22956
 NAsyncWorkPtr NAsyncWorkRequestQueue::Get()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	if (m_List.size() == 0)
 		return NAsyncWorkPtr(NULL, "");
 	int count = 1;
@@ -518,7 +518,7 @@ NAsyncWorkResponseQueue::~NAsyncWorkResponseQueue()
 // FUNCTION: fn_22491
 void NAsyncWorkResponseQueue::Put(const NAsyncWorkPtr& in_Work)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	m_List.push_back(in_Work);
 }
 
@@ -526,7 +526,7 @@ void NAsyncWorkResponseQueue::Put(const NAsyncWorkPtr& in_Work)
 // FUNCTION: fn_22490
 std::pair<bool, NAsyncWorkPtr> NAsyncWorkResponseQueue::Get()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	if (m_List.empty())
 		return std::make_pair(false, NAsyncWorkPtr(NULL, ""));
 	else

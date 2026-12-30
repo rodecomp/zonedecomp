@@ -34,7 +34,7 @@ CThreadText::~CThreadText()
 // FUNCTION: fn_22072
 char* CThreadText::Get()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	int threadID = (int)::GetCurrentThread();
 	if (m_Buffers.find(threadID) == m_Buffers.end())
 		m_Buffers[threadID] = TEXT_BUFFER();

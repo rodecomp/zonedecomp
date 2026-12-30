@@ -2,6 +2,7 @@
 // more than 30 seconds old; Get and GetStr return a copy (an empty one for an unknown key).
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
 #include "N3DataTransferMgr.h"
+#include "N3SyncObject.h"
 #include "NSystemAsb6.h"
 #include <time.h>
 #include <new>
@@ -74,7 +75,7 @@ void N3DataTransferMgr::DestroyInstance()
 // FUNCTION: fn_22341
 std::string N3DataTransferMgr::GetStr(const unsigned int in_Key)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 
 	DATAMAP::const_iterator iter = m_DataMap.find(in_Key);
 	if (iter != m_DataMap.end())
@@ -87,7 +88,7 @@ std::string N3DataTransferMgr::GetStr(const unsigned int in_Key)
 // FUNCTION: fn_22340
 std::vector<unsigned char> N3DataTransferMgr::Get(const unsigned int in_Key)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 
 	DATAMAP::const_iterator iter = m_DataMap.find(in_Key);
 	if (iter != m_DataMap.end())
@@ -107,7 +108,7 @@ unsigned int N3DataTransferMgr::Put(std::string in_str)
 // FUNCTION: fn_22342
 unsigned int N3DataTransferMgr::Put(std::vector<unsigned char>& in_data)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 
 	const unsigned long now = _time32(NULL);
 	const unsigned int key = InstancelcDataTransferKeyGenerator();

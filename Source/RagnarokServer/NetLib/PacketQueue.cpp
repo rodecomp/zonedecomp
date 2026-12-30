@@ -68,7 +68,7 @@ int		CPacketQueue :: GetSize()
 // FUNCTION: fn_21543
 int		CPacketQueue :: resetANDinsert(const int in_len, const char* in_src)
 {
-	N3SyncObject sync(m_cs);
+	NSYSTEM::NSyncObject sync(m_cs);
 	this->Reset();
 	return this->InsertData(in_len, in_src);
 }

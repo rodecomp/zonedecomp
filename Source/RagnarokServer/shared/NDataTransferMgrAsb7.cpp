@@ -1,7 +1,7 @@
 // NDataTransferMgr: decompiled (ASB7 0x75ab1f-0x75b2b2).
 #define _USE_32BIT_TIME_T  // time_t as the zone has it
 #include "NDataTransferMgrAsb7.h"
-#include "N3SyncObject.h"
+#include "NSystemAsb6.h"
 #include <time.h>
 #include <algorithm>
 #include <new>
@@ -76,7 +76,7 @@ void NDataTransferMgr::DestroyInstance()
 // FUNCTION: fn_22108
 std::vector<unsigned char> NDataTransferMgr::Get(const unsigned int in_Key)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	std::vector<unsigned char> data;
 	std::deque<lcData>::iterator iter = std::find_if(m_DataList.begin(), m_DataList.end(),
 		[in_Key](const lcData& in_Data) { return in_Key == in_Data.m_Key; });
@@ -92,7 +92,7 @@ std::vector<unsigned char> NDataTransferMgr::Get(const unsigned int in_Key)
 // FUNCTION: fn_22109
 unsigned int NDataTransferMgr::Put(const unsigned char* const in_cpBegin, const unsigned char* const in_cpEnd)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	const unsigned long now = (unsigned long)time(NULL);
 	const unsigned int key = InstancelcDataTransferKeyGenerator();
 	std::vector<unsigned char> data(in_cpBegin, in_cpEnd);

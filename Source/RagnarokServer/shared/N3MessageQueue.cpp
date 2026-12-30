@@ -1,5 +1,6 @@
 // N3MessageQueue: decompiled (the lobby server has neither it nor an N2 predecessor).
 #include "N3MessageQueue.h"
+#include "N3SyncObject.h"
 #include "NSystemAsb6.h"
 
 // OFFSET: 0x007550EC
@@ -29,7 +30,7 @@ N3MessageQueue::~N3MessageQueue()
 // FUNCTION: fn_21844
 void N3MessageQueue::Put(const unsigned int in_Message, const unsigned int in_wParam, const unsigned int in_lParam)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	m_Queue.push_back(lcData(in_Message, in_wParam, in_lParam));
 	ReleaseSemaphore(m_hSemaphore, 1, NULL);
 }
@@ -38,7 +39,7 @@ void N3MessageQueue::Put(const unsigned int in_Message, const unsigned int in_wP
 // FUNCTION: fn_21843
 std::tr1::tuple<bool, const unsigned int, const unsigned int, const unsigned int> N3MessageQueue::Get()
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	if (m_Queue.empty())
 		return std::tr1::tuple<bool, const unsigned int, const unsigned int, const unsigned int>(false, 0, 0, 0);
 

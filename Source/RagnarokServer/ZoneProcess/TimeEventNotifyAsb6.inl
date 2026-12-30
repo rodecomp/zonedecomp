@@ -5,7 +5,7 @@
 #include "N3MessageMgr.h"
 #include "NMessageMgr.h"
 typedef NMessageMgr WORKMESSAGEMGR;
-#include "N3SyncObject.h"
+#include "NSystemAsb6.h"
 
 namespace TIME_EVENT_NOTIFY
 {
@@ -28,7 +28,7 @@ CTimeEventRequestQueue::~CTimeEventRequestQueue()
 
 bool CTimeEventRequestQueue::WriteCheckArrow(unsigned int in_Time, unsigned int in_AID)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	TimeEvent event(EVENT_CHECK_ARROW, in_AID, 0, 0, 0, 0);
 	m_List.insert(std::pair<const unsigned int, TimeEvent>(in_Time, event));
 	ReleaseSemaphore(m_hSemaphore, 1, NULL);
@@ -40,7 +40,7 @@ bool CTimeEventRequestQueue::WriteCheckArrow(unsigned int in_Time, unsigned int 
 bool CTimeEventRequestQueue::Write(unsigned int in_Time, const unsigned short in_EventID, unsigned int in_Param1, unsigned int in_Param2,
 	unsigned int in_Param3, unsigned int in_Param4, unsigned int in_Param5)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	TimeEvent event(in_EventID, in_Param1, in_Param2, in_Param3, in_Param4, in_Param5);
 	m_List.insert(std::pair<const unsigned int, TimeEvent>(in_Time, event));
 	ReleaseSemaphore(m_hSemaphore, 1, NULL);
@@ -51,7 +51,7 @@ bool CTimeEventRequestQueue::Write(unsigned int in_Time, const unsigned short in
 // FUNCTION: fn_20149
 TimeEventResult CTimeEventRequestQueue::Read()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	static const TimeEvent nullEvent;
 	if (m_List.empty())
 		return std::tr1::make_tuple(false, 0, nullEvent);
@@ -82,7 +82,7 @@ CTimeEventResponseQueue::~CTimeEventResponseQueue()
 bool CTimeEventResponseQueue::Write(unsigned int in_Time, const unsigned short in_EventID, unsigned int in_Param1, unsigned int in_Param2,
 	unsigned int in_Param3, unsigned int in_Param4, unsigned int in_Param5)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	TimeEvent event(in_EventID, in_Param1, in_Param2, in_Param3, in_Param4, in_Param5);
 	m_List.insert(std::pair<const unsigned int, TimeEvent>(in_Time, event));
 	ReleaseSemaphore(m_hSemaphore, 1, NULL);
@@ -93,7 +93,7 @@ bool CTimeEventResponseQueue::Write(unsigned int in_Time, const unsigned short i
 // FUNCTION: fn_20154
 TimeEventResult CTimeEventResponseQueue::Read()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	static const TimeEvent nullEvent;
 	if (m_List.empty())
 		return std::tr1::make_tuple(false, 0, nullEvent);

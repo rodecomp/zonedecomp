@@ -1,5 +1,6 @@
 // NMessageMgr (NMessageMgr.h), included by N3MessageMgr.cpp behind AEGIS_ASB6.
 #include "NMessageMgr.h"
+#include "NSystemAsb6.h"
 
 NMessageMgr* NMessageMgr::m_cpSelf = NULL;
 
@@ -49,7 +50,7 @@ void NMessageMgr::DestroyInstance()
 bool NMessageMgr::Post(const unsigned int in_ToInter, const unsigned int in_Msg, const unsigned int in_wParam,
 	const unsigned int in_lParam)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	OBJCONTAINER::const_iterator itor = m_ObjContainer.find(in_ToInter);
 	if (itor == m_ObjContainer.end())
 		return false;

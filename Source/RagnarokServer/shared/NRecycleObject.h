@@ -10,7 +10,7 @@
 #include <list>
 #include <new>
 #include <string>
-#include "N3SyncObject.h"
+#include "NSystemAsb6.h"
 
 class NRecycleObject
 {
@@ -188,7 +188,7 @@ public:
 	// FUNCTION: fn_18718
 	virtual NRecycleObject* Alloc()  // 0x6e3bcb and 34 more
 	{
-		N3SyncObject sync(m_CS);
+		NSYSTEM::NSyncObject sync(m_CS);
 		if (m_FreeList.size() < m_Max)
 		{
 			T* object = new (std::nothrow) T;
@@ -207,7 +207,7 @@ public:
 	// FUNCTION: fn_18721
 	virtual bool Free(NRecycleObject* in_pObject)  // 0x6e5c21
 	{
-		N3SyncObject sync(m_CS);
+		NSYSTEM::NSyncObject sync(m_CS);
 		if (in_pObject == NULL)
 			return false;
 		if (std::find(m_List.begin(), m_List.end(), in_pObject) == m_List.end())

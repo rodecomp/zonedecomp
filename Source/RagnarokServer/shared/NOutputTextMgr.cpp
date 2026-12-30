@@ -1,6 +1,6 @@
 // NOutputTextMgr: decompiled.
 #include "NOutputTextMgr.h"
-#include "N3SyncObject.h"
+#include "NSystemAsb6.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include <new>
@@ -70,7 +70,7 @@ void NOutputTextMgr::Insert(std::string in_Text)
 	if (this == NULL)
 		return;
 
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 
 	SYSTEMTIME st;
 	GetLocalTime(&st);
@@ -104,7 +104,7 @@ void NOutputTextMgr::InsertFmt(const char* in_pFmt, ...)
 // FUNCTION: fn_21823
 unsigned int NOutputTextMgr::GetMaxLineCnt()
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	return m_LineCnt;
 }
 
@@ -112,7 +112,7 @@ unsigned int NOutputTextMgr::GetMaxLineCnt()
 // FUNCTION: fn_21824
 std::string NOutputTextMgr::GetText(const unsigned int in_LineNum)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 
 	std::map<unsigned int, std::vector<char> >::iterator iter = m_Note.find(in_LineNum);
 	if (iter == m_Note.end())

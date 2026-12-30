@@ -2,6 +2,7 @@
 #include "../MSGpar.h"
 #include "C2StreamObject.h"
 #include "NSystemAsb6.h"
+#include "N3SyncObject.h"
 #include "N3MessageMgr.h"
 #include "N3Object.h"
 #include "NCriticalErrorLog.h"
@@ -25,7 +26,7 @@ C2StreamObject::~C2StreamObject()
 // FUNCTION: fn_21348
 bool C2StreamObject::Open(SOCKET socket)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	InterlockedExchange(&m_IOCPoperationCnt, 0);
 	bool bRet = false;
 	if (this->CAsyncStream::Open(socket))
@@ -80,7 +81,7 @@ void C2StreamObject::OnComplete(BOOL result, DWORD transferSize, CAsyncOperation
 // FUNCTION: fn_21344
 BOOL C2StreamObject::Close(const char* in_File, const int in_Line, const bool in_bGraceful)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	if (INVALID_SOCKET == m_socket)
 	{
 		return FALSE;

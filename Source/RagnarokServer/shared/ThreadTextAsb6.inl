@@ -2,7 +2,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "N3SyncObject.h"
+#include "NSystemAsb6.h"
 #include "ThreadText.h"
 #include "FuncResult.h"
 

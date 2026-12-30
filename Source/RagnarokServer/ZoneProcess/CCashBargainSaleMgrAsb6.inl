@@ -1,6 +1,7 @@
 // CCashBargainSaleMgr (see CCashBargainSaleMgr.h), ASB6 0x40b814-0x40be96. Included at the end of CProcessMgr.cpp, whose
 // scheduler runs its task.
 #include "NSystemAsb6.h"
+#include "N3SyncObject.h"
 #include <algorithm>
 
 CCashBargainSaleMgr* CCashBargainSaleMgr::m_cpSelf = NULL;
@@ -152,7 +153,7 @@ void CCashBargainSaleMgr::RequestInit()
 // FUNCTION: fn_00917
 bool CCashBargainSaleMgr::Add(ITEMID in_ITID, int in_Price, int in_Count, int in_StartTime, int in_EndTime)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	if (0 == in_ITID)
 		return false;
 	if (in_Count <= 0)
@@ -179,7 +180,7 @@ bool CCashBargainSaleMgr::Add(ITEMID in_ITID, int in_Price, int in_Count, int in
 // FUNCTION: fn_00919
 void CCashBargainSaleMgr::Remove(ITEMID in_ITID)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	if (0 == in_ITID)
 		return;
 	std::vector<BARGAIN_SALE_ITEM>::iterator it = std::find_if(m_items.begin(), m_items.end(), lcFindITID(in_ITID));
@@ -192,7 +193,7 @@ void CCashBargainSaleMgr::Remove(ITEMID in_ITID)
 // FUNCTION: fn_00916
 std::pair<bool, BARGAIN_SALE_ITEM> CCashBargainSaleMgr::Get(const ITEMID in_ITID)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	static BARGAIN_SALE_ITEM s_NullItem;
 	if (0 == in_ITID)
 		return std::make_pair(false, s_NullItem);
@@ -208,7 +209,7 @@ std::pair<bool, BARGAIN_SALE_ITEM> CCashBargainSaleMgr::Get(const ITEMID in_ITID
 // FUNCTION: fn_00910
 bool CCashBargainSaleMgr::SetState(ITEMID in_ITID, int in_State)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	if (0 == in_ITID)
 		return false;
 	std::vector<BARGAIN_SALE_ITEM>::iterator it = std::find_if(m_items.begin(), m_items.end(), lcFindITID(in_ITID));
@@ -230,7 +231,7 @@ bool CCashBargainSaleMgr::SetState(ITEMID in_ITID, int in_State)
 // FUNCTION: fn_00909
 int CCashBargainSaleMgr::DecCount(ITEMID in_ITID, int in_Count)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	if (0 == in_ITID)
 		return -1;
 	std::vector<BARGAIN_SALE_ITEM>::iterator it = std::find_if(m_items.begin(), m_items.end(), lcFindITID(in_ITID));

@@ -56,7 +56,7 @@ void N3MessageMgr::DestroyInstance()
 // FUNCTION: fn_21803
 bool N3MessageMgr::Insert(const unsigned int in_hID, N3Inter* in_cpInter)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	OBJCONTAINER::value_type value(in_hID, in_cpInter);
 	std::pair<OBJCONTAINERITOR, bool> ret = m_ObjContainer.insert(value);
 	return ret.second;
@@ -66,7 +66,7 @@ bool N3MessageMgr::Insert(const unsigned int in_hID, N3Inter* in_cpInter)
 // FUNCTION: fn_21805
 void N3MessageMgr::Remove(const unsigned int in_hID, N3Inter* in_cpInter)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	OBJCONTAINER::const_iterator itor = m_ObjContainer.find(in_hID);
 	if (itor == m_ObjContainer.end())
 		return;
@@ -80,7 +80,7 @@ void N3MessageMgr::Remove(const unsigned int in_hID, N3Inter* in_cpInter)
 bool N3MessageMgr::Post(const unsigned int in_ToInter, const unsigned int in_Msg, const unsigned int in_wParam,
 	const unsigned int in_lParam)
 {
-	NSYSTEM::NSyncObject sync(m_CS);
+	N3SyncObject sync(m_CS);
 	OBJCONTAINER::const_iterator itor = m_ObjContainer.find(in_ToInter);
 	if (itor == m_ObjContainer.end())
 		return false;
@@ -92,7 +92,7 @@ bool N3MessageMgr::Post(const unsigned int in_ToInter, const unsigned int in_Msg
 // FUNCTION: fn_22409
 bool NMessageMgr::Insert(const unsigned int in_hID, NSYSTEM::NInter* in_cpInter)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	OBJCONTAINER::value_type value(in_hID, in_cpInter);
 	std::pair<OBJCONTAINERITOR, bool> ret = m_ObjContainer.insert(value);
 	return ret.second;
@@ -102,7 +102,7 @@ bool NMessageMgr::Insert(const unsigned int in_hID, NSYSTEM::NInter* in_cpInter)
 // FUNCTION: fn_22410
 void NMessageMgr::Remove(const unsigned int in_hID, NSYSTEM::NInter* in_cpInter)
 {
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	OBJCONTAINER::const_iterator itor = m_ObjContainer.find(in_hID);
 	if (itor == m_ObjContainer.end())
 		return;

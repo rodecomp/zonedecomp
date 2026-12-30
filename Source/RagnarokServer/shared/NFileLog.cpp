@@ -5,7 +5,7 @@
 #include <io.h>
 #include <time.h>
 #include "NFileLog.h"
-#include "N3SyncObject.h"
+#include "NSystemAsb6.h"
 
 static const int MAX_LOG_FILE_SIZE = 3 * 1024 * 1024;
 
@@ -175,7 +175,7 @@ __forceinline void NFileLog::Write(const char* in_pSourceFileName, int in_Source
 	if (strrchr(in_pSourceFileName, '\\') != NULL)
 		pSourceFileName = strrchr(in_pSourceFileName, '\\') + 1;
 
-	N3SyncObject sync(m_CS);
+	NSYSTEM::NSyncObject sync(m_CS);
 	SYSTEMTIME st = { 0 };
 	GetLocalTime(&st);
 	char FileName[1024] = { 0 };
