@@ -572,17 +572,23 @@ struct PACKET_CALL_DYNAMICNPC  // 0xa16, name ours
 };
 #pragma pack(pop)
 
+// INLINED
+static __forceinline void SendDynamicNpcResult(CPC* in_pc, const int in_result)
+{
+	PACKET_DYNAMICNPC_RESULT packet;
+	packet.PacketType = 0xa17;
+	packet.result = in_result;
+	in_pc->Send(sizeof(packet), (const char*)&packet);
+}
+
 // calls a dynamic NPC by its call name (0x5136c8)
 // OFFSET: 0x005136C8
 // FUNCTION: fn_05927
 void CPCPacketHandler::OnCallDynamicNpc(const PACKET_CALL_DYNAMICNPC& in_packet)
 {
-	PACKET_DYNAMICNPC_RESULT packet;
 	if (m_pc->GetEffective(EFST_NOACTION_WAIT, 0) != 0 || m_pc->GetEffective(EFST_NOACTION, 0) != 0)
 	{
-		packet.PacketType = 0xa17;
-		packet.result = 1;
-		m_pc->Send(sizeof(packet), (const char*)&packet);
+		SendDynamicNpcResult(m_pc, 1);
 		return;
 	}
 	char callName[25] = { 0 };
@@ -590,17 +596,19 @@ void CPCPacketHandler::OnCallDynamicNpc(const PACKET_CALL_DYNAMICNPC& in_packet)
 	const std::pair<bool, std::string> npcName = CDynamicNpcMgr::GetObj()->GetNpcName(callName);
 	if (!npcName.first)
 	{
-		packet.PacketType = 0xa17;
-		packet.result = 2;
-		m_pc->Send(sizeof(packet), (const char*)&packet);
+		SendDynamicNpcResult(m_pc, 2);
 		return;
 	}
 	const int result = m_pc->m_dynamicNpc.Call(npcName.second);
-	if (result == CPCDynamicNpc::RESULT_OK)
-		return;
-	packet.result = 1;
-	if (result == CPCDynamicNpc::RESULT_ALREADY_CALLED)
-		packet.result = 3;
-	packet.PacketType = 0xa17;
-	m_pc->Send(sizeof(packet), (const char*)&packet);
+	switch (result)
+	{
+	case CPCDynamicNpc::RESULT_OK:
+		break;
+	case CPCDynamicNpc::RESULT_ALREADY_CALLED:
+		SendDynamicNpcResult(m_pc, 3);
+		break;
+	default:
+		SendDynamicNpcResult(m_pc, 1);
+		break;
+	}
 }

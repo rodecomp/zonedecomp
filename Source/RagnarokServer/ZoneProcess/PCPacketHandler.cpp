@@ -4728,6 +4728,12 @@ static inline bool IsThirdJobEx(unsigned short in_job)
 	return in_job >= JT_STAR_EMPEROR && in_job <= JT_SOUL_REAPER_B ? true : false;
 }
 
+// INLINED
+static inline bool IsAnyThirdJob(unsigned short in_job)
+{
+	return IsThirdJob(in_job) || IsThirdJobEx(in_job);
+}
+
 // OFFSET: 0x00520E9B
 // FUNCTION: fn_06160
 void CPCPacketHandler::OnUpgradeSkillLevel()
@@ -4797,18 +4803,10 @@ void CPCPacketHandler::OnUpgradeSkillLevel()
 				return;
 			}
 		}
-		else if (IsThirdJobEx(job))
-		{
-			if (needFirst > first)
-			{
-				SendMsgValue(m_pc, 0x61e, needFirst - first);
-				SendSkillInfoUpdate(m_pc);
-				return;
-			}
-		}
 		else
 		{
-			if (IsSecondJob((short)job))
+			const int jobType = (short)job;
+			if (IsThirdJobEx(job))
 			{
 				if (needFirst > first)
 				{
@@ -4816,16 +4814,28 @@ void CPCPacketHandler::OnUpgradeSkillLevel()
 					SendSkillInfoUpdate(m_pc);
 					return;
 				}
-				else if (m_pc->m_pcSkill.GetTotalSecondJobSkillLevel() + skillPoint > jobLevel - 1)
-				{
-					m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2dce, 4, timeGetTime());
-					return;
-				}
 			}
 			else
 			{
-				m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2dd2, 4, timeGetTime());
-				return;
+				if (IsSecondJob(jobType))
+				{
+					if (needFirst > first)
+					{
+						SendMsgValue(m_pc, 0x61e, needFirst - first);
+						SendSkillInfoUpdate(m_pc);
+						return;
+					}
+					else if (m_pc->m_pcSkill.GetTotalSecondJobSkillLevel() + skillPoint > jobLevel - 1)
+					{
+						m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2dce, 4, timeGetTime());
+						return;
+					}
+				}
+				else
+				{
+					m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2dd2, 4, timeGetTime());
+					return;
+				}
 			}
 		}
 	}
@@ -4833,7 +4843,7 @@ void CPCPacketHandler::OnUpgradeSkillLevel()
 	{
 		PC_SKILL_INFO *reqFirst = m_pc->m_pcSkill.GetSkill(SKID_SYS_FIRSTJOBLV, 0);
 		PC_SKILL_INFO *reqSecond = m_pc->m_pcSkill.GetSkill(SKID_SYS_SECONDJOBLV, 0);
-		if (reqFirst == 0 || reqSecond == 0 || !(IsThirdJob(m_pc->m_characterInfo.job) || IsThirdJobEx(m_pc->m_characterInfo.job)))
+		if (reqFirst == 0 || reqSecond == 0 || !IsAnyThirdJob(m_pc->m_characterInfo.job))
 		{
 			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x2dfc, 4, timeGetTime());
 			return;
@@ -9789,7 +9799,8 @@ void CPCPacketHandler::OnCZ_SELECTCART(const PACKET_CZ_SELECTCART& in_packet)
 		static SK_MC_CARTDECORATE *cpSK_MC_CARTDECORATE = (SK_MC_CARTDECORATE *)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_MC_CARTDECORATE);
 		{
 			std::vector<unsigned char> cartArray = cpSK_MC_CARTDECORATE->GetSelectCartArray(m_pc->GetInstantVar((CInstantVar::enumVAR)0x50));
-			if (std::find(cartArray.begin(), cartArray.end(), in_packet.type) == cartArray.end())
+			std::vector<unsigned char>::iterator iter = std::find(cartArray.begin(), cartArray.end(), in_packet.type);
+			if (iter == cartArray.end())
 			{
 				m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x64fe, 4, timeGetTime());
 				return;
