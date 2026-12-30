@@ -11,7 +11,6 @@
 #include "CRemainderProcess.h"
 #include "IVItItem.h"
 #include "InventoryItemType.h"
-#include "StlWipe.h"
 
 class CARItemPtr  // 8 bytes, virtual table 0x875fd8
 {
@@ -121,7 +120,9 @@ private:
 template <class T>
 CRecycleARItemObjectPool<T>::~CRecycleARItemObjectPool()
 {
-	Wipe(m_All);
+	for (typename std::set<T*>::iterator iter = m_All.begin(); iter != m_All.end(); ++iter)
+		delete *iter;
+	m_All.clear();
 	m_Free.clear();
 }
 
