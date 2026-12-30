@@ -50,18 +50,30 @@ inline COMMAND_QUEUE::COMMAND_QUEUE()
 	par7 = MSGpar::CVar();
 }
 
-class CCommandQueueList : public std::list<COMMAND_QUEUE>
+class CCommandQueueList
 {
 public:
+	typedef std::list<COMMAND_QUEUE>::iterator iterator;
+
+	/* 0000 */ std::list<COMMAND_QUEUE> m_List;
+
 	// INLINED
 	CCommandQueueList() {}
 	// OFFSET: 0x00684E7C
 	// FUNCTION: fn_16139
-	~CCommandQueueList() { clear(); }
+	~CCommandQueueList() { m_List.clear(); }
+	// INLINED
+	iterator begin() { return m_List.begin(); }
+	// INLINED
+	iterator end() { return m_List.end(); }
+	// INLINED
+	iterator erase(iterator in_Pos) { return m_List.erase(in_Pos); }
+	// INLINED
+	void push_back(const COMMAND_QUEUE& in_Command) { m_List.push_back(in_Command); }
 	// FOLDED: fn_01338
 	void DisableCommand(unsigned long in_CommandID)
 	{
-		for (iterator iter = begin(); iter != end(); ++iter)
+		for (iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
 		{
 			if (iter->commandID == in_CommandID)
 				iter->executionTime = 0;
