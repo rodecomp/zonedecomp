@@ -2,7 +2,6 @@
 #include "CRecyclePCObjectMgr.h"
 
 #include "PC.h"
-#include "StlWipe.h"
 #include <new>
 
 CRecyclePCObjectMgr* CRecyclePCObjectMgr::m_cpSelf = NULL;
@@ -18,7 +17,9 @@ CRecyclePCObjectMgr::CRecyclePCObjectMgr(const int in_MaxCount) : m_MaxCount(in_
 // FUNCTION: fn_19302
 CRecyclePCObjectMgr::~CRecyclePCObjectMgr()
 {
-	WipeFirst(m_All);
+	for (std::map<CPC*, __int64>::iterator iter = m_All.begin(); iter != m_All.end(); ++iter)
+		delete iter->first;
+	m_All.clear();
 	m_Free.clear();
 }
 
