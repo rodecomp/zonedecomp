@@ -5550,7 +5550,7 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 		return;
 	if (m_pc->m_isTraderOpen != 0)
 		return;
-	bool noCast = false;
+	int noCast = 0;
 	int skillType;
 	{
 		PC_SKILL_INFO *skillInfo = m_pc->m_pcSkill.GetSkill(in_SKID, 0);
@@ -5560,7 +5560,7 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 		{
 			if (in_TargetID != m_pc->GetAccountID())
 				return;
-			noCast = true;
+			noCast = 1;
 		}
 		skillType = skillInfo->type;
 	}
@@ -5802,7 +5802,7 @@ void CPCPacketHandler::OnUseSkill(unsigned short in_SKID, short in_Level, unsign
 	command.par3 = level;
 	command.par4 = spCost;
 	int castTime = 0;
-	if (noCast == false)
+	if (noCast == 0)
 		castTime = m_pc->m_pcBattle.GetSKCastingTM(info, level, target, 0, 0, spCost);
 	bool isDisposable = false;
 	if (skillType == 2 || skillType == 3)
