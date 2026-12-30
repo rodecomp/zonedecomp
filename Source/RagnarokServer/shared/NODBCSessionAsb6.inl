@@ -351,14 +351,14 @@ std::pair<bool, std::string> NODBCSessionMgr::AddSession(const std::string in_Na
 	if (inserted.second == false)
 		return std::make_pair(false, "m_SessionMap.insert()");
 
-	const SESSIONMAP::iterator iter = inserted.first;
-	for (unsigned int i = 1; i <= iter->second.Count; ++i)
+	lcSession& session = inserted.first->second;
+	for (unsigned int i = 1; i <= session.Count; ++i)
 	{
 		char szSuffix[1024];  // each session's own end of the connection text: "-01;"
 		memset(szSuffix, 0, sizeof(szSuffix));
 		_snprintf_s(szSuffix, sizeof(szSuffix), _TRUNCATE, "-%02d;", i);
 		NODBCSessionObject* cpSessionObject
-			= new (std::nothrow) NODBCSessionObject(iter->second.Name, iter->second.ConnectionStr + std::string(szSuffix));
+			= new (std::nothrow) NODBCSessionObject(session.Name, session.ConnectionStr + std::string(szSuffix));
 		if (cpSessionObject == NULL)
 			return std::make_pair(false, "new( nothrow ) NODBCSessionObject()");
 		if (cpSessionObject->isOK() == false)
@@ -366,15 +366,15 @@ std::pair<bool, std::string> NODBCSessionMgr::AddSession(const std::string in_Na
 			delete cpSessionObject;
 			return std::make_pair(false, "cpSessionObject->isOK()");
 		}
-		iter->second.AllList.push_back(cpSessionObject);
+		session.AllList.push_back(cpSessionObject);
 	}
-	for (std::vector<NODBCSessionObject*>::iterator session = iter->second.AllList.begin(); session != iter->second.AllList.end();
-		++session)
+	for (std::vector<NODBCSessionObject*>::iterator object = session.AllList.begin(); object != session.AllList.end();
+		++object)
 	{
-		NODBCSessionObject* const cpSessionObject = *session;
+		NODBCSessionObject* const cpSessionObject = *object;
 		if (cpSessionObject->Connect() == false)
 			return std::make_pair(false, ThreadText("cpSessionObject->Connect()\n%s", HidePassword(in_ConnectionStr).c_str()));
-		iter->second.FreeList.push_back(cpSessionObject);
+		session.FreeList.push_back(cpSessionObject);
 	}
 	return std::make_pair(true, "good");
 }
@@ -420,17 +420,18 @@ NODBCSessionObject* NODBCSessionMgr::GetSession(const std::string in_Name)
 	SESSIONMAP::iterator found = m_SessionMap.find(in_Name);
 	if (found == m_SessionMap.end())
 		return NULL;
-	if (!found->second.FreeList.empty())
+	lcSession& session = found->second;
+	if (!session.FreeList.empty())
 	{
-		NODBCSessionObject* const cpSession = found->second.FreeList.front();
-		found->second.FreeList.pop_front();
+		NODBCSessionObject* const cpSession = session.FreeList.front();
+		session.FreeList.pop_front();
 		return cpSession;
 	}
 
 	ProcessMessage();
-	if (!found->second.ConnectingList.empty())
+	if (!session.ConnectingList.empty())
 		return NULL;
-	NODBCSessionObject* cpSession = new (std::nothrow) NODBCSessionObject(found->second.Name, found->second.ConnectionStr);
+	NODBCSessionObject* cpSession = new (std::nothrow) NODBCSessionObject(session.Name, session.ConnectionStr);
 	if (cpSession == NULL)
 		return NULL;
 	if (cpSession->isOK() == false)
@@ -439,8 +440,8 @@ NODBCSessionObject* NODBCSessionMgr::GetSession(const std::string in_Name)
 	}
 	else
 	{
-		found->second.AllList.push_back(cpSession);
-		found->second.ConnectingList.push_back(cpSession);
+		session.AllList.push_back(cpSession);
+		session.ConnectingList.push_back(cpSession);
 		N3MessageMgr::GetObj()->Post(m_cpThread->GetMyID(), NODBCSessionThread::MSG_REQUEST_CONNECT, (unsigned int)cpSession, 0);
 	}
 	return NULL;
