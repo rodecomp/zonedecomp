@@ -26,6 +26,8 @@ public:
 			: m_Condition(in_Condition), m_MonsterJob(in_MonsterJob)
 		{
 		}
+		// INLINED
+		~lcData() {}
 	};
 	std::tr1::tuple<bool, bool, int> IsTransform(CPC* in_cpPlayer, int in_ITID) const;
 	bool InsertTbl(ITEMID in_ITID, int in_MonsterJob, std::string in_Condition);

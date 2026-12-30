@@ -62,6 +62,8 @@ public:
 
 public:
 	lcBook() {}  // 0x596c1f
+	// INLINED
+	~lcBook() {}
 	std::pair<bool, std::string> InsertRecipe(const std::vector<lcItem> in_Materials,
 		const std::vector<lcProduct> in_Products, const int in_Chance);
 };
@@ -73,6 +75,8 @@ public:
 	std::vector<int> m_IDs;
 	bool operator<(const lcClassification& in_Other) const;
 	lcClassification() {}
+	// INLINED
+	~lcClassification() {}
 	explicit lcClassification(const std::vector<lcItem>& in_Materials);
 };
 }
