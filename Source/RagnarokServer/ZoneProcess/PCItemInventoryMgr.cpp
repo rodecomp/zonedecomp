@@ -6309,127 +6309,122 @@ void CPCItemInventoryMgr::GetBodyItemList(std::vector<unsigned char>& out_Normal
 	m_equipedItem.GetAllEquipedItemInfoWithBinaryFormat3(out_EquipList );
 }
 
-namespace
+class CTask_GetAll_ItemList : public ActorScheduler::CTask
 {
-	// 0x4f1b6b: the items of the cart or a storage, at most 100 to a packet and one packet each 100 ms, then the count.
-	// EFST 0x120 is on until the end; name ours
-	class CTask_GetAll_ItemList : public ActorScheduler::CTask
+	const std::vector<unsigned char> m_NormalList;
+	const std::vector<unsigned char> m_EquipList;
+	int m_Pos;
+	int m_Step;
+	const int m_Type;
+	const int m_WaitID;
+public:
+	// OFFSET: 0x004F18E5
+	// FUNCTION: fn_05506
+	CTask_GetAll_ItemList(const int in_Type, const int in_WaitID, const std::vector<unsigned char>& in_NormalList,
+		const std::vector<unsigned char>& in_EquipList)
+		: CTask(136, timeGetTime()), m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0),
+		  m_Type(in_Type), m_WaitID(in_WaitID)
 	{
-		const std::vector<unsigned char> m_NormalList;
-		const std::vector<unsigned char> m_EquipList;
-		int m_Pos;
-		int m_Step;
-		const int m_Type;
-		const int m_WaitID;
-	public:
-		// OFFSET: 0x004F18E5
-		// FUNCTION: fn_05506
-		CTask_GetAll_ItemList(const int in_Type, const int in_WaitID, const std::vector<unsigned char>& in_NormalList,
-			const std::vector<unsigned char>& in_EquipList)
-			: CTask(136, timeGetTime()), m_NormalList(in_NormalList), m_EquipList(in_EquipList), m_Pos(0), m_Step(0),
-			  m_Type(in_Type), m_WaitID(in_WaitID)
+	}
+	// OFFSET: 0x004F1ACF
+	// FUNCTION: fn_05510
+	virtual ~CTask_GetAll_ItemList()
+	{
+	}
+	// OFFSET: 0x004F1B6B
+	// FUNCTION: fn_05512
+	virtual bool operator()(CActor* in_cpActor)
+	{
+		if (in_cpActor->GetType() != PC_TYPE)
+			return true;
+		CPC* cpPC = (CPC*)in_cpActor;
+		if (!cpPC->m_isValid)
+			return true;
+		if (m_Step == 0)
 		{
+			const int BufferSize = sizeof(P7_PACKET_ITEMLIST) + 100 * 35;
+			unsigned char* Buffer = (unsigned char*)_malloca(BufferSize);
+			if (Buffer != NULL)
+			{
+				NMemoryHelper Helper(Buffer, BufferSize);
+				P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
+				const int MaxSize = 100 * ITEMLIST_NORMAL_SIZE;
+				const int Left = m_NormalList.size() - m_Pos;
+				const int Size = Left > MaxSize ? MaxSize : Left;
+				Packet->PacketType = 0xb09;
+				Packet->type = (unsigned char)m_Type;
+				if (Size > 0)
+					memcpy_s(Helper.Get(Size), Size, &m_NormalList[m_Pos], Size);
+				Packet->PacketLength = (short)Helper.GetUsedBytes();
+				cpPC->Send(Packet->PacketLength, (char*)Packet);
+				if (Left <= MaxSize)
+				{
+					m_Step = 1;
+					m_Pos = 0;
+				}
+				else
+					m_Pos += Size;
+				_freea(Buffer);
+			}
 		}
-		// OFFSET: 0x004F1ACF
-		// FUNCTION: fn_05510
-		virtual ~CTask_GetAll_ItemList()
+		else if (m_Step == 1)
 		{
+			const int BufferSize = sizeof(P7_PACKET_ITEMLIST) + 100 * 68;
+			unsigned char* Buffer = (unsigned char*)_malloca(BufferSize);
+			if (Buffer != NULL)
+			{
+				NMemoryHelper Helper(Buffer, BufferSize);
+				P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
+				const int MaxSize = 100 * ITEMLIST_EQUIP_SIZE;
+				const int Left = m_EquipList.size() - m_Pos;
+				const int Size = Left > MaxSize ? MaxSize : Left;
+				Packet->PacketType = 0xb0a;
+				Packet->type = (unsigned char)m_Type;
+				if (Size > 0)
+					memcpy_s(Helper.Get(Size), Size, &m_EquipList[m_Pos], Size);
+				Packet->PacketLength = (short)Helper.GetUsedBytes();
+				cpPC->Send(Packet->PacketLength, (char*)Packet);
+				if (Left <= MaxSize)
+				{
+					m_Step = 2;
+					m_Pos = 0;
+				}
+				else
+					m_Pos += Size;
+				_freea(Buffer);
+			}
 		}
-		// OFFSET: 0x004F1B6B
-		// FUNCTION: fn_05512
-		virtual bool operator()(CActor* in_cpActor)
+		else if (m_Step == 2)
 		{
-			if (in_cpActor->GetType() != PC_TYPE)
-				return true;
-			CPC* cpPC = (CPC*)in_cpActor;
-			if (!cpPC->m_isValid)
-				return true;
-			if (m_Step == 0)
+			P7_PACKET_ITEMLIST_END Packet;
+			Packet.PacketType = 0xb0b;
+			Packet.type = (unsigned char)m_Type;
+			Packet.flag = 0;
+			cpPC->Send(sizeof(Packet), (char*)&Packet);
+			if (m_Type == ITEMLIST_STORE)
 			{
-				const int BufferSize = sizeof(P7_PACKET_ITEMLIST) + 100 * 35;
-				unsigned char* Buffer = (unsigned char*)_malloca(BufferSize);
-				if (Buffer != NULL)
-				{
-					NMemoryHelper Helper(Buffer, BufferSize);
-					P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
-					const int MaxSize = 100 * ITEMLIST_NORMAL_SIZE;
-					const int Left = m_NormalList.size() - m_Pos;
-					const int Size = Left > MaxSize ? MaxSize : Left;
-					Packet->PacketType = 0xb09;
-					Packet->type = (unsigned char)m_Type;
-					if (Size > 0)
-						memcpy_s(Helper.Get(Size), Size, &m_NormalList[m_Pos], Size);
-					Packet->PacketLength = (short)Helper.GetUsedBytes();
-					cpPC->Send(Packet->PacketLength, (char*)Packet);
-					if (Left <= MaxSize)
-					{
-						m_Step = 1;
-						m_Pos = 0;
-					}
-					else
-						m_Pos += Size;
-					_freea(Buffer);
-				}
+				cpPC->m_pcitemInventoryMgr.NotifyStoreItemCountInfo(2);
+				cpPC->m_pcitemInventoryMgr.UpdateAchievementOnStoreOpen();
 			}
-			else if (m_Step == 1)
-			{
-				const int BufferSize = sizeof(P7_PACKET_ITEMLIST) + 100 * 68;
-				unsigned char* Buffer = (unsigned char*)_malloca(BufferSize);
-				if (Buffer != NULL)
-				{
-					NMemoryHelper Helper(Buffer, BufferSize);
-					P7_PACKET_ITEMLIST* Packet = (P7_PACKET_ITEMLIST*)Helper.Get(sizeof(P7_PACKET_ITEMLIST));
-					const int MaxSize = 100 * ITEMLIST_EQUIP_SIZE;
-					const int Left = m_EquipList.size() - m_Pos;
-					const int Size = Left > MaxSize ? MaxSize : Left;
-					Packet->PacketType = 0xb0a;
-					Packet->type = (unsigned char)m_Type;
-					if (Size > 0)
-						memcpy_s(Helper.Get(Size), Size, &m_EquipList[m_Pos], Size);
-					Packet->PacketLength = (short)Helper.GetUsedBytes();
-					cpPC->Send(Packet->PacketLength, (char*)Packet);
-					if (Left <= MaxSize)
-					{
-						m_Step = 2;
-						m_Pos = 0;
-					}
-					else
-						m_Pos += Size;
-					_freea(Buffer);
-				}
-			}
-			else if (m_Step == 2)
-			{
-				P7_PACKET_ITEMLIST_END Packet;
-				Packet.PacketType = 0xb0b;
-				Packet.type = (unsigned char)m_Type;
-				Packet.flag = 0;
-				cpPC->Send(sizeof(Packet), (char*)&Packet);
-				if (m_Type == ITEMLIST_STORE)
-				{
-					cpPC->m_pcitemInventoryMgr.NotifyStoreItemCountInfo(2);
-					cpPC->m_pcitemInventoryMgr.UpdateAchievementOnStoreOpen();
-				}
-				else if (m_Type == ITEMLIST_GUILDSTORE)
-					cpPC->m_pcitemInventoryMgr.NotifyStoreItemCountInfo(8);
-				cpPC->ResetEffective(EFST_NOACTION_WAIT, m_WaitID);
-				return true;
-			}
-			else
-			{
-				P7_PACKET_ITEMLIST_END Packet;
-				Packet.PacketType = 0xb0b;
-				Packet.type = (unsigned char)m_Type;
-				Packet.flag = 1;
-				cpPC->Send(sizeof(Packet), (char*)&Packet);
-				cpPC->ResetEffective(EFST_NOACTION_WAIT, m_WaitID);
-				return true;
-			}
-			m_Time = timeGetTime() + 100;
-			return false;
+			else if (m_Type == ITEMLIST_GUILDSTORE)
+				cpPC->m_pcitemInventoryMgr.NotifyStoreItemCountInfo(8);
+			cpPC->ResetEffective(EFST_NOACTION_WAIT, m_WaitID);
+			return true;
 		}
-	};
-}
+		else
+		{
+			P7_PACKET_ITEMLIST_END Packet;
+			Packet.PacketType = 0xb0b;
+			Packet.type = (unsigned char)m_Type;
+			Packet.flag = 1;
+			cpPC->Send(sizeof(Packet), (char*)&Packet);
+			cpPC->ResetEffective(EFST_NOACTION_WAIT, m_WaitID);
+			return true;
+		}
+		m_Time = timeGetTime() + 100;
+		return false;
+	}
+};
 
 // OFFSET: 0x004F3667
 // FUNCTION: fn_05529
