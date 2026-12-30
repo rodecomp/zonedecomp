@@ -1683,7 +1683,7 @@ int CPCClientUpdater::MapMove(const char* mapName, short xPos, short yPos, unsig
 		const int newMapID = CMapInfoMgr::GetObj()->GetMapID(mapName);
 		if (CPlayTimeMapLogMgr::GetObj()->IsLogMap(m_pc->m_characterInfo.mapID) == true)
 		{
-			if (m_pc->m_mapEnterTime != 0)
+			if (m_pc->GetMapEnterTime() != 0)
 			{
 				CLogDBWorkPtr logWork = CAdvancedDBLogMgr::GetObj()->GetWork(std::string("CPlayTimeLogDB"));
 				CPlayTimeLogDB* playTimeLogDB = static_cast<CPlayTimeLogDB*>(logWork.get());
