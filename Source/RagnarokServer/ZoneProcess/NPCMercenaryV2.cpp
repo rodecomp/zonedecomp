@@ -403,10 +403,10 @@ CNpcMercenary::MERSkill* CNpcMercenary::GetSkill(const int in_SKID) const
 // FUNCTION: fn_07768
 void CNpcMercenary::OnATKSKILL_TOCHAR_MER(const int in_SKID, const int in_Level, const MSG_TYPE4_FIVEDWORD* in_pData)
 {
+	const int& skillSP = (int)in_pData->data4;
 	const int skLevel = (int)in_pData->data5;
-	// TODO(npc42): register-passed arguments of the base build read as target AID (eax) and data (ebx); confirm against the header names.
 	unsigned long in_TargetAID = (unsigned long)in_Level;
-	UpdateParameterValue(VAR_SP, -(int)in_pData->data4);
+	UpdateParameterValue(VAR_SP, -skillSP);
 	SKILLATTACK_MSG msg;
 	msg.SKID = (unsigned short)in_SKID;
 	msg.targetAID = in_TargetAID;
@@ -1706,8 +1706,8 @@ int CNpcMercenary::GetModifiedValueByEnemySize(int value)
 // FUNCTION: fn_07773
 void CNpcMercenary::OnGroundSkill_MER(const int in_SKID, const int in_Level, const MSG_TYPE5_SIXDWORD* in_pMsg)
 {
-	const unsigned short xPos = (unsigned short)in_pMsg->data1;
-	const int yPos = in_pMsg->data2;
+	const int& xPos = (int)in_pMsg->data1;
+	const int yPos = (int)in_pMsg->data2;
 	const int skLevel = in_pMsg->data6;
 	const int skillSP = in_pMsg->data5;
 	ReduceSPByUseSkill(skillSP);
@@ -1718,7 +1718,6 @@ void CNpcMercenary::OnGroundSkill_MER(const int in_SKID, const int in_Level, con
 	}
 	int motionTime = GetAttackMotionTime();
 	m_npcSkill.m_fsmReleaseTime = timeGetTime() + motionTime;
-	// base: level comes from the message (data6, esi); in_Level is not passed at all (retl 4)
 	NotifyGroundSkillUsing((unsigned short)in_SKID, (short)skLevel, xPos, yPos, timeGetTime());
 	BeginSkillPostDelay((unsigned short)in_SKID, skLevel);
 }
