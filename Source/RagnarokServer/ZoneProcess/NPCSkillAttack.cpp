@@ -2947,8 +2947,7 @@ void CNPC::UseSkillToCharacter(int SKID, int targetAID, int c)
 	SKILLATTACK_MSG msg;
 	msg.SKID = (unsigned short)SKID;
 	msg.targetAID = targetAID;
-	msg.m_SKLevel = (short)data->data5;
-	msg.skLevel = (short)data->data5;
+	msg.skLevel = msg.m_SKLevel = (short)data->data5;
 	msg.m_HitCount = (short)data->data3;
 	msg.m_Cell1 = (short)m_pathInfo.m_moveInfo.xPos;
 	msg.actionType = ACTION_SKILL;
