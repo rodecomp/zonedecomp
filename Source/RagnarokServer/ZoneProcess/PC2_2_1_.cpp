@@ -2605,16 +2605,15 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		}
 		if (g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)cmd->par1) == NULL)
 			return;
-		int sp;
 		if (isGround)
-			sp = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1, (short)cmd->par4);
+			maxSP = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1, (short)cmd->par4);
 		else
-			sp = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1, (short)cmd->par3);
+			maxSP = g_skillTypeInfoMgr.GetSkillSPCost((unsigned short)cmd->par1, (short)cmd->par3);
 		if (targetType == PC_TYPE)
-			target->UpdateParameterValue(VAR_SP, -sp);
-		int recovery = (int)(sp * data->data1 / 100);
-		if (recovery > 0)
-			NotifyRecoveryValue(VAR_SP, recovery, GetMaxSP());
+			target->UpdateParameterValue(VAR_SP, -maxSP);
+		maxSP = (int)(maxSP * data->data1 / 100);
+		if (maxSP > 0)
+			NotifyRecoveryValue(VAR_SP, maxSP, GetMaxSP());
 		if (targetType == PC_TYPE)
 			static_cast<CPC*>(target)->CancelCasting(1);
 		else if (targetType == NPC_MOB_TYPE)
@@ -2984,6 +2983,7 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		{
 			UpdateParameterValue(VAR_SP, -data->data4);
 			target->ResetEffective(EFST_KAITE, 0);
+			result = 1;
 			target->SetEffective(EFST_ASSUMPTIO_BUFF, data->data1, data->data5, 0, 0, 0);
 		}
 		else if (target->GetType() == NPC_MERSOL_TYPE)
@@ -3061,8 +3061,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 				}
 			}
 		}
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	}
 	case SKID_SL_MONK:
@@ -3075,8 +3075,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_MONK, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_STAR:
 	{
@@ -3092,8 +3092,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_STAR, data->data5, 0, 1);
 		if (pc->m_pcSkill.GetSkillLevel(SKID_SG_KNOWLEDGE, 0) >= 9)
 			pc->m_pcSkill.AddSkillFromItemServer(SKID_SG_FUSION, 1, 1, -1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	}
 	case SKID_SL_SAGE:
@@ -3106,8 +3106,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_SAGE, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_SUPERNOVICE:
 	{
@@ -3130,8 +3130,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			}
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_SUPERNOVICE, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	}
 	case SKID_SL_KNIGHT:
@@ -3148,8 +3148,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_KNIGHT, data->data5, 0, 1);
 		if (pc->m_pcSkill.GetSkillLevel(SKID_KN_TWOHANDQUICKEN, 0) >= 10)
 			pc->m_pcSkill.AddSkillFromItemServer(SKID_KN_ONEHAND, 1, 1, -1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	}
 	case SKID_SL_WIZARD:
@@ -3162,8 +3162,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_WIZARD, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_PRIEST:
 		if (targetType != PC_TYPE)
@@ -3175,8 +3175,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_PRIEST, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_BARDDANCER:
 	{
@@ -3212,8 +3212,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 				pc->m_pcSkill.AddSkillFromItemServer(SKID_BA_APPLEIDUN, 10, 1, -1);
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_BARD, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	}
 	case SKID_SL_ROGUE:
@@ -3226,8 +3226,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_ROGUE, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_ASSASIN:
 		if (targetType != PC_TYPE)
@@ -3239,8 +3239,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_ASSASSIN, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_BLACKSMITH:
 	{
@@ -3256,8 +3256,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_BLACKSMITH, data->data5, 0, 1);
 		if (pc->m_pcSkill.GetSkillLevel(SKID_BS_ADRENALINE, 0) >= 5)
 			pc->m_pcSkill.AddSkillFromItemServer(SKID_BS_ADRENALINE2, 1, 1, -1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	}
 	case SKID_SL_HUNTER:
@@ -3274,8 +3274,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 		if (pc->m_pcSkill.GetSkillLevel(SKID_AC_DOUBLE, 0) >= 10)
 			pc->m_pcSkill.AddSkillFromItemServer(SKID_HT_POWER, 1, 1, -1);
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_HUNTER, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	}
 	case SKID_SL_SOULLINKER:
@@ -3293,8 +3293,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_LINKER, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_CRUSADER:
 		if (targetType != PC_TYPE)
@@ -3306,8 +3306,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_CRUSADER, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_HIGH:
 	{
@@ -3326,8 +3326,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_SWORDMAN_H, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	}
 	case SKID_SL_GUNNER:
@@ -3340,8 +3340,8 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_GUNSLINGER, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 	case SKID_SL_NINJA:
 		if (targetType != PC_TYPE)
@@ -3353,14 +3353,15 @@ void CPC::OperSkillToChar22_1(int SKID, int targetAID, int par)
 			break;
 		}
 		target->SetEffective(EFST_SOULLINK, data->data1, JT_NINJA, data->data5, 0, 1);
-		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		result = 1;
+		SetEffective(EFST_SMA_READY, 3000, 1, 0, 0, 1);
 		break;
 
 	default:
-		if (GetCharSkill()->OperSkillToChar(this, target, SKID, data) == -1)
-			break;
-		result = 0;
+		if (GetCharSkill()->OperSkillToChar(this, target, SKID, data) != -1)
+			result = 0;
+		else
+			result = 1;
 		break;
 	}
 	if (result == 0)
@@ -4268,8 +4269,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 
 	case SKID_SG_SUN_WARM:
 	{
-		const char* warmMap = m_pcSkill.m_warpInfo[0].mapName;
-		if (warmMap != NULL && GetEffective(EFST_SG_WARM, 0) == 0
+		if (m_pcSkill.m_warpInfo[0].mapName != NULL && GetEffective(EFST_SG_WARM, 0) == 0
 			&& (strcmp(m_pcSkill.m_warpInfo[0].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
 		{
 			UpdateParameterValue(VAR_SP, -msgSP);
@@ -4297,8 +4297,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 
 	case SKID_SG_MOON_WARM:
 	{
-		const char* warmMap = m_pcSkill.m_warpInfo[1].mapName;
-		if (warmMap != NULL && GetEffective(EFST_SG_WARM, 0) == 0
+		if (m_pcSkill.m_warpInfo[1].mapName != NULL && GetEffective(EFST_SG_WARM, 0) == 0
 			&& (strcmp(m_pcSkill.m_warpInfo[1].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
 		{
 			UpdateParameterValue(VAR_SP, -msgSP);
@@ -4326,8 +4325,7 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 
 	case SKID_SG_STAR_WARM:
 	{
-		const char* warmMap = m_pcSkill.m_warpInfo[2].mapName;
-		if (warmMap != NULL && GetEffective(EFST_SG_WARM, 0) == 0
+		if (m_pcSkill.m_warpInfo[2].mapName != NULL && GetEffective(EFST_SG_WARM, 0) == 0
 			&& (strcmp(m_pcSkill.m_warpInfo[2].mapName, m_characterInfo.mapName) == 0 || GetEffective(EFST_SKE, 0) != 0))
 		{
 			UpdateParameterValue(VAR_SP, -msgSP);
@@ -4612,14 +4610,21 @@ void CPC::OperSkillToSelf22_1(int SKID, int targetAID, int par)
 			int level = m_pcSkill.GetSkillLevel(SKID_HP_MANARECHARGE, 0);
 			if (level == 0)
 				return;
-			const int val = (int)data->data2;
 			const int key = 0;
-			m_pcBattle.m_reduceSPcostPercent[key] -= level * val;
+			const int val = (int)data->data2;
+			m_pcBattle.m_reduceSPcostPercent[key] -= val * level;
+		}
+		else if (!m_pcSkill.m_isSkillLoaded)
+		{
+			const int key = 0;
+			const int val = (int)data->data1;
+			m_pcBattle.m_reduceSPcostPercent[key] += val;
 		}
 		else
 		{
 			const int key = 0;
-			m_pcBattle.m_reduceSPcostPercent[key] += (!m_pcSkill.m_isSkillLoaded ? (int)data->data1 : (int)data->data2);
+			const int val = (int)data->data2;
+			m_pcBattle.m_reduceSPcostPercent[key] += val;
 		}
 		return;
 
@@ -4776,9 +4781,8 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 				++cur->val[2];
 			return 0;
 		}
-		if (time != 9999)
-			break;
-		ResetEffective(index, 0);
+		if (time == 9999)
+			ResetEffective(index, 0);
 		break;
 	}
 	case EFST_ONEHANDQUICKEN:
@@ -5129,8 +5133,8 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		UpdateParameterValue(VAR_MDEFPOWER, 0);
 		break;
 	case EFST_DGAUGE:
+		break;
 	case EFST_AUTOSHADOWSPELL:
-		bForceSend = 0;
 		break;
 	case EFST_DAURA:
 	{
