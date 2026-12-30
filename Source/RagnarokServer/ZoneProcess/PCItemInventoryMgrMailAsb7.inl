@@ -14,8 +14,8 @@ bool CPCItemInventoryMgr::LoadMailItem(int in_Length, const unsigned char* in_pD
 		if (Parse(&request, false, false, false) != PASERRET::ERROR_NONE)
 		{
 			m_owner->m_isValid = 0;
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x79e, 4, timeGetTime());
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x79f, "Load mail Item");
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x79e, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x79f, "Load mail Item");
 			return false;
 		}
 	}
@@ -103,7 +103,7 @@ void CPCItemInventoryMgr::AddCashPointItems(const ITEMID in_ITID, const int in_c
 {
 	if (g_itpMgr.GetITP(in_ITID) == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x35dd, "BuyCashPointItem => itp = NULL AID(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x35dd, "BuyCashPointItem => itp = NULL AID(%d)",
 			m_owner->GetAccountID());
 		return;
 	}

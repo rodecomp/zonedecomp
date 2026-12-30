@@ -166,18 +166,18 @@ bool CPCItemInventoryMgr::MergeCard(unsigned long in_location, int in_slot, int 
 	CITP* card = g_itpMgr.GetITP(in_ITID);
 	if (card == NULL)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4a51, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4a51, 4, timeGetTime());
 		return false;
 	}
 	if (card->GetType() != TYPE_CARD)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4a54, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4a54, 4, timeGetTime());
 		return false;
 	}
 	CITP* itp = g_itpMgr.GetITP(equip->m_ID);
 	if (itp == NULL)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4a5c, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4a5c, 4, timeGetTime());
 		return false;
 	}
 	if (!equip->m_isIdentified || equip->IsSlotAvailable() == 0 || ((CITPCard*)card)->IsCompositionable(itp) == 0)

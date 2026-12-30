@@ -27,10 +27,10 @@ void CITPMgr::GetHeal()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 570, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 570, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 573, "CITPMgr::GetHeal, {call usp_getheal2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 573, "CITPMgr::GetHeal, {call usp_getheal2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetHeal, usp_getheal2 failed", "DB Load Error");
 	}
 
@@ -38,7 +38,7 @@ void CITPMgr::GetHeal()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 583, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 583, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetHeal, ::SQLFetch failed", "DB Load Error");
 		}
@@ -90,10 +90,10 @@ void CITPMgr::GetSpecial()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 642, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 642, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 645, "CITPMgr::GetSpecial, {call usp_getspecial2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 645, "CITPMgr::GetSpecial, {call usp_getspecial2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetSpecial, usp_getspecial2 failed", "DB Load Error");
 	}
 
@@ -101,7 +101,7 @@ void CITPMgr::GetSpecial()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 655, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 655, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetSpecial, ::SQLFetch failed", "DB Load Error");
 		}
@@ -148,10 +148,10 @@ void CITPMgr::GetCard()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 711, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 711, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 715, "CITPMgr::GetCard, {call usp_getcard2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 715, "CITPMgr::GetCard, {call usp_getcard2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetCard, usp_getcard2 failed", "DB Load Error");
 	}
 
@@ -159,7 +159,7 @@ void CITPMgr::GetCard()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 725, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 725, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetCard, ::SQLFetch failed", "DB Load Error");
 		}
@@ -203,10 +203,10 @@ void CITPMgr::GetEvent()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 774, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 774, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 777, "CITPMgr::GetEvent, {call usp_getevent2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 777, "CITPMgr::GetEvent, {call usp_getevent2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetEvent, usp_getevent2 failed", "DB Load Error");
 	}
 
@@ -214,7 +214,7 @@ void CITPMgr::GetEvent()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 786, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 786, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetEvent, ::SQLFetch failed", "DB Load Error");
 		}
@@ -252,10 +252,10 @@ void CITPMgr::GetQuest()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 828, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 828, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 831, "CITPMgr::GetQuest, {call usp_getguest2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 831, "CITPMgr::GetQuest, {call usp_getguest2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetQuest, usp_getguest2 failed", "DB Load Error");
 	}
 
@@ -263,7 +263,7 @@ void CITPMgr::GetQuest()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 841, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 841, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetQuest, ::SQLFetch failed", "DB Load Error");
 		}
@@ -307,10 +307,10 @@ void CITPMgr::GetCannonball()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 892, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 892, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 895, "CITPMgr::GetCannonball, {call usp_getcannonball2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 895, "CITPMgr::GetCannonball, {call usp_getcannonball2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetCannonball, usp_getcannonball2 failed", "DB Load Error");
 	}
 
@@ -318,7 +318,7 @@ void CITPMgr::GetCannonball()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 905, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 905, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetCannonball, ::SQLFetch failed", "DB Load Error");
 		}
@@ -366,10 +366,10 @@ void CITPMgr::GetArrow()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 960, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 960, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 963, "CITPMgr::GetArrow, {call usp_getarrow2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 963, "CITPMgr::GetArrow, {call usp_getarrow2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetArrow, usp_getarrow2 failed", "DB Load Error");
 	}
 
@@ -377,7 +377,7 @@ void CITPMgr::GetArrow()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 973, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 973, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetArrow, ::SQLFetch failed", "DB Load Error");
 		}
@@ -425,10 +425,10 @@ void CITPMgr::GetAmmo()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1027, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1027, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 1030, "CITPMgr::GetAmmo, {call usp_getammo2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1030, "CITPMgr::GetAmmo, {call usp_getammo2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetAmmo, usp_getammo2 failed", "DB Load Error");
 	}
 
@@ -436,7 +436,7 @@ void CITPMgr::GetAmmo()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1040, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1040, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetAmmo, ::SQLFetch failed", "DB Load Error");
 		}
@@ -502,10 +502,10 @@ void CITPMgr::GetWeapon()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1126, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1126, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 1129, "CITPMgr::GetWeapon, {call usp_getweapon2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1129, "CITPMgr::GetWeapon, {call usp_getweapon2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetWeapon, usp_getweapon2 failed", "DB Load Error");
 	}
 
@@ -513,7 +513,7 @@ void CITPMgr::GetWeapon()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1139, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1139, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetWeapon, ::SQLFetch failed", "DB Load Error");
 		}
@@ -596,10 +596,10 @@ void CITPMgr::GetBothhand()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1247, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1247, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 1250, "CITPMgr::GetBothhand, {call usp_getbothhand2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1250, "CITPMgr::GetBothhand, {call usp_getbothhand2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetBothhand, usp_getbothhand2 failed", "DB Load Error");
 	}
 
@@ -607,7 +607,7 @@ void CITPMgr::GetBothhand()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1259, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1259, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetBothhand, ::SQLFetch failed", "DB Load Error");
 		}
@@ -689,10 +689,10 @@ void CITPMgr::GetBow()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1366, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1366, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 1369, "CITPMgr::GetBow, {call usp_getbow2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1369, "CITPMgr::GetBow, {call usp_getbow2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetBow, usp_getbow2 failed", "DB Load Error");
 	}
 
@@ -700,7 +700,7 @@ void CITPMgr::GetBow()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1378, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1378, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetBow, ::SQLFetch failed", "DB Load Error");
 		}
@@ -781,10 +781,10 @@ void CITPMgr::GetGun()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1485, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1485, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 1488, "CITPMgr::GetGun, {call usp_getgun2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1488, "CITPMgr::GetGun, {call usp_getgun2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetGun, usp_getgun2 failed", "DB Load Error");
 	}
 
@@ -792,7 +792,7 @@ void CITPMgr::GetGun()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 1498, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 1498, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetGun, ::SQLFetch failed", "DB Load Error");
 		}
@@ -854,10 +854,10 @@ void CITPMgr::GetCashPointItem()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 2724, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 2724, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 2728, "CITPMgr::GetCashPointItem, {call usp_getcashpointitem2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 2728, "CITPMgr::GetCashPointItem, {call usp_getcashpointitem2}, RET = %d\n", ret);
 		FailLoadItemDB("CITPMgr::GetCashPointItem, usp_getcashpointitem2 failed", "DB Load Error");
 	}
 
@@ -865,7 +865,7 @@ void CITPMgr::GetCashPointItem()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 2738, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 2738, NULL);
 			handler.Disconnect();
 			FailLoadItemDB("CITPMgr::GetCashPointItem, ::SQLFetch failed", "DB Load Error");
 		}
@@ -1015,10 +1015,10 @@ bool CITPMgr::GetThrow()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 3227, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 3227, NULL);
 			handler.Disconnect();
 		}
-		NCriticalErrorLog::GetObj()->WriteFmt("ITPMgr.cpp", 3230, "CITPMgr::GetThrow, {call usp_getthrow2}, RET = %d\n", ret);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 3230, "CITPMgr::GetThrow, {call usp_getthrow2}, RET = %d\n", ret);
 		return false;
 	}
 
@@ -1026,7 +1026,7 @@ bool CITPMgr::GetThrow()
 	{
 		if (SQL_ERROR == ret)
 		{
-			handler.OutputErrorString("ITPMgr.cpp", 3239, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\item\\itpmgr.cpp", 3239, NULL);
 			handler.Disconnect();
 			return false;
 		}

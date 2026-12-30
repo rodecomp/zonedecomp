@@ -5460,16 +5460,16 @@ void CPCBattle::MercenaryCall_Create_After(int in_Job)
 	m_Mercenary.m_WorkStep = CPCBattleMercenary::WORKSTEP_NONE;
 	if (m_Mercenary.isCall() == true)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 0x20cb, "\xc0\xcc\xb9\xcc\xbb\xfd\xbc\xba\xc7\xd1 \xbf\xeb\xba\xb4\xc0\xcc \xc0\xd6\xb4\xd9. charID=%d", m_pc->GetCharacterID());
-		m_pc->AddErrorCnt("PCBattle.cpp", 8396, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 0x20cb, "\xc0\xcc\xb9\xcc\xbb\xfd\xbc\xba\xc7\xd1 \xbf\xeb\xba\xb4\xc0\xcc \xc0\xd6\xb4\xd9. charID=%d", m_pc->GetCharacterID());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 8396, 4, timeGetTime());
 		return;
 	}
 
 	CPCBattleMercenary::TypicalJobInfo typicalJobInfo;
 	if (!m_Mercenary.GetTypicalJobInfo(CNpcMercenary::GetTypicalJob(in_Job), typicalJobInfo))
 	{
-		m_pc->AddErrorCnt("PCBattle.cpp", 8402, 4, timeGetTime());
-		NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 8403, "Typical Info reading error charID=%d", m_pc->GetCharacterID());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 8402, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 8403, "Typical Info reading error charID=%d", m_pc->GetCharacterID());
 		return;
 	}
 
@@ -5478,7 +5478,7 @@ void CPCBattle::MercenaryCall_Create_After(int in_Job)
 		m_pc->GetAccountID(), m_pc->GetCharacterID(), 35);
 	if (mercenary == NULL)
 	{
-		m_pc->AddErrorCnt("PCBattle.cpp", 8428, 4, timeGetTime());
+		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 8428, 4, timeGetTime());
 		return;
 	}
 
@@ -5512,7 +5512,7 @@ bool CPCBattle::MercenaryCall_Create(int in_Job)
 		return false;
 	if (m_Mercenary.isCall() == true)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 8483, "\xc0\xcc\xb9\xcc\xbb\xfd\xbc\xba\xc7\xd1 \xbf\xeb\xba\xb4\xc0\xcc \xc0\xd6\xb4\xd9. charID=%d", m_pc->GetCharacterID());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 8483, "\xc0\xcc\xb9\xcc\xbb\xfd\xbc\xba\xc7\xd1 \xbf\xeb\xba\xb4\xc0\xcc \xc0\xd6\xb4\xd9. charID=%d", m_pc->GetCharacterID());
 		return false;
 	}
 
@@ -5542,7 +5542,7 @@ bool CPCBattle::MercenaryCall_Load()
 	CPCBattleMercenary::TypicalJobInfo typicalJobInfo;
 	if (!m_Mercenary.GetTypicalJobInfo(CNpcMercenary::GetTypicalJob(m_Mercenary.m_ProxyDB.m_Info.Job), typicalJobInfo))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 8534, "Typical Info reading error charID=%d", m_pc->GetCharacterID());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 8534, "Typical Info reading error charID=%d", m_pc->GetCharacterID());
 		return false;
 	}
 
@@ -5559,7 +5559,7 @@ bool CPCBattle::MercenaryCall_Load()
 	if (!mercenary->ParseEffectData(m_Mercenary.m_ProxyDB.m_EffectLength, m_Mercenary.m_ProxyDB.m_EffectData))
 	{
 		mercenary->Release();
-		NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 0x2177, "load skill error charID=%d", m_pc->GetCharacterID());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 0x2177, "load skill error charID=%d", m_pc->GetCharacterID());
 		return false;
 	}
 	mercenary->SetStateDBFmt(m_Mercenary.m_ProxyDB.m_StateData, m_Mercenary.m_ProxyDB.m_StateLength);
@@ -5594,7 +5594,7 @@ void CPCBattle::MercenaryCall_Delete_After(int in_Reason)
 	CNpcMercenary* mercenary = GetMercenary();
 	if (mercenary == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCBattle.cpp", 8618, "\xc1\xb8\xc0\xe7\xc7\xcf\xc1\xf6 \xbe\xca\xb4\xc2 \xbf\xeb\xba\xb4\xc0\xbb \xbb\xe8\xc1\xa6\xc7\xcf\xb7\xc1 \xc7\xcf\xbf\xb4\xb4\xd9.charID=%d", m_pc->GetCharacterID());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcbattle.cpp", 8618, "\xc1\xb8\xc0\xe7\xc7\xcf\xc1\xf6 \xbe\xca\xb4\xc2 \xbf\xeb\xba\xb4\xc0\xbb \xbb\xe8\xc1\xa6\xc7\xcf\xb7\xc1 \xc7\xcf\xbf\xb4\xb4\xd9.charID=%d", m_pc->GetCharacterID());
 		return;
 	}
 

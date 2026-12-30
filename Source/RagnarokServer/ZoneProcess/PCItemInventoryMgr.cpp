@@ -675,7 +675,7 @@ bool CPCItemInventoryMgr::ParseDBFmtCartItemData(int in_Length, const unsigned c
 		if (Parse(&request, false, false, false) != 0)
 		{
 			m_cartItem.SetCartOnFlag(0);
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x7ce, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x7ce, 4, timeGetTime());
 			return false;
 		}
 	}
@@ -711,7 +711,7 @@ void CPCItemInventoryMgr::ParseDBFmtStoreItemData(int in_Length, const unsigned 
 			if (Parse(&request, false, false, false) != 0)
 			{
 				m_storeItem.SetStoreOpenFlag(0);
-				m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x8be, 4, timeGetTime());
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x8be, 4, timeGetTime());
 				return;
 			}
 		}
@@ -744,7 +744,7 @@ void CPCItemInventoryMgr::ParseDBFmtGuildStoreItemData(int in_Length, const unsi
 			if (Parse(&request, false, false, false) != 0)
 			{
 				m_owner->m_isGuildStoreOpen = false;
-				m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 2047, 4, timeGetTime());
+				m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 2047, 4, timeGetTime());
 				return;
 			}
 		}
@@ -3952,13 +3952,13 @@ void CPCItemInventoryMgr::SellItem(const std::vector<CZ_SELL_ITEM>& in_SellItemL
 		if (itp == NULL)
 		{
 			result = 1;
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2997, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2997, 4, timeGetTime());
 			break;
 		}
 		if (7 == itp->GetType())
 		{
 			result = 1;
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x299f, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x299f, 4, timeGetTime());
 			break;
 		}
 		int price = (int)(itp->m_price * in_overcharge * 0.5);
@@ -3976,14 +3976,14 @@ void CPCItemInventoryMgr::SellItem(const std::vector<CZ_SELL_ITEM>& in_SellItemL
 		if (pSellIVItItem->IsMovable() & 0x10)
 		{
 			result = 1;
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x29c8, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x29c8, 4, timeGetTime());
 			break;
 		}
 		CARItemPtr pRemoveIVItItem = Remove(0, iter->index, iter->count);
 		if (pRemoveIVItItem == NULL)
 		{
 			result = 1;
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2a18, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2a18, 4, timeGetTime());
 			break;
 		}
 		m_owner->NotifyDeleteItemFromBody(iter->index, iter->count, 6);
@@ -4798,12 +4798,12 @@ void CPCItemInventoryMgr::ReqItemCompositionList(short cardIndex)
 	CITP* cardItp = g_itpMgr.GetITP(cardItem->m_ID);
 	if (cardItp == 0)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2ec5, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2ec5, 4, timeGetTime());
 		return;
 	}
 	if (cardItp->GetType() != TYPE_CARD)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2ec8, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2ec8, 4, timeGetTime());
 		return;
 	}
 	int count = 0;
@@ -4835,25 +4835,25 @@ void CPCItemInventoryMgr::ReqItemComposition(short cardIndex, short equipIndex)
 	int flag = 0;
 	if (cardItem.get() == NULL)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2ef6, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2ef6, 4, timeGetTime());
 		return;
 	}
 	CITP* cardItp = g_itpMgr.GetITP(cardItem->m_ID);
 	if (cardItp == NULL)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2efc, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2efc, 4, timeGetTime());
 		return;
 	}
 	if (cardItp->GetType() != TYPE_CARD)
 	{
 		m_bodyItem.Add(cardItem, 0, 0);
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2f00, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2f00, 4, timeGetTime());
 		return;
 	}
 	IVItItem* equipItem = SearchItem(0, equipIndex);
 	if (equipItem == NULL)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2f08, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2f08, 4, timeGetTime());
 		return;
 	}
 	CITP* itp = g_itpMgr.GetITP(equipItem->m_ID);
@@ -4976,7 +4976,7 @@ void CPCItemInventoryMgr::ReqMakeArrow(const int id)
 		return;
 	if (m_owner->GetCategoryFirstJob() == 0)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2fe0, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2fe0, 4, timeGetTime());
 		return;
 	}
 	switch (m_owner->GetCategoryFirstJob())
@@ -4985,7 +4985,7 @@ void CPCItemInventoryMgr::ReqMakeArrow(const int id)
 	{
 		if (m_owner->m_pcSkill.GetSkill(SKID_AC_MAKINGARROW, 0) == 0)
 		{
-			m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x2ff2, 4, timeGetTime());
+			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x2ff2, 4, timeGetTime());
 			return;
 		}
 		std::map<ITEMID, std::vector<extraITMInfo> > info = g_zoneScript.GetMakingArrowItemInfo();
@@ -5025,7 +5025,7 @@ void CPCItemInventoryMgr::ReqMakeArrow(const int id)
 		break;
 	}
 	default:
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x3037, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x3037, 4, timeGetTime());
 		break;
 	}
 	CCharacterMgr::GetObj()->SendMsg((CCharacter*)0, m_owner, CM_ENABLEITEMMOVE, 0, 0, 0, MSGpar::CVar());
@@ -5137,7 +5137,7 @@ void CPCItemInventoryMgr::DestoryItemOnRefining(unsigned long loc)
 	IVItItem* const takeOffItem = GetEquipedItem(loc);
 	if (takeOffItem == NULL || takeOffItem->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x3197,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x3197,
 			"[%s] ( nullptr == cpTakeOffEquipIVItItem ) || ( INVENTORYITEMTYPE_EQUIPITEM != cpTakeOffEquipIVItItem->GetType() )",
 			"CPCItemInventoryMgr::DestoryItemOnRefining");
 		return;
@@ -5147,10 +5147,10 @@ void CPCItemInventoryMgr::DestoryItemOnRefining(unsigned long loc)
 	IVItItem* const inventoryItem = m_bodyItem.SearchItemByIndex(takeOffItem->m_index);
 	if (inventoryItem == NULL || inventoryItem->GetType() != INVENTORYITEMTYPE_EQUIPITEM)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x31a5,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x31a5,
 			"[%s] ( nullptr == cpInventoryIVItItem ) || ( INVENTORYITEMTYPE_EQUIPITEM != cpInventoryIVItItem->GetType() )",
 			"CPCItemInventoryMgr::DestoryItemOnRefining");
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x31a6, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x31a6, 4, timeGetTime());
 		return;
 	}
 	const int oldLevel = inventoryItem->GetRefiningLevel();
@@ -5573,7 +5573,7 @@ int CPCItemInventoryMgr::IsInventoryRemainCount(int item, int count)
 		if (tItem != NULL)
 			ret = MORE_THAN_30000(tItem->GetCount() + aitem->GetCount()) ? 2 : 1;
 		else
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x34ca,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x34ca,
 				"CPCItemInventoryMgr::IsInventoryRemainCount TYPE_QUEST  not Item");
 		return ret;
 	}
@@ -5715,7 +5715,7 @@ IVItItem* CPCItemInventoryMgr::BuyCashPointItem(ITEMID in_ITID)
 {
 	if (g_itpMgr.GetITP(in_ITID) == 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x360d, "BuyCashPointItem => itp = NULL AID(%d)",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x360d, "BuyCashPointItem => itp = NULL AID(%d)",
 			m_owner->GetAccountID());
 		return 0;
 	}
@@ -6002,7 +6002,7 @@ PASERRET CPCItemInventoryMgr::ParseV4_INVENTORYITEMTYPE_CASHPOINTITEM(ITEMID in_
 	{
 		if (m_bodyItem.Add(item, 0, 1) == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x3823,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x3823,
 				"CashPointItem Parsing_Error(4) AID:%d", m_owner->GetAccountID());
 			return PASERRET(PASERRET::ERROR_ADD, 0);
 		}
@@ -6013,7 +6013,7 @@ PASERRET CPCItemInventoryMgr::ParseV4_INVENTORYITEMTYPE_CASHPOINTITEM(ITEMID in_
 	{
 		item->m_isFavorite = false;  // only the body keeps the mark
 		if (Add(item, in_AddType, 0, 0, 1) == 0)
-			NCriticalErrorLog::GetObj()->WriteFmt("PCItemInventoryMgr.cpp", 0x3831,
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x3831,
 				"CashPointItem Parsing_Error(5) AID:%d", m_owner->GetAccountID());
 	}
 	return PASERRET(PASERRET::ERROR_NONE, 0);

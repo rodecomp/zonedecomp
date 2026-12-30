@@ -44,7 +44,7 @@ void CPCItemInventoryMgr::RefineItem(const unsigned short in_index, const int in
 	const int downLevel = info.m_DownLevel;
 	if (m_owner->m_characterInfo.money < price)
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4b5e, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4b5e, 4, timeGetTime());
 		return;
 	}
 	m_owner->AddMoney(-price);

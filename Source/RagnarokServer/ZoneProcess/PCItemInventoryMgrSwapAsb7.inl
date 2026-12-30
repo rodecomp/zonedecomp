@@ -335,7 +335,7 @@ int CPCItemInventoryMgr::SwapAllEquip()
 		return RESULT_EMPTY;
 	if (m_swapEquipTime + SWAP_DELAY > timeGetTime())
 	{
-		m_owner->AddErrorCnt("PCItemInventoryMgr.cpp", 0x4d06, 4, timeGetTime());
+		m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 0x4d06, 4, timeGetTime());
 		return RESULT_TIME;
 	}
 	// 0x25f: the status that also keeps weapons from being put on

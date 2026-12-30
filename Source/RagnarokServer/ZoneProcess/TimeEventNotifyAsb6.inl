@@ -468,7 +468,7 @@ void CTimeEventNotifyMgr::Process()
 	case EVENT_REFINING: ProcessRefining(event.param1, event.param2, event.param3, event.param4); break;
 	case EVENT_UNKNOWN_13: break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("TimeEventNotify\\CTimeEventProcess.cpp", 110, "unknown event id. [event_id: %d]", event.EventID);
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\timeeventnotify\\ctimeeventprocess.cpp", 110, "unknown event id. [event_id: %d]", event.EventID);
 		break;
 	}
 }
