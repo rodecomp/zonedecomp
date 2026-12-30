@@ -5652,7 +5652,7 @@ void CPCPacketHandler::PurchaseItemFromMCStore2(int in_Length)
 	if (type == STORE_ASSISTANT_TYPE)
 	{
 		CStoreAssistant* const assistant = static_cast<CStoreAssistant*>(CCharacterMgr::GetObj()->FindCharacter(header.AID, type));
-		if (itemLength % sizeof(STORE_ASSISTANT_PURCHASE) != 0)
+		if (0 != itemLength % sizeof(STORE_ASSISTANT_PURCHASE))
 		{
 			m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 14308, 4, timeGetTime());
 			return;
