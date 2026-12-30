@@ -72,14 +72,6 @@ CClanSystem::~CClanSystem()
 {
 }
 
-// 0x6c3075
-// OFFSET: 0x006C3075
-// FUNCTION: fn_17733
-void CClanSystem::InsertClan(unsigned long in_ClanID, const ClanInfo& in_Info)
-{
-	m_ClanInfo[in_ClanID] = in_Info;
-}
-
 // 0x6c30a2
 // OFFSET: 0x006C30A2
 // FUNCTION: fn_17734
@@ -124,30 +116,6 @@ void CClanSystem::DestroyInstance()
 		delete m_cpSelf;
 		m_cpSelf = NULL;
 	}
-}
-
-// 0x6c31d8
-// OFFSET: 0x006C31D8
-// FUNCTION: fn_17737
-CClanSystem::ClanInfo* CClanSystem::FindClanByMaster(const std::string& in_MasterName)
-{
-	for (std::map<int, ClanInfo>::iterator it = m_ClanInfo.begin(); it != m_ClanInfo.end(); ++it)
-	{
-		if (it->second.m_MasterName.compare(in_MasterName) == 0)
-			return &it->second;
-	}
-	return NULL;
-}
-
-// 0x6c3218
-// OFFSET: 0x006C3218
-// FUNCTION: fn_17738
-CClanSystem::ClanInfo* CClanSystem::FindClan(unsigned long in_ClanID)
-{
-	std::map<int, ClanInfo>::iterator it = m_ClanInfo.find(in_ClanID);
-	if (it != m_ClanInfo.end())
-		return &it->second;
-	return NULL;
 }
 
 // 0x6c324d
@@ -320,38 +288,6 @@ void CClanSystem::AckLeaveClan(unsigned long in_ClanID, unsigned long in_GID)
 	PACKET_ZC_ACK_CLAN_LEAVE packet;
 	packet.PacketType = HEADER_ZC_ACK_CLAN_LEAVE;
 	pc->Send(sizeof(packet), (const char*)&packet);
-}
-
-// 0x6c37cc
-// OFFSET: 0x006C37CC
-// FUNCTION: fn_17747
-void CClanSystem::SendClanInfo(CPC* in_cpPC, const ClanInfo& in_Info)
-{
-	const int size = sizeof(PACKET_ZC_CLANINFO) + 24 * (in_Info.m_AllyClanName.size() + in_Info.m_AntagonistClanName.size());
-	PACKET_ZC_CLANINFO* packet = static_cast<PACKET_ZC_CLANINFO*>(_malloca(size));
-	if (packet == NULL)
-		return;
-	packet->PacketType = HEADER_ZC_CLANINFO;
-	packet->PacketLength = static_cast<short>(size);
-	packet->EmblemID = in_Info.m_EmblemID;
-	packet->NumAlly = static_cast<unsigned char>(in_Info.m_AllyClanName.size());
-	packet->NumAntagonist = static_cast<unsigned char>(in_Info.m_AntagonistClanName.size());
-	strcpy_s(packet->ClanName, sizeof(packet->ClanName), in_Info.m_ClanName.c_str());
-	strcpy_s(packet->MasterName, sizeof(packet->MasterName), in_Info.m_MasterName.c_str());
-	strcpy_s(packet->MapName, sizeof(packet->MapName), in_Info.m_MapName.c_str());
-	char* name = reinterpret_cast<char*>(packet + 1);
-	std::for_each(in_Info.m_AllyClanName.begin(), in_Info.m_AllyClanName.end(), [&name](const std::string& in_Name)
-	{
-		strcpy_s(name, 24, in_Name.c_str());
-		name += 24;
-	});
-	std::for_each(in_Info.m_AntagonistClanName.begin(), in_Info.m_AntagonistClanName.end(), [&name](const std::string& in_Name)
-	{
-		strcpy_s(name, 24, in_Name.c_str());
-		name += 24;
-	});
-	in_cpPC->Send(packet->PacketLength, (const char*)packet);
-	_freea(packet);
 }
 
 // 0x6c3992

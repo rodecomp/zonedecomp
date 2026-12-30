@@ -19,8 +19,9 @@ extern "C" int InsertClanInfo(lua_State* L);
 class CClanSystem
 {
 public:
-	struct ClanInfo  // 0xb4 bytes
+	class ClanInfo
 	{
+	public:
 		// OFFSET: 0x006C2AAF
 		// FUNCTION: fn_17716
 		ClanInfo() : m_ClanID(0), m_EmblemID(0), m_MaxMember(0), m_NumConnect(0), m_NumTotal(0) {}  // 0x6c2aaf
