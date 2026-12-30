@@ -1580,8 +1580,6 @@ void CSkill::ProcessNeighborhood()
 	case JT_MOONLIT: case JT_FOGWALL: case JT_SPIDERWEB: case JT_GRAVITATION: case JT_HERMODE: case JT_SUITON: case JT_TATAMI: case JT_KAEN: case JT_LIGHTNING_S: case JT_BLIND_S:
 	case JT_POISON_S: case JT_FREEZING_S: case JT_FLARE_S: case JT_DEATHWAVE: case JT_WATERATTACK: case JT_WINDATTACK: case JT_EVILLAND: case JT_DARK_RUNNER: case JT_DARK_TRANSFER: case JT_FIREWALK:
 	case JT_ELECTRICWALK: case JT_PSYCHIC_WAVE: case JT_CLOUD_KILL: case JT_FIRE_MANTLE: case JT_POISON_MIST: case JT_LAVA_SLIDE: case JT_VOLCANIC_ASH: case JT_VENOMFOG: case JT_ICEMINE: case JT_FLAMECROSS:
-	case 0x104:
-	case 0x108:
 		if (m_trapState == TRAP_DESTROY)
 			break;
 	case JT_EPICLESIS: case JT_EARTHSTRAIN: case JT_MANHOLE: case JT_DIMENSIONDOOR: case JT_CHAOSPANIC: case JT_BLOODYLUST: case JT_REVERBERATION: case JT_POEMOFNETHERWORLD: case JT_POISONSMOKE: case JT_NEUTRALBARRIER:
@@ -1589,6 +1587,12 @@ void CSkill::ProcessNeighborhood()
 	case JT_WATER_BARRIER: case JT_ZEPHYR: case JT_POWER_OF_GAIA: case JT_FIRE_INSIGNIA: case JT_WATER_INSIGNIA: case JT_WIND_INSIGNIA: case JT_EARTH_INSIGNIA: case JT_KO_ZENKAI_WATER: case JT_KO_ZENKAI_LAND: case JT_KO_ZENKAI_FIRE:
 	case JT_KO_ZENKAI_WIND: case JT_HELLBURNING: case 0x105: case JT_4_F_JOB_ASSASSIN:
 	case 0x106: case 0x107: case 0x109:
+		ProcessCollision();
+		break;
+	case 0x104:
+	case 0x108:
+		if (m_trapState == TRAP_DESTROY)
+			break;
 		ProcessCollision();
 		break;
 	}
