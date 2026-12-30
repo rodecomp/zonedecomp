@@ -1522,13 +1522,6 @@ struct MVP_ITEM_MSG
 };
 #pragma pack(pop)
 
-// one entry of the Taekwon mission list in CPCSkill (+0x148, PCSkill.h calls it m_warpInfo): monster and kill count
-struct TKMissionEntry
-{
-	short monster;
-	short count;
-};
-
 }
 
 
@@ -1619,8 +1612,8 @@ void CNPCUpdater::GiveExpToPC()
 			if (pc->m_pcSkill.GetSkillLevel(SKID_TK_MISSION, 0) == 1 && pc->m_characterInfo.job == JT_TAEKWON
 				&& damage / totaldamage >= 0.5)
 			{
-				std::deque<TKMissionEntry>& mission = reinterpret_cast<std::deque<TKMissionEntry>&>(pc->m_pcSkill.m_warpInfo);
-				const char* name = g_monParameter.GetMonsterName(mission[0].monster);
+				std::deque<WARP_POSITION>& mission = pc->m_pcSkill.m_warpInfo;
+				const char* name = g_monParameter.GetMonsterName(mission[0].xPos);
 				if (name != NULL)
 				{
 					char monA[25];
@@ -1632,11 +1625,11 @@ void CNPCUpdater::GiveExpToPC()
 						memcpy_s(monB, 25, name, 24);
 						if (strcmp(monA, monB) == 0)
 						{
-							if (mission[0].count == 99)
+							if (mission[0].yPos == 99)
 								(*CMakerRankMgr::GetObj()).UpdateMakerRank(pc, TAEKWON_VERSION, 0, pc->m_makerRankPoint);
-							mission[0].count++;
-							if (mission[0].count > 100)
-								mission[0].count = 100;
+							mission[0].yPos++;
+							if (mission[0].yPos > 100)
+								mission[0].yPos = 100;
 						}
 					}
 				}
