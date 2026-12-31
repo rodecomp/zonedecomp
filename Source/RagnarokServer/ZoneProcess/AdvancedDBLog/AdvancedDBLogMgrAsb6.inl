@@ -222,6 +222,18 @@ void CAdvancedDBLogThread::Receive(const unsigned int in_Msg, const unsigned int
 	m_MessageQueue.Put(in_Msg, in_wParam, in_lParam);
 }
 
+// FOLDED: fn_00413
+bool CAdvancedDBLogThread::Start()
+{
+	return this->Begin();
+}
+
+// FOLDED: fn_00414
+void CAdvancedDBLogThread::Stop()
+{
+	this->End();
+}
+
 // OFFSET: 0x00408E2F
 // FUNCTION: fn_00410
 void CAdvancedDBLogThread::Connect()
