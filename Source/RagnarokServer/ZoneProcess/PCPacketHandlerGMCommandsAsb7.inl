@@ -22,7 +22,7 @@ bool GM_Agit(CPC* in_pc, const char* in_pCmd)
 		return false;
 	if (g_zoneScript.CheckAccount(in_pc->GetAccountName(), in_pc->GetAccountID(), 4) == false)
 	{
-		in_pc->AddErrorCnt("PCPacketHandler.cpp", 0x396c, 4, timeGetTime());
+		in_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x396c, 4, timeGetTime());
 		return true;
 	}
 	CAgitMapRes* const mapRes = (CAgitMapRes*)in_pc->m_mapRes;

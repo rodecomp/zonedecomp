@@ -907,15 +907,13 @@ struct PACKET_ZC_MAKINGITEM_LIST
 	short PacketLength;
 };
 
-static const char* const g_gnFile = "PC3rd2_Genetic.cpp";
-
 // OFFSET: 0x004C76C6
 // FUNCTION: fn_04768
 void CPC::GN_MIX_COOKING_operation(int in_Choice)
 {
 	if (static_cast<int>(m_InstantVar((CInstantVar::enumVAR)0x34)) <= 0)
 	{
-		this->AddErrorCnt(g_gnFile, 1713, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_genetic.cpp", 1713, 4, timeGetTime());
 		return;
 	}
 	if (in_Choice > 0)
@@ -985,7 +983,7 @@ void CPC::GN_MAKEBOMB_operation(int in_Choice)
 {
 	if ((int)m_InstantVar((CInstantVar::enumVAR)0x35) <= 0)
 	{
-		this->AddErrorCnt(g_gnFile, 1810, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_genetic.cpp", 1810, 4, timeGetTime());
 		return;
 	}
 	if (in_Choice > 0)
@@ -1055,7 +1053,7 @@ void CPC::GN_S_PHARMACY_operation(int in_Choice)
 {
 	if ((int)m_InstantVar((CInstantVar::enumVAR)0x36) <= 0)
 	{
-		this->AddErrorCnt(g_gnFile, 1906, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_genetic.cpp", 1906, 4, timeGetTime());
 		return;
 	}
 	if (in_Choice > 0)
