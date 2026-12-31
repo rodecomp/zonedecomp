@@ -746,8 +746,7 @@ int CSkillTypeInfoMgr::LoadSKTree_Merce(const char* fileName)
 				break;
 			}
 			fscanf(fp, "%s", buf);
-			std::map<unsigned short, int>::value_type skill(SKID, atoi(buf));
-			skillTree.insert(skill);
+			skillTree.insert(std::make_pair(SKID, atoi(buf)));
 		}
 	}
 

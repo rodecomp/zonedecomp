@@ -58,7 +58,7 @@ void CExpParameter::Init()
 		MessageBoxA(NULL, tribeRet.second.c_str(), "GetTribeExp() FALIED", MB_OK);  // 0x444dee
 		exit(0);
 }
-	NCriticalErrorLog::GetObj()->WriteFmt("expparameter_old.cpp", 124, "         MAX HOMUN Level: %d        ",
+	NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 124, "         MAX HOMUN Level: %d        ",
 		this->GetMaxHomunLevel(JT_RUNE_KNIGHT));
 }
 #include "ExpParameterAsb7.inl"

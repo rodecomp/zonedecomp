@@ -221,8 +221,7 @@ bool CTask_TestUnpackSummonItem::operator()(CActor* in_cpActor)
 	const int count = m_Remain < 100000 ? m_Remain : 100000;
 	for (int i = 0; i < count; ++i)
 	{
-		const int ITID = g_summonItemTable.GetRandomMatch(m_ITID);
-		++m_Items[ITID];
+		++m_Items[g_summonItemTable.GetRandomMatch(m_ITID)];
 	}
 	m_Remain -= count;
 	if (m_Remain <= 0)
