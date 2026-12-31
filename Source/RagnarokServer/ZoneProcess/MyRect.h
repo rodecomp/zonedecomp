@@ -25,7 +25,7 @@ public:
 // FUNCTION: fn_04486
 inline bool CMyRect::IsMyPoint(const CMyPoint& in_Point) const
 {
-	return m_x <= in_Point.x() && in_Point.x() <= m_x + m_width - 1 && m_y <= in_Point.y() && in_Point.y() <= m_y + m_height - 1;
+	return m_x <= in_Point.x() && in_Point.x() <= m_x + m_width - 1 ? m_y <= in_Point.y() && in_Point.y() <= m_y + m_height - 1 : false;
 }
 
 // OFFSET: 0x004C846D
