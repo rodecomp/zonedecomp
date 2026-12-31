@@ -18,16 +18,16 @@ CPCSessionMap::~CPCSessionMap()
 
 // OFFSET: 0x007008C0
 // FUNCTION: fn_19293
-void CPCSessionMap::Remove(const __int64 in_Key)
+void CPCSessionMap::Remove(const unsigned __int64 in_Key)
 {
 	m_Map.erase(in_Key);
 }
 
 // OFFSET: 0x007008D3
 // FUNCTION: fn_19294
-CPC* CPCSessionMap::Find(const __int64& in_Key)
+CPC* CPCSessionMap::Find(const unsigned __int64& in_Key)
 {
-	std::map<__int64, CPC*>::iterator iter = m_Map.find(in_Key);
+	std::map<unsigned __int64, CPC*>::iterator iter = m_Map.find(in_Key);
 	return iter != m_Map.end() ? iter->second : NULL;
 }
 
@@ -35,15 +35,15 @@ CPC* CPCSessionMap::Find(const __int64& in_Key)
 // FUNCTION: fn_19295
 CPC* CPCSessionMap::First() const
 {
-	std::map<__int64, CPC*>::const_iterator iter = m_Map.begin();
+	std::map<unsigned __int64, CPC*>::const_iterator iter = m_Map.begin();
 	return iter != m_Map.end() ? iter->second : NULL;
 }
 
 // OFFSET: 0x0070090B
 // FUNCTION: fn_19296
-CPC* CPCSessionMap::Next(const __int64& in_Key) const
+CPC* CPCSessionMap::Next(const unsigned __int64& in_Key) const
 {
-	std::map<__int64, CPC*>::const_iterator iter = m_Map.lower_bound(in_Key + 1);
+	std::map<unsigned __int64, CPC*>::const_iterator iter = m_Map.lower_bound(in_Key + 1);
 	return iter != m_Map.end() ? iter->second : NULL;
 }
 
@@ -51,7 +51,7 @@ CPC* CPCSessionMap::Next(const __int64& in_Key) const
 // FUNCTION: fn_19297
 bool CPCSessionMap::Add(CPC* in_pPC)
 {
-	const __int64 key = in_pPC->GetLoginKey();
+	const unsigned __int64 key = in_pPC->GetLoginKey();
 	if (m_Map.end() != m_Map.find(key))
 		return false;
 	m_Map[key] = in_pPC;
