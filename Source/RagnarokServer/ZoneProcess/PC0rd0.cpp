@@ -221,11 +221,14 @@ CActor::SKILL_RETURN GD_EMERGENCY_MOVE(CPC* pc, const MSG_TYPE_SKILLDATA& in_Dat
 		(int)pc->GetParameterValue64(VAR_CURYPOS), cpSK_GD_EMERGENCY_MOVE->GetRange(in_Data.skLevel)), operation);
 	const int lifeTM = cpSK_GD_EMERGENCY_MOVE->GetLifeTM(in_Data.skLevel);
 	const int speed = cpSK_GD_EMERGENCY_MOVE->GetSpeed(in_Data.skLevel);
-	for (std::vector<CCharacter*>::const_iterator it = operation.m_List.begin(); it != operation.m_List.end(); ++it)
+	if (!operation.m_List.empty())
 	{
-		CCharacter* const character = *it;
-		character->SetEffective(EFST_MOVHASTE_POTION, lifeTM, speed, 0, 0, 0);
-		character->OnShowEffect(0x207);
+		for (std::vector<CCharacter*>::const_iterator it = operation.m_List.begin(); it != operation.m_List.end(); ++it)
+		{
+			CCharacter* const character = *it;
+			character->SetEffective(EFST_MOVHASTE_POTION, lifeTM, speed, 0, 0, 0);
+			character->OnShowEffect(0x207);
+		}
 	}
 	pc->NotifyUseSkill(SKID_GD_EMERGENCY_MOVE, pc->GetAccountID(), pc->GetAccountID(), in_Data.skLevel, true);
 	pc->BeginSkillPostDelay(SKID_GD_EMERGENCY_MOVE, in_Data.skLevel);
