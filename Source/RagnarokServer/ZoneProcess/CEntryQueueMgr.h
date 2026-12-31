@@ -98,6 +98,7 @@ public:
 		// OFFSET: 0x00744832
 		// FUNCTION: fn_21235
 		GROUP(const unsigned long in_applyTime, const ENTRY_QUEUE_USERS& in_users, const bool in_isInLobby = false) : applyTime(in_applyTime), users(in_users), isInLobby(in_isInLobby) {}
+		~GROUP() {}
 		bool operator<(const GROUP& in_rhs) const { return applyTime < in_rhs.applyTime; }
 		bool operator==(const GROUP& in_rhs) const;  // have a player in common
 		unsigned long applyTime;

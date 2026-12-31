@@ -19,9 +19,7 @@ public:
 	{
 		this->NAsyncDBWork::Init(in_AID);
 	}
-	// OFFSET: 0x006CE78E
-	// FUNCTION: fn_18049
-	virtual ~CSaveCharacterInfoExADBWork() {}
+	virtual ~CSaveCharacterInfoExADBWork();
 
 private:
 	// OFFSET: 0x006CE7F2
@@ -50,3 +48,9 @@ private:
 public:
 	CHARINFO_EX2 m_Info;  // +0x1c
 };
+
+// OFFSET: 0x006CE78E
+// FUNCTION: fn_18049
+CSaveCharacterInfoExADBWork::~CSaveCharacterInfoExADBWork()
+{
+}
