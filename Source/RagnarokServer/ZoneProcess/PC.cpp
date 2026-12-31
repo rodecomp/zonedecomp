@@ -1088,7 +1088,7 @@ bool CPC::SetAsyncMonopolyProcess(std::tr1::shared_ptr<CAsyncMonopolyProcess> in
 {
 	if (m_AsyncMonopolyProcessPtr.get() != NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 32872, "async monopoly process error");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 32872, "async monopoly process error");
 		return false;
 	}
 	m_AsyncMonopolyProcessPtr = in_Process;
@@ -3153,7 +3153,7 @@ void CPC::ReqItemIdentify(short in_Index)
 {
 	if (m_lockCounter <= 0)
 	{
-		AddErrorCnt("PC.cpp", 19634, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 19634, 4, timeGetTime());
 		return;
 	}
 	m_lockCounter--;
@@ -5534,7 +5534,7 @@ int CPC::GetOldTrapCountFromSkillID(int in_SKID)
 		count = 2;
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 37295, "Not registered SKID(%d) GetOldTrapCountFromSkillID GID(%d)", in_SKID, GetCharacterID());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 37295, "Not registered SKID(%d) GetOldTrapCountFromSkillID GID(%d)", in_SKID, GetCharacterID());
 		break;
 	}
 	return count;
@@ -7768,7 +7768,7 @@ void CPC::OnUseGroundSkill(int in_SKID, int in_xPos, int in_yPos, int in_Level, 
 	CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
 	if (info == NULL || info->GetType() != SKILLTYPE_TOGROUND)
 	{
-		AddErrorCnt("PC.cpp", 16817, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 16817, 4, timeGetTime());
 		return;
 	}
 	MSG_TYPE1_TWODWORD pos;
@@ -7803,20 +7803,20 @@ int CPC::OnProcess()
 	{
 		if (m_characterTimeInfo.connectedTime + 30000 < now || m_characterTimeInfo.lastPacketArrivedTime + 30000 < now)
 		{
-			AddErrorCnt("PC.cpp", 1429, 4, timeGetTime());
+			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 1429, 4, timeGetTime());
 			return 0;
 		}
 	}
 	else if (m_characterTimeInfo.lastPacketArrivedTime + 300000 < now)
 	{
 		if (m_dwErrorCount == 0)
-			NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 1438, "int CPC::OnProcess() \xc0\xce\xc1\xf5\xbd\xc3\xb0\xa3\xc3\xca\xb0\xfa AID=%d,GID=%d", GetAccountID(), GetCharacterID());
-		AddErrorCnt("PC.cpp", 1445, 4, timeGetTime());
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 1438, "int CPC::OnProcess() \xc0\xce\xc1\xf5\xbd\xc3\xb0\xa3\xc3\xca\xb0\xfa AID=%d,GID=%d", GetAccountID(), GetCharacterID());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 1445, 4, timeGetTime());
 		return 0;
 	}
 	if (((CPCPacketHandlerVt*)&m_packetHandler)->OnProcess() != -1)
 	{
-		AddErrorCnt("PC.cpp", 1452, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 1452, 4, timeGetTime());
 		return 0;
 	}
 	CheckTouchNPCList();
@@ -7847,7 +7847,7 @@ void CPC::OnUseSkill(int in_SKID, int in_TargetAID, int in_Level, int in_Par , i
 	CSkillTypeInfo* info = g_skillTypeInfoMgr.SearchSkillTypeInfo((unsigned short)in_SKID);
 	if (info == NULL || info->GetType() == SKILLTYPE_TOGROUND)
 	{
-		AddErrorCnt("PC.cpp", 16696, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 16696, 4, timeGetTime());
 		return;
 	}
 	if (in_SKID != SKID_SA_CASTCANCEL && in_SKID != SKID_SO_SPELLFIST && in_SKID == m_pcSkill.m_spellCastingSKID)
@@ -10048,8 +10048,8 @@ int CPC::IsTarget(CCharacter* in_cpTarget, unsigned long in_Flag)
 
 	if (m_mapRes == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 0x571a, "CPC :: IsTarget => GetMapRes() == NULL");
-		AddErrorCnt("PC.cpp", 22299, 4, timeGetTime());
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x571a, "CPC :: IsTarget => GetMapRes() == NULL");
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 22299, 4, timeGetTime());
 		return 0;
 	}
 
@@ -11892,7 +11892,7 @@ void CPC::AsyncLoadCart(bool in_bCartOn)  // the merchant's cart only: the Super
 		}
 		CObjectRecycleMgr<CLoadCartADBWork>::Instance()->Put(work);
 	}
-	AddErrorCnt("PC.cpp", 0x1d7d, 4, timeGetTime());
+	AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x1d7d, 4, timeGetTime());
 }
 
 // OFFSET: 0x004931C2
@@ -12518,7 +12518,7 @@ void CPC::OnWarpPositionRemember(int in_Par1, int in_Par2, int in_Par3)
 		return;
 	if (!m_mapRes->IsValidPosition(m_pathInfo.m_moveInfo.xPos, m_pathInfo.m_moveInfo.yPos))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 15536, "Warp Position Fail");
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 15536, "Warp Position Fail");
 		return;
 	}
 	std::vector<CNPC*> warps = CCharacterMgr::GetObj()->GetWarpNpcList(m_mapRes);
@@ -12561,7 +12561,7 @@ void CPC::ServerMove()
 	int SID = CMapInfoMgr::GetObj()->GetServerID(m_characterInfo.targetMapName);
 	if (SID == -1)
 	{
-		AddErrorCnt("PC.cpp", 22583, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 22583, 4, timeGetTime());
 		return;
 	}
 	m_pcBattle.Mercenary_Release(true);
@@ -12592,7 +12592,7 @@ void CPC::OnCM_WARP_BETWEENSERVER()
 	int SID = CMapInfoMgr::GetObj()->GetServerID(m_characterInfo.targetMapName);
 	if (SID == -1)
 	{
-		AddErrorCnt("PC.cpp", 5367, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 5367, 4, timeGetTime());
 		return;
 	}
 	m_pcBattle.Mercenary_Release(true);
@@ -13990,7 +13990,7 @@ IVItItem* CPC::OnAddItem(int in_ITID, int in_Type, int in_Par, int in_HireDate, 
 	case 12:
 		if (in_HireDate == 0)
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 0x4303, "\276\306\300\314\305\333 \303\337\260\241\264\302 \265\307\276\372\264\302\265\245, "
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x4303, "\276\306\300\314\305\333 \303\337\260\241\264\302 \265\307\276\372\264\302\265\245, "
 				"\267\243\264\375\277\311\274\307 \265\245\300\314\305\315\260\241 \301\246\264\353\267\316 \300\374\264\336\265\307\301\366 \276\312\276\322\264\331. "
 				"(ITID:%d) (type:%d) (AID:%d)", in_ITID, 12, GetAccountID());
 			return NULL;
@@ -15011,7 +15011,7 @@ void CPC::OnStopedProgress()
 	m_characterTimeInfo.LastNPCEventAnswerTime = now;
 	if (m_isValid == 0)
 	{
-		AddErrorCnt("PC.cpp", 32120, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 32120, 4, timeGetTime());
 		return;
 	}
 	if (GetState() == CHARACTER_STATE_DEAD)
@@ -16208,7 +16208,7 @@ void CPC::LoadEffect3rd(std::vector<Effect3rd::tagEffect3rdDBFmt>& in_List)
 			continue;
 		if (!state->IsSave())
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 27125, "EFST(%d) Data1(%d) Data2(%d) Data3(%d)",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 27125, "EFST(%d) Data1(%d) Data2(%d) Data3(%d)",
 				it->ID, it->Data1, it->Data2, it->Data3);
 			Effect3rd::Delete(GetAccountID(), GetCharacterID(), it->ID);
 			continue;
@@ -16256,7 +16256,7 @@ void CPC::LoadEffect3rd(std::vector<Effect3rd::tagEffect3rdDBFmt>& in_List)
 		case EFST_WUGRIDER:
 			if ((GetEffectState() & EFFECTSTATE_WUGRIDER) == 0)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmt("PC.cpp", 27202, "WUGRIDER BUG, %s", m_characterInfo.characterName);
+				NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 27202, "WUGRIDER BUG, %s", m_characterInfo.characterName);
 				continue;
 			}
 			it->TimeMS = 9999;
@@ -18073,7 +18073,7 @@ void CPC::ReqEntryQueueApply(const std::string in_Queue, short in_Type)
 {
 	if (GetEffective(EFST_ENTRY_QUEUE_APPLY_DELAY, 0) != 0)
 	{
-		AddErrorCnt("PC.cpp", 0x85c4, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x85c4, 4, timeGetTime());
 		return;
 	}
 	SetEffective(EFST_ENTRY_QUEUE_APPLY_DELAY, 60000, 1, 0, 0, 0);
@@ -18084,19 +18084,19 @@ void CPC::ReqEntryQueueApply(const std::string in_Queue, short in_Type)
 	case 2:
 		if (m_characterInfo.GroupID == 0 || m_characterInfo.isGroupMaster == 0)
 		{
-			AddErrorCnt("PC.cpp", 0x85cf, 4, timeGetTime());
+			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x85cf, 4, timeGetTime());
 			return;
 		}
 		break;
 	case 4:
 		if (GetGDID() == 0 || IsGuildMaster(GetGDID()) == 0)
 		{
-			AddErrorCnt("PC.cpp", 0x85d7, 4, timeGetTime());
+			AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x85d7, 4, timeGetTime());
 			return;
 		}
 		break;
 	default:
-		AddErrorCnt("PC.cpp", 0x85e0, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x85e0, 4, timeGetTime());
 		return;
 	}
 	PACKET_ZI_REQ_ENTRY_QUEUE_APPLY packet = {0};

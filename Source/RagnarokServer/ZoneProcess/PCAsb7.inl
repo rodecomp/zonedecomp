@@ -195,7 +195,7 @@ void CPC::WearEquip(unsigned short in_index, unsigned long in_location)
 {
 	if (m_isValid == 0)
 	{
-		AddErrorCnt("PC.cpp", 0x900a, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x900a, 4, timeGetTime());
 		return;
 	}
 	if (GetState() == CHARACTER_STATE_DEAD)
@@ -308,7 +308,7 @@ void CPC::LowerStatus(unsigned short in_StatusID, int in_Count)
 {
 	if (m_isValid == 0)
 	{
-		AddErrorCnt("PC.cpp", 35096, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 35096, 4, timeGetTime());
 		return;
 	}
 	const std::pair<int, int> refund = GetStatusLowerRefund(in_StatusID, in_Count);
@@ -440,7 +440,7 @@ bool IsTradeAllowed(const char* in_File, int in_Line, CPC* in_cpPC)
 	if (CGVar::GetObj()->IsRestraintTrade())
 	{
 		NCriticalErrorLog::GetObj()->WriteFmt(in_File, in_Line, "restraint trade aid(%d) gid(%d)", in_cpPC->GetAccountID(), in_cpPC->GetCharacterID());
-		in_cpPC->AddErrorCnt("PC.cpp", 0x4826, 4, timeGetTime());
+		in_cpPC->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x4826, 4, timeGetTime());
 		return false;
 	}
 	return true;
@@ -640,7 +640,7 @@ void CPC::UseMagnifier(const short in_index)
 	enum { WAIT_PASSWORD = 3, WAIT_MAIL = 4 };  // GetAsyncMonopolyProcessType's, names ours
 	if (m_isValid == 0)
 	{
-		AddErrorCnt("PC.cpp", 0x4cc1, 4, timeGetTime());
+		AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc.cpp", 0x4cc1, 4, timeGetTime());
 		return;
 	}
 	if (GetInstantVar((CInstantVar::enumVAR)0x62) > 0 || GetState() == CHARACTER_STATE_DEAD || (GetEffectState() & EFFECTSTATE_BURROW) != 0

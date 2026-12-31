@@ -17,7 +17,7 @@ void CExpParameter::GetGuildExpParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 464, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 464, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -32,7 +32,7 @@ void CExpParameter::GetGuildExpParameter()
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 481, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 481, NULL);
 			handler.Disconnect();
 			return;
 		}
@@ -55,7 +55,7 @@ void CExpParameter::GetExpParameter3()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 1664, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1664, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -70,7 +70,7 @@ void CExpParameter::GetExpParameter3()
 	{
 		if (SQL_SUCCESS != ret && SQL_SUCCESS_WITH_INFO != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 1685, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1685, NULL);
 			handler.Disconnect();
 			return;
 		}

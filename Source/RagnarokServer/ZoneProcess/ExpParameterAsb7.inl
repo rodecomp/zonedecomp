@@ -109,7 +109,7 @@ std::pair<bool, std::string> CExpParameter::GetTribeExp()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 2200, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 2200, NULL);
 			handler.Disconnect();
 		}
 		return std::make_pair(false, "usp_get_TribeExp - Failed");
@@ -134,7 +134,7 @@ std::pair<bool, std::string> CExpParameter::GetTribeExp()
 		}
 		else
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 2253, "%s", handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 2253, "%s", handler.GetErrorString().c_str());
 			handler.Disconnect();
 			return std::make_pair(false, "usp_get_TribeExp - Failed");
 		}
@@ -352,11 +352,11 @@ std::pair<bool, std::string> CExpParameter::CheckIntegrity() const
 		if (data.GetSize() < GetMaxJobLevel(job))
 			return std::make_pair(false, ThreadText(
 				"%s\n\nCExpParameter::CheckIntegrity()\n[JobExpData.GetSize() < GetMaxJobLevel( JobID )]\nJob ID(%d) : (%d)/(%d)",
-				SourceLineText("expparameter_old.cpp", 0x77b), job, GetMaxJobLevel(job), data.GetSize()));
+				SourceLineText("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 0x77b), job, GetMaxJobLevel(job), data.GetSize()));
 		if (data.GetMaxJobLevel() < GetMaxJobLevel(job))
 			return std::make_pair(false, ThreadText(
 				"%s\n\nCExpParameter::CheckIntegrity()\n[JobExpData.GetMaxJobLevel() < GetMaxJobLevel( JobID )]\nJob ID(%d) : (%d)/(%d)",
-				SourceLineText("expparameter_old.cpp", 0x78a), job, GetMaxJobLevel(job), data.GetMaxJobLevel()));
+				SourceLineText("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 0x78a), job, GetMaxJobLevel(job), data.GetMaxJobLevel()));
 		if (!data.CheckIntegrity())
 		{
 			char text[256] = { 0 };
@@ -379,7 +379,7 @@ void CExpParameter::GetExpParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 137, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 137, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -396,7 +396,7 @@ void CExpParameter::GetExpParameter()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 163, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 163, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -415,7 +415,7 @@ void CExpParameter::GetNoviceExpParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 217, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 217, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -432,7 +432,7 @@ void CExpParameter::GetNoviceExpParameter()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 244, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 244, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -451,7 +451,7 @@ void CExpParameter::GetFirstJobExpParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 299, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 299, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -468,7 +468,7 @@ void CExpParameter::GetFirstJobExpParameter()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 326, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 326, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -487,7 +487,7 @@ void CExpParameter::GetSecondExpParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 382, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 382, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -504,7 +504,7 @@ void CExpParameter::GetSecondExpParameter()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 409, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 409, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -523,7 +523,7 @@ void CExpParameter::GetExpParameter2()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 1053, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1053, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -541,7 +541,7 @@ void CExpParameter::GetExpParameter2()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 1082, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1082, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -563,7 +563,7 @@ void CExpParameter::GetNoviceExpParameter2()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 1139, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1139, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -580,7 +580,7 @@ void CExpParameter::GetNoviceExpParameter2()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 1166, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1166, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -599,7 +599,7 @@ void CExpParameter::GetFirstJobExpParameter2()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 1220, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1220, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -616,7 +616,7 @@ void CExpParameter::GetFirstJobExpParameter2()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 1246, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1246, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -635,7 +635,7 @@ void CExpParameter::Get_Ninja_Gunner_JobExpParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 1299, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1299, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -652,7 +652,7 @@ void CExpParameter::Get_Ninja_Gunner_JobExpParameter()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 1325, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1325, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -671,7 +671,7 @@ void CExpParameter::GetSecondJobExpParameter2()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 1379, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1379, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -688,7 +688,7 @@ void CExpParameter::GetSecondJobExpParameter2()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 1405, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1405, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -707,7 +707,7 @@ void CExpParameter::GetThirdJobExpParameter()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 1737, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1737, NULL);
 			handler.Disconnect();
 		}
 		return;
@@ -724,7 +724,7 @@ void CExpParameter::GetThirdJobExpParameter()
 		{
 			if (SQL_NO_DATA != ret)
 			{
-				NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 1764, "%s", handler.GetErrorString().c_str());
+				NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 1764, "%s", handler.GetErrorString().c_str());
 				handler.Disconnect();
 			}
 			return;
@@ -743,7 +743,7 @@ std::pair<bool, std::string> CExpParameter::LoadJobExp()
 	{
 		if (SQL_NO_DATA != ret)
 		{
-			handler.OutputErrorString("expparameter_old.cpp", 2066, NULL);
+			handler.OutputErrorString("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 2066, NULL);
 			handler.Disconnect();
 		}
 		return std::make_pair(false, "usp_get_jobexp - Failed");
@@ -769,7 +769,7 @@ std::pair<bool, std::string> CExpParameter::LoadJobExp()
 		}
 		else
 		{
-			NCriticalErrorLog::GetObj()->WriteFmtAlways("expparameter_old.cpp", 2120, "%s", handler.GetErrorString().c_str());
+			NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\expparameter_old.cpp", 2120, "%s", handler.GetErrorString().c_str());
 			handler.Disconnect();
 			return std::make_pair(false, "usp_get_jobexp - Failed");
 		}
