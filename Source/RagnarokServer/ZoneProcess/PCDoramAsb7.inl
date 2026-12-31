@@ -276,22 +276,6 @@ struct SU_MEOWMEOWoperation : public SkillStuff::Operation_BT
 	}
 };
 
-// 0x4585a6
-struct SU_POWEROFFLOCKoperation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	int m_Time;
-	SU_POWEROFFLOCKoperation(CPC* in_cpPC, int in_Time) : m_cpPC(in_cpPC), m_Time(in_Time) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor != m_cpPC && in_cpActor->IsTarget(m_cpPC, 0) != 0)
-		{
-			m_cpPC->SetHandicapState(HEALTH_FEAR, in_cpActor, m_Time, 100, 0, 0, 0);
-			m_cpPC->SetHandicapState(BODY_FREEZING, in_cpActor, m_Time, 100, 0, 0, 0);
-		}
-	}
-};
-
 // 0x45851a, 0x45b5d2
 struct SU_PURRINGoperation : public SkillStuff::Operation_BT
 {
@@ -318,37 +302,6 @@ struct SU_PURRINGoperation : public SkillStuff::Operation_BT
 	}
 };
 
-// 0x45178d, 0x45b11e
-struct SU_SCRATCHoperation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-	explicit SU_SCRATCHoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpCharacter) const;
-	void final(int in_SKLevel, int in_ATKPercent, int in_BleedingTime) const
-	{
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CCharacter* target = *iter;
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_SU_SCRATCH;
-			msg.srcAID = m_cpPC->GetAccountID();
-			msg.targetAID = target->GetAccountID();
-			msg.m_SKLevel = in_SKLevel;
-			msg.skLevel = in_SKLevel;
-			msg.actionType = ACTION_SPLASH;
-			msg.m_HitCount = 1;
-			msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
-			msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
-			{
-				const int delay = m_cpPC->GetAttackMotionTime() + 200;
-				m_cpPC->SetHandicapState(HEALTH_BLOODING, target, in_BleedingTime, delay, 0, 0, 0);
-			}
-		}
-	}
-};
-
 // 0x45851a, 0x45b72b
 struct SU_SHRIMPARTYoperation : public SkillStuff::Operation_BT
 {
@@ -363,52 +316,6 @@ struct SU_SHRIMPARTYoperation : public SkillStuff::Operation_BT
 	void final(int in_SKLevel) const;
 };
 
-// everyone at most one cell beside the line from the player to one cell behind the target
-class SU_SVG_SPIRIToperation : public SkillStuff::Operation_BT_V2
-{
-public:
-	SU_SVG_SPIRIToperation(CPC* in_cpPC, const int in_xPos, const int in_yPos)  // 0x458372
-		: m_cpPC(in_cpPC), m_cpMapRes(in_cpPC->m_mapRes), m_xEnd(in_xPos), m_yEnd(in_yPos)
-	{
-		in_cpPC->GetParameterValue(VAR_CURXPOS, m_xPos);
-		in_cpPC->GetParameterValue(VAR_CURYPOS, m_yPos);
-		// the y distance isn't used, a fixed 2 is added, as for Sharp Shooting (the original's fault)
-		const float distance = (float)sqrt(std::pow(m_xPos - m_xEnd, 2) + (m_yPos - m_yEnd, 2));
-		const float xStep = (m_xEnd - m_xPos) / distance;
-		const float yStep = (m_yEnd - m_yPos) / distance;
-		m_xEnd = (int)((distance + 1.0f) * xStep + m_xPos);
-		m_yEnd = (int)((distance + 1.0f) * yStep + m_yPos);
-	}
-	virtual void operator()(CCharacter* in_cpCharacter) const;
-	void final(const int in_SKLevel, const int in_Percent)  // 0x45b339
-	{
-		if (m_targets.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_SU_SVG_SPIRIT;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_SKLevel = in_SKLevel;
-		msg.skLevel = in_SKLevel;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_HitCount = 1;
-		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
-		for (std::vector<CActor*>::const_iterator iter = m_targets.begin(); iter != m_targets.end(); ++iter)
-		{
-			msg.targetAID = (*iter)->GetAccountID();
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_Percent, 100, false);
-		}
-	}
-
-private:
-	CPC* const m_cpPC;
-	mutable std::vector<CActor*> m_targets;
-	CMapRes* const m_cpMapRes;
-	int m_xPos;
-	int m_yPos;
-	int m_xEnd;
-	int m_yEnd;
-};
 }  // namespace
 
 // 0x458be7: the Doram are faster still
@@ -761,7 +668,7 @@ CActor::SKILL_RETURN CPCFriendClass::SU_POWEROFFLOCK(CPC* in_cpPC, const MSG_TYP
 	int time = (dex / 8 + 20 + luk / 5) * 10;
 	if (time > 1000)
 		time = 1000;
-	SU_POWEROFFLOCKoperation op(in_cpPC, time);
+	SU_PWOEROFFLOCKoperation op(in_cpPC, time);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_SU_POWEROFFLOCK->GetVAL1(in_Data.skLevel)), op);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
@@ -828,7 +735,7 @@ CActor::SKILL_RETURN CPCFriendClass::SU_SCRATCH(CPC* in_cpPC, CCharacter* in_cpT
 	const int range = cpSK_SU_SCRATCH->GetVAL1(in_Data.skLevel);
 	if (range > 0)
 	{
-		SU_SCRATCHoperation op(in_cpPC);
+		PO_SCRATCHoperation op(in_cpPC);
 		int xPos;
 		int yPos;
 		in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);

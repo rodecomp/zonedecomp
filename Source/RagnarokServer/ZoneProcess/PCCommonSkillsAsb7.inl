@@ -106,26 +106,6 @@ CActor::SKILL_RETURN CPCFriendClass::WE_ONEFOREVER(CPC* in_cpPC, CCharacter* in_
 
 namespace
 {
-// 0x4a30de: the family's members in the group
-struct WE_CHEERUP_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	int m_Time;
-	int m_SKLevel;
-
-	WE_CHEERUP_Operation(CPC* in_cpPC, int in_Time, int in_SKLevel) : m_cpPC(in_cpPC), m_Time(in_Time), m_SKLevel(in_SKLevel) {}
-	virtual void operator()(CCharacter* in_cpCharacter) const
-	{
-		if (in_cpCharacter == m_cpPC || in_cpCharacter->GetType() != PC_TYPE)
-			return;
-		CPC* const member = static_cast<CPC*>(in_cpCharacter);
-		if (member->m_characterInfo.GroupID != m_cpPC->m_characterInfo.GroupID
-			|| member->m_familyInfo.familyIndex != m_cpPC->m_familyInfo.familyIndex)
-			return;
-		member->SetEffective(EFST_CHEERUP, m_Time, 1, 0, 0, 0);
-		m_cpPC->NotifyUseSkill(SKID_WE_CHEERUP, member->GetAccountID(), m_cpPC->GetAccountID(), m_SKLevel, true);
-	}
-};
 }
 
 // OFFSET: 0x004A3F74
@@ -141,7 +121,7 @@ CActor::SKILL_RETURN CPCFriendClass::WE_CHEERUP(CPC* in_cpPC, const MSG_TYPE_SKI
 		return CActor::SKILL_RETURN_FAIL;
 	if (in_cpPC->m_characterInfo.GroupID == 0)
 		return CActor::SKILL_RETURN_FAIL;
-	const WE_CHEERUP_Operation op(in_cpPC, cpSK_WE_CHEERUP->GetData(10010, in_Data.skLevel), in_Data.skLevel);
+	const WE_CHERRUPoperation op(in_cpPC, cpSK_WE_CHEERUP->GetData(10010, in_Data.skLevel), in_Data.skLevel);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos,
 		in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_WE_CHEERUP->GetData(10009, in_Data.skLevel)), op);
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
@@ -150,27 +130,6 @@ CActor::SKILL_RETURN CPCFriendClass::WE_CHEERUP(CPC* in_cpPC, const MSG_TYPE_SKI
 
 namespace
 {
-// 0x4b92e0
-struct AB_VITUPERATUM_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-
-	explicit AB_VITUPERATUM_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	~AB_VITUPERATUM_Operation() {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor == NULL || m_cpPC == in_cpActor || in_cpActor->IsTarget(m_cpPC, 0) == 0)
-			return;
-		if (in_cpActor->GetParameterValue64(VAR_CLASS) == 4 || in_cpActor->GetParameterValue64(VAR_JOB) == 1288
-			|| in_cpActor->GetParameterValue64(VAR_ISMAGICIMMUNE) != 0)
-			return;
-		const PARAMVALUE bodyState = in_cpActor->GetParameterValue64(VAR_BODYSTATE);
-		if (bodyState == BODYSTATE_STONECURSE || bodyState == BODYSTATE_FREEZING)
-			return;
-		in_cpActor->SetEffective(EFST_LEXAETERNA, 9999, 1, 0, 0, 0);
-		m_cpPC->NotifyUseSkill(SKID_AB_VITUPERATUM, in_cpActor->GetAccountID(), m_cpPC->GetAccountID(), 0, true);
-	}
-};
 }
 
 // 0x4ba65f: Lex Aeterna on everybody around the target
@@ -198,7 +157,7 @@ CActor::SKILL_RETURN CPCFriendClass::AB_VITUPERATUM(CPC* in_cpPC, CCharacter* in
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
 	const PARAMVALUE xPos = in_cpTarget->GetParameterValue64(VAR_CURXPOS);
 	const PARAMVALUE yPos = in_cpTarget->GetParameterValue64(VAR_CURYPOS);
-	const AB_VITUPERATUM_Operation op(in_cpPC);
+	const AB_VITUPERATUMoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpTarget->GetMapRes(), xPos, yPos,
 		cpSK_AB_VITUPERATUM->GetVAL1(in_Data.skLevel)), op);
 	return CActor::SKILL_RETURN_SUCCESS;
@@ -209,19 +168,6 @@ namespace
 // 0x4ba7f7, name ours: the living members of the group on the player's map
 void PartyOperationInMap(CPC* in_cpPC, const SkillStuff::Operation_BT& in_Op, bool in_IncludeSelf);
 
-// 0x4b8ef6
-struct AB_CONVENIO_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	int m_xPos;
-	int m_yPos;
-
-	AB_CONVENIO_Operation(CPC* in_cpPC, int in_xPos, int in_yPos) : m_cpPC(in_cpPC), m_xPos(in_xPos), m_yPos(in_yPos) {}
-	// OFFSET: 0x004B8C1C
-	// FUNCTION: fn_04552
-	~AB_CONVENIO_Operation() {}
-	virtual void operator()(CActor* in_cpActor) const;
-};
 }
 
 // 0x4b9a18: the group's master calls the members on the map
@@ -239,21 +185,13 @@ CActor::SKILL_RETURN CPCFriendClass::AB_CONVENIO(CPC* in_cpPC, const MSG_TYPE_SK
 	xPos = freePos.second.x();
 	yPos = freePos.second.y();
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
-	const AB_CONVENIO_Operation op(in_cpPC, (int)xPos, (int)yPos);
+	const AB_CONVENIOoperation op(in_cpPC, (int)xPos, (int)yPos);
 	PartyOperationInMap(in_cpPC, op, false);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
 namespace
 {
-// 0x4a432b
-struct MC_LOUD_Operation : public SkillStuff::Operation_BT
-{
-	mutable std::vector<CActor*> m_List;
-
-	virtual void operator()(CActor* in_cpActor) const { m_List.push_back(in_cpActor); }
-};
-
 int VAL1(const MSG_TYPE_SKILLDATA& in_Data) { return SkillValue(in_Data.SKID, 0x2719, in_Data.skLevel); }
 int VAL2(const MSG_TYPE_SKILLDATA& in_Data) { return SkillValue(in_Data.SKID, 0x271a, in_Data.skLevel); }
 int VAL3(const MSG_TYPE_SKILLDATA& in_Data) { return SkillValue(in_Data.SKID, 0x272c, in_Data.skLevel); }
@@ -267,7 +205,7 @@ CActor::SKILL_RETURN CPC::MC_LOUD(const MSG_TYPE_SKILLDATA& in_Data)
 {
 	static SK_MC_LOUD* cpSK_MC_LOUD = static_cast<SK_MC_LOUD*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_MC_LOUD));
 	this->ReduceSPByUseSkill(in_Data.spCost);
-	MC_LOUD_Operation op;
+	MC_LOUDoperation op;
 	SkillStuff::PartyOperation(this, 15, op, true);
 	const int level = in_Data.skLevel;
 	for (std::vector<CActor*>::const_iterator it = op.m_List.begin(); it != op.m_List.end(); ++it)
@@ -338,60 +276,6 @@ CActor::SKILL_RETURN CPCFriendClass::RG_BACKSTAP(CPC* in_cpPC, CCharacter* in_cp
 
 namespace
 {
-// 0x43f489, the same as other skills'
-struct KN_BOWLINGBASH_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-
-	explicit KN_BOWLINGBASH_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	// FOLDED: fn_02577
-	virtual void operator()(CCharacter* in_cpCharacter) const
-	{
-		if (m_cpPC != in_cpCharacter && in_cpCharacter->IsTarget(m_cpPC, 0) != 0)
-			m_List.push_back(in_cpCharacter);
-	}
-
-	// 0x451a5e: a two-handed sword strikes more often where more stand
-	void final(int in_SKLevel, int in_ATKPercent, int in_Distance) const
-	{
-		if (m_List.empty())
-			return;
-		PosInfo ownPos;
-		ownPos.x = (int)m_cpPC->GetParameterValue64(VAR_CURXPOS);
-		ownPos.y = (int)m_cpPC->GetParameterValue64(VAR_CURYPOS);
-		int hits = 2;
-		CITP* const weapon = m_cpPC->GetITPEquipedWeapon();
-		if (weapon != NULL && 3 == weapon->GetClass())
-		{
-			if (m_List.size() >= 4)
-				hits = 4;
-			else if (m_List.size() >= 2)
-				hits = 3;
-		}
-		for (std::vector<CCharacter*>::const_iterator it = m_List.begin(); it != m_List.end(); ++it)
-		{
-			CCharacter* const target = *it;
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_KN_BOWLINGBASH;
-			msg.srcAID = m_cpPC->GetAccountID();
-			msg.targetAID = target->GetAccountID();
-			msg.actionType = ACTION_SPLASH;
-			msg.m_SKLevel = (short)in_SKLevel;
-			msg.skLevel = (short)in_SKLevel;
-			msg.m_HitCount = (short)hits;
-			PosInfo targetPos;
-			targetPos.x = (int)target->GetParameterValue64(VAR_CURXPOS);
-			targetPos.y = (int)target->GetParameterValue64(VAR_CURYPOS);
-			PosInfo pushed;
-			m_cpPC->GetPushedPosition(ownPos, targetPos, in_Distance, pushed);
-			msg.m_Cell1 = (short)pushed.x;
-			msg.m_Cell2 = (short)pushed.y;
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
-				CCharacterMgr::GetObj()->SendMsg(m_cpPC, target, CM_KNOCKBACK, pushed.x, pushed.y, 1, MSGpar::CVar());
-		}
-	}
-};
 }
 
 // 0x451905
@@ -404,7 +288,7 @@ CActor::SKILL_RETURN CPCFriendClass::KN_BOWLINGBASH(CPC* in_cpPC, CCharacter* in
 	const PARAMVALUE xPos = in_cpTarget->GetParameterValue64(VAR_CURXPOS);
 	const PARAMVALUE yPos = in_cpTarget->GetParameterValue64(VAR_CURYPOS);
 	const int range = cpSK_KN_BOWLINGBASH->GetVAL1(in_Data.skLevel);
-	const KN_BOWLINGBASH_Operation op(in_cpPC);
+	const KN_BOWLINGBASHoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->m_mapRes, xPos, yPos, range), op);
 	const int distance = cpSK_KN_BOWLINGBASH->GetVAL2(in_Data.skLevel);
 	op.final(in_Data.skLevel, cpSK_KN_BOWLINGBASH->GetATKPercent(in_Data.skLevel), distance);
@@ -543,45 +427,6 @@ CActor::SKILL_RETURN CPCFriendClass::GS_PIERCINGSHOT(CPC* in_cpPC, CCharacter* i
 
 namespace
 {
-// the list 0x43f489, the attack 0x45eebf
-struct GS_SPREADATTACK_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-	explicit GS_SPREADATTACK_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpTarget) const
-	{
-		if (in_cpTarget->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpTarget)
-			m_List.push_back(in_cpTarget);
-	}
-
-	void SkillAttack(int in_SKLevel) const
-	{
-		static const SK_GS_SPREADATTACK* cpSK_GS_SPREADATTACK = static_cast<const SK_GS_SPREADATTACK*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GS_SPREADATTACK));
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_GS_SPREADATTACK;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_HitCount = 1;
-		msg.srcAID = m_cpPC->GetAccountID();
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CCharacter* target = *iter;
-			int xPos = 0;
-			int yPos = 0;
-			target->GetParameterValue(VAR_CURXPOS, xPos);
-			target->GetParameterValue(VAR_CURYPOS, yPos);
-			msg.m_Cell1 = (short)xPos;
-			msg.m_Cell2 = (short)yPos;
-			msg.targetAID = target->GetAccountID();
-			const int percent = cpSK_GS_SPREADATTACK->GetATKPercent(in_SKLevel);
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
-		}
-	}
-};
 }  // namespace
 
 // 0x45c3dc
@@ -596,7 +441,7 @@ CActor::SKILL_RETURN CPCFriendClass::GS_SPREADATTACK(CPC* in_cpPC, CCharacter* i
 	int yPos = 0;
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
-	GS_SPREADATTACK_Operation op(in_cpPC);
+	GS_SPREADATTACKoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), xPos, yPos,
 		cpSK_GS_SPREADATTACK->GetVAL1(in_Data.skLevel)), op);
 	op.SkillAttack(in_Data.skLevel);
@@ -663,62 +508,6 @@ CActor::SKILL_RETURN CPCFriendClass::GS_GROUNDDRIFT(CPC* in_cpPC, const MSG_TYPE
 
 namespace
 {
-// the list 0x43f489, the attack 0x45ecf8: the property and the harm by the unit
-struct GS_GROUNDDRIFT_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-	explicit GS_GROUNDDRIFT_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpTarget) const
-	{
-		if (in_cpTarget->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpTarget)
-			m_List.push_back(in_cpTarget);
-	}
-
-	void SkillAttack(int in_SKLevel, int in_Unit) const
-	{
-		static const SK_GS_GROUNDDRIFT* cpSK_GS_GROUNDDRIFT = static_cast<const SK_GS_GROUNDDRIFT*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GS_GROUNDDRIFT));
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_GS_GROUNDDRIFT;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_HitCount = 1;
-		msg.srcAID = m_cpPC->GetAccountID();
-		int property = PROPERTY_NOTHING;
-		int state = 0;
-		bool isKnockBack = false;
-		switch (in_Unit)
-		{
-		case 190: state = 3; property = PROPERTY_WIND; break;
-		case 191: state = 10; property = PROPERTY_DARKNESS; break;
-		case 192: state = 6; property = PROPERTY_POISON; break;
-		case 193: state = 2; property = PROPERTY_WATER; break;
-		case 194: isKnockBack = true; property = PROPERTY_FIRE; break;
-		}
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CCharacter* target = *iter;
-			int xPos = 0;
-			int yPos = 0;
-			target->GetParameterValue(VAR_CURXPOS, xPos);
-			target->GetParameterValue(VAR_CURYPOS, yPos);
-			msg.m_Cell1 = (short)xPos;
-			msg.m_Cell2 = (short)yPos;
-			msg.targetAID = target->GetAccountID();
-			msg.Property = (char)property;
-			const int percent = cpSK_GS_GROUNDDRIFT->GetATKPercent(in_SKLevel);
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false) == 0)
-				continue;
-			if (isKnockBack)
-				m_cpPC->KnockBack(target, 3);
-			else if (state != 0)
-				static_cast<CActor*>(m_cpPC)->SetHandicapState(state, target, 500, 0, 0, 0, 0);
-		}
-	}
-};
 }  // namespace
 
 // 0x45be05
@@ -727,7 +516,7 @@ struct GS_GROUNDDRIFT_Operation : public SkillStuff::Operation_BT_V2
 void CPCFriendClass::GS_GROUNDDRIFT_OnTouched(int in_xPos, int in_yPos, CPC* in_cpPC, unsigned long in_SkillAID, int in_Level, int in_Unit)
 {
 	static const SK_GS_GROUNDDRIFT* cpSK_GS_GROUNDDRIFT = static_cast<const SK_GS_GROUNDDRIFT*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GS_GROUNDDRIFT));
-	GS_GROUNDDRIFT_Operation op(in_cpPC);
+	GS_GROUNDDRIFTDoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_xPos, in_yPos,
 		cpSK_GS_GROUNDDRIFT->GetVAL2(in_Level)), op);
 	op.SkillAttack(in_Level, in_Unit);

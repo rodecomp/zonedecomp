@@ -23,7 +23,6 @@
 #include "ActorFormula_CommonSupport.h"
 #include "CharacterMgr.h"
 
-bool IsOn_SA_LANDPROTECTOR(CCharacter* in_cpCharacter);
 
 namespace SkillStuff
 {
@@ -60,30 +59,6 @@ CActor::SKILL_RETURN CPCFriendClass::ALL_FULL_THROTTLE(CPC* in_cpPC, const MSG_T
 
 namespace
 {
-// ASB6 0x4230c5
-struct FriggSongOperation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	int m_Val1;
-	int m_Val2;
-
-	FriggSongOperation(CPC* in_cpPC, int in_Val1, int in_Val2) : m_cpPC(in_cpPC), m_Val1(in_Val1), m_Val2(in_Val2) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		int type = in_cpActor->GetType();
-		switch (type)  // 0x45200c
-		{
-		case PC_TYPE:
-		case NPC_HO_TYPE:
-		case NPC_MERSOL_TYPE:
-		case NPC_ELEMENTAL_TYPE:
-		case NPC_ABR_TYPE:
-			in_cpActor->SetEffective(EFST_FRIGG_SONG, 60500, m_Val1, m_Val2, 0, 0);
-			break;
-		}
-	}
-};
-
 }  // namespace
 
 // ASB6 0x423107
@@ -100,13 +75,13 @@ CActor::SKILL_RETURN CPCFriendClass::WM_FRIGG_SONG(CPC* in_cpPC, const MSG_TYPE_
 	in_cpPC->NotifyUseSkill((unsigned short)in_Data.SKID, in_cpPC->GetAccountID(), in_cpPC->GetAccountID(), in_Data.skLevel, true);
 	if (in_cpPC->IsItPossible(0) != 0)
 	{
-		FriggSongOperation op(in_cpPC, cpSK_WM_FRIGG_SONG->GetPlusMaxHPPercent(in_Data.skLevel),
+		WM_FRIGG_SONGoperation op(in_cpPC, cpSK_WM_FRIGG_SONG->GetPlusMaxHPPercent(in_Data.skLevel),
 			cpSK_WM_FRIGG_SONG->GetRecoveryHPValue(in_Data.skLevel));
 		SkillStuff::PartyOperation(in_cpPC, cpSK_WM_FRIGG_SONG->GetApplyRange(in_Data.skLevel), op, true);
 	}
 	else
 	{
-		FriggSongOperation op(in_cpPC, cpSK_WM_FRIGG_SONG->GetPlusMaxHPPercent(in_Data.skLevel),
+		WM_FRIGG_SONGoperation op(in_cpPC, cpSK_WM_FRIGG_SONG->GetPlusMaxHPPercent(in_Data.skLevel),
 			cpSK_WM_FRIGG_SONG->GetRecoveryHPValue(in_Data.skLevel));
 		SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos,
 			in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_WM_FRIGG_SONG->GetApplyRange(in_Data.skLevel)),
@@ -320,49 +295,6 @@ CActor::SKILL_RETURN CPCFriendClass::SR_FLASHCOMBO(CPC* in_cpPC, CCharacter* in_
 
 namespace
 {
-// ASB6 0x505d3c, 0x423772
-struct GN_ILLUSIONDOPING_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit GN_ILLUSIONDOPING_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const;
-	void final(int in_SKLevel, int in_Percent) const
-	{
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_GN_ILLUSIONDOPING;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_HitCount = 1;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			msg.targetAID = target->GetAccountID();
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, 100, 100, false);
-			m_cpPC->GetAttackMotionTime();  // 0x454111: asked for and not used
-			if (target->GetType() == PC_TYPE)
-			{
-				if (GetServerRandom(0, 20000) % 1000 < in_Percent)
-				{
-					target->SetEffective(EFST_ILLUSION, 10000, 1, 0, 0, 0);
-					target->SetEffective(EFST_ILLUSIONDOPING, 10000, 1, 0, 0, 0);
-				}
-			}
-			else
-			{
-				if (GetServerRandom(0, 20000) % 1000 < in_Percent)
-					target->SetEffective(EFST_ILLUSIONDOPING, 10000, 1, 0, 0, 0);
-			}
-		}
-	}
-};
 }  // namespace
 
 // ASB6 0x423887
@@ -374,7 +306,7 @@ CActor::SKILL_RETURN CPCFriendClass::GN_ILLUSIONDOPING(CPC* in_cpPC, CCharacter*
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
 	in_cpPC->ConsumeItemByUseSkill(970, 1, false);
 	in_cpPC->NotifyUseSkill(SKID_GN_ILLUSIONDOPING, in_cpTarget->GetAccountID(), in_cpPC->GetAccountID(), in_Data.skLevel, true);
-	GN_ILLUSIONDOPING_Operation op(in_cpPC);
+	GN_ILLUSIONDOPINGoperation op(in_cpPC);
 	int xPos = 0;
 	int yPos = 0;
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
@@ -404,66 +336,7 @@ inline int CPCFriendClass::IsPartyMember(CPC* in_cpPC, unsigned long in_AID)
 
 namespace
 {
-// ASB6 0x423a97: on an ordinary map every actor but those of type 5 gets it
-struct KingsGraceAllOperation : public SkillStuff::Operation_BT
-{
-	int m_Time;
-	int m_Val;
-
-	KingsGraceAllOperation(int in_Time, int in_Val) : m_Time(in_Time), m_Val(in_Val) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->GetType() == NPC_MOB_TYPE || IsOn_SA_LANDPROTECTOR(in_cpActor))
-			return;
-		if (in_cpActor->GetEffective(EFST_VACUUM_EXTREME, 0) != 0 || in_cpActor->GetEffective(EFST_MANHOLE, 0) != 0)
-			return;
-		in_cpActor->SetEffective(EFST_KINGS_GRACE, m_Time, m_Val, 0, 0, 0);
-	}
-};
-
-// ASB6 0x423b01: at a siege, in PvP and on a battlefield the caster, the party and the party's homunculi, mercenaries and elementals
-struct KingsGracePartyOperation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	int m_Time;
-	int m_Val;
-
-	KingsGracePartyOperation(CPC* in_cpPC, int in_Time, int in_Val) : m_cpPC(in_cpPC), m_Time(in_Time), m_Val(in_Val) {}
-	virtual void operator()(CActor* in_cpActor) const;
-};
-
 }  // namespace
-
-void KingsGracePartyOperation::operator()(CActor* in_cpActor) const
-{
-	if (IsOn_SA_LANDPROTECTOR(in_cpActor))
-		return;
-	if (in_cpActor->GetEffective(EFST_VACUUM_EXTREME, 0) != 0 || in_cpActor->GetEffective(EFST_MANHOLE, 0) != 0)
-		return;
-	int type = in_cpActor->GetType();
-	switch (type)  // 0x451e66
-	{
-	case PC_TYPE:
-		if (m_cpPC != in_cpActor && CPCFriendClass::IsPartyMember(m_cpPC, in_cpActor->GetAccountID()) == 0)
-			return;
-		break;
-	case NPC_HO_TYPE:
-	case NPC_MERSOL_TYPE:
-	case NPC_ELEMENTAL_TYPE:
-	case NPC_ABR_TYPE:
-		{
-			CCharacter* owner = ((CNPC*)in_cpActor)->GetMyOwner();
-			if (owner == NULL)
-				return;
-			if (CPCFriendClass::IsPartyMember(m_cpPC, owner->GetAccountID()) == 0)
-				return;
-		}
-		break;
-	default:
-		return;
-	}
-	in_cpActor->SetEffective(EFST_KINGS_GRACE, m_Time, m_Val, 0, 0, 0);
-}
 
 // ASB6 0x423ba6
 // OFFSET: 0x00452631
@@ -479,13 +352,13 @@ CActor::SKILL_RETURN CPCFriendClass::LG_KINGS_GRACE(CPC* in_cpPC, const MSG_TYPE
 		return CActor::SKILL_RETURN_FAIL;
 	if (in_cpPC->IsSiegeMode() || in_cpPC->IsItPossible(11) || in_cpPC->IsItPossible(0) || in_cpPC->IsBattleFieldMode())
 	{
-		KingsGracePartyOperation op(in_cpPC, 5000, cpSK_LG_KINGS_GRACE->GetRecoveryHPPercent(in_Data.skLevel));
+		LG_KINGS_GRACEoperationInPVPMap op(in_cpPC, 5000, cpSK_LG_KINGS_GRACE->GetRecoveryHPPercent(in_Data.skLevel));
 		SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos,
 			in_cpPC->m_pathInfo.m_moveInfo.yPos, 3), op);
 	}
 	else
 	{
-		KingsGraceAllOperation op(5000, cpSK_LG_KINGS_GRACE->GetRecoveryHPPercent(in_Data.skLevel));
+		LG_KINGS_GRACEoperation op(5000, cpSK_LG_KINGS_GRACE->GetRecoveryHPPercent(in_Data.skLevel));
 		SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos,
 			in_cpPC->m_pathInfo.m_moveInfo.yPos, 3), op);
 	}
@@ -497,55 +370,6 @@ CActor::SKILL_RETURN CPCFriendClass::LG_KINGS_GRACE(CPC* in_cpPC, const MSG_TYPE
 
 namespace
 {
-// ASB6 0x505d3c, 0x423dbe
-struct RK_DRAGONBREATH_WATER_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	typedef CCharacter TargetType;  // name ours; 0x451f6d takes the ice wall too
-	mutable std::vector<TargetType*> m_List;
-
-	explicit RK_DRAGONBREATH_WATER_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpTarget) const
-	{
-		if (in_cpTarget == m_cpPC || in_cpTarget->IsTarget(m_cpPC, 0) == 0)
-			return;
-		if (in_cpTarget->GetType() == SKILL_TYPE)
-		{
-			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
-				return;
-		}
-		else if (!in_cpTarget->IsActor())
-			return;
-		m_List.push_back(in_cpTarget);
-	}
-	void final(int in_xPos, int in_yPos, int in_SKLevel, int in_Damage, int in_Property) const
-	{
-		if (m_List.empty())
-			return;
-		for (std::vector<TargetType*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			TargetType* target = *iter;
-			SKILLATTACK_MSG msg;
-			msg.SKID = SKID_RK_DRAGONBREATH_WATER;
-			msg.srcAID = m_cpPC->GetAccountID();
-			msg.targetAID = target->GetAccountID();
-			msg.actionType = ACTION_SPLASH;
-			msg.m_SKLevel = (short)in_SKLevel;
-			msg.skLevel = (short)in_SKLevel;
-			msg.m_HitCount = 1;
-			msg.m_Cell1 = (short)in_xPos;
-			msg.m_Cell2 = (short)in_yPos;
-			msg.msgtype = 1;
-			CPCFormula_PhysicsSupport formula(m_cpPC);
-			msg.par1 = formula.GetPhysicsTargetSTDValue(target, in_Damage, in_Property, 1, PROPERTY_GROUND, SKID_RK_DRAGONBREATH_WATER, (short)in_SKLevel) + in_Damage;
-			msg.par1 -= m_cpPC->GetModifiedTargetTotalDEF(target);
-			const int percent = CActorFormula_CommonSupport(m_cpPC).GetFinalDamageATKPercent_AfterApplyTargetMDEF(target, SKID_RK_DRAGONBREATH_WATER);
-			msg.par1 = (__int64)((double)(percent * msg.par1) / 100.0);
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, 100, 100, false) != 0)
-				m_cpPC->SetHandicapState(HANDICAPSTATE_FROSTMISTY, target, 150, 0, 0, 0, 0);
-		}
-	}
-};
 }  // namespace
 
 // ASB6 0x423eaf
@@ -561,7 +385,7 @@ CActor::SKILL_RETURN CPCFriendClass::RK_DRAGONBREATH_WATER(CPC* in_cpPC, const M
 	int range = cpSK_RK_DRAGONBREATH_WATER->GetSplashRange(in_Data.skLevel);
 	in_cpPC->NotifyGroundSkillUsing((unsigned short)in_Data.SKID, (short)in_Data.skLevel, (short)in_Data.xPos, (short)in_Data.yPos,
 		timeGetTime());
-	RK_DRAGONBREATH_WATER_Operation op(in_cpPC);
+	RK_DRAGONBREATH_WATERoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_Data.xPos, in_Data.yPos, range), op);
 	op.final(in_Data.xPos, in_Data.yPos, in_Data.skLevel, damage, cpSK_RK_DRAGONBREATH_WATER->GetProperty());
 	for (int x = -range; x <= range; ++x)
@@ -583,32 +407,6 @@ CActor::SKILL_RETURN CPCFriendClass::RK_DRAGONBREATH_WATER(CPC* in_cpPC, const M
 
 namespace
 {
-// ASB6 0x505d3c, 0x42405f
-struct NC_MAGMA_ERUPTION_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-
-	explicit NC_MAGMA_ERUPTION_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpCharacter) const;
-	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent, int in_StunPercent) const
-	{
-		SKILLATTACK_MSG msg;  // without a source, as in ASB6
-		msg.SKID = SKID_NC_MAGMA_ERUPTION;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.m_Cell1 = (short)in_xPos;
-		msg.m_Cell2 = (short)in_yPos;
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = static_cast<CActor*>(*iter);
-			msg.targetAID = target->GetAccountID();
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
-				m_cpPC->SetHandicapState(BODY_STUN, target, in_StunPercent, m_cpPC->GetAttackMotionTime(), 0, 0, 0);
-		}
-	}
-};
 }  // namespace
 
 // ASB6 0x4240ed
@@ -625,7 +423,7 @@ CActor::SKILL_RETURN CPCFriendClass::NC_MAGMA_ERUPTION(CPC* in_cpPC, const MSG_T
 		in_cpPC->GetAccountID(), timeGetTime() + 6000, (short)in_Data.skLevel, SKID_NC_MAGMA_ERUPTION, 1, 0, 0);
 	if (NULL != cpInstall)
 	{
-		NC_MAGMA_ERUPTION_Operation op(in_cpPC);
+		NC_MAGMA_ERUPTIONoperation op(in_cpPC);
 		SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_Data.xPos, in_Data.yPos, 3), op);
 		op.final(in_Data.skLevel, in_Data.xPos, in_Data.yPos, cpSK_NC_MAGMA_ERUPTION->GetInstallATKPercent(in_Data.skLevel), 900);
 		in_cpPC->SetInstantVar(CInstantVar::MAGMA_INSTALL_CNT, in_cpPC->GetInstantVar(CInstantVar::MAGMA_INSTALL_CNT) + 1);
@@ -668,20 +466,6 @@ void CPCFriendClass::NC_MAGMA_ERUPTION_OnTouched(CPC* in_cpPC, unsigned long in_
 
 namespace
 {
-// ASB6 0x42437e, 0x4243a5
-struct SO_ELEMENTAL_SHIELD_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-
-	explicit SO_ELEMENTAL_SHIELD_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (!IsOn_SA_LANDPROTECTOR(in_cpActor))
-			m_List.push_back(in_cpActor);
-	}
-	void final(int in_SKLevel) const;
-};
 }  // namespace
 
 // ASB6 0x424512
@@ -693,7 +477,7 @@ CActor::SKILL_RETURN CPCFriendClass::SO_ELEMENTAL_SHIELD(CPC* in_cpPC, const MSG
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
 	in_cpPC->ConsumeJamstone(717, 1, in_Data.spCost);
 	in_cpPC->NotifyUseSkill((unsigned short)in_Data.SKID, in_cpPC->GetAccountID(), in_cpPC->GetAccountID(), in_Data.skLevel, true);
-	SO_ELEMENTAL_SHIELD_Operation op(in_cpPC);
+	SO_ELEMENTAL_SHIELDoperation op(in_cpPC);
 	SkillStuff::PartyOperation(in_cpPC, 11, op, true);
 	op.final(in_Data.skLevel);
 	return CActor::SKILL_RETURN_SUCCESS;
@@ -741,24 +525,6 @@ CActor::SKILL_RETURN CPCFriendClass::AB_OFFERTORIUM(CPC* in_cpPC, const MSG_TYPE
 
 namespace
 {
-// ASB6 0x42482b
-struct RK_LUXANIMA_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CPC*> m_List;
-
-	explicit RK_LUXANIMA_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpPC != in_cpActor)
-			m_List.push_back(static_cast<CPC*>(in_cpActor));
-	}
-	void final(int in_Rune, int in_Time) const
-	{
-		for (std::vector<CPC*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-			CPCFriendClass::LuxAnimaApply(m_cpPC, *iter, in_Rune, in_Time);
-	}
-};
 }  // namespace
 
 // ASB6 0x424a57: the rune in_Rune of the caster on a party member
@@ -965,15 +731,6 @@ CActor::SKILL_RETURN CPC::GM_ITEM_MATKMIN(const MSG_TYPE_SKILLDATA& in_Data)
 
 namespace
 {
-// ASB6 0x428adb: game masters send the players around the cell to the prison
-struct ForceTransferOperation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-
-	explicit ForceTransferOperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const;
-};
-
 }  // namespace
 
 // ASB6 0x428b4f
@@ -982,35 +739,13 @@ struct ForceTransferOperation : public SkillStuff::Operation_BT
 CActor::SKILL_RETURN CPCFriendClass::GM_FORCE_TRANSFER(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	in_cpPC->NotifyGroundSkillUsing(SKID_PR_MAGNUS, (short)in_Data.skLevel, (short)in_Data.xPos, (short)in_Data.yPos, timeGetTime());
-	ForceTransferOperation op(in_cpPC);
+	GM_FORCE_TRANSFERoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_Data.xPos, in_Data.yPos, 3), op);
 	return CActor::SKILL_RETURN_SUCCESS;
 }
 
 namespace
 {
-// ASB6 0x428bd2: the dead players who are not undead, 30 at most
-struct GM_WIDE_RESURRECTION_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit GM_WIDE_RESURRECTION_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (m_cpPC != in_cpActor && in_cpActor->GetType() == PC_TYPE && ((CPC*)in_cpActor)->IsDeadState() && in_cpActor->IsRightProperty(PROPERTY_UNDEAD) == 0
-			&& m_List.size() < 30)
-			m_List.push_back(in_cpActor);
-	}
-	void final() const
-	{
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			CCharacterMgr::GetObj()->SendMsg(m_cpPC, target, CM_RESURRECTION, 100, 0, 0, MSGpar::CVar());
-		}
-	}
-};
 }
 
 // ASB6 0x428c20
@@ -1019,7 +754,7 @@ struct GM_WIDE_RESURRECTION_Operation : public SkillStuff::Operation_BT
 CActor::SKILL_RETURN CPCFriendClass::GM_WIDE_RESURRECTION(CPC* in_cpPC, const MSG_TYPE_SKILLDATA& in_Data)
 {
 	in_cpPC->NotifyGroundSkillUsing(SKID_PR_MAGNUS, -1, (short)in_Data.xPos, (short)in_Data.yPos, timeGetTime());
-	GM_WIDE_RESURRECTION_Operation op(in_cpPC);
+	GM_WIDE_RESURRECTIONoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_Data.xPos, in_Data.yPos, 5), op);
 	op.final();
 	return CActor::SKILL_RETURN_SUCCESS;
