@@ -878,7 +878,7 @@ void CPC::GN_CHANGEMATERIAL_operation(bool in_IsCancel, const std::vector<std::p
 	// ASB6 0x48127c: the state holds the item window and the use count
 	if (this->GetEffective(EFST_GN_CHANGEMATERIAL_OPERATOR, 0) == 0)
 	{
-		this->AddErrorCnt("PC3rd2_Genetic.cpp", 1658, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_genetic.cpp", 1658, 4, timeGetTime());
 		return;
 	}
 	this->ResetEffective(EFST_GN_CHANGEMATERIAL_OPERATOR, 0);
@@ -922,7 +922,7 @@ void CPC::GN_MIX_COOKING_operation(int in_Choice)
 		m_pcitemInventoryMgr.GN_MIX_COOKING_operation(in_Choice);
 	if (this->GetEffective(EFST_GN_MIX_COOKING_OPERATOR, 0) == 0)
 	{
-		this->AddErrorCnt("PC3rd2_Genetic.cpp", 1734, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_genetic.cpp", 1734, 4, timeGetTime());
 		return;
 	}
 	this->ResetEffective(EFST_GN_MIX_COOKING_OPERATOR, 0);
@@ -992,7 +992,7 @@ void CPC::GN_MAKEBOMB_operation(int in_Choice)
 		m_pcitemInventoryMgr.GN_MAKEBOMB_operation(in_Choice);
 	if (this->GetEffective(EFST_GN_MAKEBOMB_OPERATOR, 0) == 0)
 	{
-		this->AddErrorCnt("PC3rd2_Genetic.cpp", 1831, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_genetic.cpp", 1831, 4, timeGetTime());
 		return;
 	}
 	this->ResetEffective(EFST_GN_MAKEBOMB_OPERATOR, 0);
@@ -1062,7 +1062,7 @@ void CPC::GN_S_PHARMACY_operation(int in_Choice)
 		m_pcitemInventoryMgr.GN_S_PHARMACY_operation(in_Choice);
 	if (this->GetEffective(EFST_GN_S_PHARMACY_OPERATOR, 0) == 0)
 	{
-		this->AddErrorCnt("PC3rd2_Genetic.cpp", 1926, 4, timeGetTime());
+		this->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pc3rd2_genetic.cpp", 1926, 4, timeGetTime());
 		return;
 	}
 	this->ResetEffective(EFST_GN_S_PHARMACY_OPERATOR, 0);

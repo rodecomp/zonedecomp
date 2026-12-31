@@ -672,7 +672,7 @@ void CNPCStateUpdater::Disappear(int type, unsigned long killer , int in_unknown
 			((CNpcPet*)m_npc)->UpdateDB();
 		}
 		m_npc->SetCurrentFSMState(0xb);
-		m_npc->AddErrorCnt("NPCStateUpdater.cpp", 1151, 4, timeGetTime());
+		m_npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcstateupdater.cpp", 1151, 4, timeGetTime());
 	}
 }
 
@@ -710,7 +710,7 @@ bool CNPCStateUpdater::DisappearBattleFieldMonster(unsigned long killer)
 	CCharacterMgr::GetObj()->SendMsg(mob, parentAID, CM_ADD_MYMOB, mob->GetAccountID(), 0, 0, MSGpar::CVar());
 	((CBattleFieldMapRes*)m_npc->m_mapRes)->UpdateRespawnPoint2ByNPC(campID);
 	m_npc->SetCurrentFSMState(0xb);
-	m_npc->AddErrorCnt("NPCStateUpdater.cpp", 1198, 4, timeGetTime());
+	m_npc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\npcstateupdater.cpp", 1198, 4, timeGetTime());
 	return true;
 }
 

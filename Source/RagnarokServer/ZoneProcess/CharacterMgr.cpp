@@ -305,7 +305,7 @@ void CCharacterMgr::Free(CCharacter* pc)
 		CObjectRecycleMgr<CNpcElemental>::Instance()->Put((CNpcElemental*)pc);
 		break;
 	default:
-		NCriticalErrorLog::GetObj()->WriteFmt("CharacterMgr.cpp", 624,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 624,
 			"\xb8\xde\xb8\xf0\xb8\xae\xb8\xa6 \xbb\xe8\xc1\xa6\xc7\xcf\xbc\xbc\xbf\xe4(%d)", pc->GetType());
 		break;
 	}
@@ -325,7 +325,7 @@ void CCharacterMgr::OnDisconnect_STEP_NONE(CPC* pc)
 void CCharacterMgr::OnDisconnect_STEP_REMOVE(CPC* pc)
 {
 	pc->ResetEffectOfTargets();
-	pc->GetStream()->Close("CharacterMgr.cpp", 0x2a6, false);
+	pc->GetStream()->Close("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0x2a6, false);
 	pc->SetMapLoadingFlag(FALSE);
 	RemoveCharacter(pc);
 }
@@ -460,7 +460,7 @@ void CCharacterMgr::OnDisconnect_STEP_COMPLETE(CPC* pc)
 
 	if (pc->m_pcBattle.GetMercenary() != NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CharacterMgr.cpp", 929,
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 929,
 			"\xbf\xeb\xba\xb4\xc0\xcc \xbe\xc6\xc1\xf7\xb5\xb5 \xc1\xb8\xc0\xe7\xc7\xd1\xb4\xd9. \xbf\xc0\xb7\xf9\xc0\xcc"
 			"\xb4\xd9.");
 		pc->m_pcBattle.Mercenary_Release(true);
@@ -682,7 +682,7 @@ int CCharacterMgr::AddCharacter(CCharacter* pCharacter)
 		iter = m_npcMap.find(pCharacter->GetAccountID());
 		if (iter != m_npcMap.end())
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CharacterMgr.cpp", 1374, "AddCharacter(NPC) error in double AID : %d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 1374, "AddCharacter(NPC) error in double AID : %d",
 				pCharacter->GetAccountID());
 			return 0;
 		}
@@ -696,7 +696,7 @@ int CCharacterMgr::AddCharacter(CCharacter* pCharacter)
 		iter = m_item.find(pCharacter->GetAccountID());
 		if (iter != m_item.end())
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CharacterMgr.cpp", 1386, "AddCharacter(Item) error in double AID : %d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 1386, "AddCharacter(Item) error in double AID : %d",
 				pCharacter->GetAccountID());
 			m_item.erase(iter);
 		}
@@ -717,7 +717,7 @@ int CCharacterMgr::AddCharacter(CCharacter* pCharacter)
 		iter = m_skill.find(pCharacter->GetAccountID());
 		if (iter != m_skill.end())
 		{
-			NCriticalErrorLog::GetObj()->WriteFmt("CharacterMgr.cpp", 0x57c, "AddCharacter(Skill - %d) double AID : %d",
+			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0x57c, "AddCharacter(Skill - %d) double AID : %d",
 				((CSkill*)pCharacter)->GetSKID(), pCharacter->GetAccountID());
 			m_skill.erase(iter);
 		}
@@ -1180,7 +1180,7 @@ int CCharacterMgr::KickPlayerInMap(const int in_MapID)
 
 		++PlayerCnt;
 		if (!pc->IsErrorClient())
-			pc->AddErrorCnt("CharacterMgr.cpp", 0x84a, 4, timeGetTime());
+			pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0x84a, 4, timeGetTime());
 	}
 
 	return PlayerCnt;
@@ -1205,7 +1205,7 @@ int CCharacterMgr::FinalDungeon_Skill(CMapRes* const in_cpMapRes)
 		if (cpSkill->m_groupFlag == CSkill::GROUP_OWNER)  // 0x5991c5; never true, an owner has 9
 			continue;
 		if (cpSkill->GetErrorCount() < MAX_ERROR_TOLERANCE)
-			cpSkill->AddErrorCnt("CharacterMgr.cpp", 0x879, 4, timeGetTime());
+			cpSkill->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0x879, 4, timeGetTime());
 	}
 
 	return count;
@@ -2298,7 +2298,7 @@ CNPC* CCharacterMgr::AddNPC(void* p, const unsigned long parentAID, const unsign
 	CNPC* npc = AllocNPC(packet->npcType);
 	if (npc == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmt("CharacterMgr.cpp", 0x10af, "AllocNPC NULL: name=%s, aid=%d, type=%d, map=%s %d %d",
+		NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\charactermgr.cpp", 0x10af, "AllocNPC NULL: name=%s, aid=%d, type=%d, map=%s %d %d",
 			packet->NPCName, packet->NAID, packet->npcType, packet->mapName, packet->xPos, packet->yPos);
 		return NULL;
 	}

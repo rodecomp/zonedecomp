@@ -7,7 +7,7 @@ bool IsValidLevel(int level)
 {
 	if (level >= 1 && level <= 10)
 		return true;
-	NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x2b, "[SkillTypeInfo] level %d", level);
+	NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x2b, "[SkillTypeInfo] level %d", level);
 	return false;
 }
 
@@ -32,7 +32,7 @@ bool CSkillTypeInfo2::AddInfo(const int in_Type, STRUCT_SK* const in_pInfo)
 {
 	if (m_infoMap.find(in_Type) != m_infoMap.end())
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x5e, "[SkillTypeInfo]  %s func(%d)", GetSkillName().c_str(), in_Type);
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x5e, "[SkillTypeInfo]  %s func(%d)", GetSkillName().c_str(), in_Type);
 		return false;
 	}
 	m_infoMap[in_Type] = in_pInfo;
@@ -108,7 +108,7 @@ int CSkillTypeInfo2::GetHitPercent(int level)
 {
 	if (!IsValidLevel(level))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0xd9, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0xd9, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 100;
 	}
 	const std::map<unsigned long, STRUCT_SK*>::const_iterator iter = m_infoMap.find(0x2717);
@@ -126,7 +126,7 @@ int CSkillTypeInfo2::GetATKPercent(int level) const
 {
 	if (!IsValidLevel(level))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0xeb, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0xeb, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 100;
 	}
 	const std::map<unsigned long, STRUCT_SK*>::const_iterator iter = m_infoMap.find(0x2718);
@@ -144,13 +144,13 @@ int CSkillTypeInfo2::GetIntValue(int type, int level) const
 {
 	if (!IsValidLevel(level))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0xfd, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0xfd, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 0;
 	}
 	const STRUCT_SK* const info = GetInfo(type);
 	if (info == NULL || info->m_kind != STRUCT_SK::KIND_INTVALUE)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x105, "[SkillTypeInfo]  %s func:%d", GetSkillName().c_str(), type);
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x105, "[SkillTypeInfo]  %s func:%d", GetSkillName().c_str(), type);
 		return 0;
 	}
 	return static_cast<const STRUCT_SK_INTVALUE*>(info)->value.GetValue(level - 1);
@@ -169,19 +169,19 @@ int CSkillTypeInfo2::GetSplashRange(int level)
 {
 	if (!IsValidLevel(level))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x115, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x115, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 0;
 	}
 	const std::map<unsigned long, STRUCT_SK*>::iterator iter = m_infoMap.find(0x2716);
 	if (iter == m_infoMap.end())
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x11e, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x11e, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 0;
 	}
 	const STRUCT_SK_SPLASH* const info = (STRUCT_SK_SPLASH*)iter->second;
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x126, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x126, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 0;
 	}
 	return info->range.GetValue(level - 1);
@@ -195,19 +195,19 @@ void CSkillTypeInfo2::GetSplashRange(int level, int& x, int& y)
 	y = 0;
 	if (!IsValidLevel(level))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x135, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x135, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return;
 	}
 	const std::map<unsigned long, STRUCT_SK*>::iterator iter = m_infoMap.find(0x2716);
 	if (iter == m_infoMap.end())
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x13d, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x13d, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return;
 	}
 	const STRUCT_SK_SPLASH* const info = (STRUCT_SK_SPLASH*)iter->second;
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x145, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x145, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return;
 	}
 	x = info->range.GetValue(level * 2 - 2);
@@ -235,7 +235,7 @@ short CSkillTypeInfo2::GetSPCost(short level)
 		return 0;
 	if (!IsValidLevel(level))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x155, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x155, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 0;
 	}
 	const std::map<unsigned long, STRUCT_SK*>::const_iterator iter = m_infoMap.find(0x2721);
@@ -253,7 +253,7 @@ short CSkillTypeInfo2::GetPreDelayTime(short level)
 {
 	if (!IsValidLevel(level))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x167, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x167, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 0;
 	}
 	const std::map<unsigned long, STRUCT_SK*>::const_iterator iter = m_infoMap.find(0x2722);
@@ -271,7 +271,7 @@ short CSkillTypeInfo2::GetPostDelayTM(short level)
 {
 	if (!IsValidLevel(level))
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x178, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x178, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return 0;
 	}
 	const std::map<unsigned long, STRUCT_SK*>::const_iterator iter = m_infoMap.find(0x2723);
@@ -296,7 +296,7 @@ int SkillTypeInfo::CIntArray::GetValue(const int in_Index) const
 {
 	if (in_Index >= 0 && in_Index < sizeof(m_value) / sizeof(m_value[0]))
 		return m_value[in_Index];
-	NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x1f4, "[SkillTypeInfo]  %s %d", GetName().c_str(), in_Index);
+	NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x1f4, "[SkillTypeInfo]  %s %d", GetName().c_str(), in_Index);
 	return 0;
 }
 
@@ -309,7 +309,7 @@ void SkillTypeInfo::CIntArray::SetValue(const int in_Index, const int in_Value)
 		m_value[in_Index] = in_Value;
 		return;
 	}
-	NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x202, "[SkillTypeInfo]  %s", GetName().c_str());
+	NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x202, "[SkillTypeInfo]  %s", GetName().c_str());
 }
 
 // OFFSET: 0x0071BB2B
@@ -332,7 +332,7 @@ int SkillTypeInfo::CIntArrayDouble::GetValue(const int in_Index) const
 {
 	if (in_Index >= 0 && in_Index < sizeof(m_value) / sizeof(m_value[0]))
 		return m_value[in_Index];
-	NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x20d, "[SkillTypeInfo]  %s", GetName().c_str());
+	NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x20d, "[SkillTypeInfo]  %s", GetName().c_str());
 	return 0;
 }
 
@@ -345,7 +345,7 @@ void SkillTypeInfo::CIntArrayDouble::SetValue(const int in_Index, const int in_V
 		m_value[in_Index] = in_Value;
 		return;
 	}
-	NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x218, "[SkillTypeInfo]  %s", GetName().c_str());
+	NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x218, "[SkillTypeInfo]  %s", GetName().c_str());
 }
 
 // FOLDED: fn_00152
@@ -375,7 +375,7 @@ void SkillTypeInfo::CStringArray::SetValue(const int in_Index, std::string in_Va
 		m_value[in_Index] = in_Value;
 		return;
 	}
-	NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x22e, "[SkillTypeInfo]  %s", GetName().c_str());
+	NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x22e, "[SkillTypeInfo]  %s", GetName().c_str());
 }
 
 // OFFSET: 0x0071BB4C
@@ -398,7 +398,7 @@ bool STRUCT_SK_EVENT::AddInfo(const int in_Type, STRUCT_SK* const in_pInfo)
 {
 	if (infoMap.find(in_Type) != infoMap.end())
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo2.cpp", 0x23b, "[SkillTypeInfo]  %s func(%d)", GetName().c_str(), in_Type);
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo2.cpp", 0x23b, "[SkillTypeInfo]  %s func(%d)", GetName().c_str(), in_Type);
 		return false;
 	}
 	infoMap[in_Type] = in_pInfo;
@@ -412,13 +412,13 @@ std::string SK_ALL_MAPMOVE::GetMapName(const int in_Level)
 {
 	if (GetMaxLevel() < in_Level || in_Level <= 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo_All.cpp", 0x65, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo_all.cpp", 0x65, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return "";
 	}
 	const STRUCT_SK_STRINGVALUE* const info = (STRUCT_SK_STRINGVALUE*)GetInfo(0x2730);
 	if (info == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo_All.cpp", 0x6d, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo_all.cpp", 0x6d, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return "";
 	}
 	return info->value.GetValue(in_Level - 1);
@@ -433,7 +433,7 @@ void SK_ALL_MAPMOVE::GetPos(short& x, short& y, const int in_Level)
 	y = 0;
 	if (GetMaxLevel() < in_Level || in_Level <= 0)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo_All.cpp", 0x7e, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo_all.cpp", 0x7e, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return;
 	}
 	const STRUCT_SK_INTVALUE* pos = NULL;
@@ -457,7 +457,7 @@ void SK_ALL_MAPMOVE::GetPos(short& x, short& y, const int in_Level)
 	}
 	if (pos == NULL)
 	{
-		NCriticalErrorLog::GetObj()->WriteFmtAlways("SkillTypeInfo_All.cpp", 0x8f, "[SkillTypeInfo]  %s", GetSkillName().c_str());
+		NCriticalErrorLog::GetObj()->WriteFmtAlways("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\skill\\skilltypeinfo_all.cpp", 0x8f, "[SkillTypeInfo]  %s", GetSkillName().c_str());
 		return;
 	}
 	x = pos->value.GetValue(0);
