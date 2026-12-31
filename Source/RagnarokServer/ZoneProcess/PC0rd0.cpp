@@ -27,13 +27,13 @@ namespace
 {
 const int GUILD_FLAG_JOB = 20269;
 
-struct GD_EMERGENCY_MOVE_Operation : public SkillStuff::Operation_BT_V2
+struct GD_EMERGENCY_MOVEoperation : public SkillStuff::Operation_BT_V2
 {
 	CPC* m_cpPC;
 	mutable std::vector<CCharacter*> m_List;
 
 	// INLINED
-	explicit GD_EMERGENCY_MOVE_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	explicit GD_EMERGENCY_MOVEoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
 	// OFFSET: 0x004A30A8
 	// FUNCTION: fn_04433
 	virtual void operator()(CCharacter* in_cpCharacter) const
@@ -215,7 +215,7 @@ CActor::SKILL_RETURN GD_EMERGENCY_MOVE(CPC* pc, const MSG_TYPE_SKILLDATA& in_Dat
 		return CActor::SKILL_RETURN_FAIL;
 	// GLOBAL: gl_03871
 	static SK_GD_EMERGENCY_MOVE* cpSK_GD_EMERGENCY_MOVE = (SK_GD_EMERGENCY_MOVE*)g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_GD_EMERGENCY_MOVE);
-	GD_EMERGENCY_MOVE_Operation operation(pc);
+	GD_EMERGENCY_MOVEoperation operation(pc);
 	CMapRes* const mapRes = pc->m_mapRes;
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(mapRes, (int)pc->GetParameterValue64(VAR_CURXPOS),
 		(int)pc->GetParameterValue64(VAR_CURYPOS), cpSK_GD_EMERGENCY_MOVE->GetRange(in_Data.skLevel)), operation);
