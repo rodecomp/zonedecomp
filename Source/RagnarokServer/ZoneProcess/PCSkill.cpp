@@ -415,7 +415,6 @@ int CPCSkill::AddSkill(unsigned short in_SKID, PC_SKILL_INFO* in_pInfo, SKILLINF
 // FUNCTION: fn_19509
 void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsigned long in_Flag, int in_Count)
 {
-	const unsigned int addSkid = in_SKID;
 	CSkillTypeInfo* ti = g_skillTypeInfoMgr.SearchSkillTypeInfo(in_SKID);
 	if (ti != NULL)
 	{
@@ -427,10 +426,10 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			{
 				SKILLDATA data;
 				data.value = plagiarism->Data;
-				if (data.SKID == in_SKID && data.level > 0)
+				if (in_SKID == data.SKID && data.level > 0)
 				{
 					DeleteSkill(data.value, 0);
-					NotifySkillInfoDelete(in_SKID);
+					NotifySkillInfoDelete(data.SKID);
 					plagiarism->bDBupdateWhenLogout = true;
 					const SKILLDATA_RESET reset = { 0, 0 };
 					plagiarism->Data = reset.value;
@@ -441,10 +440,10 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			{
 				SKILLDATA data;
 				data.value = reproduce->Data;
-				if (data.SKID == in_SKID && data.level > 0)
+				if (in_SKID == data.SKID && data.level > 0)
 				{
 					DeleteSkill(data.value, 0);
-					NotifySkillInfoDelete(in_SKID);
+					NotifySkillInfoDelete(data.SKID);
 					reproduce->bDBupdateWhenLogout = true;
 					const SKILLDATA_RESET reset = { 0, 0 };
 					reproduce->Data = reset.value;
@@ -467,8 +466,8 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			info.isInDB = old->isInDB;
 			if (in_Flag == 1)
 			{
-				if (old->level > level)
-					info.disposableLevel = old->level;
+				if (info.level > level)
+					info.disposableLevel = info.level;
 				else if (old->disposableLevel > level)
 					info.disposableLevel = old->disposableLevel;
 			}
@@ -494,13 +493,20 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			skillInfo.level = static_cast<short>(in_Level);
 		skillInfo.spcost = static_cast<short>(ti->GetSPCost(skillInfo.level));
 		skillInfo.upgradable = false;
-		skillInfo.type = (in_Count != -1) ? in_Count : ti->GetType();
+		int type = in_Count;
+		if (type == -1)
+			type = ti->GetType();
+		skillInfo.type = type;
 		memcpy_s(skillInfo.skillName, sizeof(skillInfo.skillName), ti->GetName(), sizeof(skillInfo.skillName));
 		skillInfo.attackRange = static_cast<short>(ti->GetAttackRange(skillInfo.level));
 		if (P1_IsPlusAttRangeSkill(in_SKID))
 			skillInfo.attackRange += static_cast<short>(m_pc->m_characterInfo.plusAttRange);
 
-		AddSkill(static_cast<unsigned short>(addSkid), &info, &skillInfo, in_Flag != 1);
+		if (in_Flag == 1)
+			AddSkill(in_SKID, &info, &skillInfo, false);
+		else
+			AddSkill(in_SKID, &info, &skillInfo, true);
+
 		const unsigned long endTime = m_coolTimes.GetEndTime(in_SKID);
 		if (endTime != 0)
 		{
@@ -508,7 +514,7 @@ void CPCSkill::AddSkillFromItemServer(unsigned short in_SKID, int in_Level, unsi
 			struct
 			{
 				short PacketType;
-				short SKID;
+				unsigned short SKID;
 				int remainMS;
 				int totalMS;
 			} packet;
