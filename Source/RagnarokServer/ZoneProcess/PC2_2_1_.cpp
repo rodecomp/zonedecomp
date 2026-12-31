@@ -666,38 +666,46 @@ int CPC::MoveForward(unsigned long AID, int& x, int& y, int dir, int dist, int f
 {
 	if (m_mapRes == NULL)
 		return 0;
-	int step = flag != 1 ? 1 : dist;
+	int step = 1;
+	if (flag == 1)
+		step = dist;
 	int i;
 	for (i = 0; i < dist; i += step)
 	{
-		int dx = 0;
-		int dy = 0;
-		switch (dir)
+		int dx;
+		int dy;
+		if (dir >= 0 && dir <= 7)
 		{
-		case 1:
-			dx = -step;
-			dy = step;
-			break;
-		case 0:
-			dy = step;
-			break;
-		case 3:
-			dy = -step;
-		case 2:
-			dx = -step;
-			break;
-		case 5:
-			dx = step;
-		case 4:
-			dy = -step;
-			break;
-		case 7:
-			dy = step;
-			dx = step;
-			break;
-		case 6:
-			dx = step;
-			break;
+			dx = 0;
+			dy = 0;
+			switch (dir)
+			{
+			case 1:
+				dx = -step;
+			case 0:
+				dy = step;
+				break;
+			case 3:
+				dy = -step;
+			case 2:
+				dx = -step;
+				break;
+			case 5:
+				dx = step;
+			case 4:
+				dy = -step;
+				break;
+			case 7:
+				dy = step;
+			case 6:
+				dx = step;
+				break;
+			}
+		}
+		else
+		{
+			dx = 0;
+			dy = 0;
 		}
 		x += dx;
 		y += dy;
