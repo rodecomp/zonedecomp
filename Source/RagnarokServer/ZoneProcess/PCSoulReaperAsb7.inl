@@ -16,164 +16,6 @@ enum
 	EFFECT_SWHOO = 0x43a,
 };
 
-// 0x451f6d, 0x460de2
-struct SP_CURSEEXPLOSION_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-	explicit SP_CURSEEXPLOSION_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpTarget) const
-	{
-		if (in_cpTarget == m_cpPC || in_cpTarget->IsTarget(m_cpPC, 0) == 0)
-			return;
-		if (in_cpTarget->GetType() == SKILL_TYPE)
-		{
-			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
-				return;
-		}
-		else if (!in_cpTarget->IsActor())
-			return;
-		m_List.push_back(in_cpTarget);
-	}
-
-	// in_PlusPercent more on the cursed
-	void SkillAttack(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent, int in_PlusPercent) const
-	{
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_SP_CURSEEXPLOSION;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.m_Cell1 = (short)in_xPos;
-		msg.m_Cell2 = (short)in_yPos;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_HitCount = 7;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_Flag = 1;
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CCharacter* target = *iter;
-			int percent = in_ATKPercent;
-			if (target->IsActor() == true && static_cast<CActor*>(target)->IsHandicapState(HEALTH_CURSE) == true)
-				percent = in_ATKPercent + in_PlusPercent;
-			msg.targetAID = target->GetAccountID();
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
-		}
-	}
-};
-
-// 0x45b902, 0x460ea3
-struct SP_SHA_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-	explicit SP_SHA_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpTarget) const
-	{
-		if (in_cpTarget->IsTarget(m_cpPC, 0) == 0 || m_cpPC == in_cpTarget)
-			return;
-		if (in_cpTarget->GetType() == SKILL_TYPE)
-		{
-			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
-				return;
-		}
-		else if (!in_cpTarget->IsActor())
-			return;
-		m_List.push_back(in_cpTarget);
-	}
-
-	// slows monsters; a player hit stuns the reaper itself for a second
-	void SkillAttack(int in_SKLevel, int in_SlowTime, int in_ATKPercent) const
-	{
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_SP_SHA;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_HitCount = 1;
-		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
-		msg.Property = 0;
-		msg.srcAID = m_cpPC->GetAccountID();
-		bool isPlayerHit = false;
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CCharacter* target = *iter;
-			msg.targetAID = target->GetAccountID();
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0 && target->GetType() != PC_TYPE)
-				target->SetEffective(EFFECT_SP_SHA_SLOW, in_SlowTime, 1, 0, 0, 0);
-			if (target->GetType() == PC_TYPE)
-				isPlayerHit = true;
-		}
-		if (isPlayerHit)
-			static_cast<CActor*>(m_cpPC)->SetHandicapState(BODY_STUN, m_cpPC, 1000, 0, 0, 0, 0);
-	}
-};
-
-// 0x45f89b, 0x460fa5: monsters only
-struct SP_SWHOO_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-	explicit SP_SWHOO_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpTarget) const
-	{
-		if (in_cpTarget->GetType() == PC_TYPE || in_cpTarget->IsTarget(m_cpPC, 0) == 0 || m_cpPC == in_cpTarget)
-			return;
-		if (in_cpTarget->GetType() == SKILL_TYPE)
-		{
-			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
-				return;
-		}
-		else if (!in_cpTarget->IsActor())
-			return;
-		m_List.push_back(in_cpTarget);
-	}
-
-	void SkillAttack(int in_SKLevel, int in_ATKPercent) const
-	{
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_SP_SWHOO;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
-		msg.Property = 0;
-		msg.m_HitCount = 5;
-		msg.m_Flag = 1;
-		msg.srcAID = m_cpPC->GetAccountID();
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			msg.targetAID = (*iter)->GetAccountID();
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false);
-		}
-	}
-};
-
-// 0x45f85c
-struct SP_SOULCURSE_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
-	explicit SP_SOULCURSE_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CCharacter* in_cpTarget) const
-	{
-		if (in_cpTarget != m_cpPC && in_cpTarget->IsTarget(m_cpPC, 0) != 0 && in_cpTarget->IsActor())
-			m_List.push_back(static_cast<CActor*>(in_cpTarget));
-	}
-
-	void SetHandicapState(int in_Time) const
-	{
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-			static_cast<CActor*>(m_cpPC)->SetHandicapState(HEALTH_CURSE, *iter, in_Time, 0, 0, 0, 0);
-	}
-};
 }  // namespace
 
 #define SP_SKILL(NAME) static SK_SP_##NAME* cpSK_SP_##NAME = static_cast<SK_SP_##NAME*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_SP_##NAME))
@@ -212,7 +54,7 @@ CActor::SKILL_RETURN CPCFriendClass::SP_CURSEEXPLOSION(CPC* in_cpPC, CCharacter*
 	SP_SKILL(CURSEEXPLOSION);
 	SP_NOTIFY(CURSEEXPLOSION, in_cpTarget);
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
-	SP_CURSEEXPLOSION_Operation op(in_cpPC);
+	SP_CURSEEXPLOSIONoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_cpTarget->GetParameterValue64(VAR_CURXPOS),
 		in_cpTarget->GetParameterValue64(VAR_CURYPOS), cpSK_SP_CURSEEXPLOSION->GetVAL1(in_Data.skLevel)), op);
 	op.SkillAttack(in_Data.skLevel, in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos,
@@ -249,7 +91,7 @@ CActor::SKILL_RETURN CPCFriendClass::SP_SHA(CPC* in_cpPC, CCharacter* in_cpTarge
 		&& in_cpTarget->IsItPossible(0) == 1)
 		return CActor::SKILL_RETURN_SUCCESS;
 	SP_NOTIFY(SHA, in_cpTarget);
-	SP_SHA_Operation op(in_cpPC);
+	SP_SHAoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_cpTarget->GetParameterValue64(VAR_CURXPOS),
 		in_cpTarget->GetParameterValue64(VAR_CURYPOS), cpSK_SP_SHA->GetVAL2(in_Data.skLevel)), op);
 	op.SkillAttack(in_Data.skLevel, cpSK_SP_SHA->GetVAL3(in_Data.skLevel), cpSK_SP_SHA->GetATKPercent(in_Data.skLevel));
@@ -292,7 +134,7 @@ CActor::SKILL_RETURN CPCFriendClass::SP_SWHOO(CPC* in_cpPC, CCharacter* in_cpTar
 	SP_NOTIFY(SWHOO, in_cpTarget);
 	const int clevel = max(100, in_cpPC->m_characterInfo.clevel);
 	const int percent = (int)((in_Data.skLevel * 200.0 + cpSK_SP_SWHOO->GetATKPercent(in_Data.skLevel)) * (clevel / 100.0));
-	SP_SWHOO_Operation op(in_cpPC);
+	SP_SWHOOoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_cpTarget->GetParameterValue64(VAR_CURXPOS),
 		in_cpTarget->GetParameterValue64(VAR_CURYPOS), cpSK_SP_SWHOO->GetVAL2(in_Data.skLevel)), op);
 	op.SkillAttack(in_Data.skLevel, percent);
@@ -328,7 +170,7 @@ CActor::SKILL_RETURN CPCFriendClass::SP_SOULCURSE(CPC* in_cpPC, CCharacter* in_c
 	int yPos = 0;
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
-	SP_SOULCURSE_Operation op(in_cpPC);
+	SP_SOULCURSEoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), xPos, yPos,
 		cpSK_SP_SOULCURSE->GetVAL1(in_Data.skLevel)), op);
 	op.SetHandicapState(cpSK_SP_SOULCURSE->GetVAL3(in_Data.skLevel));

@@ -155,50 +155,11 @@ CActor::SKILL_RETURN CPCFriendClass::RL_B_TRAP(CPC* in_cpPC, const MSG_TYPE_SKIL
 
 namespace
 {
-// ASB6 0x42851c, 0x425ef7
-struct RL_B_TRAP_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit RL_B_TRAP_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor)
-			m_List.push_back(in_cpActor);
-	}
-	void final(int in_SKLevel, int in_xPos, int in_yPos) const
-	{
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_RL_B_TRAP;
-		msg.actionType = ACTION_SPLASH;
-		msg.msgtype = 1;
-		msg.m_SKLevel = 1;
-		msg.skLevel = 1;
-		msg.m_HitCount = 1;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_Cell1 = (short)in_xPos;
-		msg.m_Cell2 = (short)in_yPos;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			msg.targetAID = target->GetAccountID();
-			int hp = 0;
-			target->GetParameterValue(VAR_HP, hp);
-			msg.par1 = m_cpPC->GetDexValue() * 10 + hp * in_SKLevel * 3 / 100;
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, 100, 100, false) != 0)
-				target->ResetEffective(EFST_B_TRAP, 0);
-		}
-	}
-};
-
 // ASB6 0x425fd1: the trap bursts
 void BTrapExplosion(int in_xPos, int in_yPos, CPC* in_cpPC, int in_SKLevel)
 {
 	static const SK_RL_B_TRAP* cpSK_RL_B_TRAP = static_cast<const SK_RL_B_TRAP*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_B_TRAP));
-	RL_B_TRAP_Operation op(in_cpPC);
+	RL_B_TRAP_OnTouched2operation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_xPos, in_yPos,
 		cpSK_RL_B_TRAP->GetSplashRange(in_SKLevel)), op);
 	op.final(in_SKLevel, in_xPos, in_yPos);
@@ -267,20 +228,6 @@ std::vector<int> GetBreakEquipList()
 	return equipList;
 }
 
-// ASB6 0x42851c, 0x426328: may break in_BreakCount parts of the target's equipment
-struct RL_S_STORM_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit RL_S_STORM_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor)
-			m_List.push_back(in_cpActor);
-	}
-	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent  ) const;
-};
 }  // namespace
 
 // ASB6 0x42657f
@@ -295,7 +242,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_S_STORM(CPC* in_cpPC, CCharacter* in_cpT
 	int yPos = 0;
 	in_cpTarget->GetParameterValue(VAR_CURXPOS, xPos);
 	in_cpTarget->GetParameterValue(VAR_CURYPOS, yPos);
-	RL_S_STORM_Operation op(in_cpPC);
+	RL_S_STORMoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), xPos, yPos, RL_VALUE(RL_S_STORM, GetNeedCoinCount, 0x2719, in_Data.skLevel)), op);
 	op.final(in_Data.skLevel, in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_RL_S_STORM->GetATKPercent(in_Data.skLevel));
 	in_cpPC->m_pcBattle.CheckConsumedArrow(in_cpPC->ConsumeEquipedArrow(1));
@@ -317,44 +264,6 @@ CActor::SKILL_RETURN CPCFriendClass::RL_E_CHAIN(CPC* in_cpPC, const MSG_TYPE_SKI
 
 namespace
 {
-// ASB6 0x42680e, 0x426866: the target and everybody with the player's marker
-struct RL_QD_SHOT_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit RL_QD_SHOT_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor
-			&& m_cpPC->GetAccountID() == in_cpActor->GetEffective(EFST_C_MARKER, 0))
-			m_List.push_back(in_cpActor);
-	}
-	void final(const unsigned long in_TargetAID, int in_HitCount) const
-	{
-		CCharacter* target = CCharacterMgr::GetObj()->FindCharacter(in_TargetAID, 4);
-		if (target != NULL && target->IsActor()
-			&& m_List.end() == std::find(m_List.begin(), m_List.end(), target))
-			m_List.push_back(static_cast<CActor*>(target));
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_RL_QD_SHOT;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_Flag = 0;
-		msg.m_SKLevel = 1;
-		msg.skLevel = 1;
-		msg.m_HitCount = (short)in_HitCount;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			msg.targetAID = (*iter)->GetAccountID();
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, 100, 100, false);
-		}
-	}
-};
 }  // namespace
 
 // ASB6 0x4268ed: state 754 holds the target
@@ -370,7 +279,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_QD_SHOT(CPC* in_cpPC, const MSG_TYPE_SKI
 	int hitCount = (int)(in_cpPC->m_characterInfo.joblevel / 20.0 + 1.0);
 	IVItItem* arrow = in_cpPC->m_pcitemInventoryMgr.GetEquipedArrow();
 	hitCount = __min(hitCount, (arrow != NULL ? arrow->GetCount() : 1));
-	RL_QD_SHOT_Operation op(in_cpPC);
+	RL_QD_SHOToperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_RL_QD_SHOT->GetSplashRange(in_Data.skLevel)), op);
 	op.final(targetAID, hitCount);
 	in_cpPC->m_pcBattle.CheckConsumedArrow(in_cpPC->ConsumeEquipedArrow(hitCount));
@@ -426,50 +335,6 @@ CActor::SKILL_RETURN CPCFriendClass::RL_C_MARKER(CPC* in_cpPC, CCharacter* in_cp
 
 namespace
 {
-// ASB6 0x42851c, 0x426c7d
-struct RL_FIREDANCE_Operation : public SkillStuff::Operation_BT_V2
-{
-	CPC* m_cpPC;
-	mutable std::vector<CCharacter*> m_List;
-
-	explicit RL_FIREDANCE_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	// FOLDED: fn_02740
-	virtual void operator()(CCharacter* in_cpActor) const
-	{
-		if (!in_cpActor->IsTarget(m_cpPC, 0) || m_cpPC == in_cpActor)
-			return;
-		if (in_cpActor->GetType() == SKILL_TYPE)
-		{
-			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpActor)->GetSKID())
-				return;
-		}
-		else if (!in_cpActor->IsActor())
-			return;
-		m_List.push_back(in_cpActor);
-	}
-	void final(int in_xPos, int in_yPos, int in_SKLevel) const
-	{
-		if (m_List.empty())
-			return;
-		RL_SKILL(RL_FIREDANCE)
-		const short desperadoLevel = m_cpPC->m_pcSkill.GetSkillLevel(SKID_GS_DESPERADO, 0);
-		int percent = cpSK_RL_FIREDANCE->GetATKPercent(in_SKLevel)
-			+ desperadoLevel * RL_VALUE(RL_FIREDANCE, GetNeedCoinCount, 0x272c, in_SKLevel);
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_RL_FIREDANCE;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_Cell1 = (short)in_xPos;
-		msg.m_Cell2 = (short)in_yPos;
-		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			msg.targetAID = (*iter)->GetAccountID();
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
-		}
-	}
-};
 }  // namespace
 
 // ASB6 0x426d05
@@ -480,7 +345,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_FIREDANCE(CPC* in_cpPC , CCharacter* in_
 	static const SK_RL_FIREDANCE* cpSK_RL_FIREDANCE = static_cast<const SK_RL_FIREDANCE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_FIREDANCE));
 	in_cpPC->NotifyUseSkill(SKID_RL_FIREDANCE, in_cpPC->GetAccountID(), in_cpPC->GetAccountID(), in_Data.skLevel, true);
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
-	RL_FIREDANCE_Operation op(in_cpPC);
+	RL_FIREDANCEoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborCharacterList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_RL_FIREDANCE->GetSplashRange(in_Data.skLevel)), op);
 	op.final(in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, in_Data.skLevel);
 	in_cpPC->m_pcBattle.CheckConsumedArrow(in_cpPC->ConsumeEquipedArrow(cpSK_RL_FIREDANCE->GetNeedBulletCount(in_Data.skLevel)));
@@ -673,40 +538,6 @@ CActor::SKILL_RETURN CPCFriendClass::RL_R_TRIP_PLUSATK(CPC* in_cpPC , const MSG_
 
 namespace
 {
-// ASB6 0x4277ec, 0x42783f: everybody with the player's marker, who share the damage
-struct RL_D_TAIL_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit RL_D_TAIL_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor
-			&& m_cpPC->GetAccountID() == in_cpActor->GetEffective(EFST_C_MARKER, 0))
-			m_List.push_back(in_cpActor);
-	}
-	void final(int in_SKLevel) const
-	{
-		static const SK_RL_D_TAIL* cpSK_RL_D_TAIL = static_cast<const SK_RL_D_TAIL*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_D_TAIL));
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_RL_D_TAIL;
-		msg.actionType = ACTION_SPLASH;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
-		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
-		int percent = cpSK_RL_D_TAIL->GetATKPercent(in_SKLevel);  // each the whole
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			msg.targetAID = (*iter)->GetAccountID();
-			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
-		}
-	}
-};
 }  // namespace
 
 // ASB6 0x427933
@@ -719,7 +550,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_D_TAIL(CPC* in_cpPC, const MSG_TYPE_SKIL
 	in_cpPC->ReduceSPByUseSkill(in_Data.spCost);
 	if (in_Data.spCost > 0)  // 0x45cf08: free when it costs no SP
 	in_cpPC->ConsumeItemForSkill(7665, 1);
-	RL_D_TAIL_Operation op(in_cpPC);
+	RL_D_TAILoperation op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), in_cpPC->m_pathInfo.m_moveInfo.xPos, in_cpPC->m_pathInfo.m_moveInfo.yPos, cpSK_RL_D_TAIL->GetApplyRange(in_Data.skLevel)), op);
 	op.final(in_Data.skLevel);
 	return CActor::SKILL_RETURN_SUCCESS;
@@ -924,43 +755,6 @@ CActor::SKILL_RETURN CPCFriendClass::RL_SLUGSHOT(CPC* in_cpPC, CCharacter* in_cp
 
 namespace
 {
-// ASB6 0x42851c, 0x42854c
-struct RL_HAMMER_OF_GOD_Operation : public SkillStuff::Operation_BT
-{
-	CPC* m_cpPC;
-	mutable std::vector<CActor*> m_List;
-
-	explicit RL_HAMMER_OF_GOD_Operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
-	virtual void operator()(CActor* in_cpActor) const
-	{
-		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor)
-			m_List.push_back(in_cpActor);
-	}
-	void final(int in_SKLevel, int in_ATKPercent, int in_StunTM) const
-	{
-		if (m_List.empty())
-			return;
-		SKILLATTACK_MSG msg;
-		msg.SKID = SKID_RL_HAMMER_OF_GOD;
-		msg.m_SKLevel = (short)in_SKLevel;
-		msg.skLevel = (short)in_SKLevel;
-		msg.srcAID = m_cpPC->GetAccountID();
-		msg.actionType = ACTION_SPLASH;
-		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
-		{
-			CActor* target = *iter;
-			int xPos = 0;
-			int yPos = 0;
-			target->GetParameterValue(VAR_CURXPOS, xPos);
-			target->GetParameterValue(VAR_CURYPOS, yPos);
-			msg.m_Cell1 = (short)xPos;
-			msg.m_Cell2 = (short)yPos;
-			msg.targetAID = target->GetAccountID();
-			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
-				m_cpPC->SetHandicapState(BODY_STUN, target, 1000, m_cpPC->GetAttackMotionTime() + 10, in_StunTM, 1, 1);
-		}
-	}
-};
 }  // namespace
 
 // OFFSET: 0x0045DAC0
@@ -1002,7 +796,7 @@ CActor::SKILL_RETURN CPCFriendClass::RL_HAMMER_OF_GOD(CPC* in_cpPC, CCharacter* 
 	else
 		percent = cpSK_RL_HAMMER_OF_GOD->GetVAL1(in_Data.skLevel) * coins + cpSK_RL_HAMMER_OF_GOD->GetATKPercent(in_Data.skLevel);
 	in_cpPC->NotifyGroundSkillUsing(SKID_RL_HAMMER_OF_GOD, (short)in_Data.skLevel, (short)xPos, (short)yPos, timeGetTime());
-	RL_HAMMER_OF_GOD_Operation op(in_cpPC);
+	RL_HAMMER_OF_GODoperation2 op(in_cpPC);
 	SkillStuff::ForEachActor(SkillStuff::GetNeighborActorList(in_cpPC->GetMapRes(), xPos, yPos, cpSK_RL_HAMMER_OF_GOD->GetSplashRange(in_Data.skLevel)), op);
 	op.final(in_Data.skLevel, percent, cpSK_RL_HAMMER_OF_GOD->GetStunTM(in_Data.skLevel));
 	return CActor::SKILL_RETURN_SUCCESS;

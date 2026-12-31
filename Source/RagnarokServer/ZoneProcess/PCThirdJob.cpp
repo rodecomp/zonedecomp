@@ -20,6 +20,15 @@
 #include "CStoreAssistant.h"
 #include <vector>
 #include <timeapi.h>
+#include <math.h>
+#include "CMyPoint.h"
+#include "EFFECTIVE_INFO.h"
+#include "ITPMgr.h"
+#include "IVItItem.h"
+#include "Skill.h"
+#include "Skills/SkillTypeInfoAsb6.h"
+#include "ActorFormula_CommonSupport.h"
+#include "TimeEventNotify.h"
 #include "ZoneEnums.h"
 namespace SkillStuff
 {
@@ -1315,9 +1324,732 @@ bool CPC::IsCurrentEquipOrHaveItemID(int in_Pos, int in_ID)
 #include "Skills/SK_HT_ANKLESNARE.h"
 #include "PCThirdJobAsb6.inl"
 #include "PCSkillHelpersAsb7.inl"
+
+namespace
+{
+struct RL_B_TRAP_OnTouched2operation : public SkillStuff::Operation_BT
+{
+	CPC* m_cpPC;
+	mutable std::vector<CActor*> m_List;
+
+	// INLINED
+	explicit RL_B_TRAP_OnTouched2operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02013
+	virtual void operator()(CActor* in_cpActor) const
+	{
+		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor)
+			m_List.push_back(in_cpActor);
+	}
+	// OFFSET: 0x0045EFE0
+	// FUNCTION: fn_02779
+	void final(int in_SKLevel, int in_xPos, int in_yPos) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_RL_B_TRAP;
+		msg.actionType = ACTION_SPLASH;
+		msg.msgtype = 1;
+		msg.m_SKLevel = 1;
+		msg.skLevel = 1;
+		msg.m_HitCount = 1;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			CActor* target = *iter;
+			msg.targetAID = target->GetAccountID();
+			int hp = 0;
+			target->GetParameterValue(VAR_HP, hp);
+			msg.par1 = m_cpPC->GetDexValue() * 10 + hp * in_SKLevel * 3 / 100;
+			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, 100, 100, false) != 0)
+				target->ResetEffective(EFST_B_TRAP, 0);
+		}
+	}
+};
+
+struct RL_D_TAILoperation : public SkillStuff::Operation_BT
+{
+	CPC* m_cpPC;
+	mutable std::vector<CActor*> m_List;
+
+	// INLINED
+	explicit RL_D_TAILoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x0045B8AF
+	// FUNCTION: fn_02739
+	virtual void operator()(CActor* in_cpActor) const
+	{
+		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor
+			&& m_cpPC->GetAccountID() == in_cpActor->GetEffective(EFST_C_MARKER, 0))
+			m_List.push_back(in_cpActor);
+	}
+	// OFFSET: 0x0045F0C3
+	// FUNCTION: fn_02780
+	void final(int in_SKLevel) const
+	{
+		// GLOBAL: gl_03703
+		static const SK_RL_D_TAIL* cpSK_RL_D_TAIL = static_cast<const SK_RL_D_TAIL*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_D_TAIL));
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_RL_D_TAIL;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
+		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
+		int percent = cpSK_RL_D_TAIL->GetATKPercent(in_SKLevel);
+		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
+		}
+	}
+};
+
+struct RL_FIREDANCEoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+
+	// INLINED
+	explicit RL_FIREDANCEoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02740
+	virtual void operator()(CCharacter* in_cpActor) const
+	{
+		if (!in_cpActor->IsTarget(m_cpPC, 0) || m_cpPC == in_cpActor)
+			return;
+		if (in_cpActor->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpActor)->GetSKID())
+				return;
+		}
+		else if (!in_cpActor->IsActor())
+			return;
+		m_List.push_back(in_cpActor);
+	}
+	// OFFSET: 0x0045F1BE
+	// FUNCTION: fn_02781
+	void final(int in_xPos, int in_yPos, int in_SKLevel) const
+	{
+		if (m_List.empty())
+			return;
+		// GLOBAL: gl_03699
+		static SK_RL_FIREDANCE* cpSK_RL_FIREDANCE = static_cast<SK_RL_FIREDANCE*>(g_skillTypeInfoMgr.SearchSkillTypeInfo(SKID_RL_FIREDANCE));
+		const short desperadoLevel = m_cpPC->m_pcSkill.GetSkillLevel(SKID_GS_DESPERADO, 0);
+		int percent = cpSK_RL_FIREDANCE->GetATKPercent(in_SKLevel)
+			+ desperadoLevel * cpSK_RL_FIREDANCE->GetNeedCoinCount(in_SKLevel);
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_RL_FIREDANCE;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
+		}
+	}
+};
+
+struct RL_HAMMER_OF_GODoperation2 : public SkillStuff::Operation_BT
+{
+	CPC* m_cpPC;
+	mutable std::vector<CActor*> m_List;
+
+	// INLINED
+	explicit RL_HAMMER_OF_GODoperation2(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02013
+	virtual void operator()(CActor* in_cpActor) const
+	{
+		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor)
+			m_List.push_back(in_cpActor);
+	}
+	// OFFSET: 0x0045F2EE
+	// FUNCTION: fn_02782
+	void final(int in_SKLevel, int in_ATKPercent, int in_StunTM) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_RL_HAMMER_OF_GOD;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.actionType = ACTION_SPLASH;
+		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			CActor* target = *iter;
+			int xPos = 0;
+			int yPos = 0;
+			target->GetParameterValue(VAR_CURXPOS, xPos);
+			target->GetParameterValue(VAR_CURYPOS, yPos);
+			msg.m_Cell1 = (short)xPos;
+			msg.m_Cell2 = (short)yPos;
+			msg.targetAID = target->GetAccountID();
+			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
+				m_cpPC->SetHandicapState(BODY_STUN, target, 1000, m_cpPC->GetAttackMotionTime() + 10, in_StunTM, 1, 1);
+		}
+	}
+};
+
+struct RL_QD_SHOToperation : public SkillStuff::Operation_BT
+{
+	CPC* m_cpPC;
+	mutable std::vector<CActor*> m_List;
+
+	// INLINED
+	explicit RL_QD_SHOToperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02739
+	virtual void operator()(CActor* in_cpActor) const
+	{
+		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor
+			&& m_cpPC->GetAccountID() == in_cpActor->GetEffective(EFST_C_MARKER, 0))
+			m_List.push_back(in_cpActor);
+	}
+	// OFFSET: 0x0045F3CB
+	// FUNCTION: fn_02783
+	void final(const unsigned long in_TargetAID, int in_HitCount) const
+	{
+		CCharacter* target = CCharacterMgr::GetObj()->FindCharacter(in_TargetAID, 4);
+		if (target != NULL && target->IsActor()
+			&& m_List.end() == std::find(m_List.begin(), m_List.end(), target))
+			m_List.push_back(static_cast<CActor*>(target));
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_RL_QD_SHOT;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_Flag = 0;
+		msg.m_SKLevel = 1;
+		msg.skLevel = 1;
+		msg.m_HitCount = (short)in_HitCount;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
+		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
+		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, 100, 100, false);
+		}
+	}
+};
+
+struct RL_S_STORMoperation : public SkillStuff::Operation_BT
+{
+	CPC* m_cpPC;
+	mutable std::vector<CActor*> m_List;
+
+	// INLINED
+	explicit RL_S_STORMoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02013
+	virtual void operator()(CActor* in_cpActor) const
+	{
+		if (in_cpActor->IsTarget(m_cpPC, 0) != 0 && m_cpPC != in_cpActor)
+			m_List.push_back(in_cpActor);
+	}
+	void final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent  ) const;
+};
+}
+
 #include "PCRebellionAsb6.inl"
 #include "PCDoramAsb7.inl"
+
+namespace
+{
+struct SJ_FALLINGSTAR_ATK2operation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SJ_FALLINGSTAR_ATK2operation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x00461041
+	// FUNCTION: fn_02807
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (m_cpPC == in_cpTarget || in_cpTarget->IsTarget(m_cpPC, 0) == 0)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00462BFE
+	// FUNCTION: fn_02831
+	void SkillAttack(int in_SKLevel, int in_ATKPercent, int in_xPos, int in_yPos) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SJ_FALLINGSTAR_ATK2;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_Flag = 1;
+		msg.m_HitCount = 3;
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false);
+		}
+	}
+};
+
+struct SJ_FALLINGSTAR_ATKoperation : public SkillStuff::Operation_BT
+{
+	CPC* m_cpPC;
+	mutable std::vector<CActor*> m_List;
+	// INLINED
+	explicit SJ_FALLINGSTAR_ATKoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x00461098
+	// FUNCTION: fn_02808
+	virtual void operator()(CActor* in_cpTarget) const
+	{
+		if (m_cpPC != in_cpTarget && in_cpTarget->GetEffective(EFST_FLASHKICK, 0) != 0 && in_cpTarget->IsTarget(m_cpPC, 0) != 0)
+			m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00462C8D
+	// FUNCTION: fn_02832
+	void SkillAttack(int in_SKLevel, int in_ATKPercent, int in_xPos, int in_yPos) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SJ_FALLINGSTAR_ATK;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_Flag = 1;
+		msg.m_HitCount = 3;
+		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
+				TIME_EVENT_NOTIFY::CTimeEventNotifyMgr::GetObj()->AddEvent(300, TIME_EVENT_NOTIFY::EVENT_FALLING_STAR,
+					m_cpPC->GetAccountID(), msg.targetAID, in_SKLevel);
+		}
+	}
+};
+
+struct SJ_FULLMOONKICKoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SJ_FULLMOONKICKoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02740
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (!in_cpTarget->IsTarget(m_cpPC, 0) || m_cpPC == in_cpTarget)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00462D52
+	// FUNCTION: fn_02833
+	void SkillAttack(int in_SKLevel, int in_ATKPercent, int in_BlindTime, int in_xPos, int in_yPos) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SJ_FULLMOONKICK;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		msg.srcAID = m_cpPC->GetAccountID();
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			CCharacter* target = *iter;
+			msg.targetAID = target->GetAccountID();
+			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0)
+				static_cast<CActor*>(m_cpPC)->SetHandicapState(HEALTH_BLIND, target, in_BlindTime, m_cpPC->GetAttackedMotionTime() + 100, 0, 0, 0);
+		}
+	}
+};
+
+struct SJ_NEWMOONKICKoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SJ_NEWMOONKICKoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02807
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (m_cpPC == in_cpTarget || in_cpTarget->IsTarget(m_cpPC, 0) == 0)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// INLINED
+	void SkillAttack(int in_SKLevel, int in_ATKPercent, int in_xPos, int in_yPos) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SJ_NEWMOONKICK;
+		msg.actionType = ACTION_SPLASH;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false);
+		}
+	}
+};
+
+struct SJ_PROMINENCEKICKoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SJ_PROMINENCEKICKoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02591
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (in_cpTarget == m_cpPC || in_cpTarget->IsTarget(m_cpPC, 0) == 0)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00462E01
+	// FUNCTION: fn_02834
+	void SkillAttack(int in_SKLevel, int in_ATKPercent, int in_xPos, int in_yPos) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SJ_PROMINENCEKICK;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		msg.Property = (char)m_cpPC->GetEffective(EFST_TK_SEVENWIND, 0);
+		msg.srcAID = m_cpPC->GetAccountID();
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			m_cpPC->SkillAttack_Manual(&msg, in_ATKPercent, 100);
+		}
+	}
+};
+
+struct SJ_SOLARBURSToperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SJ_SOLARBURSToperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02591
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (in_cpTarget == m_cpPC || in_cpTarget->IsTarget(m_cpPC, 0) == 0)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00462E92
+	// FUNCTION: fn_02835
+	void SkillAttack(int in_SKLevel, int in_xPos, int in_yPos) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SJ_SOLARBURST;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_HitCount = 3;
+		msg.m_Flag = 1;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.Property = (char)m_cpPC->GetEffective(EFST_TK_SEVENWIND, 0);
+		const int clevel = max(100, m_cpPC->GetParameterValue64(VAR_CLEVEL));
+		const int percent = (int)((in_SKLevel + 9) * 100 * (clevel / 100.0));
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			m_cpPC->SkillAttack_Manual(&msg, percent, 100);
+		}
+	}
+};
+
+struct SJ_STAREMPERORoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SJ_STAREMPERORoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02591
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (in_cpTarget == m_cpPC || in_cpTarget->IsTarget(m_cpPC, 0) == 0)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00462F81
+	// FUNCTION: fn_02836
+	void SkillAttack(int in_SKLevel, int in_ATKPercent, int in_xPos, int in_yPos, int in_Val1, int in_Time) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SJ_STAREMPEROR;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		msg.srcAID = m_cpPC->GetAccountID();
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			CCharacter* target = *iter;
+			msg.targetAID = target->GetAccountID();
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false);
+			if (target->IsActor())
+				static_cast<CActor*>(target)->SetHandicapState(HEALTH_SILENCE, target, in_Time, 0, in_Val1, 0, 0);
+		}
+	}
+};
+}
+
 #include "PCStarEmperorAsb7.inl"
+
+namespace
+{
+struct SP_CURSEEXPLOSIONoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SP_CURSEEXPLOSIONoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// FOLDED: fn_02591
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (in_cpTarget == m_cpPC || in_cpTarget->IsTarget(m_cpPC, 0) == 0)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00460DE2
+	// FUNCTION: fn_02804
+	void SkillAttack(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent, int in_PlusPercent) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SP_CURSEEXPLOSION;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.m_Cell1 = (short)in_xPos;
+		msg.m_Cell2 = (short)in_yPos;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_HitCount = 7;
+		msg.srcAID = m_cpPC->GetAccountID();
+		msg.m_Flag = 1;
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			CCharacter* target = *iter;
+			int percent = in_ATKPercent;
+			if (target->IsActor() == true && static_cast<CActor*>(target)->IsHandicapState(HEALTH_CURSE) == true)
+				percent = in_ATKPercent + in_PlusPercent;
+			msg.targetAID = target->GetAccountID();
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, percent, 100, false);
+		}
+	}
+};
+
+struct SP_SOULCURSEoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CActor*> m_List;
+	// INLINED
+	explicit SP_SOULCURSEoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x0045F85C
+	// FUNCTION: fn_02786
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (in_cpTarget != m_cpPC && in_cpTarget->IsTarget(m_cpPC, 0) != 0 && in_cpTarget->IsActor())
+			m_List.push_back(static_cast<CActor*>(in_cpTarget));
+	}
+
+	// INLINED
+	void SetHandicapState(int in_Time) const
+	{
+		for (std::vector<CActor*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+			static_cast<CActor*>(m_cpPC)->SetHandicapState(HEALTH_CURSE, *iter, in_Time, 0, 0, 0, 0);
+	}
+};
+}
+
+struct SP_SHAoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SP_SHAoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x0045B902
+	// FUNCTION: fn_02740
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (in_cpTarget->IsTarget(m_cpPC, 0) == 0 || m_cpPC == in_cpTarget)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00460EA3
+	// FUNCTION: fn_02805
+	void SkillAttack(int in_SKLevel, int in_SlowTime, int in_ATKPercent) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SP_SHA;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_HitCount = 1;
+		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
+		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
+		msg.Property = 0;
+		msg.srcAID = m_cpPC->GetAccountID();
+		bool isPlayerHit = false;
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			CCharacter* target = *iter;
+			msg.targetAID = target->GetAccountID();
+			if (static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false) != 0 && target->GetType() != PC_TYPE)
+				target->SetEffective(EFST_SP_SHA, in_SlowTime, 1, 0, 0, 0);
+			if (target->GetType() == PC_TYPE)
+				isPlayerHit = true;
+		}
+		if (isPlayerHit)
+			static_cast<CActor*>(m_cpPC)->SetHandicapState(BODY_STUN, m_cpPC, 1000, 0, 0, 0, 0);
+	}
+};
+
+struct SP_SWHOOoperation : public SkillStuff::Operation_BT_V2
+{
+	CPC* m_cpPC;
+	mutable std::vector<CCharacter*> m_List;
+	// INLINED
+	explicit SP_SWHOOoperation(CPC* in_cpPC) : m_cpPC(in_cpPC) {}
+	// OFFSET: 0x0045F89B
+	// FUNCTION: fn_02787
+	virtual void operator()(CCharacter* in_cpTarget) const
+	{
+		if (in_cpTarget->GetType() == PC_TYPE || in_cpTarget->IsTarget(m_cpPC, 0) == 0 || m_cpPC == in_cpTarget)
+			return;
+		if (in_cpTarget->GetType() == SKILL_TYPE)
+		{
+			if (SKID_WZ_ICEWALL != static_cast<CSkill*>(in_cpTarget)->GetSKID())
+				return;
+		}
+		else if (!in_cpTarget->IsActor())
+			return;
+		m_List.push_back(in_cpTarget);
+	}
+
+	// OFFSET: 0x00460FA5
+	// FUNCTION: fn_02806
+	void SkillAttack(int in_SKLevel, int in_ATKPercent) const
+	{
+		if (m_List.empty())
+			return;
+		SKILLATTACK_MSG msg;
+		msg.SKID = SKID_SP_SWHOO;
+		msg.actionType = ACTION_SPLASH;
+		msg.m_SKLevel = (short)in_SKLevel;
+		msg.skLevel = (short)in_SKLevel;
+		msg.m_Cell1 = (short)m_cpPC->m_pathInfo.m_moveInfo.xPos;
+		msg.m_Cell2 = (short)m_cpPC->m_pathInfo.m_moveInfo.yPos;
+		msg.Property = 0;
+		msg.m_HitCount = 5;
+		msg.m_Flag = 1;
+		msg.srcAID = m_cpPC->GetAccountID();
+		for (std::vector<CCharacter*>::const_iterator iter = m_List.begin(); iter != m_List.end(); ++iter)
+		{
+			msg.targetAID = (*iter)->GetAccountID();
+			static_cast<CActor*>(m_cpPC)->SkillAttack(&msg, in_ATKPercent, 100, false);
+		}
+	}
+};
+
 #include "PCSoulReaperAsb7.inl"
 #include "Skills/SK_MC_LOUD.h"
 #include "Skills/SkillTypeInfoScriptAsb7.h"
@@ -1384,7 +2116,7 @@ void NC_MAGMA_ERUPTION_Operation::operator()(CCharacter* in_cpCharacter) const
 
 // OFFSET: 0x0045F4A4
 // FUNCTION: fn_02784
-void RL_S_STORM_Operation::final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent) const
+void RL_S_STORMoperation::final(int in_SKLevel, int in_xPos, int in_yPos, int in_ATKPercent) const
 {
 	if (m_List.empty())
 		return;
