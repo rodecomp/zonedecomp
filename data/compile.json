@@ -743,7 +743,7 @@
   "Source/RagnarokServer/shared/N3ODBCCtrl.cpp": 7,
   "Source/RagnarokServer/shared/N3ODBCHandler.cpp": 7,
   "Source/RagnarokServer/shared/N3Object.cpp": 2,
-  "Source/RagnarokServer/shared/N3SyncObject.cpp": 2,
+  "Source/RagnarokServer/shared/N3SyncObject.cpp": 7,
   "Source/RagnarokServer/shared/N3Thread.cpp": 7,
   "Source/RagnarokServer/shared/NCriticalErrorLog.cpp": 7,
   "Source/RagnarokServer/shared/NDataTransferMgrAsb7.cpp": 0,
