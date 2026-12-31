@@ -177,10 +177,9 @@ CServerInfoMgr::CServerInfoMgr()
 // FUNCTION: fn_21882
 CServerInfoMgr::~CServerInfoMgr()
 {
-	ServerInfoMAP& infos = m_serverInfoMap;
-	for (ServerInfoMAPIterator it = infos.begin(); it != infos.end(); ++it)
+	for (ServerInfoMAPIterator it = m_serverInfoMap.begin(); it != m_serverInfoMap.end(); ++it)
 		delete it->second;
-	infos.clear();
+	m_serverInfoMap.clear();
 }
 
 // OFFSET: 0x00755FA2
