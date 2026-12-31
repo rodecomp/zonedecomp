@@ -189,12 +189,12 @@ typename CRecycleARItemObjectPool<T>::CObject* CRecycleARItemObjectPool<T>::Allo
 	return object;
 }
 
+// FOLDED: fn_08751
 template <class T>
 void CRecycleARItemObjectPool<T>::Free(T* in_pObject)
 {
-	CObject* const object = static_cast<CObject*>(in_pObject);
-	if (m_All.find(object) != m_All.end())
-		m_Free.push_back(object);
+	if (m_All.find(in_pObject) != m_All.end())
+		m_Free.push_back(in_pObject);
 }
 
 // OFFSET: 0x006BF2BF

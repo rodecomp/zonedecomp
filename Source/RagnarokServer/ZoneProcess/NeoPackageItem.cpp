@@ -222,12 +222,11 @@ bool CNeoPackageItem::IsPackageItem(int in_PackageID) const
 	return m_PackageList.end() != m_PackageList.find(in_PackageID);
 }
 
+// FOLDED: fn_03516
 int CNeoPackageItem::GetMaxItem(int in_PackageID) const
 {
 	std::map<int, Package>::const_iterator package = m_PackageList.find(in_PackageID);
-	if (package == m_PackageList.end())
-		return 0;
-	return package->second.nGetMaxCount;
+	return package == m_PackageList.end() ? 0 : package->second.nGetMaxCount;
 }
 
 // OFFSET: 0x004797AF

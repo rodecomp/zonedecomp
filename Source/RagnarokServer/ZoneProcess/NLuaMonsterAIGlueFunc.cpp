@@ -170,7 +170,6 @@ int LuaGlueFunc_Attack(lua_State* L)
 
 int LuaGlueFunc_Trace(lua_State* L)
 {
-	lua_tolstring(L, 1, 0);
 	return lua_yield(L, 0);
 }
 

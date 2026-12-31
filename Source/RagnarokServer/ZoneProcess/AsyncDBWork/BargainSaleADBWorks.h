@@ -23,6 +23,7 @@ struct BARGAIN_SALE_DBITEM
 		: ITID(in_ITID), price(in_Price), count(in_Count), startTime(in_StartTime), endTime(in_EndTime), state(in_State)
 	{
 	}
+	~BARGAIN_SALE_DBITEM() {}
 };
 
 enum enumBargainSaleADBResult

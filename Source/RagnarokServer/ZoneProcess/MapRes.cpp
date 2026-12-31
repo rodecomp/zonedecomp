@@ -444,8 +444,8 @@ void CMapRes::Send(int len, const char* data, int type, int param)
 {
 	SendIf(data, len, [&](CPC* player) -> bool
 	{
-		if (type == 1 && param != player->GetParameterValue64(VAR_GDID))
-			return false;
+		if (type == 1)
+			return param == player->GetParameterValue64(VAR_GDID);
 		return true;
 	});
 }
