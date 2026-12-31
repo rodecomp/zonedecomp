@@ -233,7 +233,7 @@
   "Source/RagnarokServer/NetLib/AsyncStream.cpp": 4,
   "Source/RagnarokServer/NetLib/PacketHandler.cpp": 3,
   "Source/RagnarokServer/NetLib/PacketQueue.cpp": 4,
-  "Source/RagnarokServer/ScriptLib/Asm.cpp": 3,
+  "Source/RagnarokServer/ScriptLib/Asm.cpp": 5,
   "Source/RagnarokServer/ScriptLib/Bin.cpp": 3,
   "Source/RagnarokServer/ScriptLib/BinBuf.cpp": 3,
   "Source/RagnarokServer/ScriptLib/Block.cpp": 5,
@@ -814,7 +814,7 @@
   "Source/common/lua514/lundump.c": 1,
   "Source/common/lua514/lvm.c": 1,
   "Source/common/lua514/lzio.c": 1,
-  "Source/common/luautility/NLuaState.cpp": 3,
+  "Source/common/luautility/NLuaState.cpp": 5,
   "Source/common/luautility/NLuaThread.cpp": 3,
   "Source/common/packet.cpp": 7
  }
