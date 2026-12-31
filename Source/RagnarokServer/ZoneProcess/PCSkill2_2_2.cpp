@@ -276,7 +276,6 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 		oldData.value = plagiarism->Data;
 		if (oldData.SKID == in_SKID && ((oldData.value << 8) >> 24) == level)
 			return;
-		SKILLDATA newData;
 		newData.SKID = in_SKID;
 		newData.level = static_cast<char>(level);
 		newData.reserved = 0;
