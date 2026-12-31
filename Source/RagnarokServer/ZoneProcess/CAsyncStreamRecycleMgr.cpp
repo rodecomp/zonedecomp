@@ -2,7 +2,6 @@
 #include "CAsyncStreamRecycleMgr.h"
 
 #include "Client/C2StreamObject.h"
-#include "StlWipe.h"
 #include <new>
 
 CAsyncStreamRecycleMgr* CAsyncStreamRecycleMgr::m_cpSelf = NULL;
@@ -20,7 +19,9 @@ CAsyncStreamRecycleMgr::CAsyncStreamRecycleMgr(const int in_MaxCount) : m_MaxCou
 // FUNCTION: fn_00859
 CAsyncStreamRecycleMgr::~CAsyncStreamRecycleMgr()
 {
-	WipeFirst(m_All);
+	for (std::map<CAsyncStream*, __int64>::iterator iter = m_All.begin(); iter != m_All.end(); ++iter)
+		delete iter->first;
+	m_All.clear();
 	m_Free.clear();
 	DeleteCriticalSection(&m_cs);
 }
