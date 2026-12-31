@@ -95,7 +95,7 @@ int CLogonPermitADBWork::CSkill3rdData::GetTotalSecondJobSkillLevel(int in_Job)
 	return sum;
 }
 
-#define LP_FILE AEGIS_FILE("AsyncDBWork\\LogonPermitADBWork.cpp")
+#define LP_FILE AEGIS_FILE("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\asyncdbwork\\logonpermitadbwork.cpp")
 #include "LogonPermitADBWorkAsb7.inl"
 
 // OFFSET: 0x006D9AEA
