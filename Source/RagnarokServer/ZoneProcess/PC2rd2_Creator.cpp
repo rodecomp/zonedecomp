@@ -19,13 +19,12 @@ int AcidDemonstrationDamageAsb7(CPC* in_cpPC, CCharacter* in_cpTarget, int in_SK
 	const int effect = in_cpTarget->GetEffective(EFST_DEFENDER, 0);
 	if (effect != 0)
 		attack += attack * (effect * 15 + 5) / -100;
-	const int sum = attack + in_cpPC->GetMagicAttackModifiedPower(in_cpTarget, 100, 100, 490, 0);
+	const int magic = in_cpPC->GetMagicAttackModifiedPower(in_cpTarget, 100, 100, 490, 0);
 	int vit = 0;
 	in_cpTarget->GetParameterValue(VAR_VIT, vit);
-	const int vitLow = vit < 120 ? vit : 120;
-	const int vitHigh = max(vit - 120, 0);
-	const float highPart = (float)(vitHigh * sum) / (float)(vit < 1 ? 1 : vit);
-	int damage = (int)((highPart + vitLow * sum / 10.0) * 0.7 * in_SKLevel);
+	const int vitHigh = max(0, vit - 120);
+	const int vitLow = min(vit, 120);
+	int damage = (int)(((float)(vitHigh * (attack + magic)) / max(1, vit) + vitLow * (attack + magic) / 10.0) * 0.7 * in_SKLevel);
 	damage -= (in_cpPC->GetModifiedTargetTotalDEF(in_cpTarget) + in_cpPC->GetModifiedTargetTotalMDEF(in_cpTarget)) / 2;
 	if (damage < 0)
 		damage = 0;
