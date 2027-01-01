@@ -83,6 +83,7 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 		};
 	};
 	SKILLDATA newData;
+	const int& newValue = newData.value;
 	switch (in_SKID)
 	{
 	case SKID_RK_CRUSHSTRIKE:
@@ -177,7 +178,7 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 			newData.SKID = 0;
 			newData.level = 0;
 			newData.reserved = 0;
-			plagiarism->Data = newData.value;
+			plagiarism->Data = newValue;
 			plagiarism->bDBupdateWhenLogout = true;
 		}
 		if (level > plagiarism->level)
@@ -205,7 +206,7 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 			newData.SKID = 0;
 			newData.level = 0;
 			newData.reserved = 0;
-			reproduce->Data = newData.value;
+			reproduce->Data = newValue;
 			reproduce->bDBupdateWhenLogout = true;
 			m_pc->m_fvarindminhistory_UseSkill_SPcost_Percent.Reset(oldSKID, SKID_SC_REPRODUCE);
 		}
@@ -242,8 +243,9 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 		pcInfo.level = known->level;
 		pcInfo.orgDispLevel = known->orgDispLevel;
 		pcInfo.disposableLevel = known->disposableLevel;
-		pcInfo.count = known->count;
+		const int count = known->count;
 		pcInfo.typeBefore = type;
+		pcInfo.count = count;
 	}
 
 	skillInfo.spcost = info->GetSPCost(skillInfo.level);
@@ -279,7 +281,7 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 		newData.SKID = in_SKID;
 		newData.level = static_cast<char>(level);
 		newData.reserved = 0;
-		plagiarism->Data = newData.value;
+		plagiarism->Data = newValue;
 		plagiarism->bDBupdateWhenLogout = false;
 		Skill3rd::Update(m_pc, static_cast<CSkill3rdUpdateADBWork::enumAferAction>(0), SKID_RG_PLAGIARISM, plagiarism);
 	}
@@ -295,7 +297,7 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 			newData.SKID = in_SKID;
 			newData.level = static_cast<char>(level);
 			newData.reserved = 0;
-			reproduce->Data = newData.value;
+			reproduce->Data = newValue;
 			reproduce->bDBupdateWhenLogout = false;
 			Skill3rd::Update(m_pc, static_cast<CSkill3rdUpdateADBWork::enumAferAction>(0), SKID_SC_REPRODUCE, reproduce);
 			m_pc->m_fvarindminhistory_UseSkill_SPcost_Percent.Reset(oldData.SKID, SKID_SC_REPRODUCE);
