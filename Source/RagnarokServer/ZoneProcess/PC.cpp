@@ -5657,8 +5657,12 @@ void CPC::OnGroundSkill(int in_SKID, int in_Unused, int in_Par)
 	}
 	case SKID_AL_WARP:
 	{
-		if (m_pcSkill.m_warpCount >= 3 || GetCountInArea(msgX, msgY, 0, 1, 1, 0) > 0
-			|| g_characterMgr.GetSkill(SKID_WE_CALLPARTNER, msgX, msgY, m_mapRes) != NULL
+		if (m_pcSkill.m_warpCount >= 3 || GetCountInArea(msgX, msgY, 0, 1, 1, 0) > 0)
+		{
+			SkillUseAck(SKID_AL_WARP, 0, false, USESKILL_FAIL);
+			return;
+		}
+		if (g_characterMgr.GetSkill(SKID_WE_CALLPARTNER, msgX, msgY, m_mapRes) != NULL
 			|| CPCFriendClass::IsWarpNPCAround(msgX, msgY, 3, m_mapRes) == true
 			)
 		{
@@ -6444,10 +6448,11 @@ void CPC::CheckMove()
 		if (cell == -2)
 			return;
 		int x;
+		int subX;
+		TransformFloatPosCellPos(fx, x, subX);
 		int y;
-		int sub;
-		TransformFloatPosCellPos(fx, x, y);
-		TransformFloatPosCellPos(fy, y, sub);
+		int subY;
+		TransformFloatPosCellPos(fy, y, subY);
 		if (x != m_pathInfo.m_moveInfo.xPos || y != m_pathInfo.m_moveInfo.yPos)
 		{
 			if (GetEffective(EFST_RUN, 0) != 0)
@@ -6489,7 +6494,9 @@ void CPC::CheckMove()
 			}
 			if (GetEffective(EFST_BDPLAYING, 0) != 0 && GetEffective(EFST_LONGING, 0) == 0)
 				m_pcSkill.SetPosPlayingSkill(x, y);
-			if (GetEffective(EFST_SG_WARM, 0) != 0 || GetEffective(EFST_DAURA, 0) != 0 || GetEffective(EFST_NEUTRALBARRIER_MASTER, 0) != 0 || GetEffective(EFST_STEALTHFIELD_MASTER, 0) != 0 || GetEffective(EFST_BANDING, 0) != 0)
+			if (GetEffective(EFST_SG_WARM, 0) != 0 || GetEffective(EFST_DAURA, 0) != 0 || GetEffective(EFST_NEUTRALBARRIER_MASTER, 0) != 0)
+				m_pcSkill.SetPosPlayingSkill(x, y);
+			else if (GetEffective(EFST_STEALTHFIELD_MASTER, 0) != 0 || GetEffective(EFST_BANDING, 0) != 0)
 				m_pcSkill.SetPosPlayingSkill(x, y);
 			const unsigned long swallowerAID = GetEffective(EFST_MARIONETTE, 0);
 			CCharacter* other = CCharacterMgr::GetObj()->FindCharacter(swallowerAID, 0);
