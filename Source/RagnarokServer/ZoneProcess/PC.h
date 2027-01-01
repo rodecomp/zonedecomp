@@ -437,6 +437,7 @@ public:
 	void AsyncLoadGuildStore();  // the guild storage's functions have no names in the PDB: ours
 	void AsyncSaveGuildStore(bool in_bAfterCloseStore);
 	void WriteGuildStoreLog(IVItItem* in_pItem, int in_Action);
+	void WritePlayerLog(const char* in_Name, const char* in_Value);
 	void ReqGuildStoreLog(int in_Param2);
 	void CloseGuildStore(bool in_bTimeOver);
 	void OnCM_NOTIFY_STOREDITEM();

@@ -12459,6 +12459,11 @@ void CPC::WriteGuildStoreLog(IVItItem* in_pItem, int in_Action)
 	}
 }
 
+// FOLDED: fn_01349
+void CPC::WritePlayerLog(const char*, const char*)
+{
+}
+
 // ASB6 0x45b218
 // OFFSET: 0x0049C57B
 // FUNCTION: fn_04233

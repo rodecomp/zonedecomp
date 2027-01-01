@@ -419,17 +419,6 @@ bool CAmpLogonPermit::protect()
 	return true;
 }
 
-class CLogonPlayer : public CPC
-{
-public:
-	void WritePlayerLog(const char* in_Name, const char* in_Value);
-};
-
-// FOLDED: fn_01349
-__declspec(noinline) void CLogonPlayer::WritePlayerLog(const char*, const char*)
-{
-}
-
 // OFFSET: 0x00702722
 // FUNCTION: fn_24741
 bool CAmpLogonPermit::unknown_first()
@@ -451,7 +440,7 @@ bool CAmpLogonPermit::unknown_first()
 	}
 	char buffer[20];
 	_itoa(m_cpPlayer->m_characterInfo.characterID, buffer, 10);
-	static_cast<CLogonPlayer*>(m_cpPlayer)->WritePlayerLog("ChatLog", buffer);
+	m_cpPlayer->WritePlayerLog("ChatLog", buffer);
 	m_cpPlayer->m_pcClientUpdater.SetSendable(1);
 	m_Step = 6;
 	return true;
