@@ -1799,11 +1799,17 @@ void CPC::SO_EL_ANALYSIS_COMBINATION(bool in_bCancel, const std::vector<std::pai
 			}
 			if (GetServerRandom(0, 20000) % 100 <= 90)
 			{
-				if (this->OnAddItem(newID, 0, n, 0, false, (2)) == NULL)
-					continue;
+				if (this->OnAddItem(newID, 0, n, 0, false, (2)) != NULL)
+				{
+					m_pcitemInventoryMgr.DeleteItem(0, (short)index, (short)(n * 10));
+					this->NotifyDeleteItemFromBody((unsigned short)index, (short)(n * 10), 7);
+				}
 			}
-			m_pcitemInventoryMgr.DeleteItem(0, (short)index, (short)(n * 10));
-			this->NotifyDeleteItemFromBody((unsigned short)index, (short)(n * 10), 7);
+			else
+			{
+				m_pcitemInventoryMgr.DeleteItem(0, (short)index, (short)(n * 10));
+				this->NotifyDeleteItemFromBody((unsigned short)index, (short)(n * 10), 7);
+			}
 		}
 	}
 	}
