@@ -974,7 +974,7 @@ void CPCBattle::OPSkillToCharacter_AL_HEAL(int in_SKID, int in_SKLevel, int in_S
 void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 {
 	MSG_TYPE4_FIVEDWORD* data = (MSG_TYPE4_FIVEDWORD*)par;
-	if (m_pc->m_mapRes == NULL)
+	if (m_pc->GetMapRes() == NULL)
 		return;
 
 	CCharacter* target = g_characterMgr.FastFindCharacter(targetAID);
@@ -1002,10 +1002,10 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		return;
 
 	CPC* pc = m_pc;
-	bool result = false;
+	int result = 0;
 	unsigned char err = USESKILL_FAIL;
-	bool isPostDelay = true;
 	const int msgSP = (int)data->data4;
+	bool isPostDelay = true;
 	const int msgLevel = (int)data->data5;
 	switch (in_SKID)
 	{
@@ -1052,8 +1052,8 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		m_pc->UpdateParameterValue(VAR_SP, -msgSP);
 		int dex;
 		target->GetParameterValue(VAR_DEX, dex);
-		const int myDex = m_pc->GetDexValue();
-		ITEMID itemID = ((CNPC*)target)->GetLostItem(data->data1 + (myDex - dex) / 2, m_pc);
+		const int percent = data->data1 + (m_pc->GetDexValue() - dex) / 2;
+		ITEMID itemID = ((CNPC*)target)->GetLostItem(percent, m_pc);
 		if (itemID == 0)
 			break;
 		if (m_pc->OnAddItem(itemID, 6, 1, 0, false, 2) != NULL)
@@ -1081,6 +1081,7 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		int monsterJob;
 		target->GetParameterValue(VAR_JOB, monsterJob);
 		PACKET_ZC_MONSTER_INFO packet;
+		packet.def = def;
 		packet.PacketType = HEADER_ZC_MONSTER_INFO;
 		packet.level = (short)level;
 		packet.job = (short)monsterJob;
@@ -1088,7 +1089,6 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		packet.property = (short)property;
 		packet.mdefPower = (short)mdef;
 		packet.raceType = (short)race;
-		packet.def = def;
 		packet.size = (short)size;
 		if (GetPlusPower(property, 1) < 0)
 			packet.propertyTable[0] = 0;
@@ -1158,7 +1158,8 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		const int atkPoint = npc->GetAttackPoint(NULL, 0, 0);
 		const int matkPoint = (int)target->GetParameterValue64(188);
 		const int def2 = (int)target->GetParameterValue64(VAR_STATUSDEFPOWER);
-		const int defSum = (int)target->GetParameterValue64(VAR_ITEMDEFPOWER) + def2;
+		const int def1 = (int)target->GetParameterValue64(VAR_ITEMDEFPOWER);
+		const int defSum = def1 + def2;
 		const int mdef2 = (int)target->GetParameterValue64(VAR_MAGICSTATUSDEFPOWER);
 		const int mdefSum = (int)target->GetParameterValue64(VAR_MAGICITEMDEFPOWER) + mdef2;
 		TestTrace(m_pc, "NAME = %s, ATK = %s, MATK = %s, DEF = %s, MDEF = %s", npc->m_characterInfo.accountName,
@@ -1456,7 +1457,7 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 		break;
 	case SKID_ALL_RESURRECTION:
 	{
-		if (target == pc)
+		if (pc == target)
 			break;
 		int skillType = pc->m_pcSkill.GetSkillType(SKID_ALL_RESURRECTION);
 		if (skillType == -1)
@@ -1489,18 +1490,17 @@ void CPCBattle::OPSkillToCharacter(int in_SKID, int targetAID, int par)
 			target->GetParameterValue(VAR_HP, hp);
 			int maxHP;
 			target->GetParameterValue(VAR_MAXHP, maxHP);
-			int bonus = m_pc->GetLukValue() + m_pc->GetIntValue() + msg.m_SKLevel * 20 + pc->m_characterInfo.clevel;
-			int percent = (int)((1.0f - (float)hp / maxHP) * 200.0f + bonus);
-			int damage;
+			int percent = (int)((1.0f - (float)hp / maxHP) * 200.0f + (m_pc->GetLukValue() + m_pc->GetIntValue() + msg.m_SKLevel * 20 + pc->m_characterInfo.clevel));
 			if (percent > GetServerRandom(0, 20000) % 1000 && isBoss != 1)
 			{
+				int damage;
 				target->GetParameterValue(VAR_HP, damage);
+				msg.par1 = damage;
 			}
 			else
 			{
-				damage = m_pc->GetIntValue() + msg.m_SKLevel * 10 + pc->m_characterInfo.clevel;
+				msg.par1 = m_pc->GetIntValue() + msg.m_SKLevel * 10 + pc->m_characterInfo.clevel;
 			}
-			msg.par1 = damage;
 			msg.msgtype = 1;
 			if (m_pc->SkillAttack(&msg, 100, 100, false))
 				CheckSkillSpecialOption(SKID_ALL_RESURRECTION, target, 0, 0);
