@@ -201,7 +201,7 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x69d4, 4, timeGetTime());
 		return;
 	}
-	if (m_pc->m_eventNo != 0)
+	if (m_pc->GetEventNo() != 0)
 	{
 		RODEX_SYSTEM::PACKET_ZC_RODEX_WRITE_RESULT packet;
 		packet.PacketType = 0x9ed;
@@ -272,8 +272,10 @@ void CPCPacketHandler::OnRodexSend(PACKET_CZ_RODEX_SEND& io_Packet, const int in
 		return;
 	}
 	const int itemCnt = m_pc->m_pcitemInventoryMgr.m_writeMail.GetSize();
-	const __int64 fee = (__int64)((double)(io_Packet.zeny * 2) / 100.0 + itemCnt * MAIL_ITEM_FEE);
-	if (fee + io_Packet.zeny > m_pc->m_characterInfo.money)
+	__int64 total = (__int64)((double)(io_Packet.zeny * 2) / 100.0 + itemCnt * MAIL_ITEM_FEE);
+	const __int64 fee = total;
+	total += io_Packet.zeny;
+	if (total > m_pc->m_characterInfo.money)
 	{
 		m_pc->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pcpackethandler.cpp", 0x6a56, 4, timeGetTime());
 		return;
