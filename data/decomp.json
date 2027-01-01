@@ -6,7 +6,9 @@
   "Source",
   "ThirdParty"
  ],
- "includeDirs": [],
+ "includeDirs": [
+  "ThirdParty"
+ ],
  "headerGlobs": [
   "Source/**/*.h",
   "Source/**/*.hpp",
