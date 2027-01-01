@@ -1569,20 +1569,6 @@ int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGr
 
 		switch (in_SKID)
 		{
-		case SKID_SA_LANDPROTECTOR:
-			if (CSkill::IsIgnoreLANDPROTECTOR(SKID))
-				return TRUE;
-
-			InstanceCCharacterMgr()->SendMsg(NULL, skill, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
-			if (SKID != SKID_SA_LANDPROTECTOR)
-				continue;
-
-			{
-				CCharacter* master = skill->GetMasterCharacter();
-				if (master != NULL && master->GetAccountID() == in_AID)
-					return TRUE;
-			}
-			return FALSE;
 		case SKID_SA_VOLCANO:
 		case SKID_SA_DELUGE:
 		case SKID_SA_VIOLENTGALE:
@@ -1624,6 +1610,20 @@ int IsPossibleCreateSkill(const unsigned long in_AID, const unsigned int in_SKGr
 			if (!CSkill::IsIgnoreLANDPROTECTOR(SKID_HW_GRAVITATION))
 				return FALSE;
 			return TRUE;
+		case SKID_SA_LANDPROTECTOR:
+			if (CSkill::IsIgnoreLANDPROTECTOR(SKID))
+				return TRUE;
+
+			InstanceCCharacterMgr()->SendMsg(NULL, skill, CM_SKILL_EXPIRETIME, 0, 0, 0, MSGpar::CVar());
+			if (SKID != SKID_SA_LANDPROTECTOR)
+				continue;
+
+			{
+				CCharacter* master = skill->GetMasterCharacter();
+				if (master != NULL && master->GetAccountID() == in_AID)
+					return TRUE;
+			}
+			return FALSE;
 		case SKID_DE_WINDATTACK:
 			if (SKID != 0)
 				return FALSE;
