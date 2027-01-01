@@ -189,6 +189,8 @@ public:
 	short GetNumOfSpirits() { return static_cast<short>(m_spiritsTime.size()); }
 	void ResetSpirits();
 	short GetNumOfCharms() { return static_cast<short>(m_charmsTime.size()); }
+	// INLINED
+	int GetNumOfCharms(const int type) { return m_spiritsType == type ? (int)m_charmsTime.size() : 0; }
 	void ResetCharms();  // 0x70be5e
 	void UpdateCharmsInfo();  // 0x70cfa9
 	int GetSpiritsType() { return m_spiritsType; }

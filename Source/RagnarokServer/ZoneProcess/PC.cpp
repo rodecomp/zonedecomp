@@ -6741,7 +6741,7 @@ void CPC::ActSkillToChar_SpATK(int in_SKID, int in_TargetAID, int in_Par)
 	{
 		ConsumeItem(7523, 1, NULL, 0);
 		int percent = data->data1;
-		percent += (m_pcSkill.m_spiritsType == 4 ? (int)m_pcSkill.m_charmsTime.size() : 0) * 10;
+		percent += m_pcSkill.GetNumOfCharms(SPIRITS_TYPE_CHARM_WIND) * 10;
 		MSG_TYPE1_TWODWORD two;
 		two.data1 = 542;
 		two.data2 = msg.m_SKLevel;
