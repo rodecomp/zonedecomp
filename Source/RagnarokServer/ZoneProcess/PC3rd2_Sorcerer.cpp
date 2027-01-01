@@ -1069,12 +1069,12 @@ struct SO_DIAMONDDUSToperation : public SkillStuff::Operation_BT_V2
 		msg.SKID = SKID_SO_DIAMONDDUST;
 		msg.m_SKLevel = (short)in_Level;
 		msg.skLevel = (short)in_Level;
+		msg.actionType = ACTION_SPLASH;
 		msg.m_Cell1 = (short)in_X;
 		msg.m_Cell2 = (short)in_Y;
-		msg.actionType = ACTION_SPLASH;
-		int time = (in_Level + 5) * 2000;
 		msg.m_HitCount = 5;
 		msg.m_Flag = 1;
+		int time = (in_Level + 5) * 2000;
 		for (std::vector<CCharacter*>::const_iterator it = m_list.begin(); it != m_list.end(); ++it)
 		{
 			CActor* actor = static_cast<CActor*>(*it);
