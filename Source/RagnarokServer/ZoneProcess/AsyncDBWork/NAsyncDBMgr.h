@@ -102,7 +102,6 @@ private:
 	void ProcessDBWork_SELECT_BARGAINSALE_ITEM(CBargainSaleItemSelectADBWork* const in_cpWork);
 	void ProcessDBWork_UPDATE_BARGAINSALE_ITEM(NAsyncDBWork* const in_cpWork) {}  // nothing to do after these two
 	void ProcessDBWork_DELETE_BARGAINSALE_ITEM(NAsyncDBWork* const in_cpWork) {}
-	void AddBargainSaleItems(CBargainSaleItemInitADBWork* const in_cpWork);
 	void ProcessDBWork_BANKING_CHECK(CBankingCheckADBWork* const in_cpWork);  // 0x6cf9e1
 	void ProcessDBWork_BANKING_DEPOSIT(CBankingDepositADBWork* const in_cpWork);  // 0x6cfae5
 	void ProcessDBWork_BANKING_WITHDRAW(CBankingWithdrawADBWork* const in_cpWork);  // 0x6cfe09

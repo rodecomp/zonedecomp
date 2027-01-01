@@ -64,7 +64,7 @@ TItemRoutingPriority::~TItemRoutingPriority()
 }
 
 // the most damage first
-struct ItemRoutingComp
+struct ItemRoutingComp : public std::binary_function<TItemRoutingPriority, TItemRoutingPriority, bool>
 {
 	bool operator()(const TItemRoutingPriority& a, const TItemRoutingPriority& b) const
 	{
