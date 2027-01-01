@@ -1585,17 +1585,9 @@ void CPCItemInventoryMgr::OnUseItem(short index, unsigned long AID)
 		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
 		return;
 	}
-	{
-		CPC* pc = m_owner;
-		if (pc->IsGuildStoreOpen() || pc->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() || (int)pc->m_InstantVar(CInstantVar::ITEMUSEBLOCK) > 0
-			|| pc->GetEffective(EFST_BLOCKING_PLAY, 0) != 0)
-		{
-			outpacket.result = false;
-			m_owner->Send(sizeof(outpacket), (char*)&outpacket);
-			return;
-		}
-	}
-	if (m_owner->m_fvarb_ItemUseBlock() || bodyState == BODYSTATE_IMPRISON || m_owner->GetEffective(EFST_NOACTION_WAIT, 0) > 0)
+	if (m_owner->IsGuildStoreOpen() || m_owner->m_pcitemInventoryMgr.m_BuyingStore.IsStoreOpen() || (int)m_owner->m_InstantVar(CInstantVar::ITEMUSEBLOCK) > 0
+		|| m_owner->GetEffective(EFST_BLOCKING_PLAY, 0) != 0 || m_owner->m_fvarb_ItemUseBlock() || bodyState == BODYSTATE_IMPRISON
+		|| m_owner->GetEffective(EFST_NOACTION_WAIT, 0) > 0)
 	{
 		outpacket.result = false;
 		m_owner->Send(sizeof(outpacket), (char*)&outpacket);
