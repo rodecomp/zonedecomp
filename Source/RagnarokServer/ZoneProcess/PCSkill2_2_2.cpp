@@ -242,8 +242,8 @@ void CPCSkill::AddSkillImitation3rd(unsigned short in_SKID, int in_Level, unsign
 		pcInfo.level = known->level;
 		pcInfo.orgDispLevel = known->orgDispLevel;
 		pcInfo.disposableLevel = known->disposableLevel;
-		pcInfo.typeBefore = type;
 		pcInfo.count = known->count;
+		pcInfo.typeBefore = type;
 	}
 
 	skillInfo.spcost = info->GetSPCost(skillInfo.level);
