@@ -80,7 +80,7 @@ void CPCPacketHandler::OnCZ_BARGAIN_SALE_ITEM_INFO(int in_Length, const char* in
 	PACKET_ZC_ACK_CASH_BARGAIN_SALE_ITEM_INFO packet = {0};
 	packet.PacketType = 0x9ad;
 	std::string name;
-	name.assign(in_pPacket + sizeof(in_packet), in_pPacket + in_packet.PacketLength);
+	name.append(in_pPacket + sizeof(in_packet), in_pPacket + in_packet.PacketLength);
 	if (name.empty())
 	{
 		packet.result = 1;

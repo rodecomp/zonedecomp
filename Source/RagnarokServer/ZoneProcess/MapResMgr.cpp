@@ -122,7 +122,7 @@ std::pair<bool, std::string> CMapResMgr::Init(int in_ZSID)
 		if (map->Load(info.second.Name, info.second.MapID, info.second.type))
 		{
 			map->m_sectionMgr.Init(map->GetName(), map->GetWidth(), map->GetHeight(), 40, map);
-			m_map[static_cast<const std::string&>(map->GetName())] = map;
+			m_map[map->GetName()] = map;
 			NCriticalErrorLog::GetObj()->WriteFmt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\mapresmgr.cpp", 121, "map loading %s ...ok", map->GetName());
 		}
 		else

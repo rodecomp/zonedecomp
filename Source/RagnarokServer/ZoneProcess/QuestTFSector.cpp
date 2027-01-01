@@ -281,8 +281,8 @@ int CQuestTFSector::OnFuncHuntEx(const char* spriteName, const char* flags, int 
 		unsigned int flag = 0;
 		while (name != rest)
 		{
-			name = rest.substr(0, rest.find(separator, 0));
-			rest = rest.substr(rest.find(separator, 0) + 1);  // without a separator the whole text: name and rest are the same
+			name = rest.substr(0, rest.find_first_of(separator, 0));
+			rest = rest.substr(rest.find_first_of(separator, 0) + 1);  // without a separator the whole text: name and rest are the same
 			const unsigned int value = CMonParameterFlagger::GetObj()->GetFlag(name.c_str());
 			if (value == 0)
 			{

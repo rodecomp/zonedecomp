@@ -170,8 +170,7 @@ bool EStateTypeInfoMgr::LoadConfigFile()
 		if (state == NULL) \
 			return false; \
 		m_EStateMap[ID] = state; \
-		std::string name(NAME); \
-		m_EStateNameMap[name] = state; \
+		m_EStateNameMap[NAME] = state; \
 	}
 
 // OFFSET: 0x005DC894
