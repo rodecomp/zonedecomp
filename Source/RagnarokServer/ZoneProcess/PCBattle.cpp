@@ -3912,34 +3912,38 @@ void CPCBattle::ProcessEffect_ATK(CCharacter* in_cpTarget, int in_damage, int in
 	if (gainSP != 0)
 		m_pc->UpdateParameterValue(VAR_SP, gainSP);
 
-	int maxSP;
 	const int destroyPercent = m_pc->m_fvars_DestroySP_Percent();  // 0x4e497f: the original takes the chance from the second value, the amount from the first
 	if (destroyPercent > 0 && destroyPercent > GetServerRandom(0, 20000) % 1000)
 	{
+		int maxSP;
 		in_cpTarget->GetParameterValue(VAR_MAXSP, maxSP);  // VAR_MAXSP
 		in_cpTarget->UpdateParameterValue(VAR_SP, m_pc->m_fvars_DestroySP_Probability() * maxSP / -100);
 	}
 
-	const int targetClass = _class;
-	const int targetJob = job;
-	const int changePercent = pc->m_characterInfo.changeMonPercent;
-	if (changePercent > 0 && GetServerRandom(0, 20000) % 100 < changePercent
-		&& targetClass == 0 && targetJob != 1288 && in_cpTarget->GetType() == NPC_MOB_TYPE && ((CNPC*)in_cpTarget)->m_npcType != 29
-		&& ((CNPC*)in_cpTarget)->GetMyCreatorPCAID() == 0)  // 0x4e4a34
 	{
-		int kind = 0;
-		int randomMob = -1;
-		g_summonMonsterTable.GetRandomMatch(604, randomMob, kind);
-		MONPARAMETER* param = g_monParameter.GetMonParameter(randomMob);
-		if (param != NULL && param->_class == 0 && param->dex != 999)
+		int kind;
+		int randomMob;
+		const int targetClass = _class;
+		const int targetJob = job;
+		const int changePercent = pc->m_characterInfo.changeMonPercent;
+		if (changePercent > 0 && GetServerRandom(0, 20000) % 100 < changePercent
+			&& targetClass == 0 && targetJob != 1288 && in_cpTarget->GetType() == NPC_MOB_TYPE && ((CNPC*)in_cpTarget)->m_npcType != 29
+			&& ((CNPC*)in_cpTarget)->GetMyCreatorPCAID() == 0)  // 0x4e4a34
 		{
-			SummonMobList list = { 0 };
-			list.num = 1;
-			list.summonMob.clear();
-			const int mobJob = randomMob;
-			list.summonMob.push_front(mobJob);
-			((CNPC*)in_cpTarget)->Metamorphosis(&list);
-			((CNPC*)in_cpTarget)->SetCurrentFSMState(0);
+			kind = 0;
+			randomMob = -1;
+			g_summonMonsterTable.GetRandomMatch(604, randomMob, kind);
+			MONPARAMETER* param = g_monParameter.GetMonParameter(randomMob);
+			if (param != NULL && param->_class == 0 && param->dex != 999)
+			{
+				SummonMobList list = { 0 };
+				list.num = 1;
+				list.summonMob.clear();
+				const int mobJob = randomMob;
+				list.summonMob.push_front(mobJob);
+				((CNPC*)in_cpTarget)->Metamorphosis(&list);
+				((CNPC*)in_cpTarget)->SetCurrentFSMState(0);
+			}
 		}
 	}
 
