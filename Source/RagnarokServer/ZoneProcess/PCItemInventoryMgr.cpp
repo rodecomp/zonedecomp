@@ -3813,6 +3813,20 @@ void CPCItemInventoryMgr::NotifyMySellableItem()
 	m_owner->Send((short)packet.GetHeader()->length, (const char*)packet.GetHeader());
 }
 
+class CDiscountPrice
+{
+public:
+	// INLINED
+	explicit CDiscountPrice(const int in_Price) : m_price(in_Price) {}
+	// INLINED
+	__int64 operator()(const __int64& in_Percent) const
+	{
+		return m_price * in_Percent;
+	}
+private:
+	const __int64 m_price;
+};
+
 // OFFSET: 0x00500EAD
 // FUNCTION: fn_05674
 void CPCItemInventoryMgr::PurchaseItemR2(int in_Length, const char* in_pData)
@@ -3857,8 +3871,7 @@ void CPCItemInventoryMgr::PurchaseItemR2(int in_Length, const char* in_pData)
 			m_owner->AddErrorCnt("d:\\taiwan\\20200323(episode171)\\ragnarokserver\\zoneprocess\\pciteminventorymgr.cpp", 10455, 4, timeGetTime());
 			return;
 		}
-		const __int64 percent = discount;
-		__int64 price = percent * itp->m_price;
+		__int64 price = CDiscountPrice(itp->m_price)(discount);
 		if (price >= 200)
 			price /= 100;
 		else
