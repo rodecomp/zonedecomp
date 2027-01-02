@@ -5518,7 +5518,12 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 			}
 		}
 		if (!isFound)
-			owner->m_devotionList.push_front(aid);
+		{
+			if (owner->m_devotionList.empty())
+				owner->m_devotionList.push_front(aid);
+			else
+				owner->m_devotionList.push_front(aid);
+		}
 		owner->NotifyDevotionList();
 		break;
 	}
