@@ -4775,25 +4775,23 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		return 0;
 
 	int flag = 1;
-	bool bSend = false;
-	if (isSendClient)
-		bSend = true;
 	switch (index)
 	{
 	case EFST_ENDURE:
 	case EFST_ENDURE_MDEF:
 	{
 		EFFECTIVE_INFO* cur = GetEffectiveInfo(index);
-		if (cur == NULL)
-			break;
-		if (cur->time == 9999)
+		if (cur != NULL)
 		{
+			if (cur->time == 9999)
+			{
+				if (time == 9999)
+					++cur->val[2];
+				return 0;
+			}
 			if (time == 9999)
-				++cur->val[2];
-			return 0;
+				ResetEffective(index, 0);
 		}
-		if (time == 9999)
-			ResetEffective(index, 0);
 		break;
 	}
 	case EFST_ONEHANDQUICKEN:
@@ -4807,7 +4805,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 			ResetEffective(EFST_ADRENALINE, 0);
 	case EFST_SPEARQUICKEN:
 	case EFST_ADRENALINE2:
-		bSend = true;
+		isSendClient = true;
 		if (GetEffective(EFST_DEC_AGI, 0))
 			flag = 0;
 	case EFST_CONCENTRATION:
@@ -4850,7 +4848,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	case EFST_WEAPONPROPERTY:
 		ResetEffective(EFST_WEAPONPROPERTY, 0);
-		bSend = true;
+		isSendClient = true;
 		break;
 	case EFST_PARTYFLEE:
 	case EFST_EPICLESIS:
@@ -4858,10 +4856,9 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		int cur = GetEffective(index, 0);
 		if (cur != 0)
 		{
-			if (val1 > cur)
-				ResetEffective(index, 0);
-			else
+			if (val1 <= cur)
 				return 0;
+			ResetEffective(index, 0);
 		}
 		break;
 	}
@@ -4893,14 +4890,14 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_DA_HEADDEF:
 	{
 		int cur = GetEffective(index, 0);
-		if (cur != 0)
+		if (cur == 0)
+			break;
+		if (val1 >= cur)
 		{
-			if (val1 >= cur)
-				ResetEffective(index, 0);
-			else
-				return false;
+			ResetEffective(index, 0);
+			break;
 		}
-		break;
+		return false;
 	}
 	case EFST_DAURA:
 		if (GetEffective(EFST_DAURA, 0) > 0)
@@ -4920,7 +4917,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_FOOD_LUK_CASH:
 		if (!IsEnableSetEFSTFood((unsigned short)index, val1))
 			flag = 0;
-		bSend = true;
+		isSendClient = true;
 		break;
 	case EFST_FOOD_BASICAVOIDANCE:
 	case EFST_FOOD_BASICHIT:
@@ -4929,7 +4926,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 			flag = 0;
 		if (0 == GetParamByEFSTFood((unsigned short)index))
 			flag = 0;
-		bSend = true;
+		isSendClient = true;
 		break;
 	case EFST_PROVIDENCE:
 	case EFST_DA_FIRSTSLOT:
@@ -4947,7 +4944,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	if (!flag)
 		return false;
 
-	int attr = bSend ? 3 : 0;
+	int attr = isSendClient ? 3 : 0;
 	ESTATE* estate = EStateTypeInfoMgr::GetObj()->GetPtr(index);
 	if (estate != NULL)
 	{
@@ -5162,13 +5159,17 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 			}
 		}
 		m_pcSkill.m_playStartedTime = timeGetTime();
+		m_characterInfo.virtue |= 0x1000;
+		bForceSend = true;
+		isSendClient = true;
+		break;
 	}
 	case EFST_SG_SUN_WARM:
 	case EFST_SG_MOON_WARM:
 	case EFST_SG_STAR_WARM:
 		m_characterInfo.virtue |= 0x1000;
 		bForceSend = true;
-		bSend = true;
+		isSendClient = true;
 		break;
 	case EFST_BARRIER:
 		ResetEffective(EFST_ASSUMPTIO2, 0);
@@ -5382,11 +5383,11 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 	case EFST_KAITE:
 		ResetEffective(EFST_ASSUMPTIO2, 0);
 		m_characterInfo.virtue |= 0x2000;
-		bSend = true;
+		isSendClient = true;
 		break;
 	case EFST_STRUP:
 		OnChangeStatusAmount(SKID_TK_RUN, VAR_STR, 150000, 10);
-		bSend = true;
+		isSendClient = true;
 		break;
 	case EFST_PLUSATTACKPOWER:
 		UpdateParameterValue(VAR_UNKNOWN_01, 0);
@@ -5438,9 +5439,12 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	case EFST_RG_CCONFINE_M:
 		OnChangeStatusAmount(SKID_RG_CLOSECONFINE, VAR_BASICAVOIDANCE, time, 10);
+		SetEffective(EFST_DISABLEMOVE, time, 1, 0, 0, 0);
+		isSendClient = true;
+		break;
 	case EFST_RG_CCONFINE_S:
 		SetEffective(EFST_DISABLEMOVE, time, 1, 0, 0, 0);
-		bSend = true;
+		isSendClient = true;
 		break;
 	case EFST_GS_ADJUSTMENT:
 		OnChangeStatusAmount(SKID_GS_ADJUSTMENT, VAR_BASICHIT, time, info.val[1]);
@@ -5556,7 +5560,7 @@ bool CPC::SetEffective(int index, int time, int val1, int val2, int val3, bool i
 		break;
 	}
 
-	if (index < 43 || bForceSend || bSend)
+	if (index < 43 || bForceSend || isSendClient)
 		attr |= 3;
 
 #pragma pack(push, 1)
