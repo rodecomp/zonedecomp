@@ -47,5 +47,10 @@
  },
  "compileCommands": "data/compile.json",
  "targetManifest": "data/target.json",
- "unitPrelude": "Source/Linkage"
+ "unitPrelude": "Source/Linkage",
+ "allowedAsm": [
+  ["__asm fld d __asm fistp i"],
+  ["__asm fld num __asm fistp res"],
+  ["__asm fld n __asm fistp k"]
+ ]
 }
